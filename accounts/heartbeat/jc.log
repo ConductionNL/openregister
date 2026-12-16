@@ -441,4 +441,5 @@
 2026-12-16T15:38:07Z jc-3 end or-n1 nothing free
 2026-12-16T15:45:33Z jc-3 end cov-pw-dossiq env install only, no spec covered
 2026-12-16T15:44:39Z jc-4 start
+2026-12-16T15:45:23Z jc-4 end thematiq-inheritance waiting on #3503 CI queue
 2026-12-16T15:45:14Z jc-8 end vng-d2 archiefmeta#15 ready, D2 acceptance 8/8 green

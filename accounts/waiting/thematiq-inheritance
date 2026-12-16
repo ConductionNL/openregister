@@ -1,1 +1,1 @@
-2026-12-16T13:42:15Z thematiq#3503 draft: dark proof done for zuiddrecht/commonground/officeeu 1440 (+390 mostly); light is unaffected by construction (dark files are prefers-color-scheme:dark scoped); kvk/conduction-new/frankendesk untouched. Coordinator decides READY
+2026-12-16T15:45:23Z thematiq#3503 READY (coordinator decided 14:03Z) at 4ea3f72a, its Code Quality run queued on runners since 12:30Z; nothing for the lane to do until the merge round or the CI queue moves
