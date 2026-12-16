@@ -1,1 +1,1 @@
-2026-12-16T11:31:37Z jc-2 humaniq#1584 fixes 1 of 13 main E2E reds (mobile leave 422); other 12 need a stack: seed rows refused (CAO/BHV), ADR-124 budgets, dialog-shell focus, roster, time-entry, leave-buy-sell
+2026-12-16T12:00:54Z ag-6 no code change: main run 49751849606 only E2E red (13 fails: 6 ADR-124 perf budgets, CAO/BHV seeded rows absent although ci-seed reports 110 schemas ok, dialog-shell focus, roster, leave-buy-sell, mobile leave, time-entry); fix needs a built OR+humaniq stack (NC34 installed via ENV-INSTALL ok); humaniq#1584 open for mobile leave
