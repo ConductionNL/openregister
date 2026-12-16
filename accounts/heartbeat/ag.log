@@ -1127,3 +1127,4 @@
 2026-12-16T21:03:00Z ag-7 end LOGIN-HEXWAVE waiting on CI/merge of thematiq#3518, launchpad#4448
 2026-12-16T21:03:44Z ag-7 end coordinator decided 1, accounts unchanged
 2026-12-16T21:08:52Z ag-8 start
+2026-12-16T21:13:56Z ag-6 end build-core-c checks green on settings head 40f0a6f, pixel diff blocked on map
