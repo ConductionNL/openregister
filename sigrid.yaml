@@ -89,7 +89,7 @@ components:
       - ".*/lib/Search/Service/Aggregation/AggregationQueryShape[.]php"
       - ".*/lib/Search/Service/Aggregation/AggregationSlot[.]php"
       - ".*/lib/Search/Service/Aggregation/CrossSchemaTarget[.]php"
-      - ".*/lib/Service/(AnonymousEvaluationContext|AppPrincipalContext|AuthorizationChange|CauseFrame|LinkSessionRuntime|OrganisationContext|RegisterServiceInterface|ShippedRegister|SystemOperationContext|WriteCause)[.]php"
+      - ".*/lib/Service/(AnonymousEvaluationContext|AppPrincipalContext|AuthorizationChange|CauseFrame|LinkSessionRuntime|OrganisationContext|RegisterServiceInterface|RegisterServiceListInterface|RegisterServiceReaderInterface|RegisterServiceWriterInterface|ShippedRegister|SystemOperationContext|WriteCause)[.]php"
       - ".*/lib/Service/Aggregation/NamedAggregationOptions[.]php"
       - ".*/lib/Service/Aggregation/NamedAggregationRef[.]php"
       - ".*/lib/Service/Anonymisation/OfficialsSource[.]php"
