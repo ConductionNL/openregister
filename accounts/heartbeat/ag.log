@@ -730,3 +730,4 @@
 2026-12-16T07:17:36Z ag-8 end main-green-planninq waiting on main run 49738230676 (npm + phpunit reds already fixed on main)
 2026-12-16T07:20:16Z ag-8 end main-green-humaniq gates 22/53 cleared upstream, E2E left (needs stack)
 2026-12-16T07:19:51Z ag-1 start
+2026-12-16T07:21:37Z ag-8 end main-green-portaliq no-new-red window fix; PRs wait on main E2E baseline
