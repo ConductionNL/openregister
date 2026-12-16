@@ -38,12 +38,20 @@ jest.mock('../../store/store.js', () => ({
 	navigationStore: { setDialog: jest.fn() },
 	searchTrailStore: {},
 }))
-jest.mock('../../eventBus.js', () => ({ emit: jest.fn(), on: jest.fn(), off: jest.fn() }))
+jest.mock('../../eventBus.js', () => ({
+	emit: jest.fn(),
+	on: jest.fn(),
+	off: jest.fn(),
+}))
 jest.mock('../../components/PaginationComponent.vue', () => ({}))
 jest.mock('../../components/shared/ActionMenu.vue', () => ({}))
 jest.mock('vue-material-design-icons/Check.vue', () => ({ name: 'Check' }))
-jest.mock('vue-material-design-icons/CompareHorizontal.vue', () => ({ name: 'CompareHorizontal' }))
-jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({ name: 'ContentCopy' }))
+jest.mock('vue-material-design-icons/CompareHorizontal.vue', () => ({
+	name: 'CompareHorizontal',
+}))
+jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({
+	name: 'ContentCopy',
+}))
 jest.mock('vue-material-design-icons/Delete.vue', () => ({ name: 'Delete' }))
 jest.mock('vue-material-design-icons/Download.vue', () => ({}))
 jest.mock('vue-material-design-icons/Eye.vue', () => ({ name: 'Eye' }))
@@ -78,8 +86,12 @@ beforeEach(() => {
 	window.URL.createObjectURL = createObjectURL
 	window.URL.revokeObjectURL = revokeObjectURL
 	clicked = []
-	jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function() {
-		clicked.push({ href: this.href, download: this.download, attached: document.body.contains(this) })
+	jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+		clicked.push({
+			href: this.href,
+			download: this.download,
+			attached: document.body.contains(this),
+		})
 	})
 })
 
@@ -91,10 +103,22 @@ afterEach(() => {
 
 describe('exportFilteredAuditTrails', () => {
 	it('asks for the format, inclusions and every set filter', async () => {
-		auditTrailStore.auditTrailFilters = { register: '5', schema: '', action: null, user: undefined, dateFrom: '2026-01-01' }
-		answer({ success: true, data: { content: 'a,b', contentType: 'text/csv', filename: 'audit.csv' } })
+		auditTrailStore.auditTrailFilters = {
+			register: '5',
+			schema: '',
+			action: null,
+			user: undefined,
+			dateFrom: '2026-01-01',
+		}
+		answer({
+			success: true,
+			data: { content: 'a,b', contentType: 'text/csv', filename: 'audit.csv' },
+		})
 
-		await methods.exportFilteredAuditTrails.call({}, { format: 'json', includeMetadata: true })
+		await methods.exportFilteredAuditTrails.call(
+			{},
+			{ format: 'json', includeMetadata: true },
+		)
 
 		expect(global.fetch).toHaveBeenCalledWith(
 			'/index.php/apps/openregister/api/v1/audit-trails/export?format=json&includeChanges=false&includeMetadata=true&register=5&dateFrom=2026-01-01',
@@ -102,7 +126,10 @@ describe('exportFilteredAuditTrails', () => {
 	})
 
 	it('defaults to csv without inclusions when no options are set', async () => {
-		answer({ success: true, data: { content: '', contentType: 'text/csv', filename: 'audit.csv' } })
+		answer({
+			success: true,
+			data: { content: '', contentType: 'text/csv', filename: 'audit.csv' },
+		})
 
 		await methods.exportFilteredAuditTrails.call({}, {})
 
@@ -112,7 +139,10 @@ describe('exportFilteredAuditTrails', () => {
 	})
 
 	it('hands the exported file to the browser and reports success', async () => {
-		answer({ success: true, data: { content: 'a,b', contentType: 'text/csv', filename: 'audit.csv' } })
+		answer({
+			success: true,
+			data: { content: 'a,b', contentType: 'text/csv', filename: 'audit.csv' },
+		})
 
 		await methods.exportFilteredAuditTrails.call({}, { format: 'csv' })
 
@@ -120,19 +150,23 @@ describe('exportFilteredAuditTrails', () => {
 		const blob = createObjectURL.mock.calls[0][0]
 		expect(blob).toBeInstanceOf(Blob)
 		expect(blob.type).toBe('text/csv')
-		expect(clicked).toEqual([{ href: 'blob:export-1', download: 'audit.csv', attached: true }])
+		expect(clicked).toEqual([
+			{ href: 'blob:export-1', download: 'audit.csv', attached: true },
+		])
 		expect(revokeObjectURL).toHaveBeenCalledWith('blob:export-1')
 		expect(document.querySelectorAll('a[download]')).toHaveLength(0)
 		expect(showSuccess).toHaveBeenCalledWith('Export completed successfully')
 		expect(showError).not.toHaveBeenCalled()
 	})
 
-	it('reports the server\'s reason when it exports nothing', async () => {
+	it("reports the server's reason when it exports nothing", async () => {
 		answer({ success: false, error: 'No audit trails match' })
 
 		await methods.exportFilteredAuditTrails.call({}, { format: 'csv' })
 
-		expect(showError).toHaveBeenCalledWith('Export failed: No audit trails match')
+		expect(showError).toHaveBeenCalledWith(
+			'Export failed: No audit trails match',
+		)
 		expect(showSuccess).not.toHaveBeenCalled()
 		expect(clicked).toEqual([])
 	})
@@ -150,8 +184,21 @@ describe('tableColumns', () => {
 	it('lists the columns in order with the timestamp sortable at a fixed width', () => {
 		const columns = computed.tableColumns.call({})
 
-		expect(columns.map((column) => column.key)).toEqual(['action', 'created', 'object', 'register', 'userName', 'schema', 'size'])
-		expect(columns[1]).toEqual({ key: 'created', label: 'Timestamp', width: '180px', sortable: true })
+		expect(columns.map((column) => column.key)).toEqual([
+			'action',
+			'created',
+			'object',
+			'register',
+			'userName',
+			'schema',
+			'size',
+		])
+		expect(columns[1]).toEqual({
+			key: 'created',
+			label: 'Timestamp',
+			width: '180px',
+			sortable: true,
+		})
 		expect(columns[6]).toEqual({ key: 'size', label: 'Size', width: '100px' })
 	})
 })
@@ -169,6 +216,10 @@ describe('updateCounts', () => {
 
 		expect(eventBus.emit).toHaveBeenCalledWith('audit-trail-filtered-count', 0)
 		expect(consoleError).toHaveBeenCalled()
-		Object.defineProperty(auditTrailStore, 'auditTrailList', { configurable: true, writable: true, value: [] })
+		Object.defineProperty(auditTrailStore, 'auditTrailList', {
+			configurable: true,
+			writable: true,
+			value: [],
+		})
 	})
 })

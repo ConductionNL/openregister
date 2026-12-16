@@ -52,10 +52,14 @@ const TAKER = `oa-hanna-${RUN}`
 const SECOND = `oa-piet-${RUN}`
 // The listed entry (`or-action-assign-to-me`), or a page's own declared object-action for the same
 // key (pipelinq's simple layout: `assign-to-me` in its Status group), which takes the listed state.
-const ACTION_ITEM = '[data-testid="cn-action-or-action-assign-to-me"], [data-testid="cn-action-assign-to-me"]'
+const ACTION_ITEM =
+	'[data-testid="cn-action-or-action-assign-to-me"], [data-testid="cn-action-assign-to-me"]'
 
 /** An API context signed in as one user, without a session cookie that would override it. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -90,7 +94,9 @@ async function pageFor(browser: Browser, user: string): Promise<Page> {
 /** Open the ticket's header menu on its detail page. */
 async function openTicketMenu(page: Page, ticketId: string): Promise<void> {
 	await page.goto(`/index.php/apps/pipelinq/tickets/${ticketId}`)
-	await expect(page.getByRole('heading', { name: `Vraag over afval ${RUN}` })).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.getByRole('heading', { name: `Vraag over afval ${RUN}` }),
+	).toBeVisible({ timeout: 30_000 })
 	await page.getByRole('button', { name: 'More' }).click()
 	await expect(page.locator(ACTION_ITEM)).toBeVisible()
 	// Offered once: a declared entry and the listing for the same key are one item.
@@ -109,25 +115,42 @@ test.describe('object actions on a host page', () => {
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
-		const registers = await admin.get(`${API}/registers`, { params: { _limit: 200 } })
+		const registers = await admin.get(`${API}/registers`, {
+			params: { _limit: 200 },
+		})
 		const listed = registers.ok() ? ((await registers.json()).results ?? []) : []
 		const group = await admin.get('/ocs/v2.php/cloud/groups/sales?format=json')
-		if (!listed.some((r: { slug?: string }) => r.slug === 'pipelinq') || !group.ok()) {
-			skipReason = 'pipelinq is not installed: no host page offers object actions'
+		if (
+			!listed.some((r: { slug?: string }) => r.slug === 'pipelinq')
+			|| !group.ok()
+		) {
+			skipReason =
+				'pipelinq is not installed: no host page offers object actions'
 			return
 		}
 		// The ticket page sits behind pipelinq's required setup step.
-		await admin.post('/index.php/apps/pipelinq/api/setup/config', { data: { currency: 'EUR' } })
+		await admin.post('/index.php/apps/pipelinq/api/setup/config', {
+			data: { currency: 'EUR' },
+		})
 		for (const user of [TAKER, SECOND]) {
 			const res = await admin.post('/ocs/v2.php/cloud/users?format=json', {
-				form: { userid: user, password: PASS, displayName: user, 'groups[]': 'sales' },
+				form: {
+					userid: user,
+					password: PASS,
+					displayName: user,
+					'groups[]': 'sales',
+				},
 			})
 			expect(res.ok(), await res.text()).toBe(true)
 		}
 		taker = await contextFor(TAKER, PASS)
 		second = await contextFor(SECOND, PASS)
 		const created = await admin.post(`${API}/objects/pipelinq/ticket`, {
-			data: { title: `Vraag over afval ${RUN}`, ticketType: 'request', channel: 'phone' },
+			data: {
+				title: `Vraag over afval ${RUN}`,
+				ticketType: 'request',
+				channel: 'phone',
+			},
 		})
 		expect(created.status(), await created.text()).toBe(201)
 		ticketId = (await created.json()).id
@@ -146,7 +169,9 @@ test.describe('object actions on a host page', () => {
 
 	test('lists the actions a person may run, an unavailable one with its reason', async () => {
 		test.skip(skipReason !== '', skipReason)
-		const res = await taker.get(`${API}/objects/pipelinq/ticket/${ticketId}/actions`)
+		const res = await taker.get(
+			`${API}/objects/pipelinq/ticket/${ticketId}/actions`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const actions = (await res.json()).actions as Array<Record<string, unknown>>
 		const assign = actions.find((a) => a.key === 'assign-to-me')
@@ -154,15 +179,26 @@ test.describe('object actions on a host page', () => {
 		const convert = actions.find((a) => a.key === 'convert-to-case')
 		expect(convert?.available).toBe(false)
 		expect(convert?.reason).toBe('Only a request in progress can become a case.')
-		expect((convert?.inputs as { properties?: object })?.properties).toHaveProperty('caseType')
+		expect(
+			(convert?.inputs as { properties?: object })?.properties,
+		).toHaveProperty('caseType')
 	})
 
-	test('a colleague takes the ticket on from the page menu', async ({ browser }) => {
+	test('a colleague takes the ticket on from the page menu', async ({
+		browser,
+	}) => {
 		test.skip(skipReason !== '', skipReason)
 		const page = await pageFor(browser, TAKER)
 		await openTicketMenu(page, ticketId)
-		const run = page.waitForResponse((r) => r.request().method() === 'POST'
-			&& r.url().includes(`/objects/pipelinq/ticket/${ticketId}/actions/assign-to-me`))
+		const run = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& r
+					.url()
+					.includes(
+						`/objects/pipelinq/ticket/${ticketId}/actions/assign-to-me`,
+					),
+		)
 		await page.locator(ACTION_ITEM).getByRole('menuitem').click()
 		expect((await run).status()).toBe(200)
 		await page.context().close()
@@ -171,15 +207,24 @@ test.describe('object actions on a host page', () => {
 		expect((await ticket.json()).assignee).toBe(TAKER)
 	})
 
-	test('a second colleague finds the action unavailable, the item disabled', async ({ browser }) => {
+	test('a second colleague finds the action unavailable, the item disabled', async ({
+		browser,
+	}) => {
 		test.skip(skipReason !== '', skipReason)
-		const listed = await second.get(`${API}/objects/pipelinq/ticket/${ticketId}/actions`)
-		const assign = ((await listed.json()).actions as Array<Record<string, unknown>>).find((a) => a.key === 'assign-to-me')
+		const listed = await second.get(
+			`${API}/objects/pipelinq/ticket/${ticketId}/actions`,
+		)
+		const assign = (
+			(await listed.json()).actions as Array<Record<string, unknown>>
+		).find((a) => a.key === 'assign-to-me')
 		expect(assign?.available).toBe(false)
 		const reason = String(assign?.reason ?? '')
 		expect(reason).not.toBe('')
 
-		const direct = await second.post(`${API}/objects/pipelinq/ticket/${ticketId}/actions/assign-to-me`, { data: {} })
+		const direct = await second.post(
+			`${API}/objects/pipelinq/ticket/${ticketId}/actions/assign-to-me`,
+			{ data: {} },
+		)
 		expect(direct.status()).toBe(409)
 
 		const page = await pageFor(browser, SECOND)
@@ -192,30 +237,46 @@ test.describe('object actions on a host page', () => {
 	// @e2e object-actions::a-handler-sees-what-they-can-do-and-why-one-is-greyed-out
 	// The reason is the item's visible description (nextcloud-vue#3049): a disabled item gets no
 	// hover, so a title attribute alone was never seen.
-	test('a second colleague reads the reason on the disabled item', async ({ browser }) => {
+	test('a second colleague reads the reason on the disabled item', async ({
+		browser,
+	}) => {
 		test.skip(skipReason !== '', skipReason)
-		const listed = await second.get(`${API}/objects/pipelinq/ticket/${ticketId}/actions`)
-		const assign = ((await listed.json()).actions as Array<Record<string, unknown>>).find((a) => a.key === 'assign-to-me')
+		const listed = await second.get(
+			`${API}/objects/pipelinq/ticket/${ticketId}/actions`,
+		)
+		const assign = (
+			(await listed.json()).actions as Array<Record<string, unknown>>
+		).find((a) => a.key === 'assign-to-me')
 		const page = await pageFor(browser, SECOND)
 		await openTicketMenu(page, ticketId)
-		await expect(page.locator(ACTION_ITEM)).toContainText(String(assign?.reason ?? ''))
+		await expect(page.locator(ACTION_ITEM)).toContainText(
+			String(assign?.reason ?? ''),
+		)
 		await page.context().close()
 	})
 
 	test('the run is one history line by the colleague', async () => {
 		test.skip(skipReason !== '', skipReason)
-		const res = await admin.get(`${API}/objects/pipelinq/ticket/${ticketId}/actions/history`)
+		const res = await admin.get(
+			`${API}/objects/pipelinq/ticket/${ticketId}/actions/history`,
+		)
 		expect(res.status()).toBe(200)
 		const lines = (await res.json()).results as Array<Record<string, unknown>>
 		expect(lines).toHaveLength(1)
-		expect(lines[0]).toMatchObject({ action: 'assign-to-me', auditAction: 'action.run', outcome: 'completed', user: TAKER })
+		expect(lines[0]).toMatchObject({
+			action: 'assign-to-me',
+			auditAction: 'action.run',
+			outcome: 'completed',
+			user: TAKER,
+		})
 	})
 })
 
 test.describe('an object action with inputs, through a dialog', () => {
 	test.setTimeout(120_000)
 
-	const RESERVE_ITEM = '[data-testid="cn-action-or-action-reserve"], [data-testid="cn-action-reserve"]'
+	const RESERVE_ITEM =
+		'[data-testid="cn-action-or-action-reserve"], [data-testid="cn-action-reserve"]'
 	let admin: APIRequestContext
 	let categoryId = ''
 	let petId = ''
@@ -223,16 +284,31 @@ test.describe('an object action with inputs, through a dialog', () => {
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
-		const category = await admin.post(`${API}/objects/petstore/category`, { data: { name: `OA category ${RUN}` } })
+		const category = await admin.post(`${API}/objects/petstore/category`, {
+			data: { name: `OA category ${RUN}` },
+		})
 		if (category.status() >= 300) {
-			skipReason = 'petstore is not installed: no pet page offers an action with inputs'
+			skipReason =
+				'petstore is not installed: no pet page offers an action with inputs'
 			return
 		}
 		categoryId = (await category.json()).id
-		const pet = await admin.post(`${API}/objects/petstore/pet`, { data: { name: `OA Rex ${RUN}`, status: 'available', category: categoryId } })
+		const pet = await admin.post(`${API}/objects/petstore/pet`, {
+			data: {
+				name: `OA Rex ${RUN}`,
+				status: 'available',
+				category: categoryId,
+			},
+		})
 		petId = (await pet.json()).id
-		const listed = await admin.get(`${API}/objects/petstore/pet/${petId}/actions`)
-		const reserve = ((listed.ok() ? (await listed.json()).actions : []) as Array<Record<string, unknown>>).find((a) => a.key === 'reserve')
+		const listed = await admin.get(
+			`${API}/objects/petstore/pet/${petId}/actions`,
+		)
+		const reserve = (
+			(listed.ok() ? (await listed.json()).actions : []) as Array<
+				Record<string, unknown>
+			>
+		).find((a) => a.key === 'reserve')
 		if (reserve === undefined) {
 			skipReason = 'petstore declares no reserve action'
 		}
@@ -249,7 +325,9 @@ test.describe('an object action with inputs, through a dialog', () => {
 	})
 
 	// @e2e object-actions::inputs-reach-the-steps
-	test('the dialog asks for the input, the run writes the record, the item then reads the reason', async ({ browser }) => {
+	test('the dialog asks for the input, the run writes the record, the item then reads the reason', async ({
+		browser,
+	}) => {
 		test.skip(skipReason !== '', skipReason)
 		const context = await browser.newContext({
 			baseURL: BASE,
@@ -266,37 +344,70 @@ test.describe('an object action with inputs, through a dialog', () => {
 		await page.waitForURL((url) => !url.pathname.includes('/login'))
 
 		await page.goto(`/index.php/apps/petstore/examples/${petId}`)
-		await expect(page.getByRole('heading', { name: `OA Rex ${RUN}` })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('heading', { name: `OA Rex ${RUN}` }),
+		).toBeVisible({ timeout: 30_000 })
 		// The header's menu: the first Actions button on the page (widgets carry their own below it).
 		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await expect(page.locator(RESERVE_ITEM)).toHaveCount(1)
 		await page.locator(RESERVE_ITEM).getByRole('menuitem').click()
 
-		const dialog = page.getByRole('dialog').filter({ has: page.getByLabel('Reserved for') })
-		await expect(dialog, 'the action has inputs, so it asks for them').toBeVisible({ timeout: 15_000 })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByLabel('Reserved for') })
+		await expect(
+			dialog,
+			'the action has inputs, so it asks for them',
+		).toBeVisible({ timeout: 15_000 })
 		await dialog.getByLabel('Reserved for').fill(`Anna ${RUN}`)
-		const run = page.waitForResponse((r) => r.request().method() === 'POST'
-			&& r.url().includes(`/objects/petstore/pet/${petId}/actions/reserve`))
-		await dialog.getByRole('button', { name: /^(Reserve|Run|Confirm|Save)$/ }).last().click()
+		const run = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& r
+					.url()
+					.includes(`/objects/petstore/pet/${petId}/actions/reserve`),
+		)
+		await dialog
+			.getByRole('button', { name: /^(Reserve|Run|Confirm|Save)$/ })
+			.last()
+			.click()
 		const answer = await run
 		expect(answer.status()).toBe(200)
-		expect(answer.request().postDataJSON()?.inputs).toMatchObject({ reservedFor: `Anna ${RUN}` })
+		expect(answer.request().postDataJSON()?.inputs).toMatchObject({
+			reservedFor: `Anna ${RUN}`,
+		})
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
 
-		const pet = await (await admin.get(`${API}/objects/petstore/pet/${petId}`)).json()
+		const pet = await (
+			await admin.get(`${API}/objects/petstore/pet/${petId}`)
+		).json()
 		expect(pet.status).toBe('pending')
 		expect(pet.notes).toBe(`Reserved for Anna ${RUN}`)
 
 		await page.reload()
-		await expect(page.getByRole('heading', { name: `OA Rex ${RUN}` })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('heading', { name: `OA Rex ${RUN}` }),
+		).toBeVisible({ timeout: 30_000 })
 		// The header's menu: the first Actions button on the page (widgets carry their own below it).
 		await page.getByRole('button', { name: 'Actions' }).first().click()
-		await expect(page.locator(RESERVE_ITEM).getByRole('menuitem'), 'reserved: the precondition no longer holds').toBeDisabled()
-		await expect(page.locator(RESERVE_ITEM)).toContainText('Only an available pet can be reserved.')
+		await expect(
+			page.locator(RESERVE_ITEM).getByRole('menuitem'),
+			'reserved: the precondition no longer holds',
+		).toBeDisabled()
+		await expect(page.locator(RESERVE_ITEM)).toContainText(
+			'Only an available pet can be reserved.',
+		)
 
-		const history = await (await admin.get(`${API}/objects/petstore/pet/${petId}/actions/history`)).json()
+		const history = await (
+			await admin.get(`${API}/objects/petstore/pet/${petId}/actions/history`)
+		).json()
 		expect(history.results).toHaveLength(1)
-		expect(history.results[0]).toMatchObject({ action: 'reserve', auditAction: 'action.run', outcome: 'completed', user: ADMIN })
+		expect(history.results[0]).toMatchObject({
+			action: 'reserve',
+			auditAction: 'action.run',
+			outcome: 'completed',
+			user: ADMIN,
+		})
 		await context.close()
 	})
 })

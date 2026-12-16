@@ -7,14 +7,23 @@
 		:loading="clearing"
 		:cancelDisabled="clearing"
 		:closeLabel="t('openregister', 'Cancel')"
-		:confirmLabel="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear cache')"
+		:confirmLabel="
+			clearing
+				? t('openregister', 'Clearing…')
+				: t('openregister', 'Clear cache')
+		"
 		showConfirm
 		@cancel="$emit('close')"
 		@confirm="confirmClear">
 		<div class="dialog-content">
 			<h3>🗑️ {{ t('openregister', 'Clear cache') }}</h3>
 			<p class="warning-text">
-				{{ t('openregister', 'Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.') }}
+				{{
+					t(
+						'openregister',
+						'Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.',
+					)
+				}}
 			</p>
 
 			<div class="cache-type-selection">

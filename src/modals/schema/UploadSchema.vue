@@ -60,12 +60,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import CodeMirror from 'vue-codemirror6'
 import AutoFix from 'vue-material-design-icons/AutoFix.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
@@ -149,7 +144,10 @@ export default {
 					this.success = false
 					this.error =
 						error.message
-						|| t('openregister', 'An error occurred while uploading the schema')
+						|| t(
+							'openregister',
+							'An error occurred while uploading the schema',
+						)
 				})
 				.finally(() => {
 					this.loading = false

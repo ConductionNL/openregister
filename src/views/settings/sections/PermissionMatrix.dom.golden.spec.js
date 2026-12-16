@@ -10,13 +10,21 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PermissionMatrix from './PermissionMatrix.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => 't:' + text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)),
+	translate: (app, text, vars) =>
+		't:'
+		+ text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
 	NcButton: { template: '<button><slot /></button>' },
-	NcCheckboxRadioSwitch: { props: ['modelValue'], template: '<i class="switch" :data-on="String(modelValue)"><slot /></i>' },
-	NcSelect: { props: ['options'], template: '<i class="select" :data-options="JSON.stringify(options)" />' },
+	NcCheckboxRadioSwitch: {
+		props: ['modelValue'],
+		template: '<i class="switch" :data-on="String(modelValue)"><slot /></i>',
+	},
+	NcSelect: {
+		props: ['options'],
+		template: '<i class="select" :data-options="JSON.stringify(options)" />',
+	},
 }))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({
 	__esModule: true,
@@ -28,29 +36,44 @@ const REGISTERS = [
 		id: 1,
 		title: 'Reg One',
 		schemas: [10, '11', 12],
-		authorization: { read: ['staff', { group: 'auditors' }, null], update: [{ group: 'editors' }] },
+		authorization: {
+			read: ['staff', { group: 'auditors' }, null],
+			update: [{ group: 'editors' }],
+		},
 		configuration: { roles: [{ name: 'viewer', actions: ['read'] }] },
 	},
 	{ id: 2, name: 'reg-two', schemas: [], authorization: {} },
 ]
 const SCHEMAS = [
-	{ id: 10, title: 'Direct', authorization: { read: [{ group: 'readers' }, 'public'], delete: ['admin'] } },
+	{
+		id: 10,
+		title: 'Direct',
+		authorization: { read: [{ group: 'readers' }, 'public'], delete: ['admin'] },
+	},
 	{ id: 11, title: 'Inheriting' },
 	{ id: 12, name: 'empty-auth', authorization: {} },
 ]
 
 jest.mock('../../../store/modules/register.js', () => {
-	const useRegisterStore = () => ({ refreshRegisterList: async () => ({ data: globalThis.pmRegisters }), registerList: [] })
+	const useRegisterStore = () => ({
+		refreshRegisterList: async () => ({ data: globalThis.pmRegisters }),
+		registerList: [],
+	})
 	useRegisterStore.$id = 'register'
 	return { useRegisterStore }
 })
 jest.mock('../../../store/modules/schema.js', () => {
-	const useSchemaStore = () => ({ refreshSchemaList: async () => ({ data: globalThis.pmSchemas }), schemaList: [], saveSchema: async () => {} })
+	const useSchemaStore = () => ({
+		refreshSchemaList: async () => ({ data: globalThis.pmSchemas }),
+		schemaList: [],
+		saveSchema: async () => {},
+	})
 	useSchemaStore.$id = 'schema'
 	return { useSchemaStore }
 })
 jest.mock('pinia', () => ({
-	mapStores: (...stores) => Object.fromEntries(stores.map((s) => [s.$id + 'Store', s])),
+	mapStores: (...stores) =>
+		Object.fromEntries(stores.map((s) => [s.$id + 'Store', s])),
 }))
 
 /**
@@ -61,7 +84,9 @@ jest.mock('pinia', () => ({
 async function section() {
 	globalThis.pmRegisters = JSON.parse(JSON.stringify(REGISTERS))
 	globalThis.pmSchemas = JSON.parse(JSON.stringify(SCHEMAS))
-	const wrapper = mount(PermissionMatrix, { global: { config: { warnHandler: () => {} } } })
+	const wrapper = mount(PermissionMatrix, {
+		global: { config: { warnHandler: () => {} } },
+	})
 	await flushPromises()
 	for (const button of wrapper.findAll('button.expand-toggle')) {
 		await button.trigger('click')

@@ -119,7 +119,12 @@ describe('DenialComposerDialog', () => {
 	})
 
 	it.each([
-		['the store error first', 'Store says no', new Error('Forbidden'), 'Store says no'],
+		[
+			'the store error first',
+			'Store says no',
+			new Error('Forbidden'),
+			'Store says no',
+		],
 		['the exception message', undefined, new Error('Forbidden'), 'Forbidden'],
 		['a fallback', undefined, {}, 'Draft failed'],
 	])('shows %s on a refused draft', async (name, storeError, thrown, shown) => {
@@ -176,9 +181,20 @@ describe('EditActivityDialog form', () => {
 
 	it('falls back to the default for null fields and keeps falsy values that are set', () => {
 		const ctx = context(EditActivityDialog, {
-			activity: { uuid: 'u-2', name: null, legalBasis: undefined, code: '', status: 0 },
+			activity: {
+				uuid: 'u-2',
+				name: null,
+				legalBasis: undefined,
+				code: '',
+				status: 0,
+			},
 		})
-		expect(ctx.form).toMatchObject({ name: '', legalBasis: 'public_task', code: '', status: 0 })
+		expect(ctx.form).toMatchObject({
+			name: '',
+			legalBasis: 'public_task',
+			code: '',
+			status: 0,
+		})
 		expect(Object.keys(ctx.form)).not.toContain('uuid')
 	})
 
@@ -190,8 +206,12 @@ describe('EditActivityDialog form', () => {
 	})
 
 	it('titles the dialog by whether it edits or creates', () => {
-		expect(context(EditActivityDialog, { activity: null }).dialogTitle).toBe('New processing activity')
-		expect(context(EditActivityDialog, { activity: { uuid: 'u' } }).dialogTitle).toBe('Edit processing activity')
+		expect(context(EditActivityDialog, { activity: null }).dialogTitle).toBe(
+			'New processing activity',
+		)
+		expect(
+			context(EditActivityDialog, { activity: { uuid: 'u' } }).dialogTitle,
+		).toBe('Edit processing activity')
 	})
 
 	it('labels the legal bases without underscores and the statuses as they are', () => {
@@ -244,7 +264,11 @@ describe('RedactionDialog', () => {
 		ctx.form.ground = 'art-10-2e'
 
 		await ctx.onSubmit()
-		expect(avgStore.applyRedaction).toHaveBeenCalledWith('case-1', { field: 'email', after: '[weggelakt]', ground: 'art-10-2e' })
+		expect(avgStore.applyRedaction).toHaveBeenCalledWith('case-1', {
+			field: 'email',
+			after: '[weggelakt]',
+			ground: 'art-10-2e',
+		})
 		expect(ctx.emitted).toEqual([['redacted']])
 	})
 

@@ -89,9 +89,7 @@ function requestMassValidation(options) {
  */
 function reportMassValidation(data) {
 	if (data.success) {
-		showSuccess(
-			t('openregister', 'Mass validation completed successfully'),
-		)
+		showSuccess(t('openregister', 'Mass validation completed successfully'))
 	} else {
 		showMassValidateFailure(data.message)
 	}
@@ -397,9 +395,12 @@ const readsInFlight = new Map()
  */
 export function sharedGet(path) {
 	if (readsInFlight.has(path) === false) {
-		readsInFlight.set(path, axios.get(api(path)).finally(() => {
-			readsInFlight.delete(path)
-		}))
+		readsInFlight.set(
+			path,
+			axios.get(api(path)).finally(() => {
+				readsInFlight.delete(path)
+			}),
+		)
 	}
 	return readsInFlight.get(path)
 }
@@ -487,14 +488,32 @@ function confirmed(job) {
 function cacheSizeChange(oldSize, newSize) {
 	const sizes = { old: oldSize, new: newSize }
 	if (newSize > oldSize) {
-		return n('openregister', 'Cache grew from {old} to {new} entry.', 'Cache grew from {old} to {new} entries.', newSize, sizes)
+		return n(
+			'openregister',
+			'Cache grew from {old} to {new} entry.',
+			'Cache grew from {old} to {new} entries.',
+			newSize,
+			sizes,
+		)
 	}
 	if (newSize < oldSize) {
-		return n('openregister', 'Cache shrunk from {old} to {new} entry.', 'Cache shrunk from {old} to {new} entries.', newSize, sizes)
+		return n(
+			'openregister',
+			'Cache shrunk from {old} to {new} entry.',
+			'Cache shrunk from {old} to {new} entries.',
+			newSize,
+			sizes,
+		)
 	}
-	return n('openregister', 'Cache stayed the same at {size} entry.', 'Cache stayed the same at {size} entries.', newSize, {
-		size: newSize,
-	})
+	return n(
+		'openregister',
+		'Cache stayed the same at {size} entry.',
+		'Cache stayed the same at {size} entries.',
+		newSize,
+		{
+			size: newSize,
+		},
+	)
 }
 
 /**
@@ -736,7 +755,6 @@ export const useSettingsStore = defineStore('settings', {
 			this.massValidateResults = failedMassValidation(errorMessage)
 		},
 
-
 		/**
 		 * Load memory prediction for mass validation
 		 *
@@ -950,7 +968,9 @@ export const useSettingsStore = defineStore('settings', {
 			return readSettings(this, {
 				send: () => sharedGet('settings'),
 				apply: (data) => ({
-					readEventsVisibleTo: Array.isArray(data.audit?.readEventsVisibleTo)
+					readEventsVisibleTo: Array.isArray(
+						data.audit?.readEventsVisibleTo,
+					)
 						? data.audit.readEventsVisibleTo
 						: [],
 					groups: idLabelOptions(data.availableGroups, []),
@@ -973,9 +993,13 @@ export const useSettingsStore = defineStore('settings', {
 				done: t('openregister', 'Read entry visibility updated'),
 				log: 'Failed to update the read entry setting:',
 				failed: (error) =>
-					t('openregister', 'Failed to update the read entry setting: {error}', {
-						error: error.message,
-					}),
+					t(
+						'openregister',
+						'Failed to update the read entry setting: {error}',
+						{
+							error: error.message,
+						},
+					),
 			})
 		},
 
@@ -1012,9 +1036,13 @@ export const useSettingsStore = defineStore('settings', {
 				done: t('openregister', 'Load shedding settings updated'),
 				log: 'Failed to update the load shedding settings:',
 				failed: (error) =>
-					t('openregister', 'Failed to update the load shedding settings: {error}', {
-						error: error.response?.data?.error || error.message,
-					}),
+					t(
+						'openregister',
+						'Failed to update the load shedding settings: {error}',
+						{
+							error: error.response?.data?.error || error.message,
+						},
+					),
 			})
 		},
 
@@ -1218,7 +1246,13 @@ export const useSettingsStore = defineStore('settings', {
 		async saveObjectSettings(changes) {
 			const current = await this.getObjectSettings()
 			return attempt(
-				() => dataOf(axios.patch(api('settings/objects/vectorize'), { ...(current ?? {}), ...changes })),
+				() =>
+					dataOf(
+						axios.patch(api('settings/objects/vectorize'), {
+							...(current ?? {}),
+							...changes,
+						}),
+					),
 				{ log: 'Failed to save object settings:' },
 			)
 		},
@@ -1704,9 +1738,15 @@ export const useSettingsStore = defineStore('settings', {
 							// success flag; a failure comes back as an HTTP error,
 							// so only an explicit success: false is a refusal.
 							if (response.data?.success === false) {
-								throw new Error(response.data.message || response.data.error || t('openregister', 'Unknown error'))
+								throw new Error(
+									response.data.message
+										|| response.data.error
+										|| t('openregister', 'Unknown error'),
+								)
 							}
-							showSuccess(t('openregister', 'Cache cleared successfully'))
+							showSuccess(
+								t('openregister', 'Cache cleared successfully'),
+							)
 							await this.loadCacheStats()
 						},
 						{

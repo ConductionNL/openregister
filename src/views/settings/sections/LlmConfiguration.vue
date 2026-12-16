@@ -2,7 +2,12 @@
 	<SettingsSection
 		id="section-llm"
 		:name="t('openregister', 'LLM configuration')"
-		:description="t('openregister', 'Configure Large Language Model settings for AI features')"
+		:description="
+			t(
+				'openregister',
+				'Configure Large Language Model settings for AI features',
+			)
+		"
 		:loading="loadingStats"
 		:loadingMessage="t('openregister', 'Loading LLM configuration…')">
 		<template #actions>
@@ -66,10 +71,21 @@
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				{{ t('openregister', 'Large Language Models (LLMs) power AI features such as semantic search, text generation, document summaries and content classification. When they are enabled, OpenRegister vectorizes objects and files for semantic search and adds AI-powered content understanding. Providers include OpenAI, Fireworks AI, Ollama (local) and Azure OpenAI.') }}
+				{{
+					t(
+						'openregister',
+						'Large Language Models (LLMs) power AI features such as semantic search, text generation, document summaries and content classification. When they are enabled, OpenRegister vectorizes objects and files for semantic search and adds AI-powered content understanding. Providers include OpenAI, Fireworks AI, Ollama (local) and Azure OpenAI.',
+					)
+				}}
 			</p>
 			<p class="main-description info-note">
-				<strong>📝 {{ t('openregister', 'Note:') }}</strong> {{ t('openregister', 'File vectorization requires text extraction. Large files are split into smaller chunks (text portions), which are turned into embeddings (vector representations) for semantic search. Without text extraction, files cannot be split into chunks and embeddings.') }}
+				<strong>📝 {{ t('openregister', 'Note:') }}</strong>
+				{{
+					t(
+						'openregister',
+						'File vectorization requires text extraction. Large files are split into smaller chunks (text portions), which are turned into embeddings (vector representations) for semantic search. Without text extraction, files cannot be split into chunks and embeddings.',
+					)
+				}}
 			</p>
 			<p class="toggle-status">
 				<strong>{{ t('openregister', 'Status') }}:</strong>
@@ -119,7 +135,9 @@
 				<p v-if="providerConfig.embeddingProvider" class="provider-name">
 					{{ getProviderDisplayName(providerConfig.embeddingProvider) }}
 				</p>
-				<p v-else class="not-configured">{{ t('openregister', 'Not configured') }}</p>
+				<p v-else class="not-configured">
+					{{ t('openregister', 'Not configured') }}
+				</p>
 				<p v-if="providerConfig.embeddingModel" class="model-info">
 					{{ providerConfig.embeddingModel }}
 				</p>
@@ -130,7 +148,9 @@
 				<p v-if="providerConfig.chatProvider" class="provider-name">
 					{{ getProviderDisplayName(providerConfig.chatProvider) }}
 				</p>
-				<p v-else class="not-configured">{{ t('openregister', 'Not configured') }}</p>
+				<p v-else class="not-configured">
+					{{ t('openregister', 'Not configured') }}
+				</p>
 				<p v-if="providerConfig.chatModel" class="model-info">
 					{{ providerConfig.chatModel }}
 				</p>
@@ -286,7 +306,9 @@
 				<div class="stat-value">
 					{{ formatNumber(chatStats.totalConversations) }}
 				</div>
-				<div class="stat-label">{{ t('openregister', 'Conversations') }}</div>
+				<div class="stat-label">
+					{{ t('openregister', 'Conversations') }}
+				</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
@@ -298,19 +320,25 @@
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.totalVectors) }}
 				</div>
-				<div class="stat-label">{{ t('openregister', 'Total vectors') }}</div>
+				<div class="stat-label">
+					{{ t('openregister', 'Total vectors') }}
+				</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.objectVectors) }}
 				</div>
-				<div class="stat-label">{{ t('openregister', 'Object embeddings') }}</div>
+				<div class="stat-label">
+					{{ t('openregister', 'Object embeddings') }}
+				</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.fileVectors) }}
 				</div>
-				<div class="stat-label">{{ t('openregister', 'File embeddings') }}</div>
+				<div class="stat-label">
+					{{ t('openregister', 'File embeddings') }}
+				</div>
 			</div>
 		</div>
 
@@ -830,7 +858,9 @@ export default {
 			this.refreshingDatabase = true
 			try {
 				await axios.post(
-					generateUrl('/apps/openregister/api/v1/settings/database/refresh'),
+					generateUrl(
+						'/apps/openregister/api/v1/settings/database/refresh',
+					),
 				)
 				await this.loadDatabaseInfo()
 				showSuccess(this.t('openregister', 'Database information refreshed'))

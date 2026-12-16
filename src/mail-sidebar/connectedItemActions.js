@@ -107,7 +107,11 @@ function taskBody(form, mail) {
 	return {
 		summary: title,
 		...(reference ? { description: reference } : {}),
-		...filledFields(form, { due: 'due', assignee: 'assignee', calendarId: 'calendarId' }),
+		...filledFields(form, {
+			due: 'due',
+			assignee: 'assignee',
+			calendarId: 'calendarId',
+		}),
 	}
 }
 
@@ -173,7 +177,10 @@ export function addRequest(kind, obj, form, mail) {
 		return null
 	}
 	return {
-		url: generateUrl(`/apps/openregister/api/objects/{register}/{schema}/{id}/${ENDPOINTS[kind]}`, route),
+		url: generateUrl(
+			`/apps/openregister/api/objects/{register}/{schema}/{id}/${ENDPOINTS[kind]}`,
+			route,
+		),
 		body,
 	}
 }

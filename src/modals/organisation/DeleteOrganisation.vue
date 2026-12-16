@@ -12,14 +12,16 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 		:showConfirm="!success"
 		:confirmDisabled="!canDelete"
 		:successText="t('openregister', 'Organisation successfully deleted')"
-		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:closeLabel="
+			success ? t('openregister', 'Close') : t('openregister', 'Cancel')
+		"
 		:confirmLabel="t('openregister', 'Delete organisation')"
 		@cancel="closeDialog"
 		@confirm="deleteOrganisation()">
 		<p v-if="!success && canDelete">
 			{{ t('openregister', 'Are you sure you want to permanently delete') }}
-			<b>{{ organisationStore.organisationItem?.name }}</b
-			>? {{ t('openregister', 'This action cannot be undone.') }}
+			<b>{{ organisationStore.organisationItem?.name }}</b>?
+			{{ t('openregister', 'This action cannot be undone.') }}
 		</p>
 		<p
 			v-if="
@@ -27,17 +29,38 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 				&& !canDelete
 				&& organisationStore.organisationItem?.isDefault
 			">
-			{{ t('openregister', 'The default organisation cannot be deleted, because the system needs it to work.') }}
+			{{
+				t(
+					'openregister',
+					'The default organisation cannot be deleted, because the system needs it to work.',
+				)
+			}}
 		</p>
 		<p v-if="!success && !canDelete && !isOwner">
-			{{ t('openregister', 'You can only delete organisations you own. You are not the owner of {name}.', { name: organisationStore.organisationItem?.name }) }}
+			{{
+				t(
+					'openregister',
+					'You can only delete organisations you own. You are not the owner of {name}.',
+					{ name: organisationStore.organisationItem?.name },
+				)
+			}}
 		</p>
 		<p v-if="!success && !canDelete && hasMembers">
-			{{ t('openregister', 'This organisation still has members. Remove all members before deleting it.') }}
+			{{
+				t(
+					'openregister',
+					'This organisation still has members. Remove all members before deleting it.',
+				)
+			}}
 			{{ t('openregister', 'Members ({count})', { count: memberCount }) }}
 		</p>
 		<p v-if="!success && !canDelete && isActiveOrganisation">
-			{{ t('openregister', 'Your active organisation cannot be deleted. Switch to another organisation first.') }}
+			{{
+				t(
+					'openregister',
+					'Your active organisation cannot be deleted. Switch to another organisation first.',
+				)
+			}}
 		</p>
 
 		<NcNoteCard v-if="!success && canDelete" type="warning">
@@ -46,9 +69,25 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 				{{ t('openregister', 'This will permanently delete:') }}
 			</p>
 			<ul>
-				<li>{{ t('openregister', 'The organisation and all its metadata') }}</li>
-				<li>{{ t('openregister', 'All registers, schemas and objects of this organisation') }}</li>
-				<li>{{ t('openregister', 'All audit trails and search history of this organisation') }}</li>
+				<li>
+					{{ t('openregister', 'The organisation and all its metadata') }}
+				</li>
+				<li>
+					{{
+						t(
+							'openregister',
+							'All registers, schemas and objects of this organisation',
+						)
+					}}
+				</li>
+				<li>
+					{{
+						t(
+							'openregister',
+							'All audit trails and search history of this organisation',
+						)
+					}}
+				</li>
 			</ul>
 		</NcNoteCard>
 	</ConfirmDialogFrame>
@@ -189,7 +228,10 @@ export default {
 			this.success = false
 			this.error =
 				error.message
-				|| t('openregister', 'An error occurred while deleting the organisation')
+				|| t(
+					'openregister',
+					'An error occurred while deleting the organisation',
+				)
 		},
 	},
 }

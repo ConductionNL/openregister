@@ -56,7 +56,13 @@ import ListTableStates from '../ListTableStates.vue'
 
 export default {
 	name: 'ConsumersIndex',
-	components: { CnDataTable, ConsumerGrantModal, ListTableStates, NcAppContent, NcButton },
+	components: {
+		CnDataTable,
+		ConsumerGrantModal,
+		ListTableStates,
+		NcAppContent,
+		NcButton,
+	},
 
 	data() {
 		return {
@@ -74,7 +80,11 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Name'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'userId', label: t('openregister', 'User') },
 				{ key: 'grant', label: t('openregister', 'Grant') },
 				{ key: 'expires', label: t('openregister', 'Expires') },
@@ -97,7 +107,9 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/consumers'))
+				const { data } = await axios.get(
+					generateUrl('/apps/openregister/api/v1/consumers'),
+				)
 				this.consumers = data?.results || []
 			} catch {
 				this.consumers = []
@@ -129,7 +141,9 @@ export default {
 			const grant = this.grantOf(consumer)
 			if (grant === null) return '—'
 			const scope = [...(grant.registers || []), ...(grant.schemas || [])]
-			return [(grant.verbs || []).join(', '), scope.join(', ')].filter((part) => part !== '').join(' · ')
+			return [(grant.verbs || []).join(', '), scope.join(', ')]
+				.filter((part) => part !== '')
+				.join(' · ')
 		},
 
 		/**

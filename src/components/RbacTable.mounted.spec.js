@@ -15,7 +15,8 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcCheckboxRadioSwitch',
 		props: ['modelValue', 'disabled'],
 		emits: ['update:modelValue'],
-		template: '<input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit(\'update:modelValue\', $event.target.checked)">',
+		template:
+			'<input type="checkbox" :checked="modelValue" :disabled="disabled" @change="$emit(\'update:modelValue\', $event.target.checked)">',
 	},
 	NcNoteCard: {
 		name: 'NcNoteCard',
@@ -61,7 +62,11 @@ function mountTable(props = {}) {
 function ticks(wrapper, rowClass) {
 	const row = wrapper
 		.findAll('tbody tr')
-		.find((tr) => tr.classes().includes(rowClass) || tr.find('.group-badge').text() === rowClass)
+		.find(
+			(tr) =>
+				tr.classes().includes(rowClass)
+				|| tr.find('.group-badge').text() === rowClass,
+		)
 	return row.findAll('input').map((i) => i.element.checked)
 }
 
@@ -79,17 +84,22 @@ describe('RbacTable mounted', () => {
 	})
 
 	it('narrows the plain groups to the organisation', () => {
-		const wrapper = mountTable({ organisationGroups: ['zeta', 'alpha', 'admin'] })
-		expect(wrapper.findAll('.group-row .group-badge').map((b) => b.text())).toEqual([
-			'Alpha',
-			'Zeta',
-		])
+		const wrapper = mountTable({
+			organisationGroups: ['zeta', 'alpha', 'admin'],
+		})
+		expect(
+			wrapper.findAll('.group-row .group-badge').map((b) => b.text()),
+		).toEqual(['Alpha', 'Zeta'])
 	})
 
 	it('ticks what the entity grants, and admin always', () => {
 		const wrapper = mountTable({
 			authorization: {
-				register: { create: ['public'], read: ['authenticated', 'alpha'], update: 'alpha' },
+				register: {
+					create: ['public'],
+					read: ['authenticated', 'alpha'],
+					update: 'alpha',
+				},
 			},
 		})
 		expect(ticks(wrapper, 'public-row')).toEqual([true, false, false, false])
@@ -121,9 +131,30 @@ describe('RbacTable mounted', () => {
 		await alphaRow.find('td:nth-child(5) input').setValue(true)
 		await wrapper.find('.user-row td:nth-child(2) input').setValue(true)
 		expect(wrapper.emitted('update')).toEqual([
-			[{ entityType: 'register', groupId: 'public', action: 'read', hasPermission: true }],
-			[{ entityType: 'register', groupId: 'alpha', action: 'delete', hasPermission: true }],
-			[{ entityType: 'register', groupId: 'authenticated', action: 'create', hasPermission: true }],
+			[
+				{
+					entityType: 'register',
+					groupId: 'public',
+					action: 'read',
+					hasPermission: true,
+				},
+			],
+			[
+				{
+					entityType: 'register',
+					groupId: 'alpha',
+					action: 'delete',
+					hasPermission: true,
+				},
+			],
+			[
+				{
+					entityType: 'register',
+					groupId: 'authenticated',
+					action: 'create',
+					hasPermission: true,
+				},
+			],
 		])
 	})
 

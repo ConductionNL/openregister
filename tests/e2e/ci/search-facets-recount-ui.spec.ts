@@ -26,7 +26,10 @@ const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 const REGISTER_TITLE = `Facetten herteld ${RUN}`
 const SCHEMA_TITLE = `Meldingen herteld ${RUN}`
 const STATUSES = ['nieuw', 'in_behandeling', 'afgehandeld']
@@ -41,12 +44,18 @@ const created: string[] = []
 async function clearDialogs(page: Page): Promise<void> {
 	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
 	if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
-		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await wizard
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 		await support.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 }
@@ -72,7 +81,9 @@ async function optionsOf(page: Page, index: number): Promise<string[]> {
 	await select(page, index).click()
 	const options = page.getByRole('option')
 	await expect(options.first()).toBeVisible()
-	const labels = (await options.allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim())
+	const labels = (await options.allTextContents()).map((text) =>
+		text.replace(/\s+/g, ' ').trim(),
+	)
 	await page.keyboard.press('Escape')
 	return labels
 }
@@ -83,14 +94,24 @@ async function openTable(page: Page): Promise<void> {
 	await clearDialogs(page)
 	await pick(page, 0, REGISTER_TITLE)
 	await pick(page, 1, SCHEMA_TITLE)
-	await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('table tbody tr').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	await expect(select(page, STATUS)).toBeVisible()
 }
 
 /** Wait for the list request that carries a filter, then for the table to settle. */
-async function choose(page: Page, index: number, optionText: RegExp, param: string): Promise<void> {
+async function choose(
+	page: Page,
+	index: number,
+	optionText: RegExp,
+	param: string,
+): Promise<void> {
 	const listUrl = new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}\\b`)
-	const sent = page.waitForResponse((res) => listUrl.test(res.url()) && decodeURIComponent(res.url()).includes(param))
+	const sent = page.waitForResponse(
+		(res) =>
+			listUrl.test(res.url()) && decodeURIComponent(res.url()).includes(param),
+	)
 	await select(page, index).click()
 	await page.getByRole('option').filter({ hasText: optionText }).click()
 	await sent
@@ -129,14 +150,27 @@ test.describe('facet recount on the Tables page', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `facetten-herteld-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: REGISTER_TITLE,
+				slug: `facetten-herteld-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		for (const status of STATUSES) {
 			for (let i = 0; i < PER_STATUS; i++) {
-				const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Melding ${status} ${i}`, status, wijk: i < 2 ? 'centrum' : 'noord' } })
+				const res = await api.post(
+					`${API}/objects/${registerId}/${schemaId}`,
+					{
+						data: {
+							title: `Melding ${status} ${i}`,
+							status,
+							wijk: i < 2 ? 'centrum' : 'noord',
+						},
+					},
+				)
 				expect(res.status(), await res.text()).toBe(201)
 				const body = await res.json()
 				created.push(String(body['@self']?.id ?? body.id))
@@ -153,13 +187,24 @@ test.describe('facet recount on the Tables page', () => {
 		await api.dispose()
 	})
 
-	test('choosing status nieuw recounts the wijk filter to the 6 meldingen left', async ({ page }) => {
+	test('choosing status nieuw recounts the wijk filter to the 6 meldingen left', async ({
+		page,
+	}) => {
 		// @e2e faceting-configuration::facet-counts-change-when-filters-change
 		await openTable(page)
-		expect(await optionsOf(page, WIJK)).toEqual(expect.arrayContaining(['centrum (6)', 'noord (12)']))
+		expect(await optionsOf(page, WIJK)).toEqual(
+			expect.arrayContaining(['centrum (6)', 'noord (12)']),
+		)
 
 		await choose(page, STATUS, /^\s*nieuw/, 'status')
-		await expect(page.getByText(`Showing ${PER_STATUS} of ${PER_STATUS}`)).toBeVisible()
-		await expect.poll(() => optionsOf(page, WIJK), 'the wijk counts cover only the 6 nieuw').toEqual(expect.arrayContaining(['centrum (2)', 'noord (4)']))
+		await expect(
+			page.getByText(`Showing ${PER_STATUS} of ${PER_STATUS}`),
+		).toBeVisible()
+		await expect
+			.poll(
+				() => optionsOf(page, WIJK),
+				'the wijk counts cover only the 6 nieuw',
+			)
+			.toEqual(expect.arrayContaining(['centrum (2)', 'noord (4)']))
 	})
 })

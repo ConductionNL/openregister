@@ -13,8 +13,12 @@ import App from './App.vue'
 import { initializeAppData } from './services/AppInitializationService.js'
 import { setupDashboardStoreWatchers } from './store/modules/dashboard.js'
 
-jest.mock('./services/AppInitializationService.js', () => ({ initializeAppData: jest.fn() }))
-jest.mock('./store/modules/dashboard.js', () => ({ setupDashboardStoreWatchers: jest.fn() }))
+jest.mock('./services/AppInitializationService.js', () => ({
+	initializeAppData: jest.fn(),
+}))
+jest.mock('./store/modules/dashboard.js', () => ({
+	setupDashboardStoreWatchers: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `${app}:${text}` }))
 const mockContinue = jest.fn()
 const mockRestart = jest.fn()
@@ -46,16 +50,22 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 // The app loads the object sidebar on demand, from the component's own module.
-jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({
-	__esModule: true,
-	default: {
-		name: 'CnObjectSidebar',
-		props: ['title', 'objectId', 'open', 'useRegistry'],
-		emits: ['update:open'],
-		render: () => null,
-	},
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({
+		__esModule: true,
+		default: {
+			name: 'CnObjectSidebar',
+			props: ['title', 'objectId', 'open', 'useRegistry'],
+			emits: ['update:open'],
+			render: () => null,
+		},
+	}),
+)
+jest.mock('./navigation/MainMenu.vue', () => ({
+	name: 'MainMenu',
+	render: () => null,
 }))
-jest.mock('./navigation/MainMenu.vue', () => ({ name: 'MainMenu', render: () => null }))
 jest.mock('./modals/Modals.vue', () => ({ name: 'Modals', render: () => null }))
 jest.mock('./dialogs/Dialogs.vue', () => ({ name: 'Dialogs', render: () => null }))
 jest.mock('./sidebars/SideBars.vue', () => {
@@ -108,7 +118,9 @@ describe('App', () => {
 
 	it('shows the object sidebar once a page activates the shared state', async () => {
 		const wrapper = mountApp()
-		expect(wrapper.findComponent({ name: 'CnObjectSidebar' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'CnObjectSidebar' }).exists()).toBe(
+			false,
+		)
 		const state = wrapper.findComponent({ name: 'SideBars' }).vm.state
 		state.active = true
 		state.title = 'Case 1'
@@ -117,7 +129,12 @@ describe('App', () => {
 		await flushPromises()
 		const sidebar = wrapper.findComponent({ name: 'CnObjectSidebar' })
 		expect(sidebar.props()).toEqual(
-			expect.objectContaining({ title: 'Case 1', objectId: 'o-1', open: true, useRegistry: true }),
+			expect.objectContaining({
+				title: 'Case 1',
+				objectId: 'o-1',
+				open: true,
+				useRegistry: true,
+			}),
 		)
 		sidebar.vm.$emit('update:open', false)
 		expect(state.open).toBe(false)
@@ -164,7 +181,10 @@ describe('App', () => {
 		})
 		root.walkthroughProgressValue = 3
 		expect(wrapper.vm.walkthroughSettings()).toEqual(
-			expect.objectContaining({ inProgress: true, restartLabel: 'Start over' }),
+			expect.objectContaining({
+				inProgress: true,
+				restartLabel: 'Start over',
+			}),
 		)
 	})
 
@@ -179,4 +199,3 @@ describe('App', () => {
 		expect(mockRestart).toHaveBeenCalledTimes(1)
 	})
 })
-

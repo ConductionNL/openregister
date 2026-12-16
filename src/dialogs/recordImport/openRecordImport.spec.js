@@ -28,7 +28,10 @@ describe('openRecordImport', () => {
 	})
 
 	it.each([
-		['a file that is not a record file', { file: { name: 'scan.pdf' }, register: 5, schema: 7 }],
+		[
+			'a file that is not a record file',
+			{ file: { name: 'scan.pdf' }, register: 5, schema: 7 },
+		],
 		['no register', { file: { name: 'people.csv' }, register: null, schema: 7 }],
 		['no schema', { file: { name: 'people.csv' }, register: 5, schema: '' }],
 	])('opens nothing for %s', (_, handoff) => {

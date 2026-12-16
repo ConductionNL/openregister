@@ -110,7 +110,8 @@ function watchState(self) {
 	return {
 		watching: self.watching === true,
 		notify: typeof self.watchNotify === 'boolean' ? self.watchNotify : null,
-		watcherCount: typeof self.watcherCount === 'number' ? self.watcherCount : null,
+		watcherCount:
+			typeof self.watcherCount === 'number' ? self.watcherCount : null,
 	}
 }
 
@@ -133,8 +134,11 @@ export function schemaNotifiesWatchers(schema) {
 		return false
 	}
 
-	return Object.values(rules).some((rule) => Array.isArray(rule?.recipients)
-		&& rule.recipients.some((recipient) => recipient?.watchers === true))
+	return Object.values(rules).some(
+		(rule) =>
+			Array.isArray(rule?.recipients)
+			&& rule.recipients.some((recipient) => recipient?.watchers === true),
+	)
 }
 
 /**
@@ -167,7 +171,9 @@ export function schemaMatches(schema, reference) {
  */
 export async function fetchRecordCan(address, fetchFn = globalThis.fetch) {
 	try {
-		const response = await fetchFn(`${objectUrl(address)}?_extend=@self.can`, { headers: apiHeaders() })
+		const response = await fetchFn(`${objectUrl(address)}?_extend=@self.can`, {
+			headers: apiHeaders(),
+		})
 		if (response.ok !== true) {
 			return null
 		}
@@ -196,7 +202,9 @@ function canOf(body) {
  * @return {string} The URL
  */
 function objectUrl(address) {
-	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
+	const parts = [address.register, address.schema, address.id].map(
+		encodeURIComponent,
+	)
 	return `/index.php/apps/openregister/api/v1/objects/${parts.join('/')}`
 }
 
@@ -238,7 +246,10 @@ export function readStateUrl(address) {
  */
 export async function sendReadState(address, method, fetchFn = globalThis.fetch) {
 	try {
-		const response = await fetchFn(readStateUrl(address), { method, headers: apiHeaders() })
+		const response = await fetchFn(readStateUrl(address), {
+			method,
+			headers: apiHeaders(),
+		})
 		// Read the (small) body: until it is read the browser keeps the
 		// request open, so a page-load measurement never sees it finish.
 		await response.text?.().catch(() => '')

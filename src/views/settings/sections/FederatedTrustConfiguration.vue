@@ -277,7 +277,12 @@ export default {
 				value: normaliseList(this.trust[field]),
 			})).filter((update) => differs(this.saved, update))
 			const allow = this.trust.allowUnverifiedBundles === true
-			if (differs(this.saved, { field: 'allowUnverifiedBundles', value: allow })) {
+			if (
+				differs(this.saved, {
+					field: 'allowUnverifiedBundles',
+					value: allow,
+				})
+			) {
 				updates.push({
 					field: 'allowUnverifiedBundles',
 					value: allow ? 'true' : '',

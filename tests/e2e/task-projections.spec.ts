@@ -103,9 +103,12 @@ async function createTask(
 async function readVtodo(request: APIRequestContext, uuid: string) {
 	let response = null
 	for (const name of ['personal', 'tasks']) {
-		response = await request.get(`${CALENDARS}/${name}/openregister-task-${uuid}.ics`, {
-			headers: { Accept: 'text/calendar' },
-		})
+		response = await request.get(
+			`${CALENDARS}/${name}/openregister-task-${uuid}.ics`,
+			{
+				headers: { Accept: 'text/calendar' },
+			},
+		)
 		if (response.status() === 200) {
 			calendarName = name
 			break

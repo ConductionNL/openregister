@@ -2,18 +2,49 @@
 	<SettingsSection
 		id="machine-credentials"
 		:name="t('openregister', 'Machine credentials')"
-		:description="t('openregister', 'Accounts another system uses to call the API. Each one belongs to a group, names a contact and can only do what its grant allows.')">
-		<form class="machine-credentials__form" data-test="machine-credential-form" @submit.prevent="create">
-			<NcTextField v-model="form.name" :label="t('openregister', 'Name')" data-test="mc-name" />
-			<NcTextField v-model="form.ownerGroup" :label="t('openregister', 'Group')" data-test="mc-owner-group" />
-			<NcTextField v-model="form.contactName" :label="t('openregister', 'Contact name')" data-test="mc-contact-name" />
-			<NcTextField v-model="form.contactEmail" type="email" :label="t('openregister', 'Email')" data-test="mc-contact-email" />
-			<NcTextField v-model="form.purpose" :label="t('openregister', 'Purpose')" data-test="mc-purpose" />
-			<NcTextField v-model="form.schemas" :label="t('openregister', 'Schemas')" data-test="mc-schemas" />
-			<NcTextField v-model="form.expiresAt" type="date" :label="t('openregister', 'Expires')" data-test="mc-expires" />
+		:description="
+			t(
+				'openregister',
+				'Accounts another system uses to call the API. Each one belongs to a group, names a contact and can only do what its grant allows.',
+			)
+		">
+		<form
+			class="machine-credentials__form"
+			data-test="machine-credential-form"
+			@submit.prevent="create">
+			<NcTextField
+				v-model="form.name"
+				:label="t('openregister', 'Name')"
+				data-test="mc-name" />
+			<NcTextField
+				v-model="form.ownerGroup"
+				:label="t('openregister', 'Group')"
+				data-test="mc-owner-group" />
+			<NcTextField
+				v-model="form.contactName"
+				:label="t('openregister', 'Contact name')"
+				data-test="mc-contact-name" />
+			<NcTextField
+				v-model="form.contactEmail"
+				type="email"
+				:label="t('openregister', 'Email')"
+				data-test="mc-contact-email" />
+			<NcTextField
+				v-model="form.purpose"
+				:label="t('openregister', 'Purpose')"
+				data-test="mc-purpose" />
+			<NcTextField
+				v-model="form.schemas"
+				:label="t('openregister', 'Schemas')"
+				data-test="mc-schemas" />
+			<NcTextField
+				v-model="form.expiresAt"
+				type="date"
+				:label="t('openregister', 'Expires')"
+				data-test="mc-expires" />
 			<div class="machine-credentials__verbs">
 				<NcCheckboxRadioSwitch
-v-for="verb in verbs"
+					v-for="verb in verbs"
 					:key="verb.id"
 					:modelValue="form.verbs.includes(verb.id)"
 					:data-test="`mc-verb-${verb.id}`"
@@ -21,7 +52,11 @@ v-for="verb in verbs"
 					{{ verb.label }}
 				</NcCheckboxRadioSwitch>
 			</div>
-			<NcButton variant="primary" type="submit" :disabled="saving" data-test="mc-create">
+			<NcButton
+				variant="primary"
+				type="submit"
+				:disabled="saving"
+				data-test="mc-create">
 				{{ t('openregister', 'Create') }}
 			</NcButton>
 		</form>
@@ -31,8 +66,17 @@ v-for="verb in verbs"
 		</p>
 
 		<NcNoteCard v-if="issuedToken" type="warning" data-test="mc-token-once">
-			<p>{{ t('openregister', 'This token will only be shown once. Copy it now.') }}</p>
-			<code class="machine-credentials__token" data-test="mc-token">{{ issuedToken }}</code>
+			<p>
+				{{
+					t(
+						'openregister',
+						'This token will only be shown once. Copy it now.',
+					)
+				}}
+			</p>
+			<code class="machine-credentials__token" data-test="mc-token">{{
+				issuedToken
+			}}</code>
 		</NcNoteCard>
 
 		<p v-if="state === 'loading'" class="machine-credentials__hint">
@@ -57,17 +101,24 @@ v-for="verb in verbs"
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="account in accounts" :key="account.uid" :data-test="`mc-row-${account.uid}`">
+				<tr
+					v-for="account in accounts"
+					:key="account.uid"
+					:data-test="`mc-row-${account.uid}`">
 					<td>{{ account.name }}</td>
 					<td>{{ account.ownerGroup }}</td>
-					<td>{{ account.contactName }} &lt;{{ account.contactEmail }}&gt;</td>
+					<td>
+						{{ account.contactName }} &lt;{{ account.contactEmail }}&gt;
+					</td>
 					<td>{{ grantSummary(account) }}</td>
 					<td>{{ formatDate(firstToken(account).expiresAt) }}</td>
 					<td>{{ formatLastUsed(firstToken(account).lastUsed) }}</td>
 					<td>
-						<span v-if="account.enabled === false">{{ t('openregister', 'Revoked') }}</span>
+						<span v-if="account.enabled === false">{{
+							t('openregister', 'Revoked')
+						}}</span>
 						<NcButton
-v-else
+							v-else
 							variant="error"
 							:data-test="`mc-revoke-${account.uid}`"
 							@click="revoke(account)">
@@ -84,7 +135,12 @@ v-else
 import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcNoteCard,
+	NcTextField,
+} from '@nextcloud/vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 
 const ENDPOINT = '/apps/openregister/api/admin/machine-credentials'
@@ -99,7 +155,10 @@ const ENDPOINT = '/apps/openregister/api/admin/machine-credentials'
  */
 function grantOf(form) {
 	const grant = { verbs: form.verbs }
-	const schemas = form.schemas.split(',').map((s) => s.trim()).filter(Boolean)
+	const schemas = form.schemas
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean)
 	if (schemas.length > 0) {
 		grant.schemas = schemas
 	}
@@ -182,7 +241,16 @@ export default {
 		 * @return {object} The form
 		 */
 		emptyForm() {
-			return { name: '', ownerGroup: '', contactName: '', contactEmail: '', purpose: '', schemas: '', expiresAt: '', verbs: ['read'] }
+			return {
+				name: '',
+				ownerGroup: '',
+				contactName: '',
+				contactEmail: '',
+				purpose: '',
+				schemas: '',
+				expiresAt: '',
+				verbs: ['read'],
+			}
 		},
 
 		/**
@@ -244,7 +312,10 @@ export default {
 			this.error = ''
 			this.issuedToken = ''
 			try {
-				const response = await axios.post(generateUrl(ENDPOINT), this.payload())
+				const response = await axios.post(
+					generateUrl(ENDPOINT),
+					this.payload(),
+				)
 				this.issuedToken = response?.data?.token ?? ''
 				this.form = this.emptyForm()
 				await this.load()
@@ -265,7 +336,9 @@ export default {
 		async revoke(account) {
 			this.error = ''
 			try {
-				await axios.delete(generateUrl(`${ENDPOINT}/${encodeURIComponent(account.uid)}`))
+				await axios.delete(
+					generateUrl(`${ENDPOINT}/${encodeURIComponent(account.uid)}`),
+				)
 				await this.load()
 			} catch (e) {
 				this.error = e?.response?.data?.error ?? String(e?.message ?? e)
@@ -309,7 +382,9 @@ export default {
 				return ''
 			}
 			const date = new Date(iso)
-			return Number.isNaN(date.getTime()) ? String(iso) : date.toLocaleDateString()
+			return Number.isNaN(date.getTime())
+				? String(iso)
+				: date.toLocaleDateString()
 		},
 
 		/**

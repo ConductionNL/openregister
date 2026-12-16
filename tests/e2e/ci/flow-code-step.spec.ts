@@ -37,9 +37,9 @@ interface TraceEntry {
 	itemsIn: number
 	itemsOut: number
 	report?: {
-		code?: { language: string, mode: string, source: string, sourceHash: string }
-		runner?: { itemsIn: number, itemsOut: number, durationMs: number }
-		lines?: Array<{ level: string, message: string }>
+		code?: { language: string; mode: string; source: string; sourceHash: string }
+		runner?: { itemsIn: number; itemsOut: number; durationMs: number }
+		lines?: Array<{ level: string; message: string }>
 	}
 }
 
@@ -66,8 +66,13 @@ test.describe('flow-code-step-in-a-sidecar: a code step through the runner', () 
 	})
 
 	test('a code step upper-cases a field and the run keeps what ran', async () => {
-		const probe = await admin.post(`${API}/flow-code/test`, { data: { source: 'return item', items: [{ naam: 'probe' }] } })
-		test.skip(probe.status() === 503, 'the flow-code-runner ExApp is not registered or not answering on this stack')
+		const probe = await admin.post(`${API}/flow-code/test`, {
+			data: { source: 'return item', items: [{ naam: 'probe' }] },
+		})
+		test.skip(
+			probe.status() === 503,
+			'the flow-code-runner ExApp is not registered or not answering on this stack',
+		)
 		expect(probe.status(), await probe.text()).toBe(200)
 
 		const created = await admin.post(`${API}/flows`, {
@@ -76,20 +81,32 @@ test.describe('flow-code-step-in-a-sidecar: a code step through the runner', () 
 				enabled: true,
 				nodes: [
 					{ id: 'start', type: 'openregister.trigger-manual', config: {} },
-					{ id: 'code', type: 'openregister.code', config: { source: SOURCE } },
+					{
+						id: 'code',
+						type: 'openregister.code',
+						config: { source: SOURCE },
+					},
 					{ id: 'end', type: 'openregister.end', config: {} },
 				],
-				edges: [{ id: 'e1', from: 'start', to: 'code' }, { id: 'e2', from: 'code', to: 'end' }],
+				edges: [
+					{ id: 'e1', from: 'start', to: 'code' },
+					{ id: 'e2', from: 'code', to: 'end' },
+				],
 			},
 		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		flow = (await created.json()).uuid
 
-		const res = await admin.post(`${API}/flows/${flow}/run`, { data: { sync: true, context: { payload: { naam: `sanne ${RUN}` } } } })
+		const res = await admin.post(`${API}/flows/${flow}/run`, {
+			data: { sync: true, context: { payload: { naam: `sanne ${RUN}` } } },
+		})
 		expect(res.status(), await res.text()).toBe(201)
 		const run = await res.json()
 		expect(['completed', 'stopped']).toContain(run.status)
-		expect(run.items.map((item: { json: object }) => item.json), 'the item comes out upper-cased').toEqual([{ naam: `SANNE ${RUN.toUpperCase()}` }])
+		expect(
+			run.items.map((item: { json: object }) => item.json),
+			'the item comes out upper-cased',
+		).toEqual([{ naam: `SANNE ${RUN.toUpperCase()}` }])
 
 		const stored = await admin.get(`${API}/flow-runs/${run.uuid}`)
 		expect(stored.status(), await stored.text()).toBe(200)
@@ -106,6 +123,9 @@ test.describe('flow-code-step-in-a-sidecar: a code step through the runner', () 
 			sourceHash: createHash('sha256').update(SOURCE).digest('hex'),
 		})
 		expect(step!.report?.runner?.itemsOut).toBe(1)
-		expect(step!.report?.lines?.map((line) => line.message), 'the line the code logged').toContain(`hoofdletters ${RUN}`)
+		expect(
+			step!.report?.lines?.map((line) => line.message),
+			'the line the code logged',
+		).toContain(`hoofdletters ${RUN}`)
 	})
 })

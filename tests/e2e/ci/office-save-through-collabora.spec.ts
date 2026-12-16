@@ -65,10 +65,18 @@ type OfficeSession = {
 	readOnly: boolean
 }
 
-type Version = { versionId: string; size: number; author: string; isCurrent: boolean }
+type Version = {
+	versionId: string
+	size: number
+	author: string
+	isCurrent: boolean
+}
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -102,7 +110,8 @@ test.describe('an object document saved through Collabora by the object rule', (
 	let fileId: number
 	let officeMissing = ''
 
-	const objectUrl = (suffix = '') => `${API}/objects/${registerId}/${schemaId}/${objectId}${suffix}`
+	const objectUrl = (suffix = '') =>
+		`${API}/objects/${registerId}/${schemaId}/${objectId}${suffix}`
 
 	/** The file's versions as one reader sees them. */
 	async function versions(ctx: APIRequestContext): Promise<Version[]> {
@@ -120,13 +129,17 @@ test.describe('an object document saved through Collabora by the object rule', (
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 		for (const uid of [OWNER, OTHER, OUTSIDER]) {
 			// 102 (already exists) is fine: seed.sh may have made the first two.
-			await admin.post('/ocs/v2.php/cloud/users?format=json', { form: { userid: uid, password: PASS } })
+			await admin.post('/ocs/v2.php/cloud/users?format=json', {
+				form: { userid: uid, password: PASS },
+			})
 		}
 		owner = await contextFor(OWNER, PASS)
 		other = await contextFor(OTHER, PASS)
 		outsider = await contextFor(OUTSIDER, PASS)
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e office ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e office ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
@@ -134,7 +147,9 @@ test.describe('an object document saved through Collabora by the object rule', (
 			data: {
 				title: `e2e office schema ${RUN}`,
 				description: 'e2e',
-				properties: { key: { type: 'string', title: 'Key', maxLength: 255 } },
+				properties: {
+					key: { type: 'string', title: 'Key', maxLength: 255 },
+				},
 				authorization: {
 					create: ['authenticated'],
 					read: [`user:${OWNER}`, `user:${OTHER}`],
@@ -146,7 +161,9 @@ test.describe('an object document saved through Collabora by the object rule', (
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
-		const obj = await owner.post(`${API}/objects/${registerId}/${schemaId}`, { data: { key: 'zaak' } })
+		const obj = await owner.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { key: 'zaak' },
+		})
 		expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
 		const body = await obj.json()
 		objectId = String(body['@self']?.id ?? body.id ?? body.uuid)
@@ -154,15 +171,23 @@ test.describe('an object document saved through Collabora by the object rule', (
 		const stored = await owner.post(objectUrl('/folder/upload'), {
 			multipart: {
 				path: '',
-				'files[]': { name: 'report.odt', mimeType: ODT_TYPE, buffer: fs.readFileSync(ODT) },
+				'files[]': {
+					name: 'report.odt',
+					mimeType: ODT_TYPE,
+					buffer: fs.readFileSync(ODT),
+				},
 			},
 		})
-		expect(stored.status(), `upload failed (files_antivirus configured?): ${await stored.text()}`).toBe(201)
+		expect(
+			stored.status(),
+			`upload failed (files_antivirus configured?): ${await stored.text()}`,
+		).toBe(201)
 		fileId = (await stored.json()).stored[0].id
 
 		const probe = await openOffice(owner)
 		if (probe.status() === 409) {
-			officeMissing = (await probe.json()).error ?? 'Nextcloud Office is not available'
+			officeMissing =
+				(await probe.json()).error ?? 'Nextcloud Office is not available'
 		}
 	})
 
@@ -178,21 +203,31 @@ test.describe('an object document saved through Collabora by the object rule', (
 		}
 	})
 
-	test('an update holder edits the document in Collabora and it is saved as a new version by them', async ({ browser }) => {
-		test.skip(officeMissing !== '', `needs Nextcloud Office with Collabora: ${officeMissing}`)
+	test('an update holder edits the document in Collabora and it is saved as a new version by them', async ({
+		browser,
+	}) => {
+		test.skip(
+			officeMissing !== '',
+			`needs Nextcloud Office with Collabora: ${officeMissing}`,
+		)
 
 		const before = await versions(owner)
 
 		const session = (await (await openOffice(owner)).json()) as OfficeSession
 		expect(session.readOnly).toBe(false)
-		const info = await owner.get(`${session.wopiSrc}?access_token=${session.token}`)
+		const info = await owner.get(
+			`${session.wopiSrc}?access_token=${session.token}`,
+		)
 		expect(info.status(), await info.text()).toBe(200)
 		const checkFileInfo = await info.json()
 		expect(checkFileInfo.UserCanWrite).toBe(true)
 		expect(checkFileInfo.UserId).toBe(OWNER)
 
 		// A clean context: the suite's admin session and Basic header would otherwise sign the page in as admin.
-		const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, extraHTTPHeaders: {} })
+		const context = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
+			extraHTTPHeaders: {},
+		})
 		const page = await context.newPage()
 		await signIn(page, OWNER)
 
@@ -201,42 +236,78 @@ test.describe('an object document saved through Collabora by the object rule', (
 			const w = window as unknown as { coolMessages: string[] }
 			w.coolMessages = []
 			window.addEventListener('message', (e) => {
-				w.coolMessages.push(typeof e.data === 'string' ? e.data : JSON.stringify(e.data))
+				w.coolMessages.push(
+					typeof e.data === 'string' ? e.data : JSON.stringify(e.data),
+				)
 			})
 		})
-		await page.goto(`${BASE}/index.php/apps/openregister/office/${registerId}/${schemaId}/${objectId}/${fileId}`)
+		await page.goto(
+			`${BASE}/index.php/apps/openregister/office/${registerId}/${schemaId}/${objectId}/${fileId}`,
+		)
 		await page.getByRole('button', { name: 'Open document' }).click()
 
-		const said = (id: string) => page.waitForFunction(
-			(id) => (window as unknown as { coolMessages: string[] }).coolMessages.some((m) => m.includes(id)),
-			id,
-			{ timeout: 120_000 },
-		)
+		const said = (id: string) =>
+			page.waitForFunction(
+				(id) =>
+					(
+						window as unknown as { coolMessages: string[] }
+					).coolMessages.some((m) => m.includes(id)),
+				id,
+				{ timeout: 120_000 },
+			)
 		await said('"Document_Loaded"')
 
 		const origin = new URL(session.urlSrc).origin
-		const post = (message: Record<string, unknown>) => page.evaluate(
-			({ message, origin }) => (document.getElementById('openregister-office-frame') as HTMLIFrameElement)
-				.contentWindow?.postMessage(JSON.stringify({ ...message, SendTime: Date.now() }), origin),
-			{ message, origin },
-		)
+		const post = (message: Record<string, unknown>) =>
+			page.evaluate(
+				({ message, origin }) =>
+					(
+						document.getElementById(
+							'openregister-office-frame',
+						) as HTMLIFrameElement
+					).contentWindow?.postMessage(
+						JSON.stringify({ ...message, SendTime: Date.now() }),
+						origin,
+					),
+				{ message, origin },
+			)
 		await post({ MessageId: 'Host_PostmessageReady' })
 		await post({
 			MessageId: 'Send_UNO_Command',
-			Values: { Command: '.uno:InsertText', Args: { Text: { type: 'string', value: `Aangepast door de behandelaar ${RUN}. ` } } },
+			Values: {
+				Command: '.uno:InsertText',
+				Args: {
+					Text: {
+						type: 'string',
+						value: `Aangepast door de behandelaar ${RUN}. `,
+					},
+				},
+			},
 		})
 		await said('"Modified":true')
-		await post({ MessageId: 'Action_Save', Values: { DontTerminateEdit: true, DontSaveIfUnmodified: false, Notify: true } })
+		await post({
+			MessageId: 'Action_Save',
+			Values: {
+				DontTerminateEdit: true,
+				DontSaveIfUnmodified: false,
+				Notify: true,
+			},
+		})
 		await said('"Action_Save_Resp"')
-		const saveResp = await page.evaluate(() => (window as unknown as { coolMessages: string[] }).coolMessages
-			.find((m) => m.includes('"Action_Save_Resp"')))
+		const saveResp = await page.evaluate(() =>
+			(window as unknown as { coolMessages: string[] }).coolMessages.find(
+				(m) => m.includes('"Action_Save_Resp"'),
+			),
+		)
 		expect(JSON.parse(String(saveResp)).Values.success).toBe(true)
 		await context.close()
 
 		const listed = await owner.get(objectUrl('/files'))
 		expect(listed.status()).toBe(200)
 		const files = JSON.stringify(await listed.json())
-		expect(files, 'the saved document keeps its file id').toContain(`"id":${fileId}`)
+		expect(files, 'the saved document keeps its file id').toContain(
+			`"id":${fileId}`,
+		)
 
 		// Read as the other reader: with no recorded author the listing falls back to the caller.
 		const after = await versions(other)
@@ -247,30 +318,46 @@ test.describe('an object document saved through Collabora by the object rule', (
 	})
 
 	test('a read-only holder gets a read-only session and a save with that token is refused', async () => {
-		test.skip(officeMissing !== '', `needs Nextcloud Office with Collabora: ${officeMissing}`)
+		test.skip(
+			officeMissing !== '',
+			`needs Nextcloud Office with Collabora: ${officeMissing}`,
+		)
 
 		const before = await versions(other)
 		const session = (await (await openOffice(other)).json()) as OfficeSession
 		expect(session.readOnly).toBe(true)
 
-		const info = await other.get(`${session.wopiSrc}?access_token=${session.token}`)
+		const info = await other.get(
+			`${session.wopiSrc}?access_token=${session.token}`,
+		)
 		expect(info.status(), await info.text()).toBe(200)
 		expect((await info.json()).UserCanWrite).toBe(false)
 
 		// What Collabora sends on save: PutFile on the WOPI contents route.
-		const put = await other.post(`${session.wopiSrc}/contents?access_token=${session.token}`, {
-			headers: { 'X-WOPI-Override': 'PUT', 'Content-Type': 'application/octet-stream' },
-			data: Buffer.from('overschreven door een lezer'),
-		})
+		const put = await other.post(
+			`${session.wopiSrc}/contents?access_token=${session.token}`,
+			{
+				headers: {
+					'X-WOPI-Override': 'PUT',
+					'Content-Type': 'application/octet-stream',
+				},
+				data: Buffer.from('overschreven door een lezer'),
+			},
+		)
 		expect(put.status(), await put.text()).toBeGreaterThanOrEqual(400)
 
 		const after = await versions(other)
 		expect(after.length, 'no version was added').toBe(before.length)
-		expect(after.find((v) => v.isCurrent)?.size).toBe(before.find((v) => v.isCurrent)?.size)
+		expect(after.find((v) => v.isCurrent)?.size).toBe(
+			before.find((v) => v.isCurrent)?.size,
+		)
 	})
 
 	test('a person who may not read the case gets 404 and no token', async () => {
-		test.skip(officeMissing !== '', `needs Nextcloud Office with Collabora: ${officeMissing}`)
+		test.skip(
+			officeMissing !== '',
+			`needs Nextcloud Office with Collabora: ${officeMissing}`,
+		)
 
 		const res = await openOffice(outsider)
 		expect(res.status()).toBe(404)

@@ -10,7 +10,12 @@
 			<PushStatus
 				v-if="pushStatus === 'not_installed'"
 				tone="info"
-				:label="t('openregister', 'Realtime push not available: the notify_push app is not installed')">
+				:label="
+					t(
+						'openregister',
+						'Realtime push not available: the notify_push app is not installed',
+					)
+				">
 				<p class="push-status__hint">
 					{{
 						t(
@@ -32,7 +37,9 @@
 			<PushStatus
 				v-else-if="pushStatus === 'unreachable'"
 				tone="warning"
-				:label="t('openregister', 'notify_push is installed but not yet active')">
+				:label="
+					t('openregister', 'notify_push is installed but not yet active')
+				">
 				<p class="push-status__hint">
 					{{
 						t(

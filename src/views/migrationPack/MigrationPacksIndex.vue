@@ -98,7 +98,9 @@
 					{{ formatDate(value) }}
 				</template>
 				<template #actions-header>
-					<span class="hidden-visually">{{ t('openregister', 'Actions') }}</span>
+					<span class="hidden-visually">{{
+						t('openregister', 'Actions')
+					}}</span>
 				</template>
 				<template #row-actions="{ row: pack }">
 					<div class="migration-packs__actions">
@@ -296,8 +298,16 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
-				{ key: 'packSlug', label: t('openregister', 'Slug'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Name'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'packSlug',
+					label: t('openregister', 'Slug'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'sourceFormat', label: t('openregister', 'Source format') },
 				{ key: 'version', label: t('openregister', 'Version') },
 				{ key: 'builtin', label: t('openregister', 'Built-in') },

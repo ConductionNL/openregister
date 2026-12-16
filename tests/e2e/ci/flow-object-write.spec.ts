@@ -75,12 +75,20 @@ async function addStep(page: Page, name: string, nth = 0): Promise<Locator> {
 	await press(
 		picker
 			.locator('[data-testid="flow-step-picker-item"]')
-			.filter({ has: page.locator('.cn-step-picker__name', { hasText: new RegExp(`^${name}$`) }) })
+			.filter({
+				has: page.locator('.cn-step-picker__name', {
+					hasText: new RegExp(`^${name}$`),
+				}),
+			})
 			.first(),
 	)
 	await expect(picker).toBeHidden()
 	await page.getByRole('button', { name: 'Fit the whole flow in view' }).click()
-	const node = page.locator('.cn-flow-node', { hasText: new RegExp(`^\\s*${name.slice(0, 18)}`) }).nth(nth)
+	const node = page
+		.locator('.cn-flow-node', {
+			hasText: new RegExp(`^\\s*${name.slice(0, 18)}`),
+		})
+		.nth(nth)
 	await expect(node, `the ${name} step did not reach the canvas`).toBeVisible()
 
 	return node
@@ -110,13 +118,23 @@ async function editNode(page: Page, node: Locator, title: string): Promise<Locat
  * @param label The select's label.
  * @param option The option's text.
  */
-async function choose(page: Page, dialog: Locator, label: string, option: string): Promise<void> {
+async function choose(
+	page: Page,
+	dialog: Locator,
+	label: string,
+	option: string,
+): Promise<void> {
 	const select = dialog.getByRole('combobox', { name: label })
 	await select.click()
 	await select.fill(option)
-	await expect(page.locator('.vs__dropdown-option', { hasText: option }).first()).toBeVisible({ timeout: 15_000 })
+	await expect(
+		page.locator('.vs__dropdown-option', { hasText: option }).first(),
+	).toBeVisible({ timeout: 15_000 })
 	await select.press('Enter')
-	await expect(dialog.locator('.vs__selected', { hasText: option }).first(), `${label} did not take ${option}`).toBeVisible()
+	await expect(
+		dialog.locator('.vs__selected', { hasText: option }).first(),
+		`${label} did not take ${option}`,
+	).toBeVisible()
 }
 
 /** One object trigger of a flow: the event's label and the schema's title. */
@@ -134,11 +152,19 @@ interface TriggerSpec {
  * @param admin An API context, to read the saved flow back.
  * @return The flow's uuid.
  */
-async function drawFlow(page: Page, triggers: TriggerSpec[], writeConfig: Record<string, unknown>, admin: APIRequestContext): Promise<string> {
+async function drawFlow(
+	page: Page,
+	triggers: TriggerSpec[],
+	writeConfig: Record<string, unknown>,
+	admin: APIRequestContext,
+): Promise<string> {
 	await page.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -150,7 +176,12 @@ async function drawFlow(page: Page, triggers: TriggerSpec[], writeConfig: Record
 	let flowUuid = ''
 	let createError = ''
 	page.on('response', async (response) => {
-		if (response.request().method() === 'POST' && /\/apps\/openregister\/api(\/v1)?\/flows$/.test(new URL(response.url()).pathname)) {
+		if (
+			response.request().method() === 'POST'
+			&& /\/apps\/openregister\/api(\/v1)?\/flows$/.test(
+				new URL(response.url()).pathname,
+			)
+		) {
 			const text = await response.text().catch(() => '')
 			if (response.status() === 201) {
 				flowUuid = String(JSON.parse(text)?.id ?? '')
@@ -160,14 +191,20 @@ async function drawFlow(page: Page, triggers: TriggerSpec[], writeConfig: Record
 		}
 	})
 
-	await page.goto('/index.php/apps/openregister/flows', { waitUntil: 'domcontentloaded' })
-	const newFlow = page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })
+	await page.goto('/index.php/apps/openregister/flows', {
+		waitUntil: 'domcontentloaded',
+	})
+	const newFlow = page
+		.getByTestId('cn-cta-primary')
+		.filter({ hasText: 'New flow' })
 	await expect(newFlow).toBeVisible({ timeout: 30_000 })
 	await newFlow.click()
 
 	const toolbar = page.getByRole('toolbar', { name: 'Flow editor' })
 	const save = toolbar.getByRole('button', { name: 'Save', exact: true })
-	await expect(save, 'the editor never initialised').toBeEnabled({ timeout: 30_000 })
+	await expect(save, 'the editor never initialised').toBeEnabled({
+		timeout: 30_000,
+	})
 
 	const triggerNodes: Locator[] = []
 	for (const [index, trigger] of triggers.entries()) {
@@ -185,7 +222,9 @@ async function drawFlow(page: Page, triggers: TriggerSpec[], writeConfig: Record
 	const write = await addStep(page, 'Write an object')
 	const writeForm = await editNode(page, write, 'Write an object')
 	await writeForm.locator('summary', { hasText: 'Advanced: edit as JSON' }).click()
-	await writeForm.getByRole('textbox', { name: 'Configuration (JSON)' }).fill(JSON.stringify(writeConfig, null, 2))
+	await writeForm
+		.getByRole('textbox', { name: 'Configuration (JSON)' })
+		.fill(JSON.stringify(writeConfig, null, 2))
 	await expect(writeForm.getByText('Not valid JSON')).toHaveCount(0)
 	await press(writeForm.getByRole('button', { name: 'Done' }))
 	await expect(writeForm).toBeHidden()
@@ -206,31 +245,54 @@ async function drawFlow(page: Page, triggers: TriggerSpec[], writeConfig: Record
 	}
 	await write.press('c')
 	await end.press('c')
-	await expect(page.locator('.vue-flow__edge'), 'the connections did not reach the canvas').toHaveCount(triggerNodes.length + 1)
+	await expect(
+		page.locator('.vue-flow__edge'),
+		'the connections did not reach the canvas',
+	).toHaveCount(triggerNodes.length + 1)
 
 	// Run immediately instead of queueing, from the flow's own settings.
 	const menu = page.locator('.app-sidebar-header__menu button').first()
 	await press(menu)
-	await press(page.getByRole('menuitem', { name: 'Edit flow', exact: true }).first())
+	await press(
+		page.getByRole('menuitem', { name: 'Edit flow', exact: true }).first(),
+	)
 	const settings = page.locator('[data-testid="flow-settings-modal"]')
 	await expect(settings).toBeVisible()
-	await settings.getByRole('textbox', { name: 'Name' }).fill(`e2e object write ${RUN}`)
+	await settings
+		.getByRole('textbox', { name: 'Name' })
+		.fill(`e2e object write ${RUN}`)
 	await settings.getByText('Run immediately instead of queueing').click()
 	await expect(settings.locator('input[type="checkbox"]').first()).toBeChecked()
 	await page.keyboard.press('Escape')
 	await expect(settings).toBeHidden()
 
 	await press(save)
-	await expect.poll(() => flowUuid || createError, { message: 'the flow was never created', timeout: 15_000 }).not.toBe('')
+	await expect
+		.poll(() => flowUuid || createError, {
+			message: 'the flow was never created',
+			timeout: 15_000,
+		})
+		.not.toBe('')
 	expect(createError, 'the flow was not created').toBe('')
 	expect(flowUuid).toMatch(/^[0-9a-f-]{8,}$/)
 	// Settle: the saved document must carry the sync mode before it is read back.
-	await expect.poll(async () => (await (await admin.get(`${API}/flows/${flowUuid}`)).json()).executionMode, { timeout: 15_000 }).toBe('sync')
+	await expect
+		.poll(
+			async () =>
+				(await (await admin.get(`${API}/flows/${flowUuid}`)).json())
+					.executionMode,
+			{ timeout: 15_000 },
+		)
+		.toBe('sync')
 
 	// Saved as drawn: the write step carries the configuration typed in, and the flow runs immediately.
 	const stored = await (await admin.get(`${API}/flows/${flowUuid}`)).json()
-	expect(stored.executionMode, 'the flow was not saved to run immediately').toBe('sync')
-	const storedWrite = (stored.nodes ?? []).find((node: Record<string, unknown>) => node.type === 'openregister.object-write')
+	expect(stored.executionMode, 'the flow was not saved to run immediately').toBe(
+		'sync',
+	)
+	const storedWrite = (stored.nodes ?? []).find(
+		(node: Record<string, unknown>) => node.type === 'openregister.object-write',
+	)
 	expect(storedWrite, 'the saved flow has no object-write step').toBeTruthy()
 	expect(storedWrite.config.operation).toBe(writeConfig.operation)
 	expect(storedWrite.config.match).toEqual(writeConfig.match)
@@ -238,24 +300,35 @@ async function drawFlow(page: Page, triggers: TriggerSpec[], writeConfig: Record
 	await press(menu)
 	await press(page.getByRole('menuitem', { name: 'Enable', exact: true }).first())
 	const updated = page.waitForResponse(
-		(response) => ['PUT', 'PATCH'].includes(response.request().method())
-			&& new RegExp(`/apps/openregister/api(/v1)?/flows/${flowUuid}`).test(new URL(response.url()).pathname),
+		(response) =>
+			['PUT', 'PATCH'].includes(response.request().method())
+			&& new RegExp(`/apps/openregister/api(/v1)?/flows/${flowUuid}`).test(
+				new URL(response.url()).pathname,
+			),
 		{ timeout: 15_000 },
 	)
 	await press(save)
-	expect((await updated).status(), 'switching the flow on was not saved').toBeLessThan(300)
+	expect(
+		(await updated).status(),
+		'switching the flow on was not saved',
+	).toBeLessThan(300)
 
 	const publish = page.locator('[data-testid="flow-publish"]')
 	if (await publish.isVisible().catch(() => false)) {
 		await press(publish.locator('button').first())
 	} else {
 		await press(menu)
-		await press(page.getByRole('menuitem', { name: 'Publish', exact: true }).first())
+		await press(
+			page.getByRole('menuitem', { name: 'Publish', exact: true }).first(),
+		)
 	}
 	const publishDialog = page.locator('[data-testid="flow-publish-dialog"]')
 	await expect(publishDialog).toBeVisible({ timeout: 10_000 })
 	await press(publishDialog.locator('[data-testid="flow-publish-confirm"]'))
-	await expect(page.locator('[data-testid="flow-lifecycle"]')).toHaveText('Published', { timeout: 15_000 })
+	await expect(page.locator('[data-testid="flow-lifecycle"]')).toHaveText(
+		'Published',
+		{ timeout: 15_000 },
+	)
 	const live = await (await admin.get(`${API}/flows/${flowUuid}`)).json()
 	expect(live.enabled, 'the published flow is not switched on').toBe(true)
 
@@ -274,25 +347,45 @@ test.describe('or-flow-object-write-node: the seed flows, drawn on the canvas', 
 	const flows: string[] = []
 
 	/** The records of one schema, as returned by the list. */
-	async function list(schema: string, query = ''): Promise<Array<Record<string, any>>> {
-		const res = await admin.get(`${API}/objects/${registerId}/${schemas[schema]}?_limit=50${query}`)
+	async function list(
+		schema: string,
+		query = '',
+	): Promise<Array<Record<string, any>>> {
+		const res = await admin.get(
+			`${API}/objects/${registerId}/${schemas[schema]}?_limit=50${query}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		return (await res.json()).results ?? []
 	}
 
 	/** Create a record and return its id. */
-	async function create(schema: string, data: Record<string, unknown>): Promise<string> {
-		const res = await admin.post(`${API}/objects/${registerId}/${schemas[schema]}`, { data })
-		expect(res.ok(), `create in ${schema} failed: ${await res.text()}`).toBeTruthy()
+	async function create(
+		schema: string,
+		data: Record<string, unknown>,
+	): Promise<string> {
+		const res = await admin.post(
+			`${API}/objects/${registerId}/${schemas[schema]}`,
+			{ data },
+		)
+		expect(
+			res.ok(),
+			`create in ${schema} failed: ${await res.text()}`,
+		).toBeTruthy()
 		return idOf(await res.json())
 	}
 
 	/** The newest run of a flow: its status and error. */
-	async function lastRun(flowUuid: string): Promise<{ status: string, outcome: string, error: string }> {
+	async function lastRun(
+		flowUuid: string,
+	): Promise<{ status: string; outcome: string; error: string }> {
 		const res = await admin.get(`${API}/flow-runs?flowId=${flowUuid}&limit=1`)
 		expect(res.status()).toBe(200)
 		const row = ((await res.json()).results ?? [])[0] ?? {}
-		return { status: String(row.status ?? ''), outcome: String(row.outcome ?? ''), error: String(row.error ?? '') }
+		return {
+			status: String(row.status ?? ''),
+			outcome: String(row.outcome ?? ''),
+			error: String(row.error ?? ''),
+		}
 	}
 
 	test.beforeAll(async () => {
@@ -305,27 +398,49 @@ test.describe('or-flow-object-write-node: the seed flows, drawn on the canvas', 
 			},
 		})
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: REGISTER, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: REGISTER, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
 		const shapes: Record<string, Record<string, unknown>> = {
 			source: { name: { type: 'string', maxLength: 255 } },
-			cache: { sourceId: { type: 'string' }, sourceSystem: { type: 'string' }, title: { type: 'string' } },
+			cache: {
+				sourceId: { type: 'string' },
+				sourceSystem: { type: 'string' },
+				title: { type: 'string' },
+			},
 			retirement: { retiredId: { type: 'string' } },
-			finding: { title: { type: 'string' }, triageVerdict: { type: 'string' }, triageRationale: { type: 'string' } },
-			verdict: { finding: { type: 'string' }, verdict: { type: 'string' }, rationale: { type: 'string' } },
+			finding: {
+				title: { type: 'string' },
+				triageVerdict: { type: 'string' },
+				triageRationale: { type: 'string' },
+			},
+			verdict: {
+				finding: { type: 'string' },
+				verdict: { type: 'string' },
+				rationale: { type: 'string' },
+			},
 		}
 		for (const [key, properties] of Object.entries(shapes)) {
-			const sch = await admin.post(`${API}/schemas`, { data: { title: `e2e ${key} ${RUN}`, description: 'e2e', properties } })
-			expect(sch.ok(), `schema ${key} create failed: ${await sch.text()}`).toBeTruthy()
+			const sch = await admin.post(`${API}/schemas`, {
+				data: { title: `e2e ${key} ${RUN}`, description: 'e2e', properties },
+			})
+			expect(
+				sch.ok(),
+				`schema ${key} create failed: ${await sch.text()}`,
+			).toBeTruthy()
 			schemas[key] = String((await sch.json()).id)
 		}
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
 			data: { title: REGISTER, schemas: Object.values(schemas).map(Number) },
 		})
-		expect(linked.ok(), `linking the schemas failed: ${await linked.text()}`).toBeTruthy()
+		expect(
+			linked.ok(),
+			`linking the schemas failed: ${await linked.text()}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -343,47 +458,73 @@ test.describe('or-flow-object-write-node: the seed flows, drawn on the canvas', 
 
 	// @e2e flow-object-write-node::upsert-inserts-when-nothing-matches
 	// @e2e flow-object-write-node::upsert-updates-when-a-match-exists
-	test('a composite-match upsert keeps one cache entry per source record', async ({ page }) => {
-		const flow = await drawFlow(page, [
-			{ event: 'An object is created', schema: `e2e source ${RUN}` },
-			{ event: 'An object is updated', schema: `e2e source ${RUN}` },
-		], {
-			register: registerId,
-			schema: schemas.cache,
-			operation: 'upsert',
-			match: [
-				{ property: 'sourceId', value: '{{id}}' },
-				{ property: 'sourceSystem', value: 'example-source' },
+	test('a composite-match upsert keeps one cache entry per source record', async ({
+		page,
+	}) => {
+		const flow = await drawFlow(
+			page,
+			[
+				{ event: 'An object is created', schema: `e2e source ${RUN}` },
+				{ event: 'An object is updated', schema: `e2e source ${RUN}` },
 			],
-			fields: { sourceId: '{{id}}', sourceSystem: 'example-source', title: '{{name}}' },
-		}, admin)
+			{
+				register: registerId,
+				schema: schemas.cache,
+				operation: 'upsert',
+				match: [
+					{ property: 'sourceId', value: '{{id}}' },
+					{ property: 'sourceSystem', value: 'example-source' },
+				],
+				fields: {
+					sourceId: '{{id}}',
+					sourceSystem: 'example-source',
+					title: '{{name}}',
+				},
+			},
+			admin,
+		)
 		flows.push(flow)
 
 		const source = await create('source', { name: `Alpha ${RUN}` })
 		let entries = await list('cache')
-		expect(entries.map((entry) => [entry.sourceId, entry.title])).toEqual([[source, `Alpha ${RUN}`]])
-		expect((await lastRun(flow)).outcome, (await lastRun(flow)).error).toBe('completed')
+		expect(entries.map((entry) => [entry.sourceId, entry.title])).toEqual([
+			[source, `Alpha ${RUN}`],
+		])
+		expect((await lastRun(flow)).outcome, (await lastRun(flow)).error).toBe(
+			'completed',
+		)
 
-		const changed = await admin.put(`${API}/objects/${registerId}/${schemas.source}/${source}`, { data: { name: `Alpha renamed ${RUN}` } })
+		const changed = await admin.put(
+			`${API}/objects/${registerId}/${schemas.source}/${source}`,
+			{ data: { name: `Alpha renamed ${RUN}` } },
+		)
 		expect(changed.ok(), await changed.text()).toBeTruthy()
 		entries = await list('cache')
-		expect(entries.map((entry) => [entry.sourceId, entry.title]), 'the update added an entry instead of updating it').toEqual([[source, `Alpha renamed ${RUN}`]])
+		expect(
+			entries.map((entry) => [entry.sourceId, entry.title]),
+			'the update added an entry instead of updating it',
+		).toEqual([[source, `Alpha renamed ${RUN}`]])
 	})
 
-	test('a guarded delete evicts the entry, and a re-run finds nothing and still completes', async ({ page }) => {
-		const flow = await drawFlow(page, [
-			{ event: 'An object is created', schema: `e2e retirement ${RUN}` },
-		], {
-			register: registerId,
-			schema: schemas.cache,
-			operation: 'delete',
-			confirmDelete: true,
-			onNoMatch: 'skip',
-			match: [
-				{ property: 'sourceId', value: '{{retiredId}}' },
-				{ property: 'sourceSystem', value: 'example-source' },
-			],
-		}, admin)
+	test('a guarded delete evicts the entry, and a re-run finds nothing and still completes', async ({
+		page,
+	}) => {
+		const flow = await drawFlow(
+			page,
+			[{ event: 'An object is created', schema: `e2e retirement ${RUN}` }],
+			{
+				register: registerId,
+				schema: schemas.cache,
+				operation: 'delete',
+				confirmDelete: true,
+				onNoMatch: 'skip',
+				match: [
+					{ property: 'sourceId', value: '{{retiredId}}' },
+					{ property: 'sourceSystem', value: 'example-source' },
+				],
+			},
+			admin,
+		)
 		flows.push(flow)
 
 		const [entry] = await list('cache')
@@ -394,37 +535,62 @@ test.describe('or-flow-object-write-node: the seed flows, drawn on the canvas', 
 		expect((await lastRun(flow)).outcome).toBe('completed')
 
 		// Soft-deleted, not removed: the row is still there for those who may see deleted objects.
-		const gone = await admin.get(`${API}/objects/${registerId}/${schemas.cache}/${idOf(entry)}`)
-		expect(gone.status(), 'a read of the evicted entry should answer as deleted').toBe(404)
+		const gone = await admin.get(
+			`${API}/objects/${registerId}/${schemas.cache}/${idOf(entry)}`,
+		)
+		expect(
+			gone.status(),
+			'a read of the evicted entry should answer as deleted',
+		).toBe(404)
 
 		await create('retirement', { retiredId: entry.sourceId })
 		const rerun = await lastRun(flow)
-		expect(rerun.outcome, `the second eviction did not complete: ${rerun.error}`).toBe('completed')
+		expect(
+			rerun.outcome,
+			`the second eviction did not complete: ${rerun.error}`,
+		).toBe('completed')
 	})
 
 	// @e2e flow-object-write-node::unmapped-fields-survive-an-update
 	// @e2e flow-object-write-node::a-single-pair-match-still-works
-	test('an update records a triage verdict and leaves the unnamed title alone', async ({ page }) => {
-		const flow = await drawFlow(page, [
-			{ event: 'An object is created', schema: `e2e verdict ${RUN}` },
-		], {
-			register: registerId,
-			schema: schemas.finding,
-			operation: 'update',
-			match: [{ property: 'uuid', value: '{{finding}}' }],
-			fields: { triageVerdict: '{{verdict}}', triageRationale: '{{rationale}}' },
-		}, admin)
+	test('an update records a triage verdict and leaves the unnamed title alone', async ({
+		page,
+	}) => {
+		const flow = await drawFlow(
+			page,
+			[{ event: 'An object is created', schema: `e2e verdict ${RUN}` }],
+			{
+				register: registerId,
+				schema: schemas.finding,
+				operation: 'update',
+				match: [{ property: 'uuid', value: '{{finding}}' }],
+				fields: {
+					triageVerdict: '{{verdict}}',
+					triageRationale: '{{rationale}}',
+				},
+			},
+			admin,
+		)
 		flows.push(flow)
 
 		const finding = await create('finding', { title: `Example finding ${RUN}` })
-		await create('verdict', { finding, verdict: 'duplicate', rationale: 'Matches example-finding-0001.' })
+		await create('verdict', {
+			finding,
+			verdict: 'duplicate',
+			rationale: 'Matches example-finding-0001.',
+		})
 
-		const res = await admin.get(`${API}/objects/${registerId}/${schemas.finding}/${finding}`)
+		const res = await admin.get(
+			`${API}/objects/${registerId}/${schemas.finding}/${finding}`,
+		)
 		expect(res.status()).toBe(200)
 		const body = await res.json()
 		expect(body.triageVerdict).toBe('duplicate')
 		expect(body.triageRationale).toBe('Matches example-finding-0001.')
-		expect(body.title, 'the update nulled a property the mapping did not name').toBe(`Example finding ${RUN}`)
+		expect(
+			body.title,
+			'the update nulled a property the mapping did not name',
+		).toBe(`Example finding ${RUN}`)
 		expect((await lastRun(flow)).outcome).toBe('completed')
 	})
 })

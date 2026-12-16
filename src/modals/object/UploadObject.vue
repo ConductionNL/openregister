@@ -57,12 +57,17 @@ import {
 
 		<div v-if="!success" class="formContainer">
 			<div v-if="registers?.value?.id && success === null">
-				<b>{{ t('openregister', 'Register:') }}</b> {{ registers.value.label }}
-				<NcButton @click="registers.value = null"> {{ t('openregister', 'Edit register') }} </NcButton>
+				<b>{{ t('openregister', 'Register:') }}</b>
+				{{ registers.value.label }}
+				<NcButton @click="registers.value = null">
+					{{ t('openregister', 'Edit register') }}
+				</NcButton>
 			</div>
 			<div v-if="schemas.value?.id && success === null">
 				<b>{{ t('openregister', 'Schema:') }}</b> {{ schemas.value.label }}
-				<NcButton @click="schemas.value = null"> {{ t('openregister', 'Edit schema') }} </NcButton>
+				<NcButton @click="schemas.value = null">
+					{{ t('openregister', 'Edit schema') }}
+				</NcButton>
 			</div>
 
 			<!-- STAGE 1 -->
@@ -121,12 +126,7 @@ import {
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import CodeMirror from 'vue-codemirror6'
 import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
 import AutoFix from 'vue-material-design-icons/AutoFix.vue'
@@ -330,7 +330,8 @@ export default {
 		showUploadFailure(error) {
 			this.success = false
 			this.error =
-				error.message || t('openregister', 'An error occurred while uploading the object')
+				error.message
+				|| t('openregister', 'An error occurred while uploading the object')
 		},
 
 		/**

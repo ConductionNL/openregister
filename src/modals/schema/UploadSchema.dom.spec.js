@@ -12,8 +12,23 @@ import { mount } from '@vue/test-utils'
 import UploadSchema from './UploadSchema.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, t: (app, s) => s }))
-jest.mock('@codemirror/lang-json', () => ({ json: () => ({}), jsonParseLinter: () => () => [] }))
-jest.mock('vue-codemirror6', () => { const { h } = jest.requireActual('vue'); return { __esModule: true, default: { name: 'CodeMirror', props: ['modelValue'], render() { return h('textarea', { class: 'cm', value: this.modelValue }) } } } })
+jest.mock('@codemirror/lang-json', () => ({
+	json: () => ({}),
+	jsonParseLinter: () => () => [],
+}))
+jest.mock('vue-codemirror6', () => {
+	const { h } = jest.requireActual('vue')
+	return {
+		__esModule: true,
+		default: {
+			name: 'CodeMirror',
+			props: ['modelValue'],
+			render() {
+				return h('textarea', { class: 'cm', value: this.modelValue })
+			},
+		},
+	}
+})
 jest.mock('../../services/getTheme.js', () => ({ getTheme: () => 'light' }))
 
 /**
@@ -28,23 +43,72 @@ function mockLibrary() {
 		props: ['disabled', 'variant', 'type'],
 		emits: ['click'],
 		render() {
-			return h(tag, { class: name, disabled: this.disabled || undefined, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				tag,
+				{
+					class: name,
+					disabled: this.disabled || undefined,
+					onClick: () => this.$emit('click'),
+				},
+				this.$slots.default?.(),
+			)
 		},
 	})
 	return {
 		__esModule: true,
-		NcDialog: { name: 'NcDialog', render() { return h('div', { class: 'NcDialog' }, [this.$slots.default?.(), this.$slots.actions?.()]) } },
+		NcDialog: {
+			name: 'NcDialog',
+			render() {
+				return h('div', { class: 'NcDialog' }, [
+					this.$slots.default?.(),
+					this.$slots.actions?.(),
+				])
+			},
+		},
 		NcTextField: stub('NcTextField'),
 		NcButton: stub('NcButton', 'button'),
 		NcLoadingIcon: stub('NcLoadingIcon'),
-		NcNoteCard: { name: 'NcNoteCard', props: ['type'], render() { return h('div', { class: 'note-' + this.type }, this.$slots.default?.()) } },
+		NcNoteCard: {
+			name: 'NcNoteCard',
+			props: ['type'],
+			render() {
+				return h(
+					'div',
+					{ class: 'note-' + this.type },
+					this.$slots.default?.(),
+				)
+			},
+		},
 	}
 }
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue', () => ({ ...jest.requireActual('vue'), ...mockLibrary() }))
-jest.mock('../../components/shared/CloseCancelButton.vue', () => { const { h } = jest.requireActual('vue'); return { __esModule: true, default: { name: 'CloseCancelButton', props: ['label'], emits: ['click'], render() { return h('button', { class: 'close', onClick: () => this.$emit('click') }, this.label) } } } })
-jest.mock('vue-material-design-icons/AutoFix.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Upload.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('../../components/shared/CloseCancelButton.vue', () => {
+	const { h } = jest.requireActual('vue')
+	return {
+		__esModule: true,
+		default: {
+			name: 'CloseCancelButton',
+			props: ['label'],
+			emits: ['click'],
+			render() {
+				return h(
+					'button',
+					{ class: 'close', onClick: () => this.$emit('click') },
+					this.label,
+				)
+			},
+		},
+	}
+})
+jest.mock('vue-material-design-icons/AutoFix.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Upload.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { modal: 'uploadSchema', setModal: jest.fn() },
 	schemaStore: { uploadSchema: jest.fn() },
@@ -97,13 +161,17 @@ describe('UploadSchema as it renders', () => {
 	it('replaces the form with the success note once uploaded', () => {
 		const wrapper = mountDialog({ success: true })
 
-		expect(wrapper.find('.note-success').text()).toBe('Schema successfully uploaded')
+		expect(wrapper.find('.note-success').text()).toBe(
+			'Schema successfully uploaded',
+		)
 		expect(wrapper.find('.cm').exists()).toBe(false)
 		expect(button(wrapper, 'Upload')).toBeUndefined()
 	})
 
 	it('shows an upload error', () => {
-		expect(mountDialog({ error: 'Bad schema' }).find('.note-error').text()).toBe('Bad schema')
+		expect(mountDialog({ error: 'Bad schema' }).find('.note-error').text()).toBe(
+			'Bad schema',
+		)
 	})
 
 	it('prettifies the JSON in the editor', async () => {
@@ -116,11 +184,16 @@ describe('UploadSchema as it renders', () => {
 
 	it('uploads a clean JSON string through the store', async () => {
 		schemaStore.uploadSchema.mockResolvedValue({ response: { ok: true } })
-		const wrapper = mountDialog({ schema: { json: '{  "title" :  "x" }', url: 'http://x' } })
+		const wrapper = mountDialog({
+			schema: { json: '{  "title" :  "x" }', url: 'http://x' },
+		})
 
 		await button(wrapper, 'Upload').trigger('click')
 
-		expect(schemaStore.uploadSchema).toHaveBeenCalledWith({ json: '{"title":"x"}', url: 'http://x' })
+		expect(schemaStore.uploadSchema).toHaveBeenCalledWith({
+			json: '{"title":"x"}',
+			url: 'http://x',
+		})
 	})
 
 	it('closes through the Cancel button and resets the form', async () => {

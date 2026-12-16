@@ -167,8 +167,18 @@ export function useFileSelection(options) {
 
 	// Setup dropzone and file dialog composables
 	const { isOverDropZone } = useDropZone(dropzone, { dataTypes: '*', onDrop })
-	const { onChange, open } = useFileDialog({ accept: accept.value, multiple: allowMultiple })
+	const { onChange, open } = useFileDialog({
+		accept: accept.value,
+		multiple: allowMultiple,
+	})
 	onChange((fileList) => onDrop(fileList))
 
-	return { isOverDropZone, openFileUpload: open, files: filesList, reset, setFiles, setTags }
+	return {
+		isOverDropZone,
+		openFileUpload: open,
+		files: filesList,
+		reset,
+		setFiles,
+		setTags,
+	}
 }

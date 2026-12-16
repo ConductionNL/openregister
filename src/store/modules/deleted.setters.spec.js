@@ -33,7 +33,12 @@ describe('deleted store — local state setters', () => {
 		expect(store.deletedPagination).toEqual({ ...before, page: 3 })
 
 		store.setStatistics({ totalDeleted: 9 })
-		expect(store.statistics).toEqual({ totalDeleted: 9, deletedToday: 0, deletedThisWeek: 0, oldestDays: 0 })
+		expect(store.statistics).toEqual({
+			totalDeleted: 9,
+			deletedToday: 0,
+			deletedThisWeek: 0,
+			oldestDays: 0,
+		})
 		store.setStatistics({ deletedToday: 2 })
 		expect(store.statistics.totalDeleted).toBe(9)
 		expect(store.statistics.deletedToday).toBe(2)

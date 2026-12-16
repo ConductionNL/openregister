@@ -119,7 +119,12 @@ describe('views store search-state golden', () => {
 	])('createViewFromSearchState: %s', (_label, args) => {
 		const store = useViewsStore()
 		const [state, name, description, isDefault, isPublic] = args
-		const view = store.createViewFromSearchState(state, { name, description, isDefault, isPublic })
+		const view = store.createViewFromSearchState(state, {
+			name,
+			description,
+			isDefault,
+			isPublic,
+		})
 		expect(view).toMatchSnapshot()
 	})
 

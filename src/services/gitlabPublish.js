@@ -18,7 +18,9 @@
  * @return {{namespace: string, project: string}|null} The parts, or null when the path names no project.
  */
 export function gitlabProject(path) {
-	const trimmed = String(path || '').trim().replace(/^\/+|\/+$/g, '')
+	const trimmed = String(path || '')
+		.trim()
+		.replace(/^\/+|\/+$/g, '')
 	const slash = trimmed.lastIndexOf('/')
 	if (slash <= 0 || slash === trimmed.length - 1) {
 		return null
@@ -39,7 +41,11 @@ export function gitlabPublishBody(form) {
 		throw new Error('Namespace and project parameters are required')
 	}
 	const body = { namespace: project.namespace, project: project.project }
-	for (const [key, value] of [['branch', form.branch], ['path', form.filePath], ['commitMessage', form.commitMessage]]) {
+	for (const [key, value] of [
+		['branch', form.branch],
+		['path', form.filePath],
+		['commitMessage', form.commitMessage],
+	]) {
 		const trimmed = String(value || '').trim()
 		if (trimmed !== '') {
 			body[key] = trimmed

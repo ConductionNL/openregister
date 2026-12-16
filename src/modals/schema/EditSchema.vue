@@ -23,7 +23,9 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			:loadingGroups="loadingGroups"
 			:availableTags="availableTags"
 			:catalogueVocabulary="catalogueVocabulary"
-			:objectCount="schemaStore.schemaItem?.stats?.objects?.total || objectCount"
+			:objectCount="
+				schemaStore.schemaItem?.stats?.objects?.total || objectCount
+			"
 			showExtendSchema
 			showAnalyzeProperties
 			showValidateObjects
@@ -367,7 +369,9 @@ export default {
 		 */
 		async fetchAvailableTags() {
 			try {
-				const response = await fetch('/index.php/apps/openregister/api/v1/tags')
+				const response = await fetch(
+					'/index.php/apps/openregister/api/v1/tags',
+				)
 				if (response.ok) {
 					const tags = await response.json()
 					this.availableTags = Array.isArray(tags) ? tags : []
@@ -449,7 +453,11 @@ export default {
 			this.pendingBreaking = null
 			this.$refs.schemaFormDialog.setResult({
 				error:
-					error.message || t('openregister', 'An error occurred while saving the schema'),
+					error.message
+					|| t(
+						'openregister',
+						'An error occurred while saving the schema',
+					),
 			})
 		},
 

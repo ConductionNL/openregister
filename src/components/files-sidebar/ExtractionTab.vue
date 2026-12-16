@@ -291,7 +291,10 @@ export default {
 				},
 			)
 			if (failure) {
-				console.error('[ExtractionTab] Failed to fetch extraction status:', failure)
+				console.error(
+					'[ExtractionTab] Failed to fetch extraction status:',
+					failure,
+				)
 			}
 		},
 

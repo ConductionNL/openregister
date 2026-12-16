@@ -7,17 +7,18 @@
 			{{ t('openregister', 'No entities detected for this email.') }}
 		</div>
 		<ul v-else class="or-entity-list">
-			<li
-				v-for="entity in entities"
-				:key="entity.id"
-				class="or-entity-item">
+			<li v-for="entity in entities" :key="entity.id" class="or-entity-item">
 				<component :is="iconFor(entity)" :size="18" class="or-entity-icon" />
 				<span class="or-entity-value">{{ entity.value }}</span>
 				<span class="or-entity-kind">{{ kindLabel(entity) }}</span>
 				<button
 					type="button"
 					class="or-entity-search"
-					:aria-label="t('openregister', 'Search for {value}', { value: entity.value })"
+					:aria-label="
+						t('openregister', 'Search for {value}', {
+							value: entity.value,
+						})
+					"
 					@click="$emit('search', entity.value)">
 					{{ t('openregister', 'Search') }}
 				</button>
@@ -70,7 +71,8 @@ async function fetchMessageBody(messageId) {
 
 // A Dutch street address: a street name ending in a usual suffix, a house
 // number, and optionally ", Place".
-const ADDRESS_RE = /\b[A-Z][a-z]+(?:straat|laan|weg|plein|gracht|kade|dijk|singel|park|hof|steeg|pad|dreef|markt)\s\d+[a-z]?\b(?:,\s?[A-Z][a-z]+)?/g
+const ADDRESS_RE =
+	/\b[A-Z][a-z]+(?:straat|laan|weg|plein|gracht|kade|dijk|singel|park|hof|steeg|pad|dreef|markt)\s\d+[a-z]?\b(?:,\s?[A-Z][a-z]+)?/g
 
 const ICONS = {
 	PERSON: AccountOutline,
@@ -150,9 +152,19 @@ const AS_FOUND = (m) => m
 const BODY_KINDS = [
 	{ type: 'ADDRESS', re: ADDRESS_RE, keep: ANY_MATCH, clean: AS_FOUND },
 	{ type: 'EMAIL', re: EMAIL_RE, keep: ANY_MATCH, clean: AS_FOUND },
-	{ type: 'IBAN', re: IBAN_RE, keep: ANY_MATCH, clean: (m) => m.replace(/\s+/g, '') },
+	{
+		type: 'IBAN',
+		re: IBAN_RE,
+		keep: ANY_MATCH,
+		clean: (m) => m.replace(/\s+/g, ''),
+	},
 	{ type: 'URL', re: URL_RE, keep: ANY_MATCH, clean: AS_FOUND },
-	{ type: 'PHONE', re: PHONE_RE, keep: (m) => m.replace(/\D/g, '').length >= 9, clean: (m) => m.trim() },
+	{
+		type: 'PHONE',
+		re: PHONE_RE,
+		keep: (m) => m.replace(/\D/g, '').length >= 9,
+		clean: (m) => m.trim(),
+	},
 ]
 
 /**
@@ -164,13 +176,24 @@ const BODY_KINDS = [
  */
 function addBodyEntities(body, add) {
 	for (const kind of BODY_KINDS) {
-		(body.match(kind.re) || []).filter(kind.keep).forEach((m) => add(kind.type, kind.clean(m)))
+		;(body.match(kind.re) || [])
+			.filter(kind.keep)
+			.forEach((m) => add(kind.type, kind.clean(m)))
 	}
 }
 
 export default {
 	name: 'EntitiesTab',
-	components: { AccountOutline, BankOutline, EmailOutline, LinkVariant, MapMarkerOutline, PhoneOutline, Pound },
+	components: {
+		AccountOutline,
+		BankOutline,
+		EmailOutline,
+		LinkVariant,
+		MapMarkerOutline,
+		PhoneOutline,
+		Pound,
+	},
+
 	mixins: [mailMessageTab('loadEntities')],
 	emits: ['search'],
 
@@ -264,7 +287,11 @@ export default {
 				const key = `${type}:${clean.toLowerCase()}`
 				if (seen.has(key)) return
 				seen.add(key)
-				out.push(role ? { id: key, type, value: clean, role } : { id: key, type, value: clean })
+				out.push(
+					role
+						? { id: key, type, value: clean, role }
+						: { id: key, type, value: clean },
+				)
 			}
 
 			addSenders(envelope, add)

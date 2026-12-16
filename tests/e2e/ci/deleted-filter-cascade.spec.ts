@@ -47,8 +47,12 @@ let schemaB: SeededSchema
 test.beforeAll(async ({ request }) => {
 	regA = await createRegister(request, RUN, 'ra', { title: `Cascade A ${RUN}` })
 	regB = await createRegister(request, RUN, 'rb', { title: `Cascade B ${RUN}` })
-	schemaA = await createSchema(request, RUN, 'sa', twoPropertySchema(), { title: `Schema A ${RUN}` })
-	schemaB = await createSchema(request, RUN, 'sb', twoPropertySchema(), { title: `Schema B ${RUN}` })
+	schemaA = await createSchema(request, RUN, 'sa', twoPropertySchema(), {
+		title: `Schema A ${RUN}`,
+	})
+	schemaB = await createSchema(request, RUN, 'sb', twoPropertySchema(), {
+		title: `Schema B ${RUN}`,
+	})
 	await linkSchemaToRegister(request, regA, [schemaA.id])
 	await linkSchemaToRegister(request, regB, [schemaB.id])
 })
@@ -95,28 +99,40 @@ function query(page: Page): Record<string, string> {
 }
 
 test.describe('the deleted items filters follow the register and land in the address', () => {
-	test('picking a register and schema writes both to the address', async ({ page }) => {
+	test('picking a register and schema writes both to the address', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/deleted`)
-		await expect(picker(page, 'registerSelect').locator('input')).toBeEnabled({ timeout: 30_000 })
+		await expect(picker(page, 'registerSelect').locator('input')).toBeEnabled({
+			timeout: 30_000,
+		})
 
 		await pick(page, 'registerSelect', regA.title)
 		await expect.poll(() => query(page).register).toBe(String(regA.id))
 
 		await pick(page, 'schemaSelect', schemaA.title)
-		await expect.poll(() => query(page)).toEqual({
-			register: String(regA.id),
-			schema: String(schemaA.id),
-		})
+		await expect
+			.poll(() => query(page))
+			.toEqual({
+				register: String(regA.id),
+				schema: String(schemaA.id),
+			})
 
 		// A reload starts from the address: the same filters come back.
 		await page.reload()
-		await expect(chosen(page, 'registerSelect')).toHaveText(regA.title, { timeout: 30_000 })
+		await expect(chosen(page, 'registerSelect')).toHaveText(regA.title, {
+			timeout: 30_000,
+		})
 		await expect(chosen(page, 'schemaSelect')).toHaveText(schemaA.title)
 	})
 
-	test('switching the register drops the old schema, in the pickers and in the address', async ({ page }) => {
+	test('switching the register drops the old schema, in the pickers and in the address', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/deleted?register=${regA.id}&schema=${schemaA.id}`)
-		await expect(chosen(page, 'schemaSelect')).toHaveText(schemaA.title, { timeout: 30_000 })
+		await expect(chosen(page, 'schemaSelect')).toHaveText(schemaA.title, {
+			timeout: 30_000,
+		})
 
 		await pick(page, 'registerSelect', regB.title)
 
@@ -133,7 +149,9 @@ test.describe('the deleted items filters follow the register and land in the add
 	test('clearing the register clears the schema too', async ({ page }) => {
 		await page.goto(`${APP}/deleted?register=${regA.id}&schema=${schemaA.id}`)
 		const register = picker(page, 'registerSelect')
-		await expect(chosen(page, 'schemaSelect')).toHaveText(schemaA.title, { timeout: 30_000 })
+		await expect(chosen(page, 'schemaSelect')).toHaveText(schemaA.title, {
+			timeout: 30_000,
+		})
 
 		await register.hover()
 		await register.getByRole('button', { name: /clear/i }).click()

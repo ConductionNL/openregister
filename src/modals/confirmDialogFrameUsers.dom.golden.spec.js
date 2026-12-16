@@ -29,10 +29,22 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 // @conduction/nextcloud-vue imports each Nc* from its @nextcloud/vue
 // subpath; hand those the same stand-ins as the @nextcloud/vue mock below.
-jest.mock('@nextcloud/vue/components/NcButton', () => ({ __esModule: true, default: jest.requireMock('@nextcloud/vue').NcButton }))
-jest.mock('@nextcloud/vue/components/NcDialog', () => ({ __esModule: true, default: jest.requireMock('@nextcloud/vue').NcDialog }))
-jest.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ __esModule: true, default: jest.requireMock('@nextcloud/vue').NcLoadingIcon }))
-jest.mock('@nextcloud/vue/components/NcNoteCard', () => ({ __esModule: true, default: jest.requireMock('@nextcloud/vue').NcNoteCard }))
+jest.mock('@nextcloud/vue/components/NcButton', () => ({
+	__esModule: true,
+	default: jest.requireMock('@nextcloud/vue').NcButton,
+}))
+jest.mock('@nextcloud/vue/components/NcDialog', () => ({
+	__esModule: true,
+	default: jest.requireMock('@nextcloud/vue').NcDialog,
+}))
+jest.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({
+	__esModule: true,
+	default: jest.requireMock('@nextcloud/vue').NcLoadingIcon,
+}))
+jest.mock('@nextcloud/vue/components/NcNoteCard', () => ({
+	__esModule: true,
+	default: jest.requireMock('@nextcloud/vue').NcNoteCard,
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 // The real CnDialog, drawn with the stand-ins above, so the golden shows what
 // the shared frame really renders around ClearTableDialog.
@@ -42,14 +54,20 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 		'@conduction/nextcloud-vue/dist/esm/components/CnDialog/CnDialog.vue.js',
 	).default,
 }))
-jest.mock('vue-material-design-icons/AccountMinus.vue', () => mockIcon('AccountMinus'))
+jest.mock('vue-material-design-icons/AccountMinus.vue', () =>
+	mockIcon('AccountMinus'),
+)
 jest.mock('vue-material-design-icons/AlertCircle.vue', () => mockIcon('AlertCircle'))
-jest.mock('vue-material-design-icons/AlertOutline.vue', () => mockIcon('AlertOutline'))
+jest.mock('vue-material-design-icons/AlertOutline.vue', () =>
+	mockIcon('AlertOutline'),
+)
 jest.mock('vue-material-design-icons/Cancel.vue', () => mockIcon('Cancel'))
 jest.mock('vue-material-design-icons/Close.vue', () => mockIcon('Close'))
 jest.mock('vue-material-design-icons/Delete.vue', () => mockIcon('Delete'))
 jest.mock('vue-material-design-icons/DeleteSweep.vue', () => mockIcon('DeleteSweep'))
-jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => mockIcon('LinkVariantOff'))
+jest.mock('vue-material-design-icons/LinkVariantOff.vue', () =>
+	mockIcon('LinkVariantOff'),
+)
 jest.mock('vue-material-design-icons/Refresh.vue', () => mockIcon('Refresh'))
 jest.mock('vue-material-design-icons/TrashCanOutline.vue', () =>
 	mockIcon('TrashCanOutline'),
@@ -279,8 +297,8 @@ const DIALOGS = {
 		open: { modal: 'deleteSchemaProperty' },
 		get fields() {
 			return {
-			schemaStore: { schemaItem: schema(), schemaPropertyKey: 'isbn' },
-			registerStore: { registerList: [] },
+				schemaStore: { schemaItem: schema(), schemaPropertyKey: 'isbn' },
+				registerStore: { registerList: [] },
 			}
 		},
 		failing: refused('schemaStore', 'saveSchema'),
@@ -290,12 +308,12 @@ const DIALOGS = {
 		open: { dialog: 'deleteSchemaObjects' },
 		get fields() {
 			return {
-			schemaStore: { schemaItem: schema() },
-			registerStore: { registerList: [{ id: 1, schemas: [{ id: 3 }] }] },
-			reply: (store, prop) =>
-				store === 'schemaStore' && prop === 'getSchemaStats'
-					? Promise.resolve({ objects: { total: 4, deleted: 1 } })
-					: undefined,
+				schemaStore: { schemaItem: schema() },
+				registerStore: { registerList: [{ id: 1, schemas: [{ id: 3 }] }] },
+				reply: (store, prop) =>
+					store === 'schemaStore' && prop === 'getSchemaStats'
+						? Promise.resolve({ objects: { total: 4, deleted: 1 } })
+						: undefined,
 			}
 		},
 	},
@@ -340,7 +358,12 @@ async function open(entry, fields, props = {}) {
 	const wrapper = mount(component, {
 		props: { ...entry.props, ...props },
 		global: {
-			config: { warnHandler: () => {}, errorHandler: (e) => { throw e } },
+			config: {
+				warnHandler: () => {},
+				errorHandler: (e) => {
+					throw e
+				},
+			},
 			mocks: { t: translate, n: translatePlural },
 		},
 	})
@@ -373,7 +396,9 @@ function dom(wrapper) {
  */
 function buttons(wrapper) {
 	// The footer's buttons: the dialog shell's header close button is not one of them.
-	return wrapper.findAllComponents({ name: 'NcButton' }).filter((b) => b.attributes('data-testid') !== 'cn-dialog-close')
+	return wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.filter((b) => b.attributes('data-testid') !== 'cn-dialog-close')
 }
 
 /**

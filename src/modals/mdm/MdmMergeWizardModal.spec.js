@@ -10,9 +10,17 @@ import { flushPromises, mount } from '@vue/test-utils'
 import MdmMergeWizardModal from './MdmMergeWizardModal.vue'
 import { qualityStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => text }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
-jest.mock('../../components/shared/BusyButton.vue', () => ({ name: 'BusyButton', render: () => null }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => text,
+}))
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
+jest.mock('../../components/shared/BusyButton.vue', () => ({
+	name: 'BusyButton',
+	render: () => null,
+}))
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	qualityStore: {
@@ -55,7 +63,9 @@ describe('MdmMergeWizardModal references', () => {
 	beforeEach(() => {
 		jest.clearAllMocks()
 		qualityStore.schemas = [{ id: 41, title: 'Module' }]
-		qualityStore.registers = [{ id: 7, schemas: [{ id: 42, title: 'Suite' }, 43] }]
+		qualityStore.registers = [
+			{ id: 7, schemas: [{ id: 42, title: 'Suite' }, 43] },
+		]
 	})
 
 	it('lists the references that move by schema and count, by title where known', async () => {
@@ -70,7 +80,11 @@ describe('MdmMergeWizardModal references', () => {
 		})
 		expect(qualityStore.previewMerge).toHaveBeenCalledWith('copy', 'original')
 		expect(wrapper.text()).toContain('Referenced by')
-		expect(referenceRows(wrapper)).toEqual([['Suite', '1'], ['Module', '3'], ['99', '2']])
+		expect(referenceRows(wrapper)).toEqual([
+			['Suite', '1'],
+			['Module', '3'],
+			['99', '2'],
+		])
 	})
 
 	it.each([
@@ -78,7 +92,9 @@ describe('MdmMergeWizardModal references', () => {
 		['no list', { postMergeGoldenRecord: {} }],
 	])('shows no reference list for %s', async (name, preview) => {
 		const wrapper = await openOn(preview)
-		expect(wrapper.find('[data-testid="mdm-merge-references"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="mdm-merge-references"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.text()).not.toContain('Referenced by')
 	})
 })

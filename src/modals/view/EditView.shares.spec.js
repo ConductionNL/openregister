@@ -51,7 +51,13 @@ jest.mock('../../store/store.js', () => ({
 function formWith(selectedGroups, selectedUsers) {
 	return {
 		...EditView.data.call({}),
-		viewData: { name: ' Open cases ', description: '', isPublic: false, isDefault: false, query: {} },
+		viewData: {
+			name: ' Open cases ',
+			description: '',
+			isPublic: false,
+			isDefault: false,
+			query: {},
+		},
 		selectedGroups,
 		selectedUsers,
 	}
@@ -59,10 +65,12 @@ function formWith(selectedGroups, selectedUsers) {
 
 describe('EditView shares', () => {
 	it('sends chosen users inside sharedWith, not as a separate list', () => {
-		const update = EditView.methods.viewUpdate.call(formWith(
-			[{ id: 'staff', mode: 'write' }, { id: 'all' }],
-			[{ id: 'ann' }, { id: 'bob', mode: 'write' }],
-		))
+		const update = EditView.methods.viewUpdate.call(
+			formWith(
+				[{ id: 'staff', mode: 'write' }, { id: 'all' }],
+				[{ id: 'ann' }, { id: 'bob', mode: 'write' }],
+			),
+		)
 
 		expect(update.sharedWith).toEqual([
 			{ group: 'staff', mode: 'write' },
@@ -84,10 +92,16 @@ describe('EditView shares', () => {
 		const ctx = EditView.data.call({})
 		EditView.watch.view.handler.call(ctx, {
 			name: 'Mine',
-			sharedWith: [{ group: 'staff', mode: 'write' }, { user: 'ann' }, { user: 'bob', mode: 'write' }],
+			sharedWith: [
+				{ group: 'staff', mode: 'write' },
+				{ user: 'ann' },
+				{ user: 'bob', mode: 'write' },
+			],
 		})
 
-		expect(ctx.selectedGroups).toEqual([{ id: 'staff', name: 'staff', mode: 'write' }])
+		expect(ctx.selectedGroups).toEqual([
+			{ id: 'staff', name: 'staff', mode: 'write' },
+		])
 		expect(ctx.selectedUsers).toEqual([
 			{ id: 'ann', name: 'ann', mode: 'read' },
 			{ id: 'bob', name: 'bob', mode: 'write' },
@@ -95,9 +109,16 @@ describe('EditView shares', () => {
 	})
 
 	it('round-trips: what is loaded is sent back unchanged', () => {
-		const sharedWith = [{ group: 'staff', mode: 'write' }, { user: 'ann', mode: 'read' }]
+		const sharedWith = [
+			{ group: 'staff', mode: 'write' },
+			{ user: 'ann', mode: 'read' },
+		]
 		const ctx = EditView.data.call({})
-		EditView.watch.view.handler.call(ctx, { name: 'Mine', query: {}, sharedWith })
+		EditView.watch.view.handler.call(ctx, {
+			name: 'Mine',
+			query: {},
+			sharedWith,
+		})
 
 		expect(EditView.methods.viewUpdate.call(ctx).sharedWith).toEqual(sharedWith)
 	})

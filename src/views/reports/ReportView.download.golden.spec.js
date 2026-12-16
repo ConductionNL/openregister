@@ -9,24 +9,73 @@ import ReportView from './ReportView.vue'
  * @spec openspec/specs/export-pdf-format/spec.md
  */
 
-jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnChartWidget: {}, CnDataTable: {} }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { post: jest.fn(), get: jest.fn() } }))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	__esModule: true,
+	CnChartWidget: {},
+	CnDataTable: {},
+}))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { post: jest.fn(), get: jest.fn() },
+}))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `t:${text}` }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/gen${path}` }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `t:${text}`,
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/gen${path}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/AccountGroupOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ChartBoxOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ChevronLeft.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Download.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/FileDelimitedOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/FilePdfBox.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/MicrosoftExcel.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Printer.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Refresh.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/AccountGroupOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ChartBoxOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ChevronLeft.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/FileDelimitedOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/FilePdfBox.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/MicrosoftExcel.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Printer.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('../../store/store.js', () => ({ __esModule: true, reportsStore: {} }))
 
 let events
@@ -38,7 +87,11 @@ let events
  * @return {Promise<void>}
  */
 async function downloadAs(state) {
-	const page = { $route: { params: { id: 'r 1' } }, dashboard: { titel: 'Sales' }, ...state }
+	const page = {
+		$route: { params: { id: 'r 1' } },
+		dashboard: { titel: 'Sales' },
+		...state,
+	}
 	for (const [name, method] of Object.entries(ReportView.methods)) {
 		page[name] = method.bind(page)
 	}
@@ -73,8 +126,16 @@ afterEach(() => jest.restoreAllMocks())
 
 describe('ReportView.downloadAs', () => {
 	it.each([
-		['the server file name', { 'content-disposition': 'attachment; filename="sales-2026.pdf"' }, {}],
-		['an unquoted server file name', { 'content-disposition': 'attachment; filename=sales.pdf' }, {}],
+		[
+			'the server file name',
+			{ 'content-disposition': 'attachment; filename="sales-2026.pdf"' },
+			{},
+		],
+		[
+			'an unquoted server file name',
+			{ 'content-disposition': 'attachment; filename=sales.pdf' },
+			{},
+		],
 		['the dashboard title', {}, {}],
 		['the default name', undefined, { dashboard: null }],
 	])('saves the render under %s', async (label, headers, state) => {
@@ -89,9 +150,27 @@ describe('ReportView.downloadAs', () => {
 	})
 
 	it.each([
-		['a missing office server', () => failureWithBody(JSON.stringify({ error: 'office_server_required', message: 'm' }))],
-		['a message', () => failureWithBody(JSON.stringify({ message: 'Too large', error: 'e' }))],
-		['an error code', () => failureWithBody(JSON.stringify({ error: 'render_failed' }))],
+		[
+			'a missing office server',
+			() =>
+				failureWithBody(
+					JSON.stringify({
+						error: 'office_server_required',
+						message: 'm',
+					}),
+				),
+		],
+		[
+			'a message',
+			() =>
+				failureWithBody(
+					JSON.stringify({ message: 'Too large', error: 'e' }),
+				),
+		],
+		[
+			'an error code',
+			() => failureWithBody(JSON.stringify({ error: 'render_failed' })),
+		],
 		['an empty JSON body', () => failureWithBody('{}')],
 		['a body that is not JSON', () => failureWithBody('<html>')],
 		['no response', () => new Error('offline')],

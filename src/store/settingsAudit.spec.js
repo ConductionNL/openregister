@@ -22,7 +22,9 @@ jest.mock('@nextcloud/dialogs', () => ({
 }))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
-	translate: jest.fn((app, text, vars) => `[${text}]${vars ? JSON.stringify(vars) : ''}`),
+	translate: jest.fn(
+		(app, text, vars) => `[${text}]${vars ? JSON.stringify(vars) : ''}`,
+	),
 }))
 jest.mock('@nextcloud/router', () => ({
 	__esModule: true,
@@ -39,29 +41,49 @@ describe('settings store: read entry visibility', () => {
 	})
 
 	it('reads the stored groups and the groups to pick from', async () => {
-		axios.get.mockResolvedValue({ data: { audit: { readEventsVisibleTo: ['jeugd'] }, availableGroups: { jeugd: 'Jeugdteam', public: 'Public' } } })
+		axios.get.mockResolvedValue({
+			data: {
+				audit: { readEventsVisibleTo: ['jeugd'] },
+				availableGroups: { jeugd: 'Jeugdteam', public: 'Public' },
+			},
+		})
 
 		const loaded = await store.loadAuditSettings()
 
-		expect(axios.get).toHaveBeenCalledWith('url:/apps/openregister/api/v1/settings')
+		expect(axios.get).toHaveBeenCalledWith(
+			'url:/apps/openregister/api/v1/settings',
+		)
 		expect(loaded).toEqual({
 			readEventsVisibleTo: ['jeugd'],
-			groups: [{ id: 'jeugd', label: 'Jeugdteam' }, { id: 'public', label: 'Public' }],
+			groups: [
+				{ id: 'jeugd', label: 'Jeugdteam' },
+				{ id: 'public', label: 'Public' },
+			],
 		})
 	})
 
 	it('reads an answer without the setting as no group', async () => {
 		axios.get.mockResolvedValue({ data: {} })
 
-		expect(await store.loadAuditSettings()).toEqual({ readEventsVisibleTo: [], groups: [] })
+		expect(await store.loadAuditSettings()).toEqual({
+			readEventsVisibleTo: [],
+			groups: [],
+		})
 	})
 
 	it('stores the list under audit and says so', async () => {
-		axios.put.mockResolvedValue({ data: { audit: { readEventsVisibleTo: ['jeugd'] } } })
+		axios.put.mockResolvedValue({
+			data: { audit: { readEventsVisibleTo: ['jeugd'] } },
+		})
 
-		const answer = await store.updateAuditSettings({ readEventsVisibleTo: ['jeugd'] })
+		const answer = await store.updateAuditSettings({
+			readEventsVisibleTo: ['jeugd'],
+		})
 
-		expect(axios.put).toHaveBeenCalledWith('url:/apps/openregister/api/v1/settings', { audit: { readEventsVisibleTo: ['jeugd'] } })
+		expect(axios.put).toHaveBeenCalledWith(
+			'url:/apps/openregister/api/v1/settings',
+			{ audit: { readEventsVisibleTo: ['jeugd'] } },
+		)
 		expect(answer).toEqual({ audit: { readEventsVisibleTo: ['jeugd'] } })
 		expect(showSuccess).toHaveBeenCalledWith('[Read entry visibility updated]')
 	})
@@ -69,7 +91,11 @@ describe('settings store: read entry visibility', () => {
 	it('shows why a save failed', async () => {
 		axios.put.mockRejectedValue(new Error('403 Forbidden'))
 
-		await expect(store.updateAuditSettings({ readEventsVisibleTo: [] })).rejects.toThrow('403 Forbidden')
-		expect(showError).toHaveBeenCalledWith('[Failed to update the read entry setting: {error}]{"error":"403 Forbidden"}')
+		await expect(
+			store.updateAuditSettings({ readEventsVisibleTo: [] }),
+		).rejects.toThrow('403 Forbidden')
+		expect(showError).toHaveBeenCalledWith(
+			'[Failed to update the read entry setting: {error}]{"error":"403 Forbidden"}',
+		)
 	})
 })

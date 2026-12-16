@@ -9,7 +9,10 @@ import {
 </script>
 
 <template>
-	<CnDialog :name="t('openregister', 'Audit trail ID: {id}', { id: auditTrail.id })" size="normal" @closing="closeDialog">
+	<CnDialog
+		:name="t('openregister', 'Audit trail ID: {id}', { id: auditTrail.id })"
+		size="normal"
+		@closing="closeDialog">
 		<div class="modal__content">
 			<div class="audit-item">
 				<div class="audit-item-details">
@@ -18,12 +21,17 @@ import {
 						{{ auditTrail.action }}
 					</p>
 					<p>
-						<strong>{{ t('openregister', 'User') }}:</strong> {{ auditTrail.userName }} ({{
-							auditTrail.user
-						}})
+						<strong>{{ t('openregister', 'User') }}:</strong>
+						{{ auditTrail.userName }} ({{ auditTrail.user }})
 					</p>
-					<p><strong>{{ t('openregister', 'Session') }}:</strong> {{ auditTrail.session }}</p>
-					<p><strong>{{ t('openregister', 'IP address') }}:</strong> {{ auditTrail.ipAddress }}</p>
+					<p>
+						<strong>{{ t('openregister', 'Session') }}:</strong>
+						{{ auditTrail.session }}
+					</p>
+					<p>
+						<strong>{{ t('openregister', 'IP address') }}:</strong>
+						{{ auditTrail.ipAddress }}
+					</p>
 					<p>
 						<strong>{{ t('openregister', 'Created:') }}</strong>
 						{{ new Date(auditTrail.created).toLocaleString() }}
@@ -112,7 +120,9 @@ import {
 				</div>
 			</div>
 
-			<CloseCancelButton :label="t('openregister', 'Close')" @click="closeDialog" />
+			<CloseCancelButton
+				:label="t('openregister', 'Close')"
+				@click="closeDialog" />
 		</div>
 	</CnDialog>
 </template>

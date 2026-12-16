@@ -8,19 +8,42 @@ import { flushPromises, mount } from '@vue/test-utils'
 import TemplatesIndex from './TemplatesIndex.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (app, text) => text }))
-jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({ __esModule: true, default: { name: 'EyeOutline', render: () => null } }))
-jest.mock('vue-material-design-icons/FileOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('../../services/menuActions.js', () => ({ refreshAction: (run) => ({ label: 'Refresh', run }) }))
+jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'EyeOutline', render: () => null },
+}))
+jest.mock('vue-material-design-icons/FileOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('../../services/menuActions.js', () => ({
+	refreshAction: (run) => ({ label: 'Refresh', run }),
+}))
 jest.mock('../../components/shared/FilterToggleHeader.vue', () => ({
 	__esModule: true,
-	default: { name: 'FilterToggleHeader', props: ['sidebarOpen'], emits: ['toggle'], render: () => null },
+	default: {
+		name: 'FilterToggleHeader',
+		props: ['sidebarOpen'],
+		emits: ['toggle'],
+		render: () => null,
+	},
 }))
 jest.mock('../../components/shared/ListActionsBar.vue', () => ({
 	__esModule: true,
-	default: { name: 'ListActionsBar', props: ['actions', 'summary'], render: () => null },
+	default: {
+		name: 'ListActionsBar',
+		props: ['actions', 'summary'],
+		render: () => null,
+	},
 }))
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('../../components/shared/OffsetPager.vue', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('../../components/shared/OffsetPager.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 
@@ -37,7 +60,11 @@ function mockStub(name) {
 		inheritAttrs: false,
 		render() {
 			const slots = Object.values(this.$slots).map((s) => s({}))
-			return h('div', { ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] }, slots)
+			return h(
+				'div',
+				{ ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] },
+				slots,
+			)
 		},
 	}
 }
@@ -49,14 +76,17 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const made = {}
-	return new Proxy({ __esModule: true }, {
-		get(target, key) {
-			if (key in target || typeof key !== 'string') return target[key]
-			made[key] = made[key] || mockStub(key)
-			return made[key]
+	return new Proxy(
+		{ __esModule: true },
+		{
+			get(target, key) {
+				if (key in target || typeof key !== 'string') return target[key]
+				made[key] = made[key] || mockStub(key)
+				return made[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 }
 
 describe('TemplatesIndex behaviour', () => {
@@ -68,7 +98,9 @@ describe('TemplatesIndex behaviour', () => {
 		header.vm.$emit('toggle')
 		await wrapper.vm.$nextTick()
 		expect(header.props('sidebarOpen')).toBe(!before)
-		wrapper.findComponent({ name: 'NcAppContent' }).vm.$emit('update:showDetails')
+		wrapper
+			.findComponent({ name: 'NcAppContent' })
+			.vm.$emit('update:showDetails')
 		await wrapper.vm.$nextTick()
 		expect(header.props('sidebarOpen')).toBe(before)
 	})
@@ -76,8 +108,14 @@ describe('TemplatesIndex behaviour', () => {
 	it('the refresh action reloads the list, which is empty until the API exists', async () => {
 		const wrapper = mount(TemplatesIndex)
 		await flushPromises()
-		await wrapper.setData({ templatesList: [{ id: 1, name: 'Letter' }], totalTemplates: 1, loading: false })
-		const [refresh] = wrapper.findComponent({ name: 'ListActionsBar' }).props('actions')
+		await wrapper.setData({
+			templatesList: [{ id: 1, name: 'Letter' }],
+			totalTemplates: 1,
+			loading: false,
+		})
+		const [refresh] = wrapper
+			.findComponent({ name: 'ListActionsBar' })
+			.props('actions')
 		expect(refresh.label).toBe('Refresh')
 		refresh.run()
 		await flushPromises()

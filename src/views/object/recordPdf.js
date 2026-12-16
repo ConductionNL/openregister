@@ -16,7 +16,9 @@
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 export function recordPdfUrl(address) {
-	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
+	const parts = [address.register, address.schema, address.id].map(
+		encodeURIComponent,
+	)
 	return `/index.php/apps/openregister/api/v1/objects/${parts.join('/')}/pdf`
 }
 
@@ -55,7 +57,11 @@ async function refusalMessage(response) {
  * @return {Promise<{ok: boolean, message: string|null}>} Whether the PDF was saved, else the server's message
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
-export async function downloadRecordPdf(address, fetchFn = globalThis.fetch, saveFn = saveBlob) {
+export async function downloadRecordPdf(
+	address,
+	fetchFn = globalThis.fetch,
+	saveFn = saveBlob,
+) {
 	try {
 		const response = await fetchFn(recordPdfUrl(address), {
 			headers: { requesttoken: globalThis.OC?.requestToken },
@@ -64,7 +70,10 @@ export async function downloadRecordPdf(address, fetchFn = globalThis.fetch, sav
 			return { ok: false, message: await refusalMessage(response) }
 		}
 
-		saveFn(await response.blob(), filenameOf(response.headers?.get?.('Content-Disposition'), address.id))
+		saveFn(
+			await response.blob(),
+			filenameOf(response.headers?.get?.('Content-Disposition'), address.id),
+		)
 		return { ok: true, message: null }
 	} catch (error) {
 		return { ok: false, message: error?.message || String(error) }

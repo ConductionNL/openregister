@@ -33,7 +33,8 @@ jest.mock('@nextcloud/l10n', () => ({
 		(app, text, vars) => `[${text}]${vars ? JSON.stringify(vars) : ''}`,
 	),
 	translatePlural: jest.fn(
-		(app, one, many, count, vars) => `[${count === 1 ? one : many}]${vars ? JSON.stringify(vars) : ''}`,
+		(app, one, many, count, vars) =>
+			`[${count === 1 ? one : many}]${vars ? JSON.stringify(vars) : ''}`,
 	),
 }))
 jest.mock('@nextcloud/router', () => ({

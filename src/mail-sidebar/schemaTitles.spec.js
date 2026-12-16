@@ -16,7 +16,9 @@ const caseSchema = {
 
 describe('schemaTitle', () => {
 	it('prefers the title the owning app gave its create dialog', () => {
-		expect(schemaTitle(caseSchema, { title: 'Zaak (dossiq)' }, 'nl')).toBe('Zaak (dossiq)')
+		expect(schemaTitle(caseSchema, { title: 'Zaak (dossiq)' }, 'nl')).toBe(
+			'Zaak (dossiq)',
+		)
 	})
 
 	it('reads configuration.titles in the reader language', () => {
@@ -30,14 +32,23 @@ describe('schemaTitle', () => {
 	})
 
 	it('reads an exact regional entry before the base one', () => {
-		const schema = { title: 'Case', configuration: { titles: { pt: 'Caso', 'pt-BR': 'Processo' } } }
+		const schema = {
+			title: 'Case',
+			configuration: { titles: { pt: 'Caso', 'pt-BR': 'Processo' } },
+		}
 		expect(schemaTitle(schema, null, 'pt_BR')).toBe('Processo')
 	})
 
 	it('keeps the stored title without a translation', () => {
 		expect(schemaTitle(caseSchema, null, 'fr')).toBe('Case')
 		expect(schemaTitle({ title: 'Lead' }, null, 'nl')).toBe('Lead')
-		expect(schemaTitle({ title: 'Lead', configuration: { titles: ['x'] } }, null, 'nl')).toBe('Lead')
+		expect(
+			schemaTitle(
+				{ title: 'Lead', configuration: { titles: ['x'] } },
+				null,
+				'nl',
+			),
+		).toBe('Lead')
 		expect(schemaTitle(null, null, 'nl')).toBe('')
 	})
 })
@@ -45,7 +56,8 @@ describe('schemaTitle', () => {
 describe('offeredFirst', () => {
 	it('puts the schemas with an offered dialog first and keeps the order otherwise', () => {
 		const schemas = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }]
-		const offered = (schema) => (schema.id === 3 || schema.id === 4 ? { open() {} } : null)
+		const offered = (schema) =>
+			schema.id === 3 || schema.id === 4 ? { open() {} } : null
 		expect(offeredFirst(schemas, offered).map((s) => s.id)).toEqual([3, 4, 1, 2])
 		expect(schemas.map((s) => s.id)).toEqual([1, 2, 3, 4])
 	})
@@ -62,6 +74,14 @@ describe('itemName', () => {
 	})
 
 	it('still prefers mailObjectName', () => {
-		expect(itemName({ ...caseSchema, configuration: { ...caseSchema.configuration, mailObjectName: 'werkitem' } })).toBe('werkitem')
+		expect(
+			itemName({
+				...caseSchema,
+				configuration: {
+					...caseSchema.configuration,
+					mailObjectName: 'werkitem',
+				},
+			}),
+		).toBe('werkitem')
 	})
 })

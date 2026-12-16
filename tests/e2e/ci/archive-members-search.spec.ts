@@ -108,7 +108,9 @@ test.describe('archive-members-are-searchable: a phrase in one zip member finds 
 	test.beforeAll(async () => {
 		admin = await adminContext()
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e archive members ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e archive members ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
@@ -116,17 +118,26 @@ test.describe('archive-members-are-searchable: a phrase in one zip member finds 
 			data: {
 				title: `e2e archive members schema ${RUN}`,
 				description: 'e2e',
-				properties: { title: { type: 'string', title: 'Title', maxLength: 255 } },
+				properties: {
+					title: { type: 'string', title: 'Title', maxLength: 255 },
+				},
 			},
 		})
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
 		// The register must own the schema: the search skips a schema no register lists.
-		const own = await admin.patch(`${API}/registers/${registerId}`, { data: { schemas: [Number(schemaId)] } })
-		expect(own.ok(), `attaching the schema failed: ${await own.text()}`).toBeTruthy()
+		const own = await admin.patch(`${API}/registers/${registerId}`, {
+			data: { schemas: [Number(schemaId)] },
+		})
+		expect(
+			own.ok(),
+			`attaching the schema failed: ${await own.text()}`,
+		).toBeTruthy()
 
-		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: OBJECT_TITLE } })
+		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: OBJECT_TITLE },
+		})
 		expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
 		const objBody = await obj.json()
 		objectId = String(objBody['@self']?.id ?? objBody.id)
@@ -135,19 +146,34 @@ test.describe('archive-members-are-searchable: a phrase in one zip member finds 
 			[MEMBER]: `Bezwaar tegen de ${WORD} aan de Lindelaan, ingediend door een bewoner.`,
 			[OTHER_MEMBER]: 'Een inventaris zonder het gezochte woord.',
 		})
-		const stored = await admin.post(`${API}/objects/${registerId}/${schemaId}/${objectId}/folder/upload`, {
-			multipart: { path: '', 'files[]': { name: ZIP_NAME, mimeType: 'application/zip', buffer: zip } },
-		})
+		const stored = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}/folder/upload`,
+			{
+				multipart: {
+					path: '',
+					'files[]': {
+						name: ZIP_NAME,
+						mimeType: 'application/zip',
+						buffer: zip,
+					},
+				},
+			},
+		)
 		expect(stored.status(), `upload failed: ${await stored.text()}`).toBe(201)
 		fileId = String((await stored.json()).stored[0].id)
 
 		const extracted = await admin.post(`${API}/files/${fileId}/extract`)
-		expect(extracted.status(), `extraction failed: ${await extracted.text()}`).toBe(200)
+		expect(
+			extracted.status(),
+			`extraction failed: ${await extracted.text()}`,
+		).toBe(200)
 	})
 
 	test.afterAll(async () => {
 		if (objectId) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			)
 		}
 		if (schemaId) {
 			await admin.delete(`${API}/schemas/${schemaId}`)
@@ -162,7 +188,12 @@ test.describe('archive-members-are-searchable: a phrase in one zip member finds 
 		expect(res.status(), await res.text()).toBe(200)
 		const data = (await res.json()).data
 		expect(data.extractionStatus).toBe('completed')
-		expect(data.archive).toMatchObject({ type: 'application/zip', status: 'complete', members: 2, unread: [] })
+		expect(data.archive).toMatchObject({
+			type: 'application/zip',
+			status: 'complete',
+			members: 2,
+			unread: [],
+		})
 	})
 
 	test('the object search names the zip and the member the phrase is in', async () => {
@@ -170,7 +201,9 @@ test.describe('archive-members-are-searchable: a phrase in one zip member finds 
 			params: { _search: WORD, _content_search: 'true' },
 		})
 		expect(res.status(), await res.text()).toBe(200)
-		const rows = (await res.json()).results as Array<{ '@self': Record<string, unknown> }>
+		const rows = (await res.json()).results as Array<{
+			'@self': Record<string, unknown>
+		}>
 		expect(rows, JSON.stringify(rows)).toHaveLength(1)
 		expect(rows[0]['@self'].id).toBe(objectId)
 		expect(rows[0]['@self'].matchedFile).toBe(ZIP_NAME)
@@ -179,7 +212,9 @@ test.describe('archive-members-are-searchable: a phrase in one zip member finds 
 	})
 
 	test('the unified search hit names the zip, the member path and the owning object', async () => {
-		const res = await admin.get(SEARCH, { params: { format: 'json', term: WORD } })
+		const res = await admin.get(SEARCH, {
+			params: { format: 'json', term: WORD },
+		})
 		expect(res.status(), await res.text()).toBe(200)
 		const entries = (await res.json()).ocs.data.entries as Array<{
 			title: string

@@ -24,12 +24,17 @@ const PAGING_KEYS = ['_limit', '_page', '_offset', 'limit', 'page', 'offset']
  * @return {string} The file name, without extension
  */
 export function exportFileName(schema, now = new Date()) {
-	const base = String(schema?.slug || schema?.title || 'export')
-		.normalize('NFKD')
-		.replace(/[^A-Za-z0-9_-]+/g, '-')
-		.replace(/^[^A-Za-z0-9]+|-+$/g, '')
-		.slice(0, 60) || 'export'
-	const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')
+	const base =
+		String(schema?.slug || schema?.title || 'export')
+			.normalize('NFKD')
+			.replace(/[^A-Za-z0-9_-]+/g, '-')
+			.replace(/^[^A-Za-z0-9]+|-+$/g, '')
+			.slice(0, 60) || 'export'
+	const stamp = now
+		.toISOString()
+		.slice(0, 19)
+		.replace(/[-:]/g, '')
+		.replace('T', '-')
 	return `${base}-${stamp}`
 }
 
@@ -60,7 +65,9 @@ export function exportSelection({ ids = [], query = null, allMatching = false })
  * @return {object} The query without paging
  */
 function withoutPaging(query) {
-	return Object.fromEntries(Object.entries(query).filter(([key]) => !PAGING_KEYS.includes(key)))
+	return Object.fromEntries(
+		Object.entries(query).filter(([key]) => !PAGING_KEYS.includes(key)),
+	)
 }
 
 /**
@@ -75,15 +82,20 @@ function withoutPaging(query) {
  * @return {Promise<{job: object, path: string}>} The committed job and the file's path in Files
  */
 export async function startExportJob({ selection, register, schema, fileName }) {
-	const created = await axios.post(generateUrl('/apps/openregister/api/bulk-jobs'), {
-		action: EXPORT_ACTION,
-		parameters: { fileName },
-		selection,
-		register: Number(register),
-		schema: Number(schema),
-	})
+	const created = await axios.post(
+		generateUrl('/apps/openregister/api/bulk-jobs'),
+		{
+			action: EXPORT_ACTION,
+			parameters: { fileName },
+			selection,
+			register: Number(register),
+			schema: Number(schema),
+		},
+	)
 	const job = created.data
-	const committed = await axios.post(generateUrl('/apps/openregister/api/bulk-jobs/{id}/commit', { id: job.id }))
+	const committed = await axios.post(
+		generateUrl('/apps/openregister/api/bulk-jobs/{id}/commit', { id: job.id }),
+	)
 	return { job: committed.data || job, path: `Exports/${fileName}.csv` }
 }
 

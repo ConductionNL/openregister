@@ -33,7 +33,10 @@ export async function fetchSchemaRuns(id) {
  * @return {Promise<{results: Array<object>, warnings: Array<object>}>} The sample and what still names the old name.
  */
 export async function previewSchemaMigration(id, plan) {
-	const { data } = await axios.post(generateUrl(`${BASE}/migrations/preview`, { id }), { plan })
+	const { data } = await axios.post(
+		generateUrl(`${BASE}/migrations/preview`, { id }),
+		{ plan },
+	)
 
 	return {
 		results: Array.isArray(data?.results) ? data.results : [],
@@ -49,7 +52,9 @@ export async function previewSchemaMigration(id, plan) {
  * @return {Promise<object>} The created run.
  */
 export async function runSchemaMigration(id, plan) {
-	const { data } = await axios.post(generateUrl(`${BASE}/migrations`, { id }), { plan })
+	const { data } = await axios.post(generateUrl(`${BASE}/migrations`, { id }), {
+		plan,
+	})
 
 	return data
 }
@@ -62,7 +67,9 @@ export async function runSchemaMigration(id, plan) {
  * @return {Promise<object>} The rolled-back run.
  */
 export async function rollbackSchemaRun(id, run) {
-	const { data } = await axios.post(generateUrl(`${BASE}/runs/{run}/rollback`, { id, run }))
+	const { data } = await axios.post(
+		generateUrl(`${BASE}/runs/{run}/rollback`, { id, run }),
+	)
 
 	return data
 }
@@ -76,7 +83,13 @@ export async function rollbackSchemaRun(id, run) {
  * @return {Array<object>} A one-step plan.
  */
 export function renamePlan(kind, from, to) {
-	return [{ op: kind === 'schema' ? 'renameSchema' : 'rename', from: from.trim(), to: to.trim() }]
+	return [
+		{
+			op: kind === 'schema' ? 'renameSchema' : 'rename',
+			from: from.trim(),
+			to: to.trim(),
+		},
+	]
 }
 
 /**
@@ -94,7 +107,9 @@ export function affectedCount(results) {
 		return Number(results[0].objects) || 0
 	}
 
-	return results.filter((pair) => (typeof pair?.changed === 'boolean'
-		? pair.changed
-		: JSON.stringify(pair?.before) !== JSON.stringify(pair?.after))).length
+	return results.filter((pair) =>
+		typeof pair?.changed === 'boolean'
+			? pair.changed
+			: JSON.stringify(pair?.before) !== JSON.stringify(pair?.after),
+	).length
 }

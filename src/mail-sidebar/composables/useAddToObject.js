@@ -60,7 +60,15 @@ export function useAddToObject(label, onAdd) {
 	onMounted(() => {
 		scan()
 		observer = new MutationObserver((mutations) => {
-			if (mutations.some((m) => [...m.addedNodes].some((node) => node.nodeType === 1 && !node.classList?.contains(ACTION_CLASS)))) {
+			if (
+				mutations.some((m) =>
+					[...m.addedNodes].some(
+						(node) =>
+							node.nodeType === 1
+							&& !node.classList?.contains(ACTION_CLASS),
+					),
+				)
+			) {
 				scan()
 			}
 		})
@@ -74,4 +82,3 @@ export function useAddToObject(label, onAdd) {
 		observer = null
 	})
 }
-

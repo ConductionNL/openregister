@@ -9,18 +9,32 @@ import GoldenRecordDetail from './GoldenRecordDetail.vue'
 import { qualityStore } from '../../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text),
+	translate: (app, text, vars) =>
+		vars ? text.replace(/\{(\w+)\}/g, (m, k) => vars[k]) : text,
 }))
-jest.mock('vue-material-design-icons/AccountBoxOutline.vue', () => ({ __esModule: true, default: { name: 'AccountBoxOutline', render: () => null } }))
+jest.mock('vue-material-design-icons/AccountBoxOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'AccountBoxOutline', render: () => null },
+}))
 jest.mock('../../modals/mdm/MdmConflictResolutionModal.vue', () => {
 	const { h } = require('vue')
 	return {
 		__esModule: true,
-		default: { name: 'MdmConflictResolutionModal', props: { object: Object }, emits: ['close', 'saved'], render: () => h('div', { class: 'conflict-modal' }) },
+		default: {
+			name: 'MdmConflictResolutionModal',
+			props: { object: Object },
+			emits: ['close', 'saved'],
+			render: () => h('div', { class: 'conflict-modal' }),
+		},
 	}
 })
 jest.mock('../../store/store.js', () => ({
-	qualityStore: { selectedRegister: null, selectedSchema: null, fetchMasterSources: jest.fn(), fetchGoldenRecord: jest.fn() },
+	qualityStore: {
+		selectedRegister: null,
+		selectedSchema: null,
+		fetchMasterSources: jest.fn(),
+		fetchGoldenRecord: jest.fn(),
+	},
 }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
@@ -38,7 +52,11 @@ function mockStub(name) {
 		inheritAttrs: false,
 		render() {
 			const slots = Object.values(this.$slots).map((s) => s({}))
-			return h('div', { ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] }, slots)
+			return h(
+				'div',
+				{ ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] },
+				slots,
+			)
 		},
 	}
 }
@@ -50,14 +68,17 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const made = {}
-	return new Proxy({ __esModule: true }, {
-		get(target, key) {
-			if (key in target || typeof key !== 'string') return target[key]
-			made[key] = made[key] || mockStub(key)
-			return made[key]
+	return new Proxy(
+		{ __esModule: true },
+		{
+			get(target, key) {
+				if (key in target || typeof key !== 'string') return target[key]
+				made[key] = made[key] || mockStub(key)
+				return made[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 }
 
 /**
@@ -67,7 +88,10 @@ function mockLibrary() {
  * @return {object} The wrapper.
  */
 function mountWith(object) {
-	return mount(GoldenRecordDetail, { props: { object }, global: { mocks: { t: (app, text) => text } } })
+	return mount(GoldenRecordDetail, {
+		props: { object },
+		global: { mocks: { t: (app, text) => text } },
+	})
 }
 
 describe('GoldenRecordDetail', () => {
@@ -81,7 +105,11 @@ describe('GoldenRecordDetail', () => {
 		const wrapper = mountWith({
 			id: 'm1',
 			attributeProvenance: {
-				name: { override: true, overriddenBy: 'alice', rationale: 'checked' },
+				name: {
+					override: true,
+					overriddenBy: 'alice',
+					rationale: 'checked',
+				},
 				city: { override: true },
 				email: { source: 'crm', confidence: 0.9, timestamp: 't1' },
 				phone: { winningSource: 'erp', at: 't2' },
@@ -91,33 +119,72 @@ describe('GoldenRecordDetail', () => {
 			},
 		})
 		expect(wrapper.vm.provenanceEntries).toEqual([
-			{ attribute: 'name', source: 'Manual override (alice)', confidence: 'checked', timestamp: undefined },
-			{ attribute: 'city', source: 'Manual override (unknown)', confidence: undefined, timestamp: undefined },
+			{
+				attribute: 'name',
+				source: 'Manual override (alice)',
+				confidence: 'checked',
+				timestamp: undefined,
+			},
+			{
+				attribute: 'city',
+				source: 'Manual override (unknown)',
+				confidence: undefined,
+				timestamp: undefined,
+			},
 			{ attribute: 'email', source: 'crm', confidence: 0.9, timestamp: 't1' },
-			{ attribute: 'phone', source: 'erp', confidence: undefined, timestamp: 't2' },
-			{ attribute: 'zip', source: 'brp', confidence: undefined, timestamp: undefined },
-			{ attribute: 'fax', source: '—', confidence: undefined, timestamp: undefined },
-			{ attribute: 'note', source: 'legacy', confidence: undefined, timestamp: undefined },
+			{
+				attribute: 'phone',
+				source: 'erp',
+				confidence: undefined,
+				timestamp: 't2',
+			},
+			{
+				attribute: 'zip',
+				source: 'brp',
+				confidence: undefined,
+				timestamp: undefined,
+			},
+			{
+				attribute: 'fax',
+				source: '—',
+				confidence: undefined,
+				timestamp: undefined,
+			},
+			{
+				attribute: 'note',
+				source: 'legacy',
+				confidence: undefined,
+				timestamp: undefined,
+			},
 		])
 		expect(wrapper.find('.stub-CnDataTable').exists()).toBe(true)
 	})
 
 	it('treats only override === true as a manual override', () => {
-		const wrapper = mountWith({ id: 'm', attributeProvenance: { name: { override: 'yes', source: 'crm' } } })
+		const wrapper = mountWith({
+			id: 'm',
+			attributeProvenance: { name: { override: 'yes', source: 'crm' } },
+		})
 		expect(wrapper.vm.provenanceEntries[0].source).toBe('crm')
 	})
 
 	it('shows the empty provenance state for a missing or non-object map', () => {
-		expect(mountWith({ id: 'm', attributeProvenance: 'x' }).vm.provenanceEntries).toEqual([])
+		expect(
+			mountWith({ id: 'm', attributeProvenance: 'x' }).vm.provenanceEntries,
+		).toEqual([])
 		const wrapper = mountWith({ id: 'm' })
 		expect(wrapper.find('.stub-CnDataTable').exists()).toBe(false)
-		expect(wrapper.find('.stub-NcEmptyContent').attributes('name')).toBe('No golden-record provenance')
+		expect(wrapper.find('.stub-NcEmptyContent').attributes('name')).toBe(
+			'No golden-record provenance',
+		)
 	})
 
 	it('shows no conflict action and no modal object without an object, and emits close', async () => {
 		const wrapper = mountWith(null)
 		expect(wrapper.vm.objectForModal).toBeNull()
-		expect(wrapper.find('[data-testid="mdm-resolve-conflicts"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="mdm-resolve-conflicts"]').exists()).toBe(
+			false,
+		)
 		await wrapper.find('.stub-NcButton').trigger('click')
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
@@ -144,19 +211,38 @@ describe('GoldenRecordDetail', () => {
 	})
 
 	it('after saving, refetches the golden record from @self, else the object, else the selection', async () => {
-		const wrapper = mountWith({ id: 'm1', '@self': { register: 'r1', schema: 's1' }, register: 'rx', schema: 'sx' })
+		const wrapper = mountWith({
+			id: 'm1',
+			'@self': { register: 'r1', schema: 's1' },
+			register: 'rx',
+			schema: 'sx',
+		})
 		wrapper.vm.showConflictResolution = true
 		await wrapper.vm.handleConflictsResolved()
 		expect(wrapper.vm.showConflictResolution).toBe(false)
-		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith('r1', 's1', 'm1')
-		await wrapper.setProps({ object: { id: 'm2', register: 'r2', schema: 's2' } })
+		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith(
+			'r1',
+			's1',
+			'm1',
+		)
+		await wrapper.setProps({
+			object: { id: 'm2', register: 'r2', schema: 's2' },
+		})
 		await wrapper.vm.handleConflictsResolved()
-		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith('r2', 's2', 'm2')
+		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith(
+			'r2',
+			's2',
+			'm2',
+		)
 		qualityStore.selectedRegister = 'r3'
 		qualityStore.selectedSchema = 's3'
 		await wrapper.setProps({ object: { id: 'm3' } })
 		await wrapper.vm.handleConflictsResolved()
-		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith('r3', 's3', 'm3')
+		expect(qualityStore.fetchGoldenRecord).toHaveBeenLastCalledWith(
+			'r3',
+			's3',
+			'm3',
+		)
 	})
 
 	it('does not refetch without a register, schema or id', async () => {

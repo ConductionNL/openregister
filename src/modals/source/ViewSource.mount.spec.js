@@ -11,7 +11,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ViewSource from './ViewSource.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => `t:${text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m))}`,
+	translate: (app, text, vars = {}) =>
+		`t:${text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m))}`,
 	translatePlural: (app, one) => one,
 }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
@@ -23,26 +24,46 @@ jest.mock('vue', () => ({
 	NcActions: mockLibrary().NcActions,
 	NcDialog: mockLibrary().NcDialog,
 }))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => mockModule('DatabaseOutline'))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () =>
+	mockModule('DatabaseOutline'),
+)
 jest.mock('vue-material-design-icons/Eye.vue', () => mockModule('Eye'))
 jest.mock('vue-material-design-icons/Pencil.vue', () => mockModule('Pencil'))
-jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => mockModule('TrashCanOutline'))
-jest.mock('../../components/shared/CloseCancelButton.vue', () => mockModule('CloseCancelButton'))
-jest.mock('../register/EditRegisterFormDialog.vue', () => mockModule('EditRegisterFormDialog'))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () =>
+	mockModule('TrashCanOutline'),
+)
+jest.mock('../../components/shared/CloseCancelButton.vue', () =>
+	mockModule('CloseCancelButton'),
+)
+jest.mock('../register/EditRegisterFormDialog.vue', () =>
+	mockModule('EditRegisterFormDialog'),
+)
 jest.mock('../shared/EmptyLogsTab.vue', () => mockModule('EmptyLogsTab'))
 jest.mock('../shared/TabEmptyContent.vue', () => mockModule('TabEmptyContent'))
-jest.mock('../shared/TimestampProperties.vue', () => mockModule('TimestampProperties'))
+jest.mock('../shared/TimestampProperties.vue', () =>
+	mockModule('TimestampProperties'),
+)
 jest.mock('../shared/ViewDialogTabs.vue', () => mockModule('ViewDialogTabs'))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = jest.requireActual('vue')
 	return {
-		navigationStore: reactive({ modal: 'viewSource', setModal: jest.fn(), setDialog: jest.fn() }),
-		registerStore: reactive({ registerList: [], refreshRegisterList: jest.fn(), setRegisterItem: jest.fn() }),
+		navigationStore: reactive({
+			modal: 'viewSource',
+			setModal: jest.fn(),
+			setDialog: jest.fn(),
+		}),
+		registerStore: reactive({
+			registerList: [],
+			refreshRegisterList: jest.fn(),
+			setRegisterItem: jest.fn(),
+		}),
 		sourceStore: reactive({ sourceItem: null }),
 	}
 })
 
-const { navigationStore, registerStore, sourceStore } = jest.requireMock('../../store/store.js')
+const { navigationStore, registerStore, sourceStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * Library stand-ins: every named export is a stub of that name.
@@ -88,8 +109,14 @@ function mockStub(name) {
 		render() {
 			const attrs = Object.fromEntries(
 				Object.entries(this.$attrs)
-					.filter(([key, value]) => !/^on[A-Z]/.test(key) && typeof value !== 'function')
-					.map(([key, value]) => [key, typeof value === 'object' ? JSON.stringify(value) : value]),
+					.filter(
+						([key, value]) =>
+							!/^on[A-Z]/.test(key) && typeof value !== 'function',
+					)
+					.map(([key, value]) => [
+						key,
+						typeof value === 'object' ? JSON.stringify(value) : value,
+					]),
 			)
 			const slots = Object.entries(this.$slots).map(([slot, fn]) =>
 				render('section', { 'data-slot': slot }, fn()),
@@ -109,7 +136,13 @@ const router = { push: jest.fn() }
 async function open() {
 	const wrapper = mount(ViewSource, {
 		global: {
-			config: { globalProperties: { $router: router, t: (app, text, vars = {}) => `t:${text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m))}` } },
+			config: {
+				globalProperties: {
+					$router: router,
+					t: (app, text, vars = {}) =>
+						`t:${text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m))}`,
+				},
+			},
 		},
 	})
 	await flushPromises()
@@ -165,18 +198,30 @@ describe('ViewSource mounted', () => {
 		expect(dialog.attributes('name')).toBe('t:View source: Main DB')
 		expect(wrapper.get('h2').text()).toBe('Main DB')
 		expect(wrapper.get('.sourceDescription').text()).toBe('The primary store')
-		const properties = wrapper.findAll('.propertyItem').map((item) => item.text())
-		expect(properties).toEqual(['t:Type:postgresql', 't:Database URL:postgres://db/main'])
+		const properties = wrapper
+			.findAll('.propertyItem')
+			.map((item) => item.text())
+		expect(properties).toEqual([
+			't:Type:postgresql',
+			't:Database URL:postgres://db/main',
+		])
 		const timestamps = wrapper.findComponent({ name: 'TimestampProperties' })
-		expect(timestamps.attributes()).toMatchObject({ created: '2026-01-01', updated: '2026-02-01' })
+		expect(timestamps.attributes()).toMatchObject({
+			created: '2026-01-01',
+			updated: '2026-02-01',
+		})
 	})
 
 	it('falls back to Unknown and hides the optional properties', async () => {
 		sourceStore.sourceItem = { id: 5 }
 		const wrapper = await open()
-		expect(wrapper.findComponent({ name: 'NcDialog' }).attributes('name')).toBe('t:View source: t:Unknown')
+		expect(wrapper.findComponent({ name: 'NcDialog' }).attributes('name')).toBe(
+			't:View source: t:Unknown',
+		)
 		expect(wrapper.find('.sourceDescription').exists()).toBe(false)
-		expect(wrapper.findAll('.propertyItem').map((item) => item.text())).toEqual(['t:Type:Unknown'])
+		expect(wrapper.findAll('.propertyItem').map((item) => item.text())).toEqual([
+			't:Type:Unknown',
+		])
 	})
 
 	it('loads the registers on mount and lists only those of this source', async () => {
@@ -184,10 +229,15 @@ describe('ViewSource mounted', () => {
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
 		expect(wrapper.vm.registersLoading).toBe(false)
 		const cards = wrapper.findAll('.registerCard')
-		expect(cards.map((card) => card.get('h3').text())).toEqual(['People', 'Cars'])
+		expect(cards.map((card) => card.get('h3').text())).toEqual([
+			'People',
+			'Cars',
+		])
 		expect(cards[0].get('.registerDescription').text()).toBe('Inhabitants')
 		expect(cards[1].find('.registerDescription').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'TabEmptyContent' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'TabEmptyContent' }).exists()).toBe(
+			false,
+		)
 	})
 
 	it('clears the loading flag when the register load fails', async () => {
@@ -210,24 +260,32 @@ describe('ViewSource mounted', () => {
 	it('shows the logs tab for the source when the second tab is active', async () => {
 		const wrapper = await open()
 		const tabs = wrapper.findComponent({ name: 'ViewDialogTabs' })
-		expect(tabs.attributes('tabs')).toBe(JSON.stringify(['t:Registers', 't:Logs']))
+		expect(tabs.attributes('tabs')).toBe(
+			JSON.stringify(['t:Registers', 't:Logs']),
+		)
 		await tabs.vm.$emit('update:modelValue', 1)
 		expect(wrapper.find('.registerCard').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'EmptyLogsTab' }).attributes('subject')).toBe('source')
+		expect(
+			wrapper.findComponent({ name: 'EmptyLogsTab' }).attributes('subject'),
+		).toBe('source')
 	})
 
 	it('opens a register in the registers view and closes itself', async () => {
 		const wrapper = await open()
 		const card = wrapper.findAll('.registerCard')[0]
 		card.findAllComponents({ name: 'NcActionButton' })[0].vm.$emit('click')
-		expect(registerStore.setRegisterItem).toHaveBeenCalledWith(registerStore.registerList[0])
+		expect(registerStore.setRegisterItem).toHaveBeenCalledWith(
+			registerStore.registerList[0],
+		)
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
 		expect(router.push).toHaveBeenCalledWith('/registers')
 	})
 
 	it('edits a register in its own dialog and refreshes after a save', async () => {
 		const wrapper = await open()
-		expect(wrapper.findComponent({ name: 'EditRegisterFormDialog' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'EditRegisterFormDialog' }).exists(),
+		).toBe(false)
 		const card = wrapper.findAll('.registerCard')[1]
 		await card.findAllComponents({ name: 'NcActionButton' })[1].vm.$emit('click')
 		const dialog = wrapper.findComponent({ name: 'EditRegisterFormDialog' })
@@ -237,7 +295,9 @@ describe('ViewSource mounted', () => {
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(2)
 
 		await dialog.vm.$emit('close')
-		expect(wrapper.findComponent({ name: 'EditRegisterFormDialog' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'EditRegisterFormDialog' }).exists(),
+		).toBe(false)
 	})
 
 	it('edits, deletes and closes through its dialog actions', async () => {

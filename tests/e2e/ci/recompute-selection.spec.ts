@@ -51,10 +51,18 @@ function schemaBody(factor: number): Record<string, unknown> {
 	return {
 		title: TITLE,
 		slug: `offertes-${RUN}`,
-		properties: { title: { type: 'string' }, price: { type: 'number' }, total: { type: 'number' } },
+		properties: {
+			title: { type: 'string' },
+			price: { type: 'number' },
+			total: { type: 'number' },
+		},
 		configuration: {
 			'x-openregister-calculations': {
-				total: { type: 'number', materialise: true, expression: { mul: [{ prop: 'price' }, factor] } },
+				total: {
+					type: 'number',
+					materialise: true,
+					expression: { mul: [{ prop: 'price' }, factor] },
+				},
 			},
 		},
 	}
@@ -68,11 +76,17 @@ function schemaBody(factor: number): Record<string, unknown> {
 async function clearDialogs(page: Page): Promise<void> {
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 	}
 	const setup = page.getByRole('dialog', { name: /Set up/ })
 	if (await setup.isVisible().catch(() => false)) {
-		await setup.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await setup
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 	}
 }
 
@@ -96,9 +110,16 @@ async function pick(page: Page, index: number, label: string): Promise<void> {
  * @return The totals.
  */
 async function totals(): Promise<Record<string, number>> {
-	const response = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=10`)
+	const response = await api.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=10`,
+	)
 	const body = await response.json()
-	return Object.fromEntries((body.results as Array<{ title: string, total: number }>).map((o) => [o.title, Number(o.total)]))
+	return Object.fromEntries(
+		(body.results as Array<{ title: string; total: number }>).map((o) => [
+			o.title,
+			Number(o.total),
+		]),
+	)
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -123,20 +144,29 @@ test.describe('the calculated values of a selection are recomputed on demand', (
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: TITLE, slug: `offertes-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: TITLE,
+				slug: `offertes-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		for (const record of RECORDS) {
-			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: record })
+			const created = await api.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: record },
+			)
 			expect(created.status(), await created.text()).toBe(201)
 			const body = await created.json()
 			uuids.push(String(body['@self']?.id ?? body.id))
 		}
 
 		// The expression changes after the records were saved: three totals go stale.
-		const changed = await api.put(`${API}/schemas/${schemaId}`, { data: schemaBody(3) })
+		const changed = await api.put(`${API}/schemas/${schemaId}`, {
+			data: schemaBody(3),
+		})
 		expect(changed.status(), await changed.text()).toBe(200)
 	})
 
@@ -153,7 +183,9 @@ test.describe('the calculated values of a selection are recomputed on demand', (
 		await api.dispose()
 	})
 
-	test('the Calculate action previews three stale totals and stores them on Apply', async ({ page }) => {
+	test('the Calculate action previews three stale totals and stores them on Apply', async ({
+		page,
+	}) => {
 		expect(await totals(), 'the totals are stale before the action').toEqual({
 			'Offerte A': 20,
 			'Offerte B': 40,
@@ -167,7 +199,10 @@ test.describe('the calculated values of a selection are recomputed on demand', (
 		await pick(page, 1, TITLE)
 		await expect(page.locator('table tbody tr')).toHaveCount(RECORDS.length)
 
-		await page.locator('table thead input[type=checkbox]').first().click({ force: true })
+		await page
+			.locator('table thead input[type=checkbox]')
+			.first()
+			.click({ force: true })
 		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Calculate' }).click()
 

@@ -42,7 +42,10 @@ const uuids: string[] = []
 async function clearDialogs(page: Page): Promise<void> {
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 		await support.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 }
@@ -61,11 +64,22 @@ async function shownTitles(page: Page): Promise<string[]> {
 	const header = page.locator('table thead th')
 	const names = (await header.allInnerTexts()).map((name) => name.trim())
 	const column = names.indexOf('title') + 1
-	expect(column, `the table has a title column (${names.join(', ')})`).toBeGreaterThan(0)
+	expect(
+		column,
+		`the table has a title column (${names.join(', ')})`,
+	).toBeGreaterThan(0)
 
 	// The first cell of a row also carries the read-state marker ("Unread"): the title is its last line.
-	return (await page.locator(`table tbody tr td:nth-child(${column})`).allInnerTexts())
-		.map((cell) => cell.split('\n').map((line) => line.trim()).filter((line) => line !== '').pop() ?? '')
+	return (
+		await page.locator(`table tbody tr td:nth-child(${column})`).allInnerTexts()
+	).map(
+		(cell) =>
+			cell
+				.split('\n')
+				.map((line) => line.trim())
+				.filter((line) => line !== '')
+				.pop() ?? '',
+	)
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -86,19 +100,30 @@ test.describe('object list ordered by a column header', () => {
 		})
 
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: SCHEMA_TITLE, slug: `ordering-${RUN}`, properties: { title: { type: 'string' } } },
+			data: {
+				title: SCHEMA_TITLE,
+				slug: `ordering-${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
 		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `ordering-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: REGISTER_TITLE,
+				slug: `ordering-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		for (const title of TITLES) {
-			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title } })
+			const created = await api.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { title } },
+			)
 			expect(created.status(), await created.text()).toBe(201)
 			const body = await created.json()
 			uuids.push(String(body['@self']?.id ?? body.id))
@@ -118,7 +143,9 @@ test.describe('object list ordered by a column header', () => {
 		await api.dispose()
 	})
 
-	test('clicking the title header sorts the rows ignoring letter case', async ({ page }) => {
+	test('clicking the title header sorts the rows ignoring letter case', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/tables')
 		await clearDialogs(page)
 		await pick(page, 0, REGISTER_TITLE)
@@ -131,15 +158,23 @@ test.describe('object list ordered by a column header', () => {
 		const ascending = page.waitForRequest((req) => listUrl.test(req.url()))
 		await header.click()
 		const sent = decodeURIComponent((await ascending).url())
-		expect(sent, 'the sort goes out as _order').toContain('_order={"title":"asc"}')
+		expect(sent, 'the sort goes out as _order').toContain(
+			'_order={"title":"asc"}',
+		)
 		expect(sent, 'no unknown sort params reach the API').not.toContain('sortKey')
 
 		await expect(page.locator('table tbody tr')).toHaveCount(TITLES.length)
-		await expect.poll(async () => (await shownTitles(page)).map((title) => title.toLowerCase()))
+		await expect
+			.poll(async () =>
+				(await shownTitles(page)).map((title) => title.toLowerCase()),
+			)
 			.toEqual(['aardbei', 'appel', 'appel', 'banaan', 'cherry'])
 
 		await header.click()
-		await expect.poll(async () => (await shownTitles(page)).map((title) => title.toLowerCase()))
+		await expect
+			.poll(async () =>
+				(await shownTitles(page)).map((title) => title.toLowerCase()),
+			)
 			.toEqual(['cherry', 'banaan', 'appel', 'appel', 'aardbei'])
 	})
 })

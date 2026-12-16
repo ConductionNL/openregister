@@ -46,7 +46,13 @@ describe('TranslationFieldEditor mounted', () => {
 		const wrapper = mountEditor()
 		expect(wrapper.find('label').text()).toBe('Title')
 		const inputs = wrapper.findAll('input')
-		expect(inputs.map((i) => [i.attributes('lang'), i.attributes('dir'), i.element.value])).toEqual([
+		expect(
+			inputs.map((i) => [
+				i.attributes('lang'),
+				i.attributes('dir'),
+				i.element.value,
+			]),
+		).toEqual([
 			['nl', 'ltr', 'Zaak'],
 			['ar', 'rtl', 'قضية'],
 			['en', 'ltr', ''],
@@ -77,10 +83,11 @@ describe('TranslationFieldEditor mounted', () => {
 
 	it('hides languages without a value when asked', () => {
 		const wrapper = mountEditor({ hideEmpty: true })
-		expect(wrapper.findAll('.translation-field-editor__lang-badge').map((b) => b.text())).toEqual([
-			'NL',
-			'AR',
-		])
+		expect(
+			wrapper
+				.findAll('.translation-field-editor__lang-badge')
+				.map((b) => b.text()),
+		).toEqual(['NL', 'AR'])
 	})
 
 	it('emits the whole value with one language changed or removed', async () => {
@@ -94,7 +101,9 @@ describe('TranslationFieldEditor mounted', () => {
 	})
 
 	it('starts from no value and no statuses when given none', async () => {
-		const wrapper = mount(TranslationFieldEditor, { props: { languages: ['de'] } })
+		const wrapper = mount(TranslationFieldEditor, {
+			props: { languages: ['de'] },
+		})
 		expect(wrapper.find('input').element.value).toBe('')
 		expect(wrapper.find('.translation-status-chip').exists()).toBe(false)
 		await wrapper.find('input').setValue('Fall')
@@ -110,7 +119,11 @@ describe('TranslationFieldEditor mounted', () => {
 	it('hands a parent @input listener the value map, never a native input event', async () => {
 		const received = []
 		const wrapper = mount(TranslationFieldEditor, {
-			props: { value: { nl: 'Zaak' }, languages: ['nl', 'en'], onInput: (payload) => received.push(payload) },
+			props: {
+				value: { nl: 'Zaak' },
+				languages: ['nl', 'en'],
+				onInput: (payload) => received.push(payload),
+			},
 		})
 		await wrapper.findAll('input')[1].setValue('Case')
 		expect(received).toEqual([{ nl: 'Zaak', en: 'Case' }])
