@@ -1151,5 +1151,21 @@
 2026-12-16T21:48:47Z ag-5 idle (priority 2-9 lanes wait on queued CI; or-n1 re-verified nothing free at 15:38Z)
 2026-12-16T21:54:35Z ag-6 start
 2026-12-16T21:54:43Z ag-4 end main-green-pipelinq draft pipelinq#5329, phpmd 94->89
+2026-12-16T22:06:18Z ag-6 end main-green-shillinq shillinq#4007 gate-7+gate-55
 2026-12-16T22:01:15Z ag-7 start
 2026-12-16T22:02:12Z ag-7 end coordinator 2 decisions, health unchanged
+2026-12-16T22:05:43Z ag-7 end merge-b keepiq#2287 unconflicted, 0 merged
+2026-12-16T22:15:38Z ag-6 end main-green-decidiq decidiq#3070 eslint+gate46+gate51
+2026-12-16T22:07:29Z ag-7 end merge-c 0 conflicting
+2026-12-16T22:07:54Z ag-7 end php84-learniq/buildiq/dossiq/pipelinq marked done (PRs open, non-draft, mergeable)
+2026-12-16T22:09:09Z ag-7 end red-pr-b fixed 1, closed 0, withdrawn 0
+2026-12-16T22:08:58Z ag-8 start
+2026-12-16T22:13:53Z ag-7 end red-pr-c fixed 1, closed 0, withdrawn 0
+2026-12-16T22:09:47Z ag-8 end red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-16T22:14:08Z ag-7 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-16T22:13:24Z ag-8 end ovf-n1 archived 7 finished changes: launchpad#4450 stackiq#2806 thematiq#3525 shillinq#4008 nextcloud-vue#3602 (non-draft, docs only)
+2026-12-16T22:14:30Z ag-7 end build-learniq done (only release-blocked removal left)
+2026-12-16T22:15:07Z ag-7 end build-portaliq QUESTION for coordinator, nothing buildable
+2026-12-16T22:16:33Z ag-7 end integriq-n1 list re-checked, batches 1-6 fixed on main
+2026-12-16T22:16:07Z ag-6 idle after 2 lanes (no free buildable lane; main-green-shillinq remainder is gate-23/26/66/119, large)
+2026-12-16T22:17:13Z ag-7 end integriq-d1 list annotated, nothing new to build in batches 1-10

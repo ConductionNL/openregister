@@ -72,3 +72,4 @@
 - 2026-12-16T03:36:26Z or-n1 (pool ag-3): no code. #1904 residue checked on main d9ad97f5: LockHandler 'Only an administrator may break a lock' and 'User does not have permission to unlock this object' are already keys with real values in all 37 catalogues (nl/de verified), and the controllers return them as 403 so the 4xx middleware translates them; DeleteObject 'no identifier' is an internal service fault (no 4xx route), FilePropertyConfigs schema faults are configuration errors (internal). #1904 has no slice left except #16326 awaiting merge. No leases held.
 - 2026-12-16T04:19:17Z or-n1 (pool jc-8) openregister#16326 merged 03:48Z (Refs #1904 file property refusals). NEXT #1904 slice may start.
 - 2026-12-16T07:36:01Z or-n1 (pool ag-3): nothing free, no code; list unchanged since 03:36Z. No leases held.
+- 2026-12-16T22:12:58Z or-n1 (pool jc-8): nothing free, no code; no new issues. No leases held.
