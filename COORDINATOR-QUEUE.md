@@ -22511,3 +22511,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T21:45:34Z main-green-integriq (pool jc-4) READY integriq#4879
 - 2026-12-16T21:49:12Z or-mod-builder-4 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_01RSzAUmzGmXPN7rjmYfbmP1 still fires hourly) [skip ci]
 - 2026-12-16T21:52:38Z or-phpunit-failures (pool jc-8) NOTE the RecordCategoryWrite phpmd follow-up (20:5x line) is done: 01cb2c80 on openregister#16379 (RecordCategoryStores bundle, after #16382) keeps CouplingBetweenObjects in bounds. The unit_ratchet red on that head is the same as main's, line for line, already commented on the PR.
+- 2026-12-16T21:59:05Z coordinator DECIDED (Ruben, 16 Dec): build-<app> and main-green-<app> lanes both at priority 10, so workers alternate between building and making main green (oldest last run first).
