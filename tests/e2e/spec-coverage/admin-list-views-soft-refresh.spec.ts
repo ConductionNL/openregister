@@ -15,6 +15,8 @@
  *
  * Seeds one source; removed in afterAll.
  */
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 import { makeRunId } from '../_fixtures.ts'
@@ -32,8 +34,16 @@ const sourceTitle = `E2E source ${RUN_ID}`
 test.beforeAll(async ({ playwright }) => {
 	const api = await playwright.request.newContext({ storageState: STORAGE_STATE })
 	const resp = await api.post(`${APP}/api/sources`, {
-		headers: { 'Content-Type': 'application/json', requesttoken: await tokenOf(api) },
-		data: { title: sourceTitle, description: 'soft refresh fixture', type: 'internal', location: 'internal' },
+		headers: {
+			'Content-Type': 'application/json',
+			requesttoken: await tokenOf(api),
+		},
+		data: {
+			title: sourceTitle,
+			description: 'soft refresh fixture',
+			type: 'internal',
+			location: 'internal',
+		},
 	})
 	expect(resp.status(), 'seed source').toBeLessThanOrEqual(201)
 	sourceId = (await resp.json()).id
@@ -42,7 +52,11 @@ test.beforeAll(async ({ playwright }) => {
 
 test.afterAll(async ({ playwright }) => {
 	const api = await playwright.request.newContext({ storageState: STORAGE_STATE })
-	await api.delete(`${APP}/api/sources/${sourceId}`, { headers: { requesttoken: await tokenOf(api) } }).catch(() => {})
+	await api
+		.delete(`${APP}/api/sources/${sourceId}`, {
+			headers: { requesttoken: await tokenOf(api) },
+		})
+		.catch(() => {})
 	await api.dispose()
 })
 
@@ -51,14 +65,18 @@ test.afterAll(async ({ playwright }) => {
  *
  * @param api The API context.
  */
-async function tokenOf(api: import('@playwright/test').APIRequestContext): Promise<string> {
+async function tokenOf(api: APIRequestContext): Promise<string> {
 	const resp = await api.get('/index.php/csrftoken')
 	return (await resp.json()).token
 }
 
-test('the Sources list draws its rows while the mount refresh is still in flight, then keeps them', async ({ page }) => {
+test('the Sources list draws its rows while the mount refresh is still in flight, then keeps them', async ({
+	page,
+}) => {
 	let release: () => void = () => {}
-	const gate = new Promise<void>((resolve) => { release = resolve })
+	const gate = new Promise<void>((resolve) => {
+		release = resolve
+	})
 	let refreshes = 0
 	let heldOpen = false
 
@@ -84,14 +102,24 @@ test('the Sources list draws its rows while the mount refresh is still in flight
 
 	// A second mount: leave the list and come back, with the refresh held open.
 	// Client-side, so the store keeps the rows it loaded the first time.
-	await page.getByRole('link', { name: /^Dashboard$/ }).first().click()
-	await expect(page.getByText('Manage your data sources and their configurations')).toHaveCount(0)
-	await page.getByRole('link', { name: /^Data sources$/ }).first().click()
+	await page
+		.getByRole('link', { name: /^Dashboard$/ })
+		.first()
+		.click()
+	await expect(
+		page.getByText('Manage your data sources and their configurations'),
+	).toHaveCount(0)
+	await page
+		.getByRole('link', { name: /^Data sources$/ })
+		.first()
+		.click()
 	await expect.poll(() => heldOpen, { timeout: 30_000 }).toBe(true)
 
 	// The refresh has not resolved: the rows are on screen, and nothing is loading.
 	await expect(page.getByText(sourceTitle, { exact: true }).first()).toBeVisible()
-	await expect(page.locator('[aria-busy="true"], .loading-overlay, .cn-loading')).toHaveCount(0)
+	await expect(
+		page.locator('[aria-busy="true"], .loading-overlay, .cn-loading'),
+	).toHaveCount(0)
 
 	release()
 	await expect(page.getByText(sourceTitle, { exact: true }).first()).toBeVisible()

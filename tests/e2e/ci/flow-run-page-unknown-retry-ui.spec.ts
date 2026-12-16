@@ -79,8 +79,17 @@ test.describe('the run page addresses', () => {
 		const finishing = await createFlow(
 			'finishing',
 			[
-				{ id: 'start', type: 'openregister.set-fields', config: { set: { touched: RUN } } },
-				{ id: 'middle', type: 'openregister.set-fields', config: { set: { second: RUN } }, exit: true },
+				{
+					id: 'start',
+					type: 'openregister.set-fields',
+					config: { set: { touched: RUN } },
+				},
+				{
+					id: 'middle',
+					type: 'openregister.set-fields',
+					config: { set: { second: RUN } },
+					exit: true,
+				},
 			],
 			[{ id: 'first', from: 'start', to: 'middle' }],
 			true,
@@ -108,22 +117,38 @@ test.describe('the run page addresses', () => {
 	test('retry opens the new run', async ({ page }) => {
 		// A published flow is needed for a retry to back a new run, and the engine will not fail one on demand,
 		// so the page's own run request reads as failed; the retry request and the new run are real.
-		await page.route(new RegExp(`/api/v1/flow-runs/${failedRun.uuid}(\\?.*)?$`), async (route) => {
-			if (route.request().method() !== 'GET') {
-				return route.continue()
-			}
-			const real = await route.fetch()
-			const body = await real.json()
-			Object.assign(body.results?.[0] ?? body, { status: 'failed', error: 'Boom' })
-			return route.fulfill({ response: real, json: body })
+		await page.route(
+			new RegExp(`/api/v1/flow-runs/${failedRun.uuid}(\\?.*)?$`),
+			async (route) => {
+				if (route.request().method() !== 'GET') {
+					return route.continue()
+				}
+				const real = await route.fetch()
+				const body = await real.json()
+				Object.assign(body.results?.[0] ?? body, {
+					status: 'failed',
+					error: 'Boom',
+				})
+				return route.fulfill({ response: real, json: body })
+			},
+		)
+		await page.goto(`/apps/openregister${FlowRunPage(failedRun.uuid)}`, {
+			waitUntil: 'domcontentloaded',
 		})
-		await page.goto(`/apps/openregister${FlowRunPage(failedRun.uuid)}`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByTestId('run-detail-retry')).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByTestId('run-detail-retry')).toBeVisible({
+			timeout: 20_000,
+		})
 		// The first-run setup wizard opens over the page and would take the click; it is optional.
-		await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click({ timeout: 5000 }).catch(() => undefined)
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Cancel' })
+			.click({ timeout: 5000 })
+			.catch(() => undefined)
 		await page.getByTestId('run-detail-retry').click()
 
-		await expect(page).not.toHaveURL(new RegExp(failedRun.uuid), { timeout: 20_000 })
+		await expect(page).not.toHaveURL(new RegExp(failedRun.uuid), {
+			timeout: 20_000,
+		})
 		await expect(page).toHaveURL(/\/flow-runs\/[0-9a-f-]{36}$/)
 		await expect(page.getByTestId('run-detail-title')).toBeVisible()
 	})
