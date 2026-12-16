@@ -615,6 +615,7 @@ components:
       - ".*/lib/Db/MagicMapper/StatisticsPairFilter[.]php"
       - ".*/lib/Db/MagicMapper/StatisticsScope[.]php"
       - ".*/lib/Db/MagicMapper/TableFilterRun[.]php"
+      - ".*/lib/Db/MagicMapper/TableQuery[.]php"
       - ".*/lib/Db/MagicMapper/TableSearch[.]php"
       - ".*/lib/Db/MagicMapper/TableStructureSync[.]php"
       - ".*/lib/Db/MagicMapper/TableSyncColumns[.]php"
