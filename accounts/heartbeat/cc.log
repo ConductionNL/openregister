@@ -1614,6 +1614,7 @@
 2026-12-16T00:48:11Z cc-7 end main-green-openregister PR #16259 ratchet component rows
 2026-12-16T00:48:46Z cc-3 start
 2026-12-16T00:48:57Z cc-7 end perf-stackiq-n1 + perf-thematiq-d1 checks, nothing new
+2026-12-16T01:10:20Z cc-3 end cov-pw-hermiq 2/7 tool-grant-matrix verified on branch, not merged
 2026-12-16T00:50:39Z cc-8 end unit-lane-u13-interfacing PR 16260 merged
 2026-12-16T00:52:57Z cc-8 end unit-lane-u05-frontend PR 16261 merged
 2026-12-16T00:53:59Z cc-7 end modularity-builder-b6 Y18 PR 16262 merged, rest left
@@ -1621,3 +1622,12 @@
 2026-12-16T00:56:08Z cc-8 end unit-lane-u12-interfacing PR 16264 merged
 2026-12-16T00:57:11Z cc-4 end main-green-integriq waiting on PR merges, psl advisory noted
 2026-12-16T00:58:06Z cc-8 end unit-lane-u03-complexity PR 16265 merged
+2026-12-16T01:00:36Z cc-8 end unit-lane-u01-size-service PR 16267 merged
+2026-12-16T01:02:45Z cc-5 start
+2026-12-16T01:02:26Z cc-8 end unit-lane-u08-size-other PR 16269 merged
+2026-12-16T01:03:52Z cc-8 end unit-lane-u06-size-service PR 16270 merged
+2026-12-16T01:05:53Z cc-5 end cov-pw-buildiq no code, stack not built (setup only)
+2026-12-16T01:05:23Z cc-8 end unit-lane-u02-size-other PR 16271 merged
+2026-12-16T01:07:24Z cc-8 end unit-lane-u07-size-service PR 16272 merged; run done (9 openregister PRs merged to feature/refactoring, humaniq#1576 #1577 and stackiq#2783 MERGE PLEASE)
+2026-12-16T01:09:42Z cc-6 start
+2026-12-16T01:16:57Z cc-7 start

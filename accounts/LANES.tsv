@@ -266,3 +266,4 @@ conduction-style-rules2	10	app-lanes/prompts/conduction-style.md	LANE=conduction
 env-sweep-portal-r1	2	app-lanes/prompts/env-sweep-portal-r1.md	LANE=env-sweep-portal-r1	any
 env-sweep-shared-r1	2	app-lanes/prompts/env-sweep-shared-r1.md	LANE=env-sweep-shared-r1	any
 env-sweep-apps-r1	2	app-lanes/prompts/env-sweep-apps-r1.md	LANE=env-sweep-apps-r1	any
+env-thematiq-cg-dark-header	2	app-lanes/prompts/env-thematiq-cg-dark-header.md	LANE=env-thematiq-cg-dark-header REPO=thematiq	any
