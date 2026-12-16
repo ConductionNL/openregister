@@ -1855,3 +1855,5 @@
 2026-12-16T13:24:07Z cc-8 start
 2026-12-16T13:24:07Z cc-8 budget-stop ?/99
 2026-12-16T13:35:30Z cc-1 budget-stop ?/99
+2026-12-16T13:42:05Z cc-2 start
+2026-12-16T13:42:05Z cc-2 budget-stop ?/99 (usage row 49 min old, but week cannot fall before its Dec 20 reset)
