@@ -550,12 +550,24 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			$filters['classification'] = $wanted;
 		}
 
+		return self::withFilters(params: $params, filters: $filters);
+	}//end withClassificationFilter()
+
+	/**
+	 * Put the list filters back on the parameters when there are any, or when the request sent a filters key.
+	 *
+	 * @param array<string, mixed> $params  The request parameters.
+	 * @param array<string, mixed> $filters The list filters.
+	 *
+	 * @return array<string, mixed> The parameters carrying the filters.
+	 */
+	private static function withFilters(array $params, array $filters): array {
 		if ($filters !== [] || array_key_exists('filters', $params) === true) {
 			$params['filters'] = $filters;
 		}
 
 		return $params;
-	}//end withClassificationFilter()
+	}//end withFilters()
 
 	/**
 	 * The request's `filters` parameter, or none when it is not a map.
@@ -1365,12 +1377,18 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return $explicit;
 		}
 
-		$header = trim((string)$this->request->getHeader('Accept-Language'));
-		if ($header === '') {
-			return 'nl';
-		}
+		return self::firstAcceptedLanguage(header: (string)$this->request->getHeader('Accept-Language'));
+	}//end negotiatedLanguage()
 
-		$first = trim((string)(explode(',', $header)[0] ?? ''));
+	/**
+	 * The first language tag of an Accept-Language header, without its quality; Dutch when there is none.
+	 *
+	 * @param string $header The Accept-Language header value.
+	 *
+	 * @return string The language tag.
+	 */
+	private static function firstAcceptedLanguage(string $header): string {
+		$first = trim((string)(explode(',', trim($header))[0] ?? ''));
 		$first = trim((string)(explode(';', $first)[0] ?? ''));
 
 		if ($first === '') {
@@ -1378,7 +1396,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		}
 
 		return $first;
-	}//end negotiatedLanguage()
+	}//end firstAcceptedLanguage()
 
 	/**
 	 * Check a schema payload's JSON-LD context mapping before it is saved.
@@ -1546,17 +1564,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 */
 	private function insertSchema(array $data, ?Register $register): JSONResponse {
 		try {
-			$schema = $this->schemaMapper->createFromArray(object: $data);
-			$this->linkNewSchemaToRegister(schema: $schema, register: $register);
-
-			// Drop the cached copy so a follow-up read in this worker sees the new schema.
-			$this->schemaCacheService->invalidate(schemaId: $schema->getId());
-
-			// Advisory annotations the save ignored ride along; the save itself stands.
-			return new JSONResponse(
-				data: array_merge($schema->jsonSerialize(), ['warnings' => $this->schemaMapper->discardedAnnotations()]),
-				statusCode: 201
-			);
+			return $this->createdSchemaResponse(data: $data, register: $register);
 		} catch (Exception $e) {
 			return $this->schemaWriteErrorResponse(
 				e: $e,
@@ -1564,6 +1572,30 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			);
 		}
 	}//end insertSchema()
+
+	/**
+	 * Create the schema, link it to its register and answer 201 with it.
+	 *
+	 * @param array<string, mixed> $data     The schema data.
+	 * @param Register|null        $register The register to link it to, if any.
+	 *
+	 * @return JSONResponse The created schema with the advisory annotations the save ignored.
+	 *
+	 * @throws Exception When the schema cannot be created or linked.
+	 */
+	private function createdSchemaResponse(array $data, ?Register $register): JSONResponse {
+		$schema = $this->schemaMapper->createFromArray(object: $data);
+		$this->linkNewSchemaToRegister(schema: $schema, register: $register);
+
+		// Drop the cached copy so a follow-up read in this worker sees the new schema.
+		$this->schemaCacheService->invalidate(schemaId: $schema->getId());
+
+		// Advisory annotations the save ignored ride along; the save itself stands.
+		return new JSONResponse(
+			data: array_merge($schema->jsonSerialize(), ['warnings' => $this->schemaMapper->discardedAnnotations()]),
+			statusCode: 201
+		);
+	}//end createdSchemaResponse()
 
 	/**
 	 * Log the start of a schema creation with its title and organisation.
@@ -1646,6 +1678,17 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return null;
 		}
 
+		return self::formErrorsResponse(errors: $errors);
+	}//end validateApprovalPositionForms()
+
+	/**
+	 * A 422 answer naming the first approval-position form error and listing all of them.
+	 *
+	 * @param array<int, mixed> $errors The form errors (not empty).
+	 *
+	 * @return JSONResponse The 422 response.
+	 */
+	private static function formErrorsResponse(array $errors): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'error' => $errors[0],
@@ -1653,7 +1696,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			],
 			statusCode: 422
 		);
-	}//end validateApprovalPositionForms()
+	}//end formErrorsResponse()
 
 	/**
 	 * Refuse an unknown classification or update frequency, or a malformed contact e-mail, naming the field.
@@ -2689,15 +2732,27 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			);
 		} catch (\Throwable $e) {
 			// Audit logging should not break the update operation.
-			$this->logger->warning(
-				message: '[SchemasController] Schema authorization change not written to the audit trail',
-				context: [
-					'schemaId' => $schema->getId(),
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logAuthorizationAuditFailure(schema: $schema, error: $e);
 		}
 	}//end auditSchemaAuthorizationChange()
+
+	/**
+	 * Warn that a schema authorization change could not be written to the audit trail.
+	 *
+	 * @param Schema     $schema The schema whose authorization changed.
+	 * @param \Throwable $error  Why the audit write failed.
+	 *
+	 * @return void
+	 */
+	private function logAuthorizationAuditFailure(Schema $schema, \Throwable $error): void {
+		$this->logger->warning(
+			message: '[SchemasController] Schema authorization change not written to the audit trail',
+			context: [
+				'schemaId' => $schema->getId(),
+				'exception' => $error->getMessage(),
+			]
+		);
+	}//end logAuthorizationAuditFailure()
 
 	/**
 	 * The audit record of a schema's authorization going from the old value to its current one.
@@ -3557,20 +3612,32 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return null;
 		}
 
-		$grants = array_map(
-			static fn (string $action): GrantedRight => new GrantedRight(schema: $existing, action: $action),
-			(new AddedGrants())->between(
-				old: $existing->getAuthorization(),
-				new: $document['authorization'],
-				definitions: $this->roleDefinitionsFor(schema: $existing)
-			)
-		);
+		$grants = $this->addedGrants(existing: $existing, authorization: $document['authorization']);
 		if ($grants === [] || $this->isCurrentUserAdmin() === true) {
 			return null;
 		}
 
 		return $this->grantsBeyondCeiling(grants: $grants);
 	}//end grantCeilingRefusal()
+
+	/**
+	 * The rights an incoming authorization block adds over the schema's current one.
+	 *
+	 * @param Schema $existing      The stored schema.
+	 * @param mixed  $authorization The incoming authorization block.
+	 *
+	 * @return array<int, GrantedRight> The added rights.
+	 */
+	private function addedGrants(Schema $existing, mixed $authorization): array {
+		return array_map(
+			static fn (string $action): GrantedRight => new GrantedRight(schema: $existing, action: $action),
+			(new AddedGrants())->between(
+				old: $existing->getAuthorization(),
+				new: $authorization,
+				definitions: $this->roleDefinitionsFor(schema: $existing)
+			)
+		);
+	}//end addedGrants()
 
 	/**
 	 * A 403 naming every right the signed-in editor does not hold, or null when they hold them all.
@@ -3726,16 +3793,28 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return $schema;
 		}
 
+		$schema = $this->insertWithOrganisation(schema: $schema);
+		$this->schemaCacheService->invalidateForSchemaChange(schemaId: $schema->getId(), operation: 'create');
+		$this->facetResults->clearAll();
+		return $schema;
+	}//end saveUploadedSchema()
+
+	/**
+	 * Insert a new schema and give it the organisation for new entities when it names none.
+	 *
+	 * @param Schema $schema The new schema.
+	 *
+	 * @return Schema The stored schema.
+	 */
+	private function insertWithOrganisation(Schema $schema): Schema {
 		$schema = $this->schemaMapper->insert($schema);
 		if ($schema->getOrganisation() === null || $schema->getOrganisation() === '') {
 			$schema->setOrganisation($this->services->platform->organisationService->getOrganisationForNewEntity());
 			$schema = $this->schemaMapper->update($schema);
 		}
 
-		$this->schemaCacheService->invalidateForSchemaChange(schemaId: $schema->getId(), operation: 'create');
-		$this->facetResults->clearAll();
 		return $schema;
-	}//end saveUploadedSchema()
+	}//end insertWithOrganisation()
 
 	/**
 	 * Creates and return a json file for a Schema
