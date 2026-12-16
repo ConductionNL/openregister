@@ -1,6 +1,36 @@
 {
 	"description": "Old class name => new class name for every OpenRegister class that moved to a component directory. Read by lib/AppInfo/ClassAliasMap.php at boot and written by scripts/component-move.py. eager: alias at boot (required when another app names the class in instanceof, catch or a type declaration); otherwise the alias is made on first autoload.",
 	"aliases": {
+		"OCA\\OpenRegister\\Service\\Lifecycle\\AutoTransitionPassInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\AutoTransitionPassInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DateTimeNormalizerInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Flow\\FlowRunContextInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\FlowRunContextInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\LanguageServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\LanguageServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Object\\SchemaTypeConverterInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\SchemaTypeConverterInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Sync\\SyncRecordStatusInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\SyncRecordStatusInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob": {
 			"class": "OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob",
 			"eager": false,

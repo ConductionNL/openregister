@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
+use OCA\OpenRegister\Kernel\Contracts\FlowRunContextInterface;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;

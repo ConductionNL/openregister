@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapper;
-use OCA\OpenRegister\Service\Sync\SyncRecordStatusInterface;
+use OCA\OpenRegister\Kernel\Contracts\SyncRecordStatusInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;

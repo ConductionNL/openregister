@@ -198,7 +198,7 @@ use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
-use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Service\Object\SchemaUriResolverInterface;
 use OCA\OpenRegister\Service\Object\TransitionAuthorizationInterface;
@@ -384,6 +384,8 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use OCA\OpenRegister\Kernel\Contracts\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\LanguageServiceInterface;
 
 /**
  * Interface => service map of the Core area, registered by ServiceRegistrar.

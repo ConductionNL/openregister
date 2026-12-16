@@ -37,6 +37,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\DateTimeNormalizerInterface;
 
 /**
  * Normalises user-supplied datetime input to `DateTimeImmutable` or formatted

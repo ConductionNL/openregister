@@ -24,7 +24,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\DateTimeNormalizerInterface;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;

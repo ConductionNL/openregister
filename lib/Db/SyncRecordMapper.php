@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Sync\SyncRecordStatusInterface;
+use OCA\OpenRegister\Kernel\Contracts\SyncRecordStatusInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\IResult;

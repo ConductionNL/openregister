@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\LanguageService;
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\LanguageServiceInterface;
 use OCA\OpenRegister\Service\PlatformServiceBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Service\ServiceRegistrar;

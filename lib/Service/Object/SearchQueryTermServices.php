@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\LanguageServiceInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander;
 use OCP\L10N\IFactory;
 

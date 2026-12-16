@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Middleware\LanguageMiddleware;
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\LanguageServiceInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;

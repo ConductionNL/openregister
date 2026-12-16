@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\DateTimeNormalizerInterface;
 use Psr\Container\ContainerInterface;
 
 /**

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
-use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPassInterface;
+use OCA\OpenRegister\Kernel\Contracts\AutoTransitionPassInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 
 /**

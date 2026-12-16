@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
-use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPassInterface;
+use OCA\OpenRegister\Kernel\Contracts\AutoTransitionPassInterface;
 use OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContextInterface;
 use OCP\IDBConnection;

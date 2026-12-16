@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaTypeConverterInterface;
 
 /**
  * Stateless converter that maps a database column value onto the runtime PHP

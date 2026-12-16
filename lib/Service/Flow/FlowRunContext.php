@@ -55,6 +55,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\FlowRunContextInterface;
+
 /**
  * Holds the ambient attribution frame for the step currently being dispatched.
  *

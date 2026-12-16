@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\AutoTransitionPassInterface;
 
 /**
  * Where an automatic move is applied, and how far one write may travel.

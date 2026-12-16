@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface DateTimeNormalizerInterface extends \OCA\OpenRegister\Kernel\Contracts\DateTimeNormalizerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -41,6 +46,21 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Flow {
+	interface FlowRunContextInterface extends \OCA\OpenRegister\Kernel\Contracts\FlowRunContextInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface LanguageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\LanguageServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Lifecycle {
+	interface AutoTransitionPassInterface extends \OCA\OpenRegister\Kernel\Contracts\AutoTransitionPassInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
@@ -48,6 +68,16 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service\Notification {
 	interface RecipientResolverInterface extends \OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Object {
+	interface SchemaTypeConverterInterface extends \OCA\OpenRegister\Kernel\Contracts\SchemaTypeConverterInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Sync {
+	interface SyncRecordStatusInterface extends \OCA\OpenRegister\Kernel\Contracts\SyncRecordStatusInterface {
 	}
 }
 

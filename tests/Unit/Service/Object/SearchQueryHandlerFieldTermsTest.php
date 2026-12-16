@@ -23,7 +23,7 @@ use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
 use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
 use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\SearchReferenceResolver;
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\LanguageServiceInterface;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsServiceInterface;

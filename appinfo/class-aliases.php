@@ -13,8 +13,14 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 69221,
+	'jsonSize' => 70358,
 	'entries'  => [
+		'OCA\\OpenRegister\\Service\\Lifecycle\\AutoTransitionPassInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\AutoTransitionPassInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\DateTimeNormalizerInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Flow\\FlowRunContextInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\FlowRunContextInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\LanguageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\LanguageServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Object\\SchemaTypeConverterInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\SchemaTypeConverterInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Sync\\SyncRecordStatusInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\SyncRecordStatusInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\ReportRenderJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\ReportRenderJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\SearchIndexRebuildJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\SearchIndexRebuildJob', 'eager' => false, 'service' => true],

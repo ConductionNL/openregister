@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunContext;
-use OCA\OpenRegister\Service\Flow\FlowRunContextInterface;
+use OCA\OpenRegister\Kernel\Contracts\FlowRunContextInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
 use OCP\IDBConnection;
 use OCP\IRequest;

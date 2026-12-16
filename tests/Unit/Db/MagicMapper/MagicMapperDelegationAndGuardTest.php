@@ -42,7 +42,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use OCA\OpenRegister\Kernel\Contracts\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -131,7 +131,7 @@ class MagicMapperDelegationAndGuardTest extends TestCase {
 				return match ($id) {
 					DateTimeNormalizerInterface::class => $dateTimeNormalizer,
 					\OCA\OpenRegister\Service\ConditionMatcher::class => $conditionMatcher,
-					\OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface::class => $schemaTypeConverter,
+					\OCA\OpenRegister\Kernel\Contracts\SchemaTypeConverterInterface::class => $schemaTypeConverter,
 					ObjectSlugTargetInterface::class => $slugTarget,
 					default => null,
 				};

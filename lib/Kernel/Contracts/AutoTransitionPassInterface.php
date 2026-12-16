@@ -20,9 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Lifecycle;
+namespace OCA\OpenRegister\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
 
 /**
  * The request-scoped auto-transition pass, typed for the job that resumes it, the

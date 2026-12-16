@@ -24,6 +24,8 @@
 
 namespace OCA\OpenRegister\Service\Sync;
 
+use OCA\OpenRegister\Kernel\Contracts\SyncRecordStatusInterface;
+
 /**
  * Per-record sync status state machine.
  *
