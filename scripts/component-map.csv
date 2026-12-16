@@ -4061,8 +4061,8 @@ Db/AccessLinkMapperInterface.php,,Db,,,,,Core
 Db/AnalyticsLinkMapperInterface.php,,Db,,,,,Integrations
 Db/AnalyticsSeriesMapperInterface.php,,Db,,,,,Integrations
 Db/ApiCall/ApiCallPeriod.php,,Db,,,,,Integrations
-Db/ApiCallKey.php,,Db,,,,,Integrations
-Db/ApiCallKeys.php,,Db,,,,,Integrations
+Db/ApiCallKey.php,,Db,,,,,Kernel
+Db/ApiCallKeys.php,,Db,,,,,Kernel
 Db/ApiCallRecordMapperInterface.php,,Db,,,,,Integrations
 Db/ApplicationMapperInterface.php,,Db,,,,,Configuration
 Db/AuditFlowAttributionInterface.php,,Db,,,,,Processes
