@@ -667,3 +667,4 @@
 2026-12-16T05:26:57Z ag-2 start
 2026-12-16T05:27:53Z ag-8 end perf-dossiq-n1 profile logged, memcache NOTE queued
 2026-12-16T05:30:00Z ag-8 end merge-c VERIFIED learniq#3463-3467
+2026-12-16T05:33:13Z ag-7 end env-sweep-apps-r1 3 PRs verified+queued, done
