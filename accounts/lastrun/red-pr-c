@@ -1,1 +1,1 @@
-2026-12-16T12:53:44Z jc-3 closed 2 (decidiq#2801, versioniq#659), updated branch 3 (decidiq#3036, opencatalogi#3744, shillinq#3884 now clean); planninq#1661 reds are infra (packagist feed, hydra-gates ref pin, newman seed), left
+2026-12-16T13:39:21Z jc-3 holds already handled/stale: decidiq#2801 and versioniq#659 closed, decidiq#3036 and opencatalogi#3744 have no failing checks now (CI pending), shillinq#3884 clean, planninq#1661 only packagist advisory-feed timeout (infra); fixed 0 closed 0 withdrawn 0
