@@ -825,3 +825,4 @@
 2026-12-16T10:43:15Z ag-8 end merge-c decidiq#3036 main merged + lint fixed d7e0a943
 2026-12-16T10:47:34Z ag-4 idle (or-n1, integriq-d1, build-* all checked: nothing new since their last no-op runs)
 2026-12-16T10:48:45Z ag-5 start
+2026-12-16T10:49:40Z ag-7 end port-stale-or-prs draft openregister#16370 (#13609 port)
