@@ -6028,6 +6028,10 @@ Controller/Support/MachineCredentialGrantServices.php,,Controller,,,,,Core
 Controller/Support/MachineCredentialPlatformServices.php,,Controller,,,,,Core
 Service/Object/Permission/PermissionScopeServices.php,,Service,,,,,Core
 Service/Object/Permission/PermissionPartyServices.php,,Service,,,,,Core
+Service/Object/Permission/PropertyReadAccessInterface.php,,Service,,,,,Core
+Service/Object/Permission/PropertyRulesInterface.php,,Service,,,,,Core
+Service/Object/Permission/PropertyWriteAccessInterface.php,,Service,,,,,Core
+Service/Object/Permission/WriteOnlyPropertiesInterface.php,,Service,,,,,Core
 Kernel/Contracts/Core/DbalConnectionsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DatabaseIntrospectionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/QueryPreviewInterface.php,,Kernel,,,,,Core
