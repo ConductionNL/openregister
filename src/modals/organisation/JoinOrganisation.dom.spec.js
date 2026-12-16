@@ -179,7 +179,7 @@ describe('JoinOrganisation searches and selections', () => {
 		select(wrapper, 'organisation-select').vm.$emit('search', '  Fou ')
 		await jest.advanceTimersByTimeAsync(500)
 		await flushPromises()
-		expect(organisationStore.searchOrganisations).toHaveBeenLastCalledWith('Fou', 20, 0)
+		expect(organisationStore.searchOrganisations).toHaveBeenLastCalledWith('Fou', { limit: 20, offset: 0 })
 		expect(select(wrapper, 'organisation-select').findAll('.organisation-name').map((n) => n.text())).toEqual(['Found'])
 	})
 
