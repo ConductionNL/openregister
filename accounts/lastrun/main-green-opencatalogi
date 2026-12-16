@@ -1,1 +1,1 @@
-2026-12-16T04:59:55Z jc-5 main-green-opencatalogi: no OOAPI-specific cost found locally (all OR/OC routes share ~280ms floor in sandbox); waiting on run 49707793084. No PR
+2026-12-16T07:21:40Z ag-1 main-green-opencatalogi: floor red covered by open #3771; remaining Newman budget + 8 E2E specs listed in waiting file, no new PR
