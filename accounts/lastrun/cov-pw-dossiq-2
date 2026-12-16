@@ -1,1 +1,1 @@
-2026-12-16T14:19:15Z jc-6 cov-pw-dossiq-2: stack up, rig verified, 6 scenarios checked and found unbuilt/spec-gap (see app-lanes/log), no tests landed
+2026-12-16T14:19:56Z jc-6 cov-pw-dossiq-2: no tests landed; dossiq uncovered scenarios are mostly unbuilt/stale spec text, details in app-lanes/log/cov-pw-dossiq-2.md; suggest spec-amend lane
