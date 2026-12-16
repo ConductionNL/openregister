@@ -48,4 +48,4 @@ if [ "$m" -gt 0 ]; then
   for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' COORDINATOR-QUEUE.md; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
 fi
 echo "merged $m, skipped $s"; grep ^skip $log | cut -d' ' -f3- | sort | uniq -c | sort -rn | head -5
-rm -f $log
+[ -n "${POOL_MERGE_LOG:-}" ] && cp $log "$POOL_MERGE_LOG"; rm -f $log
