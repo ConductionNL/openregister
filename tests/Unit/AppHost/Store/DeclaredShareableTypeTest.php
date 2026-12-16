@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\AppHost\Store\DeclaredShareableType
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DeclaredShareableTypeTest extends TestCase {
 
 	/**

@@ -296,6 +296,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function groupDefaultAt(string $groupId, PreferenceAddress $address): ?array {
 		$key = $this->groupKeyFor(groupId: $groupId, address: $address);
 
@@ -315,6 +316,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function storeGroupDefault(PreferenceWrite $write): void {
 		$this->writeAppValue(key: $this->groupKeyFor(groupId: $write->party, address: $write->address), value: $write->value);
 	}//end storeGroupDefault()
@@ -418,6 +420,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
 	 */
+	#[\Override]
 	public function overrideAt(string $userId, PreferenceAddress $address): ?array {
 		$key = $this->userConfigKey(address: $address);
 
@@ -471,6 +474,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-preference-may-be-scoped-to-a-register-a-schema-or-a-declared-domain-req-nrg-003
 	 */
+	#[\Override]
 	public function storeOverride(PreferenceWrite $write): void {
 		$key = $this->userConfigKey(address: $write->address);
 		if ($write->value === null) {
@@ -504,6 +508,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function resolve(PreferenceResolution $resolution): array {
 		[$defaultChannels, $allowedChannels] = self::declaredChannels(schemaDefault: $resolution->schemaDefault);
 		$lookup = $resolution->topic->lookup(allowedChannels: $allowedChannels);
@@ -829,6 +834,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function getEffectiveForUser(string $userId, array $scopes = []): array {
 		// Read once for the whole enumeration rather than once per rule: a
 		// membership lookup per (schema, notification) pair is the same answer

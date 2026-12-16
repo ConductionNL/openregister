@@ -150,35 +150,70 @@ final class DestructionCopies {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function write(string $listUuid, ObjectEntity $object): ?DestructionCopy {
-		$location = trim((string) ($this->settings['destructionCopyLocation'] ?? ''));
+		$location = $this->location();
 		if ($location === '') {
 			return null;
 		}
 
 		if ($this->mode === self::MODE_OFF) {
-			return new DestructionCopy(path: $this->writer->write(location: $location, listUuid: $listUuid, object: $object));
+			return $this->clearCopy(listUuid: $listUuid, object: $object);
 		}
 
 		$sealer = $this->sealer();
-		if ($sealer === null && $this->mode === self::MODE_WHEN_KEY) {
-			return new DestructionCopy(path: $this->writer->write(location: $location, listUuid: $listUuid, object: $object));
-		}
-
 		if ($sealer === null) {
-			$this->refusal = sprintf(
-				'The copy before destruction must be encrypted (%s is "%s"), and organisation "%s" has no usable export key; '
-				.'nothing was destroyed. Create an export key for the organisation, or change the setting.',
-				self::SETTING,
-				self::MODE_REQUIRED,
-				(string) $this->organisation
-			);
-			throw new RuntimeException(sprintf('The copy of object %s could not be encrypted: %s', (string) $object->getUuid(), $this->refusal));
+			return $this->unsealedCopy(listUuid: $listUuid, object: $object);
 		}
 
 		$path = $this->writer->writeSealed(location: $location, listUuid: $listUuid, object: $object, sealer: $sealer);
 
 		return new DestructionCopy(path: $path, keyFingerprint: $sealer->fingerprint());
 	}//end write()
+
+	/**
+	 * The configured copy location, trimmed; empty when none is configured.
+	 *
+	 * @return string The location.
+	 */
+	private function location(): string {
+		return trim((string) ($this->settings['destructionCopyLocation'] ?? ''));
+	}//end location()
+
+	/**
+	 * Write the copy in the clear.
+	 *
+	 * @param string       $listUuid The destruction list.
+	 * @param ObjectEntity $object   The object about to be destroyed.
+	 *
+	 * @return DestructionCopy The copy.
+	 */
+	private function clearCopy(string $listUuid, ObjectEntity $object): DestructionCopy {
+		return new DestructionCopy(path: $this->writer->write(location: $this->location(), listUuid: $listUuid, object: $object));
+	}//end clearCopy()
+
+	/**
+	 * The copy when no export key is usable: in the clear under `when-key`, refused otherwise.
+	 *
+	 * @param string       $listUuid The destruction list.
+	 * @param ObjectEntity $object   The object about to be destroyed.
+	 *
+	 * @return DestructionCopy The copy in the clear.
+	 *
+	 * @throws RuntimeException When the mode requires encryption; the refusal is remembered.
+	 */
+	private function unsealedCopy(string $listUuid, ObjectEntity $object): DestructionCopy {
+		if ($this->mode === self::MODE_WHEN_KEY) {
+			return $this->clearCopy(listUuid: $listUuid, object: $object);
+		}
+
+		$this->refusal = sprintf(
+			'The copy before destruction must be encrypted (%s is "%s"), and organisation "%s" has no usable export key; '
+			.'nothing was destroyed. Create an export key for the organisation, or change the setting.',
+			self::SETTING,
+			self::MODE_REQUIRED,
+			(string) $this->organisation
+		);
+		throw new RuntimeException(sprintf('The copy of object %s could not be encrypted: %s', (string) $object->getUuid(), $this->refusal));
+	}//end unsealedCopy()
 
 	/**
 	 * Why copies were refused in this run, or null when none was.
@@ -203,16 +238,7 @@ final class DestructionCopies {
 		// for is not destroyed and the next copy asks again; only an answer
 		// of "no usable key" is remembered for the run.
 		if ($this->sealer === null) {
-			$found = null;
-			$organisation = trim((string) $this->organisation);
-			if ($organisation !== '') {
-				$sealers = ($this->sealers)();
-				if ($sealers instanceof ExportKeySealersInterface) {
-					$found = $sealers->sealerFor(organisation: $organisation);
-				}
-			}
-
-			$this->sealer = ($found ?? false);
+			$this->sealer = ($this->lookUpSealer() ?? false);
 		}
 
 		if ($this->sealer === false) {
@@ -221,4 +247,25 @@ final class DestructionCopies {
 
 		return $this->sealer;
 	}//end sealer()
+
+	/**
+	 * Ask the organisation's export keys for a sealer.
+	 *
+	 * @return CopySealerInterface|null The sealer, or null when the list has no organisation or it has no usable key.
+	 *
+	 * @throws \Throwable Whatever the lookup throws.
+	 */
+	private function lookUpSealer(): ?CopySealerInterface {
+		$organisation = trim((string) $this->organisation);
+		if ($organisation === '') {
+			return null;
+		}
+
+		$sealers = ($this->sealers)();
+		if (($sealers instanceof ExportKeySealersInterface) === false) {
+			return null;
+		}
+
+		return $sealers->sealerFor(organisation: $organisation);
+	}//end lookUpSealer()
 }//end class

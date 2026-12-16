@@ -777,6 +777,7 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
+	#[\Override]
 	public function isInTerminalState(): bool {
 		return in_array($this->state, self::TERMINAL_STATES, true);
 	}//end isInTerminalState()
@@ -795,6 +796,7 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));

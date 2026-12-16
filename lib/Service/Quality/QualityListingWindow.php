@@ -32,6 +32,13 @@ namespace OCA\OpenRegister\Service\Quality;
 final readonly class QualityListingWindow {
 
 	/**
+	 * Page size when the caller names none.
+	 *
+	 * @var int
+	 */
+	public const DEFAULT_LIMIT = 20;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $sort Sort field: `qualityScore` (default) or `qualityStatus`.
@@ -42,7 +49,7 @@ final readonly class QualityListingWindow {
 	public function __construct(
 		public string $sort = 'qualityScore',
 		public string $order = 'asc',
-		public int $limit = QualityStatisticsServiceInterface::DEFAULT_LIMIT,
+		public int $limit = self::DEFAULT_LIMIT,
 		public int $offset = 0,
 	) {
 	}//end __construct()

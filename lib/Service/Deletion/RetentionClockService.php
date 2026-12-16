@@ -102,29 +102,65 @@ class RetentionClockService {
 		$archive = $this->archiveClock(object: $object);
 		$held = $object->hasActiveLegalHold();
 
-		$conflict = null;
-		if ($held === false
-			&& $avg['date'] !== null
-			&& $archive['date'] !== null
-			&& $avg['date'] < $archive['date']
-			&& $avg['date'] <= $moment->format(DATE_ATOM)
-		) {
-			$conflict = [
-				'code' => 'RETENTION_CLOCKS_DISAGREE',
-				'message' => 'The lawful purpose of this object\'s personal data has ended while its archive '
-					. 'retention has not. It is not destroyed, and a person decides which rule wins.',
-				'avg' => $avg,
-				'archive' => $archive,
-			];
-		}
-
 		return [
 			'avg' => $avg,
 			'archive' => $archive,
 			'legalHold' => $held,
-			'conflict' => $conflict,
+			'conflict' => self::conflictOf(avg: $avg, archive: $archive, held: $held, moment: $moment),
 		];
 	}//end clocksFor()
+
+	/**
+	 * The conflict between the two clocks, or null: there is none under a hold.
+	 *
+	 * @param array{date: string|null, rule: string} $avg     The AVG clock.
+	 * @param array{date: string|null, rule: string} $archive The Archiefwet clock.
+	 * @param bool                                   $held    Whether an active legal hold stands.
+	 * @param DateTimeImmutable                      $moment  The reference moment.
+	 *
+	 * @return array<string, mixed>|null The conflict.
+	 */
+	private static function conflictOf(array $avg, array $archive, bool $held, DateTimeImmutable $moment): ?array {
+		if ($held === true || self::avgEndsFirst(avg: $avg, archive: $archive, moment: $moment) === false) {
+			return null;
+		}
+
+		return self::disagreement(avg: $avg, archive: $archive);
+	}//end conflictOf()
+
+	/**
+	 * Whether the AVG clock has run out before, and while, the archive clock still runs.
+	 *
+	 * @param array{date: string|null, rule: string} $avg     The AVG clock.
+	 * @param array{date: string|null, rule: string} $archive The Archiefwet clock.
+	 * @param DateTimeImmutable                      $moment  The reference moment.
+	 *
+	 * @return bool
+	 */
+	private static function avgEndsFirst(array $avg, array $archive, DateTimeImmutable $moment): bool {
+		return $avg['date'] !== null
+			&& $archive['date'] !== null
+			&& $avg['date'] < $archive['date']
+			&& $avg['date'] <= $moment->format(DATE_ATOM);
+	}//end avgEndsFirst()
+
+	/**
+	 * The conflict reported when the two clocks disagree.
+	 *
+	 * @param array{date: string|null, rule: string} $avg     The AVG clock.
+	 * @param array{date: string|null, rule: string} $archive The Archiefwet clock.
+	 *
+	 * @return array<string, mixed> The conflict.
+	 */
+	private static function disagreement(array $avg, array $archive): array {
+		return [
+			'code' => 'RETENTION_CLOCKS_DISAGREE',
+			'message' => 'The lawful purpose of this object\'s personal data has ended while its archive '
+				. 'retention has not. It is not destroyed, and a person decides which rule wins.',
+			'avg' => $avg,
+			'archive' => $archive,
+		];
+	}//end disagreement()
 
 	/**
 	 * The refusal a retention pass gets for this object, or null when it may
@@ -145,13 +181,7 @@ class RetentionClockService {
 		$clocks = $this->clocksFor(object: $object, now: $now);
 
 		if ($clocks['legalHold'] === true) {
-			return new DestructionRefusedException(
-				rule: 'legal-hold',
-				reason: 'This object is under an active legal hold, which outranks both the AVG clock and the '
-					. 'Archiefwet clock. Nothing is destroyed while the hold stands.',
-				statusCode: 409,
-				context: ['clocks' => $clocks]
-			);
+			return self::holdRefusal(clocks: $clocks);
 		}
 
 		if ($clocks['conflict'] !== null) {
@@ -165,6 +195,23 @@ class RetentionClockService {
 
 		return null;
 	}//end refusalFor()
+
+	/**
+	 * The refusal of an object under an active legal hold.
+	 *
+	 * @param array<string, mixed> $clocks The object's clocks.
+	 *
+	 * @return DestructionRefusedException The refusal.
+	 */
+	private static function holdRefusal(array $clocks): DestructionRefusedException {
+		return new DestructionRefusedException(
+			rule: 'legal-hold',
+			reason: 'This object is under an active legal hold, which outranks both the AVG clock and the '
+				. 'Archiefwet clock. Nothing is destroyed while the hold stands.',
+			statusCode: 409,
+			context: ['clocks' => $clocks]
+		);
+	}//end holdRefusal()
 
 	/**
 	 * The AVG date and the rule that produced it.
@@ -296,21 +343,9 @@ class RetentionClockService {
 	 */
 	private function archiveClock(ObjectEntity $object): array {
 		$retention = ($object->getRetention() ?? []);
-		$actionDate = ($retention['archiefactiedatum'] ?? null);
-		if (is_string($actionDate) === false || $actionDate === '') {
-			return [
-				'date' => null,
-				'rule' => self::RULE_NO_ARCHIVE,
-			];
-		}
-
-		try {
-			$parsed = new DateTimeImmutable($actionDate);
-		} catch (Throwable $e) {
-			return [
-				'date' => null,
-				'rule' => self::RULE_NO_ARCHIVE,
-			];
+		$parsed    = self::actionDateOf(retention: $retention);
+		if ($parsed === null) {
+			return self::noArchiveClock();
 		}
 
 		$source = (string)($retention['selectielijstBron'] ?? 'the schema archive configuration');
@@ -322,4 +357,36 @@ class RetentionClockService {
 				. ', giving an archiefactiedatum of ' . $parsed->format('Y-m-d'),
 		];
 	}//end archiveClock()
+
+	/**
+	 * The archive clock of an object without a readable archiefactiedatum.
+	 *
+	 * @return array{date: null, rule: string} The clock.
+	 */
+	private static function noArchiveClock(): array {
+		return [
+			'date' => null,
+			'rule' => self::RULE_NO_ARCHIVE,
+		];
+	}//end noArchiveClock()
+
+	/**
+	 * The retention's archiefactiedatum, or null when it is missing or not a date.
+	 *
+	 * @param array<string, mixed> $retention The object's retention block.
+	 *
+	 * @return DateTimeImmutable|null The date.
+	 */
+	private static function actionDateOf(array $retention): ?DateTimeImmutable {
+		$actionDate = ($retention['archiefactiedatum'] ?? null);
+		if (is_string($actionDate) === false || $actionDate === '') {
+			return null;
+		}
+
+		try {
+			return new DateTimeImmutable($actionDate);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end actionDateOf()
 }//end class

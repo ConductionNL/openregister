@@ -249,7 +249,7 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 		$register = new Register();
 		$register->setNotes(['n-1']);
 		$this->registerMapper->method('findAll')->willReturnCallback(
-			fn (?int $limit = null, ?int $offset = null, ?array $filters = []): array => ($filters['uuid'] === 'r-1' ? [$register] : [])
+			fn (?array $filters = []): array => ($filters['uuid'] === 'r-1' ? [$register] : [])
 		);
 		$this->registerMapper->expects($this->once())->method('update')->with($this->identicalTo($register));
 		$service = $this->service();
@@ -342,6 +342,8 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 			[['identifier' => '', 'number' => 7], '7'],
 			[['identifier' => ['nested'], 'reference' => 'REF-1'], 'REF-1'],
 			[['title' => 'No number'], null],
+			[['identifier' => 0, 'number' => 7], '0'],
+			[['identifier' => 1.5, 'number' => true, 'reference' => ''], null],
 		];
 		foreach ($cases as [$data, $expected]) {
 			$object->setObject($data);
@@ -369,6 +371,11 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 		$object->setObject(['summary' => '']);
 		$this->assertNull($objectDescription->invoke($service, $schema, $object));
 		$this->assertNull($objectDescription->invoke($service, new Schema(), $object));
+		$object->setObject(['summary' => ['not', 'text']]);
+		$this->assertNull($objectDescription->invoke($service, $schema, $object));
+		$object->setDescription('');
+		$object->setObject(['summary' => 'Fallback after an empty own description']);
+		$this->assertSame('Fallback after an empty own description', $objectDescription->invoke($service, $schema, $object));
 	}//end testTheDescriptionFallsBackToTheSchemaDescriptionField()
 
 	/**

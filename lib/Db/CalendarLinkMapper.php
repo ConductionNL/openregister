@@ -46,6 +46,7 @@ class CalendarLinkMapper extends QBMapper implements CalendarLinkMapperInterface
 	 *
 	 * @return CalendarLink[] Array of calendar links.
 	 */
+	#[\Override]
 	public function findByObjectUuid(string $objectUuid): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'object_uuid', value: $objectUuid));
 		$qb->orderBy('dtstart', 'ASC');
@@ -63,6 +64,7 @@ class CalendarLinkMapper extends QBMapper implements CalendarLinkMapperInterface
 	 *
 	 * @throws DoesNotExistException When no row matches.
 	 */
+	#[\Override]
 	public function findByObjectAndEvent(string $objectUuid, string $eventUid): CalendarLink {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'object_uuid', value: $objectUuid));
 		$qb->andWhere($qb->expr()->eq('event_uid', $qb->createNamedParameter($eventUid)));
@@ -83,6 +85,7 @@ class CalendarLinkMapper extends QBMapper implements CalendarLinkMapperInterface
 	 *
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
 	 */
+	#[\Override]
 	public function findByEventUid(string $eventUid, ?string $calendarUri=null): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'event_uid', value: $eventUid));
 		if ($calendarUri !== null) {
@@ -108,6 +111,7 @@ class CalendarLinkMapper extends QBMapper implements CalendarLinkMapperInterface
 	 *
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
+	#[\Override]
 	public function findLink(string $objectUuid, string $eventUid, string $calendarUri): ?CalendarLink {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'object_uuid', value: $objectUuid));
 		$qb->andWhere($qb->expr()->eq('event_uid', $qb->createNamedParameter($eventUid)))
@@ -131,6 +135,7 @@ class CalendarLinkMapper extends QBMapper implements CalendarLinkMapperInterface
 	 *
 	 * @return int Number of deleted rows (0 or 1).
 	 */
+	#[\Override]
 	public function deleteByObjectAndEvent(string $objectUuid, string $eventUid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())

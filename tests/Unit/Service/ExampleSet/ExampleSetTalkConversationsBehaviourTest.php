@@ -53,6 +53,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 

@@ -247,6 +247,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function identifier(): string {
 		return $this->id;
 
@@ -259,6 +260,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function successorIdentifier(): ?string {
 		return $this->successor;
 
@@ -271,6 +273,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function deprecationHttpDate(): ?string {
 		return self::toHttpDate(isoDate: $this->deprecatedOn);
 
@@ -283,6 +286,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function sunsetHttpDate(): ?string {
 		return self::toHttpDate(isoDate: $this->sunset);
 
@@ -295,6 +299,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function isServed(): bool {
 		return ($this->status !== self::STATUS_WITHDRAWN);
 
@@ -307,6 +312,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function isDeprecated(): bool {
 		return ($this->status === self::STATUS_DEPRECATED);
 
@@ -371,6 +377,7 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$published = [
 			'version' => $this->id,

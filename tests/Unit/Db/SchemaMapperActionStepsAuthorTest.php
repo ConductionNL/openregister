@@ -137,6 +137,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SchemaMapperActionStepsAuthorTest extends TestCase {
 

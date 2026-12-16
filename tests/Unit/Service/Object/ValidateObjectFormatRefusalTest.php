@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Formats\NlPhoneFormat
  * @uses   \OCA\OpenRegister\Formats\WebsiteFormat
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ValidateObjectFormatRefusalTest extends TestCase {
 

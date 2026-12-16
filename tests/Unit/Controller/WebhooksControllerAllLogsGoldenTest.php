@@ -44,6 +44,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\WebhooksController
  * @uses \OCA\OpenRegister\Db\WebhookLog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class WebhooksControllerAllLogsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/webhooks-all-logs-golden.json';

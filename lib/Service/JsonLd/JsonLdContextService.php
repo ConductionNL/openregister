@@ -229,15 +229,9 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 			$entries = $marker;
 		}
 
-		$iris = [];
-		foreach ($entries as $entry) {
-			$iri = $this->expandSchemaOrgEntry(entry: $entry);
-			if ($iri !== null) {
-				$iris[] = $iri;
-			}
-		}
+		$iris = array_map(fn (mixed $entry): ?string => $this->expandSchemaOrgEntry(entry: $entry), $entries);
 
-		return $iris;
+		return array_values(array_filter($iris, static fn (?string $iri): bool => $iri !== null));
 	}//end expandSchemaOrgMarker()
 
 	/**
@@ -309,28 +303,36 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function buildSchemaContext(Register $register, Schema $schema): array {
 		$cacheKey = $this->cacheKey(schema: $schema);
 		if (isset($this->contextCache[$cacheKey]) === true) {
 			return $this->contextCache[$cacheKey];
 		}
 
-		$source  = new JsonLdContextSource(
-			schema: $schema,
-			jsonld: $this->jsonLdConfig(schema: $schema),
-			contextUrl: $this->getSchemaContextUrl(register: $register, schema: $schema)
-		);
-		$context = $this->schemaContextHead(source: $source);
-
-		foreach ($this->propertyTerms(source: $source) as $name => $term) {
-			$context[$name] = $term;
-		}
-
+		$source  = $this->contextSource(register: $register, schema: $schema);
+		$context = array_replace($this->schemaContextHead(source: $source), $this->propertyTerms(source: $source));
 		$context = self::withCatalogueTerms(context: $context, schema: $schema);
 
 		$this->contextCache[$cacheKey] = $context;
 		return $context;
 	}//end buildSchemaContext()
+
+	/**
+	 * The schema, its JSON-LD configuration and its context URL, as one source.
+	 *
+	 * @param Register $register The register the schema belongs to.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return JsonLdContextSource The context source.
+	 */
+	private function contextSource(Register $register, Schema $schema): JsonLdContextSource {
+		return new JsonLdContextSource(
+			schema: $schema,
+			jsonld: $this->jsonLdConfig(schema: $schema),
+			contextUrl: $this->getSchemaContextUrl(register: $register, schema: $schema)
+		);
+	}//end contextSource()
 
 	/**
 	 * The catalogue terms, for a schema that carries a catalogue block: the
@@ -377,18 +379,29 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 				continue;
 			}
 
-			if (is_array($definition) === false) {
-				$definition = [];
-			}
-
 			$terms[$name] = $this->buildPropertyTerm(
 				id: $this->termId(mappedIri: ($propMap[$name] ?? null), fallback: $source->contextUrl . '#' . $name),
-				definition: $definition
+				definition: self::definitionArray(definition: $definition)
 			);
 		}
 
 		return $terms;
 	}//end propertyTerms()
+
+	/**
+	 * A property definition as an array; anything else counts as an empty definition.
+	 *
+	 * @param mixed $definition The property definition from the schema.
+	 *
+	 * @return array<string, mixed> The definition, or [] when it is not an array.
+	 */
+	private static function definitionArray(mixed $definition): array {
+		if (is_array($definition) === false) {
+			return [];
+		}
+
+		return $definition;
+	}//end definitionArray()
 
 	/**
 	 * The explicit property => vocabulary IRI map of a JSON-LD configuration.
@@ -465,17 +478,14 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function buildRegisterContext(Register $register, array $schemas): array {
 		$context = [
 			'or' => self::OR_NAMESPACE,
 			'xsd' => self::XSD_NAMESPACE,
 		];
 
-		foreach ($schemas as $schema) {
-			if (($schema instanceof Schema) === false) {
-				continue;
-			}
-
+		foreach (array_filter($schemas, static fn (mixed $schema): bool => $schema instanceof Schema) as $schema) {
 			$context = $this->mergeSchemaTerms(
 				context: $context,
 				schemaContext: $this->buildSchemaContext(register: $register, schema: $schema)
@@ -518,6 +528,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
+	#[\Override]
 	public function validateMapping(array $jsonld): array {
 		$vocab = ($jsonld['@vocab'] ?? null);
 		$vocabBase = null;
@@ -748,6 +759,7 @@ class JsonLdContextService implements JsonLdContextServiceInterface, AbsoluteIri
 	 *
 	 * @return bool True when the value is an absolute IRI.
 	 */
+	#[\Override]
 	public function isAbsoluteIri(mixed $value): bool {
 		return self::isAbsoluteIriValue(value: $value);
 	}//end isAbsoluteIri()

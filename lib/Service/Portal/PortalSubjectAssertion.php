@@ -114,6 +114,7 @@ class PortalSubjectAssertion implements PortalSubjectAssertionInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
+	#[\Override]
 	public function resolve(IRequest $request): PortalSubject {
 		$token = trim($request->getHeader(self::HEADER));
 		if ($token === '') {

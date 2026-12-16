@@ -62,6 +62,8 @@ use ReflectionProperty;
  * @spec openspec/specs/mail-sidebar/spec.md#requirement-mail-app-script-injection-via-event-listener
  * @spec openspec/specs/file-actions/spec.md#requirement-a-talk-action-saves-a-conversation-to-a-register-object
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ScriptListenersInjectTest extends TestCase {
 
 	private const FILES_EVENT = 'OCA\Files\Event\LoadAdditionalScriptsEvent';
@@ -166,7 +168,7 @@ class ScriptListenersInjectTest extends TestCase {
 		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForUser')->with('mail', $user)->willReturn(true);
 		$registers = $this->createMock(RegisterMapper::class);
-		$registers->method('findAll')->willReturn([new Register()]);
+		$registers->method('findListed')->willReturn([new Register()]);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug')
 			->with('Mail sidebar script injected for user {user}', ['user' => 'mail-user']);

@@ -29,7 +29,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\SchemaExplorationInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -244,11 +244,11 @@ class SchemaService implements SchemaExplorationInterface {
 	/**
 	 * SchemaService constructor
 	 *
-	 * @param SchemaCatalogInterface $catalog The schema mapper (schema operations) and the magic mapper (object queries).
+	 * @param RegisterSchemaCatalogInterface $catalog The schema mapper (schema operations) and the magic mapper (object queries).
 	 * @param LoggerInterface        $logger  Logger for debugging and monitoring.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -274,6 +274,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
+	#[\Override]
 	public function exploreSchemaProperties(int $schemaId): array {
 		$schema = $this->findSchemaToExplore(schemaId: $schemaId);
 		$objects = $this->sampleObjectsToExplore(schemaId: $schemaId);
@@ -2455,6 +2456,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
+	#[\Override]
 	public function updateSchemaFromExploration(int $schemaId, array $propertyUpdates): Schema {
 		$this->logger->info(
 			message: '[SchemaService] Updating schema ' . $schemaId . ' with ' . count($propertyUpdates) . ' property updates',

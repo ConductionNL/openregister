@@ -89,6 +89,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
  * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetCatalogueGoldenTest extends ExampleSetTestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-catalogue-golden.json';

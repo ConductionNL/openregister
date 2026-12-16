@@ -99,6 +99,7 @@ class ObjectReadStateMapper extends QBMapper implements ObjectReadStateMapperInt
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md
 	 */
+	#[\Override]
 	public function findOne(string $userId, string $objectUuid): ?ObjectReadState {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -126,6 +127,7 @@ class ObjectReadStateMapper extends QBMapper implements ObjectReadStateMapperInt
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md
 	 */
+	#[\Override]
 	public function uuidsForUser(string $userId, ?ListQuery $query = null): array {
 		$query ??= new ListQuery(limit: self::SEEN_SET_LIMIT);
 		$qb      = $this->db->getQueryBuilder();
@@ -193,6 +195,7 @@ class ObjectReadStateMapper extends QBMapper implements ObjectReadStateMapperInt
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function markSeen(ObjectReadState $sighting): ObjectReadState {
 		$subSeen = $sighting->getSubSeen();
 		$now = ($sighting->getLastSeenAt() ?? new DateTime());
@@ -294,6 +297,7 @@ class ObjectReadStateMapper extends QBMapper implements ObjectReadStateMapperInt
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function markUnread(string $userId, string $objectUuid): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -319,6 +323,7 @@ class ObjectReadStateMapper extends QBMapper implements ObjectReadStateMapperInt
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function invalidate(string $objectUuid, ?string $exceptUserId = null): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -344,6 +349,7 @@ class ObjectReadStateMapper extends QBMapper implements ObjectReadStateMapperInt
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
+	#[\Override]
 	public function unreadAmong(string $userId, array $objectUuids): array {
 		if ($objectUuids === []) {
 			return [];

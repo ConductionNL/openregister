@@ -66,6 +66,7 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
+	#[\Override]
 	public function recordsNaming(int $schemaId, string $property, string $partyUuid): array {
 		$objects = $this->container->get(ObjectOperationsInterface::class);
 		$records = [];
@@ -78,19 +79,33 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 				_rbac: false,
 				_multitenancy: false
 			);
-			if (is_array($found) === false) {
-				continue;
-			}
-
-			foreach ($found as $object) {
-				if (($object instanceof ObjectEntity) === true && is_string($object->getUuid()) === true) {
-					$records[$object->getUuid()] = $object->getObject();
-				}
-			}
+			$records = array_replace($records, self::dataByUuid(found: $found));
 		}
 
 		return $records;
 	}//end recordsNaming()
+
+	/**
+	 * The data of every found record that has a uuid, by uuid.
+	 *
+	 * @param mixed $found What the search answered.
+	 *
+	 * @return array<string, array<string, mixed>> Record uuid => the record's data; empty when the answer is not a list.
+	 */
+	private static function dataByUuid(mixed $found): array {
+		$records = [];
+		if (is_array($found) === false) {
+			return $records;
+		}
+
+		foreach ($found as $object) {
+			if (($object instanceof ObjectEntity) === true && is_string($object->getUuid()) === true) {
+				$records[$object->getUuid()] = $object->getObject();
+			}
+		}
+
+		return $records;
+	}//end dataByUuid()
 
 	/**
 	 * The parties a record belongs to today.
@@ -103,20 +118,45 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
+	#[\Override]
 	public function partiesOfRecord(string $objectUuid, array $roles, DateTime $today): array {
 		$parties = [];
 		foreach ($this->links->findPartiesForObject($objectUuid) as $link) {
-			if (($link instanceof ContactLink) === false || $link->isPartyLink() === false || $link->isActiveOn(today: $today) === false) {
-				continue;
-			}
-
-			$byRole = in_array(trim((string)($link->getRole() ?? '')), $roles, true);
-			$primary = ($roles === [] && $link->getPrimaryParty() === true);
-			if ($byRole === true || $primary === true) {
+			if (self::isActivePartyLink(link: $link, today: $today) === true && self::belongsVia(link: $link, roles: $roles) === true) {
 				$parties[(string)$link->getPartyUuid()] = true;
 			}
 		}
 
 		return array_map('strval', array_keys($parties));
 	}//end partiesOfRecord()
+
+	/**
+	 * Whether a link is a party link that holds on the given day.
+	 *
+	 * @param mixed    $link  The link as found.
+	 * @param DateTime $today The day of evaluation.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true ContactLink $link
+	 */
+	private static function isActivePartyLink(mixed $link, DateTime $today): bool {
+		return ($link instanceof ContactLink) === true && $link->isPartyLink() === true && $link->isActiveOn(today: $today) === true;
+	}//end isActivePartyLink()
+
+	/**
+	 * Whether a party link makes the record the party's: by one of the roles, or as primary party when no role is named.
+	 *
+	 * @param ContactLink        $link  The party link.
+	 * @param array<int, string> $roles The roles that make it the party's.
+	 *
+	 * @return bool
+	 */
+	private static function belongsVia(ContactLink $link, array $roles): bool {
+		if (in_array(trim((string)($link->getRole() ?? '')), $roles, true) === true) {
+			return true;
+		}
+
+		return $roles === [] && $link->getPrimaryParty() === true;
+	}//end belongsVia()
 }//end class

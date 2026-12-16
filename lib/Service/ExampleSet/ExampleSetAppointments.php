@@ -94,6 +94,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'appointments';
 	}//end part()
@@ -105,6 +106,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'appointment';
 	}//end noun()
@@ -119,6 +121,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -142,6 +145,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$objectUuid = (string) $row->data['object'];
 		$target     = $this->target(uuid: $objectUuid);
@@ -294,6 +298,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->caldav()->getCalendarObject((int) $entry['calendar'], (string) $entry['uri']) === null;
@@ -311,6 +316,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$this->container->get(ObjectLinkSeedsInterface::class)->unseed(kind: 'calendar', linkId: (string) $entry['object'].'/'.(string) $entry['uid']);

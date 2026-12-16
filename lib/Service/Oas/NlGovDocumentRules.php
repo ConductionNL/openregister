@@ -116,11 +116,7 @@ final class NlGovDocumentRules {
 		}
 
 		foreach (explode('/', $pathName) as $segment) {
-			if ($segment === '' || str_contains($segment, '{') === true) {
-				continue;
-			}
-
-			if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $segment) !== 1) {
+			if ($this->isKebabOrTemplated(segment: $segment) === false) {
 				$this->findings->add(
 					ruleId: '/core/path-segments-kebab-case',
 					path: 'paths.'.$pathName,
@@ -129,6 +125,21 @@ final class NlGovDocumentRules {
 			}
 		}
 	}//end checkPathName()
+
+	/**
+	 * Whether a path segment passes the kebab-case rule: empty, a `{template}`, or kebab-case.
+	 *
+	 * @param string $segment One segment of the path.
+	 *
+	 * @return bool
+	 */
+	private function isKebabOrTemplated(string $segment): bool {
+		if ($segment === '' || str_contains($segment, '{') === true) {
+			return true;
+		}
+
+		return preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $segment) === 1;
+	}//end isKebabOrTemplated()
 
 	/**
 	 * /core/query-keys-camel-case for every query parameter of a path and its operations.
@@ -142,6 +153,29 @@ final class NlGovDocumentRules {
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	private function checkQueryKeys(array $oas, string $pathName, array $pathItem): void {
+		foreach ($this->parameterLists(pathName: $pathName, pathItem: $pathItem) as $location => $list) {
+			if (is_array($list) === false) {
+				continue;
+			}
+
+			foreach ($list as $index => $parameter) {
+				$name = $this->queryKeyOf(oas: $oas, parameter: $parameter);
+				if ($name !== null) {
+					$this->checkQueryKey(name: $name, path: $location.'.'.$index);
+				}
+			}
+		}
+	}//end checkQueryKeys()
+
+	/**
+	 * The parameter lists of a path item and of its operations, by their location in the document.
+	 *
+	 * @param string               $pathName The path.
+	 * @param array<string, mixed> $pathItem The path item.
+	 *
+	 * @return array<string, mixed> Location to the declared `parameters` value.
+	 */
+	private function parameterLists(string $pathName, array $pathItem): array {
 		$parameters = ['paths.'.$pathName.'.parameters' => ($pathItem['parameters'] ?? [])];
 		foreach ($pathItem as $method => $operation) {
 			if (is_array($operation) === true && in_array(strtolower((string)$method), NlGovRuleCatalogue::ALLOWED_HTTP_METHODS, true) === true) {
@@ -149,19 +183,25 @@ final class NlGovDocumentRules {
 			}
 		}
 
-		foreach ($parameters as $location => $list) {
-			if (is_array($list) === false) {
-				continue;
-			}
+		return $parameters;
+	}//end parameterLists()
 
-			foreach ($list as $index => $parameter) {
-				$parameter = $this->resolveParameter(oas: $oas, parameter: $parameter);
-				if (($parameter['in'] ?? null) === 'query' && is_string($parameter['name'] ?? null) === true) {
-					$this->checkQueryKey(name: $parameter['name'], path: $location.'.'.$index);
-				}
-			}
+	/**
+	 * The name of a query parameter, after resolving a reference; null for any other parameter.
+	 *
+	 * @param array<string, mixed> $oas       The OpenAPI document, to resolve parameter references.
+	 * @param mixed                $parameter The parameter or its reference.
+	 *
+	 * @return string|null
+	 */
+	private function queryKeyOf(array $oas, mixed $parameter): ?string {
+		$parameter = $this->resolveParameter(oas: $oas, parameter: $parameter);
+		if (($parameter['in'] ?? null) === 'query' && is_string($parameter['name'] ?? null) === true) {
+			return $parameter['name'];
 		}
-	}//end checkQueryKeys()
+
+		return null;
+	}//end queryKeyOf()
 
 	/**
 	 * Check one query key: camelCase passes, an underscore-prefixed camelCase key

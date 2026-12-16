@@ -107,25 +107,56 @@ class SharerFolderAccess {
 		}
 
 		$held = $this->rights->heldByCaller(object: $object);
-		if (($held & Constants::PERMISSION_READ) === 0 || ($permissions & ~$held) !== 0) {
-			throw new NotAuthorizedException(
-				message: 'A share cannot carry more than you may do with this object'
-			);
-		}
+		self::refuseBeyondHeld(held: $held, permissions: $permissions);
 
 		$views = $this->viewsOn(folder: $folder, owner: $owner);
 		$this->endStaleViews(object: $object, views: $views);
 
 		$viewRights = self::viewRights(held: $held);
-		foreach ($views as $view) {
-			if ($view->getSharedWith() === $uid) {
-				$this->keepRights(view: $view, held: $viewRights);
-				return;
-			}
+		$own        = self::viewOf(views: $views, uid: $uid);
+		if ($own !== null) {
+			$this->keepRights(view: $own, held: $viewRights);
+			return;
 		}
 
 		$this->openView(folder: $folder, owner: $owner, uid: $uid, held: $viewRights);
 	}//end ensureFor()
+
+	/**
+	 * Refuse a share asking for rights the user does not hold, or made by a user who cannot read the files.
+	 *
+	 * @param int $held        The rights the user holds on the object's files.
+	 * @param int $permissions The core permissions the share will carry.
+	 *
+	 * @throws NotAuthorizedException When the share asks for more than the user holds.
+	 *
+	 * @return void
+	 */
+	private static function refuseBeyondHeld(int $held, int $permissions): void {
+		if (($held & Constants::PERMISSION_READ) === 0 || ($permissions & ~$held) !== 0) {
+			throw new NotAuthorizedException(
+				message: 'A share cannot carry more than you may do with this object'
+			);
+		}
+	}//end refuseBeyondHeld()
+
+	/**
+	 * The view a user already holds among the views, or null.
+	 *
+	 * @param IShare[] $views The views on the object's folder.
+	 * @param string   $uid   The user.
+	 *
+	 * @return IShare|null The user's view.
+	 */
+	private static function viewOf(array $views, string $uid): ?IShare {
+		foreach ($views as $view) {
+			if ($view->getSharedWith() === $uid) {
+				return $view;
+			}
+		}
+
+		return null;
+	}//end viewOf()
 
 	/**
 	 * The rights a sharer view carries: what the sharer holds, plus the re-share bit.
@@ -209,20 +240,32 @@ class SharerFolderAccess {
 				continue;
 			}
 
-			try {
-				$this->revokeGrantsOf(view: $view);
-				$this->shareManager->deleteShare($view);
-				$ended++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[SharerFolderAccess] Could not end a sharer view',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'share' => $view->getId(), 'error' => $e->getMessage()]
-				);
-			}
+			$ended += $this->endView(view: $view);
 		}
 
 		return $ended;
 	}//end endStaleViews()
+
+	/**
+	 * End one sharer view with the grants made through it; a failure is logged.
+	 *
+	 * @param IShare $view The view.
+	 *
+	 * @return int 1 when the view was ended, 0 when it could not be.
+	 */
+	private function endView(IShare $view): int {
+		try {
+			$this->revokeGrantsOf(view: $view);
+			$this->shareManager->deleteShare($view);
+			return 1;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[SharerFolderAccess] Could not end a sharer view',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'share' => $view->getId(), 'error' => $e->getMessage()]
+			);
+			return 0;
+		}
+	}//end endView()
 
 	/**
 	 * End every sharer view a user holds, with the grants and links they made through it.

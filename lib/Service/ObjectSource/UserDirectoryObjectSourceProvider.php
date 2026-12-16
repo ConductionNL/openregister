@@ -69,6 +69,7 @@ class UserDirectoryObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-3.1
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'user-directory-source';
 	}//end getId()
@@ -83,6 +84,7 @@ class UserDirectoryObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-3.1
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()
@@ -102,6 +104,7 @@ class UserDirectoryObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-3.1
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return $this->findUser(binding: $source->binding(), id: $id);
 	}//end find()
@@ -144,6 +147,7 @@ class UserDirectoryObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-3.1
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->listUsers(binding: $source->binding(), query: $query);
 	}//end findAll()

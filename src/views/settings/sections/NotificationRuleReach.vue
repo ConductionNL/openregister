@@ -2,21 +2,45 @@
 	<SettingsSection
 		id="notification-rule-reach"
 		:name="t('openregister', 'Notification rules that reached nobody')"
-		:description="t('openregister', 'Rules whose recipients resolved to nobody, so nothing was sent and nobody was told. Add members to the groups they name, or change their recipients.')">
+		:description="
+			t(
+				'openregister',
+				'Rules whose recipients resolved to nobody, so nothing was sent and nobody was told. Add members to the groups they name, or change their recipients.',
+			)
+		">
 		<p v-if="state === 'loading'" class="rule-reach__hint">
 			{{ t('openregister', 'Loading…') }}
 		</p>
 		<p v-else-if="state === 'failed'" class="rule-reach__hint">
-			{{ t('openregister', 'Could not load which notification rules reached nobody.') }}
+			{{
+				t(
+					'openregister',
+					'Could not load which notification rules reached nobody.',
+				)
+			}}
 		</p>
 		<p v-else-if="rules.length === 0" class="rule-reach__hint">
-			{{ t('openregister', 'Every notification rule reached at least one recipient.') }}
+			{{
+				t(
+					'openregister',
+					'Every notification rule reached at least one recipient.',
+				)
+			}}
 		</p>
 		<ul v-else class="rule-reach__list">
 			<li v-for="rule in rules" :key="rule.rule" class="rule-reach__rule">
 				<code class="rule-reach__name">{{ rule.rule }}</code>
 				<span class="rule-reach__hint">
-					{{ t('openregister', 'Times reached nobody: {count}. Last on {date}.', { count: rule.occurrences, date: formatDate(rule.lastSeen) }) }}
+					{{
+						t(
+							'openregister',
+							'Times reached nobody: {count}. Last on {date}.',
+							{
+								count: rule.occurrences,
+								date: formatDate(rule.lastSeen),
+							},
+						)
+					}}
 				</span>
 			</li>
 		</ul>
@@ -72,7 +96,9 @@ export default {
 		 */
 		async load() {
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/v1/notification-rule-reach'))
+				const response = await axios.get(
+					generateUrl('/apps/openregister/api/v1/notification-rule-reach'),
+				)
 				const rules = response?.data?.rulesReachingNobody
 				this.rules = Array.isArray(rules) ? rules : []
 				this.state = 'loaded'

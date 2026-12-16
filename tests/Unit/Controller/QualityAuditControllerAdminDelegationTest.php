@@ -23,6 +23,7 @@ use ReflectionMethod;
  * The controller names the setting by its Kernel id; the security middleware must still read the panel class.
  *
  * @covers \OCA\OpenRegister\Controller\QualityAuditController
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class QualityAuditControllerAdminDelegationTest extends TestCase {
 

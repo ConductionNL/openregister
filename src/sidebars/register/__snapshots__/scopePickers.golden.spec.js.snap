@@ -879,10 +879,14 @@ exports[`scope pickers golden import: submit large 1`] = `
     "heartbeat": false,
     "heartbeatStatus": "beat",
     "importResults": {
-      "created": 2,
+      "Sheet1": {
+        "created": 2,
+      },
     },
     "importSummary": {
-      "created": 2,
+      "Sheet1": {
+        "created": 2,
+      },
     },
     "loading": false,
     "success": true,
@@ -952,10 +956,15 @@ exports[`scope pickers golden import: submit small 1`] = `
     "heartbeat": false,
     "heartbeatStatus": "beat",
     "importResults": {
-      "created": 1,
+      "Sheet1": {
+        "created": 1,
+      },
     },
     "importSummary": {
-      "created": 1,
+      "Sheet1": {
+        "created": 1,
+      },
+      "importJobId": "job-1",
     },
     "loading": false,
     "success": true,

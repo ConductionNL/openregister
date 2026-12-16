@@ -50,6 +50,7 @@ final class CalendarDateDeclarationCheck implements CalendarDateDeclarationCheck
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
+	#[\Override]
 	public function refuseUnusable(array $calendarConfig): void {
 		self::assertDeclarable(calendarConfig: $calendarConfig);
 	}//end refuseUnusable()

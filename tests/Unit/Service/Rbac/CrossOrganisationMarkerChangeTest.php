@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CrossOrganisationMarkerChangeTest extends TestCase {
 

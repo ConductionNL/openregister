@@ -107,7 +107,9 @@ test.describe('features-roadmap — behaviour, not just render', () => {
 		await stubRoadmap(page, { items: [], hint: 'github_pat_not_configured' })
 		await gotoRoadmapRoute(page)
 		await page.getByRole('button', { name: /Show roadmap/i }).click()
-		await expect(name).toHaveText('Roadmap not yet configured', { timeout: 20_000 })
+		await expect(name).toHaveText('Roadmap not yet configured', {
+			timeout: 20_000,
+		})
 		await expect(panel).toContainText('GitHub Personal Access Token')
 
 		// CONTROL: no hint, same empty list, a different state.

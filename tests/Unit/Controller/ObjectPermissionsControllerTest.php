@@ -92,6 +92,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectPermissionsControllerFa
  * @uses \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
  * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectPermissionsControllerTest extends TestCase {
 

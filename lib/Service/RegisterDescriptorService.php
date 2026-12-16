@@ -122,6 +122,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function inventory(): array {
 		$installed = $this->installedRegisterVersions();
 		$rows      = [];
@@ -285,6 +286,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 *
 	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function reimportShipped(ShippedRegister $register, string $via = self::VIA_OCC): array {
 		$document = $this->importRunner->document(appId: $register->appId);
 		$declared = [];
@@ -524,6 +526,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function reimportMock(string $appId, string $slug): array {
 		$register   = new ShippedRegister(appId: $appId, slug: $slug);
 		$descriptor = $this->descriptorFor(register: $register, mock: true);
@@ -691,7 +694,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 */
 	private function installedRegisterVersions(): array {
 		$versions = [];
-		foreach ($this->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registerMapper->findAll(_multitenancy: false) as $register) {
 			$slug = strtolower((string)$register->getSlug());
 			if ($slug === '') {
 				continue;

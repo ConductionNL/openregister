@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\FileService;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -67,7 +67,10 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 
 	private function files(): ExampleSetFiles {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(\OCA\OpenRegister\Service\ObjectFilesInterface::class)->willReturn($this->fileService);
+		$container->method('get')->with($this->logicalOr(
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class
+		))->willReturn($this->fileService);
 		return new ExampleSetFiles($container);
 	}//end files()
 
@@ -309,15 +312,33 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 		$account = $this->createMock(\OCP\IUser::class);
 		$service = $this->createMock(FileService::class);
 		$service->method('getUser')->willReturn($account);
-		$setup = $this->createMock(\OCP\Files\ISetupManager::class);
-		$setup->expects($this->once())->method('setupForUser')->with($account);
+		// ISetupManager is Nextcloud 34+, so no double of it can be built on the
+		// 32/33 legs: a recorder stands in, and interface_exists answers as on 34.
+		$setup = new class {
+			/** @var list<\OCP\IUser> */
+			public array $setUpFor = [];
+
+			public function setupForUser(\OCP\IUser $user): void {
+				$this->setUpFor[] = $user;
+			}
+		};
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([
 			[\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class, $service],
 			[\OCP\Files\ISetupManager::class, $setup],
 		]);
+		FunctionShadow::override(
+			'interface_exists',
+			static fn (array $args, callable $real): mixed => $args[0] === \OCP\Files\ISetupManager::class ? true : $real(...$args)
+		);
 
-		(new ExampleSetFiles($container))->setUpOwnAccountFirst();
+		try {
+			(new ExampleSetFiles($container))->setUpOwnAccountFirst();
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame([$account], $setup->setUpFor);
 	}
 
 	public function testSettingUpTheOwnFilesAccountNeverThrows(): void {

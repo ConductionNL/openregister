@@ -50,7 +50,7 @@ class LockRoutesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
+		$declared = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$this->routes = ($declared['routes'] ?? []);
 	}
 

@@ -63,6 +63,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OpenAnonymiserTransport
  * @uses \OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
  */
 class OpenAnonymiserCredentialsTest extends TestCase {
 	use GuzzleClientServiceTrait;

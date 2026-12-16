@@ -59,6 +59,7 @@ class ApiConformanceCommand extends Command {
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:api:conformance')
 			->setDescription(description: 'Report how a register\'s API conforms to the Dutch API design rules.')
@@ -77,6 +78,7 @@ class ApiConformanceCommand extends Command {
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$register = (string) $input->getArgument('register');
 		try {

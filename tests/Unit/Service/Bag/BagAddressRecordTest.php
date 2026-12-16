@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Bag\BagAddressRecord
  * @covers \OCA\OpenRegister\Service\Bag\BagAddressLookup
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class BagAddressRecordTest extends TestCase {
 

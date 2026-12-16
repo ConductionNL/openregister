@@ -136,6 +136,7 @@ class TenantUsage extends Entity implements JsonSerializable {
 	 *
 	 * @return array Serialized usage data
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new TypedFieldsJson())->pick(values: get_object_vars($this), names: self::JSON_FIELDS);
 	}//end jsonSerialize()

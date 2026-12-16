@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymousConfigurationRowsTest extends TestCase {
 

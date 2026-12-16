@@ -19,7 +19,9 @@ import { isNumericId } from '../register/activeRegister.js'
 			</NcEmptyContent>
 		</div>
 		<div v-else-if="dashboardStore.error" class="error">
-			<NcEmptyContent :name="t('openregister', 'Error')" :description="dashboardStore.error">
+			<NcEmptyContent
+				:name="t('openregister', 'Error')"
+				:description="dashboardStore.error">
 				<template #icon>
 					<AlertCircle :size="64" />
 				</template>
@@ -196,7 +198,11 @@ import { isNumericId } from '../register/activeRegister.js'
 			<SchemaMigrationsTab
 				v-if="activeTab === 'migrations'"
 				:schema="schemaStore.schemaItem"
-				@renamed="schemaStore.getSchema(schemaStore.schemaItem.id, { setItem: true })" />
+				@renamed="
+					schemaStore.getSchema(schemaStore.schemaItem.id, {
+						setItem: true,
+					})
+				" />
 
 			<!-- Dashboard Tab (original content) -->
 			<div v-show="activeTab === 'dashboard'" class="dashboardContent">
@@ -206,12 +212,17 @@ import { isNumericId } from '../register/activeRegister.js'
 				<section class="catalogueCard" data-testid="schema-catalogue-card">
 					<div class="catalogueCardHead">
 						<h3>{{ t('openregister', 'Catalogue') }}</h3>
-						<NcButton variant="tertiary" data-testid="schema-catalogue-edit" @click="openEditor(false)">
+						<NcButton
+							variant="tertiary"
+							data-testid="schema-catalogue-edit"
+							@click="openEditor(false)">
 							{{ t('openregister', 'Edit') }}
 						</NcButton>
 					</div>
 					<dl class="catalogueCardList">
-						<template v-for="row in catalogueRowsOf(schemaStore.schemaItem)" :key="row.key">
+						<template
+							v-for="row in catalogueRowsOf(schemaStore.schemaItem)"
+							:key="row.key">
 							<dt>{{ row.label }}</dt>
 							<dd :data-testid="`schema-catalogue-${row.key}`">
 								{{ row.value || '-' }}
@@ -459,7 +470,9 @@ export default {
 		// out together instead of one wave after the other.
 		await Promise.all([
 			this.chartsAfterTheSchema(early, earlyHolds),
-			resolvedId ? this.loadSchemaStats(earlyHolds ? early.stats : null) : null,
+			resolvedId
+				? this.loadSchemaStats(earlyHolds ? early.stats : null)
+				: null,
 		])
 	},
 
@@ -527,14 +540,21 @@ export default {
 		 */
 		readsBesideTheSchema() {
 			const routeId = this.$route?.params?.id
-			if (!isNumericId(routeId) || String(schemaStore.schemaItem?.id ?? '') === String(routeId)) {
+			if (
+				!isNumericId(routeId)
+				|| String(schemaStore.schemaItem?.id ?? '') === String(routeId)
+			) {
 				return null
 			}
 			const id = Number(routeId)
 			return {
 				id: String(routeId),
 				stats: Promise.resolve(schemaStore.getSchemaStats(id)),
-				charts: hasLoadedCharts(dashboardStore) ? null : Promise.resolve(dashboardStore.fetchAllChartData({ schemaId: id })),
+				charts: hasLoadedCharts(dashboardStore)
+					? null
+					: Promise.resolve(
+							dashboardStore.fetchAllChartData({ schemaId: id }),
+						),
 			}
 		},
 
@@ -554,9 +574,13 @@ export default {
 				// after the early answer has landed, so it cannot overwrite them.
 				return earlyHolds
 					? early.charts
-					: early.charts.catch(() => {}).then(() => dashboardStore.fetchAllChartData())
+					: early.charts
+							.catch(() => {})
+							.then(() => dashboardStore.fetchAllChartData())
 			}
-			return hasLoadedCharts(dashboardStore) ? null : dashboardStore.fetchAllChartData()
+			return hasLoadedCharts(dashboardStore)
+				? null
+				: dashboardStore.fetchAllChartData()
 		},
 
 		/**
@@ -576,9 +600,8 @@ export default {
 			this.statsError = null
 
 			try {
-				this.schemaStats = await (pending ?? schemaStore.getSchemaStats(
-					schemaStore.schemaItem.id,
-				))
+				this.schemaStats = await (pending
+					?? schemaStore.getSchemaStats(schemaStore.schemaItem.id))
 			} catch (error) {
 				console.error('Error loading schema stats:', error)
 				this.statsError = error.message

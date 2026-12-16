@@ -111,6 +111,7 @@ final class ProbeResult implements JsonSerializable {
 	 *
 	 * @return array{reachable: bool, latencyMs: int|null, error: string|null, probedAt: string}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'reachable' => $this->reachable,

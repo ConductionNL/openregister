@@ -78,8 +78,13 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then TablesTableDeletedListener on OCA\Tables\Event\TableDeletedEvent is registered by event name
 	 * without a class_exists() check (#15555), so it is in the sequence without the Tables app too
 	 * (295 -> 296); every other registration is unchanged and in the same order.
+	 * Then X61: the Integrations and MCP listeners (webhook delivery, leaf script, handoff checks and
+	 * queue drain, MCP declaration checks, context chat) register under their Kernel contracts in
+	 * Kernel\Contracts\Integrations instead of their concrete classes, in the same slots; the
+	 * AppEventWebhookListenerInterface alias moved to IntegrationRegistrar with the other bindings
+	 * (count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = '471c687de86b1866a121db3fc02c7f83abfe28179f37759d367e16dd7fcad4f3';
+	private const SEQUENCE_SHA256 = '03bd3b125b04cfda80c63b765b1ba927d4c61f04684a44ec47776ef5a7d6b790';
 
 	/**
 	 * The registration calls, in call order, with every argument.

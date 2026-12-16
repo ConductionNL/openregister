@@ -38,7 +38,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
@@ -203,13 +203,11 @@ class VirtualRegisterReadThroughTest extends TestCase {
 	 * @return DbalObjectSourceProvider The provider.
 	 */
 	private function provider(): DbalObjectSourceProvider {
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('find')->willReturn($this->source());
-		$sourceMapper->method('findAll')->willReturn([$this->source()]);
-		$sourceMapper->method('findForSystem')->willReturn($this->source());
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: $this->connectionFactory(),
 			logger: new NullLogger()
 		);

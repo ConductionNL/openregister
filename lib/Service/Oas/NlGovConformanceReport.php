@@ -64,32 +64,66 @@ final class NlGovConformanceReport {
 	 */
 	public function build(OasValidationReport $report, ?array $probe, string $generatedAt): array {
 		$found  = $this->findingsByRule(report: $report);
-		$probed = [];
-		if (is_array($probe['rules'] ?? null) === true) {
-			$probed = $probe['rules'];
-		}
-
+		$probed = self::probedRules(probe: $probe);
 		$rules  = [];
-		$counts = array_fill_keys(self::RESULTS, 0);
 		foreach ((new NlGovRuleCatalogue())->all() as $rule) {
-			$entry = $this->ruleResult(rule: $rule, findings: ($found[$rule['id']] ?? []), probed: ($probed[$rule['id']] ?? null));
-			$counts[$entry['result']]++;
-			$rules[] = $entry;
-		}
-
-		$probedAt = null;
-		if (is_string($probe['probedAt'] ?? null) === true) {
-			$probedAt = $probe['probedAt'];
+			$rules[] = $this->ruleResult(rule: $rule, findings: ($found[$rule['id']] ?? []), probed: ($probed[$rule['id']] ?? null));
 		}
 
 		return [
 			'ruleset' => NlGovRuleCatalogue::RULESET_VERSION,
 			'generatedAt' => $generatedAt,
-			'probedAt' => $probedAt,
+			'probedAt' => self::probedAt(probe: $probe),
 			'rules' => $rules,
-			'counts' => $counts,
+			'counts' => self::countsOf(rules: $rules),
 		];
 	}//end build()
+
+	/**
+	 * The kept probe's verdicts by rule id, or none.
+	 *
+	 * @param array<string, mixed>|null $probe The kept probe.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function probedRules(?array $probe): array {
+		if (is_array($probe['rules'] ?? null) === true) {
+			return $probe['rules'];
+		}
+
+		return [];
+	}//end probedRules()
+
+	/**
+	 * When the kept probe ran, or null without one.
+	 *
+	 * @param array<string, mixed>|null $probe The kept probe.
+	 *
+	 * @return string|null
+	 */
+	private static function probedAt(?array $probe): ?string {
+		if (is_string($probe['probedAt'] ?? null) === true) {
+			return $probe['probedAt'];
+		}
+
+		return null;
+	}//end probedAt()
+
+	/**
+	 * How many rules have each result, every result named.
+	 *
+	 * @param list<array{result: string}> $rules The rule entries.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function countsOf(array $rules): array {
+		$counts = array_fill_keys(self::RESULTS, 0);
+		foreach ($rules as $entry) {
+			$counts[$entry['result']]++;
+		}
+
+		return $counts;
+	}//end countsOf()
 
 	/**
 	 * One rule's result and findings.
@@ -103,10 +137,8 @@ final class NlGovConformanceReport {
 	private function ruleResult(array $rule, array $findings, mixed $probed): array {
 		$result = $this->documentResult(rule: $rule, findings: $findings);
 		if (is_array($probed) === true) {
-			$result = $this->withProbe(documentResult: $result, probed: $probed);
-			foreach (($probed['findings'] ?? []) as $finding) {
-				$findings[] = ['path' => (string) ($finding['path'] ?? ''), 'message' => (string) ($finding['message'] ?? ''), 'deviation' => false];
-			}
+			$result   = $this->withProbe(documentResult: $result, probed: $probed);
+			$findings = array_merge($findings, self::probeFindings(probed: $probed));
 		}
 
 		$entry = [
@@ -114,17 +146,56 @@ final class NlGovConformanceReport {
 			'title' => $rule['title'],
 			'kind' => $rule['kind'],
 			'result' => $result,
-			'findings' => array_map(
-				static fn (array $finding): array => ['path' => $finding['path'], 'message' => $finding['message']],
-				$findings
-			),
+			'findings' => self::publicFindings(findings: $findings),
 		];
-		if ($rule['deviation'] !== null) {
-			$entry['deviation'] = $rule['deviation'];
+
+		return $entry + self::deviationField(rule: $rule);
+	}//end ruleResult()
+
+	/**
+	 * Findings as the report shows them: path and message.
+	 *
+	 * @param list<array{path: string, message: string, deviation: bool}> $findings The findings.
+	 *
+	 * @return list<array{path: string, message: string}>
+	 */
+	private static function publicFindings(array $findings): array {
+		return array_map(
+			static fn (array $finding): array => ['path' => $finding['path'], 'message' => $finding['message']],
+			$findings
+		);
+	}//end publicFindings()
+
+	/**
+	 * The probe's findings for a rule, as findings.
+	 *
+	 * @param array<string, mixed> $probed The probe's entry for the rule.
+	 *
+	 * @return list<array{path: string, message: string, deviation: bool}>
+	 */
+	private static function probeFindings(array $probed): array {
+		$findings = [];
+		foreach (($probed['findings'] ?? []) as $finding) {
+			$findings[] = ['path' => (string) ($finding['path'] ?? ''), 'message' => (string) ($finding['message'] ?? ''), 'deviation' => false];
 		}
 
-		return $entry;
-	}//end ruleResult()
+		return $findings;
+	}//end probeFindings()
+
+	/**
+	 * The rule's recorded deviation, under `deviation`, when it has one.
+	 *
+	 * @param array{deviation: string|null} $rule The catalogue entry.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function deviationField(array $rule): array {
+		if ($rule['deviation'] === null) {
+			return [];
+		}
+
+		return ['deviation' => $rule['deviation']];
+	}//end deviationField()
 
 	/**
 	 * The result the document alone gives a rule.
@@ -143,6 +214,17 @@ final class NlGovConformanceReport {
 			return 'manual';
 		}
 
+		return self::findingsResult(findings: $findings);
+	}//end documentResult()
+
+	/**
+	 * A document rule's result from its findings: pass without any, fail on a non-deviation, else deviation.
+	 *
+	 * @param list<array{deviation: bool}> $findings What the document checks found.
+	 *
+	 * @return string
+	 */
+	private static function findingsResult(array $findings): string {
 		if ($findings === []) {
 			return 'pass';
 		}
@@ -154,7 +236,7 @@ final class NlGovConformanceReport {
 		}
 
 		return 'deviation';
-	}//end documentResult()
+	}//end findingsResult()
 
 	/**
 	 * Fold a probe's verdict into a rule's result: a failing response fails the rule, a passing one passes an unprobed rule.
@@ -192,14 +274,26 @@ final class NlGovConformanceReport {
 				continue;
 			}
 
-			$message       = (string) $issue['message'];
-			$found[$rule][] = [
-				'path' => (string) $issue['path'],
-				'message' => $message,
-				'deviation' => str_starts_with($message, NlGovFindings::DEVIATION_PREFIX),
-			];
+			$found[$rule][] = self::findingOf(issue: $issue);
 		}
 
 		return $found;
 	}//end findingsByRule()
+
+	/**
+	 * One validation issue as a finding, marked a deviation when its message says so.
+	 *
+	 * @param array<string, mixed> $issue The issue.
+	 *
+	 * @return array{path: string, message: string, deviation: bool}
+	 */
+	private static function findingOf(array $issue): array {
+		$message = (string) $issue['message'];
+
+		return [
+			'path' => (string) $issue['path'],
+			'message' => $message,
+			'deviation' => str_starts_with($message, NlGovFindings::DEVIATION_PREFIX),
+		];
+	}//end findingOf()
 }//end class

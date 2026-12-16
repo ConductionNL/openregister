@@ -82,6 +82,17 @@ final class ObjectReadList {
 			return $this->badRequest(message: 'A batch carries at most ' . self::MAX_READS . ' reads');
 		}
 
+		return $this->malformedRefusal(reads: $reads);
+	}//end refusal()
+
+	/**
+	 * The 400 for the first malformed read of a well-sized list, or null when every read is well formed.
+	 *
+	 * @param array<int, mixed> $reads The reads.
+	 *
+	 * @return JSONResponse|null The refusal.
+	 */
+	private function malformedRefusal(array $reads): ?JSONResponse {
 		foreach ($reads as $index => $read) {
 			if ($this->isWellFormed(read: $read) === false) {
 				return $this->badRequest(
@@ -91,7 +102,7 @@ final class ObjectReadList {
 		}
 
 		return null;
-	}//end refusal()
+	}//end malformedRefusal()
 
 	/**
 	 * Whether a read names a register and a schema, with an optional query string.
@@ -108,14 +119,24 @@ final class ObjectReadList {
 		}
 
 		foreach (['register', 'schema'] as $ref) {
-			$value = ($read[$ref] ?? null);
-			if ((is_string($value) === false && is_int($value) === false) || (string)$value === '') {
+			if ($this->isReference(value: ($read[$ref] ?? null)) === false) {
 				return false;
 			}
 		}
 
 		return array_key_exists('query', $read) === false || is_string($read['query']) === true;
 	}//end isWellFormed()
+
+	/**
+	 * Whether a register or schema reference is a non-empty string or an int.
+	 *
+	 * @param mixed $value The reference.
+	 *
+	 * @return bool True when usable.
+	 */
+	private function isReference(mixed $value): bool {
+		return (is_string($value) === true || is_int($value) === true) && (string)$value !== '';
+	}//end isReference()
 
 	/**
 	 * Parameters naming the route itself: never taken from a read's query.
@@ -146,23 +167,39 @@ final class ObjectReadList {
 		$params = [];
 		parse_str($query, $params);
 		foreach (self::UNBATCHABLE_PARAMS as $name) {
-			$inRead  = array_key_exists($name, $params);
-			$inBatch = array_key_exists($name, $batchParams);
-			if ($inRead === false && $inBatch === false) {
-				continue;
-			}
-
-			if (in_array($name, self::ROUTE_PARAMS, true) === true
-				|| $inRead !== $inBatch
-				|| is_string($params[$name]) === false
-				|| $params[$name] !== $batchParams[$name]
-			) {
+			if ($this->paramDiffers(name: $name, sides: [$params, $batchParams]) === true) {
 				return $name;
 			}
 		}
 
 		return null;
 	}//end unbatchableParam()
+
+	/**
+	 * Whether one unbatchable parameter keeps a read out of the batch: present on one side only,
+	 * or present on both but a route parameter, not a string, or a different value.
+	 *
+	 * @param string                                    $name  The parameter.
+	 * @param array{0: array<mixed>, 1: array<mixed>} $sides The read's own parameters and the batch's.
+	 *
+	 * @return bool True when the read cannot join the batch over this parameter.
+	 */
+	private function paramDiffers(string $name, array $sides): bool {
+		[$params, $batchParams] = $sides;
+		$inRead  = array_key_exists($name, $params);
+		$inBatch = array_key_exists($name, $batchParams);
+		if ($inRead !== $inBatch) {
+			return true;
+		}
+
+		if ($inRead === false) {
+			return false;
+		}
+
+		return in_array($name, self::ROUTE_PARAMS, true) === true
+			|| is_string($params[$name]) === false
+			|| $params[$name] !== $batchParams[$name];
+	}//end paramDiffers()
 
 	/**
 	 * The request-read parameters a batch request carries itself.

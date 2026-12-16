@@ -24,7 +24,7 @@
  *    is enforced HERE, at the endpoint that performs the action, per ADR-010
  *    Rule 4. Its meaning is the one this codebase already uses for per-object
  *    administration: the object's owner, or an administrator, resolved through
- *    the same ObjectScopeResolver the read side uses so the two cannot drift.
+ *    the same scope resolver the read side uses (through the Core access port) so the two cannot drift.
  *
  * A watcher may always remove themselves, whatever the posture above says.
  *
@@ -52,6 +52,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Interaction;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\Watcher;
@@ -59,7 +60,6 @@ use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 
 /**
  * The one subscription primitive: watch, unwatch, list, and heal.
@@ -116,13 +116,13 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @param WatcherStore $store The watcher rows, the schema lookups and the log.
 	 * @param WatcherCaller $caller The signed-in user and their groups.
 	 * @param PermissionCheckInterface $permissions The one RBAC evaluator.
-	 * @param ObjectScopeResolver $scopeResolver The one definition of "admitted unconditionally".
+	 * @param ObjectAccessInterface $scopeResolver The one definition of "admitted unconditionally".
 	 */
 	public function __construct(
 		private readonly WatcherStore $store,
 		private readonly WatcherCaller $caller,
 		private readonly PermissionCheckInterface $permissions,
-		private readonly ObjectScopeResolver $scopeResolver,
+		private readonly ObjectAccessInterface $scopeResolver,
 	) {
 	}//end __construct()
 
@@ -133,6 +133,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function callerUid(): ?string {
 		return $this->caller->userSession->getUser()?->getUID();
 	}//end callerUid()
@@ -155,6 +156,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
+	#[\Override]
 	public function watch(AddressedObject $target, ?bool $notify = null): Watcher {
 		return $this->store->mapper->subscribe(watcher: $this->newFollow(userId: $this->requireCaller(), target: $target), notify: $notify);
 	}//end watch()
@@ -197,6 +199,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
+	#[\Override]
 	public function unwatch(ObjectEntity $object): bool {
 		$uid = $this->requireCaller();
 		$uuid = $this->requireUuid(object: $object);
@@ -217,6 +220,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function listWatchers(ObjectEntity $object): array {
 		$this->requireUpdate(object: $object);
 
@@ -235,6 +239,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function addWatcher(AddressedObject $target, string $userId): Watcher {
 		$this->requireManage(object: $target->object);
 
@@ -266,6 +271,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function subscribeMentioned(AddressedObject $target, string $userId): Watcher {
 		return $this->store->mapper->subscribe(watcher: $this->newFollow(userId: $userId, target: $target));
 	}//end subscribeMentioned()
@@ -290,6 +296,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-being-assigned-an-object-follows-it-with-notifications-on
 	 */
+	#[\Override]
 	public function followAssigned(AddressedObject $target, string $userId): Watcher {
 		return $this->store->mapper->subscribe(watcher: $this->newFollow(userId: $userId, target: $target), notify: true);
 	}//end followAssigned()
@@ -307,6 +314,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-being-assigned-an-object-follows-it-with-notifications-on
 	 */
+	#[\Override]
 	public function followAssignee(ObjectEntity $object, string $userId): void {
 		$target = new AddressedObject(object: $object, register: (string) $object->getRegister(), schema: (string) $object->getSchema());
 		$this->followAssigned(target: $target, userId: $userId);
@@ -327,6 +335,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function removeWatcher(ObjectEntity $object, string $userId): bool {
 		if ($this->callerUid() !== $userId) {
 			$this->requireManage(object: $object);
@@ -352,6 +361,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
+	#[\Override]
 	public function isWatchedByCaller(string $objectUuid): bool {
 		if ($objectUuid === '') {
 			return false;
@@ -369,6 +379,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
+	#[\Override]
 	public function notifyForCaller(string $objectUuid): ?bool {
 		if ($objectUuid === '') {
 			return null;
@@ -413,6 +424,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function watcherCount(string $objectUuid): int {
 		if ($objectUuid === '') {
 			return 0;
@@ -458,6 +470,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function primeWatcherCounts(array $objectUuids): void {
 		$wanted = array_values(array_filter(
 			array_unique($objectUuids),
@@ -488,6 +501,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function maySeeWatchers(ObjectEntity $object): bool {
 		try {
 			$schema = $this->store->schemaMapper->find(id: $object->getSchema(), _rbac: false, _multitenancy: false);
@@ -519,6 +533,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-rule-may-address-the-objects-watchers
 	 */
+	#[\Override]
 	public function watcherUids(string $objectUuid): array {
 		if ($objectUuid === '') {
 			return [];
@@ -561,6 +576,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-rule-may-address-the-objects-watchers
 	 */
+	#[\Override]
 	public function dropWatchers(string $objectUuid, array $userIds): void {
 		foreach ($userIds as $userId) {
 			if (is_string($userId) === false || $userId === '') {
@@ -588,6 +604,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-deleting-an-object-removes-its-watchers
 	 */
+	#[\Override]
 	public function cleanupForObject(string $objectUuid): int {
 		if ($objectUuid === '') {
 			return 0;
@@ -607,6 +624,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function followsOf(string $userId): array {
 		if ($userId === '') {
 			return [];
@@ -635,6 +653,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function isFollowing(string $userId, string $objectUuid): bool {
 		return $this->store->mapper->findOne(userId: $userId, objectUuid: $objectUuid) !== null;
 	}//end isFollowing()
@@ -649,6 +668,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function restoreFollow(string $userId, array $follow): void {
 		$row = new Watcher();
 		$row->setUserId($userId);
@@ -669,6 +689,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function forgetFollow(string $userId, string $objectUuid): bool {
 		return $this->store->mapper->unsubscribe(userId: $userId, objectUuid: $objectUuid);
 	}//end forgetFollow()

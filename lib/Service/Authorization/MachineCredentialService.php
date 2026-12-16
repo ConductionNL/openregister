@@ -228,15 +228,15 @@ class MachineCredentialService {
 	 */
 	private function assertComplete(ServiceAccountRequest $request): void {
 		$required = [
-			'name' => self::uidFor(name: $request->name) !== self::UID_PREFIX,
-			'owner group' => trim($request->ownerGroup) !== '',
-			'contact name' => trim($request->contactName) !== '',
-			'contact e-mail' => filter_var(trim($request->contactEmail), FILTER_VALIDATE_EMAIL) !== false,
-			'purpose' => trim($request->purpose) !== '',
+			'A service account needs a name.' => self::uidFor(name: $request->name) !== self::UID_PREFIX,
+			'A service account needs an owner group.' => trim($request->ownerGroup) !== '',
+			'A service account needs a contact name.' => trim($request->contactName) !== '',
+			'A service account needs a contact e-mail.' => filter_var(trim($request->contactEmail), FILTER_VALIDATE_EMAIL) !== false,
+			'A service account needs a purpose.' => trim($request->purpose) !== '',
 		];
-		foreach ($required as $what => $present) {
+		foreach ($required as $refusal => $present) {
 			if ($present === false) {
-				throw new InvalidArgumentException(sprintf('A service account needs a %s.', $what));
+				throw new InvalidArgumentException($refusal);
 			}
 		}
 

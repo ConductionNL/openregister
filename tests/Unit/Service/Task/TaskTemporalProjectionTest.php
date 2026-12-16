@@ -143,4 +143,23 @@ class TaskTemporalProjectionTest extends TestCase {
 		$this->assertArrayNotHasKey('daysOverdue', $row);
 		$this->assertFalse(property_exists($task, 'overdue'));
 	}//end testNothingStoredSpellsOverdue()
+
+	/**
+	 * A closed task is never overdue, whatever its due date says.
+	 *
+	 * @return void
+	 */
+	public function testATaskInATerminalStateIsNeverOverdue(): void {
+		foreach (Task::TERMINAL_STATES as $state) {
+			$task = new Task();
+			$task->setState($state);
+			$task->setDueAt(new DateTime('2026-01-15T10:00:00+00:00'));
+
+			$projection = $this->projection->project(task: $task, now: new DateTime('2026-12-15T10:00:00+00:00'));
+
+			$this->assertFalse($projection['overdue'], $state);
+			$this->assertNull($projection['daysOverdue'], $state);
+			$this->assertNull($projection['daysUntilDue'], $state);
+		}
+	}//end testATaskInATerminalStateIsNeverOverdue()
 }//end class

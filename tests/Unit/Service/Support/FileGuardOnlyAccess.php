@@ -72,6 +72,14 @@ final class FileGuardOnlyAccess implements ObjectAccessInterface {
 		throw new LogicException('Not used by the whole-table delete.');
 	}
 
+	public function matrixWithAppRows(Schema $schema, array $matrix): array {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
+	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization=null): bool {
+		throw new LogicException('Not used by the whole-table delete.');
+	}
+
 	public function getAuthorizedGroups(?array $authorization, string $action): array {
 		throw new LogicException('Not used by the whole-table delete.');
 	}

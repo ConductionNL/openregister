@@ -58,6 +58,8 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassAsk
  */
 final class BreakGlassServiceFailSoftTest extends TestCase {
 

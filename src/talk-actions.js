@@ -13,6 +13,8 @@
 
 import { registerSaveChatAction } from './talk/saveChatAction.js'
 
+import './services/axiosDefaults.js'
+
 if (document.readyState === 'loading') {
 	window.addEventListener('DOMContentLoaded', () => registerSaveChatAction())
 } else {

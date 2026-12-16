@@ -32,6 +32,13 @@ use Exception;
  * with a uuid and at least one well-formed match rule of a known type.
  *
  * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ *
+ * @psalm-type TermRuleFields = array{uuid: string, list: string, entityType?: string|null,
+ *     matchRules?: array<int, array{type: string, value: string}>, bases?: array<int, string>,
+ *     requestRef?: string|null, slug?: string|null, layer?: string}
+ * @phpstan-type TermRuleFields array{uuid: string, list: string, entityType?: string|null,
+ *     matchRules?: array<int, array{type: string, value: string}>, bases?: array<int, string>,
+ *     requestRef?: string|null, slug?: string|null, layer?: string}
  */
 final class TermRule {
 
@@ -104,9 +111,7 @@ final class TermRule {
 	/**
 	 * Constructor.
 	 *
-	 * @param array{uuid: string, list: string, entityType?: string|null,
-	 *     matchRules?: array<int, array{type: string, value: string}>, bases?: array<int, string>,
-	 *     requestRef?: string|null, slug?: string|null, layer?: string} $rule The rule's fields:
+	 * @param TermRuleFields $rule The rule's fields:
 	 *     uuid and list are required; no entity type covers any, no request scopes it to the
 	 *     organisation, and the layer is local unless it says base.
 	 *

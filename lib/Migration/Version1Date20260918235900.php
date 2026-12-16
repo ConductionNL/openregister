@@ -68,6 +68,7 @@ class Version1Date20260918235900 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper The schema, changed or not.
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

@@ -55,6 +55,7 @@ class AdoptAuditTombstoneLedger implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Take existing audit tombstones into the tombstone ledger';
 	}//end getName()
@@ -68,6 +69,7 @@ class AdoptAuditTombstoneLedger implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->ledger->isAdopted() === true) {
 			$output->info('The audit tombstone ledger was adopted before; nothing to do');

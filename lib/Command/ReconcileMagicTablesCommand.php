@@ -92,6 +92,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-reconcile-reports-and-repairs-missing-metadata-columns-req-mth-003
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tables:reconcile')
 			->setDescription(
@@ -115,6 +116,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-reconcile-reports-and-repairs-missing-metadata-columns-req-mth-003
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
 		$registerFilter = $input->getOption('register');
@@ -155,7 +157,7 @@ class ReconcileMagicTablesCommand extends Command {
 	 */
 	private function registersToReconcile(mixed $registerFilter): array {
 		$registers = [];
-		foreach ($this->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registerMapper->findAll(_multitenancy: false) as $register) {
 			if ($register instanceof Register === false) {
 				continue;
 			}

@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -121,8 +122,8 @@ class RegisterServiceSerializedGoldenTest extends TestCase {
 	}//end testFindSerializedWithStatsCountsLiveTablesAndSkipsOrphans()
 
 	public function testSearchRegistersSerializedPassesTheQueryThroughAndCountsPerRegister(): void {
-		$this->registerMapper->expects($this->once())->method('findAll')
-			->with(10, 5, ['a' => 1], ['c'], ['p' => 2], true, false)
+		$this->registerMapper->expects($this->once())->method('findListed')
+			->with(new RegisterListing(query: new ListQuery(limit: 10, offset: 5, filters: ['a' => 1]), searchConditions: ['c'], searchParams: ['p' => 2], multitenancy: false))
 			->willReturn([$this->register(id: 7, schemas: [20]), $this->register(id: 8, schemas: [20])]);
 		$this->schemaMapper->method('find')->willReturnCallback(fn ($id): Schema => $this->schema(id: (int)$id));
 		$this->catalog(
@@ -141,8 +142,8 @@ class RegisterServiceSerializedGoldenTest extends TestCase {
 
 	public function testSearchRegistersPassesTheSearchThroughToTheMapper(): void {
 		$registers = [$this->register(id: 7, schemas: [])];
-		$this->registerMapper->expects($this->once())->method('findAll')
-			->with(10, 5, ['a' => 1], ['c'], ['p' => 2], true, false)
+		$this->registerMapper->expects($this->once())->method('findListed')
+			->with(new RegisterListing(query: new ListQuery(limit: 10, offset: 5, filters: ['a' => 1]), searchConditions: ['c'], searchParams: ['p' => 2], multitenancy: false))
 			->willReturn($registers);
 
 		$search = new RegisterSearch(new ListQuery(10, 5, ['a' => 1]), ['c'], ['p' => 2]);
@@ -151,15 +152,15 @@ class RegisterServiceSerializedGoldenTest extends TestCase {
 	}//end testSearchRegistersPassesTheSearchThroughToTheMapper()
 
 	public function testAnUnboundedSearchAsksForEveryRow(): void {
-		$this->registerMapper->expects($this->once())->method('findAll')
-			->with(null, null, [], [], [], true, true)
+		$this->registerMapper->expects($this->once())->method('findListed')
+			->with(new RegisterListing(query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 0)))
 			->willReturn([]);
 
 		$this->assertSame([], $this->service->searchRegisters(new RegisterSearch(ListQuery::unbounded())));
 	}//end testAnUnboundedSearchAsksForEveryRow()
 
 	public function testSearchRegistersSerializedCountsPerRegisterWhenStatsAreAsked(): void {
-		$this->registerMapper->method('findAll')
+		$this->registerMapper->method('findListed')
 			->willReturn([$this->register(id: 7, schemas: [20]), $this->register(id: 8, schemas: [20])]);
 		$this->schemaMapper->method('find')->willReturnCallback(fn ($id): Schema => $this->schema(id: (int)$id));
 		$this->catalog(
@@ -175,7 +176,7 @@ class RegisterServiceSerializedGoldenTest extends TestCase {
 	}//end testSearchRegistersSerializedCountsPerRegisterWhenStatsAreAsked()
 
 	public function testSearchRegistersSerializedWithoutStatsCountsNothing(): void {
-		$this->registerMapper->method('findAll')->willReturn([$this->register(id: 9, schemas: [])]);
+		$this->registerMapper->method('findListed')->willReturn([$this->register(id: 9, schemas: [])]);
 		$this->db->expects($this->never())->method('prepare');
 
 		$out = $this->service->searchRegistersSerialized(new RegisterSearch(new ListQuery(), extend: ['@self.stats']));

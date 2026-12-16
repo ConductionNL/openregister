@@ -61,6 +61,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Dto\BulkSaveOutcomes
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class BulkControllerMixedSchemaSlugScopeTest extends TestCase {
 

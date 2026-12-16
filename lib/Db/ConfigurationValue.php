@@ -175,6 +175,7 @@ class ConfigurationValue extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised value.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

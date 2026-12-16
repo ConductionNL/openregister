@@ -543,14 +543,9 @@ class MagicStatisticsHandler {
 	 * @return string The SQL.
 	 */
 	private function magicTablesSql(?int $schemaId=null): string {
-		// `\_` is a literal underscore in LIKE on PostgreSQL and MySQL/MariaDB (SQLite: with ESCAPE).
-		$pattern = '*PREFIX*openregister_table_%';
-		if ($schemaId !== null) {
-			$pattern .= '\\_' . $schemaId;
-		}
-
-		$platform = $this->sql->db->getDatabasePlatform();
-		if (stripos($platform::class, 'Sqlite') !== false) {
+		$pattern  = self::tablePattern(schemaId: $schemaId);
+		$platform = $this->sql->db->getDatabasePlatform()::class;
+		if (stripos($platform, 'Sqlite') !== false) {
 			// SQLite has no information_schema; it lists its tables in sqlite_master and
 			// needs the escape character named. Without this branch every caller on SQLite
 			// (the scheduled-notification sweep among them) saw no magic table at all.
@@ -559,7 +554,37 @@ class MagicStatisticsHandler {
                         AND name LIKE '" . $pattern . "' ESCAPE '\\'";
 		}
 
-		if (stripos($platform::class, 'PostgreSQL') !== false) {
+		return self::catalogTablesSql(platform: $platform, pattern: $pattern);
+	}//end magicTablesSql()
+
+	/**
+	 * The LIKE pattern for magic table names, of one schema or of all.
+	 *
+	 * `\_` is a literal underscore in LIKE on PostgreSQL and MySQL/MariaDB (SQLite: with ESCAPE).
+	 *
+	 * @param int|null $schemaId Only the tables of this schema, or every magic table.
+	 *
+	 * @return string
+	 */
+	private static function tablePattern(?int $schemaId): string {
+		$pattern = '*PREFIX*openregister_table_%';
+		if ($schemaId !== null) {
+			$pattern .= '\\_' . $schemaId;
+		}
+
+		return $pattern;
+	}//end tablePattern()
+
+	/**
+	 * The information_schema query for PostgreSQL or MySQL/MariaDB.
+	 *
+	 * @param string $platform The database platform class.
+	 * @param string $pattern  The LIKE pattern.
+	 *
+	 * @return string The SQL.
+	 */
+	private static function catalogTablesSql(string $platform, string $pattern): string {
+		if (stripos($platform, 'PostgreSQL') !== false) {
 			return "SELECT table_name FROM information_schema.tables
                         WHERE table_schema = current_schema()
                         AND table_name LIKE '" . $pattern . "'";
@@ -568,7 +593,7 @@ class MagicStatisticsHandler {
 		return "SELECT table_name FROM information_schema.tables
                     WHERE table_schema = DATABASE()
                     AND table_name LIKE '" . $pattern . "'";
-	}//end magicTablesSql()
+	}//end catalogTablesSql()
 
 	/**
 	 * The register/schema pairs whose magic table holds one schema.
@@ -586,27 +611,53 @@ class MagicStatisticsHandler {
 	 */
 	public function getRegisterSchemaPairsForSchema(int $schemaId): array {
 		if ($this->magicTablesCache !== null) {
-			return array_values(
-				array_filter(
-					$this->pairIndex()['pairs'],
-					static fn (array $pair): bool => $pair['schemaId'] === $schemaId
-				)
-			);
+			return $this->cachedPairsOf(schemaId: $schemaId);
 		}
 
-		try {
-			$stmt = $this->sql->db->prepare($this->magicTablesSql(schemaId: $schemaId));
-			$stmt->execute();
-		} catch (Exception $e) {
-			$this->sql->logger->error(
-				message: '[MagicStatisticsHandler] Failed to get the magic tables of a schema',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId, 'error' => $e->getMessage()]
-			);
+		$stmt = $this->schemaTablesStatement(schemaId: $schemaId);
+		if ($stmt === null) {
 			return [];
 		}
 
 		return $this->schemaPairsOfRows(stmt: $stmt, schemaId: $schemaId);
 	}//end getRegisterSchemaPairsForSchema()
+
+	/**
+	 * The pairs of one schema in the table list this request already read.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return list<array{registerId: int, schemaId: int}>
+	 */
+	private function cachedPairsOf(int $schemaId): array {
+		return array_values(
+			array_filter(
+				$this->pairIndex()['pairs'],
+				static fn (array $pair): bool => $pair['schemaId'] === $schemaId
+			)
+		);
+	}//end cachedPairsOf()
+
+	/**
+	 * The executed catalog query for one schema's tables, or null (logged) when it failed.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return IPreparedStatement|null
+	 */
+	private function schemaTablesStatement(int $schemaId): ?IPreparedStatement {
+		try {
+			$stmt = $this->sql->db->prepare($this->magicTablesSql(schemaId: $schemaId));
+			$stmt->execute();
+			return $stmt;
+		} catch (Exception $e) {
+			$this->sql->logger->error(
+				message: '[MagicStatisticsHandler] Failed to get the magic tables of a schema',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaId' => $schemaId, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end schemaTablesStatement()
 
 	/**
 	 * The pairs of one schema in the table names a catalog query returned; LIKE look-alikes are dropped.
@@ -654,23 +705,47 @@ class MagicStatisticsHandler {
 			return $this->pairIndex;
 		}
 
-		$pairs = [];
+		$this->pairIndex = self::indexOf(tables: $tables);
+		return $this->pairIndex;
+	}//end pairIndex()
+
+	/**
+	 * A table list's register/schema pairs, and the same pairs by register id.
+	 *
+	 * @param array<int, string> $tables The magic table names, prefix stripped.
+	 *
+	 * @return array{tables: array, pairs: array<array{registerId: int, schemaId: int}>, byRegister: array<int, array>}
+	 */
+	private static function indexOf(array $tables): array {
+		$pairs      = [];
 		$byRegister = [];
 		foreach ($tables as $tableName) {
-			// Table names are like "openregister_table_{registerId}_{schemaId}" (prefix already stripped).
-			if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName, $matches) === 1) {
-				$pair = [
-					'registerId' => (int)$matches[1],
-					'schemaId' => (int)$matches[2],
-				];
+			$pair = self::pairOf(tableName: $tableName);
+			if ($pair !== null) {
 				$pairs[] = $pair;
 				$byRegister[$pair['registerId']][] = $pair;
 			}
 		}
 
-		$this->pairIndex = ['tables' => $tables, 'pairs' => $pairs, 'byRegister' => $byRegister];
-		return $this->pairIndex;
-	}//end pairIndex()
+		return ['tables' => $tables, 'pairs' => $pairs, 'byRegister' => $byRegister];
+	}//end indexOf()
+
+	/**
+	 * The register and schema ids a magic table is named after, or null for another name.
+	 *
+	 * Table names are like "openregister_table_{registerId}_{schemaId}" (prefix already stripped).
+	 *
+	 * @param string $tableName The table name.
+	 *
+	 * @return array{registerId: int, schemaId: int}|null
+	 */
+	private static function pairOf(string $tableName): ?array {
+		if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName, $matches) !== 1) {
+			return null;
+		}
+
+		return ['registerId' => (int)$matches[1], 'schemaId' => (int)$matches[2]];
+	}//end pairOf()
 
 	/**
 	 * Get statistics for objects across all magic tables.
@@ -702,22 +777,32 @@ class MagicStatisticsHandler {
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$pairs = $this->candidatePairs(filter: $filter);
 		$matching = $this->matchingIds(pairs: $pairs, filter: $filter);
-		$remembered = $this->rememberedTotal(pairs: $matching);
-		if ($remembered !== null) {
-			return ['total' => $remembered, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
-		}
+		$total = ($this->rememberedTotal(pairs: $matching) ?? $this->countedTotal(pairs: $pairs, matching: $matching));
 
-		// A table without rows counts 0 for every reader: no filtered count is built or run for it.
+		return ['total' => $total, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
+	}//end pairStatistics()
+
+	/**
+	 * The object count over the matching pairs, read from their tables.
+	 *
+	 * A table without rows counts 0 for every reader: no filtered count is built or run for it.
+	 *
+	 * @param array $pairs    The candidate pairs, for preloading their registers and schemas.
+	 * @param array $matching The register and schema ids of the pairs that count.
+	 *
+	 * @return int
+	 */
+	private function countedTotal(array $pairs, array $matching): int {
 		$this->preloadRegisters(pairs: $pairs);
 		$this->preloadSchemas(pairs: $pairs);
 		$prefetched = $this->walkPrefetch(matching: $matching, prefix: '');
-		$total = 0;
+		$total      = 0;
 		foreach ($matching as $ids) {
 			$total += $this->cachedPairCount(ids: $ids, prefetched: ($prefetched[$ids[0].':'.$ids[1]] ?? null));
 		}
 
-		return ['total' => $total, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
-	}//end pairStatistics()
+		return $total;
+	}//end countedTotal()
 
 	/**
 	 * The ids of the pairs a filter keeps, in pair order.

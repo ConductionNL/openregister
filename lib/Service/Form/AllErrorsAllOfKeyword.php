@@ -60,6 +60,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
+	#[\Override]
 	public function validate(ValidationContext $context, Schema $schema): ?ValidationError {
 		if ($context->stopAtFirstError() === true) {
 			return parent::validate(context: $context, schema: $schema);

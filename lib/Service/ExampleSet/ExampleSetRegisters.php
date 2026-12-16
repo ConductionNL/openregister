@@ -32,7 +32,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ShippedRegister;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
@@ -40,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 
 /**
  * Imports and removes the registers a set requires.
@@ -206,7 +206,7 @@ class ExampleSetRegisters {
 	 */
 	public function removeImport(string $appId, string $jobId): bool {
 		try {
-			$uuids   = $this->container->get(AuditTrailMapperInterface::class)->objectUuidsByImportJobId(importJobId: $jobId);
+			$uuids   = $this->container->get(AuditRecorderInterface::class)->objectUuidsByImportJobId(importJobId: $jobId);
 			$objects = $this->container->get(ObjectOperationsInterface::class);
 		} catch (Throwable) {
 			return false;

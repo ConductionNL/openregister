@@ -92,7 +92,6 @@ Soft-deleted objects MUST have a configurable retention period after which they 
 The `DeletedController` MUST provide endpoints for listing, restoring, and permanently deleting soft-deleted objects. Restoration MUST clear the `deleted` metadata and make the object visible in normal queries again.
 
 #### Scenario: Restore a single soft-deleted object
-@e2e exclude an HTTP contract (POST /api/deleted/{id}/restore clearing deleted and returning success JSON) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-1` has been soft-deleted with `deleted.deletedBy: "admin"`
 - **WHEN** `POST /api/deleted/melding-1/restore` is called
 - **THEN** `DeletedController::restore()` MUST clear the `deleted` field by setting it to `null` via direct SQL update
@@ -100,7 +99,6 @@ The `DeletedController` MUST provide endpoints for listing, restoring, and perma
 - **AND** the response MUST return `{"success": true, "message": "Object restored successfully"}`
 
 #### Scenario: Restore multiple soft-deleted objects in bulk
-@e2e exclude an HTTP contract (POST /api/deleted/restore returning restored/failed/notFound counts) with no screen of its own; asserted by PHPUnit
 - **GIVEN** objects `melding-1`, `melding-2`, and `melding-3` are soft-deleted
 - **WHEN** `POST /api/deleted/restore` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
 - **THEN** `DeletedController::restoreMultiple()` MUST restore all three objects
@@ -137,7 +135,6 @@ The `DeletedController` MUST provide endpoints for listing, restoring, and perma
 Objects MUST only be permanently deletable (hard delete) after they have been soft-deleted. The `DeletedController::destroy()` endpoint MUST verify the object is in soft-deleted state before allowing permanent removal. Admin-only access SHOULD be enforced for permanent deletion.
 
 #### Scenario: Permanently delete a soft-deleted object
-@e2e exclude an HTTP contract (DELETE /api/deleted/{id} physically removing a soft-deleted object) with no screen of its own; asserted by PHPUnit
 - **GIVEN** object `melding-1` is soft-deleted (has `deleted` metadata)
 - **WHEN** `DELETE /api/deleted/melding-1` is called by an authenticated user
 - **THEN** `DeletedController::destroy()` MUST verify that `$object->getDeleted()` is non-null
@@ -151,7 +148,6 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **THEN** the response MUST return HTTP 400 with `{"error": "Object is not deleted"}`
 
 #### Scenario: Permanently delete multiple objects in bulk
-@e2e exclude an HTTP contract (deleted/failed/notFound counts from DELETE /api/deleted) with no screen of its own; asserted by PHPUnit
 - **GIVEN** objects `melding-1`, `melding-2`, and `melding-3` are soft-deleted
 - **WHEN** `DELETE /api/deleted` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
 - **THEN** `DeletedController::destroyMultiple()` MUST permanently delete all three

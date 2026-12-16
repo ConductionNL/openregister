@@ -60,10 +60,8 @@ class LocalConditionEvaluator {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function holds(array $condition, array $values): bool {
-		foreach (self::REMOTE_MODES as $mode) {
-			if (array_key_exists($mode, $condition) === true) {
-				return false;
-			}
+		if (self::isRemote(condition: $condition) === true) {
+			return false;
 		}
 
 		if (is_array($condition['all'] ?? null) === true) {
@@ -74,6 +72,39 @@ class LocalConditionEvaluator {
 			return $this->anyHolds(conditions: $condition['any'], values: $values);
 		}
 
+		return $this->leafHolds(condition: $condition, values: $values);
+	}//end holds()
+
+	/**
+	 * Whether a condition names a mode this evaluator cannot answer locally.
+	 *
+	 * @param array<string, mixed> $condition The `visibleWhen` condition.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	private static function isRemote(array $condition): bool {
+		foreach (self::REMOTE_MODES as $mode) {
+			if (array_key_exists($mode, $condition) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isRemote()
+
+	/**
+	 * Whether a single `field` / `op` / `value` condition holds for the values.
+	 *
+	 * @param array<string, mixed> $condition The condition.
+	 * @param array<string, mixed> $values    The values `field` dot-paths into.
+	 *
+	 * @return bool True when it holds; false when it does not or cannot be read.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	private function leafHolds(array $condition, array $values): bool {
 		$field = $condition['field'] ?? null;
 		if (is_string($field) === false || $field === '') {
 			return false;
@@ -89,7 +120,7 @@ class LocalConditionEvaluator {
 			actual: $this->read(values: $values, path: $field),
 			expected: ($condition['value'] ?? null)
 		);
-	}//end holds()
+	}//end leafHolds()
 
 	/**
 	 * The operators a condition uses that `$defs.visibleWhen.op` does not accept, depth first.
@@ -101,16 +132,7 @@ class LocalConditionEvaluator {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function unknownOperators(array $condition): array {
-		$unknown = [];
-		if (array_key_exists('op', $condition) === true
-			&& in_array($condition['op'], self::OPERATORS, true) === false
-		) {
-			$unknown[] = gettype($condition['op']);
-			if (is_scalar($condition['op']) === true) {
-				$unknown[array_key_last($unknown)] = (string)$condition['op'];
-			}
-		}
-
+		$unknown = self::ownUnknownOperator(condition: $condition);
 		foreach (['all', 'any'] as $group) {
 			foreach ((array)($condition[$group] ?? []) as $nested) {
 				if (is_array($nested) === true) {
@@ -121,6 +143,27 @@ class LocalConditionEvaluator {
 
 		return $unknown;
 	}//end unknownOperators()
+
+	/**
+	 * The condition's own `op` when it is not accepted, as its text or, when not scalar, its type.
+	 *
+	 * @param array<string, mixed> $condition The `visibleWhen` condition.
+	 *
+	 * @return list<string> One unknown operator, or none.
+	 *
+	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 */
+	private static function ownUnknownOperator(array $condition): array {
+		if (array_key_exists('op', $condition) === false || in_array($condition['op'], self::OPERATORS, true) === true) {
+			return [];
+		}
+
+		if (is_scalar($condition['op']) === true) {
+			return [(string)$condition['op']];
+		}
+
+		return [gettype($condition['op'])];
+	}//end ownUnknownOperator()
 
 	/**
 	 * Whether every condition holds; an empty list does not.

@@ -397,7 +397,8 @@ export default {
 				this.repositories = await fetchRepositories()
 				await this.restorePublishedTarget()
 			} catch (e) {
-				this.error = e.message || t('openregister', 'Failed to load repositories')
+				this.error =
+					e.message || t('openregister', 'Failed to load repositories')
 				console.error('Failed to load repositories:', e)
 			} finally {
 				this.loadingRepositories = false
@@ -484,7 +485,8 @@ export default {
 				this.branches = await fetchBranches(owner, repo)
 				this.selectDefaultBranch()
 			} catch (e) {
-				this.error = e.message || t('openregister', 'Failed to load branches')
+				this.error =
+					e.message || t('openregister', 'Failed to load branches')
 				console.error('Failed to load branches:', e)
 			} finally {
 				this.loadingBranches = false

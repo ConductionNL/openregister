@@ -54,6 +54,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Support\UnknownFilterKeys
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Search\Controller\Support\AggregationReportSpec
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AggregationControllerChartTest extends TestCase {
 

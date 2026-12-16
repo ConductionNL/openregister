@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\LinkTarget
  * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CalendarEventsControllerFailuresTest extends TestCase {
 

@@ -142,7 +142,7 @@ class FlowWebhookController extends Controller {
 		}
 
 		$input = json_decode($raw, true);
-		if ($raw !== '' && json_last_error() !== JSON_ERROR_NONE) {
+		if (self::isMalformed(raw: $raw) === true) {
 			return new JSONResponse(['error' => 'The body must be JSON.'], Http::STATUS_BAD_REQUEST);
 		}
 
@@ -158,6 +158,17 @@ class FlowWebhookController extends Controller {
 
 		return $this->respond(config: (array)($admitted['node']['config'] ?? []), run: $queued);
 	}//end receive()
+
+	/**
+	 * Whether a non-empty body failed the json_decode() just made of it.
+	 *
+	 * @param string $raw The raw body, decoded right before this call.
+	 *
+	 * @return bool True when the body is not JSON.
+	 */
+	private static function isMalformed(string $raw): bool {
+		return $raw !== '' && json_last_error() !== JSON_ERROR_NONE;
+	}//end isMalformed()
 
 	/**
 	 * The trigger and its live node for a call that passes the trigger's check, or the refusal.
@@ -293,7 +304,11 @@ class FlowWebhookController extends Controller {
 			return $this->services->deliveries->caches->createDistributed('openregister-flow-hooks')->get($deliveryKey);
 		}
 
-		$found = $this->services->deliveries->durable->remembered(scope: self::DELIVERY_SCOPE, key: $deliveryKey, binding: self::deliveryBinding(token: $token));
+		$found = $this->services->deliveries->durable->remembered(
+			scope: self::DELIVERY_SCOPE,
+			key: $deliveryKey,
+			binding: self::deliveryBinding(token: $token)
+		);
 		return ($found['answer']['runId'] ?? null);
 	}//end rememberedRunId()
 
@@ -440,18 +455,41 @@ class FlowWebhookController extends Controller {
 			return null;
 		}
 
-		foreach (($flow->getNodes() ?? []) as $node) {
-			if (is_array($node) === true
-				&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
-				&& (string)($node['id'] ?? '') === $nodeId
-				&& (string)($node['config']['token'] ?? '') === $token
-			) {
+		return self::nodeWith(nodes: ($flow->getNodes() ?? []), want: ['id' => $nodeId, 'token' => $token]);
+	}//end liveNode()
+
+	/**
+	 * The webhook trigger node with this id and token, or null.
+	 *
+	 * @param array<int|string, mixed>         $nodes The flow's nodes.
+	 * @param array{id: string, token: string} $want  The node id and address token.
+	 *
+	 * @return array<string, mixed>|null The node, or null when none matches.
+	 */
+	private static function nodeWith(array $nodes, array $want): ?array {
+		foreach ($nodes as $node) {
+			if (self::isWantedNode(node: $node, want: $want) === true) {
 				return $node;
 			}
 		}
 
 		return null;
-	}//end liveNode()
+	}//end nodeWith()
+
+	/**
+	 * Whether a node is the webhook trigger with this id and token.
+	 *
+	 * @param mixed                            $node The node.
+	 * @param array{id: string, token: string} $want The node id and address token.
+	 *
+	 * @return bool True when it matches.
+	 */
+	private static function isWantedNode(mixed $node, array $want): bool {
+		return is_array($node) === true
+			&& ($node['type'] ?? null) === TriggerWebhookNode::TYPE
+			&& (string)($node['id'] ?? '') === $want['id']
+			&& (string)($node['config']['token'] ?? '') === $want['token'];
+	}//end isWantedNode()
 
 	/**
 	 * The answer to a call that fails its trigger's declared check, or null when it passes.
@@ -480,15 +518,32 @@ class FlowWebhookController extends Controller {
 			return $this->secretRefusal(secret: $secret);
 		}
 
-		if ($method === TriggerWebhookNode::AUTH_SIGNATURE
-			&& $secret !== ''
+		if ($method === TriggerWebhookNode::AUTH_SIGNATURE) {
+			return $this->signatureRefusal(secret: $secret, raw: $raw);
+		}
+
+		return self::notFound();
+	}//end refusal()
+
+	/**
+	 * The 404 for a call whose body does not carry the trigger's signature, or null when it does.
+	 *
+	 * An empty stored secret signs nothing: it refuses rather than opens.
+	 *
+	 * @param string $secret The trigger's secret.
+	 * @param string $raw    The raw body.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function signatureRefusal(string $secret, string $raw): ?JSONResponse {
+		if ($secret !== ''
 			&& self::signed(raw: $raw, secret: $secret, header: (string)$this->request->getHeader(self::SIGNATURE_HEADER)) === true
 		) {
 			return null;
 		}
 
 		return self::notFound();
-	}//end refusal()
+	}//end signatureRefusal()
 
 	/**
 	 * The 401 for a call without the trigger's shared secret, or null when it carries it.

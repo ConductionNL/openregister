@@ -155,12 +155,7 @@ final class RelatedRowExistsClause {
 	 */
 	public function render(RelatedRowFilter $filter, RelatedRowSubquery $subquery): array {
 		$inner = $subquery->inner;
-		if (trim($inner->accessPredicate) === '') {
-			throw new InvalidArgumentException(
-				'A related-row subquery needs the access predicate for the related schema. '
-				. 'Without it the existence of rows the caller may not read decides which objects they see.'
-			);
-		}
+		self::assertAccessPredicate(subquery: $subquery);
 
 		$clause     = $this->rowConditions(filter: $filter, subquery: $subquery);
 		$conditions = $this->filterConditions(filter: $filter, subquery: $subquery);
@@ -175,6 +170,24 @@ final class RelatedRowExistsClause {
 			'parameters' => array_merge($clause['parameters'], $conditions['parameters']),
 		];
 	}//end render()
+
+	/**
+	 * Refuse a subquery without the access predicate for the related schema.
+	 *
+	 * @param RelatedRowSubquery $subquery The subquery.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the predicate is empty: the existence of rows the caller may not read would decide which objects they see.
+	 */
+	private static function assertAccessPredicate(RelatedRowSubquery $subquery): void {
+		if (trim($subquery->inner->accessPredicate) === '') {
+			throw new InvalidArgumentException(
+				'A related-row subquery needs the access predicate for the related schema. '
+				. 'Without it the existence of rows the caller may not read decides which objects they see.'
+			);
+		}
+	}//end assertAccessPredicate()
 
 	/**
 	 * The conditions joining one related row to the outer row, without the block's own conditions.
@@ -238,12 +251,7 @@ final class RelatedRowExistsClause {
 		foreach ($filter->conditions as $index => $condition) {
 			$rendered = $this->condition(
 				target: $subquery->target,
-				bound: new RelatedRowBoundCondition(
-					left: $this->fieldExpression(target: $subquery->target, field: $subquery->innerField(name: $condition['field'])),
-					placeholder: $subquery->placeholderFor(index: $index),
-					operator: $condition['operator'],
-					value: $condition['value']
-				)
+				bound: $this->boundCondition(subquery: $subquery, index: $index, condition: $condition)
 			);
 
 			$where[]    = $rendered['where'];
@@ -252,6 +260,24 @@ final class RelatedRowExistsClause {
 
 		return ['where' => $where, 'parameters' => $parameters];
 	}//end filterConditions()
+
+	/**
+	 * One filter condition bound to the related row's field and its placeholder.
+	 *
+	 * @param RelatedRowSubquery   $subquery  The subquery.
+	 * @param int|string           $index     The condition's index, which names its placeholder.
+	 * @param array<string, mixed> $condition The condition: field, operator and value.
+	 *
+	 * @return RelatedRowBoundCondition
+	 */
+	private function boundCondition(RelatedRowSubquery $subquery, int|string $index, array $condition): RelatedRowBoundCondition {
+		return new RelatedRowBoundCondition(
+			left: $this->fieldExpression(target: $subquery->target, field: $subquery->innerField(name: $condition['field'])),
+			placeholder: $subquery->placeholderFor(index: $index),
+			operator: $condition['operator'],
+			value: $condition['value']
+		);
+	}//end boundCondition()
 
 	/**
 	 * The conditions every related row must meet before any filter condition: schema, join, not deleted, access.
@@ -283,11 +309,7 @@ final class RelatedRowExistsClause {
 		// Soft-deleted related rows are not rows. Without this a case keeps
 		// matching on a property somebody removed, which reads as the removal
 		// not having worked.
-		$where[] = sprintf(
-			'%s.%s IS NULL',
-			$innerAlias,
-			$this->metadataColumn(storage: $target->storage, name: 'deleted')
-		);
+		$where[] = sprintf('%s.%s IS NULL', $innerAlias, $this->metadataColumn(storage: $target->storage, name: 'deleted'));
 
 		$where[] = '(' . $inner->accessPredicate . ')';
 
@@ -580,33 +602,37 @@ final class RelatedRowExistsClause {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function joinCondition(RelatedRowFilter $filter, RelatedRowSubquery $subquery): string {
-		$target = $subquery->target;
-		$uuid   = $this->metadataColumn(storage: $target->storage, name: 'uuid');
-
-		if ($filter->direction === RelatedRowFilter::DIRECTION_FORWARD && $filter->throughList === true) {
-			return $this->listContains(
-				target: $target,
-				outerField: $subquery->outerField(name: $filter->foreignKey),
-				innerUuid: $subquery->inner->alias . '.' . $uuid
-			);
-		}
-
 		if ($filter->direction === RelatedRowFilter::DIRECTION_FORWARD) {
-			return sprintf(
-				'%s.%s = %s',
-				$subquery->inner->alias,
-				$uuid,
-				$this->fieldExpression(target: $target, field: $subquery->outerField(name: $filter->foreignKey))
-			);
+			return $this->forwardJoin(filter: $filter, subquery: $subquery);
 		}
 
+		$target = $subquery->target;
 		return sprintf(
 			'%s = %s.%s',
 			$this->fieldExpression(target: $target, field: $subquery->innerField(name: $filter->foreignKey)),
 			$target->outerAlias,
-			$uuid
+			$this->metadataColumn(storage: $target->storage, name: 'uuid')
 		);
 	}//end joinCondition()
+
+	/**
+	 * The join of a forward relation: the object's foreign key names the related row, as one value or through a list.
+	 *
+	 * @param RelatedRowFilter   $filter   The filter: its foreign key and whether it is a list.
+	 * @param RelatedRowSubquery $subquery The subquery.
+	 *
+	 * @return string
+	 */
+	private function forwardJoin(RelatedRowFilter $filter, RelatedRowSubquery $subquery): string {
+		$target    = $subquery->target;
+		$innerUuid = $subquery->inner->alias . '.' . $this->metadataColumn(storage: $target->storage, name: 'uuid');
+		$outer     = $subquery->outerField(name: $filter->foreignKey);
+		if ($filter->throughList === true) {
+			return $this->listContains(target: $target, outerField: $outer, innerUuid: $innerUuid);
+		}
+
+		return sprintf('%s = %s', $innerUuid, $this->fieldExpression(target: $target, field: $outer));
+	}//end forwardJoin()
 
 	/**
 	 * Whether the object's JSON list holds the related row's uuid, in the engine's own spelling.

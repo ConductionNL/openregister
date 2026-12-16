@@ -216,6 +216,7 @@ class FlowMcpToolProvider extends AbstractBuiltInToolProvider {
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		if ($toolId === 'openregister.runFlow') {
 			return $this->runFlow(arguments: $arguments);

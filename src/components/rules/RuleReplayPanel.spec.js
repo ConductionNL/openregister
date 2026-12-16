@@ -22,20 +22,24 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
 	translatePlural: (app, one, many, count, vars = {}) =>
-		(count === 1 ? one : many).replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
+		(count === 1 ? one : many).replace(/{(\w+)}/g, (m, key) =>
+			key in vars ? vars[key] : m,
+		),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button class="nc-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="nc-button" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcTextField: {
 		name: 'NcTextField',
 		props: ['id', 'modelValue', 'label', 'placeholder'],
 		emits: ['update:modelValue'],
-		template: '<input :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
+		template:
+			'<input :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
 	},
 }))
 

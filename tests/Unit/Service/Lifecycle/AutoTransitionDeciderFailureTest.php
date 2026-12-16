@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionSelector;
 use PHPUnit\Framework\TestCase;
@@ -53,7 +53,7 @@ class AutoTransitionDeciderFailureTest extends TestCase {
 	 */
 	public function testAnUnreadableObjectDecidesNothing(): void {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(DeferredEntryObjectResolver::class)->willThrowException(new RuntimeException('no resolver'));
+		$container->method('get')->with(DeferredEntryObjectResolverInterface::class)->willThrowException(new RuntimeException('no resolver'));
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->never())->method('find');
 		$selector = $this->createMock(AutoTransitionSelector::class);
@@ -73,7 +73,7 @@ class AutoTransitionDeciderFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnloadableSchemaDecidesNothing(): void {
-		$resolver = $this->createMock(DeferredEntryObjectResolver::class);
+		$resolver = $this->createMock(DeferredEntryObjectResolverInterface::class);
 		$resolver->expects($this->once())->method('resolve')->with(self::ENTRY)->willReturn(new ObjectEntity());
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($resolver);

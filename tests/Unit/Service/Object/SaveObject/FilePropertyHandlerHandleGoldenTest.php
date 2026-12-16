@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilePropertyHandlerHandleGoldenTest extends TestCase {
 

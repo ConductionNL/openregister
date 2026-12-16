@@ -42,16 +42,34 @@ import { displayDateTime } from '../../services/displayDateTime.js'
 function statRows(entity) {
 	return {
 		value: { label: t('openregister', 'Value'), value: entity.value },
-		type: { label: t('openregister', 'Type'), value: entity.type, badge: 'badge-type' },
-		category: { label: t('openregister', 'Category'), value: entity.category, badge: 'badge-category' },
-		detectedAt: { label: t('openregister', 'Detected at'), value: displayDateTime(entity.detectedAt) },
+		type: {
+			label: t('openregister', 'Type'),
+			value: entity.type,
+			badge: 'badge-type',
+		},
+		category: {
+			label: t('openregister', 'Category'),
+			value: entity.category,
+			badge: 'badge-category',
+		},
+		detectedAt: {
+			label: t('openregister', 'Detected at'),
+			value: displayDateTime(entity.detectedAt),
+		},
 		confidence: {
 			label: t('openregister', 'Confidence score'),
-			value: entity.confidence ? (entity.confidence * 100).toFixed(2) + '%' : '-',
+			value: entity.confidence
+				? (entity.confidence * 100).toFixed(2) + '%'
+				: '-',
 		},
 
-		source: entity.source ? { label: t('openregister', 'Source'), value: entity.source } : null,
-		relations: { label: t('openregister', 'Relations'), value: entity.relationCount || 0 },
+		source: entity.source
+			? { label: t('openregister', 'Source'), value: entity.source }
+			: null,
+		relations: {
+			label: t('openregister', 'Relations'),
+			value: entity.relationCount || 0,
+		},
 	}
 }
 

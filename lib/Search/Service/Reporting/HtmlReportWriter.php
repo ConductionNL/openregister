@@ -32,6 +32,43 @@ use DateTime;
  */
 class HtmlReportWriter {
 	/**
+	 * The report page, filled with sprintf: title, stylesheet, description, generation time, widget cards.
+	 */
+	private const PAGE = <<<'HTML'
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>%1$s</title>
+<style>%2$s</style>
+</head>
+<body>
+<header class="report-header">
+<h1>%1$s</h1>
+<p class="report-description">%3$s</p>
+<p class="report-meta">Generated: %4$s</p>
+</header>
+<main class="report-grid">
+%5$s
+</main>
+</body>
+</html>
+HTML;
+
+	/**
+	 * One widget card, filled with sprintf: type, title, subtitle block, body.
+	 */
+	private const WIDGET = <<<'HTML'
+<section class="widget widget-%1$s">
+<header class="widget-header">
+<h2>%2$s</h2>
+%3$s
+</header>
+<div class="widget-body">%4$s</div>
+</section>
+HTML;
+
+	/**
 	 * The report's inline stylesheet — print-friendly + WCAG-AA contrast.
 	 *
 	 * @var string
@@ -98,35 +135,26 @@ CSS;
 		$description = $this->escape(value: (string)($dashboard['beschrijving'] ?? ''));
 		$generated = (new DateTime())->format(DateTime::ATOM);
 
+		$widgetsHtml = $this->renderWidgets(resolvedWidgets: $resolvedWidgets);
+
+		return sprintf(self::PAGE, $title, $this->css(), $description, $generated, $widgetsHtml);
+	}//end write()
+
+	/**
+	 * Render every widget card, in order.
+	 *
+	 * @param array<int, array{widget: array, data: array|null}> $resolvedWidgets Widget+data tuples.
+	 *
+	 * @return string The cards' HTML, concatenated.
+	 */
+	private function renderWidgets(array $resolvedWidgets): string {
 		$widgetsHtml = '';
 		foreach ($resolvedWidgets as $entry) {
 			$widgetsHtml .= $this->renderWidget(widget: $entry['widget'], data: $entry['data']);
 		}
 
-		$css = $this->css();
-
-		return <<<HTML
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<title>{$title}</title>
-<style>{$css}</style>
-</head>
-<body>
-<header class="report-header">
-<h1>{$title}</h1>
-<p class="report-description">{$description}</p>
-<p class="report-meta">Generated: {$generated}</p>
-</header>
-<main class="report-grid">
-{$widgetsHtml}
-</main>
-</body>
-</html>
-HTML;
-
-	}//end write()
+		return $widgetsHtml;
+	}//end renderWidgets()
 
 	/**
 	 * Render a single widget card.
@@ -141,27 +169,29 @@ HTML;
 		$subtitle = $this->escape(value: (string)($widget['subtitle'] ?? ''));
 		$type = (string)($widget['type'] ?? 'kpi');
 
-		$bodyHtml = '<p class="widget-error">No data available — the data source did not resolve.</p>';
-		if ($data !== null) {
-			$bodyHtml = $this->renderBody(widget: $widget, data: $data);
-		}
-
 		$subtitleBlock = '';
 		if ($subtitle !== '') {
 			$subtitleBlock = "<p class=\"widget-subtitle\">{$subtitle}</p>";
 		}
 
-		return <<<HTML
-<section class="widget widget-{$this->escape(value: $type)}">
-<header class="widget-header">
-<h2>{$title}</h2>
-{$subtitleBlock}
-</header>
-<div class="widget-body">{$bodyHtml}</div>
-</section>
-HTML;
-
+		return sprintf(self::WIDGET, $this->escape(value: $type), $title, $subtitleBlock, $this->renderBodyOrError(widget: $widget, data: $data));
 	}//end renderWidget()
+
+	/**
+	 * The widget body, or the notice that its data source did not resolve.
+	 *
+	 * @param array<string, mixed>      $widget Widget descriptor.
+	 * @param array<string, mixed>|null $data   Resolved widget data.
+	 *
+	 * @return string HTML.
+	 */
+	private function renderBodyOrError(array $widget, ?array $data): string {
+		if ($data === null) {
+			return '<p class="widget-error">No data available — the data source did not resolve.</p>';
+		}
+
+		return $this->renderBody(widget: $widget, data: $data);
+	}//end renderBodyOrError()
 
 	/**
 	 * Render the widget body based on type + data shape.
@@ -236,17 +266,7 @@ HTML;
 
 		$rows = '';
 		foreach (($table['rows'] ?? []) as $row) {
-			$cells = '';
-			foreach ((array)$row as $cell) {
-				$class = '';
-				if (is_int($cell) === true || is_float($cell) === true) {
-					$class = ' class="num"';
-				}
-
-				$cells .= '<td'.$class.'>'.$this->escape(value: (string)($cell ?? '')).'</td>';
-			}
-
-			$rows .= '<tr>'.$cells.'</tr>';
+			$rows .= '<tr>'.$this->renderCells(row: (array)$row).'</tr>';
 		}
 
 		if ($rows === '') {
@@ -255,6 +275,27 @@ HTML;
 
 		return '<table class="widget-table"><thead><tr>'.$head.'</tr></thead><tbody>'.$rows.'</tbody></table>';
 	}//end renderColumnTable()
+
+	/**
+	 * The cells of one column-table row; a number is right-aligned.
+	 *
+	 * @param array<int, mixed> $row The row's values.
+	 *
+	 * @return string The `<td>` cells.
+	 */
+	private function renderCells(array $row): string {
+		$cells = '';
+		foreach ($row as $cell) {
+			$class = '';
+			if (is_int($cell) === true || is_float($cell) === true) {
+				$class = ' class="num"';
+			}
+
+			$cells .= '<td'.$class.'>'.$this->escape(value: (string)($cell ?? '')).'</td>';
+		}
+
+		return $cells;
+	}//end renderCells()
 
 	/**
 	 * Render a stats block — definition list of metric/value rows.

@@ -139,6 +139,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'message-dispatch';
 	}//end getId()
@@ -148,6 +149,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Outbound messaging (SMS / WhatsApp)');
 	}//end getLabel()
@@ -157,6 +159,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'MessageText';
 	}//end getIcon()
@@ -168,6 +171,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getOpenConnectorSource(): ?string {
 		return $this->targetSource;
 	}//end getOpenConnectorSource()
@@ -182,6 +186,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
 	 */
+	#[\Override]
 	public function authRequirements(): array {
 		return [
 			'type' => 'external',
@@ -242,6 +247,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
 	 */
+	#[\Override]
 	public function dispatch(
 		string $source,
 		OutboundMessage|array|null $message = null,

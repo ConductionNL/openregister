@@ -112,6 +112,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
 	 */
+	#[\Override]
 	public function resolveSources(MasterRecord $master, array $config): array {
 		$reverseFk = $this->reverseFkConfig(config: $config);
 		if ($reverseFk === null) {
@@ -182,6 +183,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
 	 */
+	#[\Override]
 	public function isReverseFk(array $config): bool {
 		return $this->reverseFkConfig(config: $config) !== null;
 	}//end isReverseFk()

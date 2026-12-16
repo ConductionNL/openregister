@@ -465,6 +465,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function supersede(TimerAnchorMove $move, TimerChange $change): FlowTimer {
 		return $this->reanchor(
 			decision: new TimerDecision(uuid: $move->uuid, reason: $change->reason),
@@ -645,6 +646,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function cancelForSubject(TimerSubjectRef $subject, TimerChange $change): int {
 		$open = $this->storage->timers->findBySubject(subject: new TimerSubject(type: $subject->type, uuid: $subject->uuid), states: self::OPEN_STATES);
 		$cancellation = $this->cancellation(change: $change);
@@ -672,6 +674,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-move-between-registers-and-schemas-without-changing-identity
 	 */
+	#[\Override]
 	public function recalendarForSubject(TimerSubjectRef $subject, string $recordType, TimerChange $change): int {
 		$slug  = $this->arithmetic->calendars->recordTypeCalendar(schema: $recordType);
 		$open  = $this->storage->timers->findBySubject(subject: new TimerSubject(type: $subject->type, uuid: $subject->uuid), states: self::OPEN_STATES);
@@ -722,6 +725,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function cancelForRun(string $runUuid, TimerChange $change): int {
 		return $this->cancelRunTimers(runUuid: $runUuid, cancellation: $this->cancellation(change: $change));
 	}//end cancelForRun()

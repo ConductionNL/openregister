@@ -752,7 +752,7 @@
         "returned": {
             "exception": [
                 "TypeError",
-                "MockObject_RenderObject::renderEntities(): Argument #1 ($entities) must be of type array, int given"
+                "MockObject_RenderObject::renderRows(): Argument #1 ($entities) must be of type array, int given"
             ]
         },
         "calls": [
@@ -971,7 +971,9 @@
                 ],
                 "extend": [],
                 "filter": null,
-                "fields": "title",
+                "fields": [
+                    "title"
+                ],
                 "unset": null,
                 "rbac": true,
                 "multitenancy": true
@@ -1066,7 +1068,9 @@
                 "extend": [],
                 "filter": null,
                 "fields": null,
-                "unset": "x",
+                "unset": [
+                    "x"
+                ],
                 "rbac": true,
                 "multitenancy": true
             }

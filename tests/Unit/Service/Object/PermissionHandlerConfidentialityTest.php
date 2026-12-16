@@ -118,6 +118,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PermissionHandlerConfidentialityTest extends TestCase {
 

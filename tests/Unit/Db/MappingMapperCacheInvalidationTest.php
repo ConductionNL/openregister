@@ -60,6 +60,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\Mapping
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MappingMapperCacheInvalidationTest extends TestCase {
 

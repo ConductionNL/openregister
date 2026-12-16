@@ -61,7 +61,8 @@ describe('AuditTrailSideBar components', () => {
 		const source = readFileSync(join(__dirname, 'AuditTrailSideBar.vue'), 'utf8')
 		const registered = [
 			...(AuditTrailSideBar.mixins || []).flatMap((mixin) =>
-				Object.keys(mixin.components || {})),
+				Object.keys(mixin.components || {}),
+			),
 			...Object.keys(AuditTrailSideBar.components),
 		]
 		const missing = templateComponents(source).filter(

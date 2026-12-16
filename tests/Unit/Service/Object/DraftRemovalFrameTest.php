@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DraftRemovalFrameTest extends TestCase {
 

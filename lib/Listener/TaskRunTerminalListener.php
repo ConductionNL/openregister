@@ -74,6 +74,7 @@ class TaskRunTerminalListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof FlowRunTerminalEvent) {
 			$this->propagate(event: $event);

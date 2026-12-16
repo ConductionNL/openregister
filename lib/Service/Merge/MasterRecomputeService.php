@@ -95,6 +95,7 @@ class MasterRecomputeService implements MasterRecomputeInterface {
 	 *   a static call is the lightest way to reuse it without injecting the
 	 *   whole MergeService (which would raise coupling for one helper).
 	 */
+	#[\Override]
 	public function recompute(string $masterUuid): void {
 		if ($masterUuid === '') {
 			return;

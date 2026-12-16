@@ -78,6 +78,7 @@ class BulkActionRegistry implements BulkActionRegistryInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function register(BulkActionInterface $action): void {
 		$id = $action->getId();
 
@@ -150,6 +151,7 @@ class BulkActionRegistry implements BulkActionRegistryInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function describe(): array {
 		$catalogue = [];
 

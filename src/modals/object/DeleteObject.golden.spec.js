@@ -94,8 +94,22 @@ describe('DeleteObject::deleteObject (golden)', () => {
 
 describe('DeleteObject::leaveDeletedObject (openregister#774)', () => {
 	const cases = [
-		['the detail page of the deleted object', { name: 'objectDetail', params: { register: 'r', schema: 's', id: 'o1' } }, true],
-		['the detail page of another object', { name: 'objectDetail', params: { register: 'r', schema: 's', id: 'o9' } }, false],
+		[
+			'the detail page of the deleted object',
+			{
+				name: 'objectDetail',
+				params: { register: 'r', schema: 's', id: 'o1' },
+			},
+			true,
+		],
+		[
+			'the detail page of another object',
+			{
+				name: 'objectDetail',
+				params: { register: 'r', schema: 's', id: 'o9' },
+			},
+			false,
+		],
 		['the objects list', { name: 'objects', params: {} }, false],
 		['no route', undefined, false],
 	]
@@ -109,8 +123,12 @@ describe('DeleteObject::leaveDeletedObject (openregister#774)', () => {
 
 			ctx.leaveDeletedObject('o1')
 
-			expect(replace.mock.calls).toEqual(leaves ? [[{ path: '/objects' }]] : [])
-			expect(objectStore.setObjectItem.mock.calls).toEqual(leaves ? [[null]] : [])
+			expect(replace.mock.calls).toEqual(
+				leaves ? [[{ path: '/objects' }]] : [],
+			)
+			expect(objectStore.setObjectItem.mock.calls).toEqual(
+				leaves ? [[null]] : [],
+			)
 		})
 	}
 })

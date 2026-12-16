@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RecordAnnotationsExternalLinksTest extends TestCase {
 

@@ -67,6 +67,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:translations:backfill-source-language')
 			->setDescription(
@@ -97,6 +98,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$batchSize = self::batchSize(input: $input);
 
@@ -185,7 +187,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 * @return array<int|string, string> Default language per register id.
 	 */
 	private function defaultLanguages(): array {
-		$registers = $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+		$registers = $this->registerMapper->findAll(_multitenancy: false);
 		$defaults = [];
 		foreach ($registers as $register) {
 			if (($register instanceof Register) === false) {

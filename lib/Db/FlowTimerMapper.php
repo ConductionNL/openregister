@@ -71,6 +71,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function insert(Entity $entity): FlowTimer {
 		if ($entity instanceof FlowTimer === false) {
 			throw new InvalidArgumentException('FlowTimerMapper persists FlowTimer entities only.');
@@ -92,6 +93,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function update(Entity $entity): FlowTimer {
 		if ($entity instanceof FlowTimer === false) {
 			throw new InvalidArgumentException('FlowTimerMapper persists FlowTimer entities only.');
@@ -113,6 +115,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): FlowTimer {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -137,6 +140,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
 	 */
+	#[\Override]
 	public function findDueExpiries(DateTimeInterface $now, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -161,6 +165,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
 	 */
+	#[\Override]
 	public function findDueRungs(DateTimeInterface $now, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -184,6 +189,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function findBySubject(TimerSubject $subject, array $states = []): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -209,6 +215,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function findOpenByRun(string $runUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$runParam = $qb->createNamedParameter($runUuid);
@@ -239,6 +246,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function findByStatePaged(string $state, IdCursor $cursor): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -263,6 +271,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
 	 */
+	#[\Override]
 	public function claimFired(string $uuid, DateTimeInterface $firedAt): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
@@ -289,6 +298,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
+	#[\Override]
 	public function findOpenByCalendarSlug(string $calendarSlug, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -315,6 +325,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
+	#[\Override]
 	public function countOpenByCalendarSlug(string $calendarSlug): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'open_timers'))

@@ -80,6 +80,7 @@ class ReviewOutcomeService implements ReviewOutcomeServiceInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function apply(string $entryUuid, ReviewerAnswer $given): ?string {
 		// Only a transfer hands the record on; an anonymise, like a destroy, changes
 		// nothing on the record at answer time and is carried out after the list.

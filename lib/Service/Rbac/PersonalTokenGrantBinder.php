@@ -93,6 +93,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function bind(int $now): ?TokenGrant {
 		if ($this->source->isBound() === true) {
 			return null;

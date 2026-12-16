@@ -62,6 +62,34 @@ final class DmnDecisionChoice {
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function choose(DOMElement $root, ?string $wanted, DmnMappingReport $report): ?DOMElement {
+		$decisions = $this->decisionsOf(root: $root, report: $report);
+		$wanted    = trim((string)$wanted);
+		if ($decisions === []) {
+			$report->refuse(element: 'definitions', reason: 'The file holds no decision.');
+			return null;
+		}
+
+		$ambiguity = self::ambiguity(decisions: $decisions, wanted: $wanted);
+		if ($ambiguity !== null) {
+			$report->refuse(element: 'definitions', reason: $ambiguity);
+			return null;
+		}
+
+		return $this->pick(decisions: $decisions, wanted: $wanted, report: $report);
+	}//end choose()
+
+	/**
+	 * The decisions among the definitions' children; the diagram layout is noted, anything
+	 * else but a description or extension elements is refused.
+	 *
+	 * @param DOMElement       $root   The definitions.
+	 * @param DmnMappingReport $report Takes refusals and notes.
+	 *
+	 * @return list<DOMElement> The decisions in file order.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	private function decisionsOf(DOMElement $root, DmnMappingReport $report): array {
 		$decisions = [];
 		foreach ($this->dom->children(parent: $root) as $child) {
 			if ($child->namespaceURI === self::NS_DMNDI) {
@@ -79,23 +107,27 @@ final class DmnDecisionChoice {
 			}
 		}
 
-		$wanted = trim((string)$wanted);
-		if ($decisions === []) {
-			$report->refuse(element: 'definitions', reason: 'The file holds no decision.');
+		return $decisions;
+	}//end decisionsOf()
+
+	/**
+	 * Why no decision can be chosen: none was named while the file holds several; else null.
+	 *
+	 * @param list<DOMElement> $decisions The decisions in the file.
+	 * @param string           $wanted    The id or name asked for, empty when none was.
+	 *
+	 * @return string|null The refusal reason.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	private static function ambiguity(array $decisions, string $wanted): ?string {
+		if ($wanted !== '' || count($decisions) <= 1) {
 			return null;
 		}
 
-		if ($wanted === '' && count($decisions) > 1) {
-			$ids = array_map(static fn (DOMElement $one): string => $one->getAttribute('id'), $decisions);
-			$report->refuse(
-				element: 'definitions',
-				reason: sprintf('The file holds %d decisions (%s); name the one to import.', count($decisions), implode(', ', $ids))
-			);
-			return null;
-		}
-
-		return $this->pick(decisions: $decisions, wanted: $wanted, report: $report);
-	}//end choose()
+		$ids = array_map(static fn (DOMElement $one): string => $one->getAttribute('id'), $decisions);
+		return sprintf('The file holds %d decisions (%s); name the one to import.', count($decisions), implode(', ', $ids));
+	}//end ambiguity()
 
 	/**
 	 * The decision with the wanted id or name; the others are noted as not imported.
@@ -107,15 +139,11 @@ final class DmnDecisionChoice {
 	 * @return DOMElement|null The decision, null when none matches.
 	 */
 	private function pick(array $decisions, string $wanted, DmnMappingReport $report): ?DOMElement {
-		$chosen = null;
+		$chosen = self::firstMatch(decisions: $decisions, wanted: $wanted);
 		foreach ($decisions as $candidate) {
-			$matches = $wanted === '' || $candidate->getAttribute('id') === $wanted || $candidate->getAttribute('name') === $wanted;
-			if ($chosen === null && $matches === true) {
-				$chosen = $candidate;
-				continue;
+			if ($candidate !== $chosen) {
+				$report->note(element: $this->dom->named(element: $candidate), note: 'Not imported: another decision was chosen.');
 			}
-
-			$report->note(element: $this->dom->named(element: $candidate), note: 'Not imported: another decision was chosen.');
 		}
 
 		if ($chosen === null) {
@@ -124,4 +152,34 @@ final class DmnDecisionChoice {
 
 		return $chosen;
 	}//end pick()
+
+	/**
+	 * The first decision with the wanted id or name; the first one when none is wanted.
+	 *
+	 * @param array<int, DOMElement> $decisions The decisions in the file.
+	 * @param string                 $wanted    The id or name asked for, empty for the only one.
+	 *
+	 * @return DOMElement|null The decision, null when none matches.
+	 */
+	private static function firstMatch(array $decisions, string $wanted): ?DOMElement {
+		foreach ($decisions as $candidate) {
+			if (self::matches(candidate: $candidate, wanted: $wanted) === true) {
+				return $candidate;
+			}
+		}
+
+		return null;
+	}//end firstMatch()
+
+	/**
+	 * Whether a decision answers to the wanted id or name; every decision does when none is wanted.
+	 *
+	 * @param DOMElement $candidate The decision.
+	 * @param string     $wanted    The id or name asked for, empty for any.
+	 *
+	 * @return bool
+	 */
+	private static function matches(DOMElement $candidate, string $wanted): bool {
+		return $wanted === '' || $candidate->getAttribute('id') === $wanted || $candidate->getAttribute('name') === $wanted;
+	}//end matches()
 }//end class

@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditRecording;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
@@ -59,6 +61,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function recordChange(?ObjectEntity $old, ?ObjectEntity $new, ?string $action=null): void {
 		$this->mapper->createAuditTrail(old: $old, new: $new, action: $action);
 	}//end recordChange()
@@ -72,6 +75,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function recordSlugBackfill(SlugBackfill $backfill): void {
 		$this->mapper->recordSlugBackfill(backfill: $backfill);
 	}//end recordSlugBackfill()
@@ -85,6 +89,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function recordPurposeRefusal(PurposeRefusal $refusal): void {
 		$this->mapper->recordPurposeRefusal(refusal: $refusal);
 	}//end recordPurposeRefusal()
@@ -99,6 +104,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function recordHardeningChange(HardeningChange $change, bool $accepted): void {
 		$this->mapper->recordHardeningChange(change: $change, accepted: $accepted);
 	}//end recordHardeningChange()
@@ -112,6 +118,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function historyOf(string $objectUuid): array {
 		$entries = [];
 		foreach ($this->mapper->findByObjectUntil(objectUuid: $objectUuid) as $row) {
@@ -130,6 +137,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function trailOf(ListQuery $query): array {
 		$entries = [];
 		foreach ($this->mapper->findTrail(query: $query) as $row) {
@@ -147,6 +155,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
 	 */
+	#[\Override]
 	public function setRequestImportJobId(?string $importJobId): void {
 		$this->mapper->setRequestImportJobId(importJobId: $importJobId);
 	}//end setRequestImportJobId()
@@ -158,6 +167,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
 	 */
+	#[\Override]
 	public function getRequestImportJobId(): ?string {
 		return $this->mapper->getRequestImportJobId();
 	}//end getRequestImportJobId()
@@ -172,6 +182,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-job-id-of-an-app-import-that-created-objects-must-be-recorded-per-app
 	 */
+	#[\Override]
 	public function countByImportJobId(string $importJobId, ?string $action='create'): int {
 		return $this->mapper->countByImportJobId(importJobId: $importJobId, action: $action);
 	}//end countByImportJobId()
@@ -186,6 +197,7 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function objectUuidsOfImportJob(string $importJobId, ?string $action='create'): array {
 		$uuids = [];
 		foreach ($this->mapper->findByImportJobId(importJobId: $importJobId, action: $action) as $row) {
@@ -194,4 +206,43 @@ final class AuditTrailRecorder implements AuditRecorderInterface {
 
 		return $uuids;
 	}//end objectUuidsOfImportJob()
+
+	/**
+	 * The distinct uuids of the objects an import job created, oldest first.
+	 *
+	 * @param string $importJobId The import job uuid.
+	 *
+	 * @return array<int, string> The object uuids.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function objectUuidsByImportJobId(string $importJobId): array {
+		return $this->mapper->objectUuidsByImportJobId(importJobId: $importJobId);
+	}//end objectUuidsByImportJobId()
+
+	/**
+	 * Record an export event (completed, refused, or a key event) as a hash-chained audit entry.
+	 *
+	 * @param string               $outcome  The event, as `completed`, `refused` or a key event.
+	 * @param array<string, mixed> $summary  What the entry records (profile, format, rows, reason or key fingerprint).
+	 * @param int|null             $register The register exported from, when there is one.
+	 * @param int|null             $schema   The schema exported from, when there is one.
+	 * @param string|null          $actorId  The principal it ran as, or null for the session user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	#[\Override]
+	public function recordExport(string $outcome, array $summary, ?int $register=null, ?int $schema=null, ?string $actorId=null): void {
+		$this->mapper->recordExport(
+			export: new ExportOutcome(
+				outcome: $outcome,
+				summary: $summary,
+				target: new AuditedObject(register: $register, schema: $schema),
+				actorId: $actorId
+			)
+		);
+	}//end recordExport()
 }//end class

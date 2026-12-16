@@ -49,6 +49,7 @@ final class RouteCallers implements RouteCallersInterface {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
+	#[\Override]
 	public function isRecording(): bool {
 		return $this->recorder->isEnabled();
 	}//end isRecording()
@@ -63,6 +64,7 @@ final class RouteCallers implements RouteCallersInterface {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
+	#[\Override]
 	public function callersOf(RouteCallWindow $window, int $limit): array {
 		return $this->records->findCallersOfRoutes(prefixes: $window->prefixes, from: $window->from, limit: $limit);
 	}//end callersOf()
@@ -76,6 +78,7 @@ final class RouteCallers implements RouteCallersInterface {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
+	#[\Override]
 	public function countCallersOf(RouteCallWindow $window): int {
 		return $this->records->countCallersOfRoutes(prefixes: $window->prefixes, from: $window->from);
 	}//end countCallersOf()

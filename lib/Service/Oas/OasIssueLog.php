@@ -86,14 +86,31 @@ class OasIssueLog {
 		}
 
 		$cache = $this->cache();
-		$key = null;
-		if ($cache !== null) {
-			$key = hash('xxh128', (string)json_encode(array_values($issues)));
-			if ($this->wasLogged(cache: $cache, key: $key) === true) {
-				return;
-			}
+		if ($cache === null) {
+			$this->write(logger: $logger, issues: $issues);
+			return;
 		}
 
+		$key = hash('xxh128', (string)json_encode(array_values($issues)));
+		if ($this->wasLogged(cache: $cache, key: $key) === true) {
+			return;
+		}
+
+		$this->write(logger: $logger, issues: $issues);
+		$this->markLogged(cache: $cache, key: $key);
+	}//end log()
+
+	/**
+	 * Write each issue at its severity: error() for errors, warning() for the rest.
+	 *
+	 * @param LoggerInterface                                                              $logger The logger.
+	 * @param array<int, array{severity: string, message: string, path: string, code: string}> $issues The issues.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
+	 */
+	private function write(LoggerInterface $logger, array $issues): void {
 		foreach ($issues as $issue) {
 			$context = ['path' => $issue['path'], 'code' => $issue['code']];
 			if ($issue['severity'] === OasValidationReport::SEVERITY_ERROR) {
@@ -103,11 +120,7 @@ class OasIssueLog {
 
 			$logger->warning('OAS validation: '.$issue['message'], $context);
 		}
-
-		if ($cache !== null && $key !== null) {
-			$this->markLogged(cache: $cache, key: $key);
-		}
-	}//end log()
+	}//end write()
 
 	/**
 	 * Whether this set was logged within the hour; an unreadable cache says no.
@@ -154,10 +167,7 @@ class OasIssueLog {
 	 */
 	private function cache(): ?ICache {
 		if ($this->cache === null) {
-			$this->cache = false;
-			if ($this->cacheFactory !== null && $this->cacheFactory->isAvailable() === true) {
-				$this->cache = $this->cacheFactory->createDistributed(self::CACHE_PREFIX);
-			}
+			$this->cache = $this->lookUpCache();
 		}
 
 		if ($this->cache === false) {
@@ -166,4 +176,19 @@ class OasIssueLog {
 
 		return $this->cache;
 	}//end cache()
+
+	/**
+	 * The distributed cache from the factory, or false when there is no available one.
+	 *
+	 * @return ICache|false
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
+	 */
+	private function lookUpCache(): ICache|false {
+		if ($this->cacheFactory === null || $this->cacheFactory->isAvailable() === false) {
+			return false;
+		}
+
+		return $this->cacheFactory->createDistributed(self::CACHE_PREFIX);
+	}//end lookUpCache()
 }//end class

@@ -46,6 +46,7 @@ class ExportRefusedException extends RuleRefusedException {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	protected function responseLabels(): array {
 		return ['error' => 'EXPORT_REFUSED', 'verb' => ExportRightService::ACTION];
 	}//end responseLabels()

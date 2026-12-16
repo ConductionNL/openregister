@@ -43,6 +43,7 @@ use Twig\Environment;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedPass
  * @uses \OCA\OpenRegister\Twig\MappingExtension
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ComputedFieldReferencesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/computed-field-references-golden.json';

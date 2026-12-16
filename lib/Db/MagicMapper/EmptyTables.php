@@ -113,6 +113,25 @@ final class EmptyTables {
 			return [];
 		}
 
+		[$empty, $tables] = $this->splitByMemo(pairs: $pairs);
+		$tables = $this->worthProbing(tables: $tables);
+		if ($tables === []) {
+			return $empty;
+		}
+
+		return $empty + $this->probe(tables: $tables);
+	}//end ofPairs()
+
+	/**
+	 * The pairs the memo already knows to be empty, and the tables of the pairs it does not know.
+	 *
+	 * @param array<int, array{0: int, 1: int}> $pairs The register and schema ids.
+	 *
+	 * @return array{0: array<string, true>, 1: array<string, string>} The known-empty keys, and the unknown tables by key.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 */
+	private function splitByMemo(array $pairs): array {
 		$empty  = [];
 		$tables = [];
 		foreach ($pairs as $ids) {
@@ -124,11 +143,19 @@ final class EmptyTables {
 			}
 		}
 
-		$tables = $this->worthProbing(tables: $tables);
-		if ($tables === []) {
-			return $empty;
-		}
+		return [$empty, $tables];
+	}//end splitByMemo()
 
+	/**
+	 * Probe the tables for rows and remember each answer for the window.
+	 *
+	 * @param array<string, string> $tables Table names without the table prefix, by key.
+	 *
+	 * @return array<string, true> The keys of the empty tables; none when the probe fails.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
+	 */
+	private function probe(array $tables): array {
 		try {
 			$found = $this->among(tables: $tables);
 		} catch (\Throwable $e) {
@@ -141,8 +168,8 @@ final class EmptyTables {
 			}
 		}
 
-		return $empty + $found;
-	}//end ofPairs()
+		return $found;
+	}//end probe()
 
 	/**
 	 * The tables worth an exact probe: those the catalogue estimates at no rows.
@@ -186,17 +213,8 @@ final class EmptyTables {
 	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.3
 	 */
 	private function readEstimatedEmpty(): array {
-		$sql = "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()
-			AND table_name LIKE '*PREFIX*openregister_table_%' AND table_rows = 0";
 		try {
-			if ($this->db->getDatabasePlatform() instanceof PostgreSQLPlatform) {
-				$sql = "SELECT relname AS table_name FROM pg_class WHERE relkind = 'r'
-					AND relname LIKE '*PREFIX*openregister_table_%' AND reltuples <= 0";
-			}
-
-			$result = $this->db->executeQuery($sql);
-			$rows   = $result->fetchAll();
-			$result->closeCursor();
+			$rows = $this->estimatedEmptyRows();
 		} catch (\Throwable $e) {
 			return [];
 		}
@@ -209,6 +227,28 @@ final class EmptyTables {
 
 		return $estimated;
 	}//end readEstimatedEmpty()
+
+	/**
+	 * The catalogue rows of the magic tables estimated at no rows, for this platform.
+	 *
+	 * @return array<int, array<string, mixed>> Rows with `table_name`.
+	 *
+	 * @throws \Throwable When the catalogue cannot be read.
+	 */
+	private function estimatedEmptyRows(): array {
+		$sql = "SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()
+			AND table_name LIKE '*PREFIX*openregister_table_%' AND table_rows = 0";
+		if ($this->db->getDatabasePlatform() instanceof PostgreSQLPlatform) {
+			$sql = "SELECT relname AS table_name FROM pg_class WHERE relkind = 'r'
+				AND relname LIKE '*PREFIX*openregister_table_%' AND reltuples <= 0";
+		}
+
+		$result = $this->db->executeQuery($sql);
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+	}//end estimatedEmptyRows()
 
 	/**
 	 * The keys of the tables that hold no row.
@@ -266,6 +306,18 @@ final class EmptyTables {
 			return [];
 		}
 
+		return self::fullNamesOf(empty: $empty, names: $names);
+	}//end tablesWithoutRows()
+
+	/**
+	 * The full table names of the empty keys.
+	 *
+	 * @param array<string, true>   $empty Keys "<register>:<schema>" of empty tables.
+	 * @param array<string, string> $names Full table name by key.
+	 *
+	 * @return array<string, true> The full names of the tables without rows.
+	 */
+	private static function fullNamesOf(array $empty, array $names): array {
 		$without = [];
 		foreach (array_keys($empty) as $key) {
 			if (isset($names[$key]) === true) {
@@ -274,7 +326,7 @@ final class EmptyTables {
 		}
 
 		return $without;
-	}//end tablesWithoutRows()
+	}//end fullNamesOf()
 
 	/**
 	 * The register and schema ids whose table is not known to be empty.

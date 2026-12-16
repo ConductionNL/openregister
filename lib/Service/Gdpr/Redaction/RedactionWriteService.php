@@ -79,6 +79,7 @@ class RedactionWriteService implements RedactionWriteServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-redaction-write/spec.md
 	 */
+	#[\Override]
 	public function applyRedaction(string $caseUuid, FieldRedaction $redaction): array {
 		$case = CasePayload::loaded(case: $this->accessor->load(caseUuid: $caseUuid), caseUuid: $caseUuid);
 		$data = $case->getObject();

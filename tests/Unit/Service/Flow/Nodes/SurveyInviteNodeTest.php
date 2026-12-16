@@ -37,6 +37,7 @@ use UnexpectedValueException;
 /**
  * SurveyInviteNode over a mocked invitation service.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SurveyInviteNode::class)]
 #[UsesClass(SurveyInvitationRequest::class)]
 #[UsesClass(FlowNodeCall::class)]

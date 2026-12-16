@@ -75,6 +75,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:organisation:reconcile')
 			->setDescription(
@@ -95,6 +96,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$table = $this->resolveTable(input: $input, output: $output);
 		if ($table === null) {

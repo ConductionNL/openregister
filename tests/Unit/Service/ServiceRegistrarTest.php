@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
@@ -53,7 +53,7 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\RegisterSlugResolver',
 				'OCA\OpenRegister\Contract\RegisterSlugResolverInterface',
 				'OCA\OpenRegister\Contract\ObjectFileReaderInterface',
-				'OCA\OpenRegister\Service\ObjectFilesInterface',
+				'OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface',
 				'OCA\OpenRegister\Service\SchemaImport\SchemaImportService',
 				'OCA\OpenRegister\Service\OrganisationService',
 				'OCA\OpenRegister\Service\Object\CacheHandler',

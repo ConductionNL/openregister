@@ -1952,6 +1952,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md
 	 */
+	#[\Override]
 	public function hasPermission(RbacPermissionAsk $ask): bool {
 		$check = $this->permissionCheckFor(schema: $ask->schema, action: $ask->action)
 			->onObject(objectData: $ask->objectData, objectAuthorization: null)
@@ -1975,6 +1976,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md
 	 */
+	#[\Override]
 	public function hasRowPermission(RbacPermissionAsk $ask, ObjectEntity $row): bool {
 		$check = $this->permissionCheckFor(schema: $ask->schema, action: $ask->action)
 			->onObject(objectData: $row->getMatchEnvelope(), objectAuthorization: $row->getAuthorization())
@@ -2444,6 +2446,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function buildRbacPredicateForAlias(Schema $schema, AliasedRows $rows): string {
 		$this->assertPredicateAlias(alias: $rows->alias);
 		$call   = (new RbacAccessCall(schema: $schema, columnPrefix: $rows->alias . '.'))->forAction(action: $rows->action);
@@ -2897,8 +2900,12 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return array_merge($ownerAdmits, [$notPrivate]);
 		}
 
-		$readGrant = $this->readGrantAdmitSqlFor(call: $call);
-		$grantAdmits = ($readGrant === null) ? [] : [$readGrant];
+		$readGrant   = $this->readGrantAdmitSqlFor(call: $call);
+		$grantAdmits = [];
+		if ($readGrant !== null) {
+			$grantAdmits = [$readGrant];
+		}
+
 		return array_merge($ownerAdmits, $grantAdmits, $this->ruleConditionsSql(call: $call, notPrivate: $notPrivate));
 	}//end admitConditionsSql()
 
@@ -3126,6 +3133,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|null The current user ID or null if not authenticated
 	 */
+	#[\Override]
 	public function getCurrentUserId(): ?string {
 		return $this->userSession->getUser()?->getUID();
 	}//end getCurrentUserId()
@@ -3175,6 +3183,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
+	#[\Override]
 	public function isAdmin(): bool {
 		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $this->userSession->getUser());
 	}//end isAdmin()

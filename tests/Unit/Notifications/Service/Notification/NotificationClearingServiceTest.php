@@ -351,4 +351,22 @@ class NotificationClearingServiceTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $this->serviceAs(uid: 'alice', bell: $broken)->clearForObject(objectUuid: 'uuid-case-1'));
 
 	}//end testTheBellIsBestEffortAndNeverAnonymous()
+
+	/**
+	 * An empty reader uid clears nothing and dismisses nothing, on either path.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
+	 */
+	public function testAnEmptyReaderClearsNothing(): void {
+		$this->mapper->expects($this->never())->method('markReadForSubject');
+		$bell = $this->createMock(originalClassName: INotificationManager::class);
+		$bell->expects($this->never())->method('createNotification');
+		$service = $this->serviceAs(uid: '', bell: $bell);
+
+		$this->assertSame(expected: 0, actual: $service->clearForObject(objectUuid: 'uuid-case-1'));
+		$this->assertSame(expected: 0, actual: $service->clearForSubResource(objectUuid: 'uuid-case-1', subjectId: 'files'));
+
+	}//end testAnEmptyReaderClearsNothing()
 }//end class

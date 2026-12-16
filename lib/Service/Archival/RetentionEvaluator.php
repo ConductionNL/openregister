@@ -122,6 +122,7 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
 	 */
+	#[\Override]
 	public function evaluate(AnnotatedRow $subject): array {
 		return $this->evaluated(subject: $subject);
 	}//end evaluate()

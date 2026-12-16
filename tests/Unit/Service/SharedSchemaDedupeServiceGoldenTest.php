@@ -105,7 +105,7 @@ class SharedSchemaDedupeServiceGoldenTest extends TestCase {
 
 	private function arrangeInspect(): Schema {
 		$registers = [$this->register(1, 'one', [5]), $this->register(2, 'two', [5, 6]), $this->register(3, 'three', [7])];
-		$this->registerMapper->method('findAll')->with(null, null, [], [], [], false, false)->willReturn($registers);
+		$this->registerMapper->method('findAll')->with([], false)->willReturn($registers);
 		$entity = $this->schema(5, 'Person');
 		$this->attribution->method('indexShared')->with([1 => [5], 2 => [5, 6], 3 => [7]])->willReturn([5 => [1, 2], 9 => [2, 3]]);
 		$this->schemaMapper->method('find')->willReturnCallback(

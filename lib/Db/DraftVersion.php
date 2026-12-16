@@ -168,6 +168,7 @@ class DraftVersion extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$delta = ($this->delta ?? []);
 

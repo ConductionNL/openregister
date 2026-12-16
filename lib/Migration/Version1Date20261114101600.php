@@ -94,6 +94,7 @@ class Version1Date20261114101600 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
+	#[\Override]
 	protected function beforeTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		if ($this->needsIndex(schema: $schemaClosure()) === false) {
 			return;
@@ -132,6 +133,7 @@ class Version1Date20261114101600 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($this->needsIndex(schema: $schema) === false) {

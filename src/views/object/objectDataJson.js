@@ -20,6 +20,8 @@ export function objectDataJson(item) {
 	if (item.object && typeof item.object === 'object') {
 		return JSON.stringify(item.object, null, 2)
 	}
-	const data = Object.fromEntries(Object.entries(item).filter(([key]) => key !== '@self'))
+	const data = Object.fromEntries(
+		Object.entries(item).filter(([key]) => key !== '@self'),
+	)
 	return JSON.stringify(data, null, 2)
 }

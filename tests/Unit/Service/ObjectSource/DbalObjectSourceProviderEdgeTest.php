@@ -25,7 +25,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
@@ -133,10 +133,10 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 	 * @return DbalObjectSourceProvider
 	 */
 	private function provider(DbalConnectionFactory $factory): DbalObjectSourceProvider {
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willReturn($this->source());
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
+		return new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
 	}//end provider()
 
 	/**

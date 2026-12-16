@@ -119,6 +119,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
+	#[\Override]
 	public function sweep(DateTimeImmutable $now): array {
 		return $this->walk(now: $now, budget: self::MAX_REMOVALS);
 	}//end sweep()
@@ -142,6 +143,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
+	#[\Override]
 	public function preview(DateTimeImmutable $now): array {
 		return $this->walk(now: $now, budget: 0);
 	}//end preview()
@@ -189,7 +191,7 @@ class DraftExpiry implements DraftExpiryInterface {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	private function sweepTargets(DateTimeImmutable $now): \Generator {
-		foreach ($this->registers->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registers->findAll(_multitenancy: false) as $register) {
 			if (($register instanceof Register) === false) {
 				continue;
 			}
@@ -374,42 +376,96 @@ class DraftExpiry implements DraftExpiryInterface {
 	 * @return bool True when it was removed.
 	 */
 	private function remove(DraftExpiryPair $pair, string $uuid): bool {
-		$register = $pair->register;
-		$schema = $pair->schema;
 		try {
-			$current = $this->objects->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false),
-				_rbac: false,
-				_multitenancy: false
-			);
-			if ($this->lister->isExpired(candidate: $current, cutoff: $pair->cutoff) === false) {
-				$this->logger->info(
-					message: '[DraftExpiry] A draft was not removed: it is no longer an expired draft',
-					context: ['register' => $register->getSlug(), 'schema' => $schema->getSlug(), 'uuid' => $uuid]
-				);
-
+			if ($this->stillExpired(pair: $pair, uuid: $uuid) === false) {
 				return false;
 			}
 
-			// RBAC off: a background job has no session, and the lifetime the
-			// schema declares is the authorisation. Everything else the delete
-			// path guards (append-only, referential integrity, files) stays
-			// on; the path itself makes a draft's delete permanent and writes
-			// its audit-trail entry. DraftExpiryJob runs the sweep under its
-			// own name, so that entry says which job removed the draft.
-			return $this->objects->deleteObject(
-				deletion: new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $register, schema: $schema)),
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->deleteDraft(pair: $pair, uuid: $uuid);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				message: '[DraftExpiry] An expired draft was not removed',
-				context: ['register' => $register->getSlug(), 'schema' => $schema->getSlug(), 'uuid' => $uuid, 'exception' => $exception->getMessage()]
+				context: self::logContext(pair: $pair, uuid: $uuid) + ['exception' => $exception->getMessage()]
 			);
 
 			return false;
 		}
 	}//end remove()
+
+	/**
+	 * Whether a draft is, read again now, still a draft last changed before the cutoff.
+	 *
+	 * @param DraftExpiryPair $pair The register, the schema and the cutoff.
+	 * @param string          $uuid The draft.
+	 *
+	 * @return bool True when it may still be removed.
+	 *
+	 * @throws Throwable When the object cannot be read again.
+	 */
+	private function stillExpired(DraftExpiryPair $pair, string $uuid): bool {
+		if ($this->lister->isExpired(candidate: $this->reread(pair: $pair, uuid: $uuid), cutoff: $pair->cutoff) === true) {
+			return true;
+		}
+
+		$this->logger->info(
+			message: '[DraftExpiry] A draft was not removed: it is no longer an expired draft',
+			context: self::logContext(pair: $pair, uuid: $uuid)
+		);
+
+		return false;
+	}//end stillExpired()
+
+	/**
+	 * The draft as it is now, read without access checks or an audit entry.
+	 *
+	 * @param DraftExpiryPair $pair The register and schema.
+	 * @param string          $uuid The draft.
+	 *
+	 * @return mixed The object as the object service finds it.
+	 *
+	 * @throws Throwable When the object cannot be read.
+	 */
+	private function reread(DraftExpiryPair $pair, string $uuid): mixed {
+		return $this->objects->find(
+			id: $uuid,
+			options: new ObjectFindOptions(register: $pair->register, schema: $pair->schema, render: false, audit: false),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end reread()
+
+	/**
+	 * The log context naming a draft.
+	 *
+	 * @param DraftExpiryPair $pair The register and schema.
+	 * @param string          $uuid The draft.
+	 *
+	 * @return array{register: string|null, schema: string|null, uuid: string} The context.
+	 */
+	private static function logContext(DraftExpiryPair $pair, string $uuid): array {
+		return ['register' => $pair->register->getSlug(), 'schema' => $pair->schema->getSlug(), 'uuid' => $uuid];
+	}//end logContext()
+
+	/**
+	 * Delete a draft through the ordinary delete path.
+	 *
+	 * RBAC off: a background job has no session, and the lifetime the
+	 * schema declares is the authorisation. Everything else the delete
+	 * path guards (append-only, referential integrity, files) stays
+	 * on; the path itself makes a draft's delete permanent and writes
+	 * its audit-trail entry. DraftExpiryJob runs the sweep under its
+	 * own name, so that entry says which job removed the draft.
+	 *
+	 * @param DraftExpiryPair $pair The register and schema.
+	 * @param string          $uuid The draft.
+	 *
+	 * @return bool True when it was removed.
+	 */
+	private function deleteDraft(DraftExpiryPair $pair, string $uuid): bool {
+		return $this->objects->deleteObject(
+			deletion: new ObjectDeletion(uuid: $uuid, target: new ObjectFindTarget(register: $pair->register, schema: $pair->schema)),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end deleteDraft()
 }//end class

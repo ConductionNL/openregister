@@ -85,6 +85,7 @@ final class NotificationQueueFlushJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		// `$this->time` (protected on the OCP `Job` base class) rather than
 		// `new DateTimeImmutable('now')` so tests can inject a controllable
@@ -92,14 +93,8 @@ final class NotificationQueueFlushJob extends TimedJob {
 		// scenario deterministically.
 		$now = DateTimeImmutable::createFromInterface($this->time->getDateTime());
 
-		try {
-			$rows = $this->delivery->queuedMapper->findAll();
-		} catch (\Throwable $e) {
-			$this->delivery->logger->warning('[NotificationQueueFlushJob] queue scan failed: ' . $e->getMessage());
-			return;
-		}
-
-		if (count($rows) === 0) {
+		$rows = $this->queuedRows();
+		if ($rows === null || count($rows) === 0) {
 			return;
 		}
 
@@ -113,6 +108,20 @@ final class NotificationQueueFlushJob extends TimedJob {
 		}
 
 	}//end run()
+
+	/**
+	 * Every queued notification, or null when the queue cannot be read (logged).
+	 *
+	 * @return array<int, QueuedNotification>|null The rows.
+	 */
+	private function queuedRows(): ?array {
+		try {
+			return $this->delivery->queuedMapper->findAll();
+		} catch (\Throwable $e) {
+			$this->delivery->logger->warning('[NotificationQueueFlushJob] queue scan failed: ' . $e->getMessage());
+			return null;
+		}
+	}//end queuedRows()
 
 	/**
 	 * Group queued rows by `(schema_id, rule_key, recipient)`, keeping scan order.
@@ -149,29 +158,52 @@ final class NotificationQueueFlushJob extends TimedJob {
 			return 0;
 		}
 
-		$digest = $this->resolveDigestSpec(schemaId: (int)$first->getSchemaId(), ruleKey: (string)$first->getRuleKey());
-
-		// No digest schedule declared (or it was removed from the schema since
-		// the row was queued): the window has cleared, so every row is due.
-		$dueRows = $rows;
-		if ($digest !== null) {
-			$dueRows = array_values(
-				array_filter(
-					$rows,
-					fn (QueuedNotification $row): bool => $this->timing->digestEvaluator->isDue(
-						digest: $digest,
-						wait: new QueueWait(enqueuedAt: DateTimeImmutable::createFromInterface($row->getCreatedAt()), now: $now)
-					)
-				)
-			);
-		}
-
+		$dueRows = $this->dueRows(rows: $rows, now: $now);
 		if (count($dueRows) === 0) {
 			return 0;
 		}
 
 		return $this->flushRows(first: $first, dueRows: $dueRows);
 	}//end processGroup()
+
+	/**
+	 * The rows of a group whose digest is due; every row when the rule declares no digest.
+	 *
+	 * @param array<int, QueuedNotification> $rows The group's rows (one schema, rule and recipient).
+	 * @param DateTimeImmutable              $now  The time of this run.
+	 *
+	 * @return array<int, QueuedNotification> The due rows.
+	 */
+	private function dueRows(array $rows, DateTimeImmutable $now): array {
+		$digest = $this->digestFor(row: $rows[0]);
+
+		// No digest schedule declared (or it was removed from the schema since
+		// the row was queued): the window has cleared, so every row is due.
+		if ($digest === null) {
+			return $rows;
+		}
+
+		return array_values(
+			array_filter(
+				$rows,
+				fn (QueuedNotification $row): bool => $this->timing->digestEvaluator->isDue(
+					digest: $digest,
+					wait: new QueueWait(enqueuedAt: DateTimeImmutable::createFromInterface($row->getCreatedAt()), now: $now)
+				)
+			)
+		);
+	}//end dueRows()
+
+	/**
+	 * The digest schedule of a row's schema and rule, or null when none is declared.
+	 *
+	 * @param QueuedNotification $row A row of the group.
+	 *
+	 * @return array<string, mixed>|null The digest spec, or null.
+	 */
+	private function digestFor(QueuedNotification $row): ?array {
+		return $this->resolveDigestSpec(schemaId: (int)$row->getSchemaId(), ruleKey: (string)$row->getRuleKey());
+	}//end digestFor()
 
 	/**
 	 * Whether the recipient's delivery window holds notifications back right now.
@@ -199,15 +231,7 @@ final class NotificationQueueFlushJob extends TimedJob {
 		try {
 			$this->delivery->dispatcher->dispatchQueued(queuedRows: $dueRows);
 		} catch (\Throwable $e) {
-			$this->delivery->logger->warning(
-				sprintf(
-					'[NotificationQueueFlushJob] dispatchQueued failed for rule="%s" recipient="%s": %s',
-					$first->getRuleKey(),
-					(string)$first->getRecipient(),
-					$e->getMessage()
-				)
-			);
-			return 0;
+			return $this->dispatchFailed(first: $first, failure: $e);
 		}
 
 		foreach ($dueRows as $row) {
@@ -216,6 +240,27 @@ final class NotificationQueueFlushJob extends TimedJob {
 
 		return count($dueRows);
 	}//end flushRows()
+
+	/**
+	 * Log a failed dispatch of a group; nothing was flushed.
+	 *
+	 * @param QueuedNotification $first   The group's first row (rule and recipient).
+	 * @param \Throwable         $failure The failure.
+	 *
+	 * @return int 0: no row flushed.
+	 */
+	private function dispatchFailed(QueuedNotification $first, \Throwable $failure): int {
+		$this->delivery->logger->warning(
+			sprintf(
+				'[NotificationQueueFlushJob] dispatchQueued failed for rule="%s" recipient="%s": %s',
+				$first->getRuleKey(),
+				(string)$first->getRecipient(),
+				$failure->getMessage()
+			)
+		);
+
+		return 0;
+	}//end dispatchFailed()
 
 	/**
 	 * Resolve the rule's `digest` block from the owning schema, or null

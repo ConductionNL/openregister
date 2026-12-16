@@ -15,12 +15,34 @@ import { enumOptions, isInlineEditable } from '../../services/propertyEditor.js'
  */
 function toPropertyType(property, draft) {
 	const type = property?.type
-	if ((type === 'integer' || type === 'number') && typeof draft === 'string') {
-		if (draft.trim() === '') return null
-		const parsed = type === 'integer' ? parseInt(draft, 10) : parseFloat(draft)
-		return Number.isNaN(parsed) ? draft : parsed
+	if (!isNumericType(type) || typeof draft !== 'string') {
+		return draft
 	}
-	return draft
+	return parseNumericDraft(type, draft)
+}
+
+/**
+ * Whether a property type holds a number.
+ *
+ * @param {string|undefined} type The property type.
+ * @return {boolean} True for integer and number.
+ */
+function isNumericType(type) {
+	return type === 'integer' || type === 'number'
+}
+
+/**
+ * The number typed into a numeric field: null when empty, the text itself
+ * when it does not parse.
+ *
+ * @param {string} type 'integer' or 'number'.
+ * @param {string} draft The text typed.
+ * @return {number|string|null} The value to send.
+ */
+function parseNumericDraft(type, draft) {
+	if (draft.trim() === '') return null
+	const parsed = type === 'integer' ? parseInt(draft, 10) : parseFloat(draft)
+	return Number.isNaN(parsed) ? draft : parsed
 }
 
 /**

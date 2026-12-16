@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * The refusal is a 422 that names the dead grants and the explicit no-tools sentinel.
  *
  * @covers \OCA\OpenRegister\Service\Capability\ToolGrantResolutionException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ToolGrantResolutionExceptionTest extends TestCase {
 

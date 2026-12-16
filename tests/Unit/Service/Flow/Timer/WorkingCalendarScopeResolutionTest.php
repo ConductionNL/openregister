@@ -89,6 +89,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
  * @uses   \OCA\OpenRegister\Db\FlowTimer
  * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class WorkingCalendarScopeResolutionTest extends TestCase {
 

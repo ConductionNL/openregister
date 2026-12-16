@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
  * @uses \OCA\OpenRegister\Service\Archival\DeletionCandidate
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ArchivalRetentionGuardReportGoldenTest extends TestCase {
 

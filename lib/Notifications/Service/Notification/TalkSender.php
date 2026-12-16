@@ -185,6 +185,7 @@ class TalkSender implements TalkSenderInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
 	 */
+	#[\Override]
 	public function postAsUser(TalkMessage $talkMessage, string $actorUid): string {
 		if ($talkMessage->token === '') {
 			throw new TalkSendException('No Talk conversation token was given.');

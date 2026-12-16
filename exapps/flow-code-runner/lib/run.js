@@ -102,7 +102,11 @@ export async function runCode(request, options = {}) {
 	const started = Date.now()
 	try {
 		const output = await execute(run, options)
-		return { items: itemsOf(output, run), logs: run.logs, durationMs: Date.now() - started }
+		return {
+			items: itemsOf(output, run),
+			logs: run.logs,
+			durationMs: Date.now() - started,
+		}
 	} catch (error) {
 		throw failureOf(error, run)
 	} finally {
@@ -122,7 +126,13 @@ export async function runCode(request, options = {}) {
  * @return {object} The run
  */
 function startRun(job) {
-	return { ...job, logs: [], isolate: new ivm.Isolate({ memoryLimit: job.limits.memoryMb }), controller: new AbortController(), timer: undefined }
+	return {
+		...job,
+		logs: [],
+		isolate: new ivm.Isolate({ memoryLimit: job.limits.memoryMb }),
+		controller: new AbortController(),
+		timer: undefined,
+	}
 }
 
 /** The modes a code step runs in. */
@@ -169,7 +179,11 @@ function refusalOf(fields) {
  * @return {{source: unknown, mode: unknown, items: unknown}} The fields
  */
 function fieldsOf(request) {
-	const { source, mode = 'perItem', items = [] } = request && typeof request === 'object' ? request : {}
+	const {
+		source,
+		mode = 'perItem',
+		items = [],
+	} = request && typeof request === 'object' ? request : {}
 	return { source, mode, items }
 }
 
@@ -251,9 +265,15 @@ function keepLog(logs, line) {
  * @return {ivm.Reference} The reference
  */
 function fetchReference(run, options) {
-	const send = boundFetch({ hosts: run.limits.egress, lookup: options.lookup, fetchImpl: options.fetchImpl })
+	const send = boundFetch({
+		hosts: run.limits.egress,
+		lookup: options.lookup,
+		fetchImpl: options.fetchImpl,
+	})
 	return new ivm.Reference(async (url, init) => {
-		return JSON.stringify(await send(url, JSON.parse(init), run.controller.signal))
+		return JSON.stringify(
+			await send(url, JSON.parse(init), run.controller.signal),
+		)
 	})
 }
 
@@ -282,7 +302,16 @@ async function compile(run, withFetch) {
  */
 function deadlineOf(run) {
 	return new Promise((resolve, reject) => {
-		run.timer = setTimeout(() => reject(new RunError(`the code ran longer than ${run.limits.timeoutMs} ms`, run.logs)), run.limits.timeoutMs)
+		run.timer = setTimeout(
+			() =>
+				reject(
+					new RunError(
+						`the code ran longer than ${run.limits.timeoutMs} ms`,
+						run.logs,
+					),
+				),
+			run.limits.timeoutMs,
+		)
 	})
 }
 
@@ -295,10 +324,23 @@ function deadlineOf(run) {
  */
 function itemsOf(output, run) {
 	if (!Array.isArray(output)) {
-		throw new RunError(run.mode === 'allItems' ? 'the code must return a list of items' : 'the code returned no items', run.logs)
+		throw new RunError(
+			run.mode === 'allItems'
+				? 'the code must return a list of items'
+				: 'the code returned no items',
+			run.logs,
+		)
 	}
-	if (output.some((item) => item === null || typeof item !== 'object' || Array.isArray(item))) {
-		throw new RunError('the code returned an item that is not an object', run.logs)
+	if (
+		output.some(
+			(item) =>
+				item === null || typeof item !== 'object' || Array.isArray(item),
+		)
+	) {
+		throw new RunError(
+			'the code returned an item that is not an object',
+			run.logs,
+		)
 	}
 	return output
 }
@@ -330,5 +372,7 @@ function reasonOf(message, run) {
 	if (/memory limit/i.test(message) || (run.isolate.isDisposed && !timedOut)) {
 		return `the code used more than ${run.limits.memoryMb} MB of memory`
 	}
-	return timedOut ? `the code ran longer than ${run.limits.timeoutMs} ms` : `the code failed: ${message}`
+	return timedOut
+		? `the code ran longer than ${run.limits.timeoutMs} ms`
+		: `the code failed: ${message}`
 }

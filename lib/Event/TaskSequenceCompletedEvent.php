@@ -69,6 +69,7 @@ class TaskSequenceCompletedEvent extends AbstractTaskSequenceEvent {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-the-four-approval-events-are-replaced-by-a-named-complete-mapping
 	 */
+	#[\Override]
 	public function getSequence(): TaskSequence {
 		return $this->sequence;
 	}//end getSequence()

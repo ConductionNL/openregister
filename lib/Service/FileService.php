@@ -474,6 +474,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude Pure string/path-splitting utility; no business logic.
 	 */
+	#[\Override]
 	public function extractFileNameFromPath(string $filePath): array {
 		// Clean and decode the file path.
 		$cleanPath = trim(string: $filePath, characters: '/');
@@ -571,6 +572,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec openspec/specs/file-actions/spec.md#object-and-register-folder-provisioning
 	 *   (unified entry: provisions the backing folder for a Register or ObjectEntity, degrading to null on failure)
 	 */
+	#[\Override]
 	public function createEntityFolder(Register|ObjectEntity $entity): ?Node {
 		// Get the current user for sharing.
 		$currentUser = $this->getCurrentUser();
@@ -667,6 +669,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
 	 *   (unified file listing for a Register or ObjectEntity via the stored folder, with optional shared-only filter)
 	 */
+	#[\Override]
 	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly): array {
 		$folder = $this->entityFolder(entity: $entity);
 		if ($folder === null) {
@@ -772,6 +775,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function deleteRegisterFolder(Register $register): bool {
 		return $this->folderManagementHandler->deleteRegisterFolder(register: $register);
 	}//end deleteRegisterFolder()
@@ -789,6 +793,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectFolder(ObjectEntity|string $objectEntity, int|string|null $registerId = null): ?Folder {
 		return $this->folderManagementHandler->getObjectFolder(
 			objectEntity: $objectEntity,
@@ -805,6 +810,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getNodeById(int $nodeId): ?Node {
 		return $this->folderManagementHandler->getNodeById(nodeId: $nodeId);
 	}//end getNodeById()
@@ -844,6 +850,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
+	#[\Override]
 	public function assertObjectFolderAccessible(ObjectEntity $object, ?IUser $currentUser = null): void {
 		$folder = $object->getFolder();
 		// Neither null nor the empty string is numeric: an unbound folder is skipped too.
@@ -891,6 +898,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function resetFolderAccessRevalidationCache(): void {
 		$this->folderAccessRevalidationCache = [];
 	}//end resetFolderAccessRevalidationCache()
@@ -904,6 +912,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-file-link-points-at-the-host-the-visitor-used
 	 */
+	#[\Override]
 	public function getShareLink(IShare $share): string {
 		return $this->shareUrls->shareLink(token: $share->getToken());
 	}//end getShareLink()
@@ -920,6 +929,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @psalm-return   IUser
 	 * @phpstan-return IUser
 	 */
+	#[\Override]
 	public function getUser(): IUser {
 		return $this->fileOwnershipHandler->getUser();
 	}//end getUser()
@@ -944,6 +954,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude Readability-guard delegation; throws when the session cannot read the node, no standalone business logic.
 	 */
+	#[\Override]
 	public function checkOwnership(Node $file): void {
 		$this->fileValidationHandler->checkOwnership(file: $file);
 	}//end checkOwnership()
@@ -1001,6 +1012,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude Ownership-transfer delegation; the behaviour is specified on FileOwnershipHandler, this adds no rule of its own.
 	 */
+	#[\Override]
 	public function transferFileOwnershipIfNeeded(File $file): void {
 		$this->fileOwnershipHandler->transferFileOwnershipIfNeeded(
 			file: $file,
@@ -1020,6 +1032,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude File JSON formatting; deferred to the file-actions FileFormattingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
+	#[\Override]
 	public function formatFile(Node $file): array {
 		return $this->fileFormattingHandler->formatFile($file);
 	}//end formatFile()
@@ -1038,6 +1051,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec exclude File JSON formatting + pagination; deferred to the file-actions FileFormattingHandler
 	 *   follow-up pass (see file-actions tasks.md DROP list).
 	 */
+	#[\Override]
 	public function formatFiles(array $files, ?array $requestParams = []): array {
 		return $this->fileFormattingHandler->formatFiles(
 			files: $files,
@@ -1057,6 +1071,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @phpstan-return array<int, string>
 	 * @psalm-return   list<string>
 	 */
+	#[\Override]
 	public function getFileTags(string $fileId): array {
 		return $this->taggingHandler->getFileTags($fileId);
 	}//end getFileTags()
@@ -1085,6 +1100,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude File sharing; deferred to the file-actions FileSharingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
+	#[\Override]
 	public function findShares(Node $file, int $shareType = 3): array {
 		// Check ownership to prevent "File not found" errors - hack for NextCloud rights issues.
 		$this->checkOwnership(file: $file);
@@ -1161,6 +1177,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getCurrentUser(): ?IUser {
 		return $this->fileOwnershipHandler->getCurrentUser();
 	}//end getCurrentUser()
@@ -1187,6 +1204,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude Public share-link creation; deferred to the file-actions FileSharingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
+	#[\Override]
 	public function createShareLink(
 		ShareLinkRequest|string|null $request = null,
 		?int $shareType = 3,
@@ -1230,8 +1248,33 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @return string The share link, or the reason no share was made.
 	 */
 	private function shareLink(ShareLinkRequest $request): string {
-		$path = trim(string: $request->path, characters: '/');
+		$path    = trim(string: $request->path, characters: '/');
+		$refusal = $this->userFolderRefusal(path: $path);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
+		try {
+			$file = $this->rootFolder->get($path);
+		} catch (NotFoundException $e) {
+			return $this->fileNotFound(path: $path);
+		}
+
+		// @TODO: Check ownership to prevent "File not found" errors - hack for NextCloud rights issues.
+		$this->checkOwnership(file: $file);
+
+		$shareData = ['path' => $path, 'file' => $file, 'shareType' => $request->shareType, 'permissions' => $request->permissions()];
+		return $this->shareAndLink(shareData: $shareData, path: $path);
+	}//end shareLink()
+
+	/**
+	 * The reason no share link can be made when the OpenRegister user folder is missing, logged; null when it exists.
+	 *
+	 * @param string $path The path (from root) the link was asked for.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function userFolderRefusal(string $path): ?string {
 		try {
 			$this->assertOpenRegisterUserFolder();
 		} catch (Exception) {
@@ -1240,43 +1283,45 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			return "OpenRegister user folder couldn't be found.";
 		}
 
-		try {
-			$file = $this->rootFolder->get($path);
-		} catch (NotFoundException $e) {
-			$this->logger->error(
-				message: "[FileService] Can't create share link for $path because file doesn't exist.",
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-				]
-			);
-			return 'File not found at ' . $path;
-		}
+		return null;
+	}//end userFolderRefusal()
 
-		// @TODO: Check ownership to prevent "File not found" errors - hack for NextCloud rights issues.
-		$this->checkOwnership(file: $file);
+	/**
+	 * The answer for a share link to a path that does not exist, logged.
+	 *
+	 * @param string $path The path (from root).
+	 *
+	 * @return string The reason no share was made.
+	 */
+	private function fileNotFound(string $path): string {
+		$this->logger->error(
+			message: "[FileService] Can't create share link for $path because file doesn't exist.",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+		return 'File not found at '.$path;
+	}//end fileNotFound()
 
+	/**
+	 * Create the share and return its link; a failure is logged and rethrown without its detail.
+	 *
+	 * @param array<string, mixed> $shareData The path, file, share type and permissions.
+	 * @param string               $path      The path (from root), for the log.
+	 *
+	 * @throws Exception If creating the share fails.
+	 *
+	 * @return string The share link.
+	 */
+	private function shareAndLink(array $shareData, string $path): string {
 		try {
-			$share = $this->createShare(
-				shareData: [
-					'path' => $path,
-					'file' => $file,
-					'shareType' => $request->shareType,
-					'permissions' => $request->permissions(),
-				]
-			);
-			return $this->getShareLink(share: $share);
+			return $this->getShareLink(share: $this->createShare(shareData: $shareData));
 		} catch (Exception $exception) {
 			$this->logger->error(
-				message: "[FileService] Can't create share link for $path: " . $exception->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-				]
+				message: "[FileService] Can't create share link for $path: ".$exception->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 			throw new Exception('Can\'t create share link.');
 		}
-	}//end shareLink()
+	}//end shareAndLink()
 
 	/**
 	 * Creates a new folder in NextCloud, unless it already exists.
@@ -1307,6 +1352,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#file-update-guards-locks-preserves-object-tags-and-persists-or-side-metadata-separately
 	 */
+	#[\Override]
 	public function overwriteFile(FileOverwrite $overwrite): File {
 		// Reject content/metadata writes when the file is locked by another
 		// user. Only resolve the lock check when we can identify a numeric
@@ -1332,6 +1378,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function changeFileMetadata(FileMetadataChange $change): \OCA\OpenRegister\Files\Db\File {
 		return $this->updateFileHandler->updateFileMetadata(change: $change);
 	}//end changeFileMetadata()
@@ -1375,6 +1422,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec openspec/specs/file-actions/spec.md#file-update-and-delete-enforce-per-action-node-permissions
 	 *   (deletes a file resolved by node/path/id, with object-folder context)
 	 */
+	#[\Override]
 	public function deleteFile(Node|string|int $file, ?ObjectEntity $object = null): bool {
 		return $this->deleteFileHandler->deleteFile(
 			file: $file,
@@ -1398,6 +1446,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec openspec/specs/file-actions/spec.md#file-creation-and-upsert-run-a-fixed-validate-write-own-tag-pipeline
 	 *   (the `object:<uuid>` + caller-tag attachment step of the create/upsert pipeline)
 	 */
+	#[\Override]
 	public function attachTagsToFile(string $fileId, array $tags = []): void {
 		$this->taggingHandler->attachTagsToFile(
 			fileId: $fileId,
@@ -1419,6 +1468,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function generateObjectTag(ObjectEntity|string $objectEntity): string {
 		$identifier = $objectEntity;
 		if ($objectEntity instanceof ObjectEntity === true) {
@@ -1462,6 +1512,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
 	 */
+	#[\Override]
 	public function addFile(
 		FileTarget|ObjectEntity|string|null $target = null,
 		FileUpload|string|null $upload = null,
@@ -1474,12 +1525,18 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		ObjectEntity|string|null $objectEntity = null,
 		?string $fileName = null,
 	): File {
-		$target = self::fileTargetOf(target: $target, objectEntity: $objectEntity, registerId: $registerId);
-		$upload = self::fileUploadOf(
-			upload: $upload,
-			fileName: $fileName,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		// A value object wins; otherwise the object and file name passed by name win over the positional ones.
+		if (($target instanceof FileTarget) === false) {
+			$target = self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
+		}
+
+		if (($upload instanceof FileUpload) === false) {
+			$upload = self::namedUpload(
+				name: $fileName ?? $upload,
+				unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+			);
+		}
+
 		if ($target === null || $upload === null) {
 			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
 		}
@@ -1488,53 +1545,37 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end addFile()
 
 	/**
-	 * The FileTarget of an addFile() call: the one given, else the object (named before positional) and register.
+	 * The FileTarget of an addFile() call given without one: the object and the register.
 	 *
-	 * @param FileTarget|ObjectEntity|string|null $target       The FileTarget, or the release's positional object or id.
-	 * @param ObjectEntity|string|null            $objectEntity The object (or its id) passed by name.
-	 * @param int|string|null                     $registerId   The register, when the object does not name it.
+	 * @param ObjectEntity|string|null $object     The object (or its id), named before positional.
+	 * @param int|string|null          $registerId The register, when the object does not name it.
 	 *
 	 * @return FileTarget|null Null when no object was given.
 	 */
-	private static function fileTargetOf(
-		FileTarget|ObjectEntity|string|null $target,
-		ObjectEntity|string|null $objectEntity,
-		int|string|null $registerId,
-	): ?FileTarget {
-		if ($target instanceof FileTarget) {
-			return $target;
-		}
-
-		$object = $objectEntity ?? $target;
+	private static function fileTargetFor(ObjectEntity|string|null $object, int|string|null $registerId): ?FileTarget {
 		if ($object === null) {
 			return null;
 		}
 
 		return new FileTarget(object: $object, registerId: $registerId);
-	}//end fileTargetOf()
+	}//end fileTargetFor()
 
 	/**
-	 * The FileUpload of an addFile() or saveFile() call: the one given, else the file name (named before
-	 * positional) with the published contract's content, share toggle and tags.
+	 * The FileUpload of an addFile() or saveFile() call given without one: the file name with the
+	 * published contract's content, share toggle and tags.
 	 *
-	 * @param FileUpload|string|null $upload   The FileUpload, or the release's positional file name.
-	 * @param string|null            $fileName The file name passed by name.
-	 * @param FileUpload             $unnamed  The content, share toggle and tags of the published contract.
+	 * @param string|null $name    The file name, named before positional.
+	 * @param FileUpload  $unnamed The content, share toggle and tags of the published contract.
 	 *
 	 * @return FileUpload|null Null when no file name was given.
 	 */
-	private static function fileUploadOf(FileUpload|string|null $upload, ?string $fileName, FileUpload $unnamed): ?FileUpload {
-		if ($upload instanceof FileUpload) {
-			return $upload;
-		}
-
-		$name = $fileName ?? $upload;
+	private static function namedUpload(?string $name, FileUpload $unnamed): ?FileUpload {
 		if ($name === null) {
 			return null;
 		}
 
 		return new FileUpload(fileName: $name, content: $unnamed->content, share: $unnamed->share, tags: $unnamed->tags);
-	}//end fileUploadOf()
+	}//end namedUpload()
 
 	/**
 	 * Save a file to an object's folder (create new or update existing).
@@ -1562,6 +1603,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec openspec/specs/file-actions/spec.md#file-creation-and-upsert-run-a-fixed-validate-write-own-tag-pipeline
 	 *   (creates/writes a file into an object's folder with optional tags and share toggle)
 	 */
+	#[\Override]
 	public function saveFile(
 		ObjectEntity $objectEntity,
 		FileUpload|string|null $upload = null,
@@ -1570,11 +1612,14 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		$upload = self::fileUploadOf(
-			upload: $upload,
-			fileName: $fileName,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		// A FileUpload wins; otherwise the file name passed by name wins over the positional one.
+		if (($upload instanceof FileUpload) === false) {
+			$upload = self::namedUpload(
+				name: $fileName ?? $upload,
+				unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+			);
+		}
+
 		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}
@@ -1596,6 +1641,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getAllTags(): array {
 		// Get all tags from the handler.
 		$allTags = $this->taggingHandler->getAllTags();
@@ -1635,6 +1681,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
 	 *   (lists an object's files via its stored folder, with optional shared-only filter)
 	 */
+	#[\Override]
 	public function getFiles(ObjectEntity|string $object, ?bool $sharedFilesOnly = false): array {
 		return $this->readFileHandler->getFiles(object: $object, options: new FileListOptions(sharedFilesOnly: $sharedFilesOnly));
 	}//end getFiles()
@@ -1661,6 +1708,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @psalm-return   File|null
 	 * @phpstan-return File|null
 	 */
+	#[\Override]
 	public function getFile(ObjectEntity|string|null $object = null, string|int $file = ''): ?File {
 		return $this->readFileHandler->getFile($object, $file);
 	}//end getFile()
@@ -1684,6 +1732,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *   (resolves a single file node by NC file id, null on miss)
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getFileById(int $fileId): ?File {
 		try {
 			return $this->findFileById(fileId: $fileId);
@@ -1739,6 +1788,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function isManagedFile(Node $node): bool {
 		return $this->folderManagementHandler->isManagedNode(node: $node);
 	}//end isManagedFile()
@@ -1752,6 +1802,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function findObjectForFile(Node $file): ?ObjectEntity {
 		return $this->folderManagementHandler->getObjectForFile(file: $file);
 	}//end findObjectForFile()
@@ -1770,10 +1821,11 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @phpstan-return \OCP\AppFramework\Http\StreamResponse
 	 *
-	 * @psalm-return \OCP\AppFramework\Http\StreamResponse<200, array<never, never>>
+	 * @psalm-return \OCP\AppFramework\Http\StreamResponse<200, array{}>
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function streamFile(File $file): \OCP\AppFramework\Http\StreamResponse {
 		// Create a stream response with the file content.
 		$response = new StreamResponse($file->fopen('r'));
@@ -1810,6 +1862,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec exclude File publish via public share; deferred to the file-actions FilePublishingHandler
 	 *   follow-up pass (see file-actions tasks.md DROP list).
 	 */
+	#[\Override]
 	public function publishFile(ObjectEntity|string $object, string|int $file, ?\DateTime $depublished=null): File {
 		return $this->filePublishingHandler->publishFile(
 			object: $object,
@@ -1836,6 +1889,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec exclude File unpublish (remove public share); deferred to the file-actions FilePublishingHandler
 	 *   follow-up pass (see file-actions tasks.md DROP list).
 	 */
+	#[\Override]
 	public function unpublishFile(ObjectEntity|string $object, string|int $filePath): File {
 		return $this->filePublishingHandler->unpublishFile(
 			object: $object,
@@ -1865,6 +1919,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude Object-files ZIP build; deferred to the file-actions FilePublishingHandler follow-up pass (see file-actions tasks.md DROP list).
 	 */
+	#[\Override]
 	public function createObjectFilesZip(ObjectEntity|string $object, ?string $zipName = null, bool $publishedOnly = true): array {
 		return $this->filePublishingHandler->createObjectFilesZip(
 			object: $object,
@@ -1945,6 +2000,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
+	#[\Override]
 	public function anonymizeDocument(
 		Node $node,
 		DocumentAnonymization|array|null $anonymization = null,
@@ -2051,6 +2107,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude One-line delegation to DocumentProcessingHandler::getLastResidualEntities.
 	 */
+	#[\Override]
 	public function getLastResidualEntities(): array {
 		return $this->documentProcessingHandler->getLastResidualEntities();
 	}//end getLastResidualEntities()
@@ -2065,6 +2122,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec exclude One-line delegation to DocumentProcessingHandler::getLastStructurePreservation.
 	 */
+	#[\Override]
 	public function getLastStructurePreservation(): ?StructurePreservation {
 		return $this->documentProcessingHandler->getLastStructurePreservation();
 	}//end getLastStructurePreservation()
@@ -2077,6 +2135,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function getLastVerification(): ?array {
 		return $this->documentProcessingHandler->getLastVerification();
 	}//end getLastVerification()
@@ -2104,6 +2163,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
+	#[\Override]
 	public function getVersioningHandler(): FileVersioningHandler {
 		return $this->fileVersioningHandler;
 	}//end getVersioningHandler()
@@ -2113,6 +2173,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @return FileLockHandler The lock handler.
 	 */
+	#[\Override]
 	public function getLockHandler(): FileLockHandler {
 		return $this->fileLockHandler;
 	}//end getLockHandler()
@@ -2122,6 +2183,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @return FileBatchHandler The batch handler.
 	 */
+	#[\Override]
 	public function getBatchHandler(): FileBatchHandler {
 		return $this->fileBatchHandler;
 	}//end getBatchHandler()
@@ -2131,6 +2193,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @return FilePreviewHandler The preview handler.
 	 */
+	#[\Override]
 	public function getPreviewHandler(): FilePreviewHandler {
 		return $this->filePreviewHandler;
 	}//end getPreviewHandler()
@@ -2140,6 +2203,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @return FileAuditHandlerInterface The audit handler.
 	 */
+	#[\Override]
 	public function getAuditHandler(): FileAuditHandlerInterface {
 		return $this->fileAuditHandler;
 	}//end getAuditHandler()
@@ -2155,6 +2219,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function renameAttachedFile(FileRename $rename): File {
 		$this->fileLockHandler->assertCanModify($rename->fileId);
 
@@ -2212,7 +2277,10 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	private function assertNameIsFree(\OCP\Files\Folder $folder, string $name): void {
 		try {
 			$folder->get($name);
-			throw new FileActionRefusedException(message: 'A file with name "' . $name . '" already exists for this object', httpStatus: FileActionRefusedException::CONFLICT);
+			throw new FileActionRefusedException(
+				message: 'A file with name "' . $name . '" already exists for this object',
+				httpStatus: FileActionRefusedException::CONFLICT
+			);
 		} catch (\OCP\Files\NotFoundException $e) {
 			// Name is available.
 		}
@@ -2248,6 +2316,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function copyAttachedFile(FileTransfer $transfer): File {
 		// Target validation: target object MUST have a UUID (closes
 		// file-actions item 45 — cross-register/schema copy with target
@@ -2376,6 +2445,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function moveAttachedFile(FileTransfer $transfer): File {
 		// Check lock.
 		$this->fileLockHandler->assertCanModify($transfer->fileId);

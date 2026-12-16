@@ -10,27 +10,82 @@ import EntityDetail from './EntityDetail.vue'
  * @spec exclude Golden record of the client-side entity list and detail loads.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (app, text) => `t:${text}`, translate: (app, text) => `t:${text}` }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path, vars) => `/gen${path}${vars ? JSON.stringify(vars) : ''}` }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	t: (app, text) => `t:${text}`,
+	translate: (app, text) => `t:${text}`,
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path, vars) => `/gen${path}${vars ? JSON.stringify(vars) : ''}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('../../components/PaginationComponent.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/FilterToggleHeader.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ListActionsBar.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ViewModeSwitch.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AccountOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('../../components/PaginationComponent.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/FilterToggleHeader.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ListActionsBar.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ViewModeSwitch.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AccountOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('./EntityStatsTable.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { on: jest.fn(), off: jest.fn() } }))
-jest.mock('../../services/menuActions.js', () => ({ __esModule: true, refreshAction() {} }))
+jest.mock('../../eventBus.js', () => ({
+	__esModule: true,
+	default: { on: jest.fn(), off: jest.fn() },
+}))
+jest.mock('../../services/menuActions.js', () => ({
+	__esModule: true,
+	refreshAction() {},
+}))
 jest.mock('../../store/store.js', () => ({ __esModule: true, navigationStore: {} }))
 
 let answer
@@ -52,7 +107,12 @@ async function run(component, state) {
 	}
 	const during = []
 	axios.get.mockImplementation((...args) => {
-		during.push({ args, loading: page.loading, loadingRelations: page.loadingRelations, error: page.error })
+		during.push({
+			args,
+			loading: page.loading,
+			loadingRelations: page.loadingRelations,
+			error: page.error,
+		})
 		return answer()
 	})
 	const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
@@ -60,12 +120,27 @@ async function run(component, state) {
 	for (const name of methods) {
 		delete page[name]
 	}
-	const result = { page, during, shown: showError.mock.calls, logged: logged.mock.calls.map(([text]) => text) }
+	const result = {
+		page,
+		during,
+		shown: showError.mock.calls,
+		logged: logged.mock.calls.map(([text]) => text),
+	}
 	logged.mockRestore()
 	return result
 }
 
-const LIST = { method: 'loadEntities', loading: false, limit: 20, currentPage: 3, searchQuery: '', typeFilter: null, categoryFilter: null, entitiesList: ['old'], totalEntities: 9 }
+const LIST = {
+	method: 'loadEntities',
+	loading: false,
+	limit: 20,
+	currentPage: 3,
+	searchQuery: '',
+	typeFilter: null,
+	categoryFilter: null,
+	entitiesList: ['old'],
+	totalEntities: 9,
+}
 
 describe('EntitiesIndex.loadEntities', () => {
 	beforeEach(() => {
@@ -75,14 +150,23 @@ describe('EntitiesIndex.loadEntities', () => {
 
 	it.each([
 		['without filters', {}],
-		['with every filter', { searchQuery: 'jan', typeFilter: 'person', categoryFilter: 'pii' }],
+		[
+			'with every filter',
+			{ searchQuery: 'jan', typeFilter: 'person', categoryFilter: 'pii' },
+		],
 	])('asks for the page %s', async (label, filters) => {
-		answer = () => Promise.resolve({ data: { success: true, data: [{ id: 1 }], count: 41 } })
+		answer = () =>
+			Promise.resolve({
+				data: { success: true, data: [{ id: 1 }], count: 41 },
+			})
 		expect(await run(EntitiesIndex, { ...LIST, ...filters })).toMatchSnapshot()
 	})
 
 	it.each([
-		['a success without a count', { success: true, data: [{ id: 1 }, { id: 2 }] }],
+		[
+			'a success without a count',
+			{ success: true, data: [{ id: 1 }, { id: 2 }] },
+		],
 		['an unsuccessful answer', { success: false, data: [{ id: 1 }] }],
 	])('handles %s', async (label, data) => {
 		answer = () => Promise.resolve({ data })
@@ -95,7 +179,15 @@ describe('EntitiesIndex.loadEntities', () => {
 	})
 })
 
-const DETAIL = { method: 'loadEntity', loading: false, loadingRelations: false, error: 'old', entity: null, relations: ['old'], $route: { params: { id: 'e-7' } } }
+const DETAIL = {
+	method: 'loadEntity',
+	loading: false,
+	loadingRelations: false,
+	error: 'old',
+	entity: null,
+	relations: ['old'],
+	$route: { params: { id: 'e-7' } },
+}
 
 describe('EntityDetail.loadEntity', () => {
 	beforeEach(() => {
@@ -104,7 +196,10 @@ describe('EntityDetail.loadEntity', () => {
 	})
 
 	it.each([
-		['an entity with relations', { success: true, data: { id: 'e-7' }, relations: [{ id: 'r' }] }],
+		[
+			'an entity with relations',
+			{ success: true, data: { id: 'e-7' }, relations: [{ id: 'r' }] },
+		],
 		['an entity without relations', { success: true, data: { id: 'e-7' } }],
 		['a refusal with a message', { success: false, message: 'Not yours' }],
 		['a refusal without a message', { success: false }],

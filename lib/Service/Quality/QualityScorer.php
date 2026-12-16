@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Quality;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use Throwable;
 
 /**
@@ -86,6 +87,7 @@ class QualityScorer implements QualityScorerInterface {
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-1
 	 */
+	#[\Override]
 	public function score(array $object, array $rules, DateTimeImmutable $now): float {
 		return $this->scoreAll(run: new QualityScoreRun(object: $object, now: $now), rules: $rules);
 	}//end score()
@@ -159,6 +161,7 @@ class QualityScorer implements QualityScorerInterface {
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-1
 	 */
+	#[\Override]
 	public function status(float $score, array $thresholds): string {
 		$good = $this->floatOr(value: ($thresholds['good'] ?? null), fallback: 0.8);
 		$fair = $this->floatOr(value: ($thresholds['fair'] ?? null), fallback: 0.5);

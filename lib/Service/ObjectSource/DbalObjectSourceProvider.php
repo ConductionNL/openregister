@@ -41,7 +41,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
@@ -133,7 +133,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param SourceMapperInterface $sourceMapper      Loads the backing database source.
+	 * @param ConnectedSourcesInterface $sources           Loads the backing database source.
 	 * @param DbalConnectionFactory $connectionFactory Opens the read-only DBAL connection.
 	 * @param LoggerInterface       $logger            Secret-free diagnostics.
 	 * @param DbalReadGuards|null   $guards            The read-only scope, the SQL guard and the dependency breakers;
@@ -142,7 +142,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SourceMapperInterface $sourceMapper,
+		private readonly ConnectedSourcesInterface $sources,
 		private readonly DbalConnectionFactory $connectionFactory,
 		private readonly LoggerInterface $logger,
 		?DbalReadGuards $guards = null,
@@ -162,6 +162,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return DatabaseIntrospectionService::PROVIDER_ID;
 	}//end getId()
@@ -177,6 +178,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		if (class_exists(\Doctrine\DBAL\DriverManager::class) === false) {
 			return false;
@@ -204,6 +206,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return $this->findObject(ref: $this->ref(source: $source, id: $id));
 	}//end find()
@@ -371,6 +374,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->listObjects(ref: $this->ref(source: $source), query: $query);
 	}//end findAll()
@@ -512,6 +516,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function count(SourcedTable $source, array $query = []): int {
 		return $this->countObjects(ref: $this->ref(source: $source), query: $query);
 	}//end count()
@@ -726,7 +731,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * database connection) that a schema's own `x-openregister-object-source`
 	 * declares, and the schema's read RBAC is already enforced by
 	 * `ObjectService::paginateObjectSource()` before this provider ever runs.
-	 * Resolving the Source row itself via `SourceMapperInterface::findForSystem()`
+	 * Resolving the Source row itself via `ConnectedSourcesInterface::forSystem()`
 	 * deliberately skips the caller's active-organisation filter — scoping the
 	 * Source row by the reader's org adds no isolation (the caller never sees
 	 * the Source, only the objects it serves for a schema they were already
@@ -764,7 +769,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function loadSource(string $sourceId): ?SourceInterface {
 		try {
-			return $this->sourceMapper->findForSystem(sourceId: $sourceId);
+			return $this->sources->forSystem(sourceId: $sourceId);
 		} catch (Throwable $e) {
 			$this->logger->warning('[ObjectSource:dbal-source] could not load source "' . $sourceId . '": ' . $e->getMessage());
 			return null;
@@ -1204,6 +1209,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function insert(SourcedTable $source, array $data): ObjectEntity {
 		return $this->insertObject(ref: $this->ref(source: $source), data: $data);
 	}//end insert()
@@ -1273,6 +1279,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
 		return $this->updateObject(ref: $this->ref(source: $source, id: $id), data: $data);
 	}//end update()
@@ -1385,6 +1392,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function remove(SourcedTable $source, string $id): bool {
 		return $this->removeObject(ref: $this->ref(source: $source, id: $id));
 	}//end remove()

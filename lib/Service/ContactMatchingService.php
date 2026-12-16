@@ -168,37 +168,21 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function matchByEmail(string $email): array {
-		if (empty($email) === true) {
-			return [];
-		}
-
-		// Fast path: skip if no schema declares linkedTypes:["contact"].
-		// Without this, the ContactsMenuProvider's call to matchByEmail on
-		// every contacts-menu render does a full-text search across every
-		// schema in every register, which wedges Apache workers when
-		// there are many schemas and no contact-linked ones.
-		if ($this->hasContactLinkedSchemas() === false) {
+		if ($this->skipsMatching(value: $email) === true) {
 			return [];
 		}
 
 		$email = strtolower(trim($email));
-		$cacheKey = 'or_contact_match_email_' . hash('sha256', $email);
-
-		$cached = $this->cachedMatches(cacheKey: $cacheKey);
-		if ($cached !== null) {
-			return $cached;
-		}
 
 		// Search across all registers and schemas.
-		$results = $this->searchAndFilter(
-			query: (new ContactMatchQuery(searchTerm: $email, matchType: 'email'))
-				->withScoring(confidence: 1.0, exactMatch: true)
-				->withPatterns(propertyPatterns: self::EMAIL_PROPERTY_PATTERNS)
+		return $this->rememberedMatches(
+			cacheKey: 'or_contact_match_email_' . hash('sha256', $email),
+			search: fn (): array => $this->searchAndFilter(
+				query: (new ContactMatchQuery(searchTerm: $email, matchType: 'email'))
+					->withScoring(confidence: 1.0, exactMatch: true)
+					->withPatterns(propertyPatterns: self::EMAIL_PROPERTY_PATTERNS)
+			)
 		);
-
-		$this->cacheMatches(cacheKey: $cacheKey, results: $results);
-
-		return $results;
 	}//end matchByEmail()
 
 	/**
@@ -214,36 +198,36 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function matchByName(?string $name): array {
-		if (empty($name) === true) {
-			return [];
-		}
-
-		if ($this->hasContactLinkedSchemas() === false) {
+		if ($this->skipsMatching(value: $name) === true) {
 			return [];
 		}
 
 		$name = trim($name);
-		$cacheKey = 'or_contact_match_name_' . hash('sha256', strtolower($name));
-
-		$cached = $this->cachedMatches(cacheKey: $cacheKey);
-		if ($cached !== null) {
-			return $cached;
-		}
-
-		$nameParts = array_filter(
-			explode(' ', $name),
-			static function (string $part): bool {
-				return strlen($part) > 1;
-			}
-		);
 
 		// Search for the full name.
-		$results = $this->searchAndFilterByName(searchTerm: $name, nameParts: array_values($nameParts));
-
-		$this->cacheMatches(cacheKey: $cacheKey, results: $results);
-
-		return $results;
+		return $this->rememberedMatches(
+			cacheKey: 'or_contact_match_name_' . hash('sha256', strtolower($name)),
+			search: fn (): array => $this->searchAndFilterByName(searchTerm: $name, nameParts: self::nameParts(name: $name))
+		);
 	}//end matchByName()
+
+	/**
+	 * The parts of a display name longer than one character, in order.
+	 *
+	 * @param string $name The trimmed display name.
+	 *
+	 * @return array<int, string> The name parts.
+	 */
+	private static function nameParts(string $name): array {
+		return array_values(
+			array_filter(
+				explode(' ', $name),
+				static function (string $part): bool {
+					return strlen($part) > 1;
+				}
+			)
+		);
+	}//end nameParts()
 
 	/**
 	 * Match a contact by organization name (lowest confidence).
@@ -258,35 +242,70 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function matchByOrganization(?string $organization): array {
-		if (empty($organization) === true) {
-			return [];
-		}
-
-		if ($this->hasContactLinkedSchemas() === false) {
+		if ($this->skipsMatching(value: $organization) === true) {
 			return [];
 		}
 
 		$organization = trim($organization);
-		$cacheKey = 'or_contact_match_org_' . hash('sha256', strtolower($organization));
 
+		return $this->rememberedMatches(
+			cacheKey: 'or_contact_match_org_' . hash('sha256', strtolower($organization)),
+			search: fn (): array => $this->searchAndFilter(query: self::organisationQuery(organization: $organization))
+		);
+	}//end matchByOrganization()
+
+	/**
+	 * The search of an organisation match: confidence 0.5, organisation schemas and name properties only.
+	 *
+	 * @param string $organization The trimmed organisation name.
+	 *
+	 * @return ContactMatchQuery The query.
+	 */
+	private static function organisationQuery(string $organization): ContactMatchQuery {
+		return (new ContactMatchQuery(searchTerm: $organization, matchType: 'organization'))
+			->withScoring(confidence: 0.5, exactMatch: false)
+			->withPatterns(
+				propertyPatterns: array_merge(self::ORG_PROPERTY_PATTERNS, ['naam', 'name']),
+				schemaFilter: self::ORG_SCHEMA_PATTERNS
+			);
+	}//end organisationQuery()
+
+	/**
+	 * Whether a match call answers empty without searching.
+	 *
+	 * An empty value never matches. Fast path: skip if no schema declares
+	 * linkedTypes:["contact"]. Without this, the ContactsMenuProvider's call to
+	 * matchByEmail on every contacts-menu render does a full-text search across
+	 * every schema in every register, which wedges Apache workers when there are
+	 * many schemas and no contact-linked ones.
+	 *
+	 * @param string|null $value The email, name or organisation asked for.
+	 *
+	 * @return bool True when the match is empty without a search.
+	 */
+	private function skipsMatching(?string $value): bool {
+		return empty($value) === true || $this->hasContactLinkedSchemas() === false;
+	}//end skipsMatching()
+
+	/**
+	 * The cached matches under a key, or the search's results, cached under it.
+	 *
+	 * @param string                    $cacheKey The cache key of this match.
+	 * @param callable(): array<mixed>  $search   Runs the search on a cache miss.
+	 *
+	 * @return array The match results.
+	 */
+	private function rememberedMatches(string $cacheKey, callable $search): array {
 		$cached = $this->cachedMatches(cacheKey: $cacheKey);
 		if ($cached !== null) {
 			return $cached;
 		}
 
-		$results = $this->searchAndFilter(
-			query: (new ContactMatchQuery(searchTerm: $organization, matchType: 'organization'))
-				->withScoring(confidence: 0.5, exactMatch: false)
-				->withPatterns(
-					propertyPatterns: array_merge(self::ORG_PROPERTY_PATTERNS, ['naam', 'name']),
-					schemaFilter: self::ORG_SCHEMA_PATTERNS
-				)
-		);
-
+		$results = $search();
 		$this->cacheMatches(cacheKey: $cacheKey, results: $results);
 
 		return $results;
-	}//end matchByOrganization()
+	}//end rememberedMatches()
 
 	/**
 	 * Combined contact matching with deduplication.
@@ -300,6 +319,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function matchContact(ContactDetails $contact): array {
 		// Email matching (highest confidence), then name (medium), then organization (lowest).
 		$allMatches = $this->byUuid(matches: $this->matchByEmail(email: $contact->email));
@@ -391,6 +411,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function getRelatedObjectCounts(array $matches): array {
 		$counts = [];
 		foreach ($matches as $match) {
@@ -437,6 +458,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function invalidateCacheForObject(array $object): void {
 		if ($this->cache === null) {
 			return;

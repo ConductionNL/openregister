@@ -144,6 +144,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.code';
 	}//end getId()
@@ -155,6 +156,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Code');
 	}//end getDisplayName()
@@ -166,6 +168,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Run your own JavaScript on the items, in a separate runner.');
 	}//end getDescription()
@@ -177,6 +180,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'filetypes/text-code.svg');
 	}//end getIcon()
@@ -190,6 +194,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return parent::isAvailableForScope(scope: $scope) === true && $this->runner->isAvailable() === true;
 	}//end isAvailableForScope()
@@ -201,6 +206,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['language', 'source', 'mode', 'timeoutMs', 'memoryMb', 'egress'];
 	}//end configKeys()
@@ -216,6 +222,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->validateProgram(config: $config);
 
@@ -392,6 +399,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function unavailableReason(): ?string {
 		if ($this->runner->isAvailable() === true) {
 			return null;
@@ -411,6 +419,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
 	}//end requiredRight()
@@ -422,6 +431,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that runs authored code in a flow.'];
 	}//end declaredRights()
@@ -433,6 +443,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 	}//end getKind()

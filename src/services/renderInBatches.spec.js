@@ -36,7 +36,13 @@ describe('renderInBatches', () => {
 		const counts = []
 		const clock = manualSchedule()
 
-		renderInBatches({ total: 60, first: 24, step: 24, onCount: (count) => counts.push(count), schedule: clock.schedule })
+		renderInBatches({
+			total: 60,
+			first: 24,
+			step: 24,
+			onCount: (count) => counts.push(count),
+			schedule: clock.schedule,
+		})
 		expect(counts).toEqual([24])
 
 		clock.runNext()
@@ -49,7 +55,11 @@ describe('renderInBatches', () => {
 		const counts = []
 		const clock = manualSchedule()
 
-		renderInBatches({ total: 4, onCount: (count) => counts.push(count), schedule: clock.schedule })
+		renderInBatches({
+			total: 4,
+			onCount: (count) => counts.push(count),
+			schedule: clock.schedule,
+		})
 
 		expect(counts).toEqual([4])
 		expect(clock.pending()).toBe(0)
@@ -59,7 +69,13 @@ describe('renderInBatches', () => {
 		const counts = []
 		const clock = manualSchedule()
 
-		renderInBatches({ total: 100, first: 72, step: 24, onCount: (count) => counts.push(count), schedule: clock.schedule })
+		renderInBatches({
+			total: 100,
+			first: 72,
+			step: 24,
+			onCount: (count) => counts.push(count),
+			schedule: clock.schedule,
+		})
 		clock.runNext()
 		clock.runNext()
 
@@ -70,7 +86,13 @@ describe('renderInBatches', () => {
 		const counts = []
 		const clock = manualSchedule()
 
-		const stop = renderInBatches({ total: 100, first: 24, step: 24, onCount: (count) => counts.push(count), schedule: clock.schedule })
+		const stop = renderInBatches({
+			total: 100,
+			first: 24,
+			step: 24,
+			onCount: (count) => counts.push(count),
+			schedule: clock.schedule,
+		})
 		stop()
 		clock.runNext()
 
@@ -99,7 +121,9 @@ describe('whenIdle', () => {
 		const cancel = whenIdle(then)
 		cancel()
 
-		expect(window.requestIdleCallback).toHaveBeenCalledWith(then, { timeout: 200 })
+		expect(window.requestIdleCallback).toHaveBeenCalledWith(then, {
+			timeout: 200,
+		})
 		expect(window.cancelIdleCallback).toHaveBeenCalledWith(7)
 	})
 

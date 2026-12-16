@@ -56,6 +56,7 @@ class ObservabilitySubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		$parameters = $notification->getSubjectParameters();
 		$minutes = (string) ($parameters['windowMinutes'] ?? 5);

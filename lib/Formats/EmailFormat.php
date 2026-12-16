@@ -59,6 +59,7 @@ class EmailFormat implements Format {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		return is_string($data) === true && self::isValid(value: $data) === true;
 	}//end validate()

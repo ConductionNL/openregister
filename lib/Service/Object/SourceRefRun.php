@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
 
 /**
  * One RenderObject::extendObjectSourceRefs() pass, and the object-source target of the property it is on.
@@ -86,9 +86,9 @@ final class SourceRefRun {
 	/**
 	 * The provider that serves the current target.
 	 *
-	 * @var ObjectSourceProvider|null
+	 * @var ObjectSourceProviderInterface|null
 	 */
-	public ?ObjectSourceProvider $provider = null;
+	public ?ObjectSourceProviderInterface $provider = null;
 
 	/**
 	 * The object-source config of the current target.

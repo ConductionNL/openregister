@@ -10,7 +10,11 @@ import { mount } from '@vue/test-utils'
  */
 import AuditTrailChanges from './AuditTrailChanges.vue'
 import AuditTrailDetails from './AuditTrailDetails.vue'
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showInfo: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => `t:${text}`,
 	translatePlural: (app, one) => one,
@@ -179,5 +183,18 @@ describe('audit trail value formatting', () => {
 		expect(
 			VALUES.map((value) => AuditTrailDetails.methods.formatFieldValue(value)),
 		).toMatchSnapshot()
+	})
+})
+
+describe('AuditTrailChanges change type', () => {
+	const changeType = AuditTrailChanges.methods.getChangeType
+
+	it('names a change by which sides it has and whether they differ', () => {
+		expect(changeType({ new: 'a' })).toBe('added')
+		expect(changeType({ new: undefined })).toBe('added')
+		expect(changeType({ old: 'a' })).toBe('removed')
+		expect(changeType({ old: 'a', new: 'b' })).toBe('modified')
+		expect(changeType({ old: 'a', new: 'a' })).toBe('unchanged')
+		expect(changeType({})).toBe('unchanged')
 	})
 })

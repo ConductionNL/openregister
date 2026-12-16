@@ -38,6 +38,7 @@ use ReflectionClassConstant;
  * @covers \OCA\OpenRegister\Service\Configuration\DescriptorConfigIds
  *
  * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DescriptorConfigIdsTest extends TestCase {
 

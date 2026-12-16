@@ -33,6 +33,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
  * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectItems
  * @uses \OCA\OpenRegister\Service\Flow\LiveSubject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowItemsDelegationGoldenTest extends TestCase {
 

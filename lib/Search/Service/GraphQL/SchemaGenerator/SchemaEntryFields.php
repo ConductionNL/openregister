@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 
 use GraphQL\Type\Definition\Type;
 use OCA\OpenRegister\Db\Schema as RegisterSchema;
-use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
 
 /**
  * Collects the query and mutation fields of every schema in the graph.
@@ -47,12 +47,12 @@ class SchemaEntryFields {
 	/**
 	 * Constructor.
 	 *
-	 * @param TypeMapperHandler $typeMapper Type mapping and input types
-	 * @param GraphQLResolver|null $resolver Answers the fields, null leaves every field answering null
+	 * @param TypeMapperHandler                   $typeMapper Type mapping and input types
+	 * @param GraphQLObjectResolverInterface|null $resolver   Answers the fields (Core port), null leaves every field answering null
 	 */
 	public function __construct(
 		private readonly TypeMapperHandler $typeMapper,
-		private readonly ?GraphQLResolver $resolver,
+		private readonly ?GraphQLObjectResolverInterface $resolver,
 	) {
 	}//end __construct()
 

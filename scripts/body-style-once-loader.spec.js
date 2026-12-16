@@ -48,7 +48,10 @@ describe('body style once loader', () => {
 	})
 
 	it('computes the same value as the original', () => {
-		const values = { '--default-clickable-area': '34px', '--default-grid-baseline': '4px' }
+		const values = {
+			'--default-clickable-area': '34px',
+			'--default-grid-baseline': '4px',
+		}
 		const original = run(NC_SELECT, values)
 		const rewritten = run(readBodyStyleOnce(NC_SELECT), values)
 		expect(rewritten.result).toBe(original.result)
@@ -56,7 +59,10 @@ describe('body style once loader', () => {
 	})
 
 	it('reads each property once per page however many components run it', () => {
-		const values = { '--default-clickable-area': '34px', '--default-grid-baseline': '4px' }
+		const values = {
+			'--default-clickable-area': '34px',
+			'--default-grid-baseline': '4px',
+		}
 		const chunk = readBodyStyleOnce(NC_SELECT)
 		const reads = [1, 2, 3, 4, 5].map(() => run(chunk, values).reads)
 		expect(reads).toEqual([2, 0, 0, 0, 0])
@@ -64,7 +70,8 @@ describe('body style once loader', () => {
 	})
 
 	it('leaves a chunk without body style reads unchanged', () => {
-		const other = 'const x = window.getComputedStyle(el).getPropertyValue("--a");\n'
+		const other =
+			'const x = window.getComputedStyle(el).getPropertyValue("--a");\n'
 		expect(readBodyStyleOnce(other)).toBe(other)
 		expect(readBodyStyleOnce('')).toBe('')
 	})

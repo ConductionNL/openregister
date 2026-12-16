@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\IL10N;
 use Throwable;
@@ -158,25 +159,53 @@ class JourneyAuthoringValidator {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function validate(array $body): array {
-		$findings = [];
-		$journey  = new JourneyDefinition(id: '', body: $body);
-		if ($journey->access() === null) {
-			$findings[] = [
+		$journey = new JourneyDefinition(id: '', body: $body);
+		$steps   = array_values((array)($body['steps'] ?? []));
+
+		return array_merge(
+			$this->accessFindings(journey: $journey),
+			$this->stepsMissingFindings(steps: $steps),
+			$this->stepsFindings(steps: $steps, journey: $journey)
+		);
+	}//end validate()
+
+	/**
+	 * The finding of a journey that does not declare its access, or none.
+	 *
+	 * @param JourneyDefinition $journey The journey.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function accessFindings(JourneyDefinition $journey): array {
+		if ($journey->access() !== null) {
+			return [];
+		}
+
+		return [
+			[
 				'code' => self::ACCESS_MISSING,
 				'message' => $this->l10n->t(
 					'A journey declares its access as one of %s; it is never inferred.',
 					[implode(', ', JourneyDefinition::ACCESS)]
 				),
-			];
+			],
+		];
+	}//end accessFindings()
+
+	/**
+	 * The finding of a journey without steps, or none.
+	 *
+	 * @param list<mixed> $steps The declared steps.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function stepsMissingFindings(array $steps): array {
+		if ($steps !== []) {
+			return [];
 		}
 
-		$steps = array_values((array)($body['steps'] ?? []));
-		if ($steps === []) {
-			$findings[] = ['code' => self::STEPS_MISSING, 'message' => $this->l10n->t('A journey declares at least one step.')];
-		}
-
-		return array_merge($findings, $this->stepsFindings(steps: $steps, journey: $journey));
-	}//end validate()
+		return [['code' => self::STEPS_MISSING, 'message' => $this->l10n->t('A journey declares at least one step.')]];
+	}//end stepsMissingFindings()
 
 	/**
 	 * The findings of every step, in declared order, with a payment step judged against the writes before it.
@@ -250,21 +279,52 @@ class JourneyAuthoringValidator {
 		}
 
 		$seen[$id] = true;
-		$findings  = [];
-		if (in_array($step['type'] ?? null, JourneyDefinition::STEP_TYPES, true) === false) {
-			$findings[] = [
-				'step' => $id,
-				'code' => self::STEP_TYPE,
-				'message' => $this->l10n->t('Step %1$s is of type %2$s.', [$id, implode(', ', JourneyDefinition::STEP_TYPES)]),
-			];
-		}
 
-		foreach ((array)($step['next'] ?? []) as $rule) {
-			$findings = array_merge($findings, $this->ruleFindings(rule: $rule, step: new JourneyStepContext(stepId: $id, journey: $journey)));
-		}
-
-		return array_merge($findings, $this->stepWriteFindings(stepId: $id, journey: $journey));
+		return array_merge(
+			$this->stepTypeFindings(step: $step, stepId: $id),
+			$this->nextRulesFindings(step: $step, context: new JourneyStepContext(stepId: $id, journey: $journey)),
+			$this->stepWriteFindings(stepId: $id, journey: $journey)
+		);
 	}//end stepFindings()
+
+	/**
+	 * The finding of a step whose type is not one of the step types, or none.
+	 *
+	 * @param array<string, mixed> $step   The step.
+	 * @param string               $stepId Its id.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function stepTypeFindings(array $step, string $stepId): array {
+		if (in_array($step['type'] ?? null, JourneyDefinition::STEP_TYPES, true) === true) {
+			return [];
+		}
+
+		return [
+			[
+				'step' => $stepId,
+				'code' => self::STEP_TYPE,
+				'message' => $this->l10n->t('Step %1$s is of type %2$s.', [$stepId, implode(', ', JourneyDefinition::STEP_TYPES)]),
+			],
+		];
+	}//end stepTypeFindings()
+
+	/**
+	 * The findings of every next rule of a step.
+	 *
+	 * @param array<string, mixed> $step    The step.
+	 * @param JourneyStepContext   $context The step's id, and the journey.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function nextRulesFindings(array $step, JourneyStepContext $context): array {
+		$findings = [];
+		foreach ((array)($step['next'] ?? []) as $rule) {
+			$findings = array_merge($findings, $this->ruleFindings(rule: $rule, step: $context));
+		}
+
+		return $findings;
+	}//end nextRulesFindings()
 
 	/**
 	 * The finding of a step without an id, or with an id an earlier step uses.
@@ -318,7 +378,8 @@ class JourneyAuthoringValidator {
 		$findings = [];
 		$made     = [];
 		foreach ($writes as $index => $write) {
-			$findings = array_merge($findings, $this->writeFindings(write: $write, step: new JourneyStepContext(stepId: $stepId, journey: $journey, made: $made)));
+			$step     = new JourneyStepContext(stepId: $stepId, journey: $journey, made: $made);
+			$findings = array_merge($findings, $this->writeFindings(write: $write, step: $step));
 			$made[$this->repeats->nameOf(write: $write, index: $index)] = true;
 		}
 
@@ -334,30 +395,56 @@ class JourneyAuthoringValidator {
 	 * @return list<array<string, mixed>> The findings.
 	 */
 	private function ruleFindings(mixed $rule, JourneyStepContext $step): array {
-		$findings = [];
-		$target   = $this->stringField(item: $rule, key: 'step');
-		if ($step->journey->hasStep(stepId: $target) === false) {
-			$findings[] = [
+		return array_merge(
+			$this->nextTargetFindings(rule: $rule, step: $step),
+			$this->nextOperatorFindings(rule: $rule, step: $step)
+		);
+	}//end ruleFindings()
+
+	/**
+	 * The finding of a next rule leading to a step the journey does not declare, or none.
+	 *
+	 * @param mixed              $rule The rule `{ when?, step }`.
+	 * @param JourneyStepContext $step The step declaring it, and the journey.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function nextTargetFindings(mixed $rule, JourneyStepContext $step): array {
+		$target = $this->stringField(item: $rule, key: 'step');
+		if ($step->journey->hasStep(stepId: $target) === true) {
+			return [];
+		}
+
+		return [
+			[
 				'step' => $step->stepId,
 				'code' => self::NEXT_TARGET,
 				'message' => $this->l10n->t('A next rule of step %1$s leads to %2$s, which this journey does not declare.', [$step->stepId, $target]),
-			];
-		}
+			],
+		];
+	}//end nextTargetFindings()
 
+	/**
+	 * The finding of a next rule whose condition uses an unknown operator, or none.
+	 *
+	 * @param mixed              $rule The rule `{ when?, step }`.
+	 * @param JourneyStepContext $step The step declaring it.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function nextOperatorFindings(mixed $rule, JourneyStepContext $step): array {
 		$unknown = $this->conditions->unknownOperators(condition: $this->whenOf(rule: $rule));
-		if ($unknown !== []) {
-			$findings[] = [
-				'step' => $step->stepId,
-				'code' => self::NEXT_OPERATOR,
-				'message' => $this->l10n->t(
-					'A next rule of step %1$s uses %2$s; the accepted operators are %3$s.',
-					[$step->stepId, implode(', ', $unknown), implode(', ', LocalConditionEvaluator::OPERATORS)]
-				),
-			];
+		if ($unknown === []) {
+			return [];
 		}
 
-		return $findings;
-	}//end ruleFindings()
+		$message = $this->l10n->t(
+			'A next rule of step %1$s uses %2$s; the accepted operators are %3$s.',
+			[$step->stepId, implode(', ', $unknown), implode(', ', LocalConditionEvaluator::OPERATORS)]
+		);
+
+		return [['step' => $step->stepId, 'code' => self::NEXT_OPERATOR, 'message' => $message]];
+	}//end nextOperatorFindings()
 
 	/**
 	 * The `when` of a next rule, or an empty condition when it has none.
@@ -405,16 +492,33 @@ class JourneyAuthoringValidator {
 				continue;
 			}
 
-			$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
-			foreach ($this->destinationFindings(write: $targetWrite, stepId: $step->stepId) as $finding) {
-				$finding['product'] = $value;
-				$finding['message'] = $value . ': ' . (string)($finding['message'] ?? '');
-				$findings[] = $finding;
-			}
+			$findings = array_merge($findings, $this->targetFindings(write: $write, target: $target, value: $value, stepId: $step->stepId));
 		}
 
 		return $findings;
 	}//end writeFindings()
+
+	/**
+	 * The findings of one target of a write that sends each item to its own target, each naming the value it is about.
+	 *
+	 * @param array<string, mixed> $write  The write.
+	 * @param array<string, mixed> $target The target `{ register?, schema }`.
+	 * @param int|string           $value  The value the target is for.
+	 * @param string               $stepId The step declaring the write.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function targetFindings(array $write, array $target, int|string $value, string $stepId): array {
+		$targetWrite = array_merge($write, ['register' => $target['register'] ?? '', 'schema' => $target['schema']]);
+		$findings    = [];
+		foreach ($this->destinationFindings(write: $targetWrite, stepId: $stepId) as $finding) {
+			$finding['product'] = $value;
+			$finding['message'] = $value . ': ' . (string)($finding['message'] ?? '');
+			$findings[] = $finding;
+		}
+
+		return $findings;
+	}//end targetFindings()
 
 	/**
 	 * The write with each fixed `{ "$write": "<as>" }` value replaced by a placeholder id, and a finding per unknown name.
@@ -432,29 +536,38 @@ class JourneyAuthoringValidator {
 
 		$findings = [];
 		foreach ($fixed as $property => $value) {
-			if ($this->isWriteReference(value: $value) === false) {
-				continue;
+			if ($this->isWriteReference(value: $value) === true) {
+				$findings = array_merge($findings, $this->writeReferenceFindings(name: $value['$write'], property: (string)$property, step: $step));
+				$fixed[$property] = self::PENDING_ID;
 			}
-
-			if (isset($step->made[$value['$write']]) === false) {
-				$findings[] = [
-					'step' => $step->stepId,
-					'property' => (string)$property,
-					'code' => self::WRITE_REFERENCE,
-					'message' => $this->l10n->t(
-						'Step %1$s fills %2$s with the id of write %3$s, which the step does not make before it.',
-						[$step->stepId, (string)$property, $value['$write']]
-					),
-				];
-			}
-
-			$fixed[$property] = self::PENDING_ID;
 		}
 
 		$write['mapping']['fixed'] = $fixed;
 
 		return [$write, $findings];
 	}//end withReferencesJudgedAsIds()
+
+	/**
+	 * The finding of a `{ "$write": "<as>" }` reference to a write the step does not make before it, or none.
+	 *
+	 * @param string             $name     The referenced write's name.
+	 * @param string             $property The property the reference fills.
+	 * @param JourneyStepContext $step     The step declaring it, and the names of its earlier writes.
+	 *
+	 * @return list<array<string, mixed>> The findings.
+	 */
+	private function writeReferenceFindings(string $name, string $property, JourneyStepContext $step): array {
+		if (isset($step->made[$name]) === true) {
+			return [];
+		}
+
+		$message = $this->l10n->t(
+			'Step %1$s fills %2$s with the id of write %3$s, which the step does not make before it.',
+			[$step->stepId, $property, $name]
+		);
+
+		return [['step' => $step->stepId, 'property' => $property, 'code' => self::WRITE_REFERENCE, 'message' => $message]];
+	}//end writeReferenceFindings()
 
 	/**
 	 * Whether a fixed value is a `{ "$write": "<as>" }` reference to an earlier write.
@@ -489,6 +602,19 @@ class JourneyAuthoringValidator {
 			];
 		}
 
+		return $this->mappingFindings(write: $write, schema: $schema, stepId: $stepId);
+	}//end destinationFindings()
+
+	/**
+	 * The findings of a write's mapping against the schema it writes into.
+	 *
+	 * @param array<string, mixed> $write  The write `{ register, schema, mapping?, as? }`.
+	 * @param Schema               $schema The schema it writes into.
+	 * @param string               $stepId The step declaring it.
+	 *
+	 * @return list<array<string, mixed>> The findings, each carrying the step.
+	 */
+	private function mappingFindings(array $write, Schema $schema, string $stepId): array {
 		$mapping = [];
 		if (is_array($write['mapping'] ?? null) === true) {
 			$mapping = $write['mapping'];
@@ -500,5 +626,5 @@ class JourneyAuthoringValidator {
 		}
 
 		return $findings;
-	}//end destinationFindings()
+	}//end mappingFindings()
 }//end class

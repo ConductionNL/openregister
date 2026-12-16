@@ -91,7 +91,7 @@ trait RecordingQueryBuilderTrait {
 	private function recordingBuilder(): IQueryBuilder&MockObject {
 		$this->builderCount++;
 		$tag = '#' . $this->builderCount;
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = self::recordingDouble(IQueryBuilder::class);
 		$expr = $this->recordingHelper(IExpressionBuilder::class, $tag . ' expr.');
 		$func = $this->recordingHelper(IFunctionBuilder::class, $tag . ' func.');
 
@@ -147,6 +147,26 @@ trait RecordingQueryBuilderTrait {
 	}//end recordingBuilder()
 
 	/**
+	 * A test double that the test case does not keep.
+	 *
+	 * createMock() registers every double on the test case until the test ends, so a test that
+	 * builds a builder per combination (MagicRbacHandlerGoldenTest) holds every
+	 * one of them, each with about eighty stubbed methods, at once. These doubles carry no
+	 * expectations to verify, so a stub serves: it is freed as soon as the code under test lets
+	 * go of it.
+	 *
+	 * @param class-string $interface The interface to double.
+	 *
+	 * @return MockObject The double.
+	 */
+	private static function recordingDouble(string $interface): MockObject {
+		$double = self::createStub($interface);
+		assert($double instanceof MockObject);
+
+		return $double;
+	}//end recordingDouble()
+
+	/**
 	 * An expression or function builder that logs each call and answers with text.
 	 *
 	 * @param class-string $interface IExpressionBuilder::class or IFunctionBuilder::class.
@@ -155,7 +175,7 @@ trait RecordingQueryBuilderTrait {
 	 * @return MockObject The helper.
 	 */
 	private function recordingHelper(string $interface, string $prefix): MockObject {
-		$helper = $this->createMock($interface);
+		$helper = self::recordingDouble($interface);
 		foreach ((new ReflectionClass($interface))->getMethods() as $method) {
 			$name = $method->getName();
 			$returnType = $method->getReturnType();
@@ -223,7 +243,7 @@ trait RecordingQueryBuilderTrait {
 	 * @return IResult&MockObject The result.
 	 */
 	private function servedResult(array $rows): IResult&MockObject {
-		$result = $this->createMock(IResult::class);
+		$result = self::recordingDouble(IResult::class);
 		$queue = $rows;
 		$next = static function () use (&$queue): array|false {
 			if ($queue === []) {

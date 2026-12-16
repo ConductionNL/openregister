@@ -20,7 +20,12 @@
 		@drop="onDrop">
 		<slot />
 		<div v-if="dragging" class="recordFileDropTarget__notice" role="status">
-			{{ t('openregister', 'Drop a CSV, TSV, XLSX or JSON-lines file to import its rows as objects') }}
+			{{
+				t(
+					'openregister',
+					'Drop a CSV, TSV, XLSX or JSON-lines file to import its rows as objects',
+				)
+			}}
 		</div>
 	</div>
 </template>
@@ -118,14 +123,20 @@ export default {
 				return false
 			}
 
-			const file = Array.from(event?.dataTransfer?.files ?? []).find((candidate) => isRecordFile(candidate))
+			const file = Array.from(event?.dataTransfer?.files ?? []).find(
+				(candidate) => isRecordFile(candidate),
+			)
 			if (!file) {
 				return false
 			}
 
 			event.preventDefault()
 			event.stopPropagation()
-			return openRecordImport({ file, register: this.register, schema: this.schema })
+			return openRecordImport({
+				file,
+				register: this.register,
+				schema: this.schema,
+			})
 		},
 	},
 }

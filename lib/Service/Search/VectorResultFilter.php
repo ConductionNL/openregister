@@ -78,10 +78,21 @@ class VectorResultFilter {
 			return [];
 		}
 
+		return $this->readableOf(results: $results);
+	}//end readable()
+
+	/**
+	 * The results the signed-in user may read, one verdict per entity.
+	 *
+	 * @param array<int, array<string, mixed>> $results The search results.
+	 *
+	 * @return array<int, array<string, mixed>> The readable results, in order.
+	 */
+	private function readableOf(array $results): array {
 		$verdicts = [];
 		$readable = [];
 		foreach ($results as $result) {
-			$key = ($result['entity_type'] ?? '') . ':' . (string)($result['entity_id'] ?? '');
+			$key = self::entityKey(result: $result);
 			if (array_key_exists($key, $verdicts) === false) {
 				$verdicts[$key] = $this->mayRead(result: $result);
 			}
@@ -92,7 +103,18 @@ class VectorResultFilter {
 		}
 
 		return $readable;
-	}//end readable()
+	}//end readableOf()
+
+	/**
+	 * The `<entity_type>:<entity_id>` key a result's read verdict is cached under.
+	 *
+	 * @param array<string, mixed> $result The search result.
+	 *
+	 * @return string The key.
+	 */
+	private static function entityKey(array $result): string {
+		return ($result['entity_type'] ?? '') . ':' . (string)($result['entity_id'] ?? '');
+	}//end entityKey()
 
 	/**
 	 * Narrow object hits to the registers and schemas of the given views.
@@ -217,15 +239,27 @@ class VectorResultFilter {
 		$schema = (string)($this->scalarOf(value: $metadata['schema'] ?? null) ?? '');
 
 		foreach ($scopes as $scope) {
-			$registerFits = ($scope['registers'] === [] || in_array($register, $scope['registers'], true) === true);
-			$schemaFits = ($scope['schemas'] === [] || in_array($schema, $scope['schemas'], true) === true);
-			if ($registerFits === true && $schemaFits === true) {
+			if (self::allows(allowed: $scope['registers'], value: $register) === true
+				&& self::allows(allowed: $scope['schemas'], value: $schema) === true
+			) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end insideAnyScope()
+
+	/**
+	 * Whether a scope's list allows a value: an empty list allows every value.
+	 *
+	 * @param string[] $allowed The scope's ids.
+	 * @param string   $value   The id.
+	 *
+	 * @return bool
+	 */
+	private static function allows(array $allowed, string $value): bool {
+		return $allowed === [] || in_array($value, $allowed, true) === true;
+	}//end allows()
 
 	/**
 	 * A hit's metadata as an array.
@@ -272,11 +306,22 @@ class VectorResultFilter {
 
 		$ids = [];
 		foreach ($value as $id) {
-			if (is_int($id) === true || (is_string($id) === true && $id !== '')) {
+			if (self::isId(value: $id) === true) {
 				$ids[] = (string)$id;
 			}
 		}
 
 		return $ids;
 	}//end idList()
+
+	/**
+	 * Whether a value is an id: an int or a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isId(mixed $value): bool {
+		return is_int($value) === true || (is_string($value) === true && $value !== '');
+	}//end isId()
 }//end class

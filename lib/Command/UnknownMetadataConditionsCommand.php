@@ -63,6 +63,7 @@ class UnknownMetadataConditionsCommand extends Command {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:rbac:unknown-metadata-conditions')
 			->setDescription(
@@ -85,6 +86,7 @@ class UnknownMetadataConditionsCommand extends Command {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Symfony's signature; the command takes no input.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$found = $this->reportSchemas(output: $output);
 		$found += $this->reportRegisters(output: $output);
@@ -135,7 +137,7 @@ class UnknownMetadataConditionsCommand extends Command {
 	 */
 	private function reportRegisters(OutputInterface $output): int {
 		$found = 0;
-		foreach ($this->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registerMapper->findAll(_multitenancy: false) as $register) {
 			foreach (self::registerFindings(register: $register) as $finding) {
 				$output->writeln(sprintf('register %s: %s', (string)$register->getId(), $finding));
 				$found++;

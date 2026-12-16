@@ -293,6 +293,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ScheduledReport {
 		return $this->mapper->find(id: $id);
 	}//end find()
@@ -306,6 +307,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function findForOwner(string $ownerUid): array {
 		return $this->mapper->findByOwner(owner: $ownerUid);
 	}//end findForOwner()
@@ -317,6 +319,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function findAllForAdmin(): array {
 		return $this->mapper->findAll();
 	}//end findAllForAdmin()
@@ -333,6 +336,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function create(array $data, string $ownerUid): ScheduledReport {
 		$this->validate(data: $data);
 
@@ -433,6 +437,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function applyUpdate(ScheduledReportUpdate $update): ScheduledReport {
 		$report = $this->mapper->find(id: $update->id);
 		$this->assertMayAccess(report: $report, caller: $update->caller);
@@ -572,6 +577,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function deleteAs(int $id, ReportCaller $caller): void {
 		$report = $this->mapper->find(id: $id);
 		$this->assertMayAccess(report: $report, caller: $caller);
@@ -590,6 +596,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function assertMayAccess(ScheduledReportInterface $report, ReportCaller $caller): void {
 		if ($caller->isAdmin === true) {
 			return;
@@ -756,21 +763,45 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
 		$report->setKind($kind);
 		if ($kind === ScheduledReportInterface::KIND_REPORT_TEMPLATE) {
-			$options = $this->templateOptions(options: ($data['options'] ?? null));
-			self::clearSource(report: $report, format: $options['format']);
-			$report->setOptions(json_encode($options, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+			$this->applyTemplateKind(report: $report, data: $data);
 			return;
 		}
 
-		if ($kind !== ConnectionReportKind::CONNECTION_HEALTH) {
-			return;
+		if ($kind === ConnectionReportKind::CONNECTION_HEALTH) {
+			self::applyConnectionHealthKind(report: $report, data: $data);
 		}
+	}//end applyKind()
 
+	/**
+	 * A report-template report: validated template options, no export source.
+	 *
+	 * @param ScheduledReport     $report The report.
+	 * @param array<string,mixed> $data   The validated payload.
+	 *
+	 * @return void
+	 */
+	private function applyTemplateKind(ScheduledReport $report, array $data): void {
+		$options = $this->templateOptions(options: ($data['options'] ?? null));
+		self::clearSource(report: $report, format: $options['format']);
+		$report->setOptions(json_encode($options, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+	}//end applyTemplateKind()
+
+	/**
+	 * A connection-health report: a CSV with that kind's options, no export source.
+	 *
+	 * @param ScheduledReport     $report The report.
+	 * @param array<string,mixed> $data   The validated payload.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
+	 */
+	private static function applyConnectionHealthKind(ScheduledReport $report, array $data): void {
 		self::clearSource(report: $report, format: 'csv');
 		$report->setOptions(
 			json_encode(ConnectionReportKind::options(options: ($data['options'] ?? [])), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
 		);
-	}//end applyKind()
+	}//end applyConnectionHealthKind()
 
 	/**
 	 * Clear the register, schema and profile of a report that exports no objects, and set its format.
@@ -1100,6 +1131,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function isDue(ScheduledReportInterface $report, DateTimeInterface $now): bool {
 		if ($report->getEnabled() !== true) {
 			return false;
@@ -1141,6 +1173,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function runOne(ScheduledReportInterface $report): void {
 		if (($report instanceof ScheduledReport) === false) {
 			throw new InvalidArgumentException('Only a stored ScheduledReport row can run.');
@@ -1216,6 +1249,19 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return;
 		}
 
+		$this->deliverLegs(run: $run);
+		$this->finalizeOutcome(run: $run);
+	}//end produceAndDeliver()
+
+	/**
+	 * Deliver the produced export: the Files leg, the run's record, then the e-mail leg.
+	 *
+	 * @param ScheduledReportRun $run The run, with its export.
+	 *
+	 * @return void
+	 */
+	private function deliverLegs(ScheduledReportRun $run): void {
+		$report = $run->report;
 		$run->filename = $this->buildFilename(report: $report);
 		$mode = ($report->getDeliveryMode() ?? 'files');
 		$this->deliverFilesLeg(run: $run, mode: $mode);
@@ -1231,9 +1277,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		if (in_array($mode, ['email', 'both'], true) === true) {
 			$run->emailFailureReason = $this->deliverToEmail(run: $run);
 		}
-
-		$this->finalizeOutcome(run: $run);
-	}//end produceAndDeliver()
+	}//end deliverLegs()
 
 	/**
 	 * Save the export into the owner's Files when the delivery mode asks for it.
@@ -1295,19 +1339,32 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return;
 		}
 
+		$this->finalizeEmailFailure(run: $run, reason: $emailFailureReason);
+	}//end finalizeOutcome()
+
+	/**
+	 * The outcome of a run whose email leg failed.
+	 *
+	 * @param ScheduledReportRun $run    The run, after both legs.
+	 * @param string             $reason Why the email leg failed.
+	 *
+	 * @return void
+	 */
+	private function finalizeEmailFailure(ScheduledReportRun $run, string $reason): void {
+		$report = $run->report;
 		if ($run->delivered === true) {
 			// Files delivery (the requested Files/both leg) succeeded —
 			// don't report a hard failure, but do surface the distinct
 			// email problem.
-			$this->markEmailFailed(report: $report, error: $emailFailureReason);
+			$this->markEmailFailed(report: $report, error: $reason);
 			$this->notifyDelivered(run: $run);
 			return;
 		}
 
 		// Email-only mode and the email leg failed — nothing was delivered.
-		$this->markFailed(report: $report, error: $emailFailureReason);
-		$this->notifyFailed(report: $report, reason: $emailFailureReason);
-	}//end finalizeOutcome()
+		$this->markFailed(report: $report, error: $reason);
+		$this->notifyFailed(report: $report, reason: $reason);
+	}//end finalizeEmailFailure()
 
 	/**
 	 * The notes on skipped recipients, as one line; null when there are none.
@@ -1380,13 +1437,24 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			case 'pdf':
 				return $this->exportPdf(query: $query);
 			default:
-				$spreadsheet = $this->exportService->exportToExcel(request: $this->exportRequest(query: $query));
-				return [
-					'bytes' => $this->spreadsheetToXlsxBytes(spreadsheet: $spreadsheet),
-					'rowCount' => $this->countSpreadsheetRows(spreadsheet: $spreadsheet),
-				];
+				return $this->exportXlsx(query: $query);
 		}//end switch
 	}//end runRegisterExport()
+
+	/**
+	 * Export the query as an XLSX workbook.
+	 *
+	 * @param ScheduledReportExportQuery $query The export query.
+	 *
+	 * @return array{bytes: string, rowCount: int} The workbook bytes and their row count.
+	 */
+	private function exportXlsx(ScheduledReportExportQuery $query): array {
+		$spreadsheet = $this->exportService->exportToExcel(request: $this->exportRequest(query: $query));
+		return [
+			'bytes' => $this->spreadsheetToXlsxBytes(spreadsheet: $spreadsheet),
+			'rowCount' => $this->countSpreadsheetRows(spreadsheet: $spreadsheet),
+		];
+	}//end exportXlsx()
 
 	/**
 	 * The export query of a report: its register, its schema (null for all) and its filters, as its owner.
@@ -1768,12 +1836,24 @@ class ScheduledReportService implements ScheduledReportsInterface {
 				retentionSeconds: $this->retentionFor(report: $run->report)
 			);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[ScheduledReportService] The report delivered but its export run was not recorded',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $run->report->getId(), 'error' => $e->getMessage()]
-			);
+			$this->logUnrecordedRun(run: $run, error: $e);
 		}
 	}//end recordRun()
+
+	/**
+	 * Log that a delivered report's export run could not be recorded.
+	 *
+	 * @param ScheduledReportRun $run   The run.
+	 * @param \Throwable         $error Why recording failed.
+	 *
+	 * @return void
+	 */
+	private function logUnrecordedRun(ScheduledReportRun $run, \Throwable $error): void {
+		$this->logger->warning(
+			message: '[ScheduledReportService] The report delivered but its export run was not recorded',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $run->report->getId(), 'error' => $error->getMessage()]
+		);
+	}//end logUnrecordedRun()
 
 	/**
 	 * Who and what produced a run's export: the scheduled report, its owner and its name.
@@ -1933,7 +2013,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return 'Email delivery failed: ' . $e->getMessage();
 		}
 
-		if (is_array($failed) === true && $failed !== []) {
+		if ($failed !== []) {
 			return 'Email delivery failed for ' . implode(', ', array_map('strval', $failed)) . '.';
 		}
 
@@ -2133,20 +2213,32 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			parameters: [(string)$report->getName()]
 		);
 
+		$lines[] = $this->sourceLine(report: $report, l10n: $l10n);
+		$lines[] = self::rendered(l10n: $l10n, text: 'Schedule: %s.', parameters: [(string)($report->getScheduleType() ?? 'daily')]);
+
+		return $lines;
+	}//end buildEmailBodyLines()
+
+	/**
+	 * The email's source line: the register and the schema, or all schemas.
+	 *
+	 * @param ScheduledReport $report The report.
+	 * @param IL10N|null      $l10n   The owner's translator; null writes the English source.
+	 *
+	 * @return string The rendered line.
+	 */
+	private function sourceLine(ScheduledReport $report, ?IL10N $l10n): string {
 		$schemaName = $this->schemaName(report: $report);
 		if ($schemaName === null) {
 			$schemaName = self::rendered(l10n: $l10n, text: 'all schemas', parameters: []);
 		}
 
-		$lines[] = self::rendered(
+		return self::rendered(
 			l10n: $l10n,
 			text: 'Source: %1$s / %2$s.',
 			parameters: [(string)$this->registerName(report: $report), (string)$schemaName]
 		);
-		$lines[] = self::rendered(l10n: $l10n, text: 'Schedule: %s.', parameters: [(string)($report->getScheduleType() ?? 'daily')]);
-
-		return $lines;
-	}//end buildEmailBodyLines()
+	}//end sourceLine()
 
 	/**
 	 * The title of a report's register, or `register <id>` when it has none or cannot be loaded.
@@ -2405,19 +2497,28 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$report = $run->report;
 		$this->notifyOwner(
 			report: $report,
-			notice: new ScheduledReportNotice(
-				subject: 'scheduled_report_delivered',
-				parameters: [
-					'reportId' => $report->getId(),
-					'reportName' => $report->getName(),
-					'folder' => $report->getDeliveryFolder(),
-					'filename' => $run->filename,
-					'mode' => ($report->getDeliveryMode() ?? 'files'),
-					'emailFailureReason' => $run->emailFailureReason,
-				]
-			)
+			notice: new ScheduledReportNotice(subject: 'scheduled_report_delivered', parameters: self::deliveredParameters(run: $run))
 		);
 	}//end notifyDelivered()
+
+	/**
+	 * The parameters of the delivered notification.
+	 *
+	 * @param ScheduledReportRun $run The run.
+	 *
+	 * @return array<string, mixed> The notification parameters.
+	 */
+	private static function deliveredParameters(ScheduledReportRun $run): array {
+		$report = $run->report;
+		return [
+			'reportId' => $report->getId(),
+			'reportName' => $report->getName(),
+			'folder' => $report->getDeliveryFolder(),
+			'filename' => $run->filename,
+			'mode' => ($report->getDeliveryMode() ?? 'files'),
+			'emailFailureReason' => $run->emailFailureReason,
+		];
+	}//end deliveredParameters()
 
 	/**
 	 * Send the report owner a notification; a failure to notify is logged, never thrown.

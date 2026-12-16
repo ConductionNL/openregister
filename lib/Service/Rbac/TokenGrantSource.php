@@ -116,6 +116,7 @@ class TokenGrantSource implements CurrentTokenGrantInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
 	 */
+	#[\Override]
 	public function currentTokenId(): ?string {
 		if ($this->grant === null || $this->grant->tokenId === '') {
 			return null;

@@ -49,6 +49,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(TokenGrantRateLimiter::class)]
 #[CoversClass(TokenRateLimitExceededException::class)]
 #[UsesClass(AuthorizationService::class)]

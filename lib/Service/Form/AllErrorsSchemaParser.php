@@ -47,6 +47,7 @@ final class AllErrorsSchemaParser extends SchemaParser {
 	 *
 	 * @return array<string, \Opis\JsonSchema\Parsers\Draft> The drafts by version.
 	 */
+	#[\Override]
 	protected function getDrafts(?Vocabulary $extraVocabulary): array {
 		$drafts            = parent::getDrafts(extraVocabulary: $extraVocabulary);
 		$drafts['2020-12'] = new AllErrorsDraft202012($extraVocabulary);
@@ -67,6 +68,7 @@ final class AllErrorsSchemaParser extends SchemaParser {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Overrides opis/json-schema SchemaParser::parseSchemaKeywords; the signature is the library's.
 	 */
+	#[\Override]
 	protected function parseSchemaKeywords(
 		SchemaInfo $info,
 		?KeywordValidator $keywordValidator,

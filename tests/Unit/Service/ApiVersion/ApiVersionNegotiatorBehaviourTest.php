@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersion
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ApiVersionNegotiatorBehaviourTest extends TestCase
 {

@@ -22,7 +22,10 @@
 		<div class="flowPage">
 			<NcLoadingIcon v-if="loading" :size="32" />
 
-			<NcNoteCard v-else-if="error" type="error" data-testid="flow-progress-error">
+			<NcNoteCard
+				v-else-if="error"
+				type="error"
+				data-testid="flow-progress-error">
 				{{ t('openregister', 'Could not load the workflow progress.') }}
 			</NcNoteCard>
 
@@ -38,7 +41,9 @@
 						{{ flowName }}
 					</router-link>
 					<span aria-hidden="true"> / </span>
-					<span aria-current="page">{{ t('openregister', 'Workflow progress') }}</span>
+					<span aria-current="page">{{
+						t('openregister', 'Workflow progress')
+					}}</span>
 				</nav>
 
 				<header class="flowPage__header">
@@ -130,7 +135,12 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { pageShellComponents } from '../pageShell.js'
 import { formatDateTime } from './flowDetail.js'
-import { inboxRoute, longDuration, runStatusRows, stepDuration } from './flowProgress.js'
+import {
+	inboxRoute,
+	longDuration,
+	runStatusRows,
+	stepDuration,
+} from './flowProgress.js'
 
 export default {
 	name: 'FlowProgress',
@@ -156,7 +166,12 @@ export default {
 			loading: true,
 			error: false,
 			flowName: '',
-			report: { runs: { total: 0, byStatus: {} }, duration: {}, steps: [], window: {} },
+			report: {
+				runs: { total: 0, byStatus: {} },
+				duration: {},
+				steps: [],
+				window: {},
+			},
 		}
 	},
 
@@ -202,7 +217,11 @@ export default {
 		 * @return {string} From and to.
 		 */
 		period() {
-			return formatDateTime(this.report.window.from) + ' – ' + formatDateTime(this.report.window.to)
+			return (
+				formatDateTime(this.report.window.from)
+				+ ' – '
+				+ formatDateTime(this.report.window.to)
+			)
 		},
 	},
 
@@ -222,11 +241,7 @@ export default {
 			this.loading = true
 			this.error = false
 			try {
-				const base = '/apps/openregister/api/v1/flows/' + encodeURIComponent(this.id)
-				const [flow, progress] = await Promise.all([
-					axios.get(generateUrl(base)),
-					axios.get(generateUrl(base + '/progress')),
-				])
+				const [flow, progress] = await this.fetchFlowAndProgress()
 				this.flowName = (flow.data && flow.data.name) || this.id
 				this.report = { ...this.report, ...(progress.data || {}) }
 			} catch {
@@ -234,6 +249,20 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Ask for the flow and its progress report at the same time.
+		 *
+		 * @return {Promise<Array>} The flow response and the progress response.
+		 */
+		fetchFlowAndProgress() {
+			const base =
+				'/apps/openregister/api/v1/flows/' + encodeURIComponent(this.id)
+			return Promise.all([
+				axios.get(generateUrl(base)),
+				axios.get(generateUrl(base + '/progress')),
+			])
 		},
 
 		/**

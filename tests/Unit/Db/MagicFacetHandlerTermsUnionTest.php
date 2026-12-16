@@ -60,6 +60,7 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicFacetHandlerTermsUnionTest extends TestCase {
 

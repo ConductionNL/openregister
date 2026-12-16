@@ -64,7 +64,7 @@ class FileDisclosuresController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the disclosures, or 403.
 	 *
-	 * @psalm-return JSONResponse<200|403, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|403, array, array{}>
 	 *
 	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
 	 */

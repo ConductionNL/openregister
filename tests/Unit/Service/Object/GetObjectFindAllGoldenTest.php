@@ -56,6 +56,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Service\Object\ObjectSourceBinding
  * @uses \OCA\OpenRegister\Service\Object\ReadScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GetObjectFindAllGoldenTest extends TestCase {
 

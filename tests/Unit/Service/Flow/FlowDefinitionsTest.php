@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  * @uses \OCA\OpenRegister\Db\FlowVersion
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowDefinitionsTest extends TestCase {
 

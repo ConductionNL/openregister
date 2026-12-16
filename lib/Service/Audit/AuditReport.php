@@ -26,6 +26,7 @@ use DateTimeInterface;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
 use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -109,24 +110,11 @@ final class AuditReport {
 			$register = (string)$registerId;
 		}
 
-		$filters = array_filter(
-			[
-				'register' => $register,
-				'actor'    => $userId,
-				'from'     => $from,
-				'to'       => $to,
-			],
-			static fn (?string $value): bool => $value !== null && trim($value) !== ''
-		);
+		$filters = self::nonBlank(values: ['register' => $register, 'actor' => $userId, 'from' => $from, 'to' => $to]);
 
 		$collected = $this->trail->collect(criteria: new AuditTrailCriteria(filters: $filters), ceiling: self::MAX_ENTRIES);
 		$entries = $this->newestFirst(entries: $collected['results']);
-		$names = $this->objectNames(entries: $entries);
-
-		$rows = [];
-		foreach ($entries as $entry) {
-			$rows[] = $this->row(entry: $entry, names: $names);
-		}
+		$rows = $this->rows(entries: $entries, names: $this->objectNames(entries: $entries));
 
 		return [
 			'entries'   => $rows,
@@ -134,6 +122,37 @@ final class AuditReport {
 			'truncated' => $collected['truncated'],
 		];
 	}//end build()
+
+	/**
+	 * The filter values that are set: null and blank values are left out.
+	 *
+	 * @param array<string, string|null> $values The candidate filters by name.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function nonBlank(array $values): array {
+		return array_filter(
+			$values,
+			static fn (?string $value): bool => $value !== null && trim($value) !== ''
+		);
+	}//end nonBlank()
+
+	/**
+	 * The entries as report rows, in their order.
+	 *
+	 * @param array<int, AuditTrail> $entries The entries, newest first.
+	 * @param array<string, string>  $names   Object names by uuid.
+	 *
+	 * @return array<int, array<string, string>>
+	 */
+	private function rows(array $entries, array $names): array {
+		$rows = [];
+		foreach ($entries as $entry) {
+			$rows[] = $this->row(entry: $entry, names: $names);
+		}
+
+		return $rows;
+	}//end rows()
 
 	/**
 	 * The entries sorted by their moment, newest first; equal moments keep the newest id first.
@@ -182,15 +201,8 @@ final class AuditReport {
 	 * @return array<string, string> Name by object uuid; a gone object has an empty name.
 	 */
 	private function objectNames(array $entries): array {
-		$counts = [];
-		foreach ($entries as $entry) {
-			$uuid = (string)$entry->getObjectUuid();
-			if ($uuid !== '') {
-				$counts[$uuid] = (($counts[$uuid] ?? 0) + 1);
-			}
-		}
-
-		$counts = self::byCountThenKey(counts: $counts);
+		$uuidOf = static fn (AuditTrail $entry): string => (string)$entry->getObjectUuid();
+		$counts = self::byCountThenKey(counts: self::countNonEmpty(values: array_map($uuidOf, $entries)));
 		$uuids  = array_map('strval', array_slice(array_keys($counts), 0, self::MAX_NAME_LOOKUPS));
 
 		$names = $this->namesInOneRead(uuids: $uuids);
@@ -205,6 +217,17 @@ final class AuditReport {
 
 		return $names;
 	}//end objectNames()
+
+	/**
+	 * How often each non-empty value occurs.
+	 *
+	 * @param array<int, string> $values The values.
+	 *
+	 * @return array<string|int, int> Count by value.
+	 */
+	private static function countNonEmpty(array $values): array {
+		return array_count_values(array_filter($values, static fn (string $value): bool => $value !== ''));
+	}//end countNonEmpty()
 
 	/**
 	 * The objects' names from one read across the magic tables, or null when that read is not available.
@@ -239,23 +262,33 @@ final class AuditReport {
 	 * @return string The name, '' when there is none.
 	 */
 	private function objectName(string $uuid): string {
-		try {
-			$object = $this->objects->find(
-				id: $uuid,
-				options: new ObjectFindOptions(render: false, audit: false),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable) {
-			return '';
-		}
-
+		$object = $this->findObject(uuid: $uuid);
 		if ($object === null) {
 			return '';
 		}
 
 		return (string)$object->getName();
 	}//end objectName()
+
+	/**
+	 * Find one object without RBAC, tenancy, rendering or audit; null when it is gone or unreadable.
+	 *
+	 * @param string $uuid The object uuid.
+	 *
+	 * @return ObjectEntity|null The object.
+	 */
+	private function findObject(string $uuid): ?ObjectEntity {
+		try {
+			return $this->objects->find(
+				id: $uuid,
+				options: new ObjectFindOptions(render: false, audit: false),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end findObject()
 
 	/**
 	 * One entry as a report row, keyed by COLUMNS.
@@ -266,16 +299,10 @@ final class AuditReport {
 	 * @return array<string, string>
 	 */
 	private function row(AuditTrail $entry, array $names): array {
-		$created = $entry->getCreated();
 		$uuid = (string)$entry->getObjectUuid();
 
-		$timestamp = '';
-		if ($created instanceof DateTimeInterface) {
-			$timestamp = $created->format(DATE_ATOM);
-		}
-
 		return [
-			'timestamp'  => $timestamp,
+			'timestamp'  => self::timestamp(entry: $entry),
 			'action'     => (string)$entry->getAction(),
 			'objectUuid' => $uuid,
 			'objectName' => ($names[$uuid] ?? ''),
@@ -284,6 +311,22 @@ final class AuditReport {
 			'changes'    => $this->changesSummary(changed: $entry->getChanged()),
 		];
 	}//end row()
+
+	/**
+	 * An entry's moment as an ATOM timestamp, '' without one.
+	 *
+	 * @param AuditTrail $entry The entry.
+	 *
+	 * @return string The timestamp.
+	 */
+	private static function timestamp(AuditTrail $entry): string {
+		$created = $entry->getCreated();
+		if ($created instanceof DateTimeInterface) {
+			return $created->format(DATE_ATOM);
+		}
+
+		return '';
+	}//end timestamp()
 
 	/**
 	 * The fields an entry changed, by name only: the report says what changed, never the values.
@@ -310,19 +353,9 @@ final class AuditReport {
 	 * @return array{total: int, actions: array<string, int>, mostActiveObjects: array<int, array{objectUuid: string, objectName: string, count: int}>}
 	 */
 	private function summary(array $rows): array {
-		$actions = [];
-		$objects = [];
-		$named = [];
-		foreach ($rows as $row) {
-			$actions[$row['action']] = (($actions[$row['action']] ?? 0) + 1);
-			if ($row['objectUuid'] !== '') {
-				$objects[$row['objectUuid']] = (($objects[$row['objectUuid']] ?? 0) + 1);
-				$named[$row['objectUuid']] = $row['objectName'];
-			}
-		}
-
-		$actions = self::byCountThenKey(counts: $actions);
-		$objects = self::byCountThenKey(counts: $objects);
+		$actions = self::byCountThenKey(counts: array_count_values(array_column($rows, 'action')));
+		$objects = self::byCountThenKey(counts: self::countNonEmpty(values: array_column($rows, 'objectUuid')));
+		$named = array_column($rows, 'objectName', 'objectUuid');
 
 		$mostActive = [];
 		foreach (array_slice($objects, 0, self::MOST_ACTIVE_LIMIT, true) as $uuid => $count) {

@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest;
@@ -30,8 +30,8 @@ use OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices;
 use OCA\OpenRegister\Search\Service\GraphQL\QueryComplexityAnalyzer;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,9 +64,9 @@ class GraphQLValueObjectsTest extends TestCase {
 	}
 
 	public function testTheAccessServicesHoldTheirCollaborators(): void {
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
-		$rbac        = $this->createMock(PropertyRbacHandlerInterface::class);
-		$audit       = $this->createMock(AuditTrailMapperInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
+		$rbac        = $this->createMock(PropertyAccessInterface::class);
+		$audit       = $this->createMock(AuditReaderInterface::class);
 
 		$services = new GraphQLAccessServices($permissions, $rbac, $audit);
 

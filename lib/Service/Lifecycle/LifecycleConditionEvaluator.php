@@ -96,6 +96,7 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function refusalOf(array $spec, TransitionAttempt $attempt): ?array {
 		$condition = $this->activeCondition(spec: $spec);
 		if ($condition === null) {
@@ -304,6 +305,7 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function documentOf(TransitionAttempt $attempt): array {
 		return $this->check->document(attempt: $attempt);
 	}//end documentOf()

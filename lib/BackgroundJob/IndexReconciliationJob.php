@@ -70,6 +70,7 @@ class IndexReconciliationJob extends RecordedTimedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The recorded-job base declares the job argument;
 	 *     this job takes none.
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		$this->report->run(ranAt: $this->time->getDateTime());
 	}//end runRecorded()

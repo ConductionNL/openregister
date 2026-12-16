@@ -34,20 +34,15 @@ namespace OCA\OpenRegister\Notifications\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
-use OCA\OpenRegister\Notifications\Db\TimelineEntry;
-use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use Psr\Container\ContainerInterface;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows;
 
 /**
  * Checks, writes, proves and deletes the timeline entries of an example set.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 gives the entry the uuid every timeline row carries.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
  */
@@ -61,7 +56,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container Hands out the entry mapper, the kind service and the object finder.
+	 * @param ContainerInterface $container Hands out the timeline seeds and the object finder.
 	 *
 	 * @return void
 	 */
@@ -77,6 +72,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function rows(): ExampleSetEngineRows {
 		return $this;
 	}//end rows()
@@ -88,6 +84,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'timelineEntries';
 	}//end part()
@@ -99,6 +96,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'timeline entry';
 	}//end noun()
@@ -113,6 +111,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$fields = $this->fieldsRefusal(data: $data);
 		if ($fields !== '') {
@@ -197,6 +196,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$objectUuid = (string) $row->data['object'];
 		$object     = $this->container->get(TrustedObjectReadInterface::class)->findUnscoped(uuid: $objectUuid);
@@ -217,19 +217,13 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *                                                                                write failed.
 	 */
 	private function writeOnObject(ExampleSetRow $row, ObjectEntity $object): array {
-		$mapper = $this->mapper();
 		try {
-			$earlierUuid = $this->earlierEntryUuid(row: $row, mapper: $mapper);
-			if ($earlierUuid !== null) {
-				return $this->recordEntry(uuid: $earlierUuid, objectUuid: (string) $row->data['object']);
-			}
-
-			$written = $mapper->insert($this->newEntry(row: $row, object: $object));
+			$uuid = $this->seeds()->seed(data: ($row->data + ['source' => $this->sourceOf(row: $row)]), object: $object);
 		} catch (Throwable $e) {
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
-		return $this->recordEntry(uuid: (string) $written->getUuid(), objectUuid: (string) $row->data['object']);
+		return ['error' => '', 'entry' => ['uuid' => $uuid, 'object' => (string) $row->data['object']]];
 	}//end writeOnObject()
 
 	/**
@@ -244,83 +238,6 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	}//end sourceOf()
 
 	/**
-	 * The uuid of the entry an earlier install wrote for this row, if any.
-	 *
-	 * @param ExampleSetRow       $row    The row.
-	 * @param TimelineEntryMapper $mapper The entry mapper.
-	 *
-	 * @return string|null The earlier entry's uuid, or null.
-	 */
-	private function earlierEntryUuid(ExampleSetRow $row, TimelineEntryMapper $mapper): ?string {
-		$source = $this->sourceOf(row: $row);
-		foreach ($mapper->findForObject((string) $row->data['object'], null, 500) as $earlier) {
-			if ($earlier->getRawSource() === $source) {
-				return (string) $earlier->getUuid();
-			}
-		}
-
-		return null;
-	}//end earlierEntryUuid()
-
-	/**
-	 * A new, unsaved entry for the row, its fields checked against its kind.
-	 *
-	 * @param ExampleSetRow $row    The row.
-	 * @param ObjectEntity  $object The object the entry is on.
-	 *
-	 * @return TimelineEntry
-	 */
-	private function newEntry(ExampleSetRow $row, ObjectEntity $object): TimelineEntry {
-		$data   = $row->data;
-		$kind   = (string) $data['kind'];
-		$moment = new DateTime((string) $data['at']);
-		$fields = $this->container->get(TimelineKindService::class)->validateFields(kindSlug: $kind, fields: (array) ($data['fields'] ?? []));
-		$entry  = $this->placedEntry(row: $row, object: $object);
-		$entry->setFields($fields);
-		$entry->setPinned(false);
-		$entry->setRawSource($this->sourceOf(row: $row));
-		$entry->setCreated($moment);
-		$entry->setUpdated($moment);
-
-		return $entry;
-	}//end newEntry()
-
-	/**
-	 * A new entry placed on the object, with its kind, author, visibility and message.
-	 *
-	 * @param ExampleSetRow $row    The row.
-	 * @param ObjectEntity  $object The object the entry is on.
-	 *
-	 * @return TimelineEntry
-	 */
-	private function placedEntry(ExampleSetRow $row, ObjectEntity $object): TimelineEntry {
-		$data  = $row->data;
-		$entry = new TimelineEntry();
-		$entry->setUuid((string) Uuid::v4());
-		$entry->setObjectUuid((string) $data['object']);
-		$entry->setRegister((string) $object->getRegister());
-		$entry->setSchema((string) $object->getSchema());
-		$entry->setKind((string) $data['kind']);
-		$entry->setAuthor($this->author(data: $data));
-		$entry->setVisibility((string) ($data['visibility'] ?? 'internal'));
-		$entry->setMessage((string) $data['message']);
-
-		return $entry;
-	}//end placedEntry()
-
-	/**
-	 * The record entry of a written (or earlier) timeline entry.
-	 *
-	 * @param string $uuid       The entry's uuid.
-	 * @param string $objectUuid The object it is on.
-	 *
-	 * @return array{error: string, entry: array{uuid: string, object: string}}
-	 */
-	private function recordEntry(string $uuid, string $objectUuid): array {
-		return ['error' => '', 'entry' => ['uuid' => $uuid, 'object' => $objectUuid]];
-	}//end recordEntry()
-
-	/**
 	 * Whether a written entry is gone.
 	 *
 	 * @param array<string, mixed> $entry The record entry.
@@ -329,9 +246,10 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
-			return $this->mapper()->findByUuid((string) $entry['uuid']) === null;
+			return $this->seeds()->isSeeded(uuid: (string) $entry['uuid']) === false;
 		} catch (Throwable) {
 			return true;
 		}
@@ -346,12 +264,10 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
-			$found = $this->mapper()->findByUuid((string) $entry['uuid']);
-			if ($found !== null) {
-				$this->mapper()->delete($found);
-			}
+			$this->seeds()->unseed(uuid: (string) $entry['uuid']);
 		} catch (Throwable) {
 			return 'failed';
 		}
@@ -360,27 +276,11 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	}//end revert()
 
 	/**
-	 * The entry's author: the declared account, or null for an entry the system wrote, as a write without a session
-	 * leaves it.
+	 * The Notifications area's timeline seeds.
 	 *
-	 * @param array<string, mixed> $data The row's fields.
-	 *
-	 * @return string|null
+	 * @return TimelineSeedInterface
 	 */
-	private function author(array $data): ?string {
-		if (isset($data['author']) === false) {
-			return null;
-		}
-
-		return (string) $data['author'];
-	}//end author()
-
-	/**
-	 * The timeline entry mapper.
-	 *
-	 * @return TimelineEntryMapper
-	 */
-	private function mapper(): TimelineEntryMapper {
-		return $this->container->get(TimelineEntryMapper::class);
-	}//end mapper()
+	private function seeds(): TimelineSeedInterface {
+		return $this->container->get(TimelineSeedInterface::class);
+	}//end seeds()
 }//end class

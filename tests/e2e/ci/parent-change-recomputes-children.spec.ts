@@ -51,7 +51,10 @@ function occ(args: string): string | null {
 	if (prefix === null) {
 		return null
 	}
-	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return execSync(`${prefix} ${args}`, {
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
+	})
 }
 
 /**
@@ -62,25 +65,44 @@ function occ(args: string): string | null {
  * @param admin      The admin API context.
  * @param registerId This spec's register; only its runs are executed.
  */
-async function tickRecompute(admin: APIRequestContext, registerId: string): Promise<void> {
-	const listed = occ(`background-job:list --output=json --class="${JOB.replace(/\\/g, '\\\\')}"`)
+async function tickRecompute(
+	admin: APIRequestContext,
+	registerId: string,
+): Promise<void> {
+	const listed = occ(
+		`background-job:list --output=json --class="${JOB.replace(/\\/g, '\\\\')}"`,
+	)
 	if (listed === null) {
 		await admin.get('/cron.php')
 		return
 	}
-	for (const job of JSON.parse(listed) as Array<{ id: number | string, argument?: string }>) {
+	for (const job of JSON.parse(listed) as Array<{
+		id: number | string
+		argument?: string
+	}>) {
 		// Only this spec's run: another lane's queued run may name a register that is gone.
-		const argument = JSON.parse(job.argument ?? 'null') as { register?: number | string } | null
+		const argument = JSON.parse(job.argument ?? 'null') as {
+			register?: number | string
+		} | null
 		if (String(argument?.register ?? '') === registerId) {
 			occ(`background-job:execute ${job.id} --force-execute`)
 		}
 	}
 }
 
-type JobRunRow = { id: number, jobClass?: string, outcome?: string, started?: string, details?: Record<string, unknown> }
+type JobRunRow = {
+	id: number
+	jobClass?: string
+	outcome?: string
+	started?: string
+	details?: Record<string, unknown>
+}
 
 test.describe('a renamed case type reaches its cases', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(420_000)
 
 	let admin: APIRequestContext
@@ -114,10 +136,16 @@ test.describe('a renamed case type reaches its cases', () => {
 		await admin.dispose()
 	})
 
-	test('the rename is one recorded run that every case reads, visible on the console', async ({ page }) => {
+	test('the rename is one recorded run that every case reads, visible on the console', async ({
+		page,
+	}) => {
 		// GIVEN a case type schema, a case schema reading the type's name, and a register holding both.
 		const typeSchema = await admin.post(`${API}/schemas`, {
-			data: { title: `Case type ${RUN}`, slug: `casetype-${RUN}`, properties: { name: { type: 'string' } } },
+			data: {
+				title: `Case type ${RUN}`,
+				slug: `casetype-${RUN}`,
+				properties: { name: { type: 'string' } },
+			},
 		})
 		expect(typeSchema.status(), await typeSchema.text()).toBe(201)
 		typeSchemaId = String((await typeSchema.json()).id)
@@ -126,13 +154,25 @@ test.describe('a renamed case type reaches its cases', () => {
 			data: {
 				title: `Case ${RUN}`,
 				slug: `case-${RUN}`,
-				properties: { title: { type: 'string' }, caseType: { type: 'string' }, caseTypeName: { type: 'string' } },
+				properties: {
+					title: { type: 'string' },
+					caseType: { type: 'string' },
+					caseTypeName: { type: 'string' },
+				},
 				configuration: {
 					'x-openregister-references': {
-						caseType: { schema: `casetype-${RUN}`, mode: 'relatedObject', field: 'caseType' },
+						caseType: {
+							schema: `casetype-${RUN}`,
+							mode: 'relatedObject',
+							field: 'caseType',
+						},
 					},
 					'x-openregister-calculations': {
-						caseTypeName: { type: 'string', materialise: true, expression: { prop: '@ref.caseType.name' } },
+						caseTypeName: {
+							type: 'string',
+							materialise: true,
+							expression: { prop: '@ref.caseType.name' },
+						},
 					},
 				},
 			},
@@ -141,30 +181,41 @@ test.describe('a renamed case type reaches its cases', () => {
 		caseSchemaId = String((await caseSchema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Recompute ${RUN}`, slug: `recompute-${RUN}`, schemas: [Number(typeSchemaId), Number(caseSchemaId)] },
+			data: {
+				title: `Recompute ${RUN}`,
+				slug: `recompute-${RUN}`,
+				schemas: [Number(typeSchemaId), Number(caseSchemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		// AND a case type with as many cases as one save refreshes.
-		const caseType = await admin.post(`${API}/objects/${registerId}/${typeSchemaId}`, { data: { name: OLD_NAME } })
+		const caseType = await admin.post(
+			`${API}/objects/${registerId}/${typeSchemaId}`,
+			{ data: { name: OLD_NAME } },
+		)
 		expect(caseType.ok(), await caseType.text()).toBeTruthy()
 		const typeBody = await caseType.json()
 		caseTypeUuid = String(typeBody['@self']?.id ?? typeBody.id ?? typeBody.uuid)
 
 		// The first case alone: it creates the magic table, which parallel first writes race for.
-		const createCase = (i: number) => admin.post(
-			`${API}/objects/${registerId}/${caseSchemaId}`,
-			{ data: { title: `Boom ${i}`, caseType: caseTypeUuid } },
-		)
+		const createCase = (i: number) =>
+			admin.post(`${API}/objects/${registerId}/${caseSchemaId}`, {
+				data: { title: `Boom ${i}`, caseType: caseTypeUuid },
+			})
 		const opening = await createCase(0)
 		expect(opening.ok(), await opening.text()).toBeTruthy()
 		const openingBody = await opening.json()
-		cases.push(String(openingBody['@self']?.id ?? openingBody.id ?? openingBody.uuid))
+		cases.push(
+			String(openingBody['@self']?.id ?? openingBody.id ?? openingBody.uuid),
+		)
 
 		for (let start = 1; start < CASES; start += 20) {
 			const batch = await Promise.all(
-				Array.from({ length: Math.min(20, CASES - start) }, (_, i) => createCase(start + i)),
+				Array.from({ length: Math.min(20, CASES - start) }, (_, i) =>
+					createCase(start + i),
+				),
 			)
 			for (const res of batch) {
 				expect(res.ok(), await res.text()).toBeTruthy()
@@ -172,15 +223,27 @@ test.describe('a renamed case type reaches its cases', () => {
 				cases.push(String(body['@self']?.id ?? body.id ?? body.uuid))
 			}
 		}
-		const first = await admin.get(`${API}/objects/${registerId}/${caseSchemaId}/${cases[0]}`)
-		expect((await first.json()).caseTypeName, 'a case materialises the type name at save').toBe(OLD_NAME)
+		const first = await admin.get(
+			`${API}/objects/${registerId}/${caseSchemaId}/${cases[0]}`,
+		)
+		expect(
+			(await first.json()).caseTypeName,
+			'a case materialises the type name at save',
+		).toBe(OLD_NAME)
 
-		const before = await admin.get(`${API}/operations/runs`, { params: { job: JOB, limit: 1 } })
+		const before = await admin.get(`${API}/operations/runs`, {
+			params: { job: JOB, limit: 1 },
+		})
 		expect(before.ok(), await before.text()).toBeTruthy()
-		const lastBefore = Number(((await before.json()).results?.[0] as JobRunRow | undefined)?.id ?? 0)
+		const lastBefore = Number(
+			((await before.json()).results?.[0] as JobRunRow | undefined)?.id ?? 0,
+		)
 
 		// WHEN the case type is renamed.
-		const renamed = await admin.put(`${API}/objects/${registerId}/${typeSchemaId}/${caseTypeUuid}`, { data: { name: NEW_NAME } })
+		const renamed = await admin.put(
+			`${API}/objects/${registerId}/${typeSchemaId}/${caseTypeUuid}`,
+			{ data: { name: NEW_NAME } },
+		)
 		expect(renamed.ok(), await renamed.text()).toBeTruthy()
 
 		// THEN one recompute run is recorded once cron has picked it up.
@@ -188,29 +251,53 @@ test.describe('a renamed case type reaches its cases', () => {
 		const deadline = Date.now() + 300_000
 		while (Date.now() < deadline && run === undefined) {
 			await tickRecompute(admin, registerId)
-			const res = await admin.get(`${API}/operations/runs`, { params: { job: JOB, limit: 20 } })
+			const res = await admin.get(`${API}/operations/runs`, {
+				params: { job: JOB, limit: 20 },
+			})
 			expect(res.ok(), await res.text()).toBeTruthy()
 			// The runs list names no register, so this spec's run is the one that touched its 200 cases.
 			run = ((await res.json()).results ?? []).find(
-				(row: JobRunRow) => Number(row.id) > lastBefore && row.outcome === 'completed' && Number(row.details?.touched) === CASES,
+				(row: JobRunRow) =>
+					Number(row.id) > lastBefore
+					&& row.outcome === 'completed'
+					&& Number(row.details?.touched) === CASES,
 			)
-			if (run === undefined) await new Promise((resolve) => setTimeout(resolve, 2_000))
+			if (run === undefined)
+				await new Promise((resolve) => setTimeout(resolve, 2_000))
 		}
 		expect(run, 'no recompute run was recorded after the rename').toBeDefined()
 		expect(run?.details?.failed, JSON.stringify(run)).toEqual([])
 
 		// AND every case reads the new name, and a filter on it finds them all.
-		const last = await admin.get(`${API}/objects/${registerId}/${caseSchemaId}/${cases[CASES - 1]}`)
+		const last = await admin.get(
+			`${API}/objects/${registerId}/${caseSchemaId}/${cases[CASES - 1]}`,
+		)
 		expect((await last.json()).caseTypeName).toBe(NEW_NAME)
-		const found = await admin.get(`${API}/objects/${registerId}/${caseSchemaId}`, { params: { caseTypeName: NEW_NAME, _limit: 1 } })
+		const found = await admin.get(
+			`${API}/objects/${registerId}/${caseSchemaId}`,
+			{ params: { caseTypeName: NEW_NAME, _limit: 1 } },
+		)
 		expect(found.ok(), await found.text()).toBeTruthy()
-		expect(Number((await found.json()).total), 'not every case is found under the new name').toBe(CASES)
+		expect(
+			Number((await found.json()).total),
+			'not every case is found under the new name',
+		).toBe(CASES)
 
 		// AND the run shows in the console's run history.
-		const runsLoaded = page.waitForResponse((resp) => /\/operations\/runs\?/.test(resp.url()) && resp.request().method() === 'GET')
+		const runsLoaded = page.waitForResponse(
+			(resp) =>
+				/\/operations\/runs\?/.test(resp.url())
+				&& resp.request().method() === 'GET',
+		)
 		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
 		expect((await runsLoaded).status()).toBe(200)
-		const history = page.locator('section', { has: page.getByRole('heading', { name: /Run history|Uitvoergeschiedenis/ }) })
-		await expect(history.getByText(/CalculationRecomputeJob/).first()).toBeVisible({ timeout: 30_000 })
+		const history = page.locator('section', {
+			has: page.getByRole('heading', {
+				name: /Run history|Uitvoergeschiedenis/,
+			}),
+		})
+		await expect(
+			history.getByText(/CalculationRecomputeJob/).first(),
+		).toBeVisible({ timeout: 30_000 })
 	})
 })

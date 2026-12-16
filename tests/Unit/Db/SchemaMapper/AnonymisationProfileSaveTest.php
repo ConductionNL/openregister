@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
 /**
  * ArchivalDeclarationRefusals::checkAnonymisationProfile().
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ArchivalDeclarationRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationPlanner::class)]
 #[CoversClass(ArchivalDeclarationChecksListener::class)]

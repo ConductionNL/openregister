@@ -77,6 +77,7 @@ class BulkJobReversal implements BulkJobReversalInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function reverse(ReversalRequest $request): BulkJob {
 		$original = $request->original;
 		$this->assertReversible(job: $original);

@@ -125,6 +125,18 @@ class DepartmentMatrixValidator {
 			return [['code' => 'matrix.not-object', 'message' => 'authorization.matrix must be an object.']];
 		}
 
+		return $this->matrixFindings(matrix: $matrix, properties: $properties);
+	}//end validate()
+
+	/**
+	 * The findings of a declared matrix object: its field, its user source, then its rows.
+	 *
+	 * @param array<string, mixed> $matrix     The matrix.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return array<int, array{code: string, message: string}> The findings.
+	 */
+	private function matrixFindings(array $matrix, array $properties): array {
 		$field = trim((string)($matrix['field'] ?? ''));
 		$findings = $this->fieldFindings(field: $field, properties: $properties);
 
@@ -134,7 +146,19 @@ class DepartmentMatrixValidator {
 			$findings,
 			$this->rowsFindings(matrix: $matrix, shape: new MatrixShape(properties: $properties, field: $field))
 		);
-	}//end validate()
+	}//end matrixFindings()
+
+	/**
+	 * One finding.
+	 *
+	 * @param string $code    The finding's code.
+	 * @param string $message The finding in plain words.
+	 *
+	 * @return array{code: string, message: string} The finding.
+	 */
+	private static function finding(string $code, string $message): array {
+		return ['code' => $code, 'message' => $message];
+	}//end finding()
 
 	/**
 	 * The findings on the field a matrix keys on.
@@ -242,20 +266,15 @@ class DepartmentMatrixValidator {
 	 */
 	private function validateUserSource(mixed $source): array {
 		if (is_array($source) === false) {
-			return [
-				[
-					'code' => 'matrix.no-user-source',
-					'message' => 'A matrix must declare where a user\'s own values come from.',
-				],
-			];
+			return [self::finding(code: 'matrix.no-user-source', message: 'A matrix must declare where a user\'s own values come from.')];
 		}
 
 		if ($this->declaresAUserSource(source: $source) === false) {
 			return [
-				[
-					'code' => 'matrix.bad-user-source',
-					'message' => 'userSource must declare groups: true, a groupPrefix, or a schema and property pair.',
-				],
+				self::finding(
+					code: 'matrix.bad-user-source',
+					message: 'userSource must declare groups: true, a groupPrefix, or a schema and property pair.'
+				),
 			];
 		}
 
@@ -305,15 +324,24 @@ class DepartmentMatrixValidator {
 		foreach ($rows as $index => $row) {
 			$findings = array_merge($findings, $this->rowFindings(row: $row, index: $index));
 			if (is_array($row) === true) {
-				$findings = array_merge(
-					$findings,
-					$this->whereFindings(row: $row, run: new MatrixRowRun(name: 'Row ' . (string)$index, shape: $shape))
-				);
+				$findings = array_merge($findings, $this->whereFindings(row: $row, run: self::runOf(index: $index, shape: $shape)));
 			}
-		}//end foreach
+		}
 
 		return $findings;
 	}//end validateRows()
+
+	/**
+	 * The run of one row: its name in messages and the matrix shape.
+	 *
+	 * @param int|string  $index The row's index.
+	 * @param MatrixShape $shape The schema's properties and the matrix field.
+	 *
+	 * @return MatrixRowRun The run.
+	 */
+	private static function runOf(int|string $index, MatrixShape $shape): MatrixRowRun {
+		return new MatrixRowRun(name: 'Row ' . (string)$index, shape: $shape);
+	}//end runOf()
 
 	/**
 	 * Findings for ONE row.
@@ -479,18 +507,15 @@ class DepartmentMatrixValidator {
 	private function whereKeyNameFinding(string $key, MatrixRowRun $run): ?array {
 		$name = $run->name;
 		if ($key === $run->shape->field) {
-			return [
-				'code' => 'matrix.where-repeats-field',
-				'message' => $name . ': where repeats the matrix field "' . $key . '".',
-			];
+			return self::finding(code: 'matrix.where-repeats-field', message: $name . ': where repeats the matrix field "' . $key . '".');
 		}
 
 		if (array_key_exists($key, $run->shape->properties) === false && in_array($key, self::WHERE_METADATA_FIELDS, true) === false) {
-			return [
-				'code' => 'matrix.where-unknown-field',
-				'message' => $name . ': where names "' . $key . '", which is neither a property of this schema nor '
-					. implode(' or ', self::WHERE_METADATA_FIELDS) . '.',
-			];
+			return self::finding(
+				code: 'matrix.where-unknown-field',
+				message: $name . ': where names "' . $key . '", which is neither a property of this schema nor '
+					. implode(' or ', self::WHERE_METADATA_FIELDS) . '.'
+			);
 		}
 
 		return null;

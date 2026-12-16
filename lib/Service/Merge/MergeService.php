@@ -248,6 +248,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
 	 */
+	#[\Override]
 	public function previewMerge(string $from, string $into): array {
 		$pair       = $this->previewPair(from: $from, into: $into);
 		$config     = $pair->config;
@@ -329,6 +330,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
 	 */
+	#[\Override]
 	public function merge(MergeInstruction $instruction, ?array $decisions = null): array {
 		$run            = $this->startMerge(instruction: $instruction);
 		$run->overrides = $this->decidedOverrides(run: $run, decisions: $decisions);
@@ -405,7 +407,7 @@ class MergeService implements ObjectMergerInterface {
 		if ($plan->exceedsCap === true) {
 			throw new RuntimeException(
 				sprintf(
-					'"%s" is referenced from more than %d places. Merge it with a bulk job instead.',
+					'"%s" is referenced from more than %s places. Merge it with a bulk job instead.',
 					$run->instruction->from,
 					$plan->cap
 				)
@@ -803,6 +805,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array {
 		$operationEntity    = $this->mergeOperation(mergeOperationId: $mergeOperationId);
 		$operation          = $operationEntity->getObject();
@@ -1960,11 +1963,18 @@ class MergeService implements ObjectMergerInterface {
 		$choices = [];
 		foreach ($this->offerableProperties(pair: $pair) as $property) {
 			$fromResolver       = array_key_exists($property, $goldenRecord);
+			$proposed     = ($intoData[$property] ?? null);
+			$proposedFrom = 'into';
+			if ($fromResolver === true) {
+				$proposed     = $goldenRecord[$property];
+				$proposedFrom = 'resolver';
+			}
+
 			$choices[$property] = [
 				'from' => ($fromData[$property] ?? null),
 				'into' => ($intoData[$property] ?? null),
-				'proposed' => ($fromResolver === true ? $goldenRecord[$property] : ($intoData[$property] ?? null)),
-				'proposedFrom' => ($fromResolver === true ? 'resolver' : 'into'),
+				'proposed' => $proposed,
+				'proposedFrom' => $proposedFrom,
 			];
 		}
 

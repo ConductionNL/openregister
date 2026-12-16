@@ -18,6 +18,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Object\BulkCacheInvalidator
  * @uses   \OCA\OpenRegister\Service\Object\SavedScopeIds
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BulkCacheInvalidatorTest extends TestCase {
 	public function testBulkSaveWithNothingAffectedClearsNothing(): void {

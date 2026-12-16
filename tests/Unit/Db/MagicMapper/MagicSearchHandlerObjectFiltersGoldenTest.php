@@ -58,6 +58,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses \OCA\OpenRegister\Db\MagicMapper\TypedColumnRef
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\TranslatableValueMatch
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicSearchHandlerObjectFiltersGoldenTest extends TestCase {
 

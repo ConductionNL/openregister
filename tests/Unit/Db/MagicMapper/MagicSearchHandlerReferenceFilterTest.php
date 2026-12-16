@@ -53,6 +53,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Service\Query\ReferencedField
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicSearchHandlerReferenceFilterTest extends TestCase {
 

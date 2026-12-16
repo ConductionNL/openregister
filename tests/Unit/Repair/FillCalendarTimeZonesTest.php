@@ -48,6 +48,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class FillCalendarTimeZonesTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
@@ -191,7 +195,7 @@ class FillCalendarTimeZonesTest extends TestCase {
 		);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[FillCalendarTimeZones] Working calendar not given a time zone: validation failed',
-			['calendar' => 'c-1', 'slug' => 'broken']
+			['calendar' => 'c-1', 'register' => null, 'schema' => null]
 		);
 		$this->output->expects($this->once())->method('info')->with('1 of 2 working calendars without a time zone now use Europe/Amsterdam.');
 

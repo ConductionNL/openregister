@@ -137,12 +137,25 @@ class OwnedWebhookView {
 			return $this->refuse(webhook: $webhook, reason: 'only object created, updated and deleted events are delivered to an owned webhook');
 		}
 
+		return $this->ownedEventView(webhook: $webhook, event: $event, owner: $owner);
+	}//end view()
+
+	/**
+	 * A delivered event of an owned webhook: a deletion carries only identifiers, anything else the object as the owner reads it.
+	 *
+	 * @param Webhook      $webhook The webhook.
+	 * @param WebhookEvent $event   A create, update or delete event.
+	 * @param IUser        $owner   The owner, who may own it.
+	 *
+	 * @return WebhookEvent|null The event as delivered, or null when it is refused.
+	 */
+	private function ownedEventView(Webhook $webhook, WebhookEvent $event, IUser $owner): ?WebhookEvent {
 		if ($event->name === ObjectDeletedEvent::class) {
 			return new WebhookEvent(name: $event->name, payload: array_intersect_key($event->payload, array_flip(self::IDENTIFIERS)));
 		}
 
 		return $this->asOwnerSeesIt(webhook: $webhook, event: $event, owner: $owner);
-	}//end view()
+	}//end ownedEventView()
 
 	/**
 	 * Whether an owned webhook may be delivered to before its payload is built.
@@ -175,16 +188,8 @@ class OwnedWebhookView {
 	 */
 	private function ownerWhoMayOwn(Webhook $webhook, string $ownerId): ?IUser {
 		$owner = $this->users->get($ownerId);
-		$why   = null;
-		if ($owner === null) {
-			$why = 'its owner no longer exists';
-		} elseif ($owner->isEnabled() === false) {
-			$why = 'its owner is disabled';
-		} elseif ($this->mayOwn(owner: $owner) === false) {
-			$why = 'its owner no longer holds ' . self::RIGHT;
-		}
-
-		if ($why === null) {
+		$why   = $this->whyMayNotOwn(owner: $owner);
+		if ($why === '') {
 			return $owner;
 		}
 
@@ -192,6 +197,29 @@ class OwnedWebhookView {
 
 		return null;
 	}//end ownerWhoMayOwn()
+
+	/**
+	 * Why an owner may not own a webhook.
+	 *
+	 * @param IUser|null $owner The owner, or null when the account is gone.
+	 *
+	 * @return string The reason, or '' when the owner may own it.
+	 */
+	private function whyMayNotOwn(?IUser $owner): string {
+		if ($owner === null) {
+			return 'its owner no longer exists';
+		}
+
+		if ($owner->isEnabled() === false) {
+			return 'its owner is disabled';
+		}
+
+		if ($this->mayOwn(owner: $owner) === false) {
+			return 'its owner no longer holds ' . self::RIGHT;
+		}
+
+		return '';
+	}//end whyMayNotOwn()
 
 	/**
 	 * Whether the owner holds the right; an unreadable matrix answers no.

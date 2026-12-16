@@ -22,12 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * The short paths of NotSuppliedHandler::excuse().
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(NotSuppliedHandler::class)]
 final class NotSuppliedHandlerTailTest extends TestCase {
 

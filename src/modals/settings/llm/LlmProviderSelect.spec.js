@@ -18,11 +18,12 @@ jest.mock('@nextcloud/vue', () => {
 			props: ['modelValue', 'options', 'inputLabel', 'placeholder', 'label'],
 			emits: ['update:modelValue'],
 			setup(props, { slots }) {
-				return () => render(
-					'div',
-					{ class: 'nc-select' },
-					props.options.map((option) => slots.option(option)),
-				)
+				return () =>
+					render(
+						'div',
+						{ class: 'nc-select' },
+						props.options.map((option) => slots.option(option)),
+					)
 			},
 		},
 	}
@@ -61,10 +62,12 @@ describe('LlmProviderSelect', () => {
 			'For vector embeddings and semantic search',
 		)
 		expect(
-			wrapper.findAll('.provider-option').map((option) => [
-				option.find('strong').text(),
-				option.find('small').text(),
-			]),
+			wrapper
+				.findAll('.provider-option')
+				.map((option) => [
+					option.find('strong').text(),
+					option.find('small').text(),
+				]),
 		).toEqual([
 			['OpenAI', 'GPT models'],
 			['Ollama', 'Local models'],

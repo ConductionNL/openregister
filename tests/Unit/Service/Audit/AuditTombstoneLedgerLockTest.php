@@ -38,6 +38,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\AuditTombstoneLedger
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuditTombstoneLedgerLockTest extends TestCase {
 

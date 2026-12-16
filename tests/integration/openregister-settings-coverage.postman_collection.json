@@ -1573,7 +1573,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1620,7 +1626,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1667,7 +1679,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1714,7 +1732,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1761,7 +1785,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1808,7 +1838,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1855,7 +1891,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1902,7 +1944,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1949,7 +1997,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -1996,7 +2050,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2043,7 +2103,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2090,7 +2156,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2137,7 +2209,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2184,7 +2262,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2231,7 +2315,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2278,7 +2368,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2325,7 +2421,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2372,7 +2474,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2419,7 +2527,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2466,7 +2580,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2513,7 +2633,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2560,7 +2686,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2607,7 +2739,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2654,7 +2792,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2701,7 +2845,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2748,7 +2898,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2795,7 +2951,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2842,7 +3004,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2889,7 +3057,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2936,7 +3110,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -2988,7 +3168,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3023,7 +3209,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3058,7 +3250,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3093,7 +3291,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3128,7 +3332,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3163,7 +3373,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3198,7 +3414,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3233,7 +3455,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3268,7 +3496,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3303,7 +3537,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3338,7 +3578,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3373,7 +3619,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3408,7 +3660,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3443,7 +3701,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3478,7 +3742,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3513,7 +3783,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3548,7 +3824,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3583,7 +3865,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3618,7 +3906,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3653,7 +3947,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3688,7 +3988,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3723,7 +4029,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3758,7 +4070,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3793,7 +4111,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3828,7 +4152,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3863,7 +4193,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3898,7 +4234,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3933,7 +4275,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -3968,7 +4316,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -4003,7 +4357,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));"
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -5812,7 +6172,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -5863,7 +6229,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -5914,7 +6286,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -5965,7 +6343,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6016,7 +6400,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6067,7 +6457,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6118,7 +6514,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6169,7 +6571,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6220,7 +6628,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6271,7 +6685,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6322,7 +6742,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6373,7 +6799,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6424,7 +6856,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6475,7 +6913,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6526,7 +6970,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6577,7 +7027,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6628,7 +7084,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6679,7 +7141,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6730,7 +7198,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6781,7 +7255,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6832,7 +7312,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6883,7 +7369,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6934,7 +7426,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -6985,7 +7483,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7036,7 +7540,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7087,7 +7597,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7138,7 +7654,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7189,7 +7711,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7240,7 +7768,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7291,7 +7825,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7342,7 +7882,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7393,7 +7939,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7444,7 +7996,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7495,7 +8053,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7546,7 +8110,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7597,7 +8167,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7648,7 +8224,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7699,7 +8281,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7750,7 +8338,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7801,7 +8395,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7852,7 +8452,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7903,7 +8509,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -7954,7 +8566,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8005,7 +8623,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8056,7 +8680,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8107,7 +8737,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));"
+									"pm.test('403, nothing changed', () => pm.response.to.have.status(403));",
+									"pm.test('refusal body is a problem document with 403 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(403);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8163,7 +8799,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8202,7 +8844,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8241,7 +8889,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8280,7 +8934,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8319,7 +8979,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8358,7 +9024,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8397,7 +9069,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8436,7 +9114,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8475,7 +9159,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8514,7 +9204,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8553,7 +9249,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8592,7 +9294,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8631,7 +9339,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8670,7 +9384,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8709,7 +9429,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8748,7 +9474,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8787,7 +9519,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8826,7 +9564,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8865,7 +9609,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8904,7 +9654,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8943,7 +9699,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -8982,7 +9744,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9021,7 +9789,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9060,7 +9834,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9099,7 +9879,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9138,7 +9924,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9177,7 +9969,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9216,7 +10014,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9255,7 +10059,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9294,7 +10104,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9333,7 +10149,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9372,7 +10194,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9411,7 +10239,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9450,7 +10284,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9489,7 +10329,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9528,7 +10374,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9567,7 +10419,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9606,7 +10464,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9645,7 +10509,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9684,7 +10554,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9723,7 +10599,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9762,7 +10644,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9801,7 +10689,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9840,7 +10734,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9879,7 +10779,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}
@@ -9918,7 +10824,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));"
+									"pm.test('401, nothing changed', () => pm.response.to.have.status(401));",
+									"pm.test('refusal body is a problem document with 401 and leaks no settings', () => {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status, 'problem status').to.equal(401);",
+									"    pm.expect(b.detail, 'detail').to.be.a('string').and.not.empty;",
+									"    pm.expect(Object.keys(b), 'only problem-document keys').to.be.a('array').that.satisfies(ks => ks.every(k => ['type','title','status','detail','instance','message','error'].includes(k)));",
+									"});"
 								]
 							}
 						}

@@ -70,7 +70,11 @@ if (!isDev) {
 	// stay self-contained too.
 	// `talkActions` runs on Talk's page and is added there as one script
 	// (TalkAppScriptListener), so it must not need a shared chunk either.
-	const selfContainedEntries = ['integrationGlobal', 'graphqlExplorer', 'talkActions']
+	const selfContainedEntries = [
+		'integrationGlobal',
+		'graphqlExplorer',
+		'talkActions',
+	]
 	// Entries whose own initial chunk keeps its node_modules instead of sending
 	// them to a shared vendor chunk. They run on another app's pages and need
 	// little at load: `filesSidebar` (every Files page and every page embedding
@@ -78,19 +82,28 @@ if (!isDev) {
 	// (every Mail page: Vue and @nextcloud/l10n; the panel itself is lazy). In
 	// the vendor group each could pull a shared vendor chunk onto those pages. Their lazy chunks still share code as before.
 	const leanInitialEntries = ['filesSidebar', 'mailSidebar']
-	const isLeanInitial = (chunk) => [...chunk.groupsIterable]
-		.some((group) => leanInitialEntries.includes(group.name))
+	const isLeanInitial = (chunk) =>
+		[...chunk.groupsIterable].some((group) =>
+			leanInitialEntries.includes(group.name),
+		)
 	const entriesOf = (group, seen = new Set()) => {
 		if (seen.has(group)) {
 			return []
 		}
 		seen.add(group)
 		const parents = [...group.parentsIterable]
-		return parents.length === 0 ? [group] : parents.flatMap((parent) => entriesOf(parent, seen))
+		return parents.length === 0
+			? [group]
+			: parents.flatMap((parent) => entriesOf(parent, seen))
 	}
-	const sharesChunks = (chunk) => [...chunk.groupsIterable]
-		.flatMap((group) => entriesOf(group))
-		.every((entry) => typeof entry.name === 'string' && !selfContainedEntries.includes(entry.name))
+	const sharesChunks = (chunk) =>
+		[...chunk.groupsIterable]
+			.flatMap((group) => entriesOf(group))
+			.every(
+				(entry) =>
+					typeof entry.name === 'string'
+					&& !selfContainedEntries.includes(entry.name),
+			)
 
 	// Vendor code is split per combination of entries that use it, NOT into one
 	// named chunk: a single `openregister-vendor` chunk held the node_modules of
@@ -104,7 +117,10 @@ if (!isDev) {
 			// demand does not grow the vendor chunk every page loads.
 			vendor: {
 				test: /[\\/]node_modules[\\/]/,
-				chunks: (chunk) => chunk.canBeInitial() && sharesChunks(chunk) && !isLeanInitial(chunk),
+				chunks: (chunk) =>
+					chunk.canBeInitial()
+					&& sharesChunks(chunk)
+					&& !isLeanInitial(chunk),
 				priority: 10,
 				reuseExistingChunk: true,
 			},
@@ -296,9 +312,16 @@ webpackConfig.resolve.alias = {
 	// module and a compiled SFC (the dashboard tile's widget grid).
 	...(useLocalLib
 		? {
-			'@conduction/nextcloud-vue/dist/esm/library-style.js$': path.join(localLib, 'css/index.css'),
-			'@conduction/nextcloud-vue/dist/esm/components/CnIntegrationWidgetGrid/CnIntegrationWidgetGrid.vue.js$': path.join(localLib, 'components/CnIntegrationWidgetGrid/CnIntegrationWidgetGrid.vue'),
-		}
+				'@conduction/nextcloud-vue/dist/esm/library-style.js$': path.join(
+					localLib,
+					'css/index.css',
+				),
+				'@conduction/nextcloud-vue/dist/esm/components/CnIntegrationWidgetGrid/CnIntegrationWidgetGrid.vue.js$':
+					path.join(
+						localLib,
+						'components/CnIntegrationWidgetGrid/CnIntegrationWidgetGrid.vue',
+					),
+			}
 		: {}),
 	...(useLocalLib ? { '@conduction/nextcloud-vue/dist/esm': localLib } : {}),
 	...(useLocalLib ? { '@conduction/nextcloud-vue': localLib } : {}),
@@ -423,30 +446,37 @@ webpackConfig.plugins = [new VueLoaderPlugin(), ...otherPlugins]
 // nextcloud-vue's stylesheet goes to css/nextcloud-vue.css, which
 // templates/index.php links, instead of the main bundle inserting it as text:
 // a linked sheet stays parsed between page loads.
-webpackConfig.plugins.push(new LibraryStylesheetCopy({ target: path.join(__dirname, 'css', 'nextcloud-vue.css') }))
+webpackConfig.plugins.push(
+	new LibraryStylesheetCopy({
+		target: path.join(__dirname, 'css', 'nextcloud-vue.css'),
+	}),
+)
 
 // js/openregister-page-chunks.json: route -> the lazy chunks of the view it
 // renders. templates/index.php carries the current route's chunks as script
 // tags ahead of the entry, so the view is installed before the app mounts and
 // paints in the entry's own task, instead of after Nextcloud core's
 // DOMContentLoaded work (scripts/page-chunks-manifest.js).
-webpackConfig.plugins.push(new PageChunksManifest({
-	registry: path.join(__dirname, 'src', 'registry.js'),
-	manifests: [
-		path.join(__dirname, 'src', 'manifest.json'),
-		...fs.readdirSync(path.join(__dirname, 'src', 'manifest.d'))
-			.filter((file) => file.endsWith('.json'))
-			.sort()
-			.map((file) => path.join(__dirname, 'src', 'manifest.d', file)),
-	],
-	entry: 'main',
-	filename: 'openregister-page-chunks.json',
-	// A view heavier than this (the Dashboard's charts, 1.1 MB; register
-	// detail, 1.6 MB) costs more parsing ahead of the entry than it saves:
-	// measured on the Dashboard, its total load got ~40 ms slower, while the
-	// index views (680-730 KB) painted their main region 60-105 ms earlier.
-	maxBytes: 900 * 1024,
-}))
+webpackConfig.plugins.push(
+	new PageChunksManifest({
+		registry: path.join(__dirname, 'src', 'registry.js'),
+		manifests: [
+			path.join(__dirname, 'src', 'manifest.json'),
+			...fs
+				.readdirSync(path.join(__dirname, 'src', 'manifest.d'))
+				.filter((file) => file.endsWith('.json'))
+				.sort()
+				.map((file) => path.join(__dirname, 'src', 'manifest.d', file)),
+		],
+		entry: 'main',
+		filename: 'openregister-page-chunks.json',
+		// A view heavier than this (the Dashboard's charts, 1.1 MB; register
+		// detail, 1.6 MB) costs more parsing ahead of the entry than it saves:
+		// measured on the Dashboard, its total load got ~40 ms slower, while the
+		// index views (680-730 KB) painted their main region 60-105 ms earlier.
+		maxBytes: 900 * 1024,
+	}),
+)
 
 // Force @nextcloud/dialogs to resolve from this app's node_modules, preventing
 // a nested copy from a sibling checkout leaking in. v7 is exports-map-only, so
@@ -482,9 +512,13 @@ webpackConfig.resolve.alias['@nextcloud/dialogs$'] = path.resolve(
 const KEPT_STATIC_ASSETS = ['openregister-push-', 'openregister-flow-operator']
 // The global script is emitted by its own compilation (below) into the same
 // js/ folder: each compilation cleans only its own files.
-const isGlobalScriptAsset = (asset) => asset.startsWith('openregister-integration-global') || asset.startsWith('openregister-global-')
+const isGlobalScriptAsset = (asset) =>
+	asset.startsWith('openregister-integration-global')
+	|| asset.startsWith('openregister-global-')
 webpackConfig.output.clean = {
-	keep: (asset) => isGlobalScriptAsset(asset) || KEPT_STATIC_ASSETS.some((name) => asset.includes(name)),
+	keep: (asset) =>
+		isGlobalScriptAsset(asset)
+		|| KEPT_STATIC_ASSETS.some((name) => asset.includes(name)),
 }
 
 // Code-splitting (frontend-code-splitting-and-fetch-efficiency): dynamically
@@ -526,32 +560,34 @@ const globalConfig = {
 	// by IntegrationGlobalScriptListener with Util::addInitScript.
 	plugins: [
 		new VueLoaderPlugin(),
-		...webpackConfig.plugins.filter((p) => !(p instanceof VueLoaderPlugin) && p.constructor !== Object),
+		...webpackConfig.plugins.filter(
+			(p) => !(p instanceof VueLoaderPlugin) && p.constructor !== Object,
+		),
 	],
 	optimization: {
 		...webpackConfig.optimization,
 		...(isDev
 			? {}
 			: {
-				splitChunks: {
-					chunks: 'async',
-					cacheGroups: {
-						default: false,
-						defaultVendors: false,
-						vendor: {
-							// Modules two or more lazy chunks share (src/shims too:
-							// the floating-ui shim was copied into each). A module
-							// one chunk uses stays in it, so the reader's l10n
-							// catalogue, loaded at boot, stays its own small chunk.
-							test: /[\\/](node_modules|src[\\/]shims)[\\/]/,
-							name: 'lazy-vendor',
-							chunks: 'async',
-							minChunks: 2,
-							enforce: true,
+					splitChunks: {
+						chunks: 'async',
+						cacheGroups: {
+							default: false,
+							defaultVendors: false,
+							vendor: {
+								// Modules two or more lazy chunks share (src/shims too:
+								// the floating-ui shim was copied into each). A module
+								// one chunk uses stays in it, so the reader's l10n
+								// catalogue, loaded at boot, stays its own small chunk.
+								test: /[\\/](node_modules|src[\\/]shims)[\\/]/,
+								name: 'lazy-vendor',
+								chunks: 'async',
+								minChunks: 2,
+								enforce: true,
+							},
 						},
 					},
-				},
-			}),
+				}),
 	},
 }
 

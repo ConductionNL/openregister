@@ -144,13 +144,47 @@ final class ConditionGroupParser {
 	 * @throws ConditionGroupException When the group is malformed or too deep.
 	 */
 	private function group(array $node, string $path, int $depth): ConditionGroup {
+		$this->assertDepth(path: $path, depth: $depth);
+		$type = $this->groupType(node: $node, path: $path);
+
+		$parsed = [];
+		foreach ($this->groupChildren(node: $node, path: $path) as $index => $child) {
+			$parsed[] = $this->child(node: $child, path: $path . '.children[' . $index . ']', depth: $depth);
+		}
+
+		return new ConditionGroup(type: $type, children: $parsed, path: $path);
+	}//end group()
+
+	/**
+	 * Refuse a group nested deeper than MAX_DEPTH.
+	 *
+	 * @param string $path  The node's path.
+	 * @param int    $depth How many groups deep this node is (the root is 1).
+	 *
+	 * @return void
+	 *
+	 * @throws ConditionGroupException When the group is too deep.
+	 */
+	private function assertDepth(string $path, int $depth): void {
 		if ($depth > self::MAX_DEPTH) {
 			throw new ConditionGroupException(
 				message: sprintf('A condition group is nested deeper than %d groups.', self::MAX_DEPTH),
 				path: $path
 			);
 		}
+	}//end assertDepth()
 
+	/**
+	 * A group node's "type": AND or OR.
+	 *
+	 * @param array<string, mixed> $node The group node.
+	 * @param string               $path The node's path.
+	 *
+	 * @return string The group type.
+	 *
+	 * @throws ConditionGroupException When the type is neither AND nor OR.
+	 */
+	private function groupType(array $node, string $path): string {
 		$type = ($node['type'] ?? null);
 		if ($type !== ConditionGroup::TYPE_AND && $type !== ConditionGroup::TYPE_OR) {
 			throw new ConditionGroupException(
@@ -159,6 +193,20 @@ final class ConditionGroupParser {
 			);
 		}
 
+		return $type;
+	}//end groupType()
+
+	/**
+	 * A group node's "children": a non-empty list.
+	 *
+	 * @param array<string, mixed> $node The group node.
+	 * @param string               $path The node's path.
+	 *
+	 * @return array<int, mixed> The children.
+	 *
+	 * @throws ConditionGroupException When the children are missing, empty or not a list.
+	 */
+	private function groupChildren(array $node, string $path): array {
 		$children = ($node['children'] ?? null);
 		if (is_array($children) === false || $children === [] || array_is_list($children) === false) {
 			throw new ConditionGroupException(
@@ -167,13 +215,8 @@ final class ConditionGroupParser {
 			);
 		}
 
-		$parsed = [];
-		foreach ($children as $index => $child) {
-			$parsed[] = $this->child(node: $child, path: $path . '.children[' . $index . ']', depth: $depth);
-		}
-
-		return new ConditionGroup(type: $type, children: $parsed, path: $path);
-	}//end group()
+		return $children;
+	}//end groupChildren()
 
 	/**
 	 * Validate one child: a nested group when it carries a "type", else a leaf.
@@ -209,18 +252,8 @@ final class ConditionGroupParser {
 	 * @throws ConditionGroupException When the leaf names no field or an unknown operator.
 	 */
 	private function leaf(array $node, string $path): ConditionLeaf {
-		$field = ($node['field'] ?? null);
-		if (is_string($field) === false || trim($field) === '') {
-			throw new ConditionGroupException(message: 'A condition leaf needs a "field".', path: $path);
-		}
-
-		$operator = ($node['operator'] ?? self::OPERATOR_EQ);
-		if (in_array($operator, self::OPERATORS, true) === false) {
-			throw new ConditionGroupException(
-				message: sprintf('"%s" is not a condition operator.', $this->printable(operator: $operator)),
-				path: $path
-			);
-		}
+		$field = $this->leafField(node: $node, path: $path);
+		$operator = $this->leafOperator(node: $node, path: $path);
 
 		// `isnull` is the one operator that carries no value; every other
 		// operator needs one, so its absence is caught here rather than in the
@@ -236,6 +269,47 @@ final class ConditionGroupParser {
 			path: $path
 		);
 	}//end leaf()
+
+	/**
+	 * A leaf node's "field": a non-blank string.
+	 *
+	 * @param array<string, mixed> $node The leaf node.
+	 * @param string               $path The leaf's path.
+	 *
+	 * @return string The field.
+	 *
+	 * @throws ConditionGroupException When the leaf names no field.
+	 */
+	private function leafField(array $node, string $path): string {
+		$field = ($node['field'] ?? null);
+		if (is_string($field) === false || trim($field) === '') {
+			throw new ConditionGroupException(message: 'A condition leaf needs a "field".', path: $path);
+		}
+
+		return $field;
+	}//end leafField()
+
+	/**
+	 * A leaf node's "operator", `eq` when absent.
+	 *
+	 * @param array<string, mixed> $node The leaf node.
+	 * @param string               $path The leaf's path.
+	 *
+	 * @return string The operator.
+	 *
+	 * @throws ConditionGroupException When the operator is unknown.
+	 */
+	private function leafOperator(array $node, string $path): string {
+		$operator = ($node['operator'] ?? self::OPERATOR_EQ);
+		if (in_array($operator, self::OPERATORS, true) === false) {
+			throw new ConditionGroupException(
+				message: sprintf('"%s" is not a condition operator.', $this->printable(operator: $operator)),
+				path: $path
+			);
+		}
+
+		return $operator;
+	}//end leafOperator()
 
 	/**
 	 * A rejected operator as text for the message: the value itself when it is

@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicColumnAdderTest extends TestCase {
 

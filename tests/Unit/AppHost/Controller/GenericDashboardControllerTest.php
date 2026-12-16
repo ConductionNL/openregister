@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Controller;
 
 use OCA\OpenRegister\AppHost\Controller\GenericDashboardController;
+use OCA\OpenRegister\AppHost\Service\AppHostSettingsService;
 use OCA\OpenRegister\AppHost\Service\PublicPageResolver;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
@@ -30,8 +31,53 @@ use PHPUnit\Framework\TestCase;
  * the shell anonymously only for a declared public path.
  */
 class GenericDashboardControllerTest extends TestCase {
-	private function controller(?PublicPageResolver $resolver = null, ?IInitialState $state = null): GenericDashboardController {
-		return new GenericDashboardController('leafapp', $this->createMock(IRequest::class), $resolver, $state);
+	private function controller(?PublicPageResolver $resolver = null, ?IInitialState $state = null, ?AppHostSettingsService $settings = null): GenericDashboardController {
+		return new GenericDashboardController('leafapp', $this->createMock(IRequest::class), $resolver, $state, $settings);
+	}
+
+	public function testPageHandsTheMergedFeatureTogglesToTheSpa(): void {
+		$settings = $this->createMock(AppHostSettingsService::class);
+		$settings->expects($this->once())->method('getFeatures')->willReturn(['gov-rekenkamer' => true, 'orders' => false]);
+
+		$state = $this->createMock(IInitialState::class);
+		$state->expects($this->once())->method('provideInitialState')->with('features', ['gov-rekenkamer' => true, 'orders' => false]);
+
+		$response = $this->controller(null, $state, $settings)->page();
+
+		$this->assertSame('index', $response->getTemplateName());
+	}
+
+	public function testCatchAllHandsTheFeatureTogglesToo(): void {
+		$settings = $this->createMock(AppHostSettingsService::class);
+		$settings->method('getFeatures')->willReturn(['orders' => true]);
+
+		$state = $this->createMock(IInitialState::class);
+		$state->expects($this->once())->method('provideInitialState')->with('features', ['orders' => true]);
+
+		$this->controller(null, $state, $settings)->catchAll();
+	}
+
+	public function testAppWithoutTogglesGetsNoFeatureState(): void {
+		$settings = $this->createMock(AppHostSettingsService::class);
+		$settings->method('getFeatures')->willReturn([]);
+
+		$state = $this->createMock(IInitialState::class);
+		$state->expects($this->never())->method('provideInitialState');
+
+		$this->controller(null, $state, $settings)->page();
+	}
+
+	public function testUnreadableTogglesStillOpenThePage(): void {
+		$settings = $this->createMock(AppHostSettingsService::class);
+		$settings->method('getFeatures')->willThrowException(new \RuntimeException('register configuration unreadable'));
+
+		$state = $this->createMock(IInitialState::class);
+		$state->expects($this->never())->method('provideInitialState');
+
+		$response = $this->controller(null, $state, $settings)->page();
+
+		$this->assertSame('leafapp', $response->getApp());
+		$this->assertSame('index', $response->getTemplateName());
 	}
 
 	public function testPageRendersLeafAppIndexTemplate(): void {

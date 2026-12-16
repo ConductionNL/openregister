@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Archival\MdtoElementCatalogue
  * @uses \OCA\OpenRegister\Service\Archival\MdtoMappingEntry
  * @uses \OCA\OpenRegister\Service\Archival\MdtoMappingRun
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArchivalDeclarationRefusalsTest extends TestCase {
 

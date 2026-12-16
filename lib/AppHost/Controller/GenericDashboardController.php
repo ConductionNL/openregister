@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Controller;
 
+use OCA\OpenRegister\AppHost\Service\AppHostSettingsService;
 use OCA\OpenRegister\AppHost\Service\PublicPageResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -42,6 +43,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
+use Throwable;
 
 /**
  * Generic SPA page + catch-all controller for AppHost-adopting apps.
@@ -65,13 +67,15 @@ class GenericDashboardController extends Controller {
 	 * @param string $appName The calling (leaf) app id, supplied by the alias closure.
 	 * @param IRequest $request HTTP request.
 	 * @param PublicPageResolver|null $publicPages Decides which paths open without a session.
-	 * @param IInitialState|null $initialState The leaf app's initial state, for the public flag.
+	 * @param IInitialState|null $initialState The leaf app's initial state, for the public flag and the feature toggles.
+	 * @param AppHostSettingsService|null $settings The leaf app's settings plane, for its merged feature toggles.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ?PublicPageResolver $publicPages = null,
 		private readonly ?IInitialState $initialState = null,
+		private readonly ?AppHostSettingsService $settings = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -86,8 +90,45 @@ class GenericDashboardController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function page(): TemplateResponse {
+		$this->provideFeatures();
+
 		return $this->renderIndex();
 	}//end page()
+
+	/**
+	 * Hand the app's merged feature toggles to the SPA as initial state `features`.
+	 *
+	 * The library's CnAppRoot reads that state (readFeatureState) to decide
+	 * `visibleIf.feature`; without it every toggle follows its manifest
+	 * default, so an admin's override on the settings plane never reached the
+	 * page of an app served by this controller (feature-toggle-surface 1.3b
+	 * left the provider to each leaf's page controller, and this one is the
+	 * page controller of every adopting leaf). An app that declares no toggle
+	 * gets no state, as before. A failure to read them is logged by the
+	 * settings plane's own reader and costs only the state: the client then
+	 * falls back to each toggle's failMode or default, and the page still opens.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 */
+	private function provideFeatures(): void {
+		if ($this->settings === null || $this->initialState === null) {
+			return;
+		}
+
+		try {
+			$features = $this->settings->getFeatures();
+		} catch (Throwable) {
+			return;
+		}
+
+		if ($features === []) {
+			return;
+		}
+
+		$this->initialState->provideInitialState('features', $features);
+	}//end provideFeatures()
 
 	/**
 	 * Serve the SPA for deep links (Vue history mode). Delegates to {@see page()}.

@@ -21,20 +21,37 @@ import { schemaStore } from '../../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
-	translate: (app, text, vars) => text.replace(/\{(\w+)\}/g, (all, name) => (vars && name in vars ? vars[name] : all)),
+	translate: (app, text, vars) =>
+		text.replace(/\{(\w+)\}/g, (all, name) =>
+			vars && name in vars ? vars[name] : all,
+		),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
-	NcAppContentDetails: { name: 'NcAppContentDetails', render() { return require('vue').h('div', this.$slots.default()) } },
+	NcAppContentDetails: {
+		name: 'NcAppContentDetails',
+		render() {
+			return require('vue').h('div', this.$slots.default())
+		},
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => null },
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
 		render() {
-			return require('vue').h('button', { onClick: () => this.$emit('click') }, this.$slots.default())
+			return require('vue').h(
+				'button',
+				{ onClick: () => this.$emit('click') },
+				this.$slots.default(),
+			)
 		},
 	},
-	NcSelect: { name: 'NcSelect', props: ['modelValue', 'inputLabel', 'options'], emits: ['update:modelValue', 'search'], render: () => null },
+	NcSelect: {
+		name: 'NcSelect',
+		props: ['modelValue', 'inputLabel', 'options'],
+		emits: ['update:modelValue', 'search'],
+		render: () => null,
+	},
 }))
 jest.mock('../../components/shared/SaveButton.vue', () => ({
 	__esModule: true,
@@ -42,11 +59,18 @@ jest.mock('../../components/shared/SaveButton.vue', () => ({
 		name: 'SaveButton',
 		emits: ['click'],
 		render() {
-			return require('vue').h('button', { class: 'save', onClick: () => this.$emit('click') }, 'Save')
+			return require('vue').h(
+				'button',
+				{ class: 'save', onClick: () => this.$emit('click') },
+				'Save',
+			)
 		},
 	},
 }))
-jest.mock('../../store/store.js', () => ({ __esModule: true, schemaStore: { saveSchema: jest.fn() } }))
+jest.mock('../../store/store.js', () => ({
+	__esModule: true,
+	schemaStore: { saveSchema: jest.fn() },
+}))
 jest.mock('../../services/rightsMatrix.js', () => ({
 	...jest.requireActual('../../services/rightsMatrix.js'),
 	fetchMatrixPreview: jest.fn(),
@@ -63,7 +87,10 @@ function schema() {
 	return {
 		id: 7,
 		title: 'Case',
-		properties: { department: { type: 'string', enum: ['VTH', 'Belastingen'] }, title: { type: 'string' } },
+		properties: {
+			department: { type: 'string', enum: ['VTH', 'Belastingen'] },
+			title: { type: 'string' },
+		},
 		authorization: {
 			read: ['admin'],
 			matrix: {
@@ -73,7 +100,12 @@ function schema() {
 				rows: [
 					{ value: 'VTH', group: 'handlers', actions: ['read', 'handle'] },
 					{ value: '$self', group: 'handlers', actions: ['read'] },
-					{ value: 'VTH', group: 'clerks', actions: ['read'], where: { status: 'open' } },
+					{
+						value: 'VTH',
+						group: 'clerks',
+						actions: ['read'],
+						where: { status: 'open' },
+					},
 				],
 			},
 		},
@@ -86,7 +118,14 @@ describe('rights matrix grid', () => {
 		expect(grid.values).toEqual(['VTH', 'Belastingen', '$self'])
 		expect(grid.groups).toEqual(['handlers'])
 		expect(grid.actions).toEqual(['read', 'update', 'handle', 'delete'])
-		expect(grid.kept).toEqual([{ value: 'VTH', group: 'clerks', actions: ['read'], where: { status: 'open' } }])
+		expect(grid.kept).toEqual([
+			{
+				value: 'VTH',
+				group: 'clerks',
+				actions: ['read'],
+				where: { status: 'open' },
+			},
+		])
 	})
 
 	it('writes the kept rows first, then one row per granting cell', () => {
@@ -94,12 +133,22 @@ describe('rights matrix grid', () => {
 		grid.cells[JSON.stringify(['Belastingen', 'handlers'])] = ['delete', 'read']
 		const { rows, cellsByRow } = rowsFromGrid(grid)
 		expect(rows).toEqual([
-			{ value: 'VTH', group: 'clerks', actions: ['read'], where: { status: 'open' } },
+			{
+				value: 'VTH',
+				group: 'clerks',
+				actions: ['read'],
+				where: { status: 'open' },
+			},
 			{ value: 'VTH', group: 'handlers', actions: ['read', 'handle'] },
 			{ value: 'Belastingen', group: 'handlers', actions: ['read', 'delete'] },
 			{ value: '$self', group: 'handlers', actions: ['read'] },
 		])
-		expect(cellsByRow).toEqual([null, '["VTH","handlers"]', '["Belastingen","handlers"]', '["$self","handlers"]'])
+		expect(cellsByRow).toEqual([
+			null,
+			'["VTH","handlers"]',
+			'["Belastingen","handlers"]',
+			'["$self","handlers"]',
+		])
 	})
 
 	it('changes authorization.matrix rows and nothing else', () => {
@@ -119,9 +168,12 @@ describe('rights matrix grid', () => {
 	})
 
 	it('puts a finding on the cell its row came from', () => {
-		const text = 'authorization.matrix: Row 1 grants no action. Row 0 names no role group. The matrix field "x" is not a property of this schema.'
+		const text =
+			'authorization.matrix: Row 1 grants no action. Row 0 names no role group. The matrix field "x" is not a property of this schema.'
 		expect(findingsByCell(text, [null, '["VTH","handlers"]'])).toEqual({
-			general: ['Row 0 names no role group. The matrix field "x" is not a property of this schema.'],
+			general: [
+				'Row 0 names no role group. The matrix field "x" is not a property of this schema.',
+			],
 			cells: { '["VTH","handlers"]': ['Row 1 grants no action.'] },
 		})
 	})
@@ -136,15 +188,24 @@ describe('SchemaRightsTab', () => {
 	it('renders one row per value and a checkbox per action', () => {
 		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
 		const rows = wrapper.findAll('table.rightsGrid tbody tr')
-		expect(rows.map((row) => row.find('th').text())).toEqual(['VTH', 'Belastingen', '$self'])
-		const checked = rows[0].findAll('input[type=checkbox]').map((box) => box.element.checked)
+		expect(rows.map((row) => row.find('th').text())).toEqual([
+			'VTH',
+			'Belastingen',
+			'$self',
+		])
+		const checked = rows[0]
+			.findAll('input[type=checkbox]')
+			.map((box) => box.element.checked)
 		expect(checked).toEqual([true, false, true, false])
 	})
 
 	it('saves the toggled cell through the schema store, only in the matrix', async () => {
 		schemaStore.saveSchema.mockResolvedValue({})
 		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
-		await wrapper.findAll('table.rightsGrid tbody tr')[1].findAll('input[type=checkbox]')[0].setValue(true)
+		await wrapper
+			.findAll('table.rightsGrid tbody tr')[1]
+			.findAll('input[type=checkbox]')[0]
+			.setValue(true)
 		await wrapper.find('button.save').trigger('click')
 		await flushPromises()
 
@@ -153,18 +214,33 @@ describe('SchemaRightsTab', () => {
 		const { authorization, ...rest } = sent
 		const { authorization: beforeAuthorization, ...beforeRest } = schema()
 		expect(rest).toEqual(beforeRest)
-		expect({ ...authorization, matrix: undefined }).toEqual({ ...beforeAuthorization, matrix: undefined })
-		expect(authorization.matrix.rows).toContainEqual({ value: 'Belastingen', group: 'handlers', actions: ['read'] })
+		expect({ ...authorization, matrix: undefined }).toEqual({
+			...beforeAuthorization,
+			matrix: undefined,
+		})
+		expect(authorization.matrix.rows).toContainEqual({
+			value: 'Belastingen',
+			group: 'handlers',
+			actions: ['read'],
+		})
 	})
 
 	it('answers a refusal next to the cell it names', async () => {
-		schemaStore.saveSchema.mockRejectedValue({ response: { data: { error: 'authorization.matrix: Row 1 names the action "x", which is not one this engine resolves.' } } })
+		schemaStore.saveSchema.mockRejectedValue({
+			response: {
+				data: {
+					error: 'authorization.matrix: Row 1 names the action "x", which is not one this engine resolves.',
+				},
+			},
+		})
 		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
 		await wrapper.find('button.save').trigger('click')
 		await flushPromises()
 
 		const firstCell = wrapper.findAll('table.rightsGrid tbody tr')[0].find('td')
-		expect(firstCell.find('.refusal').text()).toBe('Row 1 names the action "x", which is not one this engine resolves.')
+		expect(firstCell.find('.refusal').text()).toBe(
+			'Row 1 names the action "x", which is not one this engine resolves.',
+		)
 	})
 
 	it('previews the scopes for the chosen user', async () => {
@@ -172,7 +248,11 @@ describe('SchemaRightsTab', () => {
 			schema: 7,
 			user: 'alice',
 			values: ['VTH'],
-			scopes: { read: [{ group: 'handlers', match: { department: { $in: ['VTH'] } } }] },
+			scopes: {
+				read: [
+					{ group: 'handlers', match: { department: { $in: ['VTH'] } } },
+				],
+			},
 		})
 		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
 		const select = wrapper.findComponent({ name: 'NcSelect' })
@@ -205,7 +285,9 @@ describe('SchemaRightsTab, branches a refactor must keep', () => {
 
 	it('withdraws an action from a cell', async () => {
 		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
-		const box = wrapper.findAll('table.rightsGrid tbody tr')[0].findAll('input[type=checkbox]')[0]
+		const box = wrapper
+			.findAll('table.rightsGrid tbody tr')[0]
+			.findAll('input[type=checkbox]')[0]
 		await box.setValue(false)
 		expect(wrapper.vm.grid.cells['["VTH","handlers"]']).toEqual(['handle'])
 		expect(wrapper.vm.isGranted('["VTH","handlers"]', 'read')).toBe(false)
@@ -254,7 +336,9 @@ describe('SchemaRightsTab, branches a refactor must keep', () => {
 		wrapper.vm.grid.field = 'department'
 		wrapper.vm.groupPrefix = ' team: '
 		await wrapper.vm.save()
-		expect(schemaStore.saveSchema.mock.calls[0][0].authorization.matrix.userSource).toEqual({ groupPrefix: 'team:' })
+		expect(
+			schemaStore.saveSchema.mock.calls[0][0].authorization.matrix.userSource,
+		).toEqual({ groupPrefix: 'team:' })
 		expect(wrapper.vm.saving).toBe(false)
 	})
 
@@ -275,7 +359,9 @@ describe('SchemaRightsTab, branches a refactor must keep', () => {
 		schemaStore.saveSchema.mockRejectedValue({})
 		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
 		await wrapper.vm.save()
-		expect(wrapper.vm.generalFindings).toEqual(['The rights could not be saved.'])
+		expect(wrapper.vm.generalFindings).toEqual([
+			'The rights could not be saved.',
+		])
 		expect(wrapper.vm.cellFindings).toEqual({})
 		expect(wrapper.vm.saving).toBe(false)
 	})
@@ -290,7 +376,9 @@ describe('SchemaRightsTab, branches a refactor must keep', () => {
 	})
 
 	it('finds users, and none when the search fails', async () => {
-		searchUsers.mockResolvedValueOnce([{ id: 'a', label: 'a' }]).mockRejectedValueOnce(new Error('x'))
+		searchUsers
+			.mockResolvedValueOnce([{ id: 'a', label: 'a' }])
+			.mockRejectedValueOnce(new Error('x'))
 		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
 		await wrapper.vm.findUsers('a')
 		expect(wrapper.vm.userOptions).toEqual([{ id: 'a', label: 'a' }])
@@ -314,7 +402,10 @@ describe('SchemaRightsTab, branches a refactor must keep', () => {
 
 	it('lists scopes with where conditions, skips non-lists, and says when nothing is granted', async () => {
 		const wrapper = mount(SchemaRightsTab, { props: { schema: schema() } })
-		wrapper.vm.preview = { values: [], scopes: { read: [{ where: { a: 1 } }, { group: 'g' }], update: 'nope' } }
+		wrapper.vm.preview = {
+			values: [],
+			scopes: { read: [{ where: { a: 1 } }, { group: 'g' }], update: 'nope' },
+		}
 		expect(wrapper.vm.previewScopes).toEqual([
 			{ action: 'read', group: '', condition: '{"a":1}' },
 			{ action: 'read', group: 'g', condition: '{}' },
@@ -322,8 +413,12 @@ describe('SchemaRightsTab, branches a refactor must keep', () => {
 		wrapper.vm.preview = { values: [] }
 		await wrapper.vm.$nextTick()
 		expect(wrapper.vm.previewScopes).toEqual([])
-		expect(wrapper.find('[data-testid=matrix-preview]').text()).toContain('This matrix grants this user nothing.')
-		expect(wrapper.find('[data-testid=matrix-preview]').text()).toContain('Own values: -')
+		expect(wrapper.find('[data-testid=matrix-preview]').text()).toContain(
+			'This matrix grants this user nothing.',
+		)
+		expect(wrapper.find('[data-testid=matrix-preview]').text()).toContain(
+			'Own values: -',
+		)
 	})
 
 	it('labels known actions and passes unknown ones through', () => {

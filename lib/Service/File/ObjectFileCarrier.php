@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Service\File;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
 
 /**
@@ -56,6 +56,7 @@ class ObjectFileCarrier implements ObjectFileCarrierInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
+	#[\Override]
 	public function filesOf(string $objectUuid): array {
 		$files = [];
 		foreach ($this->files->getFiles($objectUuid) as $node) {
@@ -83,6 +84,7 @@ class ObjectFileCarrier implements ObjectFileCarrierInterface {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
+	#[\Override]
 	public function attach(string $objectUuid, ?int $registerId, string $name, string $content): void {
 		$check   = ($this->malwareCheck ?? throw new UploadScanUnavailable());
 		$verdict = $check->scanBytes(fileName: $name, bytes: $content);

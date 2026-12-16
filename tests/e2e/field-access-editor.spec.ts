@@ -31,10 +31,16 @@ const API = '/index.php/apps/openregister/api'
 const SEEDED_PASS = 'E2e-Share-Pass-123'
 const RUN = `fae${Date.now()}`
 const GROUP = `${RUN}-hr`
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
+const JSON_HEADERS = {
+	Accept: 'application/json',
+	'Content-Type': 'application/json',
+}
 
 /** An API context signed in as one user, without a session cookie that would override it. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -81,15 +87,23 @@ test.describe('field access editor', () => {
 
 		const register = await request.post(`${API}/registers`, {
 			headers: JSON_HEADERS,
-			data: { title: `Personeel ${RUN}`, slug: `${RUN}-personeel`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Personeel ${RUN}`,
+				slug: `${RUN}-personeel`,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(register.status(), 'the fixture register is accepted').toBeLessThan(300)
+		expect(register.status(), 'the fixture register is accepted').toBeLessThan(
+			300,
+		)
 		registerId = String((await register.json()).id)
 	})
 
 	test.afterAll(async ({ request }) => {
 		if (objectId !== null) {
-			await request.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+			await request.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			)
 		}
 		if (registerId !== null) {
 			await request.delete(`${API}/registers/${registerId}`)
@@ -97,22 +111,41 @@ test.describe('field access editor', () => {
 		if (schemaId !== null) {
 			await request.delete(`${API}/schemas/${schemaId}`)
 		}
-		await request.delete(`/ocs/v1.php/cloud/groups/${GROUP}`, { headers: { 'OCS-APIRequest': 'true' } })
+		await request.delete(`/ocs/v1.php/cloud/groups/${GROUP}`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 	})
 
 	/** Add one string property through the form, with the given access switches on. */
-	async function addPropertyWithAccess(page: Page, name: string, switches: string[]): Promise<void> {
-		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, { waitUntil: 'domcontentloaded' })
+	async function addPropertyWithAccess(
+		page: Page,
+		name: string,
+		switches: string[],
+	): Promise<void> {
+		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const add = page.locator('[data-testid="add-schema-property"]').first()
 		if (!(await add.isVisible().catch(() => false))) {
-			await page.getByRole('button', { name: /actions/i }).first().click()
+			await page
+				.getByRole('button', { name: /actions/i })
+				.first()
+				.click()
 		}
 		await add.click()
 		const dialog = page.getByRole('dialog', { name: /Add Property to/ })
-		await expect(dialog.getByText('Field rights per role'), 'the form shows the field access section').toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByText('Field rights per role'),
+			'the form shows the field access section',
+		).toBeVisible({ timeout: 30_000 })
 
 		await dialog.getByLabel('Title*').fill(name)
-		await dialog.locator('.ASP-selectContainer').first().locator('.v-select').first().click()
+		await dialog
+			.locator('.ASP-selectContainer')
+			.first()
+			.locator('.v-select')
+			.first()
+			.click()
 		await page.getByRole('option', { name: 'string', exact: true }).click()
 
 		for (const label of switches) {
@@ -122,49 +155,90 @@ test.describe('field access editor', () => {
 		}
 
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
-		await expect(dialog.getByText('Property successfully added'), 'the form reports the save').toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByText('Property successfully added'),
+			'the form reports the save',
+		).toBeVisible({ timeout: 30_000 })
 		await page.keyboard.press('Escape')
 	}
 
 	// @e2e row-field-level-security::an-hr-administrator-hides-the-salary-field
-	test('the form writes the authorization block the server enforces', async ({ page, request }) => {
-		await addPropertyWithAccess(page, 'salaris', [`${GROUP} Read`, `${GROUP} Change`])
+	test('the form writes the authorization block the server enforces', async ({
+		page,
+		request,
+	}) => {
+		await addPropertyWithAccess(page, 'salaris', [
+			`${GROUP} Read`,
+			`${GROUP} Change`,
+		])
 		await addPropertyWithAccess(page, 'toelichting', [`${GROUP} Change`])
 
-		const stored = await (await request.get(`${API}/schemas/${schemaId}`, { headers: { Accept: 'application/json' } })).json()
-		expect(stored.properties.salaris.authorization, 'salaris carries read and update for the group').toEqual({
+		const stored = await (
+			await request.get(`${API}/schemas/${schemaId}`, {
+				headers: { Accept: 'application/json' },
+			})
+		).json()
+		expect(
+			stored.properties.salaris.authorization,
+			'salaris carries read and update for the group',
+		).toEqual({
 			read: [{ group: GROUP }],
 			update: [{ group: GROUP }],
 		})
-		expect(stored.properties.toelichting.authorization, 'toelichting carries update for the group only').toEqual({
+		expect(
+			stored.properties.toelichting.authorization,
+			'toelichting carries update for the group only',
+		).toEqual({
 			update: [{ group: GROUP }],
 		})
 
-		const created = await request.post(`${API}/objects/${registerId}/${schemaId}`, {
-			headers: JSON_HEADERS,
-			data: { naam: 'Fenna Bakker', salaris: '4200', toelichting: 'Parttime' },
-		})
-		expect(created.status(), 'the administrator creates the record').toBeLessThan(300)
-		objectId = String((await created.json()).id ?? (await created.json())['@self']?.id)
+		const created = await request.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{
+				headers: JSON_HEADERS,
+				data: {
+					naam: 'Fenna Bakker',
+					salaris: '4200',
+					toelichting: 'Parttime',
+				},
+			},
+		)
+		expect(
+			created.status(),
+			'the administrator creates the record',
+		).toBeLessThan(300)
+		objectId = String(
+			(await created.json()).id ?? (await created.json())['@self']?.id,
+		)
 	})
 
 	// @e2e row-field-level-security::a-caseworker-sees-a-locked-field-and-cannot-change-it-through-the-api
 	test('a user outside the group does not see salaris and may not change toelichting', async () => {
 		const other = await contextFor('e2e-other', SEEDED_PASS)
-		const read = await other.get(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+		const read = await other.get(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+		)
 		expect(read.status(), 'e2e-other reads the record').toBe(200)
 		const body = await read.json()
 		expect(body.naam).toBe('Fenna Bakker')
 		expect('salaris' in body, 'salaris is hidden from e2e-other').toBe(false)
 		expect(body.toelichting, 'toelichting is readable').toBe('Parttime')
-		expect(body['@self']?.readOnlyProperties ?? [], 'toelichting is read only for e2e-other').toContain('toelichting')
+		expect(
+			body['@self']?.readOnlyProperties ?? [],
+			'toelichting is read only for e2e-other',
+		).toContain('toelichting')
 
-		const patch = await other.patch(`${API}/objects/${registerId}/${schemaId}/${objectId}`, {
-			headers: JSON_HEADERS,
-			data: { toelichting: 'Fulltime' },
-		})
+		const patch = await other.patch(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			{
+				headers: JSON_HEADERS,
+				data: { toelichting: 'Fulltime' },
+			},
+		)
 		expect(patch.status(), 'a change of toelichting is refused').toBe(403)
-		expect(await patch.text(), 'the refusal names the field').toContain('toelichting')
+		expect(await patch.text(), 'the refusal names the field').toContain(
+			'toelichting',
+		)
 		await other.dispose()
 	})
 })

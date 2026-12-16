@@ -13,9 +13,14 @@ import { flushPromises, mount } from '@vue/test-utils'
 import SearchTrailIndex from './SearchTrailIndex.vue'
 import { searchTrailStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showInfo: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text),
+	translate: (app, text, vars) =>
+		vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text,
 	translatePlural: (app, one) => one,
 }))
 jest.mock('../../store/store.js', () => {
@@ -25,9 +30,18 @@ jest.mock('../../store/store.js', () => {
 		navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	}
 })
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: mockStub('ActionMenu') }))
-jest.mock('../../components/shared/ListActionsBar.vue', () => ({ __esModule: true, default: mockStub('ListActionsBar') }))
-jest.mock('../../components/PaginationComponent.vue', () => ({ __esModule: true, default: mockStub('PaginationComponent') }))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: mockStub('ActionMenu'),
+}))
+jest.mock('../../components/shared/ListActionsBar.vue', () => ({
+	__esModule: true,
+	default: mockStub('ListActionsBar'),
+}))
+jest.mock('../../components/PaginationComponent.vue', () => ({
+	__esModule: true,
+	default: mockStub('PaginationComponent'),
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 // The page mixes <script setup> and an options block; its compiled template
 // reads the library components through 'vue'.
@@ -47,7 +61,14 @@ function mockStub(name) {
 		render() {
 			const shown = this.$attrs.summary ?? this.$attrs.name
 			const slots = Object.values(this.$slots).map((s) => s({}))
-			return h('div', { class: `stub-${name}`, 'data-model': String(this.$attrs.modelValue) }, [shown === undefined ? '' : String(shown), ...slots])
+			return h(
+				'div',
+				{
+					class: `stub-${name}`,
+					'data-model': String(this.$attrs.modelValue),
+				},
+				[shown === undefined ? '' : String(shown), ...slots],
+			)
 		},
 	}
 }
@@ -76,15 +97,24 @@ function mockLibrary() {
  * @return {void}
  */
 function store(list, state = {}) {
-	Object.assign(searchTrailStore, {
-		searchTrailList: list,
-		searchTrailLoading: false,
-		searchTrailPagination: { total: list.length, page: 1, pages: 1, limit: 50 },
-		searchTrailFilters: {},
-		refreshSearchTrailList: jest.fn().mockResolvedValue(),
-		setSearchTrailFilters: jest.fn(),
-		setSearchTrailItem: jest.fn(),
-	}, state)
+	Object.assign(
+		searchTrailStore,
+		{
+			searchTrailList: list,
+			searchTrailLoading: false,
+			searchTrailPagination: {
+				total: list.length,
+				page: 1,
+				pages: 1,
+				limit: 50,
+			},
+			searchTrailFilters: {},
+			refreshSearchTrailList: jest.fn().mockResolvedValue(),
+			setSearchTrailFilters: jest.fn(),
+			setSearchTrailItem: jest.fn(),
+		},
+		state,
+	)
 }
 
 let mounted = []
@@ -118,12 +148,16 @@ afterEach(() => {
 
 describe('SearchTrailIndex — mounted with its own setup', () => {
 	it('loads the list on mount and summarises it', async () => {
-		store([{ id: 1, totalResults: 2 }], { searchTrailPagination: { total: 9, page: 1, pages: 1, limit: 50 } })
+		store([{ id: 1, totalResults: 2 }], {
+			searchTrailPagination: { total: 9, page: 1, pages: 1, limit: 50 },
+		})
 
 		const wrapper = await mountPage()
 
 		expect(searchTrailStore.refreshSearchTrailList).toHaveBeenCalledTimes(1)
-		expect(wrapper.find('.stub-ListActionsBar').text()).toContain('Showing 1 of 9 search trail entries')
+		expect(wrapper.find('.stub-ListActionsBar').text()).toContain(
+			'Showing 1 of 9 search trail entries',
+		)
 		expect(wrapper.text()).not.toContain('(Filtered)')
 	})
 
@@ -132,29 +166,68 @@ describe('SearchTrailIndex — mounted with its own setup', () => {
 		expect((await mountPage()).text()).toContain('Loading search trails...')
 
 		store([])
-		expect((await mountPage()).find('.stub-NcEmptyContent').text()).toContain('No search trail entries found')
+		expect((await mountPage()).find('.stub-NcEmptyContent').text()).toContain(
+			'No search trail entries found',
+		)
 	})
 
 	it('renders each row, with fallbacks for what an entry does not carry', async () => {
 		store([
-			{ id: 1, searchTerm: 'water', totalResults: 3, registerName: 'Reg', schema: 's-1', userName: 'Anna', responseTime: 1500 },
+			{
+				id: 1,
+				searchTerm: 'water',
+				totalResults: 3,
+				registerName: 'Reg',
+				schema: 's-1',
+				userName: 'Anna',
+				responseTime: 1500,
+			},
 			{ id: 2, totalResults: 0, user: 'bob', responseTime: 40 },
 			{ id: 3 },
 		])
 
 		const rows = (await mountPage()).findAll('tr.searchTrailRow')
 
-		expect(cells(rows[0]).slice(1)).toEqual(['water3 results', '', 'Reg', 's-1', 'Anna', '3', '1.50s', ''])
-		expect(cells(rows[1]).slice(1)).toEqual(['-', '', '-', '-', 'bob', '0', '40ms', ''])
+		expect(cells(rows[0]).slice(1)).toEqual([
+			'water3 results',
+			'',
+			'Reg',
+			's-1',
+			'Anna',
+			'3',
+			'1.50s',
+			'',
+		])
+		expect(cells(rows[1]).slice(1)).toEqual([
+			'-',
+			'',
+			'-',
+			'-',
+			'bob',
+			'0',
+			'40ms',
+			'',
+		])
 		expect(cells(rows[2])[7]).toBe('-')
-		expect(rows.map((row) => row.classes().includes('success'))).toEqual([true, false, false])
-		expect(rows.map((row) => row.classes().includes('failed'))).toEqual([false, true, false])
+		expect(rows.map((row) => row.classes().includes('success'))).toEqual([
+			true,
+			false,
+			false,
+		])
+		expect(rows.map((row) => row.classes().includes('failed'))).toEqual([
+			false,
+			true,
+			false,
+		])
 	})
 
 	it('selects and deselects a row from its checkbox', async () => {
 		store([{ id: 1 }, { id: 2 }])
 		const wrapper = await mountPage()
-		const box = () => wrapper.findAll('tr.searchTrailRow')[1].findComponent({ name: 'NcCheckboxRadioSwitch' })
+		const box = () =>
+			wrapper
+				.findAll('tr.searchTrailRow')[1]
+				.findComponent({ name: 'NcCheckboxRadioSwitch' })
 
 		box().vm.$emit('update:modelValue', true)
 		await wrapper.vm.$nextTick()

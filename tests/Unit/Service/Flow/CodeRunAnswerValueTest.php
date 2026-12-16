@@ -19,11 +19,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the code runner answered for one run. Every constructor argument is carried unchanged.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(CodeRunAnswer::class)]
 final class CodeRunAnswerValueTest extends TestCase {
 

@@ -79,6 +79,28 @@ class FacetBucketSumTest extends TestCase {
 	}//end testKeysAreComparedExactly()
 
 	/**
+	 * Both `results` and `count` add when numeric; a non-numeric counter and a scalar
+	 * leaf that both sides carry are left as the first side has them.
+	 *
+	 * @return void
+	 */
+	public function testNumericCountersAddAndOtherValuesStay(): void {
+		$sum = (new FacetBucketSum())->sum(
+			facets: [
+				'f'    => ['buckets' => [['key' => 'a', 'results' => 2, 'count' => '3']]],
+				'type' => 'terms',
+			],
+			more: [
+				'f'    => ['buckets' => [['key' => 'a', 'results' => 'many', 'count' => 4]]],
+				'type' => 'other',
+			]
+		);
+
+		$this->assertSame([['key' => 'a', 'results' => 2, 'count' => 7]], $sum['f']['buckets']);
+		$this->assertSame('terms', $sum['type']);
+	}//end testNumericCountersAddAndOtherValuesStay()
+
+	/**
 	 * The chunk-arm facet query drops the term and scope, and names the table and the owners.
 	 *
 	 * @return void

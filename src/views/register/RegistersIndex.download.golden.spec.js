@@ -56,9 +56,9 @@ beforeEach(() => {
 		steps.push(['remove', node.tagName])
 		return node
 	})
-	jest
-		.spyOn(HTMLAnchorElement.prototype, 'click')
-		.mockImplementation(() => steps.push(['click']))
+	jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() =>
+		steps.push(['click']),
+	)
 	jest.spyOn(console, 'error').mockImplementation(() => {})
 })
 

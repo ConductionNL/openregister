@@ -50,6 +50,7 @@ class UuidType extends FormattedStringType {
 	 *
 	 * @return string The noun.
 	 */
+	#[\Override]
 	protected function formatNoun(): string {
 		return 'UUID';
 	}//end formatNoun()
@@ -61,6 +62,7 @@ class UuidType extends FormattedStringType {
 	 *
 	 * @return bool True when it is.
 	 */
+	#[\Override]
 	protected function isWellFormed(string $value): bool {
 		return UuidFormat::isCanonical(value: $value) === true;
 	}//end isWellFormed()

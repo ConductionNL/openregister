@@ -149,6 +149,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
+	#[\Override]
 	public function principal(): string {
 		try {
 			$user = $this->userSession->getUser();
@@ -177,6 +178,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function recordCall(ApiCallObservation $call): void {
 		if ($this->isEnabled() === false) {
 			return;
@@ -212,13 +214,8 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 		}
 
 		$id = hash('sha256', implode("\0", [$key->principal, $key->route, $key->method, $key->apiVersion, $key->client]));
-		try {
-			$pending = $this->buffer->inc('pending_' . $id);
-		} catch (Throwable) {
-			return 1;
-		}
-
-		if (is_int($pending) === false) {
+		$pending = self::pendingCount(buffer: $this->buffer, id: $id);
+		if ($pending === null) {
 			return 1;
 		}
 
@@ -237,6 +234,28 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	}//end callsToWrite()
 
 	/**
+	 * Count this call in the buffer and return the calls pending for the key, or null when the buffer cannot tell.
+	 *
+	 * @param IMemcache $buffer The call buffer.
+	 * @param string    $id     The hashed counter key.
+	 *
+	 * @return int|null The pending calls, or null.
+	 */
+	private static function pendingCount(IMemcache $buffer, string $id): ?int {
+		try {
+			$pending = $buffer->inc('pending_' . $id);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if (is_int($pending) === false) {
+			return null;
+		}
+
+		return $pending;
+	}//end pendingCount()
+
+	/**
 	 * The distributed memory cache that counts calls, or null when there is none.
 	 *
 	 * @param ICacheFactory|null $cacheFactory The cache factory.
@@ -248,6 +267,18 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 			return null;
 		}
 
+		return self::distributedCache(cacheFactory: $cacheFactory);
+
+	}//end resolveBuffer()
+
+	/**
+	 * The factory's distributed cache when it is available and a memcache; else null.
+	 *
+	 * @param ICacheFactory $cacheFactory The cache factory.
+	 *
+	 * @return IMemcache|null The cache.
+	 */
+	private static function distributedCache(ICacheFactory $cacheFactory): ?IMemcache {
 		try {
 			if ($cacheFactory->isAvailable() === false) {
 				return null;
@@ -262,8 +293,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 		} catch (Throwable) {
 			return null;
 		}
-
-	}//end resolveBuffer()
+	}//end distributedCache()
 
 	/**
 	 * The counter key of a call: who, which route, which method, which API version.

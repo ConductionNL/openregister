@@ -13,7 +13,10 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), delete: jest.fn(), post: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `t:${text}` }))
 jest.mock('@nextcloud/router', () => ({
 	generateUrl: (path, params = {}) =>
@@ -49,13 +52,33 @@ afterEach(() => jest.restoreAllMocks())
 
 describe('ObjectsTab requests (golden)', () => {
 	it.each([
-		['lists the linked objects', 'a1', 7, () => Promise.resolve({ data: { results: [{ uuid: 'o1' }] } })],
-		['lists nothing on an answer without results', 'a1', 7, () => Promise.resolve({ data: {} })],
-		['clears the list on a failure', 'a1', 7, () => Promise.reject(new Error('offline'))],
+		[
+			'lists the linked objects',
+			'a1',
+			7,
+			() => Promise.resolve({ data: { results: [{ uuid: 'o1' }] } }),
+		],
+		[
+			'lists nothing on an answer without results',
+			'a1',
+			7,
+			() => Promise.resolve({ data: {} }),
+		],
+		[
+			'clears the list on a failure',
+			'a1',
+			7,
+			() => Promise.reject(new Error('offline')),
+		],
 		['asks nothing without a message', 'a1', null, () => Promise.resolve({})],
 	])('%s', async (name, accountId, messageId, answer) => {
 		axios.get.mockImplementation(answer)
-		const ctx = context({ accountId, messageId, objects: ['stale'], loading: false })
+		const ctx = context({
+			accountId,
+			messageId,
+			objects: ['stale'],
+			loading: false,
+		})
 		await ctx.loadObjects()
 		expect({
 			requests: axios.get.mock.calls,
@@ -71,7 +94,12 @@ describe('ObjectsTab requests (golden)', () => {
 	])('%s', async (name, answer) => {
 		axios.delete.mockImplementation(answer)
 		axios.get.mockResolvedValue({ data: { results: [] } })
-		const ctx = context({ accountId: 'a1', messageId: 7, removeTarget: { uuid: 'o1' }, objects: [] })
+		const ctx = context({
+			accountId: 'a1',
+			messageId: 7,
+			removeTarget: { uuid: 'o1' },
+			objects: [],
+		})
 		await ctx.confirmUnlink()
 		expect({
 			deleted: axios.delete.mock.calls,
@@ -90,16 +118,41 @@ describe('ObjectsTab requests (golden)', () => {
 	})
 
 	it.each([
-		['named and typed', { downloadUrl: '/d/1', fileName: 'a.pdf', mime: 'application/pdf', attachmentId: 1 }, { ok: true, type: 'text/plain' }],
-		['typed by the download', { downloadUrl: '/d/2', attachmentId: 2 }, { ok: true, type: 'image/png' }],
-		['without any type', { downloadUrl: '/d/3', attachmentId: 3 }, { ok: true, type: '' }],
+		[
+			'named and typed',
+			{
+				downloadUrl: '/d/1',
+				fileName: 'a.pdf',
+				mime: 'application/pdf',
+				attachmentId: 1,
+			},
+			{ ok: true, type: 'text/plain' },
+		],
+		[
+			'typed by the download',
+			{ downloadUrl: '/d/2', attachmentId: 2 },
+			{ ok: true, type: 'image/png' },
+		],
+		[
+			'without any type',
+			{ downloadUrl: '/d/3', attachmentId: 3 },
+			{ ok: true, type: '' },
+		],
 	])('uploads an attachment %s', async (name, attachment, download) => {
 		global.fetch = jest.fn(() =>
-			Promise.resolve({ ok: download.ok, status: 200, blob: async () => new Blob(['x'], { type: download.type }) }),
+			Promise.resolve({
+				ok: download.ok,
+				status: 200,
+				blob: async () => new Blob(['x'], { type: download.type }),
+			}),
 		)
 		axios.post.mockResolvedValue({})
 		const ctx = context({})
-		await ctx.uploadAttachmentToObject(attachment, { register: 'r', schema: 's', objectId: 'o' })
+		await ctx.uploadAttachmentToObject(attachment, {
+			register: 'r',
+			schema: 's',
+			objectId: 'o',
+		})
 		const [url, form, options] = axios.post.mock.calls[0]
 		const file = form.get('files[]')
 		expect({
@@ -114,7 +167,10 @@ describe('ObjectsTab requests (golden)', () => {
 		global.fetch = jest.fn(() => Promise.resolve({ ok: false, status: 404 }))
 		const ctx = context({})
 		await expect(
-			ctx.uploadAttachmentToObject({ downloadUrl: '/d/x' }, { register: 'r', schema: 's', objectId: 'o' }),
+			ctx.uploadAttachmentToObject(
+				{ downloadUrl: '/d/x' },
+				{ register: 'r', schema: 's', objectId: 'o' },
+			),
 		).rejects.toThrow('Attachment download failed with status 404')
 		expect(axios.post).not.toHaveBeenCalled()
 	})

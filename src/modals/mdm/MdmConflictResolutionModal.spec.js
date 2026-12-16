@@ -10,8 +10,13 @@ import { flushPromises, mount } from '@vue/test-utils'
 import MdmConflictResolutionModal from './MdmConflictResolutionModal.vue'
 import { qualityStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => text }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => text,
+}))
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	qualityStore: {
@@ -25,8 +30,14 @@ const OBJECT = {
 	id: 'master-1',
 	'@self': { register: 'reg', schema: 'person' },
 	sources: [
-		{ sourceSystem: 'crm', values: { name: 'Ann', city: 'Utrecht', tags: ['a'], empty: '' } },
-		{ sourceSystem: 'erp', mappedAttributes: { name: 'Anne', city: 'Utrecht', tags: ['b'] } },
+		{
+			sourceSystem: 'crm',
+			values: { name: 'Ann', city: 'Utrecht', tags: ['a'], empty: '' },
+		},
+		{
+			sourceSystem: 'erp',
+			mappedAttributes: { name: 'Anne', city: 'Utrecht', tags: ['b'] },
+		},
 		{ sourceSystem: 'hr', values: null },
 		null,
 	],
@@ -71,11 +82,23 @@ describe('MdmConflictResolutionModal conflicts', () => {
 	it('lists only attributes whose sources disagree', () => {
 		const wrapper = mountModal()
 
-		expect(wrapper.vm.conflicts.map((c) => c.attribute)).toEqual(['name', 'tags'])
-		expect(wrapper.vm.conflicts[0].options.map((o) => o.label)).toEqual(['Ann (crm)', 'Anne (erp)'])
-		expect(wrapper.vm.conflicts[1].options.map((o) => o.label)).toEqual(['["a"] (crm)', '["b"] (erp)'])
+		expect(wrapper.vm.conflicts.map((c) => c.attribute)).toEqual([
+			'name',
+			'tags',
+		])
+		expect(wrapper.vm.conflicts[0].options.map((o) => o.label)).toEqual([
+			'Ann (crm)',
+			'Anne (erp)',
+		])
+		expect(wrapper.vm.conflicts[1].options.map((o) => o.label)).toEqual([
+			'["a"] (crm)',
+			'["b"] (erp)',
+		])
 		expect(wrapper.findAll('[data-testid="conflict-row"]')).toHaveLength(2)
-		expect(wrapper.vm.outcomes).toEqual({ name: 'persistent', tags: 'persistent' })
+		expect(wrapper.vm.outcomes).toEqual({
+			name: 'persistent',
+			tags: 'persistent',
+		})
 	})
 
 	it('finds source records in another array field', () => {
@@ -96,7 +119,9 @@ describe('MdmConflictResolutionModal conflicts', () => {
 
 		expect(wrapper.vm.sourceRecords).toEqual([])
 		expect(wrapper.vm.canSave).toBe(false)
-		expect(wrapper.find('[data-stub="empty"]').text()).toContain('No conflicts to resolve')
+		expect(wrapper.find('[data-stub="empty"]').text()).toContain(
+			'No conflicts to resolve',
+		)
 	})
 
 	it('enables save only once every conflict has a winner', () => {
@@ -128,7 +153,11 @@ describe('MdmConflictResolutionModal save', () => {
 			rationale: 'CRM is leading',
 		})
 		expect(qualityStore.persistTrustRule).toHaveBeenCalledTimes(2)
-		expect(qualityStore.touchObject).toHaveBeenCalledWith('reg', 'person', 'master-1')
+		expect(qualityStore.touchObject).toHaveBeenCalledWith({
+			register: 'reg',
+			schema: 'person',
+			id: 'master-1',
+		})
 		expect(wrapper.emitted('saved')).toHaveLength(1)
 		expect(wrapper.emitted('close')).toHaveLength(1)
 	})
@@ -139,30 +168,50 @@ describe('MdmConflictResolutionModal save', () => {
 
 		await wrapper.vm.save()
 
-		expect(qualityStore.setAttributeOverride).toHaveBeenCalledWith('master-1', 'name', 'Ann', undefined)
+		expect(qualityStore.setAttributeOverride).toHaveBeenCalledWith('master-1', {
+			attribute: 'name',
+			value: 'Ann',
+			rationale: undefined,
+		})
 		expect(qualityStore.persistTrustRule).not.toHaveBeenCalled()
 		expect(qualityStore.touchObject).not.toHaveBeenCalled()
 		expect(wrapper.emitted('saved')).toHaveLength(1)
 	})
 
 	it('uses the entity type prop and skips the touch without a register', async () => {
-		const wrapper = mountModal({ ...OBJECT, '@self': {} }, { entityType: 'contact' })
+		const wrapper = mountModal(
+			{ ...OBJECT, '@self': {} },
+			{ entityType: 'contact' },
+		)
 		pickFirst(wrapper.vm)
 
 		await wrapper.vm.save()
 
-		expect(qualityStore.persistTrustRule.mock.calls[0][0].entityType).toBe('contact')
-		expect(qualityStore.persistTrustRule.mock.calls[0][0].rationale).toBeUndefined()
+		expect(qualityStore.persistTrustRule.mock.calls[0][0].entityType).toBe(
+			'contact',
+		)
+		expect(
+			qualityStore.persistTrustRule.mock.calls[0][0].rationale,
+		).toBeUndefined()
 		expect(qualityStore.touchObject).not.toHaveBeenCalled()
 	})
 
 	it('reads register and schema off the object itself', async () => {
-		const wrapper = mountModal({ ...OBJECT, '@self': undefined, register: 'r2', schema: 's2' })
+		const wrapper = mountModal({
+			...OBJECT,
+			'@self': undefined,
+			register: 'r2',
+			schema: 's2',
+		})
 		pickFirst(wrapper.vm)
 
 		await wrapper.vm.save()
 
-		expect(qualityStore.touchObject).toHaveBeenCalledWith('r2', 's2', 'master-1')
+		expect(qualityStore.touchObject).toHaveBeenCalledWith({
+			register: 'r2',
+			schema: 's2',
+			id: 'master-1',
+		})
 	})
 
 	it('falls back to the object entity type', () => {
@@ -172,21 +221,32 @@ describe('MdmConflictResolutionModal save', () => {
 	})
 
 	it.each([
-		['the server error', { response: { data: { error: 'Forbidden' } } }, 'Forbidden'],
-		['the generic message', new Error('network'), 'The conflict resolution could not be saved.'],
-	])('keeps the modal open with %s when save fails', async (label, failure, message) => {
-		qualityStore.persistTrustRule.mockRejectedValue(failure)
-		const wrapper = mountModal()
-		pickFirst(wrapper.vm)
+		[
+			'the server error',
+			{ response: { data: { error: 'Forbidden' } } },
+			'Forbidden',
+		],
+		[
+			'the generic message',
+			new Error('network'),
+			'The conflict resolution could not be saved.',
+		],
+	])(
+		'keeps the modal open with %s when save fails',
+		async (label, failure, message) => {
+			qualityStore.persistTrustRule.mockRejectedValue(failure)
+			const wrapper = mountModal()
+			pickFirst(wrapper.vm)
 
-		await wrapper.vm.save()
-		await flushPromises()
+			await wrapper.vm.save()
+			await flushPromises()
 
-		expect(wrapper.vm.error).toBe(message)
-		expect(wrapper.vm.saving).toBe(false)
-		expect(wrapper.emitted('saved')).toBeUndefined()
-		expect(wrapper.text()).toContain(message)
-	})
+			expect(wrapper.vm.error).toBe(message)
+			expect(wrapper.vm.saving).toBe(false)
+			expect(wrapper.emitted('saved')).toBeUndefined()
+			expect(wrapper.text()).toContain(message)
+		},
+	)
 
 	it('does nothing while save is not allowed', async () => {
 		const wrapper = mountModal()

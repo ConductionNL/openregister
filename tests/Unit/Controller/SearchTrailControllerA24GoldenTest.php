@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SearchTrailControllerA24GoldenTest extends TestCase {
 	/** @var SearchTrailService&MockObject */
@@ -443,7 +444,7 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 				return 'sync';
 			}
 
-			public function getUserId(): string {
+			public function getUser(): string {
 				return 'alice';
 			}
 
@@ -455,7 +456,7 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 				return '10.0.0.1';
 			}
 
-			public function getSessionId(): string {
+			public function getSession(): string {
 				return 's1';
 			}
 
@@ -463,16 +464,8 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 				return null;
 			}
 
-			public function getUpdated(): ?string {
-				return null;
-			}
-
-			public function getSearchParameters(): array {
+			public function getQueryParameters(): array {
 				return ['a' => 1];
-			}
-
-			public function getResultMetadata(): array {
-				return ['b' => 2];
 			}
 		};
 	}
@@ -484,7 +477,7 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 		return [
 			'id' => 1, 'search_term' => 'needle', 'request_uri' => '/q', 'result_count' => 2, 'total_results' => 9,
 			'response_time' => 30, 'execution_type' => 'sync', 'user_id' => 'alice', 'user_agent' => 'UA',
-			'ip_address' => '10.0.0.1', 'session_id' => 's1', 'created' => null, 'updated' => null,
+			'ip_address' => '10.0.0.1', 'session_id' => 's1', 'created' => null,
 		];
 	}
 
@@ -511,7 +504,7 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 
 	public function testExportCsvWithMetadataQueriesTheFilteredTrails(): void {
 		$this->service->expects($this->once())->method('getSearchTrails')->with([
-			'filters' => ['register' => '5', 'includeMetadata' => 'true'],
+			'filters' => ['register' => '5'],
 			'search' => 'q',
 			'from' => null,
 			'to' => null,
@@ -522,8 +515,8 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 		$response = $this->controller('admin', ['register' => '5', '_search' => 'q', 'includeMetadata' => 'true'])->export();
 
 		$header = 'id,search_term,request_uri,result_count,total_results,response_time,execution_type,user_id,user_agent,'
-			. 'ip_address,session_id,created,updated,search_parameters,result_metadata';
-		$row = '1,needle,/q,2,9,30,sync,alice,UA,10.0.0.1,s1,,,"{""a"":1}","{""b"":2}"';
+			. 'ip_address,session_id,created,search_parameters';
+		$row = '1,needle,/q,2,9,30,sync,alice,UA,10.0.0.1,s1,,"{""a"":1}"';
 		$this->assertSame(200, $response->getStatus());
 		$this->assertExport($header . "\n" . $row . "\n", 'text/csv', '.csv', $response->getData());
 	}
@@ -543,11 +536,38 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 	}
 
 	public function testExportOfARealEntityRow(): void {
-		$this->service->method('getSearchTrails')->willReturn(['results' => [new SearchTrail()]]);
+		$trail = new SearchTrail();
+		$trail->setId(7);
+		$trail->setSearchTerm('needle');
+		$trail->setUser('alice');
+		$trail->setSession('s1');
+		$trail->setQueryParameters(['_search' => 'needle']);
+		$trail->setCreated(new \DateTime('2026-01-02T03:04:05+00:00'));
+		$this->service->method('getSearchTrails')->willReturn(['results' => [$trail]]);
 
-		$response = $this->controller()->export();
+		$response = $this->controller('admin', ['format' => 'json', 'includeMetadata' => 'true'])->export();
 
-		$this->assertOutcome(500, ['error' => 'Export failed: userId is not a valid attribute'], $response);
+		$this->assertSame(200, $response->getStatus());
+		$rows = json_decode($response->getData()['data']['content'], true);
+		$this->assertSame(7, $rows[0]['id']);
+		$this->assertSame('needle', $rows[0]['search_term']);
+		$this->assertSame('alice', $rows[0]['user_id']);
+		$this->assertSame('s1', $rows[0]['session_id']);
+		$this->assertSame(['_search' => 'needle'], $rows[0]['search_parameters']);
+		$this->assertSame('2026-01-02T03:04:05+00:00', $rows[0]['created']);
+	}
+
+	public function testExportFormatAndMetadataAreNoColumnFilters(): void {
+		$this->service->expects($this->once())->method('getSearchTrails')->with([
+			'filters' => ['register' => '5'],
+			'search' => null,
+			'from' => null,
+			'to' => null,
+			'limit' => null,
+			'offset' => null,
+		])->willReturn(['results' => []]);
+
+		$this->controller('admin', ['register' => '5', 'format' => 'json', 'includeMetadata' => '1'])->export();
 	}
 
 	public function testExportFailure(): void {

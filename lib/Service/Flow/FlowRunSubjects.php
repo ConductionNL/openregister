@@ -76,6 +76,7 @@ class FlowRunSubjects implements FlowRunSubjectsInterface {
 	 *
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
+	#[\Override]
 	public function all(FlowRun $run): array {
 		$subjects = $run->getSubjects();
 
@@ -228,6 +229,7 @@ class FlowRunSubjects implements FlowRunSubjectsInterface {
 	 *
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
+	#[\Override]
 	public function recordTrigger(FlowRun $run): void {
 		$claim = new FlowSubjectClaim(
 			role: self::ROLE_TRIGGER,

@@ -121,42 +121,86 @@ final class BaseImportPass {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	public function rowsOf(string $table, bool $withDeferred): array {
-		$source = $this->set->table(name: $table);
-		if ($source === null) {
-			return [];
-		}
-
-		$names = (array) ($this->proposal['schemas'][$table]['columns'] ?? []);
+		$cells = $this->columnPlan(table: $table, withDeferred: $withDeferred);
 		$rows  = [];
-		foreach ($source->rows as $rowId => $values) {
+		foreach (($this->set->table(name: $table)->rows ?? []) as $rowId => $values) {
 			$row = [BaseImportRun::SOURCE_ID => (string) $rowId];
-			foreach ($source->columns as $column) {
-				$property = (string) ($names[$column->name] ?? $column->name);
-				$value    = ($values[$column->name] ?? null);
-				if ($column->type === BaseColumn::TYPE_FILE) {
-					$row[$property] = BaseAttachments::names(cell: $value);
-					continue;
-				}
-
-				if ($column->isLink() === false) {
-					$row[$property] = $value;
-					continue;
-				}
-
-				$target = (string) $column->linkTable;
-				if ($withDeferred === false && (isset($this->uuids[$target]) === false || $target === $table)) {
-					$this->pendingLinks[$table] = true;
-					continue;
-				}
-
-				$row[$property] = $this->linked(target: $target, ids: (array) $value, multiple: $column->multiple);
+			foreach ($cells as [$property, $column]) {
+				$row[$property] = $this->cellValue(column: $column, value: ($values[$column->name] ?? null));
 			}
 
 			$rows[] = $row;
-		}//end foreach
+		}
 
 		return $rows;
 	}//end rowsOf()
+
+	/**
+	 * Which columns a pass writes, and under which property.
+	 *
+	 * A link into a table not written yet, or into the table itself, waits for
+	 * the pass after every table is written; a table with rows is then marked pending.
+	 *
+	 * @param string $table        The table.
+	 * @param bool   $withDeferred Whether this is the pass after every table is written.
+	 *
+	 * @return list<array{0: string, 1: BaseColumn}>
+	 */
+	private function columnPlan(string $table, bool $withDeferred): array {
+		$source = $this->set->table(name: $table);
+		$names  = (array) ($this->proposal['schemas'][$table]['columns'] ?? []);
+		$cells  = [];
+		foreach (($source->columns ?? []) as $column) {
+			if ($withDeferred === false && $this->waitsForSecondPass(column: $column, table: $table) === true) {
+				if (($source->rows ?? []) !== []) {
+					$this->pendingLinks[$table] = true;
+				}
+
+				continue;
+			}
+
+			$cells[] = [(string) ($names[$column->name] ?? $column->name), $column];
+		}
+
+		return $cells;
+	}//end columnPlan()
+
+	/**
+	 * Whether a column links into a table not written yet, or into its own table.
+	 *
+	 * @param BaseColumn $column The column.
+	 * @param string     $table  The table the column is in.
+	 *
+	 * @return bool
+	 */
+	private function waitsForSecondPass(BaseColumn $column, string $table): bool {
+		if ($column->isLink() === false) {
+			return false;
+		}
+
+		$target = (string) $column->linkTable;
+		return isset($this->uuids[$target]) === false || $target === $table;
+	}//end waitsForSecondPass()
+
+	/**
+	 * One cell as the value an import row carries: file names, a plain value or the linked uuids.
+	 *
+	 * @param BaseColumn $column The column.
+	 * @param mixed      $value  The source cell.
+	 *
+	 * @return mixed
+	 */
+	private function cellValue(BaseColumn $column, mixed $value): mixed {
+		if ($column->type === BaseColumn::TYPE_FILE) {
+			return BaseAttachments::names(cell: $value);
+		}
+
+		if ($column->isLink() === false) {
+			return $value;
+		}
+
+		return $this->linked(target: (string) $column->linkTable, ids: (array) $value, multiple: $column->multiple);
+	}//end cellValue()
 
 	/**
 	 * The uuids a link cell's source ids became; one, or null, for a single link.

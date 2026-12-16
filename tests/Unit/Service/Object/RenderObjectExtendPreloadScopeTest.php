@@ -102,6 +102,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RenderObjectExtendPreloadScopeTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';
@@ -272,7 +273,7 @@ class RenderObjectExtendPreloadScopeTest extends TestCase {
 	 * @return list<list<int>|null>
 	 */
 	private function pageScopes(array $extend): array {
-		$this->renderer()->renderEntities(entities: [$this->parent()], _extend: $extend);
+		$this->renderer()->renderRows(entities: [$this->parent()], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: $extend));
 
 		return $this->scopes;
 	}

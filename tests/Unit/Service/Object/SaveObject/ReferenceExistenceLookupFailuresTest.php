@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Throwable;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ReferenceExistence::class)]
 #[UsesClass(ValidationException::class)]
 #[UsesClass(ReferenceValidationException::class)]

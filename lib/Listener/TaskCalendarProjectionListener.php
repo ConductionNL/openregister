@@ -59,6 +59,7 @@ class TaskCalendarProjectionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof TaskTransitionedEvent) === false) {
 			return;

@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Configuration\GitLabApiClient
  * @uses \OCA\OpenRegister\Service\Configuration\GitLabApiSettings
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GitLabApiClientTest extends TestCase {
 

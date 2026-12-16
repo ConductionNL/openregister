@@ -32,6 +32,7 @@ use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 
 /**
  * Holds the marking for one walk.
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ErrorBranchSubject {
 	public array $marking = [];

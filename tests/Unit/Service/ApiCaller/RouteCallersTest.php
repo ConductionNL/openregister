@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\ApiCaller\RouteCallers
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RouteCallersTest extends TestCase {
 

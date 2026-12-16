@@ -15,20 +15,35 @@ jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn() },
 	registerStore: {},
-	schemaStore: { schemaList: [], setSchemaPropertyKey: jest.fn(), schemaItem: null, schemaPropertyKey: null },
+	schemaStore: {
+		schemaList: [],
+		setSchemaPropertyKey: jest.fn(),
+		schemaItem: null,
+		schemaPropertyKey: null,
+	},
 }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (p) => p }))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-material-design-icons/Cancel.vue', () => ({}))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({}))
 jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/Plus.vue', () => ({}))
-jest.mock('../../composables/registerSchemaLists.js', () => ({ ensureRegisterAndSchemaLists: jest.fn() }))
+jest.mock('../../composables/registerSchemaLists.js', () => ({
+	ensureRegisterAndSchemaLists: jest.fn(),
+}))
 
 const { schemaStore, navigationStore } = jest.requireMock('../../store/store.js')
-const { ensureRegisterAndSchemaLists } = jest.requireMock('../../composables/registerSchemaLists.js')
+const { ensureRegisterAndSchemaLists } = jest.requireMock(
+	'../../composables/registerSchemaLists.js',
+)
 const { computed, methods } = EditSchemaProperty
 
 /**
@@ -40,7 +55,10 @@ const { computed, methods } = EditSchemaProperty
 function form(state = {}) {
 	const vm = EditSchemaProperty.data.call({})
 	for (const [name, fn] of Object.entries(computed)) {
-		Object.defineProperty(vm, name, { get: () => fn.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => fn.call(vm),
+			configurable: true,
+		})
 	}
 	for (const [name, fn] of Object.entries(methods)) {
 		vm[name] = fn.bind(vm)
@@ -69,8 +87,16 @@ describe('EditSchemaProperty option lookups', () => {
 	it('offers geometry formats for an object property and disables the format for other non-string types', () => {
 		const vm = form()
 		vm.properties.type = 'object'
-		expect(vm.propertyFormatOptions.options).toContainEqual({ id: 'geo:multipolygon', label: 'Multipolygon' })
-		expect(vm.propertyFormatOptions.reduce({ id: 'geo:multipolygon', label: 'Multipolygon' })).toBe('geo:multipolygon')
+		expect(vm.propertyFormatOptions.options).toContainEqual({
+			id: 'geo:multipolygon',
+			label: 'Multipolygon',
+		})
+		expect(
+			vm.propertyFormatOptions.reduce({
+				id: 'geo:multipolygon',
+				label: 'Multipolygon',
+			}),
+		).toBe('geo:multipolygon')
 		expect(vm.formatDisabled).toBe(false)
 
 		vm.properties.type = 'string'
@@ -97,13 +123,23 @@ describe('EditSchemaProperty option lookups', () => {
 		expect(vm.calculationTypeOption).toBeNull()
 		expect(vm.facetTypeOption.value).toBe('terms')
 		expect(vm.facetIntervalOption.value).toBe('year')
-		expect(vm.calculationTypeOptions.map((o) => o.value)).toEqual(['string', 'integer', 'number', 'boolean', 'date'])
+		expect(vm.calculationTypeOptions.map((o) => o.value)).toEqual([
+			'string',
+			'integer',
+			'number',
+			'boolean',
+			'date',
+		])
 	})
 
 	it('flattens the concept tree with depth and offerability', () => {
 		const vm = form({
 			conceptTree: [
-				{ value: 'a', label: 'A', children: [{ value: 'a1', label: 'A1', offerable: false }] },
+				{
+					value: 'a',
+					label: 'A',
+					children: [{ value: 'a1', label: 'A1', offerable: false }],
+				},
 				{ value: 'b', label: 'B' },
 			],
 		})
@@ -115,29 +151,57 @@ describe('EditSchemaProperty option lookups', () => {
 	})
 
 	it('labels operators with category and description', () => {
-		const vm = form({ operatorCatalogue: [{ op: 'sum', category: 'math', description: 'Adds' }] })
-		expect(vm.operatorOptions).toEqual([{ value: 'sum', label: 'sum (math): Adds' }])
+		const vm = form({
+			operatorCatalogue: [
+				{ op: 'sum', category: 'math', description: 'Adds' },
+			],
+		})
+		expect(vm.operatorOptions).toEqual([
+			{ value: 'sum', label: 'sum (math): Adds' },
+		])
 	})
 
 	it('describes the object and file handling selects', () => {
 		const vm = form()
 		const handling = vm.objectConfiguration.handling
-		expect(handling.options.map((o) => o.value)).toEqual(['nested-object', 'nested-schema', 'related-schema', 'uri'])
+		expect(handling.options.map((o) => o.value)).toEqual([
+			'nested-object',
+			'nested-schema',
+			'related-schema',
+			'uri',
+		])
 		expect(handling.reduce({ value: 'uri' })).toBe('uri')
 		expect(handling.getOptionLabel({ value: 'v' })).toBe('v')
 		expect(handling.getOptionLabel({})).toBe('')
-		expect(vm.fileConfiguration.handling.options).toEqual(['ignore', 'transform'])
+		expect(vm.fileConfiguration.handling.options).toEqual([
+			'ignore',
+			'transform',
+		])
 		expect(vm.mimeTypes).toContain('application/xml')
 	})
 })
 
 describe('EditSchemaProperty inversedBy options', () => {
 	it('is disabled without a related schema', () => {
-		expect(form().inversedByOptions).toEqual({ inputLabel: 'Select Property', multiple: false, options: [], disabled: true })
+		expect(form().inversedByOptions).toEqual({
+			inputLabel: 'Select Property',
+			multiple: false,
+			options: [],
+			disabled: true,
+		})
 	})
 
 	it('lists the properties of the schema the $ref points at', () => {
-		schemaStore.schemaList = [{ id: 's-1', slug: 'person', properties: { name: { title: 'Name', description: 'Full name' }, age: {} } }]
+		schemaStore.schemaList = [
+			{
+				id: 's-1',
+				slug: 'person',
+				properties: {
+					name: { title: 'Name', description: 'Full name' },
+					age: {},
+				},
+			},
+		]
 		const vm = form()
 		vm.properties.$ref = '#/components/schemas/person'
 		const options = vm.inversedByOptions
@@ -165,7 +229,9 @@ describe('EditSchemaProperty calculations', () => {
 		axios.get.mockResolvedValueOnce({ data: { operators: [{ op: 'sum' }] } })
 		const vm = form()
 		await vm.loadOperatorCatalogue()
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/calculation-operators')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/schemas/calculation-operators',
+		)
 		expect(vm.operatorCatalogue).toEqual([{ op: 'sum' }])
 		expect(vm.operatorsLoading).toBe(false)
 
@@ -186,12 +252,19 @@ describe('EditSchemaProperty calculations', () => {
 
 	it('evaluates a trial calculation against the sample', async () => {
 		axios.post.mockResolvedValueOnce({ data: { value: 5, dependencies: ['a'] } })
-		const vm = form({ calculationType: 'integer', calculationExpression: '{"+":[1,4]}', calculationSample: '{"a":1}' })
-		await vm.tryCalculation()
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/schemas/calculation-evaluate', {
-			calculation: { type: 'integer', expression: { '+': [1, 4] } },
-			object: { a: 1 },
+		const vm = form({
+			calculationType: 'integer',
+			calculationExpression: '{"+":[1,4]}',
+			calculationSample: '{"a":1}',
 		})
+		await vm.tryCalculation()
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/schemas/calculation-evaluate',
+			{
+				calculation: { type: 'integer', expression: { '+': [1, 4] } },
+				object: { a: 1 },
+			},
+		)
 		expect(vm.calculationTrialValue).toBe('5')
 		expect(vm.calculationDependencies).toEqual(['a'])
 		expect(vm.calculationTrying).toBe(false)
@@ -201,9 +274,18 @@ describe('EditSchemaProperty calculations', () => {
 		const vm = form({ calculationExpression: '{bad' })
 		await vm.tryCalculation()
 		expect(axios.post).not.toHaveBeenCalled()
-		expect(vm.calculationTrialError).toBe('The expression or the sample is not valid JSON.')
+		expect(vm.calculationTrialError).toBe(
+			'The expression or the sample is not valid JSON.',
+		)
 
-		axios.post.mockRejectedValueOnce({ response: { data: { error: { message: 'Unknown operator' }, dependencies: ['b'] } } })
+		axios.post.mockRejectedValueOnce({
+			response: {
+				data: {
+					error: { message: 'Unknown operator' },
+					dependencies: ['b'],
+				},
+			},
+		})
 		vm.calculationExpression = '{"x":[]}'
 		await vm.tryCalculation()
 		expect(vm.calculationTrialError).toBe('Unknown operator')
@@ -211,15 +293,34 @@ describe('EditSchemaProperty calculations', () => {
 
 		axios.post.mockRejectedValueOnce(new Error('network'))
 		await vm.tryCalculation()
-		expect(vm.calculationTrialError).toBe('The expression could not be evaluated.')
+		expect(vm.calculationTrialError).toBe(
+			'The expression could not be evaluated.',
+		)
 	})
 
 	it('builds the stored calculation only when enabled and valid', () => {
-		expect(form({ calculationExpression: '1' }).buildCalculationValue()).toBeNull()
-		expect(form({ calculationEnabled: true, calculationExpression: '' }).buildCalculationValue()).toBeNull()
-		expect(form({ calculationEnabled: true, calculationExpression: '{x' }).buildCalculationValue()).toBeNull()
-		expect(form({ calculationEnabled: true, calculationType: 'number', calculationExpression: '{"+":[1]}' }).buildCalculationValue())
-			.toEqual({ type: 'number', expression: { '+': [1] } })
+		expect(
+			form({ calculationExpression: '1' }).buildCalculationValue(),
+		).toBeNull()
+		expect(
+			form({
+				calculationEnabled: true,
+				calculationExpression: '',
+			}).buildCalculationValue(),
+		).toBeNull()
+		expect(
+			form({
+				calculationEnabled: true,
+				calculationExpression: '{x',
+			}).buildCalculationValue(),
+		).toBeNull()
+		expect(
+			form({
+				calculationEnabled: true,
+				calculationType: 'number',
+				calculationExpression: '{"+":[1]}',
+			}).buildCalculationValue(),
+		).toEqual({ type: 'number', expression: { '+': [1] } })
 	})
 
 	it('reads a stored calculation into the form', () => {
@@ -244,9 +345,17 @@ describe('EditSchemaProperty facets', () => {
 			title: 'T',
 			order: 2,
 			type: 'date_range',
-			options: { useDefaultRanges: false, ranges: [{ label: 'Q1', from: '01' }] },
+			options: {
+				useDefaultRanges: false,
+				ranges: [{ label: 'Q1', from: '01' }],
+			},
 		})
-		expect(vm.facetConfig).toEqual({ aggregated: false, title: 'T', description: '', order: '2' })
+		expect(vm.facetConfig).toEqual({
+			aggregated: false,
+			title: 'T',
+			description: '',
+			order: '2',
+		})
 		expect(vm.facetType).toBe('date_range')
 		expect(vm.facetUseDefaultRanges).toBe(false)
 		expect(vm.facetCustomRanges).toEqual([{ label: 'Q1', from: '01', to: '' }])
@@ -261,8 +370,18 @@ describe('EditSchemaProperty facets', () => {
 		expect(form().facetableValue()).toBe(true)
 
 		const vm = form()
-		vm.facetConfig = { aggregated: true, title: ' Title ', description: '', order: '3' }
-		expect(vm.facetableValue()).toEqual({ aggregated: true, title: 'Title', description: null, order: 3 })
+		vm.facetConfig = {
+			aggregated: true,
+			title: ' Title ',
+			description: '',
+			order: '3',
+		}
+		expect(vm.facetableValue()).toEqual({
+			aggregated: true,
+			title: 'Title',
+			description: null,
+			order: 3,
+		})
 	})
 
 	it('adds the date facet type and options for a date property', () => {
@@ -280,8 +399,14 @@ describe('EditSchemaProperty facets', () => {
 
 		vm.facetType = 'date_range'
 		vm.facetUseDefaultRanges = false
-		vm.facetCustomRanges = [{ label: 'A', from: '1', to: '' }, { label: '', from: '2', to: '3' }]
-		expect(vm.facetDateOptions()).toEqual({ useDefaultRanges: false, ranges: [{ label: 'A', from: '1' }] })
+		vm.facetCustomRanges = [
+			{ label: 'A', from: '1', to: '' },
+			{ label: '', from: '2', to: '3' },
+		]
+		expect(vm.facetDateOptions()).toEqual({
+			useDefaultRanges: false,
+			ranges: [{ label: 'A', from: '1' }],
+		})
 		vm.facetType = 'terms'
 		expect(vm.facetDateOptions()).toEqual({})
 	})
@@ -305,11 +430,24 @@ describe('EditSchemaProperty code lists and help text', () => {
 	it('reads the concept, role and help annotations into the form', () => {
 		const vm = form()
 		vm.hydrateCodeListState({
-			'x-openregister-concepts': { scheme: 'https://s', store: 'notation', maxDepth: 2, leafOnly: true, score: { property: 'p' } },
+			'x-openregister-concepts': {
+				scheme: 'https://s',
+				store: 'notation',
+				maxDepth: 2,
+				leafOnly: true,
+				score: { property: 'p' },
+			},
 			'x-openregister-role': 'title',
 			'x-openregister-help': { nl: 'Hulp', en: 'Help' },
 		})
-		expect(vm.codedConfig).toMatchObject({ scheme: 'https://s', store: 'notation', maxDepth: '2', leafOnly: true, allowDeprecated: false, scoreProperty: 'p' })
+		expect(vm.codedConfig).toMatchObject({
+			scheme: 'https://s',
+			store: 'notation',
+			maxDepth: '2',
+			leafOnly: true,
+			allowDeprecated: false,
+			scoreProperty: 'p',
+		})
 		expect(vm.semanticRole).toBe('title')
 		expect(vm.helpTextNl).toBe('Hulp')
 		expect(vm.helpTextEn).toBe('Help')
@@ -322,11 +460,29 @@ describe('EditSchemaProperty code lists and help text', () => {
 
 	it('writes the annotations back, leaving out what is empty', () => {
 		const vm = form()
-		vm.codedConfig = { scheme: ' https://s ', store: 'uri', branch: ' b ', maxDepth: '3', leafOnly: true, allowDeprecated: true, contextProperty: ' c ', scoreProperty: ' p ' }
+		vm.codedConfig = {
+			scheme: ' https://s ',
+			store: 'uri',
+			branch: ' b ',
+			maxDepth: '3',
+			leafOnly: true,
+			allowDeprecated: true,
+			contextProperty: ' c ',
+			scoreProperty: ' p ',
+		}
 		vm.semanticRole = 'title'
 		vm.helpTextNl = ' Hulp '
 		expect(vm.codeListAnnotations()).toEqual({
-			'x-openregister-concepts': { scheme: 'https://s', store: 'uri', branch: 'b', maxDepth: 3, leafOnly: true, allowDeprecated: true, contextProperty: 'c', score: { property: 'p' } },
+			'x-openregister-concepts': {
+				scheme: 'https://s',
+				store: 'uri',
+				branch: 'b',
+				maxDepth: 3,
+				leafOnly: true,
+				allowDeprecated: true,
+				contextProperty: 'c',
+				score: { property: 'p' },
+			},
 			'x-openregister-role': 'title',
 			'x-openregister-help': { nl: 'Hulp' },
 		})
@@ -339,17 +495,37 @@ describe('EditSchemaProperty code lists and help text', () => {
 	})
 
 	it('loads the concept tree with the scheme settings', async () => {
-		global.fetch.mockResolvedValue({ ok: true, json: async () => ({ tree: [{ value: 'a' }] }) })
+		global.fetch.mockResolvedValue({
+			ok: true,
+			json: async () => ({ tree: [{ value: 'a' }] }),
+		})
 		const vm = form()
 		await vm.loadConceptTree()
 		expect(global.fetch).not.toHaveBeenCalled()
 
-		vm.codedConfig = { ...vm.codedConfig, scheme: 'https://s', branch: 'b', maxDepth: '2', leafOnly: true, allowDeprecated: true }
+		vm.codedConfig = {
+			...vm.codedConfig,
+			scheme: 'https://s',
+			branch: 'b',
+			maxDepth: '2',
+			leafOnly: true,
+			allowDeprecated: true,
+		}
 		await vm.loadConceptTree()
 		const url = global.fetch.mock.calls[0][0]
-		expect(url).toContain('/index.php/apps/openregister/api/v1/vocabulary/options?')
+		expect(url).toContain(
+			'/index.php/apps/openregister/api/v1/vocabulary/options?',
+		)
 		const params = new URLSearchParams(url.split('?')[1])
-		expect(Object.fromEntries(params)).toEqual({ scheme: 'https://s', tree: '1', branch: 'b', store: 'uri', maxDepth: '2', leafOnly: 'true', allowDeprecated: 'true' })
+		expect(Object.fromEntries(params)).toEqual({
+			scheme: 'https://s',
+			tree: '1',
+			branch: 'b',
+			store: 'uri',
+			maxDepth: '2',
+			leafOnly: 'true',
+			allowDeprecated: 'true',
+		})
 		expect(vm.conceptTree).toEqual([{ value: 'a' }])
 		expect(vm.treeLoaded).toBe(true)
 		expect(vm.treeLoading).toBe(false)
@@ -360,7 +536,9 @@ describe('EditSchemaProperty code lists and help text', () => {
 		vm.codedConfig.scheme = 'https://s'
 		global.fetch.mockResolvedValueOnce({ ok: false })
 		await vm.loadConceptTree()
-		expect(vm.treeError).toBe('That concept scheme could not be read. Check the URI.')
+		expect(vm.treeError).toBe(
+			'That concept scheme could not be read. Check the URI.',
+		)
 		global.fetch.mockRejectedValueOnce(new Error('offline'))
 		await vm.loadConceptTree()
 		expect(vm.treeError).toBe('Error: offline')
@@ -373,7 +551,13 @@ describe('EditSchemaProperty editing an existing property', () => {
 		schemaStore.schemaPropertyKey = 'title'
 		schemaStore.schemaItem = {
 			properties: {
-				title: { type: 'string', maxLength: 10, calculation: { type: 'string', expression: 'x' }, facetable: true, objectConfiguration: { queryParams: 'q=1' } },
+				title: {
+					type: 'string',
+					maxLength: 10,
+					calculation: { type: 'string', expression: 'x' },
+					facetable: true,
+					objectConfiguration: { queryParams: 'q=1' },
+				},
 			},
 		}
 		const vm = form()
@@ -542,21 +726,45 @@ describe('names per language (modelling-field-names-per-language, task 2.2)', ()
 describe('validation messages (modelling-validation-messages, task 3.2)', () => {
 	it('offers the keywords the server accepts', () => {
 		expect(form({}).messageKeywords).toEqual([
-			'required', 'type', 'enum', 'const', 'pattern', 'format', 'minimum', 'maximum',
-			'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength',
-			'minItems', 'maxItems', 'uniqueItems',
+			'required',
+			'type',
+			'enum',
+			'const',
+			'pattern',
+			'format',
+			'minimum',
+			'maximum',
+			'exclusiveMinimum',
+			'exclusiveMaximum',
+			'multipleOf',
+			'minLength',
+			'maxLength',
+			'minItems',
+			'maxItems',
+			'uniqueItems',
 		])
 	})
 
 	it('loads a language map and a single string into rows', () => {
 		const vm = form({})
 		vm.hydrateMessageRows({
-			pattern: { nl: 'Vul een postcode in zoals 1234 AB.', en: 'Enter a postcode like 1234 AB.' },
+			pattern: {
+				nl: 'Vul een postcode in zoals 1234 AB.',
+				en: 'Enter a postcode like 1234 AB.',
+			},
 			required: 'Postcode is verplicht.',
 		})
 		expect(vm.messageRows).toEqual([
-			{ keyword: 'pattern', language: 'nl', message: 'Vul een postcode in zoals 1234 AB.' },
-			{ keyword: 'pattern', language: 'en', message: 'Enter a postcode like 1234 AB.' },
+			{
+				keyword: 'pattern',
+				language: 'nl',
+				message: 'Vul een postcode in zoals 1234 AB.',
+			},
+			{
+				keyword: 'pattern',
+				language: 'en',
+				message: 'Enter a postcode like 1234 AB.',
+			},
 			{ keyword: 'required', language: '', message: 'Postcode is verplicht.' },
 		])
 
@@ -572,21 +780,43 @@ describe('validation messages (modelling-validation-messages, task 3.2)', () => 
 		vm.addMessageRow()
 		vm.addMessageRow()
 		vm.addMessageRow()
-		Object.assign(vm.messageRows[0], { keyword: 'pattern', language: ' nl ', message: ' Vul een postcode in zoals 1234 AB. ' })
-		Object.assign(vm.messageRows[1], { keyword: 'pattern', language: 'en', message: 'Enter a postcode like 1234 AB.' })
-		Object.assign(vm.messageRows[2], { keyword: 'required', language: '', message: 'Postcode is verplicht.' })
-		Object.assign(vm.messageRows[3], { keyword: 'maxLength', language: 'nl', message: '   ' })
+		Object.assign(vm.messageRows[0], {
+			keyword: 'pattern',
+			language: ' nl ',
+			message: ' Vul een postcode in zoals 1234 AB. ',
+		})
+		Object.assign(vm.messageRows[1], {
+			keyword: 'pattern',
+			language: 'en',
+			message: 'Enter a postcode like 1234 AB.',
+		})
+		Object.assign(vm.messageRows[2], {
+			keyword: 'required',
+			language: '',
+			message: 'Postcode is verplicht.',
+		})
+		Object.assign(vm.messageRows[3], {
+			keyword: 'maxLength',
+			language: 'nl',
+			message: '   ',
+		})
 
 		vm.applyMessageRows()
 
 		expect(vm.properties['x-error-messages']).toEqual({
-			pattern: { nl: 'Vul een postcode in zoals 1234 AB.', en: 'Enter a postcode like 1234 AB.' },
+			pattern: {
+				nl: 'Vul een postcode in zoals 1234 AB.',
+				en: 'Enter a postcode like 1234 AB.',
+			},
 			required: 'Postcode is verplicht.',
 		})
 	})
 
 	it('round-trips what it loaded', () => {
-		const stored = { pattern: { nl: 'Vul een postcode in.' }, minLength: 'Te kort.' }
+		const stored = {
+			pattern: { nl: 'Vul een postcode in.' },
+			minLength: 'Te kort.',
+		}
 		const vm = form({})
 		vm.hydrateMessageRows(stored)
 		vm.applyMessageRows()
@@ -594,7 +824,12 @@ describe('validation messages (modelling-validation-messages, task 3.2)', () => 
 	})
 
 	it('removes the key when every row is removed', () => {
-		const vm = form({ properties: { type: 'string', 'x-error-messages': { pattern: 'Oud bericht.' } } })
+		const vm = form({
+			properties: {
+				type: 'string',
+				'x-error-messages': { pattern: 'Oud bericht.' },
+			},
+		})
 		vm.hydrateMessageRows(vm.properties['x-error-messages'])
 		vm.removeMessageRow(0)
 		vm.applyMessageRows()
@@ -604,12 +839,19 @@ describe('validation messages (modelling-validation-messages, task 3.2)', () => 
 	it('adds a new row for a Dutch pattern message', () => {
 		const vm = form({})
 		vm.addMessageRow()
-		expect(vm.messageRows).toEqual([{ keyword: 'pattern', language: 'nl', message: '' }])
+		expect(vm.messageRows).toEqual([
+			{ keyword: 'pattern', language: 'nl', message: '' },
+		])
 	})
 
 	it('writes the messages into the property before it is saved', () => {
-		const vm = form({ propertyTitle: 'postcode', properties: { ...form({}).properties, type: 'string' } })
-		vm.hydrateMessageRows({ pattern: { nl: 'Vul een postcode in zoals 1234 AB.' } })
+		const vm = form({
+			propertyTitle: 'postcode',
+			properties: { ...form({}).properties, type: 'string' },
+		})
+		vm.hydrateMessageRows({
+			pattern: { nl: 'Vul een postcode in zoals 1234 AB.' },
+		})
 		vm.applyMessageRows = jest.fn(methods.applyMessageRows.bind(vm))
 		schemaStore.schemaItem = { id: 1, properties: {} }
 		try {
@@ -618,6 +860,8 @@ describe('validation messages (modelling-validation-messages, task 3.2)', () => 
 			// What the save does after the messages is not under test here.
 		}
 		expect(vm.applyMessageRows).toHaveBeenCalledTimes(1)
-		expect(vm.properties['x-error-messages']).toEqual({ pattern: { nl: 'Vul een postcode in zoals 1234 AB.' } })
+		expect(vm.properties['x-error-messages']).toEqual({
+			pattern: { nl: 'Vul een postcode in zoals 1234 AB.' },
+		})
 	})
 })

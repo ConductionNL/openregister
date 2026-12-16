@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\ServiceAliases
  * @uses \OCA\OpenRegister\Db\Support\OpenedSecretMemo
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
 final class IntegrationsMapperRegistrarWebhookTest extends TestCase {
 	use FactoryWiringAssertions;

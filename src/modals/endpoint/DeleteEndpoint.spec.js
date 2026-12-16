@@ -2,13 +2,20 @@ import { flushPromises, mount } from '@vue/test-utils'
 import DeleteEndpoint from './DeleteEndpoint.vue'
 import { endpointStore, navigationStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, s, vars = {}) =>
+		s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+}))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = require('vue')
 	return {
 		__esModule: true,
 		endpointStore: reactive({ endpointItem: null, deleteEndpoint: jest.fn() }),
-		navigationStore: reactive({ dialog: 'deleteEndpoint', setDialog: jest.fn() }),
+		navigationStore: reactive({
+			dialog: 'deleteEndpoint',
+			setDialog: jest.fn(),
+		}),
 	}
 })
 // The shared frame is presentational; a stand-in renders the slot and lets
@@ -46,7 +53,9 @@ describe('DeleteEndpoint', () => {
 
 	it('names the endpoint it is about to delete', () => {
 		const wrapper = mount(DeleteEndpoint)
-		expect(wrapper.text()).toContain('Are you sure you want to delete the endpoint Zaken API?')
+		expect(wrapper.text()).toContain(
+			'Are you sure you want to delete the endpoint Zaken API?',
+		)
 		expect(wrapper.text()).toContain('This action cannot be undone.')
 	})
 
@@ -62,9 +71,14 @@ describe('DeleteEndpoint', () => {
 		const wrapper = mount(DeleteEndpoint)
 		frame(wrapper).vm.$emit('confirm')
 		await flushPromises()
-		expect(endpointStore.deleteEndpoint).toHaveBeenCalledWith({ id: 4, name: 'Zaken API' })
+		expect(endpointStore.deleteEndpoint).toHaveBeenCalledWith({
+			id: 4,
+			name: 'Zaken API',
+		})
 		expect(navigationStore.setDialog).toHaveBeenCalledWith(false)
-		expect(OCP.Toast.success).toHaveBeenCalledWith('Endpoint deleted successfully')
+		expect(OCP.Toast.success).toHaveBeenCalledWith(
+			'Endpoint deleted successfully',
+		)
 	})
 
 	it('a failed delete stays open and toasts the error', async () => {
@@ -72,7 +86,9 @@ describe('DeleteEndpoint', () => {
 		const wrapper = mount(DeleteEndpoint)
 		frame(wrapper).vm.$emit('confirm')
 		await flushPromises()
-		expect(OCP.Toast.error).toHaveBeenCalledWith('Error deleting endpoint: in use')
+		expect(OCP.Toast.error).toHaveBeenCalledWith(
+			'Error deleting endpoint: in use',
+		)
 		expect(navigationStore.setDialog).not.toHaveBeenCalled()
 	})
 })

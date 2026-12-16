@@ -90,11 +90,40 @@ class StoreInstallLedger {
 	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	public function record(string $appId, string $slug, string $target=''): void {
-		if (self::isId(value: $slug) === false || ($target !== '' && self::isId(value: $target) === false)) {
+		if (self::isRecordable(slug: $slug, target: $target) === false) {
 			return;
 		}
 
-		$ledger  = $this->installedIn(appId: $appId);
+		$ledger = self::withInstall(ledger: $this->installedIn(appId: $appId), slug: $slug, target: $target);
+		$this->write(appId: $appId, ledger: $ledger);
+	}//end record()
+
+	/**
+	 * Whether an install of this slug into this target may be recorded.
+	 *
+	 * @param string $slug   The installed item's slug.
+	 * @param string $target The target it went into, '' for none.
+	 *
+	 * @return bool
+	 */
+	private static function isRecordable(string $slug, string $target): bool {
+		if (self::isId(value: $slug) === false) {
+			return false;
+		}
+
+		return $target === '' || self::isId(value: $target) === true;
+	}//end isRecordable()
+
+	/**
+	 * The ledger with one more install, the item moved to the end and both caps applied.
+	 *
+	 * @param array<string, array<int, string>> $ledger The current ledger.
+	 * @param string                            $slug   The installed item's slug.
+	 * @param string                            $target The target it went into, '' for none.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	private static function withInstall(array $ledger, string $slug, string $target): array {
 		$targets = ($ledger[$slug] ?? []);
 		unset($ledger[$slug]);
 
@@ -104,8 +133,19 @@ class StoreInstallLedger {
 
 		// The item moves to the end, so the caps below drop the least recent first.
 		$ledger[$slug] = array_slice($targets, -self::MAX_TARGETS);
-		$ledger        = array_slice($ledger, -self::MAX_ITEMS, null, true);
 
+		return array_slice($ledger, -self::MAX_ITEMS, null, true);
+	}//end withInstall()
+
+	/**
+	 * Store the ledger; a failed write is logged and swallowed.
+	 *
+	 * @param string                            $appId  The app whose ledger is written.
+	 * @param array<string, array<int, string>> $ledger The ledger to store.
+	 *
+	 * @return void
+	 */
+	private function write(string $appId, array $ledger): void {
 		try {
 			$this->appConfig->setValueString($appId, self::CONFIG_KEY, (string)json_encode($ledger));
 		} catch (Throwable $e) {
@@ -114,7 +154,7 @@ class StoreInstallLedger {
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
-	}//end record()
+	}//end write()
 
 	/**
 	 * Every item the app's store installed, with the targets each went into.
@@ -129,23 +169,49 @@ class StoreInstallLedger {
 	 * @spec openspec/changes/store-installed-in/specs/apphost-store-plane/spec.md#requirement-the-store-reports-where-each-item-is-installed
 	 */
 	public function installedIn(string $appId): array {
-		try {
-			$raw = $this->appConfig->getValueString($appId, self::CONFIG_KEY, '');
-		} catch (Throwable $e) {
-			return [];
-		}
-
 		$ledger = [];
-		foreach (self::storedRows(raw: $raw) as $slug => $targets) {
-			if (is_string($slug) === false || self::isId(value: $slug) === false || is_array($targets) === false) {
-				continue;
+		foreach (self::storedRows(raw: $this->storedValue(appId: $appId)) as $slug => $targets) {
+			if (self::isValidRow(slug: $slug, targets: $targets) === true) {
+				$ledger[$slug] = self::validTargets(targets: $targets);
 			}
-
-			$ledger[$slug] = self::validTargets(targets: $targets);
 		}
 
 		return $ledger;
 	}//end installedIn()
+
+	/**
+	 * The stored ledger value; '' when it cannot be read.
+	 *
+	 * @param string $appId The app whose ledger is read.
+	 *
+	 * @return string
+	 */
+	private function storedValue(string $appId): string {
+		try {
+			return $this->appConfig->getValueString($appId, self::CONFIG_KEY, '');
+		} catch (Throwable $e) {
+			return '';
+		}
+	}//end storedValue()
+
+	/**
+	 * Whether a stored row has an id as its slug and a list of targets.
+	 *
+	 * @param mixed $slug    The stored row's key.
+	 * @param mixed $targets The stored row's value.
+	 *
+	 * @psalm-assert-if-true string $slug
+	 * @psalm-assert-if-true array $targets
+	 *
+	 * @return bool
+	 */
+	private static function isValidRow(mixed $slug, mixed $targets): bool {
+		if (is_string($slug) === false || is_array($targets) === false) {
+			return false;
+		}
+
+		return self::isId(value: $slug);
+	}//end isValidRow()
 
 	/**
 	 * The rows of a stored value; none when it is not a JSON object or list.

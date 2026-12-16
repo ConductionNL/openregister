@@ -140,6 +140,17 @@ final class EmlRedactor {
 			return null;
 		}
 
+		return $this->replaced(text: $text);
+	}//end text()
+
+	/**
+	 * A text with every non-empty needle replaced by its placeholder, case-insensitively.
+	 *
+	 * @param string $text The decoded text.
+	 *
+	 * @return string
+	 */
+	private function replaced(string $text): string {
 		foreach ($this->replacements as $needle => $placeholder) {
 			$needle = (string)$needle;
 			if ($needle !== '') {
@@ -148,7 +159,7 @@ final class EmlRedactor {
 		}
 
 		return $text;
-	}//end text()
+	}//end replaced()
 
 	/**
 	 * The display headers, redacted; the date as ISO 8601 text.
@@ -202,7 +213,7 @@ final class EmlRedactor {
 		$mimeType = strtolower(trim($attachment->mimeType));
 		$extension = strtolower(pathinfo($attachment->filename, PATHINFO_EXTENSION));
 
-		if ($mimeType === 'message/rfc822' || $extension === 'eml') {
+		if (self::isMessage(mimeType: $mimeType, extension: $extension) === true) {
 			if ($attachment->nestedEml === null) {
 				return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'nested message beyond the depth cap');
 			}
@@ -216,18 +227,53 @@ final class EmlRedactor {
 			);
 		}
 
-		if (in_array($mimeType, self::TEXT_TYPES, true) === true
-			|| ($mimeType === 'application/octet-stream' && in_array($extension, self::TEXT_EXTENSIONS, true) === true)
-		) {
+		if (self::isText(mimeType: $mimeType, extension: $extension) === true) {
 			return $this->supported(attachment: $attachment, content: (string)$this->text(text: $attachment->content));
 		}
 
-		if (in_array($mimeType, self::DOCUMENT_TYPES, true) === true || in_array($extension, self::DOCUMENT_EXTENSIONS, true) === true) {
+		if (self::isDocument(mimeType: $mimeType, extension: $extension) === true) {
 			return $this->document(attachment: $attachment, depth: $depth, index: $index);
 		}
 
 		return $this->unsupported(attachment: $attachment, depth: $depth, index: $index, reason: 'no redactor for this format');
 	}//end attachment()
+
+	/**
+	 * Whether an attachment is a nested message.
+	 *
+	 * @param string $mimeType  The lower-cased MIME type.
+	 * @param string $extension The lower-cased file extension.
+	 *
+	 * @return bool
+	 */
+	private static function isMessage(string $mimeType, string $extension): bool {
+		return $mimeType === 'message/rfc822' || $extension === 'eml';
+	}//end isMessage()
+
+	/**
+	 * Whether an attachment is plain text: a text type, or an octet stream with a text extension.
+	 *
+	 * @param string $mimeType  The lower-cased MIME type.
+	 * @param string $extension The lower-cased file extension.
+	 *
+	 * @return bool
+	 */
+	private static function isText(string $mimeType, string $extension): bool {
+		return in_array($mimeType, self::TEXT_TYPES, true) === true
+			|| ($mimeType === 'application/octet-stream' && in_array($extension, self::TEXT_EXTENSIONS, true) === true);
+	}//end isText()
+
+	/**
+	 * Whether an attachment is a Word or PDF document, by type or by extension.
+	 *
+	 * @param string $mimeType  The lower-cased MIME type.
+	 * @param string $extension The lower-cased file extension.
+	 *
+	 * @return bool
+	 */
+	private static function isDocument(string $mimeType, string $extension): bool {
+		return in_array($mimeType, self::DOCUMENT_TYPES, true) === true || in_array($extension, self::DOCUMENT_EXTENSIONS, true) === true;
+	}//end isDocument()
 
 	/**
 	 * A Word or PDF attachment through the document redactor; unsupported when it fails.

@@ -35,7 +35,9 @@ function mountPanel(states) {
 		global: {
 			mocks: {
 				t: (app, text, vars = {}) =>
-					text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
+					text.replace(/{(\w+)}/g, (m, key) =>
+						key in vars ? vars[key] : m,
+					),
 			},
 		},
 	})
@@ -54,8 +56,12 @@ describe('StateFieldRulesPanel', () => {
 		const wrapper = mountPanel({
 			open: {
 				fields: {
-					hidden: [{ fields: ['iban', 'bsn'], groups: ['admin', 'audit'] }],
-					readOnly: [{ field: 'amount', groups: 'finance', when: { x: 1 } }],
+					hidden: [
+						{ fields: ['iban', 'bsn'], groups: ['admin', 'audit'] },
+					],
+					readOnly: [
+						{ field: 'amount', groups: 'finance', when: { x: 1 } },
+					],
 					required: [{ fields: 'reason', condition: { y: 1 } }],
 				},
 			},
@@ -71,9 +77,16 @@ describe('StateFieldRulesPanel', () => {
 
 	it('shows the entry, exit and condition of a status and that it is off', () => {
 		const wrapper = mountPanel({
-			closed: { enabled: false, entry: { a: 1 }, exit: { b: 1 }, condition: { c: 1 } },
+			closed: {
+				enabled: false,
+				entry: { a: 1 },
+				exit: { b: 1 },
+				condition: { c: 1 },
+			},
 		})
-		expect(wrapper.find('.state-field-rules-panel__off').text()).toBe('switched off')
+		expect(wrapper.find('.state-field-rules-panel__off').text()).toBe(
+			'switched off',
+		)
 		expect(wrapper.findAll('.state-field-rules-panel__meta li')).toHaveLength(3)
 		expect(wrapper.find('.state-field-rules-panel__rules').exists()).toBe(false)
 	})
@@ -111,10 +124,34 @@ describe('StateFieldRulesPanel rules (golden)', () => {
 		})
 		expect(JSON.stringify(rules)).toBe(
 			JSON.stringify([
-				{ id: 'hidden-0', kind: 'hidden', fields: ['x', 'y'], groups: ['a', 'b'], conditional: true },
-				{ id: 'hidden-3', kind: 'hidden', fields: ['z'], groups: [], conditional: false },
-				{ id: 'hidden-4', kind: 'hidden', fields: ['w'], groups: [], conditional: true },
-				{ id: 'required-0', kind: 'required', fields: ['b'], groups: ['g1'], conditional: false },
+				{
+					id: 'hidden-0',
+					kind: 'hidden',
+					fields: ['x', 'y'],
+					groups: ['a', 'b'],
+					conditional: true,
+				},
+				{
+					id: 'hidden-3',
+					kind: 'hidden',
+					fields: ['z'],
+					groups: [],
+					conditional: false,
+				},
+				{
+					id: 'hidden-4',
+					kind: 'hidden',
+					fields: ['w'],
+					groups: [],
+					conditional: true,
+				},
+				{
+					id: 'required-0',
+					kind: 'required',
+					fields: ['b'],
+					groups: ['g1'],
+					conditional: false,
+				},
 			]),
 		)
 	})

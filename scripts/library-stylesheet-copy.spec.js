@@ -20,7 +20,10 @@ describe('library stylesheet copy', () => {
 		dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lib-css-'))
 		fs.mkdirSync(path.join(dir, 'css'))
 		fs.mkdirSync(path.join(dir, 'dist'))
-		fs.writeFileSync(path.join(dir, 'dist', 'nextcloud-vue.css'), '.cn-a{color:red}')
+		fs.writeFileSync(
+			path.join(dir, 'dist', 'nextcloud-vue.css'),
+			'.cn-a{color:red}',
+		)
 	})
 
 	afterEach(() => {
@@ -28,23 +31,49 @@ describe('library stylesheet copy', () => {
 	})
 
 	it('follows the @import of the entry sheet', () => {
-		fs.writeFileSync(path.join(dir, 'css', 'index.css'), "/* entry */\n@import '../dist/nextcloud-vue.css';\n")
-		expect(librarySheet(path.join(dir, 'css', 'index.css'))).toBe(path.join(dir, 'dist', 'nextcloud-vue.css'))
-		fs.writeFileSync(path.join(dir, 'css', 'index.css'), '@import url("../dist/nextcloud-vue.css");\n')
-		expect(librarySheet(path.join(dir, 'css', 'index.css'))).toBe(path.join(dir, 'dist', 'nextcloud-vue.css'))
+		fs.writeFileSync(
+			path.join(dir, 'css', 'index.css'),
+			"/* entry */\n@import '../dist/nextcloud-vue.css';\n",
+		)
+		expect(librarySheet(path.join(dir, 'css', 'index.css'))).toBe(
+			path.join(dir, 'dist', 'nextcloud-vue.css'),
+		)
+		fs.writeFileSync(
+			path.join(dir, 'css', 'index.css'),
+			'@import url("../dist/nextcloud-vue.css");\n',
+		)
+		expect(librarySheet(path.join(dir, 'css', 'index.css'))).toBe(
+			path.join(dir, 'dist', 'nextcloud-vue.css'),
+		)
 	})
 
 	it('takes the entry itself when it imports nothing', () => {
 		fs.writeFileSync(path.join(dir, 'css', 'index.css'), '.cn-b{color:blue}')
-		expect(librarySheet(path.join(dir, 'css', 'index.css'))).toBe(path.join(dir, 'css', 'index.css'))
+		expect(librarySheet(path.join(dir, 'css', 'index.css'))).toBe(
+			path.join(dir, 'css', 'index.css'),
+		)
 	})
 
 	it('writes the sheet to the target after webpack emits', () => {
-		fs.writeFileSync(path.join(dir, 'css', 'index.css'), "@import '../dist/nextcloud-vue.css';")
+		fs.writeFileSync(
+			path.join(dir, 'css', 'index.css'),
+			"@import '../dist/nextcloud-vue.css';",
+		)
 		const target = path.join(dir, 'out', 'css', 'nextcloud-vue.css')
-		const plugin = new LibraryStylesheetCopy({ target, resolve: () => path.join(dir, 'css', 'index.css') })
+		const plugin = new LibraryStylesheetCopy({
+			target,
+			resolve: () => path.join(dir, 'css', 'index.css'),
+		})
 		let hook
-		plugin.apply({ hooks: { afterEmit: { tap: (name, fn) => { hook = fn } } } })
+		plugin.apply({
+			hooks: {
+				afterEmit: {
+					tap: (name, fn) => {
+						hook = fn
+					},
+				},
+			},
+		})
 		expect(fs.existsSync(target)).toBe(false)
 		hook()
 		expect(fs.readFileSync(target, 'utf8')).toBe('.cn-a{color:red}')
@@ -53,7 +82,15 @@ describe('library stylesheet copy', () => {
 	it('copies the stylesheet the installed library ships', () => {
 		const target = path.join(dir, 'nextcloud-vue.css')
 		// Jest maps .css requests to a stub, so name the installed file directly.
-		const entry = path.join(__dirname, '..', 'node_modules', '@conduction', 'nextcloud-vue', 'css', 'index.css')
+		const entry = path.join(
+			__dirname,
+			'..',
+			'node_modules',
+			'@conduction',
+			'nextcloud-vue',
+			'css',
+			'index.css',
+		)
 		new LibraryStylesheetCopy({ target, resolve: () => entry }).copy()
 		expect(fs.statSync(target).size).toBeGreaterThan(100000)
 	})
@@ -63,18 +100,27 @@ describe('the OpenRegister page and its main bundle', () => {
 	const root = path.join(__dirname, '..')
 
 	it('links the library stylesheet before the app stylesheet', () => {
-		const template = fs.readFileSync(path.join(root, 'templates', 'index.php'), 'utf8')
+		const template = fs.readFileSync(
+			path.join(root, 'templates', 'index.php'),
+			'utf8',
+		)
 		const library = template.indexOf("Util::addStyle($appId, 'nextcloud-vue')")
 		expect(library).toBeGreaterThan(-1)
-		expect(library).toBeLessThan(template.indexOf("Util::addStyle($appId, 'main')"))
+		expect(library).toBeLessThan(
+			template.indexOf("Util::addStyle($appId, 'main')"),
+		)
 	})
 
 	it('does not insert the library stylesheet from the main bundle', () => {
 		const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8')
-		expect(main).not.toMatch(/import\s+['"]@conduction\/nextcloud-vue\/css\/index\.css['"]/)
+		expect(main).not.toMatch(
+			/import\s+['"]@conduction\/nextcloud-vue\/css\/index\.css['"]/,
+		)
 	})
 
 	it('keeps the copied sheet out of git', () => {
-		expect(fs.readFileSync(path.join(root, '.gitignore'), 'utf8')).toMatch(/^\/css\/nextcloud-vue\.css$/m)
+		expect(fs.readFileSync(path.join(root, '.gitignore'), 'utf8')).toMatch(
+			/^\/css\/nextcloud-vue\.css$/m,
+		)
 	})
 })

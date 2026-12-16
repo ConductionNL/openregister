@@ -264,6 +264,7 @@ class FlowRunWorker extends TimedJob {
 	 * @spec openspec/specs/flow-runs/spec.md
 	 * @spec openspec/specs/flow-queue-fairness/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now = new DateTime();
 

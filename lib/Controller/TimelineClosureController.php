@@ -108,13 +108,8 @@ class TimelineClosureController extends Controller {
 			return $object;
 		}
 
-		$reason = $this->request->getParam('reason', '');
-		if (is_string($reason) === false) {
-			$reason = '';
-		}
-
 		try {
-			return $this->answer(closure: $this->closures->close(object: $object, reason: $reason));
+			return $this->answer(closure: $this->closures->close(object: $object, reason: $this->reasonParam()));
 		} catch (TimelinePermissionException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (TimelineValidationException $e) {
@@ -163,7 +158,7 @@ class TimelineClosureController extends Controller {
 	 * @return ObjectEntity|JSONResponse The object, or the refusal.
 	 */
 	private function resolve(array $path): ObjectEntity|JSONResponse {
-		if ($path['register'] === '' || $path['schema'] === '' || $path['id'] === '') {
+		if (in_array('', [$path['register'], $path['schema'], $path['id']], true) === true) {
 			return new JSONResponse(['message' => 'Object not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -184,6 +179,20 @@ class TimelineClosureController extends Controller {
 
 		return $object;
 	}//end resolve()
+
+	/**
+	 * The submitted `reason`, or '' when it is missing or not a string.
+	 *
+	 * @return string The reason.
+	 */
+	private function reasonParam(): string {
+		$reason = $this->request->getParam('reason', '');
+		if (is_string($reason) === false) {
+			return '';
+		}
+
+		return $reason;
+	}//end reasonParam()
 
 	/**
 	 * The answer for a closure, or for an open object.

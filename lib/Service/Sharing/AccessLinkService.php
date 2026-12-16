@@ -110,30 +110,56 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
+	#[\Override]
 	public function mint(LinkMintRequest $request): array {
 		// Every refusal is answered before anything is drawn, hashed or written.
-		$terms = $request->terms;
 		$minter = $this->requireMinter(userId: $request->minter);
 		$kind = $this->requireSubjectType(subjectType: $request->subjectType);
 		$subject = $this->requireSubjectId(subjectId: $request->subjectId);
-		$declared = $this->normaliseCapabilities(capabilities: $terms->capabilities);
-		$this->requireReadOnlyPreview(subjectType: $kind, capabilities: $declared);
-		$journey = $this->requireJourneyTerms(subjectType: $kind, declared: $declared, journey: $terms->journey);
-		$expiry = $this->requireExpiry(expiresAt: $terms->expiresAt);
+		$declared = $this->requireCapabilities(subjectType: $kind, capabilities: $request->terms->capabilities);
+		$journey = $this->requireJourneyTerms(subjectType: $kind, declared: $declared, journey: $request->terms->journey);
+		$expiry = $this->requireExpiry(expiresAt: $request->terms->expiresAt);
 
 		$link = $this->newLink(subjectType: $kind, subjectId: $subject);
 		$link->setCapabilities(implode(',', $declared));
 		$link->setJourney($journey);
+		$link->setCreatedBy($minter);
+		$link->setExpiresAt($expiry);
+		$this->stampMinting(link: $link, terms: $request->terms);
+
+		return $this->describeForOwner(link: $this->mapper->insert($link));
+	}//end mint()
+
+	/**
+	 * The declared capabilities, normalised, refused when a preview link would carry more than read.
+	 *
+	 * @param string            $subjectType  The validated subject kind.
+	 * @param array<int, mixed> $capabilities The requested capabilities.
+	 *
+	 * @return array<int, string> The normalised capabilities.
+	 *
+	 * @throws InvalidArgumentException When a capability is unknown or not allowed on this kind.
+	 */
+	private function requireCapabilities(string $subjectType, array $capabilities): array {
+		$declared = $this->normaliseCapabilities(capabilities: $capabilities);
+		$this->requireReadOnlyPreview(subjectType: $subjectType, capabilities: $declared);
+
+		return $declared;
+	}//end requireCapabilities()
+
+	/**
+	 * Write the link's label, password hash and creation moment.
+	 *
+	 * @param AccessLink      $link  The new link.
+	 * @param AccessLinkTerms $terms The requested terms.
+	 *
+	 * @return void
+	 */
+	private function stampMinting(AccessLink $link, AccessLinkTerms $terms): void {
 		$link->setLabel($this->trimmedOrNull(value: $terms->label));
 		$link->setPasswordHash($this->hashedPassword(password: $terms->password));
-		$link->setCreatedBy($minter);
 		$link->setCreated(new DateTime());
-		$link->setExpiresAt($expiry);
-
-		$saved = $this->mapper->insert($link);
-
-		return $this->describeForOwner(link: $saved);
-	}//end mint()
+	}//end stampMinting()
 
 	/**
 	 * Resolve an anchor to a link that may still answer, or null.
@@ -148,6 +174,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
+	#[\Override]
 	public function resolve(string $anchor): ?AccessLink {
 		$anchor = trim($anchor);
 		if ($anchor === '') {
@@ -175,6 +202,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
+	#[\Override]
 	public function passwordAccepted(AccessLink $link, ?string $password): bool {
 		if ($link->hasPassword() === false) {
 			return true;
@@ -201,6 +229,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
+	#[\Override]
 	public function revoke(int $id, string $userId): bool {
 		$link = $this->ownedLink(id: $id, userId: $userId);
 		if ($link === null) {
@@ -232,6 +261,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
+	#[\Override]
 	public function disable(int $id, string $userId): ?array {
 		$link = $this->ownedLink(id: $id, userId: $userId);
 		$link?->setDisabled(true);
@@ -249,6 +279,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
+	#[\Override]
 	public function enable(int $id, string $userId): ?array {
 		$link = $this->ownedLink(id: $id, userId: $userId);
 		$link?->setDisabled(false);
@@ -301,6 +332,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function listForUser(string $userId): array {
 		$userId = trim($userId);
 		if ($userId === '') {
@@ -333,6 +365,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
+	#[\Override]
 	public function recordUse(AccessLink $link, AccessLinkUse $use): void {
 		if ($use->object !== null) {
 			try {
@@ -359,6 +392,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function linkUrl(string $anchor): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->linkToRoute(
@@ -377,6 +411,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function pageUrl(string $anchor): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->linkToRoute(
@@ -459,17 +494,28 @@ class AccessLinkService implements AccessLinkServiceInterface {
 		}
 
 		if (in_array($subjectType, AccessLink::SUBJECT_TYPES, true) === false) {
-			throw new InvalidArgumentException(
-				sprintf(
-					"'%s' is not a link subject: use %s.",
-					$subjectType,
-					implode(', ', AccessLink::SUBJECT_TYPES)
-				)
-			);
+			throw self::unknownSubject(subjectType: $subjectType);
 		}
 
 		return $subjectType;
 	}//end requireSubjectType()
+
+	/**
+	 * The refusal of a kind a link cannot open, naming the kinds it can.
+	 *
+	 * @param string $subjectType The requested kind.
+	 *
+	 * @return InvalidArgumentException The refusal.
+	 */
+	private static function unknownSubject(string $subjectType): InvalidArgumentException {
+		return new InvalidArgumentException(
+			sprintf(
+				"'%s' is not a link subject: use %s.",
+				$subjectType,
+				implode(', ', AccessLink::SUBJECT_TYPES)
+			)
+		);
+	}//end unknownSubject()
 
 	/**
 	 * Refuse a draft preview link that would do more than read.
@@ -604,6 +650,20 @@ class AccessLinkService implements AccessLinkServiceInterface {
 			throw new InvalidArgumentException('Only a link that declares edit can carry a journey.');
 		}
 
+		return self::requireObjectJourney(subjectType: $subjectType, journey: $journey);
+	}//end requireJourneyTerms()
+
+	/**
+	 * The journey of a link that declares edit: it must be over one object and name its journey.
+	 *
+	 * @param string      $subjectType The validated subject kind.
+	 * @param string|null $journey     The trimmed journey, or null.
+	 *
+	 * @return string The journey's uuid.
+	 *
+	 * @throws InvalidArgumentException When the link is not over one object, or names no journey.
+	 */
+	private static function requireObjectJourney(string $subjectType, ?string $journey): string {
 		if ($subjectType !== AccessLink::SUBJECT_OBJECT) {
 			throw new InvalidArgumentException('Only a link over one object can declare edit.');
 		}
@@ -613,7 +673,7 @@ class AccessLinkService implements AccessLinkServiceInterface {
 		}
 
 		return $journey;
-	}//end requireJourneyTerms()
+	}//end requireObjectJourney()
 
 	/**
 	 * One requested capability, lower-cased and trimmed; '' for a blank one.
@@ -679,21 +739,33 @@ class AccessLinkService implements AccessLinkServiceInterface {
 			);
 		}
 
-		try {
-			$expiry = new DateTime($raw);
-		} catch (Exception $unreadable) {
-			unset($unreadable);
-			throw new InvalidArgumentException(
-				sprintf("'%s' is not a date this instance can read: pass expiresAt as an ISO 8601 date.", $raw)
-			);
-		}
-
+		$expiry = self::readableDate(raw: $raw);
 		if ($expiry <= new DateTime()) {
 			throw new InvalidArgumentException('An access link must expire in the future.');
 		}
 
 		return $expiry;
 	}//end requireExpiry()
+
+	/**
+	 * A requested end date, read.
+	 *
+	 * @param string $raw The trimmed, non-empty end date.
+	 *
+	 * @return DateTime The date.
+	 *
+	 * @throws InvalidArgumentException When this instance cannot read it.
+	 */
+	private static function readableDate(string $raw): DateTime {
+		try {
+			return new DateTime($raw);
+		} catch (Exception $unreadable) {
+			unset($unreadable);
+			throw new InvalidArgumentException(
+				sprintf("'%s' is not a date this instance can read: pass expiresAt as an ISO 8601 date.", $raw)
+			);
+		}
+	}//end readableDate()
 
 	/**
 	 * The hash of a password, or null when the link carries none.

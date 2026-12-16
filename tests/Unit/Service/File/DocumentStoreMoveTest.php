@@ -49,6 +49,7 @@ use RuntimeException;
 /**
  * Drives the move over an in-memory tree: one register, one object folder, three files.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DocumentStoreMove::class)]
 #[CoversClass(DocumentCopyRun::class)]
 #[CoversClass(DocumentMoveOutcome::class)]

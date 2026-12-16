@@ -74,6 +74,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText
  *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GitHubIssuesControllerTest extends TestCase {
 	/**

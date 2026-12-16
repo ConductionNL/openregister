@@ -112,6 +112,7 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
 	 */
+	#[\Override]
 	public function recordNotificationRun(NotificationRun $run): void {
 		$subject = $run->subject;
 		$result  = $run->result;

@@ -172,6 +172,41 @@ class CalDavVtodoObjectSourceProviderTest extends TestCase {
 	}//end testFindByIdAndMissing()
 
 	/**
+	 * Property filters on the projected data hold (decidiq action items:
+	 * ?assignee=... and ?taskStatus=open used to return every task); the
+	 * page is cut after filtering.
+	 *
+	 * @return void
+	 */
+	public function testFindAllAppliesPropertyFilters(): void {
+		$register = new Register();
+		$register->setId(3);
+		$schema = new Schema();
+		$schema->setId(9);
+
+		$task = static fn (string $uid, string $assignee, string $taskStatus): array => [
+			'id' => $uid . '.ics',
+			'uid' => $uid,
+			'summary' => 'Task ' . $uid,
+			'status' => 'needs-action',
+			'registerId' => 3,
+			'schemaId' => 9,
+			'fields' => ['assignee' => $assignee, 'taskStatus' => $taskStatus],
+		];
+		$provider = $this->provider([$task('a', 'anna', 'open'), $task('b', 'bob', 'open'), $task('c', 'anna', 'done'), $task('d', 'anna', 'open')]);
+		$table = new SourcedTable(new RegisterSchema($register, $schema));
+
+		$uids = static fn (array $objects): array => array_map(static fn ($o): string => (string)$o->getUuid(), $objects);
+
+		$this->assertSame(['a', 'd'], $uids($provider->findAll($table, ['filters' => ['assignee' => 'anna', 'taskStatus' => 'open']])));
+		$this->assertSame(['b'], $uids($provider->findAll($table, ['filters' => ['assignee' => 'bob']])));
+		$this->assertSame([], $uids($provider->findAll($table, ['filters' => ['assignee' => 'nobody']])));
+		$this->assertSame(['d'], $uids($provider->findAll($table, ['filters' => ['assignee' => 'anna', 'taskStatus' => 'open'], 'limit' => 1, 'offset' => 1])));
+		// The status filter is the CalDAV read's own; it is not matched again.
+		$this->assertCount(4, $provider->findAll($table, ['filters' => ['status' => 'open']]));
+	}//end testFindAllAppliesPropertyFilters()
+
+	/**
 	 * Non-core schema fields round-tripped via X-OPENREGISTER-DATA (task['fields'])
 	 * are merged into the projected object data.
 	 *
@@ -310,4 +345,28 @@ class CalDavVtodoObjectSourceProviderTest extends TestCase {
 
 		$this->assertCount(3, $provider->findAll($this->boundTable(), ['filters' => ['status' => 'NEEDS-ACTION']]));
 	}//end testStatusFilterIsLeftToTheCalDavRead()
+
+	/**
+	 * A list of statuses (`status[]=needs-action&status[]=in-process`) keeps the matching
+	 * tasks and drops a COMPLETED one, however the case on the wire.
+	 *
+	 * @return void
+	 */
+	public function testStatusListDropsTasksWithOtherStatuses(): void {
+		$tasks       = $this->actionItems();
+		$tasks[0]['status'] = 'needs-action';
+		$tasks[1]['status'] = 'in-process';
+		$tasks[2]['status'] = 'completed';
+		$taskService = $this->createMock(TaskService::class);
+		$taskService->expects($this->once())
+			->method('listUserTasks')
+			->with(null, $this->anything())
+			->willReturn(['results' => $tasks, 'total' => 3]);
+		$appManager = $this->createMock(IAppManager::class);
+		$provider   = new CalDavVtodoObjectSourceProvider(taskService: $taskService, app: new \OCA\OpenRegister\Service\ObjectSource\OptionalAppBridge(appManager: $appManager, container: $this->createMock(\Psr\Container\ContainerInterface::class), logger: new NullLogger()));
+
+		$found = $provider->findAll($this->boundTable(), ['filters' => ['status' => ['Needs-Action', 'in-process']]]);
+
+		$this->assertCount(2, $found);
+	}//end testStatusListDropsTasksWithOtherStatuses()
 }//end class

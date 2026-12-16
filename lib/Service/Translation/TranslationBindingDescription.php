@@ -57,6 +57,7 @@ final class TranslationBindingDescription implements TranslationBindingInterface
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
+	#[\Override]
 	public function describe(): array {
 		/*
 		 * @var TranslationProviderInterface $provider

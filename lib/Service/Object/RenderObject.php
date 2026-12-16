@@ -514,7 +514,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * that the field is always present on rendered list rows.
 	 *
 	 * Caller must not call this when rows already have full file metadata from
-	 * renderEntities() — this method overwrites with IDs.
+	 * renderRows() — this method overwrites with IDs.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
@@ -1126,6 +1126,11 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	public const WATCHER_EXTENDS = ['@self.watching', '@self.watcherCount'];
 
 	/**
+	 * Extend keys answered by the linked-entity enricher (mail, contacts, notes, ...).
+	 */
+	private const LINKED_ENTITY_EXTENDS = ['_mail', '_contacts', '_notes', '_todos', '_calendar', '_talk', '_deck'];
+
+	/**
 	 * The `_extend` name that asks for the reader's `unread` marker.
 	 *
 	 * @var string
@@ -1494,7 +1499,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Attach the lightweight default for @self.files: a list of integer file IDs.
 	 *
-	 * Uses the renderEntities batch cache when available (populated before the
+	 * Uses the renderRows batch cache when available (populated before the
 	 * per-entity loop for list endpoints) to avoid per-row FileMapper queries.
 	 * Falls back to a single-UUID FileMapper call for one-off renders (show paths).
 	 *
@@ -1510,7 +1515,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		// Distinguish "UUID was in the batch and had zero files" from "UUID was not
-		// in the batch at all". The batch cache is populated by renderEntities()
+		// in the batch at all". The batch cache is populated by renderRows()
 		// with only the top-level page entity UUIDs; sub-entities reached via
 		// relation extends are NOT in it. For a sub-entity we must fall through
 		// to a single-UUID lookup, otherwise its `@self.files` would silently
@@ -1999,12 +2004,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 */
 	private function hydrateMetadataFromFileProperties(ObjectEntity $entity): ObjectEntity {
 		try {
-			$schema = $this->getSchema(id: $entity->getSchema());
-			$imageField = ($schema?->getConfiguration()['objectImageField'] ?? null);
-			if (empty($imageField) === false) {
-				$value = $this->getValueFromPath(data: $entity->getObject(), path: $imageField);
-				$entity->setImage(self::fileUrlOf(value: $value));
-			}
+			$this->applyObjectImage(entity: $entity);
 		} catch (\Exception $e) {
 			// Rendering goes on with the entity as it is.
 			$this->runtime->logger->warning(
@@ -2018,6 +2018,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return $entity;
 	}//end hydrateMetadataFromFileProperties()
+
+	/**
+	 * Set the entity's image from the file property its schema names as `objectImageField`, if any.
+	 *
+	 * @param ObjectEntity $entity The entity.
+	 *
+	 * @return void
+	 */
+	private function applyObjectImage(ObjectEntity $entity): void {
+		$schema = $this->getSchema(id: $entity->getSchema());
+		$imageField = ($schema?->getConfiguration()['objectImageField'] ?? null);
+		if (empty($imageField) === true) {
+			return;
+		}
+
+		$value = $this->getValueFromPath(data: $entity->getObject(), path: $imageField);
+		$entity->setImage(self::fileUrlOf(value: $value));
+	}//end applyObjectImage()
 
 	/**
 	 * The URL of a file object, preferring its download URL.
@@ -2916,21 +2934,44 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				return false;
 			}
 
-			$owner = $object->getOwner();
-			if (is_string($owner) === false) {
-				$owner = null;
-			}
-
 			return $this->runtime->container->get(PermissionHandlerInterface::class)->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'read'))
-					->askedBy(userId: null, objectOwner: $owner)
-					->about(object: $object, register: null)
+				ask: self::inverseReadAsk(schema: $schema, object: $object)
 			);
 		} catch (\Throwable $e) {
 			$this->logRenderFailure(failure: 'inverse read check failed for '.(string) $object->getUuid(), error: $e);
 			return false;
 		}
 	}//end mayReadInverse()
+
+	/**
+	 * The read permission ask for an inverse-related object, with its owner when that is a string.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The related object.
+	 *
+	 * @return PermissionAsk The ask.
+	 */
+	private static function inverseReadAsk(Schema $schema, ObjectEntity $object): PermissionAsk {
+		return (new PermissionAsk(schema: $schema, action: 'read'))
+			->askedBy(userId: null, objectOwner: self::stringOwnerOf(entity: $object))
+			->about(object: $object, register: null);
+	}//end inverseReadAsk()
+
+	/**
+	 * The entity's owner when it is a string, otherwise null.
+	 *
+	 * @param ObjectEntity $entity The entity.
+	 *
+	 * @return string|null The owner.
+	 */
+	private static function stringOwnerOf(ObjectEntity $entity): ?string {
+		$owner = $entity->getOwner();
+		if (is_string($owner) === false) {
+			return null;
+		}
+
+		return $owner;
+	}//end stringOwnerOf()
 
 	/**
 	 * Whether the extend list names one of the schema's inversed properties, or `all`.
@@ -3075,10 +3116,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$linkedExtend = array_intersect_key(
-			array_flip($extend),
-			array_flip(['_mail', '_contacts', '_notes', '_todos', '_calendar', '_talk', '_deck'])
-		);
+		$linkedExtend = array_intersect_key(array_flip($extend), array_flip(self::LINKED_ENTITY_EXTENDS));
 		if (empty($linkedExtend) === true) {
 			return;
 		}
@@ -3370,15 +3408,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) VirtualCalculations is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyRequestedCalculations(RenderRun $run): array {
-		$extend    = $run->context->selection->extend;
-		$extendArr = [$extend];
-		if (is_array($extend) === true) {
-			$extendArr = $extend;
-		} elseif ($extend === null) {
-			$extendArr = [];
-		}
-
-		if (in_array('calculations', $extendArr, true) === false) {
+		if (in_array('calculations', self::extendAsList(extend: $run->context->selection->extend), true) === false) {
 			return $run->data;
 		}
 
@@ -3392,6 +3422,25 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			)
 		);
 	}//end applyRequestedCalculations()
+
+	/**
+	 * The extend selection as a list: an array as is, null as none, any other value as its only entry.
+	 *
+	 * @param mixed $extend The extend selection.
+	 *
+	 * @return array The extend entries.
+	 */
+	private static function extendAsList(mixed $extend): array {
+		if (is_array($extend) === true) {
+			return $extend;
+		}
+
+		if ($extend === null) {
+			return [];
+		}
+
+		return [$extend];
+	}//end extendAsList()
 
 	/**
 	 * Apply the schema's lens, if a lens resolver is available.
@@ -3441,13 +3490,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		$this->applyUpdateRightMarker(run: $run);
+		$this->applyRecordAnnotations(run: $run);
+	}//end applyRenderMarkers()
+
+	/**
+	 * Attach the record annotations (retention, decision, retention clocks, external links, key), in that order.
+	 *
+	 * @param RenderRun $run The render: entity and schema.
+	 *
+	 * @return void
+	 */
+	private function applyRecordAnnotations(RenderRun $run): void {
 		$annotations = new RecordAnnotations(logger: $this->runtime->logger, archival: $this->runtime->extensions->archivalReading);
 		$annotations->attachRetention(entity: $run->entity, schema: $run->schema);
 		$annotations->attachDecision(entity: $run->entity);
 		$this->applyRetentionClocks(entity: $run->entity);
 		$annotations->attachExternalLinks(entity: $run->entity, schema: $run->schema);
 		$annotations->attachKey(entity: $run->entity, schema: $run->schema);
-	}//end applyRenderMarkers()
+	}//end applyRecordAnnotations()
 
 	/**
 	 * Set the object's RFC 8141 URN; a derivation failure never breaks rendering.
@@ -3628,13 +3688,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		} catch (\Throwable $e) {
 			// The hint is a courtesy on a read. Losing it must never cost the
 			// object, and the save path refuses the same write either way.
-			$this->runtime->logger->debug(
-				sprintf(
-					'[RenderObject] field rules could not be resolved for %s: %s',
-					(string)$run->entity->getUuid(),
-					$e->getMessage()
-				)
-			);
+			$this->logUnresolvedHint(what: 'field rules could not be resolved for '.(string)$run->entity->getUuid(), error: $e);
 			return;
 		}
 
@@ -3669,13 +3723,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		try {
 			$readOnly = $this->propertyRbacHandler->readOnlyProperties(schema: $run->schema, object: $stored);
 		} catch (\Throwable $e) {
-			$this->runtime->logger->debug(
-				sprintf(
-					'[RenderObject] read-only properties could not be resolved for %s: %s',
-					(string)$run->entity->getUuid(),
-					$e->getMessage()
-				)
-			);
+			$this->logUnresolvedHint(what: 'read-only properties could not be resolved for '.(string)$run->entity->getUuid(), error: $e);
 			return;
 		}
 
@@ -3685,6 +3733,18 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		$run->entity->setReadOnlyProperties($readOnly);
 	}//end attachReadOnlyProperties()
+
+	/**
+	 * Log, at debug, that a read hint could not be resolved for the rendered object.
+	 *
+	 * @param string     $what  What could not be resolved, for which object.
+	 * @param \Throwable $error Why it failed.
+	 *
+	 * @return void
+	 */
+	private function logUnresolvedHint(string $what, \Throwable $error): void {
+		$this->runtime->logger->debug(sprintf('[RenderObject] %s: %s', $what, $error->getMessage()));
+	}//end logUnresolvedHint()
 
 	/**
 	 * Attach `@self._clocks`: the AVG date and the Archiefwet date, each with
@@ -3882,24 +3942,36 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		try {
-			$readState = $this->runtime->container->get(ObjectUnreadMarkerInterface::class);
-
-			// Anonymous reads get no marker at all: there is no "you" to answer
-			// for, and a hard false would read as "you have seen this", which is
-			// a different claim.
-			if ($readState->callerUid() === null) {
-				return;
-			}
-
-			$this->primePageUnreadMarkers(readState: $readState);
-			$entity->setUnread($readState->isUnreadForCaller(objectUuid: $uuid));
+			$this->markUnreadForCaller(entity: $entity, uuid: $uuid);
 		} catch (\Throwable $e) {
 			// A read-state lookup must never take out object rendering.
 			$this->runtime->logger->debug(
 				sprintf('[RenderObject] read state markers skipped for %s: %s', $uuid, $e->getMessage())
 			);
-		}//end try
+		}
 	}//end applyReadStateMarkers()
+
+	/**
+	 * Set the unread marker of the entity for the calling user, priming the page's markers first.
+	 *
+	 * @param ObjectEntity $entity The entity being rendered.
+	 * @param string       $uuid   Its UUID (non-empty).
+	 *
+	 * @return void
+	 */
+	private function markUnreadForCaller(ObjectEntity $entity, string $uuid): void {
+		$readState = $this->runtime->container->get(ObjectUnreadMarkerInterface::class);
+
+		// Anonymous reads get no marker at all: there is no "you" to answer
+		// for, and a hard false would read as "you have seen this", which is
+		// a different claim.
+		if ($readState->callerUid() === null) {
+			return;
+		}
+
+		$this->primePageUnreadMarkers(readState: $readState);
+		$entity->setUnread($readState->isUnreadForCaller(objectUuid: $uuid));
+	}//end markUnreadForCaller()
 
 	/**
 	 * Ask the read state of the page being rendered in one go, once.
@@ -4001,10 +4073,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		$permissions = $this->runtime->container->get(PermissionHandlerInterface::class);
-		$owner       = $entity->getOwner();
-		if (is_string($owner) === false) {
-			$owner = null;
-		}
+		$owner       = self::stringOwnerOf(entity: $entity);
 
 		$can = $this->runtime->container->get(RunnableActionsInterface::class)->canRun(object: $entity, schema: $schema);
 		$can['update'] = $permissions->hasPermission(
@@ -4041,13 +4110,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		try {
-			if ($this->runtime->container->get(MagicAccessPredicateInterface::class)->callerOrganisationsHold(row: $entity) === true) {
-				return true;
-			}
-
-			$permissions = $this->runtime->container->get(PermissionHandlerInterface::class);
-			return $permissions instanceof PermissionCheckInterface
-				&& $permissions->updateCrossesOrganisations(schema: $schema, row: $entity) === true;
+			return $this->callerOrganisationsMayUpdate(entity: $entity, schema: $schema);
 		} catch (\Throwable $e) {
 			$this->runtime->logger->debug(
 				sprintf('[RenderObject] organisation check of the update right skipped for %s: %s', (string)$entity->getUuid(), $e->getMessage())
@@ -4055,6 +4118,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return true;
 		}
 	}//end updateReachesOrganisation()
+
+	/**
+	 * Whether the caller's organisations hold the row, or the schema lets an update cross organisations.
+	 *
+	 * @param ObjectEntity $entity The rendered object.
+	 * @param Schema       $schema Its schema.
+	 *
+	 * @return bool True when the update reaches the row's organisation.
+	 */
+	private function callerOrganisationsMayUpdate(ObjectEntity $entity, Schema $schema): bool {
+		if ($this->runtime->container->get(MagicAccessPredicateInterface::class)->callerOrganisationsHold(row: $entity) === true) {
+			return true;
+		}
+
+		$permissions = $this->runtime->container->get(PermissionHandlerInterface::class);
+		return $permissions instanceof PermissionCheckInterface
+			&& $permissions->updateCrossesOrganisations(schema: $schema, row: $entity) === true;
+	}//end callerOrganisationsMayUpdate()
 
 	/**
 	 * The rights, less any an object's external source already denied.
@@ -4961,7 +5042,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Batch preload all UUIDs the extend will resolve, in a SINGLE database query.
 	 *
-	 * During a full page render renderEntities() has already batch-preloaded every
+	 * During a full page render renderRows() has already batch-preloaded every
 	 * extend UUID for the whole page into $objectsCache, so depth 0 skips it while a
 	 * page render is active; nested (depth > 0) extends still preload their own children.
 	 *
@@ -5034,15 +5115,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
-		$this->runtime->logger->debug(
-			message: '[RenderObject] Batch preloaded objects for extend',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'requestedUuids' => count($uuids),
-				'loadedObjects' => count($preloadedObjects),
-			]
-		);
+		$this->logPreloaded(purpose: 'extend', counts: ['requestedUuids' => count($uuids), 'loadedObjects' => count($preloadedObjects)]);
 	}//end preloadExtendTargets()
 
 	/**
@@ -5265,7 +5338,24 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return $run->provider->find(source: $source, id: $identifier);
 		}
 
-		$key = implode(
+		$key = self::sourceRowKey(run: $run, identifier: $identifier);
+		if (array_key_exists($key, $this->memo()->sourceRows) === false) {
+			$this->memo()->sourceRows[$key] = $run->provider->find(source: $source, id: $identifier);
+		}
+
+		return $this->memo()->sourceRows[$key];
+	}//end findSourceRow()
+
+	/**
+	 * The page memo key of one source row: provider, register, target schema, source config and identifier.
+	 *
+	 * @param SourceRefRun $run        The source reference being resolved.
+	 * @param string       $identifier The row identifier.
+	 *
+	 * @return string The memo key.
+	 */
+	private static function sourceRowKey(SourceRefRun $run, string $identifier): string {
+		return implode(
 			'|',
 			[
 				spl_object_id($run->provider),
@@ -5275,12 +5365,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 				$identifier,
 			]
 		);
-		if (array_key_exists($key, $this->memo()->sourceRows) === false) {
-			$this->memo()->sourceRows[$key] = $run->provider->find(source: $source, id: $identifier);
-		}
-
-		return $this->memo()->sourceRows[$key];
-	}//end findSourceRow()
+	}//end sourceRowKey()
 
 	/**
 	 * Collect all UUIDs from object data for properties that will be extended.
@@ -5561,44 +5646,6 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	}//end removeQueryParameters()
 
 	/**
-	 * Render multiple entities with extensions, filters, and field selections.
-	 *
-	 * This method renders an array of ObjectEntities by calling renderEntity() for each one.
-	 * It's used for batch rendering of search results and collections.
-	 *
-	 * @param array $entities Array of ObjectEntity instances to render.
-	 * @param array|string|null $_extend Properties to extend/embed in the response.
-	 * @param array|null $_filter Filters to apply to the rendered entities.
-	 * @param array|null $_fields Specific fields to include in the response.
-	 * @param array|null $_unset Fields to exclude from the response.
-	 * @param bool $_rbac Whether to apply RBAC checks (default: true).
-	 * @param bool $_multitenancy Whether to apply multitenancy filtering (default: true).
-	 *
-	 * @return ObjectEntity[]
-	 *
-	 * @psalm-return list<ObjectEntity>
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC and multitenancy flags control security behavior
-	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 */
-	public function renderEntities(
-		array $entities,
-		array|string|null $_extend = [],
-		array|string|null $_filter = null,
-		array|string|null $_fields = null,
-		array|string|null $_unset = null,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-	): array {
-		$selection = new RenderSelection(
-			extend: self::extendList(extend: $_extend), filter: self::trimmedList(value: $_filter),
-			fields: self::trimmedList(value: $_fields), unset: self::trimmedList(value: $_unset)
-		);
-		return $this->renderRows(entities: $entities, selection: $selection, _rbac: $_rbac, _multitenancy: $_multitenancy);
-	}//end renderEntities()
-
-	/**
 	 * Render a page of entities with one selection: extensions, filters and field selections.
 	 *
 	 * @param array           $entities      Array of ObjectEntity instances to render.
@@ -5734,11 +5781,11 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$declares = [];
 		$uuids    = [];
 		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === false || $entity->getUuid() === null || $entity->getSchema() === null) {
+			$schemaId = self::rowSchemaId(entity: $entity);
+			if ($schemaId === null) {
 				continue;
 			}
 
-			$schemaId = (string) $entity->getSchema();
 			$declares[$schemaId] ??= $this->declaresRegistry(registrySubscriptions: $registrySubscriptions, schemaId: $schemaId);
 			if ($declares[$schemaId] === true) {
 				$uuids[] = (string) $entity->getUuid();
@@ -5747,6 +5794,21 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return array_values(array_unique($uuids));
 	}//end registryRowUuids()
+
+	/**
+	 * The schema id of a page row that is an object with a uuid and a schema.
+	 *
+	 * @param mixed $entity The page row.
+	 *
+	 * @return string|null The schema id, or null when the row has no uuid or no schema.
+	 */
+	private static function rowSchemaId(mixed $entity): ?string {
+		if ($entity instanceof ObjectEntity === false || $entity->getUuid() === null || $entity->getSchema() === null) {
+			return null;
+		}
+
+		return (string) $entity->getSchema();
+	}//end rowSchemaId()
 
 	/**
 	 * Whether a schema declares a registry.
@@ -6038,17 +6100,28 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
-		$this->runtime->logger->debug(
-			message: '[RenderObject] Batch preloaded objects for renderEntities',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityCount' => count($entities),
-				'requestedUuids' => count($uuids),
-				'loadedObjects' => count($preloadedObjects),
-			]
+		$this->logPreloaded(
+			purpose: 'renderRows',
+			counts: ['entityCount' => count($entities), 'requestedUuids' => count($uuids), 'loadedObjects' => count($preloadedObjects)]
 		);
 	}//end cachePreloadedObjects()
+
+	/**
+	 * Log a batch preload at debug level with its counts.
+	 *
+	 * @param string             $purpose What the preload was for (`renderRows`, `extend`).
+	 * @param array<string, int> $counts  The counts to log, by name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function logPreloaded(string $purpose, array $counts): void {
+		$this->runtime->logger->debug(
+			message: '[RenderObject] Batch preloaded objects for '.$purpose,
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $counts)
+		);
+	}//end logPreloaded()
 
 	/**
 	 * The schemas the extended properties of these entities reference through `$ref`.

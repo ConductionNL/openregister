@@ -213,6 +213,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now       = new DateTimeImmutable();
 		$registers = $this->loadRegisters();
@@ -236,7 +237,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function loadRegisters(): ?array {
 		try {
-			return $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+			return $this->registerMapper->findAll(_multitenancy: false);
 		} catch (Exception $error) {
 			$this->logger->error(
 				'[ArchivalRetentionTask] Failed to load registers: '.$error->getMessage(),

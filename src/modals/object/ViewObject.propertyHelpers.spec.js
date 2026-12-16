@@ -20,15 +20,30 @@ jest.mock('../../store/store.js', () => ({
 		setObjectItem: jest.fn(),
 	},
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
-	registerStore: { registerItem: null, setRegisterItem: jest.fn(), getRegister: jest.fn() },
-	schemaStore: { schemaItem: null, schemaList: [], setSchemaItem: jest.fn(), getSchema: jest.fn() },
+	registerStore: {
+		registerItem: null,
+		setRegisterItem: jest.fn(),
+		getRegister: jest.fn(),
+	},
+	schemaStore: {
+		schemaItem: null,
+		schemaList: [],
+		setSchemaItem: jest.fn(),
+		getSchema: jest.fn(),
+	},
 	dashboardStore: {},
 	organisationStore: {},
 }))
-jest.mock('@codemirror/lang-json', () => ({ json: jest.fn(), jsonParseLinter: jest.fn() }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: jest.fn(),
+	jsonParseLinter: jest.fn(),
+}))
 jest.mock('@nextcloud/dialogs', () => ({ showWarning: jest.fn() }))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-codemirror6', () => ({}))
 jest.mock('vue-material-design-icons/Alert.vue', () => ({}))
 jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({}))
@@ -86,7 +101,13 @@ const SCHEMA = {
  * @return {object} The context
  */
 function form(state = {}) {
-	const ctx = { currentSchema: SCHEMA, registerLanguages: ['nl', 'en'], formData: {}, updatePropertyValue: jest.fn(), ...state }
+	const ctx = {
+		currentSchema: SCHEMA,
+		registerLanguages: ['nl', 'en'],
+		formData: {},
+		updatePropertyValue: jest.fn(),
+		...state,
+	}
 	for (const [name, fn] of Object.entries(methods)) {
 		if (!(name in ctx)) ctx[name] = fn.bind(ctx)
 	}
@@ -110,22 +131,36 @@ describe('ViewObject — the editor each property gets', () => {
 		expect(component('label')).toBe('TranslationFieldEditor')
 		expect(component('name')).toBe('NcTextField')
 		expect(component('free')).toBe('NcTextField')
-		expect(form({ registerLanguages: [] }).getPropertyInputComponent('label')).toBe('NcTextField')
+		expect(
+			form({ registerLanguages: [] }).getPropertyInputComponent('label'),
+		).toBe('NcTextField')
 	})
 
 	it('picks the HTML input type from the type and format', () => {
 		const ctx = form()
 
-		expect(['email', 'age', 'score', 'active', 'born', 'name', 'free'].map((key) => ctx.getPropertyInputType(key)))
-			.toEqual(['email', 'number', 'number', 'checkbox', 'date', 'text', 'text'])
+		expect(
+			['email', 'age', 'score', 'active', 'born', 'name', 'free'].map((key) =>
+				ctx.getPropertyInputType(key),
+			),
+		).toEqual(['email', 'number', 'number', 'checkbox', 'date', 'text', 'text'])
 	})
 
 	it('lists enum and oneOf options, and finds the current one', () => {
 		const ctx = form()
 
-		expect(ctx.enumOptionsFor('level')).toEqual([{ value: 'low', label: 'low' }, { value: 'high', label: 'high' }])
-		expect(ctx.enumOptionsFor('kind')).toEqual([{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'b' }])
-		expect(ctx.enumOptionFor('kind', 'a')).toEqual({ value: 'a', label: 'Alpha' })
+		expect(ctx.enumOptionsFor('level')).toEqual([
+			{ value: 'low', label: 'low' },
+			{ value: 'high', label: 'high' },
+		])
+		expect(ctx.enumOptionsFor('kind')).toEqual([
+			{ value: 'a', label: 'Alpha' },
+			{ value: 'b', label: 'b' },
+		])
+		expect(ctx.enumOptionFor('kind', 'a')).toEqual({
+			value: 'a',
+			label: 'Alpha',
+		})
 		expect(ctx.enumOptionFor('kind', 'z')).toBeNull()
 		expect(ctx.enumOptionsFor('name')).toEqual([])
 	})
@@ -133,9 +168,17 @@ describe('ViewObject — the editor each property gets', () => {
 	it('gives numbers their bounds and step', () => {
 		const ctx = form()
 
-		expect([ctx.getPropertyMinimum('age'), ctx.getPropertyMaximum('age')]).toEqual([0, 130])
-		expect([ctx.getPropertyMinimum('name'), ctx.getPropertyMaximum('free')]).toEqual([undefined, undefined])
-		expect(['age', 'score', 'name'].map((key) => ctx.getPropertyStep(key))).toEqual(['1', 'any', undefined])
+		expect([
+			ctx.getPropertyMinimum('age'),
+			ctx.getPropertyMaximum('age'),
+		]).toEqual([0, 130])
+		expect([
+			ctx.getPropertyMinimum('name'),
+			ctx.getPropertyMaximum('free'),
+		]).toEqual([undefined, undefined])
+		expect(
+			['age', 'score', 'name'].map((key) => ctx.getPropertyStep(key)),
+		).toEqual(['1', 'any', undefined])
 	})
 })
 
@@ -149,7 +192,9 @@ describe('ViewObject — values', () => {
 		expect(ctx.translationValueFor('')).toEqual({})
 		expect(ctx.translationValueFor(null)).toEqual({})
 		expect(ctx.translationValueFor(['a'])).toEqual({ nl: 'a' })
-		expect(form({ registerLanguages: [] }).translationValueFor('Hallo')).toEqual({})
+		expect(form({ registerLanguages: [] }).translationValueFor('Hallo')).toEqual(
+			{},
+		)
 	})
 
 	it('stores a picked file as a data URI, and nothing when none was picked', async () => {
@@ -158,13 +203,20 @@ describe('ViewObject — values', () => {
 		await ctx.onPropertyFilePicked('photo', { target: { files: [] } })
 		expect(ctx.updatePropertyValue).not.toHaveBeenCalled()
 
-		await ctx.onPropertyFilePicked('photo', { target: { files: [new File(['hi'], 'a.txt', { type: 'text/plain' })] } })
-		expect(ctx.updatePropertyValue).toHaveBeenCalledWith('photo', 'data:text/plain;base64,aGk=')
+		await ctx.onPropertyFilePicked('photo', {
+			target: { files: [new File(['hi'], 'a.txt', { type: 'text/plain' })] },
+		})
+		expect(ctx.updatePropertyValue).toHaveBeenCalledWith(
+			'photo',
+			'data:text/plain;base64,aGk=',
+		)
 	})
 
 	it('shows the constant, then an edit, then the stored value', () => {
 		expect(form().getDisplayValue('fixed', 'other')).toBe('v1')
-		expect(form({ formData: { name: 'Edited' } }).getDisplayValue('name', 'Stored')).toBe('Edited')
+		expect(
+			form({ formData: { name: 'Edited' } }).getDisplayValue('name', 'Stored'),
+		).toBe('Edited')
 		expect(form().getDisplayValue('name', 'Stored')).toBe('Stored')
 
 		objectStore.objectItem = { id: 1 }
@@ -199,10 +251,18 @@ describe('ViewObject — labels and editability', () => {
 		expect(ctx.isPropertyEditable('free', 'x')).toBe(true)
 		expect(ctx.isPropertyEditable('fixed', 'v1')).toBe(false)
 		expect(ctx.isPropertyEditable('code', 'C-1')).toBe(false)
-		expect(['', null, undefined].map((value) => ctx.isPropertyEditable('code', value))).toEqual([true, true, true])
+		expect(
+			['', null, undefined].map((value) =>
+				ctx.isPropertyEditable('code', value),
+			),
+		).toEqual([true, true, true])
 
-		expect(ctx.getEditabilityWarning('fixed', 'v1')).toContain('constant and must always be \'v1\'')
-		expect(ctx.getEditabilityWarning('code', 'C-1')).toContain('Current value: \'C-1\'')
+		expect(ctx.getEditabilityWarning('fixed', 'v1')).toContain(
+			"constant and must always be 'v1'",
+		)
+		expect(ctx.getEditabilityWarning('code', 'C-1')).toContain(
+			"Current value: 'C-1'",
+		)
 		expect(ctx.getEditabilityWarning('code', '')).toBeNull()
 		expect(ctx.getEditabilityWarning('name', 'x')).toBeNull()
 	})
@@ -219,11 +279,18 @@ describe('ViewObject — keeping the form in step', () => {
 	})
 
 	it('copies valid JSON typed by the user into the form, ignoring its own updates and invalid JSON', () => {
-		const ctx = { isInternalUpdate: false, isValidJson: (value) => value.startsWith('{'), updateFormFromJson: jest.fn() }
+		const ctx = {
+			isInternalUpdate: false,
+			isValidJson: (value) => value.startsWith('{'),
+			updateFormFromJson: jest.fn(),
+		}
 
 		ViewObject.watch.jsonData.handler.call(ctx, '{"a":1}')
 		ViewObject.watch.jsonData.handler.call(ctx, '{"a"')
-		ViewObject.watch.jsonData.handler.call({ ...ctx, isInternalUpdate: true }, '{"a":1}')
+		ViewObject.watch.jsonData.handler.call(
+			{ ...ctx, isInternalUpdate: true },
+			'{"a":1}',
+		)
 		ViewObject.watch.jsonData.handler.call(ctx, 'nope')
 
 		expect(ctx.updateFormFromJson).toHaveBeenCalledTimes(2)
@@ -232,7 +299,9 @@ describe('ViewObject — keeping the form in step', () => {
 	it('tells string properties apart', () => {
 		const ctx = form()
 
-		expect(['name', 'age', 'free'].map((key) => ctx.isStringProperty(key))).toEqual([true, false, false])
+		expect(
+			['name', 'age', 'free'].map((key) => ctx.isStringProperty(key)),
+		).toEqual([true, false, false])
 	})
 
 	it('focuses and selects the value input of the property clicked', () => {
@@ -251,7 +320,11 @@ describe('ViewObject — keeping the form in step', () => {
 	})
 
 	it('selects the property even when there is no input to focus', () => {
-		const ctx = { selectedProperty: null, $refs: { propertyValueInput: [{ $el: { querySelector: () => null } }] }, $nextTick: (fn) => fn() }
+		const ctx = {
+			selectedProperty: null,
+			$refs: { propertyValueInput: [{ $el: { querySelector: () => null } }] },
+			$nextTick: (fn) => fn(),
+		}
 
 		methods.selectProperty.call(ctx, 'age')
 		methods.selectProperty.call({ ...ctx, $refs: {} }, 'age')
@@ -263,7 +336,11 @@ describe('ViewObject — keeping the form in step', () => {
 		const { schemaStore } = jest.requireMock('../../store/store.js')
 		schemaStore.schemaItem = { id: 9 }
 		schemaStore.getSchema.mockRejectedValueOnce(new Error('down'))
-		const ctx = { initializeData: jest.fn(), syncLiveSubscription: jest.fn(), loadRegisterLanguages: jest.fn() }
+		const ctx = {
+			initializeData: jest.fn(),
+			syncLiveSubscription: jest.fn(),
+			loadRegisterLanguages: jest.fn(),
+		}
 		for (const name of Object.keys(methods)) {
 			if (!(name in ctx)) ctx[name] = jest.fn()
 		}
@@ -278,7 +355,9 @@ describe('ViewObject — keeping the form in step', () => {
 
 describe('ViewObject — fields the reader may see but not change', () => {
 	it('locks a field the object lists as read-only for this reader, with a warning saying why', () => {
-		objectStore.objectItem = { '@self': { id: 'o-1', readOnlyProperties: ['name', 'free'] } }
+		objectStore.objectItem = {
+			'@self': { id: 'o-1', readOnlyProperties: ['name', 'free'] },
+		}
 		const ctx = form()
 
 		expect(ctx.isReadOnlyForReader('name')).toBe(true)
@@ -288,17 +367,27 @@ describe('ViewObject — fields the reader may see but not change', () => {
 	})
 
 	it('leaves every other field as its schema says', () => {
-		objectStore.objectItem = { '@self': { id: 'o-1', readOnlyProperties: ['name'] } }
+		objectStore.objectItem = {
+			'@self': { id: 'o-1', readOnlyProperties: ['name'] },
+		}
 		const ctx = form()
 
 		expect(ctx.isPropertyEditable('email', 'a@b.nl')).toBe(true)
 		expect(ctx.getEditabilityWarning('email', 'a@b.nl')).toBeNull()
 		expect(ctx.isPropertyEditable('fixed', 'v1')).toBe(false)
-		expect(ctx.getEditabilityWarning('fixed', 'v1')).toContain('constant and must always be \'v1\'')
+		expect(ctx.getEditabilityWarning('fixed', 'v1')).toContain(
+			"constant and must always be 'v1'",
+		)
 	})
 
 	it('locks nothing when the object carries no list, an empty one, or something that is not a list', () => {
-		for (const item of [null, {}, { '@self': {} }, { '@self': { readOnlyProperties: [] } }, { '@self': { readOnlyProperties: 'name' } }]) {
+		for (const item of [
+			null,
+			{},
+			{ '@self': {} },
+			{ '@self': { readOnlyProperties: [] } },
+			{ '@self': { readOnlyProperties: 'name' } },
+		]) {
 			objectStore.objectItem = item
 			const ctx = form()
 

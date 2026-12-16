@@ -121,6 +121,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function refusal(StateSave $save, StateCrossing $crossing): ?array {
 		if ($crossing->from === $crossing->to) {
 			return null;

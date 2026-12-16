@@ -10,16 +10,31 @@ import OperationsConsoleIndex from './OperationsConsoleIndex.vue'
 
 jest.mock('vue-codemirror6', () => ({ name: 'CodeMirror', render: () => null }))
 jest.mock('@codemirror/lang-json', () => ({ json: () => ({}) }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (app, text) => `t:${text}`, n: (app, one, many) => many }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	t: (app, text) => `t:${text}`,
+	n: (app, one, many) => many,
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/gen${path}` }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/CogOutline.vue', () => ({}))
 
 const FULL = {
-	'/gen/apps/openregister/api/v1/operations/console': { panes: [{ id: 'p' }], window: { hours: 48 } },
-	'/gen/apps/openregister/api/v1/operations/jobs': { results: [{ id: 'j' }], unobserved: [{ id: 'u' }] },
-	'/gen/apps/openregister/api/v1/operations/rule-runs': { holdingAnError: [{ id: 'r' }] },
+	'/gen/apps/openregister/api/v1/operations/console': {
+		panes: [{ id: 'p' }],
+		window: { hours: 48 },
+	},
+	'/gen/apps/openregister/api/v1/operations/jobs': {
+		results: [{ id: 'j' }],
+		unobserved: [{ id: 'u' }],
+	},
+	'/gen/apps/openregister/api/v1/operations/rule-runs': {
+		holdingAnError: [{ id: 'r' }],
+	},
 }
 
 const EMPTY = {
@@ -53,7 +68,9 @@ async function load(answers, failingPane = '') {
 	}
 	axios.get.mockImplementation((url) => {
 		log.push(['get', url, ctx.loading, ctx.error])
-		return url in answers ? Promise.resolve({ data: answers[url] }) : Promise.reject(new Error('404'))
+		return url in answers
+			? Promise.resolve({ data: answers[url] })
+			: Promise.reject(new Error('404'))
 	})
 	await ctx.load()
 	for (const name of [...methods, 'loadRuns', 'loadMaintenance', 'loadFacts']) {
@@ -74,7 +91,8 @@ describe('OperationsConsoleIndex.load', () => {
 	})
 
 	it('shows the error when a console read fails, the further panes already asked', async () => {
-		const { '/gen/apps/openregister/api/v1/operations/jobs': jobs, ...rest } = FULL
+		const { '/gen/apps/openregister/api/v1/operations/jobs': jobs, ...rest } =
+			FULL
 		expect(jobs).toBeDefined()
 		expect(await load(rest)).toMatchSnapshot()
 	})

@@ -107,6 +107,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isCollectivesAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isCollectivesAvailable()
@@ -168,6 +169,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function linkPage(LinkTarget $target, int $pageId): CollectiveLink {
 		$uid = $this->runtime->requireUid();
 		$this->assertPageLinkable(target: $target, pageId: $pageId);
@@ -217,6 +219,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function createAndLinkPage(LinkTarget $target, int $collectiveId, string $title): CollectiveLink {
 		return $this->createAndLinkDraft(target: $target, draft: new CollectivePageDraft(collectiveId: $collectiveId, title: $title));
 	}//end createAndLinkPage()
@@ -364,6 +367,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function unlinkPage(string $objectUuid, int $pageId): void {
 		$this->runtime->requireUid();
 
@@ -384,6 +388,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getLinkedPages(string $objectUuid): array {
 		$links = $this->collectiveLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isCollectivesAvailable();
@@ -410,6 +415,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailableCollectives(): array {
 		$service = $this->getCollectiveService();
 		$uid = $this->runtime->userSession()->getUser()?->getUID();
@@ -464,6 +470,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailablePages(?string $search = null): array {
 		$context = $this->pageContext();
 		if ($context === null) {

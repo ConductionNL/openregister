@@ -16,10 +16,16 @@ jest.mock('../../store/store.js', () => ({
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn(), dialog: false },
 	objectStore: {},
 }))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, one) => one }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, one) => one,
+}))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-codemirror6', () => ({}))
-jest.mock('@codemirror/lang-json', () => ({ json: () => null, jsonParseLinter: () => null }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: () => null,
+	jsonParseLinter: () => null,
+}))
 jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({}))
 jest.mock('vue-material-design-icons/LockOutline.vue', () => ({}))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({}))
@@ -35,7 +41,10 @@ jest.mock('../../services/getTheme.js', () => ({ getTheme: () => 'light' }))
 function context(component, state = {}) {
 	const ctx = { ...component.data.call({}), ...state }
 	for (const [name, getter] of Object.entries(component.computed || {})) {
-		Object.defineProperty(ctx, name, { get: getter.bind(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: getter.bind(ctx),
+			configurable: true,
+		})
 	}
 	for (const [name, method] of Object.entries(component.methods)) {
 		ctx[name] = method.bind(ctx)
@@ -59,11 +68,21 @@ describe('CopyObject opening and closing', () => {
 
 	it('proposes a copy name from the original and resets a previous attempt when the copy dialog opens', () => {
 		objectStore.objectItem = { '@self': { name: 'Parkeervergunning' } }
-		const ctx = context(CopyObject, { copyName: 'old', success: false, loading: true, error: 'Earlier failure' })
+		const ctx = context(CopyObject, {
+			copyName: 'old',
+			success: false,
+			loading: true,
+			error: 'Earlier failure',
+		})
 
 		opened.call(ctx, 'copyObject')
 
-		expect([ctx.copyName, ctx.success, ctx.loading, ctx.error]).toEqual(['Copy of Parkeervergunning', null, false, false])
+		expect([ctx.copyName, ctx.success, ctx.loading, ctx.error]).toEqual([
+			'Copy of Parkeervergunning',
+			null,
+			false,
+			false,
+		])
 	})
 
 	it('proposes the copy name when the modal host mounts it already open', () => {
@@ -105,14 +124,24 @@ describe('CopyObject opening and closing', () => {
 
 	it('closes the dialog, resets every field and cancels a pending open', () => {
 		const openCopy = jest.fn()
-		const ctx = context(CopyObject, { copyName: 'Copy', success: true, loading: true, error: 'x' })
+		const ctx = context(CopyObject, {
+			copyName: 'Copy',
+			success: true,
+			loading: true,
+			error: 'x',
+		})
 		ctx.closeModalTimeout = setTimeout(openCopy, 2000)
 
 		ctx.closeDialog()
 		jest.advanceTimersByTime(2000)
 
 		expect(navigationStore.setDialog).toHaveBeenCalledWith(false)
-		expect([ctx.success, ctx.loading, ctx.error, ctx.copyName]).toEqual([null, false, false, ''])
+		expect([ctx.success, ctx.loading, ctx.error, ctx.copyName]).toEqual([
+			null,
+			false,
+			false,
+			'',
+		])
 		expect(openCopy).not.toHaveBeenCalled()
 	})
 })
@@ -120,19 +149,38 @@ describe('CopyObject opening and closing', () => {
 describe('LockObject.closeModal', () => {
 	it('closes the modal, restores the defaults and cancels a pending close', () => {
 		const pending = jest.fn()
-		const ctx = context(LockObject, { process: 'review', duration: 60, success: true, loading: true, error: 'x' })
+		const ctx = context(LockObject, {
+			process: 'review',
+			duration: 60,
+			success: true,
+			loading: true,
+			error: 'x',
+		})
 		ctx.closeModalTimeout = setTimeout(pending, 2000)
 
 		ctx.closeModal()
 		jest.advanceTimersByTime(2000)
 
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
-		expect([ctx.success, ctx.loading, ctx.error, ctx.process, ctx.duration]).toEqual([null, false, null, '', 3600])
+		expect([
+			ctx.success,
+			ctx.loading,
+			ctx.error,
+			ctx.process,
+			ctx.duration,
+		]).toEqual([null, false, null, '', 3600])
 		expect(pending).not.toHaveBeenCalled()
 	})
 
 	it('starts with an hour-long lock and no process', () => {
-		expect(LockObject.data()).toEqual({ process: '', duration: 3600, success: null, loading: false, error: null, closeModalTimeout: null })
+		expect(LockObject.data()).toEqual({
+			process: '',
+			duration: 3600,
+			success: null,
+			loading: false,
+			error: null,
+			closeModalTimeout: null,
+		})
 	})
 })
 
@@ -160,7 +208,11 @@ describe('DownloadObject lifecycle', () => {
 
 	it('closes the modal, resets its outcome and cancels a pending close', () => {
 		const pending = jest.fn()
-		const ctx = context(DownloadObject, { success: true, loading: true, error: 'x' })
+		const ctx = context(DownloadObject, {
+			success: true,
+			loading: true,
+			error: 'x',
+		})
 		ctx.closeModalTimeout = setTimeout(pending, 2000)
 
 		ctx.closeDialog()

@@ -63,9 +63,18 @@ export function flowVersionRetiredStatus(versions, version) {
 	if (version === null || version === undefined) {
 		return ''
 	}
-	const match = versions.find((row) => row.version === version)
-	if (!match || !match.status || match.status === 'published') {
+	return retiredStatusOf(versions.find((row) => row.version === version))
+}
+
+/**
+ * The status of a version row when it no longer backs new runs.
+ *
+ * @param {{status: ?string}|undefined} row The version row, if known.
+ * @return {string} Its status; "" when published, unknown or without one.
+ */
+function retiredStatusOf(row) {
+	if (!row || !row.status || row.status === 'published') {
 		return ''
 	}
-	return match.status
+	return row.status
 }

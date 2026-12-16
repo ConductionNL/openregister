@@ -71,6 +71,7 @@ class FileReadScope implements ReadableFileHitsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md
 	 */
+	#[\Override]
 	public function readableResults(array $results): array {
 		if ($results === []) {
 			return [];
