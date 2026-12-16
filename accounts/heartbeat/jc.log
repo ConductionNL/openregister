@@ -546,3 +546,4 @@
 2026-12-16T21:42:18Z jc-8 end merge-a nothing conflicting
 2026-12-16T21:42:44Z jc-8 end main-green-dossiq waits on queued main run; run ends
 2026-12-16T21:53:49Z jc-5 start
+2026-12-16T21:54:25Z jc-5 end main-green-launchpad,build-core-b nothing safe to start; fleet blocked on CI queue
