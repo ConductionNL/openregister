@@ -1,1 +1,1 @@
-2026-12-15T22:31:20Z cc-7 PR openregister#16187 (proxy slot honours stopPropagation) MERGE PLEASE queued; block move waits on its merge
+2026-12-16T04:10:39Z jc-8 dossiq#10005 merged to feature/performance (pre-save block at boot, 11 stamps narrowed); openregister#16328 MERGE PLEASE gates the slot path
