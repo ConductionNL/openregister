@@ -1,1 +1,1 @@
-2026-12-16T19:06:53Z jc-6 notes only (gate 49 = false positive of find-name heuristic; gate 26 needs stack); no PR
+2026-12-16T19:26:30Z jc-8 7 phpmd method findings fixed on portaliq#4651 (967f7fd); class-level phpmd, gates 7/26/40/49 left
