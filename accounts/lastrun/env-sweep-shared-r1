@@ -1,1 +1,1 @@
-2026-12-16T00:33:42Z cb-8 no code change: item 3 needs a render; nextcloud-vue CnDialogHeader draws a 36px round close (src/css/dialog.css:226) and no hex shape exists in nextcloud-vue CSS, so the hex close over the corner comes from the theme layer (thematiq/nldesign button radius tokens on .cn-dialog-header__close); next run with a stack: inspect the computed style of [data-testid=cn-dialog-close] inside .cn-support-dialog
+2026-12-16T00:38:10Z jc-3 jc-3 env-sweep-shared-r1 no stack possible (apt broken on jc env)

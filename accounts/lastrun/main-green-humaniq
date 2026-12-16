@@ -1,1 +1,1 @@
-2026-12-15T22:31:22Z jc-2 humaniq#1572 (eslint unused status helper) MERGE PLEASE; main run 49631819757 still red on gates 16/22/53/122, PHPUnit and E2E (CAO pages, dashboard budget), not yet analysed
+2026-12-16T00:38:56Z cc-8 opened humaniq#1576 (PHPUnit risky: @uses ShellRegistrations) and #1577 (gate-122 ctor 6->5, gate-16 @spec) MERGE PLEASE; #1572 still open; gate-22/53 and Playwright left

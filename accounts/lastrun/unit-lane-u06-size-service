@@ -1,1 +1,1 @@
-2026-12-15T23:37:51Z cc-7 PR 16237 merged to feature/refactoring: AggregationRunner date-bucket/adhoc units, 892 -> 766 lines above 15
+2026-12-16T01:03:52Z cc-8 PR 16270 merged to feature/refactoring: ActivityFeedService::auditRows 30 -> 10 lines (php size>15 10.95% -> 10.94%)
