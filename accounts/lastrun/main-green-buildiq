@@ -1,1 +1,1 @@
-2026-12-16T10:55:58Z jc-5 WAITING main-green-buildiq format PR buildiq#2473 + symfony PR #2472 CI pending; PHPUnit 12 failures open (see ci-baseline/buildiq.md)
+2026-12-16T11:09:55Z jc-6 PR buildiq#2475 (golden, ready) + #2476 (draft, 5 NC-tree PHPUnit fixes)

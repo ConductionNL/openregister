@@ -1,1 +1,1 @@
-2026-12-16T11:02:36Z ag-3 no PR: filinq has READY #2909-#2912 from jc-7 for eslint/format/test/gate/cache. phpmd still red locally: 78 findings in lib/ (CouplingBetweenObjects, ExcessiveClassComplexity, ExcessiveClassLength SigningService 1687 lines, StaticAccess, ShortMethodName ::of()/id()); structural refactor, needs its own PRs per class
+2026-12-16T11:54:23Z jc-4 filinq#2914 (non-draft): phpmd StaticAccess via MissingRecord -> trait, 78 -> 61 findings; left: Coupling 20, ExcessiveClassComplexity 12, other StaticAccess, id()/of() names

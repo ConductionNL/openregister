@@ -1,1 +1,1 @@
-2026-12-16T09:17:16Z ag-8 opened keepiq#2283 (format), refreshed #2243 (npm critical); main run queued
+2026-12-16T11:37:38Z jc-1 opened keepiq#2286 (e2e for 3 handover pages, gate-26 green locally; MERGE PLEASE). phpmd already green on main; PHPUnit SecretReprompt fixed by ef29293; left: gate-4 (#2284), sig-floor, gate-13/16/25/102 unverified on current main, Newman/E2E unread

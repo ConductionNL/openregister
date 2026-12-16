@@ -1,1 +1,1 @@
-2026-12-16T09:05:18Z launchpad#4436 non-draft, waiting on its CI/merge (E2E shards prove the 5 real specs)
+2026-12-16T11:13:11Z launchpad#4436 non-draft, E2E/Newman/PHPUnit still queued on runners; its only reds (Security composer symfony/cache -> launchpad#4439, gates 4/51/70) are not from its diff

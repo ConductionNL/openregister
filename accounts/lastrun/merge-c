@@ -1,1 +1,1 @@
-2026-12-16T11:08:06Z jc-7 merged 0: no CONFLICTING PR in merge-c repos; closed learniq#3422 superseded (merge with main = main); thematiq#3428 passes no-new-red; all other Ruben PRs have checks still running
+2026-12-16T11:52:28Z jc-8 fixed own Security(composer) red on shillinq#3999 buildiq#2472 thematiq#3500 opencatalogi#3775 (remaining symfony advisories); no conflicting PRs to fix
