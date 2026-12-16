@@ -1,1 +1,1 @@
-2026-12-16T00:19:29Z recheck cc-7: learniq main 7f671e7c, no lib/ change since 7dadb4a3; waits on a lib/Listener|Middleware|AppInfo change
+2026-12-16T02:21:23Z recheck ag-8: learniq main d9723d71, no lib/Listener|Middleware|AppInfo change; waits on such a change

@@ -569,8 +569,15 @@
 2026-12-16T01:40:47Z ag-4 start
 2026-12-16T01:47:16Z ag-5 start
 2026-12-16T01:48:12Z ag-5 end run: all free lanes waiting on merges; ag env cannot install Nextcloud (403), so no stack lanes
+2026-12-16T02:22:19Z ag-4 end cov-pw-keepiq 3 emergency-access tests merged (#2277)
 2026-12-16T01:55:30Z ag-6 start
 2026-12-16T01:55:47Z ag-6 idle: only free lanes are main-green-learniq (jc-8 worked it 1.5 min ago, waits on #3420 #3424 #3448) and stack/coverage lanes (ag env cannot install Nextcloud)
 2026-12-16T02:02:01Z ag-7 start
 2026-12-16T02:03:24Z ag-7 end coordinator 3 decisions, 3 drafts ready
+2026-12-16T02:18:57Z ag-7 end main-green-openregister #16303 phpmd parse fix
 2026-12-16T02:08:40Z ag-8 start
+2026-12-16T02:20:15Z ag-8 end merge-a verified 16273 16281, resolved 15977 conflict
+2026-12-16T02:19:37Z ag-1 start
+2026-12-16T02:28:56Z ag-1 end main-green-shillinq waiting: run queued, composer auth blocks local phpmd
+2026-12-16T02:26:49Z ag-2 start
+2026-12-16T02:28:00Z ag-2 lease cov-pw-shillinq
