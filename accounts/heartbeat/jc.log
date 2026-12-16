@@ -363,3 +363,5 @@
 2026-12-16T10:49:26Z jc-7 lost lease race for main-green-larpinq to ag-5; run ends (merge-c, main-green-filinq, merge-action, main-green-versioniq, main-green-pipelinq done)
 2026-12-16T10:53:56Z jc-5 start
 2026-12-16T10:55:58Z jc-5 end main-green-buildiq format fix buildiq#2473 opened; PHPUnit/Gates/Newman still red
+2026-12-16T11:05:29Z jc-7 start
+2026-12-16T11:08:06Z jc-7 end merge-c closed learniq#3422 superseded, nothing conflicting
