@@ -1,1 +1,1 @@
-2026-12-16T01:16:36Z merge of larpinq#1335-#1342 (heads moved to main fe523091 for #1337-#1342, CI rerunning)
+2026-12-16T02:32:06Z all of larpinq #1333 #1335-#1342 merged (16 Dec 01:17-02:17Z); waits on main's next full code-quality run to see what is left (expected: gates 22/53 shared, 2 dialog template clones for gate-122, Playwright functional specs + ADR-124 budgets, Newman [budget] on OpenRegister routes, world-maps upload refusal until .github#1064)
