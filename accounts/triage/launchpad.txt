@@ -1,2 +1,0 @@
-cloud/perf-k1-mount-after-first-frame
-cloud/perf-k1-reach-mounts-at-once

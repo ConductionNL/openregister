@@ -23,3 +23,4 @@
 - 2026-12-14T06:39:12Z perf-stackiq-n1 CHECK run (pool cb-7): stackiq main 0a9451b -> 62edd59 (#2723 #2724): e2e and newman tests only, no lib/ or appinfo change; nothing on the objects API path. No PR. Still waiting. [skip ci]
 - 2026-12-15T13:25:27Z cc-8 CHECK: stackiq main 7af42ec5, since 010965b #[Override] attributes and a match() refactor in ModuleComponentListener (same early-return); nothing to fix
 - 2026-12-15T16:23:36Z perf-stackiq-n1 (pool cb-8) CHECK: stackiq main unchanged at 7af42ec5 since cc-8 13:25Z; nothing new on the objects API path, no PR
+- 2026-12-16T03:09:06Z perf-stackiq-n1 (pool ag-8) CHECK: stackiq main 2a3107fb, since eff35fd only phpmd static-to-instance calls in listeners (same early returns) and own endpoints; nothing on the objects API path, no PR
