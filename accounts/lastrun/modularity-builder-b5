@@ -1,1 +1,1 @@
-2026-12-16T01:34:28Z jc-7 Y30 slice 1 merged (#16277), rest of Y30 left
+2026-12-16T05:20:13Z ag-7 pre-step: dependency edges 6 -> 3 via #16340 #16341 (merged into feature/refactoring); 3 need new Kernel contracts; no package slice
