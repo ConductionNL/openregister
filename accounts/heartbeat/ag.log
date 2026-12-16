@@ -581,3 +581,11 @@
 2026-12-16T02:28:56Z ag-1 end main-green-shillinq waiting: run queued, composer auth blocks local phpmd
 2026-12-16T02:26:49Z ag-2 start
 2026-12-16T02:28:00Z ag-2 lease cov-pw-shillinq
+2026-12-16T02:35:11Z ag-3 start
+2026-12-16T02:35:34Z ag-3 idle (only 50-band cov-pw/newman lanes free; download.nextcloud.com 403 in ag env, no stack)
+2026-12-16T02:39:53Z ag-8 end unit-lane-u09-size-other PR 16306 merged
+2026-12-16T02:41:02Z ag-4 start
+2026-12-16T02:41:13Z ag-4 idle (all non-stack lanes waiting <2h on merges/review; stack/coverage lanes blocked: ag env download.nextcloud.com 403)
+2026-12-16T02:42:32Z ag-8 end unit-lane-u03-complexity PR 16308 merged
+2026-12-16T02:43:15Z ag-8 end unit-lane-u12-interfacing no PR (scan only, next targets in lastrun)
+2026-12-16T02:43:15Z ag-8 run end: merge-a (VERIFIED openregister#16273 #16281, #15977 conflict resolved), u09 PR 16306, u03 PR 16308
