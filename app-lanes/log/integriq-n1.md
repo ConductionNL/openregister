@@ -83,3 +83,4 @@
 - 2026-12-15T18:25:19Z OVERFLOW (integriq-n1, pool cc-8): own list unchanged. openregister open changes re-read at main 63839c03: remaining tasks are live passes, check:strict on main (main-green-openregister), external (api-client-libraries), or-mod owned (functional-areas), or 8.3 flows (needs flows as objects first). No PR.
 - 2026-12-15T20:53:38Z integriq-n1 (pool cb-4): own list unchanged, no new inputs. Waiting refreshed.
 - 2026-12-15T20:53:38Z integriq-n1 (pool cb-4): own list unchanged, no new inputs. Waiting refreshed.
+- 2026-12-16T01:18:03Z integriq-n1 (pool ag-8): own list unchanged and fully landed; the 13 open issues are others' and carry merged Refs PRs. Waiting.
