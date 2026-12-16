@@ -100,8 +100,14 @@ export default {
 			this.loading = true
 			this.error = false
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/v1/admin/anonymisation/pipeline'))
-				this.steps = Array.isArray(response.data?.steps) ? response.data.steps : []
+				const response = await axios.get(
+					generateUrl(
+						'/apps/openregister/api/v1/admin/anonymisation/pipeline',
+					),
+				)
+				this.steps = Array.isArray(response.data?.steps)
+					? response.data.steps
+					: []
 			} catch {
 				this.steps = []
 				this.error = true
@@ -121,7 +127,11 @@ export default {
 			const labels = {
 				anonymiser: t('openregister', 'Anonymiser'),
 				'pdf-text-replacer': t('openregister', 'PDF text replacer'),
-				'pdf-metadata-sanitiser': t('openregister', 'PDF metadata sanitiser'),
+				'pdf-metadata-sanitiser': t(
+					'openregister',
+					'PDF metadata sanitiser',
+				),
+
 				'docx-sanitiser': t('openregister', 'DOCX sanitiser'),
 				'odt-sanitiser': t('openregister', 'ODT sanitiser'),
 			}

@@ -509,6 +509,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array The required data or empty array if null
 	 */
+	#[\Override]
 	public function getRequired(): array {
 		// The field is typed ?array: the setter has already decoded a JSON string from the database.
 		return ($this->required ?? []);
@@ -527,6 +528,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setRequired(array|string|null $required): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($required) === true) {
@@ -557,6 +559,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array The properties data or empty array if null
 	 */
+	#[\Override]
 	public function getProperties(): array {
 		return ($this->properties ?? []);
 	}//end getProperties()
@@ -574,6 +577,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
+	#[\Override]
 	public function hasPropertyAuthorization(): bool {
 		return (new PropertyAuthorization())->hasAny(properties: $this->properties);
 	}//end hasPropertyAuthorization()
@@ -590,6 +594,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
+	#[\Override]
 	public function getPropertyAuthorization(string $propertyName): ?array {
 		return (new PropertyAuthorization())->forProperty(properties: $this->properties, propertyName: $propertyName);
 	}//end getPropertyAuthorization()
@@ -604,6 +609,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *             schema's getProperties() instead; every caller in openregister
 	 *             does. Kept until no app calls it.
 	 */
+	#[\Override]
 	public function getPropertiesWithAuthorization(): array {
 		return (new PropertyAuthorization())->all(properties: $this->properties);
 	}//end getPropertiesWithAuthorization()
@@ -620,6 +626,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
 	 */
+	#[\Override]
 	public function hasWriteOnlyProperties(): bool {
 		if (empty($this->properties) === true) {
 			return false;
@@ -643,6 +650,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
 	 */
+	#[\Override]
 	public function getWriteOnlyProperties(): array {
 		$result = [];
 
@@ -943,6 +951,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
 	 */
+	#[\Override]
 	public function hasWriteOnlyPaths(): bool {
 		return empty($this->getWriteOnlyPaths()) === false;
 	}//end hasWriteOnlyPaths()
@@ -959,6 +968,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
 	 */
+	#[\Override]
 	public function getWriteOnlyPaths(): array {
 		$configuration = $this->configuration;
 		if (is_array($configuration) === false) {
@@ -998,6 +1008,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
 	 */
+	#[\Override]
 	public function hasEncryptedProperties(): bool {
 		if (empty($this->properties) === true) {
 			return false;
@@ -1024,6 +1035,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
 	 */
+	#[\Override]
 	public function getPersonalProperties(): array {
 		$result = [];
 
@@ -1045,6 +1057,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
 	 */
+	#[\Override]
 	public function getEncryptedProperties(): array {
 		$result = [];
 
@@ -1068,6 +1081,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array The archive data or empty array if null
 	 */
+	#[\Override]
 	public function getArchive(): array {
 		return ($this->archive ?? []);
 	}//end getArchive()
@@ -1104,6 +1118,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array Array of group IDs that have permission, or empty array if all groups have permission
 	 */
+	#[\Override]
 	public function getAuthorizedGroups(string $action): array {
 		// If no authorization is set, return empty array (meaning all groups).
 		if (empty($this->authorization) === true) {
@@ -1372,6 +1387,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *     deleted: null|string, configuration: array|null|string,
 	 *     allOf: array|null, oneOf: array|null, anyOf: array|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge(
 			$this->serialisedIdentity(),
@@ -1546,6 +1562,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md#requirement-a-schemas-inline-composition-subschemas-are-enforced
 	 */
+	#[\Override]
 	public function getSchemaObject(IURLGenerator $urlGenerator): stdClass {
 		$schema = new stdClass();
 		$schema->title = $this->title;
@@ -1580,6 +1597,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function getSchemaArray(IURLGenerator $urlGenerator): array {
 		$key = $this->schemaArrayKey(urlGenerator: $urlGenerator);
 		if ($key === null || static::class !== self::class) {
@@ -1648,6 +1666,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setSlug(?string $slug): void {
 		// Preserve original case for slug to support camelCase schema names like 'moduleVersie'.
 		// Schema slugs should match exactly as defined in the configuration.
@@ -1660,6 +1679,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return string|null The icon reference from Material Design Icons
 	 */
+	#[\Override]
 	public function getIcon(): ?string {
 		return $this->icon;
 	}//end getIcon()
@@ -1671,6 +1691,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setIcon(?string $icon): void {
 		$this->icon = $icon;
 		$this->markFieldUpdated(attribute: 'icon');
@@ -1684,6 +1705,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array|null The configuration array or null if not set
 	 */
+	#[\Override]
 	public function getConfiguration(): ?array {
 		if ($this->configuration === null) {
 			return null;
@@ -1700,6 +1722,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array|null The calendar provider config array, or null if disabled/absent
 	 */
+	#[\Override]
 	public function getCalendarProviderConfig(): ?array {
 		$calendarConfig = ($this->getConfiguration()['calendarProvider'] ?? null);
 		if (is_array($calendarConfig) === false || empty($calendarConfig['enabled']) === true) {
@@ -1727,6 +1750,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-2.2
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
+	#[\Override]
 	public function getObjectSource(): ?array {
 		return (new ObjectSourceDeclaration())->declared(configuration: $this->getConfiguration());
 	}//end getObjectSource()
@@ -1741,6 +1765,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
+	#[\Override]
 	public function getPreviewUrl(): ?string {
 		$template = ($this->getConfiguration()[Schema\PreviewUrlTemplate::KEY] ?? null);
 		if (is_string($template) === false || $template === '') {
@@ -1764,6 +1789,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function getLenses(): array {
 		return (new PresentationAnnotations())->lenses(configuration: $this->getConfiguration());
 	}//end getLenses()
@@ -1782,6 +1808,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function getListPresentation(): array {
 		return (new PresentationAnnotations())->listPresentation(configuration: $this->getConfiguration());
 	}//end getListPresentation()
@@ -1798,6 +1825,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function getGeoInheritance(): array {
 		return (new PresentationAnnotations())->geoInheritance(configuration: $this->getConfiguration());
 	}//end getGeoInheritance()
@@ -1815,6 +1843,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
+	#[\Override]
 	public function isContextChatIndexingEnabled(): bool {
 		$configuration = $this->getConfiguration();
 
@@ -1877,6 +1906,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
+	#[\Override]
 	public function setConfiguration($configuration): void {
 		$this->holdConfiguration(configuration: $configuration, check: self::CONFIGURATION_CHECK_STRICT);
 	}//end setConfiguration()
@@ -1920,6 +1950,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
+	#[\Override]
 	public function uncheckedConfiguration(): ?array {
 		if ($this->configurationCheck === null) {
 			return null;
@@ -1942,6 +1973,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
+	#[\Override]
 	public function acceptCheckedConfiguration(?array $configuration, array $droppedKeys): void {
 		$this->configuration            = $configuration;
 		$this->configurationCheck       = null;
@@ -1957,6 +1989,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
+	#[\Override]
 	public function authorizationUnchecked(): bool {
 		return $this->authUnchecked;
 	}//end authorizationUnchecked()
@@ -1968,6 +2001,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
+	#[\Override]
 	public function acceptCheckedAuthorization(): void {
 		$this->authUnchecked = false;
 	}//end acceptCheckedAuthorization()
@@ -2170,6 +2204,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	public function consumeDroppedAnnotationKeys(): array {
 		$dropped = $this->droppedKeys;
 		$this->droppedKeys = [];
@@ -2196,6 +2231,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function getPartyAnnotation(): array {
 		$configured = $this->configuration['x-openregister-party'] ?? null;
 		if (is_array($configured) === false) {
@@ -2213,6 +2249,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array The linked types array
 	 */
+	#[\Override]
 	public function getLinkedTypes(): array {
 		$configuration = $this->getConfiguration();
 
@@ -2228,6 +2265,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return bool True if schema objects are included in search
 	 */
+	#[\Override]
 	public function isSearchable(): bool {
 		return $this->searchable;
 	}//end isSearchable()
@@ -2242,6 +2280,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
+	#[\Override]
 	public function isFederatable(): bool {
 		return (($this->getConfiguration() ?? [])['federatable'] ?? false) === true;
 	}//end isFederatable()
@@ -2253,6 +2292,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setSearchable(bool $searchable): void {
 		$this->searchable = $searchable;
 		$this->markFieldUpdated(attribute: 'searchable');
@@ -2273,6 +2313,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
 	 */
+	#[\Override]
 	public function isSmartPickerEnabled(): bool {
 		return $this->smartPickerEnabled;
 	}//end isSmartPickerEnabled()
@@ -2288,6 +2329,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
 	 */
+	#[\Override]
 	public function setSmartPickerEnabled(bool $smartPickerEnabled): void {
 		$this->smartPickerEnabled = $smartPickerEnabled;
 		$this->markFieldUpdated(attribute: 'smartPickerEnabled');
@@ -2301,6 +2343,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return bool True if the schema is append-only
 	 */
+	#[\Override]
 	public function isAppendOnly(): bool {
 		return $this->appendOnly;
 	}//end isAppendOnly()
@@ -2322,6 +2365,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	public function hasArchivalAnnotation(): bool {
 		$configuration = ($this->getConfiguration() ?? []);
 
@@ -2347,6 +2391,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function isArchivingEnabled(): bool {
 		$configuration = ($this->getConfiguration() ?? []);
 		$annotation = ($configuration[self::ARCHIVE_ANNOTATION] ?? null);
@@ -2374,6 +2419,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
+	#[\Override]
 	public function isPreservationEnabled(): bool {
 		$configuration = ($this->getConfiguration() ?? []);
 		$annotation = ($configuration[self::PRESERVE_ANNOTATION] ?? null);
@@ -2397,6 +2443,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function notSuppliedReasons(): array {
 		return (new NotSuppliedReasons())->reasons(configuration: $this->getConfiguration());
 	}//end notSuppliedReasons()
@@ -2440,6 +2487,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @phpstan-return array<string, mixed>|null
 	 * @psalm-return   array<string, mixed>|null
 	 */
+	#[\Override]
 	public function getFacets(): ?array {
 		if ($this->facets === null) {
 			return null;
@@ -2473,6 +2521,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *             needed. Facets are now computed at runtime from property-level `facetable: true`
 	 *             settings. Set `facetable: true` on individual properties instead.
 	 */
+	#[\Override]
 	public function setFacets(array|string|null $facets): void {
 		// **DATABASE COMPATIBILITY**: Handle JSON string from database.
 		if (is_string($facets) === true) {
@@ -2501,6 +2550,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function regenerateFacetsFromProperties(): void {
 		$this->setFacets(
 			facets: (new PropertyFacetBlock())->builtFor(
@@ -2518,6 +2568,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array|null Array of schema IDs, UUIDs, or slugs
 	 */
+	#[\Override]
 	public function getAllOf(): ?array {
 		return $this->allOf;
 	}//end getAllOf()
@@ -2533,6 +2584,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setAllOf(?array $allOf): void {
 		$this->allOf = $allOf;
 		$this->markFieldUpdated(attribute: 'allOf');
@@ -2546,6 +2598,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array|null Array of schema IDs, UUIDs, or slugs
 	 */
+	#[\Override]
 	public function getOneOf(): ?array {
 		return $this->oneOf;
 	}//end getOneOf()
@@ -2560,6 +2613,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setOneOf(?array $oneOf): void {
 		$this->oneOf = $oneOf;
 		$this->markFieldUpdated(attribute: 'oneOf');
@@ -2573,6 +2627,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array|null Array of schema IDs, UUIDs, or slugs
 	 */
+	#[\Override]
 	public function getAnyOf(): ?array {
 		return $this->anyOf;
 	}//end getAnyOf()
@@ -2587,6 +2642,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setAnyOf(?array $anyOf): void {
 		$this->anyOf = $anyOf;
 		$this->markFieldUpdated(attribute: 'anyOf');
@@ -2597,6 +2653,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'schemas';
 	}//end configurationMemberKind()

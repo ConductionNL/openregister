@@ -69,6 +69,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
 	 */
+	#[\Override]
 	public function createPending(SyncExecution $execution, string $externalId): SyncRecord {
 		$record = new SyncRecord();
 		$record->setUuid((string)Uuid::v4());
@@ -96,6 +97,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function transitionStatus(SyncRecord $record, string $newStatus): SyncRecord {
 		$this->moveTo(record: $record, status: $newStatus);
 
@@ -114,6 +116,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function recordFailure(SyncRecord $record, SyncFailure $failure): SyncRecord {
 		$this->moveTo(record: $record, status: $failure->status);
 		$record->setErrorMessage($failure->message);
@@ -189,6 +192,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function findByExternalId(int $sourceId, string $externalId): ?SyncRecord {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -219,6 +223,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
+	#[\Override]
 	public function markTombstones(int $sourceId, array $seenIds, DateTime $at): int {
 		[$toTombstone, $toClear] = self::partitionBySeen(
 			latest: $this->latestPerExternalId(sourceId: $sourceId),
@@ -309,6 +314,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function findLatestBySource(int $sourceId, ?string $status=null): array {
 		$latest = [];
 		$query  = $this->externalIdsInIdOrder(sourceId: $sourceId, columns: ['*']);
@@ -334,6 +340,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function findOfSource(int $sourceId, int $recordId): ?SyncRecord {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -355,6 +362,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function save(SyncRecord $record): SyncRecord {
 		return $this->touch(record: $record);
 	}//end save()
@@ -371,6 +379,7 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
+	#[\Override]
 	public function objectUuidsTombstonedAt(int $sourceId, DateTime $at): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('object_uuid')

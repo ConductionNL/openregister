@@ -270,7 +270,14 @@ describe('scope pickers golden', () => {
 		invalidType: [file('a.exe'), null],
 		// A real summary is keyed by sheet title and may carry the scalar
 		// importJobId, which sheetSummaries() leaves out of importResults.
-		small: [file('a.json'), { responseData: { summary: { Sheet1: { created: 1 }, importJobId: 'job-1' } } }],
+		small: [
+			file('a.json'),
+			{
+				responseData: {
+					summary: { Sheet1: { created: 1 }, importJobId: 'job-1' },
+				},
+			},
+		],
 		large: [file('a.json', 600 * 1024), { summary: { Sheet1: { created: 2 } } }],
 		noSummary: [file('a.json'), {}],
 		fails: [file('a.json'), new Error('rejected')],
@@ -279,7 +286,7 @@ describe('scope pickers golden', () => {
 	for (const [label, [chosen, reply]] of Object.entries(IMPORTS)) {
 		it(`import: submit ${label}`, async () => {
 			jest.spyOn(console, 'error').mockImplementation(() => {})
-			registerStore.importRegister = (f, onStatus) => {
+			registerStore.importRegister = (f, { onHeartbeat: onStatus }) => {
 				mockLog.push(['importRegister', f.name, f.size])
 				onStatus('beat')
 				return reply instanceof Error

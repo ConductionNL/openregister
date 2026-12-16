@@ -59,30 +59,56 @@ test.describe('search inside files on the Tables page', () => {
 			},
 		})
 
-		const schema = await api.post(`${API}/schemas`, { data: { title: SCHEMA_TITLE, slug: `files-search-${RUN}`, properties: { title: { type: 'string' } } } })
+		const schema = await api.post(`${API}/schemas`, {
+			data: {
+				title: SCHEMA_TITLE,
+				slug: `files-search-${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
+		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 
-		const register = await api.post(`${API}/registers`, { data: { title: REGISTER_TITLE, slug: `files-search-${RUN}`, schemas: [Number(schemaId)] } })
+		const register = await api.post(`${API}/registers`, {
+			data: {
+				title: REGISTER_TITLE,
+				slug: `files-search-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
+		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
-		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Dossier Lisdodde ${RUN}` } })
+		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: `Dossier Lisdodde ${RUN}` },
+		})
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
 		objectId = String(body['@self']?.id ?? body.id)
 
-		const stored = await api.post(`${API}/objects/${registerId}/${schemaId}/${objectId}/folder/upload`, {
-			multipart: {
-				path: '',
-				'files[]': { name: FILE_NAME, mimeType: 'text/plain', buffer: Buffer.from(`Bij de inventarisatie is een ${WORD} gezien in het riet.`) },
+		const stored = await api.post(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}/folder/upload`,
+			{
+				multipart: {
+					path: '',
+					'files[]': {
+						name: FILE_NAME,
+						mimeType: 'text/plain',
+						buffer: Buffer.from(
+							`Bij de inventarisatie is een ${WORD} gezien in het riet.`,
+						),
+					},
+				},
 			},
-		})
+		)
 		expect(stored.status(), `upload failed: ${await stored.text()}`).toBe(201)
 		const fileId = String((await stored.json()).stored[0].id)
 
 		const extracted = await api.post(`${API}/files/${fileId}/extract`)
-		expect(extracted.status(), `extraction failed: ${await extracted.text()}`).toBe(200)
+		expect(
+			extracted.status(),
+			`extraction failed: ${await extracted.text()}`,
+		).toBe(200)
 	})
 
 	test.afterAll(async () => {
@@ -98,7 +124,9 @@ test.describe('search inside files on the Tables page', () => {
 		await api.dispose()
 	})
 
-	test('a word only in an attached file is found with the switch on, not with it off', async ({ page }) => {
+	test('a word only in an attached file is found with the switch on, not with it off', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/tables')
 		await pick(page, 0, REGISTER_TITLE)
 		await pick(page, 1, SCHEMA_TITLE)
@@ -107,14 +135,18 @@ test.describe('search inside files on the Tables page', () => {
 		await page.locator('#tab-search-tab').getByPlaceholder('Search').fill(WORD)
 		await expect(page.locator('table tbody tr')).toHaveCount(0)
 
-		const searched = page.waitForRequest((req) => req.url().includes('_content_search=true'))
+		const searched = page.waitForRequest((req) =>
+			req.url().includes('_content_search=true'),
+		)
 		await page.getByText('Also search inside files').click()
 		await searched
 
 		const rows = page.locator('table tbody tr')
 		await expect(rows).toHaveCount(1)
 		await expect(rows.first()).toContainText(`Dossier Lisdodde ${RUN}`)
-		await expect(rows.first().getByTestId('cn-row-matched-file')).toContainText(FILE_NAME)
+		await expect(rows.first().getByTestId('cn-row-matched-file')).toContainText(
+			FILE_NAME,
+		)
 
 		await page.getByText('Also search inside files').click()
 		await expect(rows).toHaveCount(0)

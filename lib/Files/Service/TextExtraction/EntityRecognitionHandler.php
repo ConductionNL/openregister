@@ -1143,6 +1143,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
+	#[\Override]
 	public function detectInText(string $text, string $method): array {
 		$query = new EntityDetectionQuery(text: $text, entityTypes: null, confidenceThreshold: $this->confidenceThreshold(options: []));
 

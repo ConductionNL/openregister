@@ -20,7 +20,12 @@
  * and puts the earlier value back in `finally`. Uses the seeded non-admin
  * account e2e-other (tests/e2e/ci/seed.sh).
  */
-import type { APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+} from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
@@ -60,7 +65,11 @@ async function apiAs(user: string, password: string): Promise<APIRequestContext>
  * @param key The preference key.
  * @param value The value to store ('' clears it).
  */
-async function swapPreference(api: APIRequestContext, key: string, value: string): Promise<string> {
+async function swapPreference(
+	api: APIRequestContext,
+	key: string,
+	value: string,
+): Promise<string> {
 	const before = await api.get(`${API}/preferences/${key}`)
 	expect(before.status(), await before.text()).toBe(200)
 	const earlier = (await before.json()).value ?? ''
@@ -77,14 +86,24 @@ async function swapPreference(api: APIRequestContext, key: string, value: string
  * @param user The account.
  * @param password Its password.
  */
-async function signedIn(browser: Browser, user: string, password: string): Promise<BrowserContext> {
-	const context = await browser.newContext({ baseURL: BASE, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: {} })
+async function signedIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<BrowserContext> {
+	const context = await browser.newContext({
+		baseURL: BASE,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: {},
+	})
 	const page = await context.newPage()
 	await page.goto('/index.php/login')
 	await page.fill('#user', user)
 	await page.fill('#password', password)
 	await page.locator('#password').press('Enter')
-	await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30_000 })
+	await page.waitForURL((url) => !url.pathname.includes('/login'), {
+		timeout: 30_000,
+	})
 	await page.close()
 	return context
 }
@@ -98,7 +117,9 @@ async function openRegisters(page: Page): Promise<string[]> {
 	const requests: string[] = []
 	page.on('request', (req) => requests.push(new URL(req.url()).pathname))
 	await page.goto(REGISTERS)
-	await expect(page.locator('#initial-state-openregister-walkthrough_preferences')).toHaveCount(1)
+	await expect(
+		page.locator('#initial-state-openregister-walkthrough_preferences'),
+	).toHaveCount(1)
 	await page.waitForLoadState('networkidle')
 	return requests
 }
@@ -112,7 +133,7 @@ async function openRegisters(page: Page): Promise<string[]> {
  */
 async function carried(page: Page, key: string): Promise<unknown> {
 	const input = page.locator(`#initial-state-openregister-${key}`)
-	if (await input.count() === 0) {
+	if ((await input.count()) === 0) {
 		return undefined
 	}
 	const encoded = await input.getAttribute('value')
@@ -125,23 +146,42 @@ test.describe('the page carries the shell boot reads', () => {
 	/**
 	 * @e2e apphost-boilerplate::an-administrator-opens-registers
 	 */
-	test('an administrator gets the walkthrough preferences and setup status on the page, and asks for neither', async ({ browser }) => {
+	test('an administrator gets the walkthrough preferences and setup status on the page, and asks for neither', async ({
+		browser,
+	}) => {
 		const api = await apiAs(ADMIN, ADMIN_PASS)
-		const earlierSeen = await swapPreference(api, 'walkthrough_seen_version', '2.1.0')
-		const earlierProgress = await swapPreference(api, 'walkthrough_seen_version-progress', '')
+		const earlierSeen = await swapPreference(
+			api,
+			'walkthrough_seen_version',
+			'2.1.0',
+		)
+		const earlierProgress = await swapPreference(
+			api,
+			'walkthrough_seen_version-progress',
+			'',
+		)
 		const context = await signedIn(browser, ADMIN, ADMIN_PASS)
 		try {
 			const page = await context.newPage()
 			const requests = await openRegisters(page)
 
-			expect(await carried(page, 'walkthrough_preferences')).toEqual({ seen: '2.1.0', progress: null })
+			expect(await carried(page, 'walkthrough_preferences')).toEqual({
+				seen: '2.1.0',
+				progress: null,
+			})
 			expect(await carried(page, 'setup_status')).toEqual(expect.any(Object))
 			expect(requests.filter((p) => SETUP_STATUS.test(p))).toEqual([])
-			expect(requests.filter((p) => WALKTHROUGH_PREFERENCE.test(p))).toEqual([])
+			expect(requests.filter((p) => WALKTHROUGH_PREFERENCE.test(p))).toEqual(
+				[],
+			)
 		} finally {
 			await context.close()
 			await swapPreference(api, 'walkthrough_seen_version', earlierSeen)
-			await swapPreference(api, 'walkthrough_seen_version-progress', earlierProgress)
+			await swapPreference(
+				api,
+				'walkthrough_seen_version-progress',
+				earlierProgress,
+			)
 			await api.dispose()
 		}
 	})
@@ -149,17 +189,29 @@ test.describe('the page carries the shell boot reads', () => {
 	/**
 	 * @e2e apphost-boilerplate::a-user-who-is-not-an-administrator-opens-registers
 	 */
-	test('a user who is not an administrator gets the walkthrough preferences but no setup status, and the shell asks for it', async ({ browser }) => {
+	test('a user who is not an administrator gets the walkthrough preferences but no setup status, and the shell asks for it', async ({
+		browser,
+	}) => {
 		const api = await apiAs(READER, READER_PASS)
-		const earlierSeen = await swapPreference(api, 'walkthrough_seen_version', '2.1.0')
+		const earlierSeen = await swapPreference(
+			api,
+			'walkthrough_seen_version',
+			'2.1.0',
+		)
 		const context = await signedIn(browser, READER, READER_PASS)
 		try {
 			const page = await context.newPage()
 			const requests = await openRegisters(page)
 
-			expect(await carried(page, 'walkthrough_preferences')).toMatchObject({ seen: '2.1.0' })
+			expect(await carried(page, 'walkthrough_preferences')).toMatchObject({
+				seen: '2.1.0',
+			})
 			expect(await carried(page, 'setup_status')).toBeUndefined()
-			await expect.poll(() => requests.filter((p) => SETUP_STATUS.test(p)).length, { timeout: 15_000 }).toBeGreaterThan(0)
+			await expect
+				.poll(() => requests.filter((p) => SETUP_STATUS.test(p)).length, {
+					timeout: 15_000,
+				})
+				.toBeGreaterThan(0)
 		} finally {
 			await context.close()
 			await swapPreference(api, 'walkthrough_seen_version', earlierSeen)
@@ -170,7 +222,9 @@ test.describe('the page carries the shell boot reads', () => {
 	/**
 	 * @e2e apphost-boilerplate::a-reader-with-a-saved-column-layout
 	 */
-	test('a reader with a saved column layout finds it in user_preferences', async ({ browser }) => {
+	test('a reader with a saved column layout finds it in user_preferences', async ({
+		browser,
+	}) => {
 		const layout = '{"columns":["title"],"pinned":1}'
 		const api = await apiAs(READER, READER_PASS)
 		const earlier = await swapPreference(api, 'columnsregisters', layout)
@@ -179,7 +233,9 @@ test.describe('the page carries the shell boot reads', () => {
 			const page = await context.newPage()
 			await openRegisters(page)
 
-			const preferences = await carried(page, 'user_preferences') as { values: Record<string, string> }
+			const preferences = (await carried(page, 'user_preferences')) as {
+				values: Record<string, string>
+			}
 			expect(preferences.values.columnsregisters).toBe(layout)
 		} finally {
 			await context.close()

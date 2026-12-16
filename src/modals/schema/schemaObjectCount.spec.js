@@ -50,7 +50,9 @@ describe('schemaObjectCount', () => {
 	})
 
 	it('loads the total from the stats of the current schema', async () => {
-		schemaStore.getSchemaStats.mockResolvedValue({ objects: { total: 12, invalid: 2 } })
+		schemaStore.getSchemaStats.mockResolvedValue({
+			objects: { total: 12, invalid: 2 },
+		})
 		const vm = host()
 
 		await vm.loadObjectCount()

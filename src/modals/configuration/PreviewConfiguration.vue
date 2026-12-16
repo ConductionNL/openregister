@@ -4,7 +4,10 @@
 		:name="t('openregister', 'Preview update')"
 		size="large"
 		noClose>
-		<NcNoteCard v-if="error" type="error" data-testid="preview-configuration-error">
+		<NcNoteCard
+			v-if="error"
+			type="error"
+			data-testid="preview-configuration-error">
 			<p>{{ error }}</p>
 		</NcNoteCard>
 
@@ -13,10 +16,25 @@
 			<p>{{ t('openregister', 'Loading…') }}</p>
 		</div>
 
-		<div v-else-if="preview" class="formContainer previewConfiguration" data-testid="preview-configuration">
+		<div
+			v-else-if="preview"
+			class="formContainer previewConfiguration"
+			data-testid="preview-configuration">
 			<p class="previewConfiguration__versions">
-				<span>{{ t('openregister', 'Local version') }}: {{ preview.metadata?.localVersion || t('openregister', 'Unknown') }}</span>
-				<span>{{ t('openregister', 'Remote version') }}: {{ preview.metadata?.remoteVersion || t('openregister', 'Unknown') }}</span>
+				<span
+					>{{ t('openregister', 'Local version') }}:
+					{{
+						preview.metadata?.localVersion
+						|| t('openregister', 'Unknown')
+					}}</span
+				>
+				<span
+					>{{ t('openregister', 'Remote version') }}:
+					{{
+						preview.metadata?.remoteVersion
+						|| t('openregister', 'Unknown')
+					}}</span
+				>
 			</p>
 
 			<p v-if="groups.length === 0">
@@ -39,15 +57,25 @@
 						<NcCheckboxRadioSwitch
 							v-if="row.selectable"
 							:modelValue="isPicked(group.kind, row.key)"
-							@update:modelValue="setPicked({ kind: group.kind, key: row.key }, $event)">
+							@update:modelValue="
+								setPicked({ kind: group.kind, key: row.key }, $event)
+							">
 							<strong>{{ row.title || row.slug }}</strong>
-							<span class="previewConfiguration__action">{{ actionLabel(row.action) }}</span>
+							<span class="previewConfiguration__action">{{
+								actionLabel(row.action)
+							}}</span>
 						</NcCheckboxRadioSwitch>
 						<div v-else class="previewConfiguration__skipped">
 							<strong>{{ row.title || row.slug }}</strong>
-							<span v-if="row.reason" class="previewConfiguration__reason">{{ row.reason }}</span>
+							<span
+								v-if="row.reason"
+								class="previewConfiguration__reason"
+								>{{ row.reason }}</span
+							>
 						</div>
-						<table v-if="row.changes.length > 0" class="previewConfiguration__changes">
+						<table
+							v-if="row.changes.length > 0"
+							class="previewConfiguration__changes">
 							<thead>
 								<tr>
 									<th>{{ t('openregister', 'Field') }}</th>
@@ -56,7 +84,10 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr v-for="change in row.changes" :key="change.field" data-testid="preview-change">
+								<tr
+									v-for="change in row.changes"
+									:key="change.field"
+									data-testid="preview-change">
 									<td>{{ change.field }}</td>
 									<td>{{ changeText(change.current) }}</td>
 									<td>{{ changeText(change.proposed) }}</td>
@@ -69,7 +100,9 @@
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="t('openregister', 'Cancel')" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				@click="closeModal" />
 			<BusyButton
 				:busy="importing"
 				:disabled="loading || importing || pickedCount === 0"
@@ -95,7 +128,12 @@ import Download from 'vue-material-design-icons/Download.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import { configurationStore, navigationStore } from '../../store/store.js'
-import { changeText, defaultSelection, previewGroups, selectionCount } from './previewSelection.js'
+import {
+	changeText,
+	defaultSelection,
+	previewGroups,
+	selectionCount,
+} from './previewSelection.js'
 
 /**
  * The failure text of a request: the server's error, the error's message, or the fallback.
@@ -105,7 +143,12 @@ import { changeText, defaultSelection, previewGroups, selectionCount } from './p
  * @return {string} The message
  */
 function failureText(error, fallback) {
-	return error?.response?.data?.error || error?.response?.data?.message || error?.message || fallback
+	return (
+		error?.response?.data?.error
+		|| error?.response?.data?.message
+		|| error?.message
+		|| fallback
+	)
 }
 
 /**
@@ -183,7 +226,11 @@ export default {
 				flag: 'loading',
 				failure: t('openregister', 'Error'),
 				send: async () => {
-					const { data } = await axios.get(generateUrl(`/apps/openregister/api/configurations/${id}/preview`))
+					const { data } = await axios.get(
+						generateUrl(
+							`/apps/openregister/api/configurations/${id}/preview`,
+						),
+					)
 					this.preview = data
 					this.picked = defaultSelection(previewGroups(data))
 				},
@@ -204,7 +251,12 @@ export default {
 				flag: 'importing',
 				failure: t('openregister', 'Failed to import configuration'),
 				send: async () => {
-					await axios.post(generateUrl(`/apps/openregister/api/configurations/${id}/import`), { selection: this.picked })
+					await axios.post(
+						generateUrl(
+							`/apps/openregister/api/configurations/${id}/import`,
+						),
+						{ selection: this.picked },
+					)
 					await configurationStore.refreshConfigurationList()
 					this.closeModal()
 				},
@@ -247,7 +299,10 @@ export default {
 		 */
 		setPicked(row, value) {
 			const rest = this.picked[row.kind].filter((k) => k !== row.key)
-			this.picked = { ...this.picked, [row.kind]: value ? [...rest, row.key] : rest }
+			this.picked = {
+				...this.picked,
+				[row.kind]: value ? [...rest, row.key] : rest,
+			}
 		},
 
 		/**
@@ -269,7 +324,9 @@ export default {
 		 * @return {string}
 		 */
 		actionLabel(action) {
-			return action === 'create' ? t('openregister', 'Create') : t('openregister', 'Update')
+			return action === 'create'
+				? t('openregister', 'Create')
+				: t('openregister', 'Update')
 		},
 
 		/**

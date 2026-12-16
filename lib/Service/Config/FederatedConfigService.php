@@ -176,6 +176,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function types(): array {
 		$out = [];
 		foreach ($this->registry->all() as $type) {
@@ -201,6 +202,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function bundle(string $typeId, array $selection): array {
 		return $this->typeOrFail(typeId: $typeId)->serialise(selection: $selection);
 	}//end bundle()
@@ -222,6 +224,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
+	#[\Override]
 	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
 		// An install writes registers, schemas, objects or flows as the system,
 		// so who installed what, from where, is logged whether it lands or not.
@@ -380,6 +383,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function publish(
 		string $typeId,
 		array $selection,
@@ -494,6 +498,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/store-through-federated-config
 	 */
+	#[\Override]
 	public function publishFiles(RepoFilesPublish $request): array {
 		$destination = $request->destination();
 		$this->prepareRepository(request: $request, destination: $destination);
@@ -772,6 +777,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function discover(string $topic, ?string $credentialId = null, ?string $appId = null, ?string $actingUserId = null): array {
 		$topic = trim($topic);
 		if ($topic === '') {
@@ -819,6 +825,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/store-through-federated-config
 	 */
+	#[\Override]
 	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
 		$topic = trim($topic);
 		if ($topic === '') {
@@ -1090,6 +1097,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function fetchBundle(
 		string $repo,
 		string $path,
@@ -1132,6 +1140,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/store-through-federated-config
 	 */
+	#[\Override]
 	public function fetchPackage(
 		string $repo,
 		?string $ref = null,
@@ -1223,6 +1232,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function publicKey(): string {
 		return $this->transport->signer->publicKey();
 	}//end publicKey()
@@ -1234,6 +1244,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function getTrustConfig(): array {
 		$out = [];
 		foreach (self::TRUST_KEYS as $field => $key) {
@@ -1255,6 +1266,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function setTrustValue(string $field, string $value): void {
 		if (isset(self::TRUST_KEYS[$field]) === false) {
 			throw new UnexpectedValueException(sprintf('Unknown trust setting "%s".', $field));
@@ -1297,6 +1309,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function trustPublisherKey(string $publicKey): void {
 		$publicKey = trim($publicKey);
 		if ($publicKey === '') {
@@ -1324,6 +1337,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function isSourceAllowed(string $source): bool {
 		$raw = trim($this->appConfig->getValueString(self::APP_ID, self::ALLOWLIST_KEY, ''));
 		if ($raw === '' || $source === '') {

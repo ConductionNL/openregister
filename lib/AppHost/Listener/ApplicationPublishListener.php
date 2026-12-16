@@ -70,6 +70,7 @@ class ApplicationPublishListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$release = $this->releaseOf(event: $event);

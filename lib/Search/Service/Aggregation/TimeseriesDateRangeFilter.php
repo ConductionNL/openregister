@@ -120,14 +120,45 @@ class TimeseriesDateRangeFilter {
 	 * @throws InvalidArgumentException When either bound is missing or unparseable, or the period is empty.
 	 */
 	private function period(array $input): array {
-		$from = trim((string) ($input['from'] ?? ''));
-		$to = trim((string) ($input['to'] ?? ''));
-		if ($from === '' || $to === '') {
+		$from = $this->bound(input: $input, name: 'from');
+		$to   = $this->bound(input: $input, name: 'to');
+		$this->assertOrdered(from: $from, to: $to);
+
+		return ['from' => $from, 'to' => $to];
+	}//end period()
+
+	/**
+	 * One bound of the period, which must be present.
+	 *
+	 * @param array<string, mixed> $input The raw request shape.
+	 * @param string               $name  `from` or `to`.
+	 *
+	 * @return string The bound, trimmed.
+	 *
+	 * @throws InvalidArgumentException When the bound is missing.
+	 */
+	private function bound(array $input, string $name): string {
+		$bound = trim((string) ($input[$name] ?? ''));
+		if ($bound === '') {
 			throw new InvalidArgumentException('`from` and `to` are required when `dateField` is set');
 		}
 
+		return $bound;
+	}//end bound()
+
+	/**
+	 * Both bounds must parse, and `from` must lie before `to`.
+	 *
+	 * @param string $from The start of the period.
+	 * @param string $to   The end of the period, exclusive.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When either bound is unparseable, or the period is empty.
+	 */
+	private function assertOrdered(string $from, string $to): void {
 		$fromStamp = strtotime($from);
-		$toStamp = strtotime($to);
+		$toStamp   = strtotime($to);
 		if ($fromStamp === false || $toStamp === false) {
 			throw new InvalidArgumentException('`from` and `to` MUST be parseable ISO-8601 datetimes');
 		}
@@ -135,9 +166,7 @@ class TimeseriesDateRangeFilter {
 		if ($fromStamp >= $toStamp) {
 			throw new InvalidArgumentException('`from` must lie before `to`: the period is [from, to)');
 		}
-
-		return ['from' => $from, 'to' => $to];
-	}//end period()
+	}//end assertOrdered()
 
 	/**
 	 * Add `gte`/`lt` on the field, beside any other operator the filter already puts on it.
@@ -155,22 +184,48 @@ class TimeseriesDateRangeFilter {
 	 * @throws InvalidArgumentException When the filter already constrains the field in a way the period would override.
 	 */
 	private function withPeriod(array $filter, string $field, array $period): array {
-		$existing = ($filter[$field] ?? []);
-		$isOperatorMap = (is_array($existing) === true && ($existing === [] || array_is_list($existing) === false));
-		if ($isOperatorMap === false) {
-			throw new InvalidArgumentException(sprintf('`dateField` "%s" is also matched by value in `filter`; use one of the two', $field));
-		}
-
-		foreach (['gt', 'gte', 'lt', 'lte'] as $operator) {
-			if (array_key_exists($operator, $existing) === true) {
-				throw new InvalidArgumentException(
-					sprintf('`dateField` "%s" is already bounded by `filter[%s][%s]`; use one of the two', $field, $field, $operator)
-				);
-			}
-		}
+		$existing = $this->operatorMap(existing: ($filter[$field] ?? []), field: $field);
+		$this->assertUnbounded(existing: $existing, field: $field);
 
 		$filter[$field] = $existing + ['gte' => $period['from'], 'lt' => $period['to']];
 
 		return $filter;
 	}//end withPeriod()
+
+	/**
+	 * What the filter already puts on the field, which must be an operator map, not a value match.
+	 *
+	 * @param mixed  $existing The filter's entry for the field; `[]` when it has none.
+	 * @param string $field    The date field.
+	 *
+	 * @return array<string, mixed> The operator map.
+	 *
+	 * @throws InvalidArgumentException When the filter matches the field by value.
+	 */
+	private function operatorMap(mixed $existing, string $field): array {
+		if (is_array($existing) === false || ($existing !== [] && array_is_list($existing) === true)) {
+			throw new InvalidArgumentException(sprintf('`dateField` "%s" is also matched by value in `filter`; use one of the two', $field));
+		}
+
+		return $existing;
+	}//end operatorMap()
+
+	/**
+	 * The filter must not already bound the field from either side.
+	 *
+	 * @param array<string, mixed> $existing The filter's operator map for the field.
+	 * @param string               $field    The date field.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it does.
+	 */
+	private function assertUnbounded(array $existing, string $field): void {
+		$bounds = array_intersect(['gt', 'gte', 'lt', 'lte'], array_keys($existing));
+		if ($bounds !== []) {
+			throw new InvalidArgumentException(
+				sprintf('`dateField` "%s" is already bounded by `filter[%s][%s]`; use one of the two', $field, $field, reset($bounds))
+			);
+		}
+	}//end assertUnbounded()
 }//end class

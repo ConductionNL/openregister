@@ -97,6 +97,7 @@ class ErasureRunner implements ErasureRunnerInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function run(ErasurePreview $record): array {
 		$run = new ApprovedErasureRun(record: $record);
 		$subject = new SubjectQuery(subjectId: $run->subject(), type: $record->getSubjectType());

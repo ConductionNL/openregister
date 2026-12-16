@@ -87,6 +87,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function getType(): string {
 		return 'rest-api';
 	}//end getType()
@@ -98,6 +99,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return 'REST API';
 	}//end getDisplayName()
@@ -109,6 +111,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function getConfigSchema(): array {
 		return ['type' => 'object', 'properties' => new stdClass()];
 	}//end getConfigSchema()
@@ -150,6 +153,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function supports(string $type): bool {
 		return in_array($type, ['rest-api', 'openregister'], true);
 	}//end supports()
@@ -164,6 +168,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function gather(Source $source, ?string $since = null): array {
 		$baseUrl = (string)$source->getDatabaseUrl();
 		if ($baseUrl === '') {
@@ -237,6 +242,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function fetch(Source $source, string $externalId): array {
 		$baseUrl = rtrim((string)$source->getDatabaseUrl(), '/');
 		$headers = $this->buildHeaders(source: $source, since: null);

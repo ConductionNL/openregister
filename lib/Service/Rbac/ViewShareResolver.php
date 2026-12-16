@@ -93,6 +93,20 @@ class ViewShareResolver implements ViewShareResolverInterface {
 	public const WRITABLE_BY_MEMBER = ['query', 'presentation', 'alert'];
 
 	/**
+	 * How `canonical()` reads each field; any other field compares as a key-sorted value.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CANONICAL_FORMS = [
+		'name'        => 'string',
+		'description' => 'string',
+		'owner'       => 'string',
+		'isPublic'    => 'bool',
+		'isDefault'   => 'bool',
+		'sharedWith'  => 'shares',
+	];
+
+	/**
 	 * The access a caller holds on one view.
 	 *
 	 * OWNER WINS, then write, then read, and an administrator is resolved as an
@@ -108,22 +122,41 @@ class ViewShareResolver implements ViewShareResolverInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function accessOf(array $view, ViewerReach $reach): ?string {
-		if ($reach->userId !== '' && (string)($view['owner'] ?? '') === $reach->userId) {
+		if (self::ownedBy(view: $view, reach: $reach) === true) {
 			return self::ACCESS_OWNER;
 		}
 
-		$shared = $this->sharedAccess(view: $view, reach: $reach);
-		if ($shared !== null) {
-			return $shared;
-		}
+		return $this->sharedAccess(view: $view, reach: $reach) ?? self::publicAccess(view: $view);
+	}//end accessOf()
 
+	/**
+	 * Whether the caller owns the view.
+	 *
+	 * @param array<string, mixed> $view  The view, as the entity serialises it.
+	 * @param ViewerReach          $reach The caller and their group ids.
+	 *
+	 * @return bool
+	 */
+	private static function ownedBy(array $view, ViewerReach $reach): bool {
+		return $reach->userId !== '' && (string)($view['owner'] ?? '') === $reach->userId;
+	}//end ownedBy()
+
+	/**
+	 * The access a public view gives anybody: read, or null when the view is not public.
+	 *
+	 * @param array<string, mixed> $view The view, as the entity serialises it.
+	 *
+	 * @return string|null
+	 */
+	private static function publicAccess(array $view): ?string {
 		if (($view['isPublic'] ?? false) === true) {
 			return self::ACCESS_READ;
 		}
 
 		return null;
-	}//end accessOf()
+	}//end publicAccess()
 
 	/**
 	 * The widest access a view's shares give the caller, or null when none names them.
@@ -241,19 +274,12 @@ class ViewShareResolver implements ViewShareResolverInterface {
 	 * @return mixed
 	 */
 	private function canonical(string $field, mixed $value): mixed {
-		switch ($field) {
-			case 'name':
-			case 'description':
-			case 'owner':
-				return (string)($value ?? '');
-			case 'isPublic':
-			case 'isDefault':
-				return (bool)$value;
-			case 'sharedWith':
-				return $this->canonicalShares(value: $value);
-			default:
-				return $this->sortedKeys(value: $value);
-		}
+		return match (self::CANONICAL_FORMS[$field] ?? 'keys') {
+			'string' => (string)($value ?? ''),
+			'bool' => (bool)$value,
+			'shares' => $this->canonicalShares(value: $value),
+			default => $this->sortedKeys(value: $value),
+		};
 	}//end canonical()
 
 	/**
@@ -428,14 +454,10 @@ class ViewShareResolver implements ViewShareResolverInterface {
 			return null;
 		}
 
-		$group = trim((string)($share['group'] ?? ''));
-		$user = trim((string)($share['user'] ?? ''));
-		$mode = trim((string)($share['mode'] ?? ''));
-		if (($group === '') === ($user === '') || in_array($mode, self::MODES, true) === false) {
-			// An unreadable share grants NOTHING: one naming both a user and
-			// a group, or neither, or a mode this resolver does not know. An
-			// unknown mode is not "probably read": that is the direction that
-			// admits somebody on a typo.
+		$group = self::shareField(share: $share, field: 'group');
+		$user  = self::shareField(share: $share, field: 'user');
+		$mode  = self::shareField(share: $share, field: 'mode');
+		if (self::grantsSomething(target: ['group' => $group, 'user' => $user], mode: $mode) === false) {
 			return null;
 		}
 
@@ -445,4 +467,32 @@ class ViewShareResolver implements ViewShareResolverInterface {
 
 		return ['group' => $group, 'mode' => $mode];
 	}//end readableShare()
+
+	/**
+	 * One field of a share entry, trimmed; empty when it is missing.
+	 *
+	 * @param array<array-key, mixed> $share The share entry.
+	 * @param string                  $field The field.
+	 *
+	 * @return string
+	 */
+	private static function shareField(array $share, string $field): string {
+		return trim((string)($share[$field] ?? ''));
+	}//end shareField()
+
+	/**
+	 * Whether a share names exactly one target and a mode this resolver knows.
+	 *
+	 * An unreadable share grants NOTHING: one naming both a user and a group,
+	 * or neither, or a mode this resolver does not know. An unknown mode is
+	 * not "probably read": that is the direction that admits somebody on a typo.
+	 *
+	 * @param array{group: string, user: string} $target The trimmed group and user.
+	 * @param string                             $mode   The trimmed mode.
+	 *
+	 * @return bool
+	 */
+	private static function grantsSomething(array $target, string $mode): bool {
+		return ($target['group'] === '') !== ($target['user'] === '') && in_array($mode, self::MODES, true) === true;
+	}//end grantsSomething()
 }//end class

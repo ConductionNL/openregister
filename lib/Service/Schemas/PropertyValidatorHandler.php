@@ -1426,6 +1426,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function validateProperties(array $properties, string $path = ''): bool {
 		foreach ($properties as $propertyName => $property) {
 			if (is_array($property) === false) {

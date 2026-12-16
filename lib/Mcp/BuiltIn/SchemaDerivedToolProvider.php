@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -173,9 +173,9 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	/**
 	 * Immutable hash-chained audit-trail writer.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var ToolCallAuditInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly ToolCallAuditInterface $auditTrailMapper;
 
 	/**
 	 * PSR logger.
@@ -219,6 +219,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 *   getAppId() returning that owning app id so every emitted tool id keeps the
 	 *   IMcpToolProvider ABI's "id prefix == getAppId()" invariant)
 	 */
+	#[\Override]
 	public function getAppId(): string {
 		return $this->appId;
 	}//end getAppId()
@@ -239,6 +240,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DERIVED-001 — SchemaDerivedToolProvider emits declarative CRUD tools)
 	 */
+	#[\Override]
 	public function getTools(): array {
 		$descriptors = [];
 
@@ -426,6 +428,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DERIVED-006 — Every invocation is audited)
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$resolved = $this->resolveEntry(toolId: $toolId);
 		if ($resolved === null) {

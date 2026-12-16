@@ -149,6 +149,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
+	#[\Override]
 	public function principal(): string {
 		try {
 			$user = $this->userSession->getUser();
@@ -177,6 +178,7 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function recordCall(ApiCallObservation $call): void {
 		if ($this->isEnabled() === false) {
 			return;

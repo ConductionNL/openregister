@@ -9,12 +9,18 @@ import axios from '@nextcloud/axios'
 import AddToConnectedItemDialog from './AddToConnectedItemDialog.vue'
 
 jest.mock('@nextcloud/axios', () => ({ get: jest.fn(), post: jest.fn() }))
-jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'ruben', displayName: 'Ruben van der Linde' }) }))
+jest.mock('@nextcloud/auth', () => ({
+	getCurrentUser: () => ({ uid: 'ruben', displayName: 'Ruben van der Linde' }),
+}))
 jest.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params = {}) => path.replace(/\{(\w+)\}/g, (m, key) => params[key]),
+	generateUrl: (path, params = {}) =>
+		path.replace(/\{(\w+)\}/g, (m, key) => params[key]),
 	generateOcsUrl: (path) => '/ocs/v2.php/' + path,
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('vue-material-design-icons/EmailOutline.vue', () => ({}))
@@ -53,7 +59,11 @@ describe('AddToConnectedItemDialog kind watcher', () => {
 	 * @return {object} The stand-in.
 	 */
 	function vmWith() {
-		return { mail: { subject: 'Re: aanvraag' }, loadBoards: jest.fn(), startTask: jest.fn() }
+		return {
+			mail: { subject: 'Re: aanvraag' },
+			loadBoards: jest.fn(),
+			startTask: jest.fn(),
+		}
 	}
 
 	it('titles a card after the mail and loads the boards', () => {
@@ -108,10 +118,20 @@ describe('AddToConnectedItemDialog people search', () => {
 	})
 
 	it('names a found person by their id when they have no label', async () => {
-		axios.get.mockResolvedValue({ data: { ocs: { data: [{ id: 'joost' }, { label: 'no id' }] } } })
+		axios.get.mockResolvedValue({
+			data: { ocs: { data: [{ id: 'joost' }, { label: 'no id' }] } },
+		})
 		const vm = {}
 		await findPeople.call(vm, 'jo')
-		expect(vm.people).toEqual([{ id: 'joost', user: 'joost', displayName: 'joost', subname: '', label: 'joost' }])
+		expect(vm.people).toEqual([
+			{
+				id: 'joost',
+				user: 'joost',
+				displayName: 'joost',
+				subname: '',
+				label: 'joost',
+			},
+		])
 	})
 })
 

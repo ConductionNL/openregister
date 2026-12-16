@@ -136,14 +136,16 @@ function failureMessage(vm, failure) {
  */
 const PERMISSION_LABELS = {
 	granted: (vm) => vm.t('openregister', 'Notification permission: granted'),
-	denied: (vm) => vm.t(
-		'openregister',
-		'Notification permission: denied. Re-enable notifications for this site in your browser settings.',
-	),
-	default: (vm) => vm.t(
-		'openregister',
-		'Notification permission: not yet requested. Enabling the toggle will ask for permission.',
-	),
+	denied: (vm) =>
+		vm.t(
+			'openregister',
+			'Notification permission: denied. Re-enable notifications for this site in your browser settings.',
+		),
+	default: (vm) =>
+		vm.t(
+			'openregister',
+			'Notification permission: not yet requested. Enabling the toggle will ask for permission.',
+		),
 }
 
 /**
@@ -153,11 +155,13 @@ const PERMISSION_LABELS = {
  * @return {boolean} True when web push is available
  */
 function pushSupported() {
-	return typeof navigator !== 'undefined'
+	return (
+		typeof navigator !== 'undefined'
 		&& 'serviceWorker' in navigator
 		&& typeof window !== 'undefined'
 		&& 'PushManager' in window
 		&& 'Notification' in window
+	)
 }
 
 /**
@@ -201,7 +205,8 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-05-openregister-web-push-engine/tasks.md#task-5.2
 		 */
 		permissionLabel() {
-			const label = PERMISSION_LABELS[this.permission] || PERMISSION_LABELS.default
+			const label =
+				PERMISSION_LABELS[this.permission] || PERMISSION_LABELS.default
 			return label(this)
 		},
 	},

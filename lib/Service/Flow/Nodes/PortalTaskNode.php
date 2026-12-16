@@ -176,6 +176,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.portal-task';
 	}//end getId()
@@ -187,6 +188,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Ask a party outside the organisation');
 	}//end getDisplayName()
@@ -198,6 +200,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Ask the applicant or another party on the case, through the portal, and wait for their answer or upload. '
@@ -212,6 +215,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/share.svg');
 	}//end getIcon()
@@ -225,6 +229,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -236,6 +241,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return [
 			'title', 'description', 'partyRole',
@@ -252,6 +258,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return array_merge(
 			$this->whatFields(),
@@ -275,6 +282,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->config->validate(config: $config);
 
@@ -809,6 +817,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_USER_TASK;
 
@@ -821,6 +830,7 @@ class PortalTaskNode implements IFlowNode, PortalTaskNodeInterface, IFlowNodeCon
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_HUMAN;
 

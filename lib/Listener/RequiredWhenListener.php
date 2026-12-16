@@ -84,6 +84,7 @@ class RequiredWhenListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
 			$this->validate(event: $event);

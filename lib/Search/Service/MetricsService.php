@@ -567,6 +567,7 @@ class MetricsService implements MetricsRetentionInterface {
 	 * @spec openspec/specs/production-observability/spec.md#metrics-storage-strategy (retention pruning:
 	 *       deletes metric rows older than the retention window to bound table growth)
 	 */
+	#[\Override]
 	public function cleanOldMetrics(int $retentionDays = 90): int {
 		// Get query builder instance.
 		$qb = $this->db->getQueryBuilder();

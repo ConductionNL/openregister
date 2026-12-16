@@ -272,7 +272,7 @@ class RenderObjectExtendPreloadScopeTest extends TestCase {
 	 * @return list<list<int>|null>
 	 */
 	private function pageScopes(array $extend): array {
-		$this->renderer()->renderEntities(entities: [$this->parent()], _extend: $extend);
+		$this->renderer()->renderRows(entities: [$this->parent()], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: $extend));
 
 		return $this->scopes;
 	}

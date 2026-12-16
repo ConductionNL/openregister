@@ -151,6 +151,7 @@ class NoteVersion extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The version in JSON-friendly format.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->pick(values: get_object_vars($this), names: self::JSON_FIELDS);

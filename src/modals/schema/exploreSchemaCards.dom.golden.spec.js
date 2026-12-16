@@ -15,13 +15,22 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue-material-design-icons/Check.vue', () => mockModule('Check'))
-jest.mock('vue-material-design-icons/DatabaseSearch.vue', () => mockModule('DatabaseSearch'))
+jest.mock('vue-material-design-icons/DatabaseSearch.vue', () =>
+	mockModule('DatabaseSearch'),
+)
 jest.mock('vue-material-design-icons/Refresh.vue', () => mockModule('Refresh'))
-jest.mock('../../components/PaginationComponent.vue', () => mockModule('PaginationComponent'))
-jest.mock('../../components/SchemaStatsBlock.vue', () => mockModule('SchemaStatsBlock'))
+jest.mock('../../components/PaginationComponent.vue', () =>
+	mockModule('PaginationComponent'),
+)
+jest.mock('../../components/SchemaStatsBlock.vue', () =>
+	mockModule('SchemaStatsBlock'),
+)
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setDialog: jest.fn() },
-	schemaStore: { schemaItem: { id: 7 }, getSchemaStats: jest.fn(() => Promise.resolve({ objects: { total: 3 } })) },
+	schemaStore: {
+		schemaItem: { id: 7 },
+		getSchemaStats: jest.fn(() => Promise.resolve({ objects: { total: 3 } })),
+	},
 }))
 
 /**
@@ -69,7 +78,10 @@ function mockStub(name) {
 			const attrs = Object.fromEntries(
 				Object.entries(this.$attrs)
 					.filter(([key]) => !/^on[A-Z]|^onUpdate/.test(key))
-					.map(([key, value]) => [key, typeof value === 'object' ? JSON.stringify(value) : value]),
+					.map(([key, value]) => [
+						key,
+						typeof value === 'object' ? JSON.stringify(value) : value,
+					]),
 			)
 			return render(`x-${name}`, attrs, this.$slots.default?.({}))
 		},
@@ -79,10 +91,19 @@ function mockStub(name) {
 const ANALYSIS = {
 	total_objects: 12,
 	analysis_date: '2026-01-02T03:04:05Z',
-	analysis_summary: { new_properties_count: 4, existing_properties_improvements: 2 },
+	analysis_summary: {
+		new_properties_count: 4,
+		existing_properties_improvements: 2,
+	},
 	discovered_properties: { a: {}, b: {} },
 	suggestions: [
-		{ property_name: 'title', recommended_type: 'string', description: 'A title', confidence: 'high', improvement_status: 'new' },
+		{
+			property_name: 'title',
+			recommended_type: 'string',
+			description: 'A title',
+			confidence: 'high',
+			improvement_status: 'new',
+		},
 	],
 }
 
@@ -93,13 +114,18 @@ const ANALYSIS = {
  * @return {Promise<object>} The wrapper
  */
 async function dialog(analysis = ANALYSIS) {
-	global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve(analysis) }))
+	global.fetch = jest.fn(() =>
+		Promise.resolve({ ok: true, json: () => Promise.resolve(analysis) }),
+	)
 	const { translate: t, translatePlural: n } = jest.requireMock('@nextcloud/l10n')
 	const stores = jest.requireMock('../../store/store.js')
 	const bindings = { ...ExploreSchema.components, ...stores, t, n }
-	const wrapper = mount({ ...ExploreSchema, setup: () => bindings }, {
-		global: { config: { warnHandler: () => {} } },
-	})
+	const wrapper = mount(
+		{ ...ExploreSchema, setup: () => bindings },
+		{
+			global: { config: { warnHandler: () => {} } },
+		},
+	)
 	await wrapper.vm.startAnalysis()
 	await flushPromises()
 	return wrapper
@@ -173,7 +199,9 @@ describe('ExploreSchema analysis results', () => {
 		const wrapper = await dialog()
 		wrapper.vm.togglePropertySelection('title')
 		await flushPromises()
-		const switches = wrapper.find('.behaviors-section').findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+		const switches = wrapper
+			.find('.behaviors-section')
+			.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
 		expect(switches).toHaveLength(7)
 		const before = { ...wrapper.vm.selectedPropertiesConfig.title }
 		const changed = []
@@ -181,7 +209,9 @@ describe('ExploreSchema analysis results', () => {
 			item.vm.$attrs['onUpdate:modelValue'](`on${index}`)
 			await flushPromises()
 		}
-		for (const [key, value] of Object.entries(wrapper.vm.selectedPropertiesConfig.title)) {
+		for (const [key, value] of Object.entries(
+			wrapper.vm.selectedPropertiesConfig.title,
+		)) {
 			if (value !== before[key]) changed.push([key, value])
 		}
 		expect(changed).toMatchSnapshot()
@@ -207,8 +237,16 @@ describe('ExploreSchema analysis results', () => {
 			const components = wrapper
 				.find('.config-fields')
 				.findAllComponents({ name: 'NcTextField' })
-				.concat(wrapper.find('.config-fields').findAllComponents({ name: 'NcSelect' }))
-				.concat(wrapper.find('.config-fields').findAllComponents({ name: 'NcTextArea' }))
+				.concat(
+					wrapper
+						.find('.config-fields')
+						.findAllComponents({ name: 'NcSelect' }),
+				)
+				.concat(
+					wrapper
+						.find('.config-fields')
+						.findAllComponents({ name: 'NcTextArea' }),
+				)
 			expect(components.length).toBe(fields.length)
 			for (const [index, item] of components.entries()) {
 				item.vm.$attrs['onUpdate:modelValue'](`v${index}`)

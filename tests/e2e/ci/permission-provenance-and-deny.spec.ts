@@ -211,10 +211,16 @@ test.describe('a deny takes a verb away, over HTTP', () => {
 
 		// The register holds both schemas, as a configured register does: the
 		// scopes read and a register's tables are found through that list.
-		const linked = await admin.patch(`/index.php/apps/openregister/api/registers/${registerId}`, {
-			data: { schemas: [Number(openSchemaId), Number(deniedSchemaId)] },
-		})
-		expect(linked.ok(), `linking the schemas failed: ${await linked.text()}`).toBeTruthy()
+		const linked = await admin.patch(
+			`/index.php/apps/openregister/api/registers/${registerId}`,
+			{
+				data: { schemas: [Number(openSchemaId), Number(deniedSchemaId)] },
+			},
+		)
+		expect(
+			linked.ok(),
+			`linking the schemas failed: ${await linked.text()}`,
+		).toBeTruthy()
 
 		// Enforcement LAST, after every fixture is written. The save-time
 		// refusals apply in every mode, so the fixtures above are unaffected by

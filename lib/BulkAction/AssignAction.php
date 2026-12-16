@@ -54,6 +54,7 @@ class AssignAction extends AbstractPropertyWriteAction implements AssignActionIn
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -65,6 +66,7 @@ class AssignAction extends AbstractPropertyWriteAction implements AssignActionIn
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Hand over to a handler';
 	}//end getLabel()
@@ -76,6 +78,7 @@ class AssignAction extends AbstractPropertyWriteAction implements AssignActionIn
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Names one handler on every selected object. The reason you type is recorded against each one.';
 	}//end getDescription()
@@ -88,6 +91,7 @@ class AssignAction extends AbstractPropertyWriteAction implements AssignActionIn
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return true;
 	}//end requiresJustification()
@@ -99,6 +103,7 @@ class AssignAction extends AbstractPropertyWriteAction implements AssignActionIn
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [];
 	}//end getGuards()
@@ -114,6 +119,7 @@ class AssignAction extends AbstractPropertyWriteAction implements AssignActionIn
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		$property = ($parameters['property'] ?? null);
 
@@ -137,6 +143,7 @@ class AssignAction extends AbstractPropertyWriteAction implements AssignActionIn
 	 *
 	 * @return array<string, mixed> The merge patch.
 	 */
+	#[\Override]
 	protected function patchFor(array $parameters): array {
 		$property = (string)($parameters['property'] ?? '');
 
@@ -152,6 +159,7 @@ class AssignAction extends AbstractPropertyWriteAction implements AssignActionIn
 	 *
 	 * @return string The skip reason.
 	 */
+	#[\Override]
 	protected function alreadyThereReason(): string {
 		return 'the object already names this handler';
 	}//end alreadyThereReason()

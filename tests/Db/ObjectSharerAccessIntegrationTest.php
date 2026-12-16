@@ -39,9 +39,13 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Rbac\LinkInvitation;
+use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectOwnershipService;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
+use OCA\OpenRegister\Service\Rbac\OwnedRecord;
+use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
 use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
 use OCP\Constants;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -162,7 +166,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->as('stranger');
 		$this->assertRefused(fn () => $this->sharing()->grant(object: $object, type: 'user', shareWith: $this->uid('recipient')));
-		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object));
+		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object, invitation: new LinkInvitation(recipient: null, permissions: Constants::PERMISSION_READ, protection: new LinkProtection(password: null, expiration: null))));
 
 		$this->assertSame([], $this->sharesTo(role: 'recipient', object: $object), 'a refused grant must leave no share behind');
 		$this->assertSame([], $this->sharesTo(role: 'stranger', object: $object), 'a refused caller must get no view of the folder');
@@ -184,7 +188,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->assertRefused(fn () => $this->sharing()->grant(object: $object, type: 'user', shareWith: $this->uid('stranger'), permissions: Constants::PERMISSION_READ));
 		$this->assertRefused(fn () => $this->sharing()->grant(object: $object, type: 'user', shareWith: $this->uid('stranger'), permissions: 15));
-		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object));
+		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object, invitation: new LinkInvitation(recipient: null, permissions: Constants::PERMISSION_READ, protection: new LinkProtection(password: null, expiration: null))));
 
 		$this->assertSame([], $this->sharesTo(role: 'stranger', object: $object));
 		$this->assertSame([], $this->sharesTo(role: 'recipient', object: $object), 'a refused reader must get no view of the folder');
@@ -201,7 +205,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->as('owner');
 		$this->assertRefused(fn () => $this->sharing()->grant(object: $object, type: 'user', shareWith: $this->uid('recipient')));
-		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object));
+		$this->assertRefused(fn () => $this->sharing()->createLink(object: $object, invitation: new LinkInvitation(recipient: null, permissions: Constants::PERMISSION_READ, protection: new LinkProtection(password: null, expiration: null))));
 		$this->assertSame([], $this->sharesTo(role: 'owner', object: $object));
 	}//end testAFormerOwnerCannotShare()
 
@@ -238,7 +242,7 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 	public function testTheOwnerLinksInTheirOwnNameAndCanRevoke(): void {
 		[, , $object] = $this->object(key: 'linked', private: true);
 
-		$link = $this->sharing()->createLink(object: $object);
+		$link = $this->sharing()->createLink(object: $object, invitation: new LinkInvitation(recipient: null, permissions: Constants::PERMISSION_READ, protection: new LinkProtection(password: null, expiration: null)));
 		$stored = $this->shareManager()->getShareByToken((string)$link['token']);
 		$this->assertSame($this->uid('owner'), $stored->getSharedBy(), 'the link must be in the name of the user who asked');
 
@@ -296,10 +300,8 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 
 		$this->as('admin');
 		\OC::$server->get(ObjectOwnershipService::class)->assign(
-			register: $register,
-			schema: $schema,
-			object: $object,
-			newOwner: $this->uid('successor')
+			record: new OwnedRecord(register: $register, schema: $schema, object: $object),
+			handover: new OwnershipHandover(newOwner: $this->uid('successor'), cascade: false)
 		);
 
 		$this->assertSame([], $this->sharesTo(role: 'owner', object: $object), 'the former owner must lose their view at once');

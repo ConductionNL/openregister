@@ -510,6 +510,7 @@ class CaseItem extends Entity implements JsonSerializable, CaseItemInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-one-lifecycle-table-governs-every-plan-item
 	 */
+	#[\Override]
 	public function isInTerminalState(): bool {
 		return in_array($this->state, self::TERMINAL_STATES, true);
 	}//end isInTerminalState()
@@ -534,6 +535,7 @@ class CaseItem extends Entity implements JsonSerializable, CaseItemInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-the-case-is-the-openregister-object
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge(
 			(new TypedFieldsJson())->renamed(

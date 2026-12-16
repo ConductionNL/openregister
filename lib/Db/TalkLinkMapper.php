@@ -48,6 +48,7 @@ class TalkLinkMapper extends QBMapper implements TalkLinkMapperInterface {
 	 *
 	 * @return TalkLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndRoom(string $objectUuid, string $roomToken): ?TalkLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'room_token', value: $roomToken));
 		if ($link instanceof TalkLink) {
@@ -69,6 +70,7 @@ class TalkLinkMapper extends QBMapper implements TalkLinkMapperInterface {
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndRoom(string $objectUuid, string $roomToken): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'room_token', value: $roomToken));
 	}//end deleteByObjectAndRoom()

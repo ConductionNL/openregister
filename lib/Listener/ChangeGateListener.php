@@ -190,6 +190,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof TaskSequenceCompletedEvent || $event instanceof TaskSequenceRejectedEvent) {
 			$this->decideSequence(event: $event);

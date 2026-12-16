@@ -89,6 +89,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
+	#[\Override]
 	public function termRuleObjects(): array {
 		return $this->objectsOf(schema: self::SCHEMA);
 	}//end termRuleObjects()
@@ -100,6 +101,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
+	#[\Override]
 	public function detectionPatternObjects(): array {
 		return $this->objectsOf(schema: self::PATTERN_SCHEMA);
 	}//end detectionPatternObjects()
@@ -111,6 +113,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
+	#[\Override]
 	public function redactionProfileObjects(): array {
 		return $this->objectsOf(schema: self::PROFILE_SCHEMA);
 	}//end redactionProfileObjects()

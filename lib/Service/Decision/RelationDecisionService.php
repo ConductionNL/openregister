@@ -101,6 +101,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function decide(EntityRelation $relation, array $body, IUser $actor): array {
 		$given      = $this->givenOf(body: $body);
 		$linkedUuid = $relation->getDecisionUuid();

@@ -26,6 +26,7 @@
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditExportFormatterInterface;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use InvalidArgumentException;
 use JsonSerializable;
@@ -39,7 +40,7 @@ use SimpleXMLElement;
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-be-exportable-for-compliance-audits
  */
-final class LogExportFormatter {
+final class LogExportFormatter implements AuditExportFormatterInterface {
 
 	/**
 	 * Fields every exported row carries, in column order. The chain fields

@@ -49,6 +49,7 @@ final class SchemaReadRight implements SchemaReadRightInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function mayRead(SchemaInterface $schema, string $userId, ?string $register): bool {
 		if ($schema instanceof Schema === false) {
 			return false;

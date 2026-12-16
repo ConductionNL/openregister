@@ -145,6 +145,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	final public function getId(): string {
 		return 'openregister_objects_' . $this->getRegisterSlug() . '_' . $this->getSchemaSlug();
 	}//end getId()
@@ -158,6 +159,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	final public function getName(): string {
 		return $this->schemaTitle();
 	}//end getName()
@@ -175,6 +177,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
 		return 10;
@@ -198,6 +201,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		unset($user);
 

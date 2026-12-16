@@ -22,7 +22,10 @@
 export function createExplorerFetcher(client, url) {
 	return async (graphQLParams) => {
 		const response = await client.post(url, graphQLParams, {
-			headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+			headers: {
+				'Content-Type': 'application/json',
+				Accept: 'application/json',
+			},
 			validateStatus: () => true,
 		})
 

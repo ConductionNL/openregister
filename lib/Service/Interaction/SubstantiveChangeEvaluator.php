@@ -130,6 +130,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function isSubstantive(ObjectEntity $new, ?ObjectEntity $old = null): bool {
 		if ($old === null) {
 			return true;

@@ -46,7 +46,10 @@ function occ(args: string): string | null {
 	if (prefix === null) {
 		return null
 	}
-	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return execSync(`${prefix} ${args}`, {
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
+	})
 }
 
 /**
@@ -57,11 +60,17 @@ function occ(args: string): string | null {
 async function clearDialogs(page: Page): Promise<void> {
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 	}
 	const setup = page.getByRole('dialog', { name: /Set up/ })
 	if (await setup.isVisible().catch(() => false)) {
-		await setup.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await setup
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 	}
 }
 
@@ -96,28 +105,45 @@ test.describe('connection report by e-mail', () => {
 			},
 		})
 		const registers = await api.get(`${API}/registers?_limit=500`)
-		const slugs = ((await registers.json()).results ?? []).map((r: { slug?: string }) => r.slug)
+		const slugs = ((await registers.json()).results ?? []).map(
+			(r: { slug?: string }) => r.slug,
+		)
 		integriqInstalled = slugs.includes('integriq')
 	})
 
 	test.afterAll(async () => {
-		const reports = await api.get(`${API}/scheduled-reports?all=true`).catch(() => null)
-		const rows = reports && reports.ok() ? ((await reports.json()).results ?? []) : []
-		for (const row of rows as Array<{ id: number, kind?: string }>) {
+		const reports = await api
+			.get(`${API}/scheduled-reports?all=true`)
+			.catch(() => null)
+		const rows =
+			reports && reports.ok() ? ((await reports.json()).results ?? []) : []
+		for (const row of rows as Array<{ id: number; kind?: string }>) {
 			if (row.kind === 'connection-health') {
-				await api.delete(`${API}/scheduled-reports/${row.id}`).catch(() => undefined)
+				await api
+					.delete(`${API}/scheduled-reports/${row.id}`)
+					.catch(() => undefined)
 			}
 		}
 		await api.dispose()
 	})
 
-	test('an administrator switches the daily report on and sends a test', async ({ page }) => {
+	test('an administrator switches the daily report on and sends a test', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
-		test.skip(!integriqInstalled, 'integriq is not installed in this instance; the report reads its register')
-		test.skip(occ('status') === null, 'no occ: set OR_OCC or NC_CONTAINER to run the queued test report')
+		test.skip(
+			!integriqInstalled,
+			'integriq is not installed in this instance; the report reads its register',
+		)
+		test.skip(
+			occ('status') === null,
+			'no occ: set OR_OCC or NC_CONTAINER to run the queued test report',
+		)
 
 		await openReportDialog(page)
-		await expect(page.getByTestId('connection-report-status')).toContainText('Disabled')
+		await expect(page.getByTestId('connection-report-status')).toContainText(
+			'Disabled',
+		)
 
 		// On by default for a new report; check() leaves it on either way.
 		await page.getByLabel('All administrators').check({ force: true })
@@ -126,13 +152,17 @@ test.describe('connection report by e-mail', () => {
 		// Saving closes the dialog; reopened, it shows the stored report.
 		await expect(page.getByTestId('connection-report-status')).toHaveCount(0)
 		await openReportDialog(page)
-		await expect(page.getByTestId('connection-report-status')).toContainText('Enabled')
+		await expect(page.getByTestId('connection-report-status')).toContainText(
+			'Enabled',
+		)
 
 		await page.getByTestId('connection-report-test').click()
 		await expect(page.getByText('A test report is on its way.')).toBeVisible()
 
 		// The test run is a queued job: run it, as cron would.
-		const listed = occ('background-job:list --output=json --class="OCA\\\\OpenRegister\\\\Notifications\\\\BackgroundJob\\\\ScheduledReportRunNowJob"')
+		const listed = occ(
+			'background-job:list --output=json --class="OCA\\\\OpenRegister\\\\Notifications\\\\BackgroundJob\\\\ScheduledReportRunNowJob"',
+		)
 		const jobs = JSON.parse(String(listed)) as Array<{ id: number | string }>
 		expect(jobs.length, 'the test run is queued').toBeGreaterThan(0)
 		for (const job of jobs) {
@@ -140,21 +170,51 @@ test.describe('connection report by e-mail', () => {
 		}
 
 		await openReportDialog(page)
-		await expect(page.getByTestId('connection-report-status')).toContainText('Enabled')
-		await expect(page.getByTestId('connection-report-last-run')).not.toContainText('Never')
-		await expect(page.getByTestId('connection-report-last-message'), 'a delivered report records no failure').toHaveCount(0)
+		await expect(page.getByTestId('connection-report-status')).toContainText(
+			'Enabled',
+		)
+		await expect(
+			page.getByTestId('connection-report-last-run'),
+		).not.toContainText('Never')
+		await expect(
+			page.getByTestId('connection-report-last-message'),
+			'a delivered report records no failure',
+		).toHaveCount(0)
 
-		const reports = (await (await api.get(`${API}/scheduled-reports?all=true`)).json()).results as Array<{ kind?: string, lastStatus?: string, recipients?: unknown }>
+		const reports = (
+			await (await api.get(`${API}/scheduled-reports?all=true`)).json()
+		).results as Array<{
+			kind?: string
+			lastStatus?: string
+			recipients?: unknown
+		}>
 		const report = reports.find((r) => r.kind === 'connection-health')
-		expect(report?.lastStatus, 'the run record says the mail went out').toBe('success')
+		expect(report?.lastStatus, 'the run record says the mail went out').toBe(
+			'success',
+		)
 
 		if (MAIL_API !== '') {
-			const admin = (await (await api.get('/ocs/v2.php/cloud/users/' + ADMIN + '?format=json')).json()).ocs.data.email
-			const found = await (await api.get(`${MAIL_API}/api/v1/search?query=${encodeURIComponent(`to:"${admin}"`)}`)).json()
+			const admin = (
+				await (
+					await api.get(
+						'/ocs/v2.php/cloud/users/' + ADMIN + '?format=json',
+					)
+				).json()
+			).ocs.data.email
+			const found = await (
+				await api.get(
+					`${MAIL_API}/api/v1/search?query=${encodeURIComponent(`to:"${admin}"`)}`,
+				)
+			).json()
 			const ids = (found.messages ?? []).map((m: { ID: string }) => m.ID)
 			expect(ids.length, `a mail reached ${admin}`).toBeGreaterThan(0)
-			const message = await (await api.get(`${MAIL_API}/api/v1/message/${ids[0]}`)).json()
-			expect(message.Subject, 'the subject carries the attention count').toMatch(/Connection report .*: \d+ need attention/)
+			const message = await (
+				await api.get(`${MAIL_API}/api/v1/message/${ids[0]}`)
+			).json()
+			expect(
+				message.Subject,
+				'the subject carries the attention count',
+			).toMatch(/Connection report .*: \d+ need attention/)
 		}
 	})
 })

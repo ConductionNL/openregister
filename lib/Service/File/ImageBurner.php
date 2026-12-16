@@ -69,6 +69,7 @@ class ImageBurner implements ImageBurnerInterface {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
+	#[\Override]
 	public function burn(string $bytes, string $mimeType, array $regions, string $fileName): string {
 		$format = (self::SUPPORTED[$mimeType] ?? null);
 		if ($format === null) {
@@ -112,6 +113,7 @@ class ImageBurner implements ImageBurnerInterface {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
+	#[\Override]
 	public function burnPdfPages(string $bytes, array $regions, string $fileName): string {
 		return (new PdfImageBurner(burner: $this))->burn(bytes: $bytes, regions: $regions, fileName: $fileName);
 	}//end burnPdfPages()

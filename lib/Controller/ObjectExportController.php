@@ -67,6 +67,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
 use XMLReader;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 /**
  * Serves the export of a register and schema's objects.
@@ -143,7 +146,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @psalm-return DataDownloadResponse<200,
 	 *     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'|'text/csv'|'application/pdf',
-	 *     array<never, never>>|JSONResponse
+	 *     array{}>|JSONResponse
 	 *
 	 * @psalm-suppress NoValue
 	 *
@@ -714,12 +717,9 @@ class ObjectExportController extends Controller {
 			return;
 		}
 
-		$recorder->recordRefused(
-			profile: 'ad-hoc',
-			rule: $refusal->getRule(),
-			reason: $refusal->getMessage(),
-			register: $table->register->getId(),
-			schema: $table->schema->getId()
+		$recorder->recordRefusal(
+			refusal: new ExportRefusal(profile: 'ad-hoc', rule: $refusal->getRule(), reason: $refusal->getMessage()),
+			scope: new ExportScope(register: $table->register->getId(), schema: $table->schema->getId(), actorId: null)
 		);
 	}//end recordExportRefusal()
 
@@ -739,13 +739,9 @@ class ObjectExportController extends Controller {
 			return;
 		}
 
-		$recorder->recordCompleted(
-			profile: 'ad-hoc',
-			rowCount: $served->rowCount,
-			format: $served->format,
-			valueMode: null,
-			register: $export->register->getId(),
-			schema: $export->schema->getId()
+		$recorder->recordCompletion(
+			completion: new ExportCompletion(profile: 'ad-hoc', rowCount: $served->rowCount, format: $served->format, valueMode: null),
+			scope: new ExportScope(register: $export->register->getId(), schema: $export->schema->getId(), actorId: null)
 		);
 
 		$this->recordExportRun(export: $export, served: $served);

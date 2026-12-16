@@ -180,6 +180,7 @@ class NotificationHistoryMapper extends QBMapper implements NotificationHistoryM
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function countByStatus(?DateTime $since = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('status')

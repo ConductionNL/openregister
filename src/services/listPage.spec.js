@@ -116,14 +116,25 @@ describe('storeRequest shares a GET in flight', () => {
 	beforeEach(() => {
 		answers = []
 		fetch.mockReset()
-		fetch.mockImplementation(() => new Promise((resolve) => {
-			answers.push(() => resolve({ ok: true, json: async () => ({ results: [1] }) }))
-		}))
+		fetch.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					answers.push(() =>
+						resolve({ ok: true, json: async () => ({ results: [1] }) }),
+					)
+				}),
+		)
 		forgetReadsInFlight()
 	})
 	afterEach(() => fetch.mockReset())
 
-	const job = (keep) => ({ url: '/list?page=1', request: { method: 'GET', failure: 'f' }, log: jest.fn(), flag: 'loading', keep })
+	const job = (keep) => ({
+		url: '/list?page=1',
+		request: { method: 'GET', failure: 'f' },
+		log: jest.fn(),
+		flag: 'loading',
+		keep,
+	})
 
 	it('sends one GET for two reads of the same URL and hands the answer to both', async () => {
 		const store = {}
@@ -160,7 +171,14 @@ describe('storeRequest shares a GET in flight', () => {
 
 	it('does not share a read sent before a write with a read asked for after it', async () => {
 		const before = storeRequest({}, job())
-		const write = storeRequest({}, { url: '/list/1', request: { method: 'DELETE', failure: 'f' }, log: jest.fn() })
+		const write = storeRequest(
+			{},
+			{
+				url: '/list/1',
+				request: { method: 'DELETE', failure: 'f' },
+				log: jest.fn(),
+			},
+		)
 		const after = storeRequest({}, job())
 		expect(fetch).toHaveBeenCalledTimes(3)
 		answers.forEach((answer) => answer())
@@ -191,7 +209,12 @@ describe('shareInFlight', () => {
 
 	it('runs a keyed read once while it is in flight and offers it to readInFlight', async () => {
 		let finish
-		const read = jest.fn(() => new Promise((resolve) => { finish = resolve }))
+		const read = jest.fn(
+			() =>
+				new Promise((resolve) => {
+					finish = resolve
+				}),
+		)
 		const a = shareInFlight('register:3', read)
 		const b = shareInFlight('register:3', read)
 		await Promise.resolve()
@@ -216,7 +239,9 @@ describe('shareInFlight', () => {
 	})
 
 	it('forgets a read that failed', async () => {
-		const failing = shareInFlight('schema:7:false', () => Promise.reject(new Error('down')))
+		const failing = shareInFlight('schema:7:false', () =>
+			Promise.reject(new Error('down')),
+		)
 		await expect(failing).rejects.toThrow('down')
 
 		expect(readInFlight('schema:7:false')).toBe(null)

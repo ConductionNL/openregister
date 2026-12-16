@@ -173,6 +173,7 @@ final class FlowToken implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The values.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return $this->values;
 	}//end jsonSerialize()

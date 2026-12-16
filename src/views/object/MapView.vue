@@ -37,8 +37,14 @@
 				{{ t('openregister', 'No objects with a location to display') }}
 			</p>
 			<ul v-else>
-				<li v-for="marker in markers" :key="marker.id" data-testid="map-location">
-					<button type="button" class="or-map-view__open" @click="$emit('objectClick', marker.properties)">
+				<li
+					v-for="marker in markers"
+					:key="marker.id"
+					data-testid="map-location">
+					<button
+						type="button"
+						class="or-map-view__open"
+						@click="$emit('objectClick', marker.properties)">
 						{{ marker.title }}
 					</button>
 					<span class="or-map-view__coords">{{
@@ -132,9 +138,15 @@ export default {
 		},
 
 		countLabel() {
-			return n('openregister', '{count} location', '{count} locations', this.markers.length, {
-				count: this.markers.length,
-			})
+			return n(
+				'openregister',
+				'{count} location',
+				'{count} locations',
+				this.markers.length,
+				{
+					count: this.markers.length,
+				},
+			)
 		},
 
 		mapAriaLabel() {
@@ -222,10 +234,19 @@ export default {
 				return
 			}
 			this.drawnLayer = new L.FeatureGroup().addTo(this.map)
-			this.map.addControl(new L.Control.Draw({
-				draw: { polygon: true, rectangle: true, polyline: false, circle: false, circlemarker: false, marker: false },
-				edit: { featureGroup: this.drawnLayer },
-			}))
+			this.map.addControl(
+				new L.Control.Draw({
+					draw: {
+						polygon: true,
+						rectangle: true,
+						polyline: false,
+						circle: false,
+						circlemarker: false,
+						marker: false,
+					},
+					edit: { featureGroup: this.drawnLayer },
+				}),
+			)
 			this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
 			this.map.on(L.Draw.Event.DELETED, () => this.onCleared())
 		},
@@ -243,8 +264,13 @@ export default {
 			if (this.tiles !== null) {
 				this.map.removeLayer(this.tiles)
 			}
-			const layer = this.baseLayers.find((entry) => entry.id === this.activeLayer) || defaultBaseLayer()
-			this.tiles = L.tileLayer(tileUrl(layer), { attribution: layer.label, maxZoom: 19 }).addTo(this.map)
+			const layer =
+				this.baseLayers.find((entry) => entry.id === this.activeLayer)
+				|| defaultBaseLayer()
+			this.tiles = L.tileLayer(tileUrl(layer), {
+				attribution: layer.label,
+				maxZoom: 19,
+			}).addTo(this.map)
 		},
 
 		/**
@@ -273,7 +299,13 @@ export default {
 		 * @return {void}
 		 */
 		addMarker(marker, color) {
-			this.leaflet.circleMarker([marker.lat, marker.lon], { radius: 7, color, fillColor: color, fillOpacity: 0.8 })
+			this.leaflet
+				.circleMarker([marker.lat, marker.lon], {
+					radius: 7,
+					color,
+					fillColor: color,
+					fillOpacity: 0.8,
+				})
 				.bindTooltip(marker.title)
 				.on('click', () => this.$emit('objectClick', marker.properties))
 				.addTo(this.markerLayer)
@@ -352,7 +384,9 @@ function markerColor() {
 	if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') {
 		return 'currentColor'
 	}
-	const value = getComputedStyle(document.documentElement).getPropertyValue('--color-primary-element').trim()
+	const value = getComputedStyle(document.documentElement)
+		.getPropertyValue('--color-primary-element')
+		.trim()
 	return value || 'currentColor'
 }
 </script>

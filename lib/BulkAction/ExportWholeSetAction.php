@@ -46,6 +46,9 @@ use OCP\Files\Folder;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Service\Export\ProfileProjection;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 /**
  * The built-in whole-set export.
@@ -95,6 +98,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -106,6 +110,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Export the whole set';
 	}//end getLabel()
@@ -117,6 +122,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Writes every selected object to a file per schema, in the field order the profile declares.';
 	}//end getDescription()
@@ -128,6 +134,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -142,6 +149,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [];
 	}//end getGuards()
@@ -157,6 +165,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		$profileId = ($parameters['profileId'] ?? null);
 		if (is_numeric($profileId) === false) {
@@ -295,13 +304,9 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return BulkActionResult The refusal, by its rule.
 	 */
 	private function refuse(WholeSetExportRun $run, ExportRefusedException $refusal): BulkActionResult {
-		$this->writes->recorder->recordRefused(
-			profile: ($run->profile->getName() ?? ''),
-			rule: $refusal->getRule(),
-			reason: $refusal->getMessage(),
-			register: $run->registerId,
-			schema: $run->schemaId,
-			actorId: $run->actor->getUID()
+		$this->writes->recorder->recordRefusal(
+			refusal: new ExportRefusal(profile: ($run->profile->getName() ?? ''), rule: $refusal->getRule(), reason: $refusal->getMessage()),
+			scope: new ExportScope(register: $run->registerId, schema: $run->schemaId, actorId: $run->actor->getUID())
 		);
 
 		return BulkActionResult::refused($refusal->getRule());
@@ -335,14 +340,14 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return void
 	 */
 	private function recordCompleted(WholeSetExportRun $run): void {
-		$this->writes->recorder->recordCompleted(
-			profile: ($run->profile->getName() ?? ''),
-			rowCount: 1,
-			format: 'csv',
-			valueMode: ($run->profile->getValueMode() ?? ExportProfile::MODE_STORED),
-			register: $run->registerId,
-			schema: $run->schemaId,
-			actorId: $run->actor->getUID()
+		$this->writes->recorder->recordCompletion(
+			completion: new ExportCompletion(
+				profile: ($run->profile->getName() ?? ''),
+				rowCount: 1,
+				format: 'csv',
+				valueMode: ($run->profile->getValueMode() ?? ExportProfile::MODE_STORED)
+			),
+			scope: new ExportScope(register: $run->registerId, schema: $run->schemaId, actorId: $run->actor->getUID())
 		);
 	}//end recordCompleted()
 

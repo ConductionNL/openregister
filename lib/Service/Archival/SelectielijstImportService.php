@@ -126,6 +126,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function parse(string $contents, string $filename): array {
 		$extension = strtolower((string)pathinfo($filename, PATHINFO_EXTENSION));
 
@@ -314,6 +315,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function import(array $rows, string $version, ?string $source = null): array {
 		return $this->importVersion(rows: $rows, version: new ListVersion(version: $this->namedVersion(version: $version), source: $source));
 	}//end import()
@@ -436,6 +438,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function versions(): array {
 		$counts = [];
 		foreach ($this->allRows() as $row) {
@@ -464,6 +467,7 @@ class SelectielijstImportService implements SelectielijstImportServiceInterface 
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function diff(string $from, string $to): array {
 		$left = $this->storedRowsOf(version: $from);
 		$right = $this->storedRowsOf(version: $to);

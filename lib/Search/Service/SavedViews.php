@@ -53,6 +53,7 @@ final class SavedViews implements SavedViewsInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function ownedBy(string $userId): array {
 		$saved = [];
 		foreach ($this->views->findAll(owner: $userId) as $view) {
@@ -73,6 +74,7 @@ final class SavedViews implements SavedViewsInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function find(string $viewId): SavedView {
 		return self::valueOf(view: $this->views->findById(id: $viewId));
 	}//end find()

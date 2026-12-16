@@ -88,6 +88,7 @@ class AutoTransitionRecordListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// One instanceof check per branch so static analysis can narrow
 		// `$event` to the class that carries getObject().

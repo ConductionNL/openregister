@@ -47,9 +47,13 @@ export function offeredHandoffs(items) {
 	}
 	return items
 		.filter((item) => item && typeof item.id === 'string' && item.id !== '')
-		.filter((item) => item.state === 'available'
-			|| item.state === 'queued'
-			|| (item.state === 'unavailable' && item.whenUnavailable === 'queue'))
+		.filter(
+			(item) =>
+				item.state === 'available'
+				|| item.state === 'queued'
+				|| (item.state === 'unavailable'
+					&& item.whenUnavailable === 'queue'),
+		)
 		.map((item) => ({
 			id: item.id,
 			state: item.state,

@@ -80,6 +80,7 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function request(TaskInterface $task, string $kind, array $message): array {
 		return $this->record(request: new DeliveryRequest(task: $task, kind: $kind, message: $message));
 	}//end request()
@@ -159,6 +160,7 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function messageFor(TaskInterface $task, ?string $reason = null): array {
 		$metadata = ($task->getMetadata() ?? []);
 
@@ -213,6 +215,7 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function pending(int $limit = 100): array {
 		return $this->deliveries->findPending(limit: $limit);
 	}//end pending()
@@ -228,6 +231,7 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function markDelivered(string $uuid): PortalTaskDelivery {
 		return $this->deliveries->markDelivered(delivery: $this->deliveries->findByUuid(uuid: $uuid));
 	}//end markDelivered()
@@ -244,6 +248,7 @@ class PortalTaskDeliveryService implements PortalTaskDeliveryServiceInterface, P
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function markFailed(string $uuid, string $error): PortalTaskDelivery {
 		return $this->deliveries->markFailed(delivery: $this->deliveries->findByUuid(uuid: $uuid), error: $error);
 	}//end markFailed()

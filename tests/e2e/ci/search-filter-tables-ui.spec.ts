@@ -26,7 +26,10 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 // Letters only: a digit in the run id could match the integer probe below.
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 const REGISTER_TITLE = `Zoeken register ${RUN}`
 const MELDING_TITLE = `Meldingen ${RUN}`
 const PUBLICATIE_TITLE = `Publicaties ${RUN}`
@@ -38,19 +41,25 @@ let api: APIRequestContext
 let registerId = ''
 let meldingSchemaId = ''
 let publicatieSchemaId = ''
-const created: Array<{ schema: string, uuid: string }> = []
+const created: Array<{ schema: string; uuid: string }> = []
 let lawaaiUuid = ''
 
 /** Close the first-time setup wizard and the support dialog when either opens over the page. */
 async function clearDialogs(page: Page): Promise<void> {
 	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
 	if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
-		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await wizard
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 		await support.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 }
@@ -70,23 +79,42 @@ async function openTable(page: Page, schemaTitle: string): Promise<void> {
 	await clearDialogs(page)
 	await pick(page, 0, REGISTER_TITLE)
 	await pick(page, 1, schemaTitle)
-	await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('table tbody tr').first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /** The cells of one column, in the order they are shown. */
 async function shownColumn(page: Page, column: string): Promise<string[]> {
-	const names = (await page.locator('table thead th').allInnerTexts()).map((name) => name.trim())
+	const names = (await page.locator('table thead th').allInnerTexts()).map(
+		(name) => name.trim(),
+	)
 	const index = names.indexOf(column) + 1
-	expect(index, `the table has a ${column} column (${names.join(', ')})`).toBeGreaterThan(0)
+	expect(
+		index,
+		`the table has a ${column} column (${names.join(', ')})`,
+	).toBeGreaterThan(0)
 	// The first cell of a row also carries the read-state marker ("Unread"): the value is its last line.
-	return (await page.locator(`table tbody tr td:nth-child(${index})`).allInnerTexts())
-		.map((cell) => cell.split('\n').map((line) => line.trim()).filter((line) => line !== '').pop() ?? '')
+	return (
+		await page.locator(`table tbody tr td:nth-child(${index})`).allInnerTexts()
+	).map(
+		(cell) =>
+			cell
+				.split('\n')
+				.map((line) => line.trim())
+				.filter((line) => line !== '')
+				.pop() ?? '',
+	)
 }
 
 /** Type a term in the sidebar search box and wait for the list request it sends. */
 async function search(page: Page, schemaId: string, term: string): Promise<void> {
 	const listUrl = new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}\\b`)
-	const sent = page.waitForRequest((req) => listUrl.test(req.url()) && decodeURIComponent(req.url().replace(/\+/g, ' ')).includes(term))
+	const sent = page.waitForRequest(
+		(req) =>
+			listUrl.test(req.url())
+			&& decodeURIComponent(req.url().replace(/\+/g, ' ')).includes(term),
+	)
 	const box = page.locator('#tab-search-tab').getByPlaceholder('Type to search...')
 	await box.fill(term)
 	await sent
@@ -125,19 +153,32 @@ test.describe('zoeken en filteren on the Tables page', () => {
 		meldingSchemaId = String((await melding.json()).id)
 
 		const publicatie = await api.post(`${API}/schemas`, {
-			data: { title: PUBLICATIE_TITLE, slug: `publicaties-${RUN}`, properties: { title: { type: 'string' } } },
+			data: {
+				title: PUBLICATIE_TITLE,
+				slug: `publicaties-${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
 		})
 		expect(publicatie.status(), await publicatie.text()).toBe(201)
 		publicatieSchemaId = String((await publicatie.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `zoeken-${RUN}`, schemas: [Number(meldingSchemaId), Number(publicatieSchemaId)] },
+			data: {
+				title: REGISTER_TITLE,
+				slug: `zoeken-${RUN}`,
+				schemas: [Number(meldingSchemaId), Number(publicatieSchemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
-		const make = async (schemaId: string, data: Record<string, unknown>): Promise<string> => {
-			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+		const make = async (
+			schemaId: string,
+			data: Record<string, unknown>,
+		): Promise<string> => {
+			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+				data,
+			})
 			expect(res.status(), await res.text()).toBe(201)
 			const body = await res.json()
 			const uuid = String(body['@self']?.id ?? body.id)
@@ -188,52 +229,79 @@ test.describe('zoeken en filteren on the Tables page', () => {
 		await api.dispose()
 	})
 
-	test('a word in the description finds the melding, an integer value finds nothing', async ({ page }) => {
+	test('a word in the description finds the melding, an integer value finds nothing', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::full-text-search-across-all-string-properties
 		await openTable(page, MELDING_TITLE)
 
 		await search(page, meldingSchemaId, 'lawaai')
-		await expect.poll(() => shownColumn(page, 'title')).toEqual([`Geluidsoverlast ${RUN}`])
+		await expect
+			.poll(() => shownColumn(page, 'title'))
+			.toEqual([`Geluidsoverlast ${RUN}`])
 
 		// The priority column holds 9137 on that very melding; integers are not searched.
 		await search(page, meldingSchemaId, String(PRIORITY_PROBE))
 		await expect(page.locator('table tbody tr')).toHaveCount(0)
 	})
 
-	test('a lower-case search finds a title written with capitals', async ({ page }) => {
+	test('a lower-case search finds a title written with capitals', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::case-insensitive-search
 		await openTable(page, MELDING_TITLE)
 
 		await search(page, meldingSchemaId, 'het centrum')
-		await expect.poll(() => shownColumn(page, 'title')).toEqual(['Geluidsoverlast in Het Centrum'])
+		await expect
+			.poll(() => shownColumn(page, 'title'))
+			.toEqual(['Geluidsoverlast in Het Centrum'])
 	})
 
-	test('two clicks on the aangemaakt header sort descending, and page two continues the order', async ({ page }) => {
+	test('two clicks on the aangemaakt header sort descending, and page two continues the order', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::a-user-sorts-on-a-column
 		// @e2e zoeken-filteren::single-field-sort-on-schema-property
 		await openTable(page, MELDING_TITLE)
 
 		const header = page.locator('table thead th', { hasText: 'aangemaakt' })
-		const listUrl = new RegExp(`/api/(v1/)?objects/${registerId}/${meldingSchemaId}\\b`)
+		const listUrl = new RegExp(
+			`/api/(v1/)?objects/${registerId}/${meldingSchemaId}\\b`,
+		)
 		await header.click()
-		const descending = page.waitForRequest((req) => listUrl.test(req.url()) && decodeURIComponent(req.url()).includes('"aangemaakt":"desc"'))
+		const descending = page.waitForRequest(
+			(req) =>
+				listUrl.test(req.url())
+				&& decodeURIComponent(req.url()).includes('"aangemaakt":"desc"'),
+		)
 		await header.click()
 		await descending
 
-		const all = Array.from({ length: FILLERS + 2 }, (_, i) => `a-${String(i).padStart(2, '0')}`).reverse()
+		const all = Array.from(
+			{ length: FILLERS + 2 },
+			(_, i) => `a-${String(i).padStart(2, '0')}`,
+		).reverse()
 		const firstPage = await (async () => {
-			await expect.poll(async () => (await shownColumn(page, 'aangemaakt'))[0]).toBe(all[0])
+			await expect
+				.poll(async () => (await shownColumn(page, 'aangemaakt'))[0])
+				.toBe(all[0])
 			return shownColumn(page, 'aangemaakt')
 		})()
-		expect(firstPage.length, 'more than one page of meldingen').toBeLessThan(all.length)
+		expect(firstPage.length, 'more than one page of meldingen').toBeLessThan(
+			all.length,
+		)
 		expect(firstPage).toEqual(all.slice(0, firstPage.length))
 
 		await expect(page.getByText('Page 1 of 2')).toBeVisible()
 		await page.getByRole('button', { name: 'Next', exact: true }).click()
 		await expect(page.getByText('Page 2 of 2')).toBeVisible()
-		await expect.poll(async () => (await shownColumn(page, 'aangemaakt'))[0]).toBe(all[firstPage.length])
+		await expect
+			.poll(async () => (await shownColumn(page, 'aangemaakt'))[0])
+			.toBe(all[firstPage.length])
 		const secondPage = await shownColumn(page, 'aangemaakt')
-		expect(secondPage).toEqual(all.slice(firstPage.length, firstPage.length + secondPage.length))
+		expect(secondPage).toEqual(
+			all.slice(firstPage.length, firstPage.length + secondPage.length),
+		)
 	})
 
 	test('titles in mixed case sort the way a reader expects', async ({ page }) => {
@@ -241,10 +309,14 @@ test.describe('zoeken en filteren on the Tables page', () => {
 		await openTable(page, PUBLICATIE_TITLE)
 
 		await page.locator('table thead th', { hasText: 'title' }).click()
-		await expect.poll(() => shownColumn(page, 'title')).toEqual(['aanvraag', 'Besluit', 'Zienswijze'])
+		await expect
+			.poll(() => shownColumn(page, 'title'))
+			.toEqual(['aanvraag', 'Besluit', 'Zienswijze'])
 	})
 
-	test('the header search lists the melding under Open Register and opens it', async ({ page }) => {
+	test('the header search lists the melding under Open Register and opens it', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::objects-appear-in-nc-global-search
 		await page.goto('/index.php/apps/openregister/')
 		await clearDialogs(page)

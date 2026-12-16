@@ -50,5 +50,6 @@ interface DbalConnectionFactoryInterface extends DbalConnectionsInterface {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function getConnection(SourceInterface $source): Connection;
 }//end interface

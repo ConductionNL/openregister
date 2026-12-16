@@ -70,6 +70,7 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$schema = null;
 		if (method_exists($event, 'getSchema') === true) {

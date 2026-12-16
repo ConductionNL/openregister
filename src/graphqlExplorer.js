@@ -21,7 +21,10 @@ import './services/axiosDefaults.js'
 import 'graphiql/setup-workers/webpack'
 import 'graphiql/style.css'
 
-const fetcher = createExplorerFetcher(axios, generateUrl('/apps/openregister/api/graphql'))
+const fetcher = createExplorerFetcher(
+	axios,
+	generateUrl('/apps/openregister/api/graphql'),
+)
 
 createRoot(document.getElementById('openregister-graphql-explorer')).render(
 	createElement(GraphiQL, { fetcher, defaultEditorToolsVisibility: true }),

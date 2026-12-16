@@ -50,6 +50,7 @@ class ObjectFileReader implements ObjectFileReaderInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectFiles(string $objectUuid): array {
 		$files = [];
 		foreach ($this->fileService->getFiles(object: $objectUuid) as $node) {

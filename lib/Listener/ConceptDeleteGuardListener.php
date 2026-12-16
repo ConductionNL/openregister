@@ -101,6 +101,7 @@ class ConceptDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent) {
 			$this->guardFailingOpen(event: $event);

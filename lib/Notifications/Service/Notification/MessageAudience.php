@@ -53,6 +53,7 @@ final class MessageAudience implements MessageAudienceInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function resolve(array $recipientsSpec, RecipientSource $source): array {
 		return $this->recipients->resolve(recipientsSpec: $recipientsSpec, source: $source);
 	}//end resolve()
@@ -67,6 +68,7 @@ final class MessageAudience implements MessageAudienceInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-group-or-a-declared-role-is-a-recipient-req-nrg-001
 	 */
+	#[\Override]
 	public function resolveFromSource(array $recipientsSpec, RecipientSource $source): array {
 		return $this->recipients->resolveFromSource(recipientsSpec: $recipientsSpec, source: $source);
 	}//end resolveFromSource()
@@ -80,6 +82,7 @@ final class MessageAudience implements MessageAudienceInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function userExists(string $uid): bool {
 		return $this->recipients->userExists(uid: $uid);
 	}//end userExists()
@@ -93,6 +96,7 @@ final class MessageAudience implements MessageAudienceInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function groupExists(string $gid): bool {
 		return $this->recipients->groupExists(gid: $gid);
 	}//end groupExists()
@@ -106,6 +110,7 @@ final class MessageAudience implements MessageAudienceInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function extractUidsFromRelation(mixed $value): array {
 		return $this->recipients->extractUidsFromRelation(value: $value);
 	}//end extractUidsFromRelation()
@@ -119,6 +124,7 @@ final class MessageAudience implements MessageAudienceInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function preferencesFor(PreferenceResolution $resolution): array {
 		return $this->preferences->resolve(resolution: $resolution);
 	}//end preferencesFor()
@@ -134,6 +140,7 @@ final class MessageAudience implements MessageAudienceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-8
 	 */
+	#[\Override]
 	public function tryConsume(string $ruleId, string $recipient, ?array $perRuleOverride=null): bool {
 		return $this->rateLimiter->tryConsume(ruleId: $ruleId, recipient: $recipient, perRuleOverride: $perRuleOverride);
 	}//end tryConsume()

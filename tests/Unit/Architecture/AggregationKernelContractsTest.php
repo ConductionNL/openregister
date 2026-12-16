@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Kernel\Contracts\Search\AggregationCacheInterface;
-use OCA\OpenRegister\Kernel\Contracts\Search\TimeseriesRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\TimeseriesRequestValidatorInterface;
 use OCA\OpenRegister\Listener\AggregationCacheInvalidationListener;
 use OCA\OpenRegister\Search\SearchWiring;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;

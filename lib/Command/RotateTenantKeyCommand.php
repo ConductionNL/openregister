@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Service\TenantKeyRotationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -74,6 +74,7 @@ class RotateTenantKeyCommand extends Command {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md#new-active-keys-must-be-stored-encrypted-with-status-active
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tenant-key:rotate')
 			->setDescription(description: 'Retire a tenant\'s active HMAC signing key and store a new one')
@@ -92,6 +93,7 @@ class RotateTenantKeyCommand extends Command {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md#new-active-keys-must-be-stored-encrypted-with-status-active
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$tenant = trim((string)$input->getArgument('tenant'));
 		if ($tenant === '') {

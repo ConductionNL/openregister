@@ -89,6 +89,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function constraints(?array $configuration, bool $includeLegacy): array {
 		if ($configuration === null) {
 			return [];
@@ -142,6 +143,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function identity(?array $configuration): ?array {
 		return $this->firstRefusingIdentity(entries: self::declaredEntries(configuration: $configuration));
 	}//end identity()
@@ -209,6 +211,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function identityRefusals(?array $configuration): array {
 		$refusals = [];
 		$identity = null;
@@ -285,6 +288,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function keyOf(array $identity, array $object): ?string {
 		$values = $this->filledValues(properties: $identity['properties'], object: $object);
 		if ($values === null) {
@@ -432,6 +436,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function filtersFor(array $constraint, array $object): ?array {
 		if ($constraint['properties'] === []) {
 			return null;
@@ -472,6 +477,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function describeBreach(array $constraint, UniqueConflict $conflict): string {
 		$message = sprintf(
 			'The combination %s (%s) is already in use.',

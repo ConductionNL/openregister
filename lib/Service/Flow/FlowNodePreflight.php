@@ -342,6 +342,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function looksLikeFlow(array $data): bool {
 		$nodes = ($data['nodes'] ?? null);
 		$edges = ($data['edges'] ?? null);
@@ -454,6 +455,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function inspect(array $flow): array {
 		$blocking = $this->preInversionFindings(flow: $flow);
 		if ($blocking !== []) {
@@ -727,6 +729,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function assertRunnable(array $flow, ?string $label = null): void {
 		$report = $this->inspect(flow: $flow);
 		$name = ($label ?? (string)($flow['name'] ?? 'flow'));
@@ -797,6 +800,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function describe(string $flow, array $blocking): string {
 		$lines = array_map(fn (array $finding): string => $this->describeFinding(finding: $finding), $blocking);
 

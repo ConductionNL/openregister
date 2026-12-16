@@ -98,6 +98,7 @@ class ImportDsarRegisters implements IRepairStep {
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister DSAR registers (data-subject requests + policy packs)';
 	}//end getName()
@@ -112,6 +113,7 @@ class ImportDsarRegisters implements IRepairStep {
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (array_keys(self::REGISTERS) as $relativePath) {
 			$this->importOne(relativePath: $relativePath, output: $output);

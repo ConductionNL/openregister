@@ -16,9 +16,17 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,
 }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
-jest.mock('vue-material-design-icons/Merge.vue', () => ({ __esModule: true, default: { name: 'Merge', render: () => null } }))
-jest.mock('./RangePager.vue', () => ({ __esModule: true, default: { name: 'RangePager', render: () => null } }))
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
+jest.mock('vue-material-design-icons/Merge.vue', () => ({
+	__esModule: true,
+	default: { name: 'Merge', render: () => null },
+}))
+jest.mock('./RangePager.vue', () => ({
+	__esModule: true,
+	default: { name: 'RangePager', render: () => null },
+}))
 jest.mock('../../store/store.js', () => ({
 	qualityStore: {
 		isLoading: false,
@@ -45,7 +53,9 @@ describe('MergeOperationsIndex', () => {
 			global: { mocks: { t: (app, text) => text } },
 		})
 		await flushPromises()
-		const cells = wrapper.find('[data-testid="mdm-merge-operation-row"]').findAll('td')
+		const cells = wrapper
+			.find('[data-testid="mdm-merge-operation-row"]')
+			.findAll('td')
 		expect(cells[0].text()).toBe('survivor-uuid')
 		expect(cells[1].text()).toBe('merged-uuid, other-merged-uuid')
 	})

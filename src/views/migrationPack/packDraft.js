@@ -547,7 +547,9 @@ export function moveRow(rows, { index, delta }) {
  * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function parseSkipRows(text) {
-	const parts = String(text || '').split(/[\s,;]+/).filter((part) => part !== '')
+	const parts = String(text || '')
+		.split(/[\s,;]+/)
+		.filter((part) => part !== '')
 	return {
 		rows: parts.filter(isRowNumber).map(Number),
 		invalid: parts.filter((part) => !isRowNumber(part)),
@@ -1025,7 +1027,9 @@ function concatErrors(draft) {
  * @return {Array<string>} The message when the value is not valid JSON.
  */
 function constErrors(draft) {
-	return cellIsValid(draft.valueCell) ? [] : [t('openregister', 'The fixed value is not valid JSON.')]
+	return cellIsValid(draft.valueCell)
+		? []
+		: [t('openregister', 'The fixed value is not valid JSON.')]
 }
 
 /**
@@ -1054,7 +1058,9 @@ const TRANSFORM_CHECKS = {
  * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function validateTransform(draft) {
-	const check = has(TRANSFORM_CHECKS, draft.type) ? TRANSFORM_CHECKS[draft.type] : noErrors
+	const check = has(TRANSFORM_CHECKS, draft.type)
+		? TRANSFORM_CHECKS[draft.type]
+		: noErrors
 	return check(draft)
 }
 

@@ -45,7 +45,10 @@ const VERDICTS = [`fraudevermoed-${RUN}`, `inorde-${RUN}`]
 const AMOUNTS = [137, 4211]
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -70,10 +73,14 @@ test.describe('aggregates over a property ask that property', () => {
 	const views: Array<[APIRequestContext, string]> = []
 
 	const list = (): string => `${API}/objects/${registerId}/${schemaId}`
-	const aggregations = (): string => `${API}/objects/aggregations/${registerId}/${schemaId}`
+	const aggregations = (): string =>
+		`${API}/objects/aggregations/${registerId}/${schemaId}`
 
 	/** The facets answer for a set of terms facets. */
-	async function facets(ctx: APIRequestContext, fields: string[]): Promise<{ text: string; facets: Record<string, any> }> {
+	async function facets(
+		ctx: APIRequestContext,
+		fields: string[],
+	): Promise<{ text: string; facets: Record<string, any> }> {
 		const params = fields.map((f) => `_facets[${f}][type]=terms`).join('&')
 		const res = await ctx.get(`${list()}?${params}`)
 		expect(res.ok(), `facet read failed: ${await res.text()}`).toBeTruthy()
@@ -88,7 +95,10 @@ test.describe('aggregates over a property ask that property', () => {
 			data: {
 				name: `e2e aggregate board ${field} ${RUN}`,
 				query: { registers: [registerId], schemas: [schemaId] },
-				presentation: { viewType: 'kanban', kanban: { groupByField: field } },
+				presentation: {
+					viewType: 'kanban',
+					kanban: { groupByField: field },
+				},
 			},
 		})
 		expect(res.status(), `view create failed: ${await res.text()}`).toBe(201)
@@ -103,7 +113,10 @@ test.describe('aggregates over a property ask that property', () => {
 		colleague = await contextFor(COLLEAGUE, COLLEAGUE_PASS)
 
 		const seeded = await colleague.get(`${API}/registers`)
-		expect(seeded.status(), `seeded account '${COLLEAGUE}' cannot authenticate`).toBeLessThan(400)
+		expect(
+			seeded.status(),
+			`seeded account '${COLLEAGUE}' cannot authenticate`,
+		).toBeLessThan(400)
 
 		const reg = await admin.post(`${API}/registers`, {
 			data: { title: `e2e aggregate register ${RUN}`, description: 'e2e' },
@@ -117,25 +130,48 @@ test.describe('aggregates over a property ask that property', () => {
 				description: 'e2e',
 				properties: {
 					soort: { type: 'string', facetable: true, enum: ['a', 'b'] },
-					bedrag: { type: 'number', facetable: true, authorization: ADMIN_ONLY },
-					oordeel: { type: 'string', facetable: true, enum: VERDICTS, authorization: ADMIN_ONLY },
+					bedrag: {
+						type: 'number',
+						facetable: true,
+						authorization: ADMIN_ONLY,
+					},
+					oordeel: {
+						type: 'string',
+						facetable: true,
+						enum: VERDICTS,
+						authorization: ADMIN_ONLY,
+					},
 				},
-				authorization: { read: ['authenticated'], create: ['admin'], update: ['admin'], delete: ['admin'] },
+				authorization: {
+					read: ['authenticated'],
+					create: ['admin'],
+					update: ['admin'],
+					delete: ['admin'],
+				},
 			},
 		})
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
 		const attach = await admin.put(`${API}/registers/${registerId}`, {
-			data: { title: `e2e aggregate register ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `e2e aggregate register ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 
 		for (const [i, soort] of ['a', 'b'].entries()) {
 			const res = await admin.post(list(), {
 				data: { soort, bedrag: AMOUNTS[i], oordeel: VERDICTS[i] },
 			})
-			expect(res.ok(), `object create failed: ${await res.text()}`).toBeTruthy()
+			expect(
+				res.ok(),
+				`object create failed: ${await res.text()}`,
+			).toBeTruthy()
 			const body = await res.json()
 			objects.push(String(body['@self']?.id ?? body.id))
 		}
@@ -161,13 +197,17 @@ test.describe('aggregates over a property ask that property', () => {
 
 	test('a facet over a governed property has no buckets for the colleague', async () => {
 		const control = await facets(admin, ['soort', 'bedrag', 'oordeel'])
-		expect(Object.keys(control.facets).sort(), 'control: the administrator gets all three').toEqual(
-			['bedrag', 'oordeel', 'soort'],
-		)
+		expect(
+			Object.keys(control.facets).sort(),
+			'control: the administrator gets all three',
+		).toEqual(['bedrag', 'oordeel', 'soort'])
 		expect(control.text).toContain(VERDICTS[0])
 
 		const asked = await facets(colleague, ['soort', 'bedrag', 'oordeel'])
-		expect(Object.keys(asked.facets), 'only the ungoverned facet is computed').toEqual(['soort'])
+		expect(
+			Object.keys(asked.facets),
+			'only the ungoverned facet is computed',
+		).toEqual(['soort'])
 		for (const value of [...VERDICTS, ...AMOUNTS.map(String)]) {
 			expect(asked.text, `${value} is in no bucket`).not.toContain(value)
 		}
@@ -179,22 +219,34 @@ test.describe('aggregates over a property ask that property', () => {
 	// dropped at the facetable-field source and nothing reports it. Kept as a
 	// fixme so it shows in the skip column until the facet path names it.
 	test.fixme('a withheld facet is named under withheld', async () => {
-		const res = await colleague.get(`${list()}?_facets[soort][type]=terms&_facets[oordeel][type]=terms`)
+		const res = await colleague.get(
+			`${list()}?_facets[soort][type]=terms&_facets[oordeel][type]=terms`,
+		)
 		expect(res.ok()).toBeTruthy()
 		const body = await res.json()
-		expect(JSON.stringify(body.withheld ?? body.facets?.withheld ?? null)).toContain('oordeel')
+		expect(
+			JSON.stringify(body.withheld ?? body.facets?.withheld ?? null),
+		).toContain('oordeel')
 	})
 
 	test('a sum and a grouping over a governed property are refused, not zeroed', async () => {
-		const sum = await admin.get(`${aggregations()}/value?metric=sum&field=bedrag`)
+		const sum = await admin.get(
+			`${aggregations()}/value?metric=sum&field=bedrag`,
+		)
 		expect(sum.status(), 'control: the administrator gets the sum').toBe(200)
 		expect((await sum.json()).value).toBe(AMOUNTS[0] + AMOUNTS[1])
 
-		const refusedSum = await colleague.get(`${aggregations()}/value?metric=sum&field=bedrag`)
+		const refusedSum = await colleague.get(
+			`${aggregations()}/value?metric=sum&field=bedrag`,
+		)
 		expect(refusedSum.status()).toBe(403)
-		expect(await refusedSum.text()).not.toContain(String(AMOUNTS[0] + AMOUNTS[1]))
+		expect(await refusedSum.text()).not.toContain(
+			String(AMOUNTS[0] + AMOUNTS[1]),
+		)
 
-		const refusedGroups = await colleague.get(`${aggregations()}/grouped?metric=count&groupBy=oordeel`)
+		const refusedGroups = await colleague.get(
+			`${aggregations()}/grouped?metric=count&groupBy=oordeel`,
+		)
 		expect(refusedGroups.status()).toBe(403)
 		const text = await refusedGroups.text()
 		for (const verdict of VERDICTS) {
@@ -203,7 +255,9 @@ test.describe('aggregates over a property ask that property', () => {
 	})
 
 	test('an ungoverned property is summarised as before', async () => {
-		const count = await colleague.get(`${aggregations()}/grouped?metric=count&groupBy=soort`)
+		const count = await colleague.get(
+			`${aggregations()}/grouped?metric=count&groupBy=soort`,
+		)
 		expect(count.status(), await count.text()).toBe(200)
 		const groups = ((await count.json()).groups as Array<Record<string, any>>)
 			.map((g) => [g.key, g.value])
@@ -215,12 +269,18 @@ test.describe('aggregates over a property ask that property', () => {
 	})
 
 	test('a board grouped on a governed property draws no columns for the colleague', async () => {
-		const control = await admin.get(`${API}/views/${await board(admin, 'oordeel')}/kanban`)
-		expect(control.status(), 'control: the administrator gets the board').toBe(200)
+		const control = await admin.get(
+			`${API}/views/${await board(admin, 'oordeel')}/kanban`,
+		)
+		expect(control.status(), 'control: the administrator gets the board').toBe(
+			200,
+		)
 		const columns = JSON.stringify((await control.json()).columns)
 		expect(columns).toContain(VERDICTS[0])
 
-		const refused = await colleague.get(`${API}/views/${await board(colleague, 'oordeel')}/kanban`)
+		const refused = await colleague.get(
+			`${API}/views/${await board(colleague, 'oordeel')}/kanban`,
+		)
 		expect(refused.ok(), 'the colleague gets no board').toBeFalsy()
 		const text = await refused.text()
 		for (const verdict of VERDICTS) {

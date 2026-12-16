@@ -63,6 +63,7 @@ class FlowNamingDocuments implements FlowNamingDocumentsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
+	#[\Override]
 	public function namingDocuments(): array {
 		$documents = [];
 		for ($page = 0; $page < self::MAX_PAGES; $page++) {

@@ -514,7 +514,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * that the field is always present on rendered list rows.
 	 *
 	 * Caller must not call this when rows already have full file metadata from
-	 * renderEntities() — this method overwrites with IDs.
+	 * renderRows() — this method overwrites with IDs.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
@@ -1499,7 +1499,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Attach the lightweight default for @self.files: a list of integer file IDs.
 	 *
-	 * Uses the renderEntities batch cache when available (populated before the
+	 * Uses the renderRows batch cache when available (populated before the
 	 * per-entity loop for list endpoints) to avoid per-row FileMapper queries.
 	 * Falls back to a single-UUID FileMapper call for one-off renders (show paths).
 	 *
@@ -1515,7 +1515,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		// Distinguish "UUID was in the batch and had zero files" from "UUID was not
-		// in the batch at all". The batch cache is populated by renderEntities()
+		// in the batch at all". The batch cache is populated by renderRows()
 		// with only the top-level page entity UUIDs; sub-entities reached via
 		// relation extends are NOT in it. For a sub-entity we must fall through
 		// to a single-UUID lookup, otherwise its `@self.files` would silently
@@ -5042,7 +5042,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	/**
 	 * Batch preload all UUIDs the extend will resolve, in a SINGLE database query.
 	 *
-	 * During a full page render renderEntities() has already batch-preloaded every
+	 * During a full page render renderRows() has already batch-preloaded every
 	 * extend UUID for the whole page into $objectsCache, so depth 0 skips it while a
 	 * page render is active; nested (depth > 0) extends still preload their own children.
 	 *
@@ -5115,15 +5115,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
-		$this->runtime->logger->debug(
-			message: '[RenderObject] Batch preloaded objects for extend',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'requestedUuids' => count($uuids),
-				'loadedObjects' => count($preloadedObjects),
-			]
-		);
+		$this->logPreloaded(purpose: 'extend', counts: ['requestedUuids' => count($uuids), 'loadedObjects' => count($preloadedObjects)]);
 	}//end preloadExtendTargets()
 
 	/**
@@ -5654,44 +5646,6 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	}//end removeQueryParameters()
 
 	/**
-	 * Render multiple entities with extensions, filters, and field selections.
-	 *
-	 * This method renders an array of ObjectEntities by calling renderEntity() for each one.
-	 * It's used for batch rendering of search results and collections.
-	 *
-	 * @param array $entities Array of ObjectEntity instances to render.
-	 * @param array|string|null $_extend Properties to extend/embed in the response.
-	 * @param array|null $_filter Filters to apply to the rendered entities.
-	 * @param array|null $_fields Specific fields to include in the response.
-	 * @param array|null $_unset Fields to exclude from the response.
-	 * @param bool $_rbac Whether to apply RBAC checks (default: true).
-	 * @param bool $_multitenancy Whether to apply multitenancy filtering (default: true).
-	 *
-	 * @return ObjectEntity[]
-	 *
-	 * @psalm-return list<ObjectEntity>
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) RBAC and multitenancy flags control security behavior
-	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 */
-	public function renderEntities(
-		array $entities,
-		array|string|null $_extend = [],
-		array|string|null $_filter = null,
-		array|string|null $_fields = null,
-		array|string|null $_unset = null,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-	): array {
-		$selection = new RenderSelection(
-			extend: self::extendList(extend: $_extend), filter: self::trimmedList(value: $_filter),
-			fields: self::trimmedList(value: $_fields), unset: self::trimmedList(value: $_unset)
-		);
-		return $this->renderRows(entities: $entities, selection: $selection, _rbac: $_rbac, _multitenancy: $_multitenancy);
-	}//end renderEntities()
-
-	/**
 	 * Render a page of entities with one selection: extensions, filters and field selections.
 	 *
 	 * @param array           $entities      Array of ObjectEntity instances to render.
@@ -5827,11 +5781,11 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$declares = [];
 		$uuids    = [];
 		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === false || $entity->getUuid() === null || $entity->getSchema() === null) {
+			$schemaId = self::rowSchemaId(entity: $entity);
+			if ($schemaId === null) {
 				continue;
 			}
 
-			$schemaId = (string) $entity->getSchema();
 			$declares[$schemaId] ??= $this->declaresRegistry(registrySubscriptions: $registrySubscriptions, schemaId: $schemaId);
 			if ($declares[$schemaId] === true) {
 				$uuids[] = (string) $entity->getUuid();
@@ -5840,6 +5794,21 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return array_values(array_unique($uuids));
 	}//end registryRowUuids()
+
+	/**
+	 * The schema id of a page row that is an object with a uuid and a schema.
+	 *
+	 * @param mixed $entity The page row.
+	 *
+	 * @return string|null The schema id, or null when the row has no uuid or no schema.
+	 */
+	private static function rowSchemaId(mixed $entity): ?string {
+		if ($entity instanceof ObjectEntity === false || $entity->getUuid() === null || $entity->getSchema() === null) {
+			return null;
+		}
+
+		return (string) $entity->getSchema();
+	}//end rowSchemaId()
 
 	/**
 	 * Whether a schema declares a registry.
@@ -6131,17 +6100,28 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
-		$this->runtime->logger->debug(
-			message: '[RenderObject] Batch preloaded objects for renderEntities',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityCount' => count($entities),
-				'requestedUuids' => count($uuids),
-				'loadedObjects' => count($preloadedObjects),
-			]
+		$this->logPreloaded(
+			purpose: 'renderRows',
+			counts: ['entityCount' => count($entities), 'requestedUuids' => count($uuids), 'loadedObjects' => count($preloadedObjects)]
 		);
 	}//end cachePreloadedObjects()
+
+	/**
+	 * Log a batch preload at debug level with its counts.
+	 *
+	 * @param string             $purpose What the preload was for (`renderRows`, `extend`).
+	 * @param array<string, int> $counts  The counts to log, by name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function logPreloaded(string $purpose, array $counts): void {
+		$this->runtime->logger->debug(
+			message: '[RenderObject] Batch preloaded objects for '.$purpose,
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $counts)
+		);
+	}//end logPreloaded()
 
 	/**
 	 * The schemas the extended properties of these entities reference through `$ref`.

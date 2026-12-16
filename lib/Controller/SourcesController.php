@@ -231,7 +231,7 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array<never, never>>
+	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
@@ -264,7 +264,7 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array<never, never>>
+	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
@@ -295,7 +295,7 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200, Source, array<never, never>>
+	 * @psalm-return JSONResponse<200, Source, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
@@ -316,7 +316,7 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200, array<never, never>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<never, never>, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md

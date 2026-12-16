@@ -65,6 +65,7 @@ class CaseItemAuditMapper extends QBMapper implements CaseItemAuditMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function insert(Entity $entity): CaseItemAudit {
 		if ($entity instanceof CaseItemAudit === false) {
 			throw new InvalidArgumentException('CaseItemAuditMapper appends CaseItemAudit entries only.');
@@ -91,6 +92,7 @@ class CaseItemAuditMapper extends QBMapper implements CaseItemAuditMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function update(Entity $entity): CaseItemAudit {
 		throw new LogicException('The plan-item audit is append-only: entries are never updated.');
 	}//end update()
@@ -109,6 +111,7 @@ class CaseItemAuditMapper extends QBMapper implements CaseItemAuditMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function delete(Entity $entity): CaseItemAudit {
 		throw new LogicException('The plan-item audit is append-only: entries are never deleted.');
 	}//end delete()
@@ -122,6 +125,7 @@ class CaseItemAuditMapper extends QBMapper implements CaseItemAuditMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function findForItem(int $caseItemId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -141,6 +145,7 @@ class CaseItemAuditMapper extends QBMapper implements CaseItemAuditMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-state-is-stored-as-rows-never-as-an-encoded-blob
 	 */
+	#[\Override]
 	public function findForItems(array $caseItemIds): array {
 		if ($caseItemIds === []) {
 			return [];

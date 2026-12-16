@@ -109,9 +109,6 @@
                     "configured",
                     "The connection test passed over rest_api."
                 ]
-            },
-            {
-                "rest_api.getName": []
             }
         ],
         "status": 200,
@@ -168,9 +165,6 @@
                     "configured",
                     "The connection test passed over rest_api."
                 ]
-            },
-            {
-                "rest_api.getName": []
             }
         ],
         "status": 200,
@@ -201,9 +195,6 @@
                     "error",
                     "The connection test failed over sftp."
                 ]
-            },
-            {
-                "sftp.getName": []
             }
         ],
         "status": 200,
@@ -366,6 +357,9 @@
                     "edepot_transport",
                     "5"
                 ]
+            },
+            {
+                "transfer.getTransportConfig": []
             }
         ],
         "threw": "TypeError"

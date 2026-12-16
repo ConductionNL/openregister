@@ -87,6 +87,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 *
 	 * @spec openspec/changes/mdm-survivorship-override/tasks.md#1.1
 	 */
+	#[\Override]
 	public function resolve(GoldenRecordRequest $request): array {
 		$config = $request->config;
 		$policy = new SurvivorshipTierPolicy(

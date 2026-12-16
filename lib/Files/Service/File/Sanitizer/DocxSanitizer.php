@@ -169,6 +169,7 @@ class DocxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
+	#[\Override]
 	public function supports(string $mimeType): bool {
 		return $mimeType === self::MIME;
 	}//end supports()
@@ -185,6 +186,7 @@ class DocxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
+	#[\Override]
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
 		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
 	}//end sanitize()
@@ -202,6 +204,7 @@ class DocxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
+	#[\Override]
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$zip = $this->openPackage(sourcePath: $sourcePath, destPath: $destPath);
 		$run = new DocxSanitizationRun(zip: $zip);

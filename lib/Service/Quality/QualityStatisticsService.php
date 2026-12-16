@@ -46,6 +46,7 @@ namespace OCA\OpenRegister\Service\Quality;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityStatisticsServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use Psr\Log\LoggerInterface;
@@ -138,6 +139,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *
 	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
 	 */
+	#[\Override]
 	public function statisticsFor($register, $schema): array {
 		$quality = $this->loadAnnotation(register: $register, schema: $schema);
 		$run = new QualityStatisticsRun(
@@ -216,6 +218,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 *
 	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
 	 */
+	#[\Override]
 	public function lowestQuality(QualityListingRequest $request): array {
 		$rows = $this->statusRows(request: $request);
 		$this->sortRows(rows: $rows, window: $request->window);

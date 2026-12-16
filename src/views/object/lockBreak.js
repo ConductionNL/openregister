@@ -38,5 +38,7 @@ function isAdministrator(user) {
  * @return {boolean} True when someone else holds it
  */
 function heldByAnother(lock, user) {
-	return typeof lock.user === 'string' && lock.user !== '' && lock.user !== user.uid
+	return (
+		typeof lock.user === 'string' && lock.user !== '' && lock.user !== user.uid
+	)
 }

@@ -418,21 +418,34 @@ test.describe('configuration bundles over HTTP', () => {
 		key: string,
 		value: Record<string, unknown>,
 	): Promise<void> {
-		const opened = await admin.post(SETS, { data: { name, description: 'e2e bundles' } })
-		expect(opened.status(), `opening a set failed: ${await opened.text()}`).toBe(201)
+		const opened = await admin.post(SETS, {
+			data: { name, description: 'e2e bundles' },
+		})
+		expect(opened.status(), `opening a set failed: ${await opened.text()}`).toBe(
+			201,
+		)
 		const setUuid = String((await opened.json()).uuid)
 
 		const drafted = await admin.post(`${SETS}/${setUuid}/values`, {
 			data: { layer, layerRef, key, value },
 		})
-		expect(drafted.status(), `drafting failed: ${await drafted.text()}`).toBe(201)
+		expect(drafted.status(), `drafting failed: ${await drafted.text()}`).toBe(
+			201,
+		)
 
-		const deployed = await admin.post(`${SETS}/${setUuid}/deploy`, { data: { name } })
-		expect(deployed.status(), `deploy failed: ${await deployed.text()}`).toBe(201)
+		const deployed = await admin.post(`${SETS}/${setUuid}/deploy`, {
+			data: { name },
+		})
+		expect(deployed.status(), `deploy failed: ${await deployed.text()}`).toBe(
+			201,
+		)
 	}
 
 	/** What the explainer answers for one subject, resolving its bundle itself. */
-	async function forSubject(subject: string, key = RULE): Promise<Record<string, unknown>> {
+	async function forSubject(
+		subject: string,
+		key = RULE,
+	): Promise<Record<string, unknown>> {
 		const res = await admin.get(`${EFFECTIVE}?key=${key}&subject=${subject}`)
 		expect(res.ok(), `the explainer failed: ${await res.text()}`).toBeTruthy()
 
@@ -450,10 +463,14 @@ test.describe('configuration bundles over HTTP', () => {
 	})
 
 	test('two hundred case types stay in step', async () => {
-		await publish(`e2e bundle rule ${RUN}`, 'bundle', BUNDLE, RULE, { channel: 'mail' })
+		await publish(`e2e bundle rule ${RUN}`, 'bundle', BUNDLE, RULE, {
+			channel: 'mail',
+		})
 
 		for (const subject of [FOLLOWER, EXCEPTION]) {
-			const bound = await admin.post(`${BUNDLES}/${BUNDLE}/bindings`, { data: { subject } })
+			const bound = await admin.post(`${BUNDLES}/${BUNDLE}/bindings`, {
+				data: { subject },
+			})
 			expect(bound.status(), `binding failed: ${await bound.text()}`).toBe(201)
 		}
 
@@ -464,44 +481,78 @@ test.describe('configuration bundles over HTTP', () => {
 			const answer = await forSubject(subject)
 			expect(answer.found, `${subject} does not see its bundle`).toBe(true)
 			expect((answer.value as Record<string, unknown>).channel).toBe('mail')
-			expect(answer.layer, `${subject} reads the rule from the wrong layer`).toBe('bundle')
+			expect(
+				answer.layer,
+				`${subject} reads the rule from the wrong layer`,
+			).toBe('bundle')
 			expect(answer.layerRef).toBe(BUNDLE)
 		}
 
 		/* And changing the bundle moves both, which a copy could never do. */
-		await publish(`e2e bundle rule changed ${RUN}`, 'bundle', BUNDLE, RULE, { channel: 'push' })
+		await publish(`e2e bundle rule changed ${RUN}`, 'bundle', BUNDLE, RULE, {
+			channel: 'push',
+		})
 
 		for (const subject of [FOLLOWER, EXCEPTION]) {
-			expect(((await forSubject(subject)).value as Record<string, unknown>).channel).toBe('push')
+			expect(
+				((await forSubject(subject)).value as Record<string, unknown>)
+					.channel,
+			).toBe('push')
 		}
 	})
 
 	test('an exception is visible as an exception', async () => {
-		await publish(`e2e subject override ${RUN}`, 'subject', EXCEPTION, RULE, { channel: 'none' })
+		await publish(`e2e subject override ${RUN}`, 'subject', EXCEPTION, RULE, {
+			channel: 'none',
+		})
 
 		/* The override wins for the subject that made it, and only for it. */
 		const overridden = await forSubject(EXCEPTION)
 		expect((overridden.value as Record<string, unknown>).channel).toBe('none')
 		expect(overridden.layer).toBe('subject')
-		expect(((await forSubject(FOLLOWER)).value as Record<string, unknown>).channel).toBe('push')
+		expect(
+			((await forSubject(FOLLOWER)).value as Record<string, unknown>).channel,
+		).toBe('push')
 
 		/* And the bundle's own listing names it, rather than showing two
 		 * subjects that look equally compliant. */
-		const shown = (await (await admin.get(`${BUNDLES}/${BUNDLE}`)).json()) as Record<string, unknown>
+		const shown = (await (
+			await admin.get(`${BUNDLES}/${BUNDLE}`)
+		).json()) as Record<string, unknown>
 		const bindings = shown.bindings as Array<Record<string, unknown>>
 		const exception = bindings.find((row) => row.subject === EXCEPTION)
 		const follower = bindings.find((row) => row.subject === FOLLOWER)
 
-		expect(exception?.overriding, 'an override is not listed as an exception').toBe(true)
+		expect(
+			exception?.overriding,
+			'an override is not listed as an exception',
+		).toBe(true)
 		expect(exception?.overrides).toContain(RULE)
-		expect(follower?.overriding, 'a compliant subject is listed as overriding').toBe(false)
+		expect(
+			follower?.overriding,
+			'a compliant subject is listed as overriding',
+		).toBe(false)
 	})
 
 	test('a copied matrix is reviewed before it is live', async () => {
-		await publish(`e2e matrix read ${RUN}`, 'subject', ROLE_FROM, 'permission.read', { allowed: true })
-		await publish(`e2e matrix write ${RUN}`, 'subject', ROLE_FROM, 'permission.write', { allowed: true })
+		await publish(
+			`e2e matrix read ${RUN}`,
+			'subject',
+			ROLE_FROM,
+			'permission.read',
+			{ allowed: true },
+		)
+		await publish(
+			`e2e matrix write ${RUN}`,
+			'subject',
+			ROLE_FROM,
+			'permission.write',
+			{ allowed: true },
+		)
 
-		const opened = await admin.post(SETS, { data: { name: `e2e matrix copy ${RUN}` } })
+		const opened = await admin.post(SETS, {
+			data: { name: `e2e matrix copy ${RUN}` },
+		})
 		const setUuid = String((await opened.json()).uuid)
 
 		const copied = await admin.post(`${SETS}/${setUuid}/copy`, {
@@ -517,8 +568,14 @@ test.describe('configuration bundles over HTTP', () => {
 		const live = await forSubject(ROLE_TO, 'permission.read')
 		expect(live.found, 'a copied matrix went live without review').toBe(false)
 
-		const set = (await (await admin.get(`${SETS}/${setUuid}`)).json()) as Record<string, unknown>
-		expect(set.drafts as Array<unknown>, 'the copy left no drafts to review').toHaveLength(2)
+		const set = (await (await admin.get(`${SETS}/${setUuid}`)).json()) as Record<
+			string,
+			unknown
+		>
+		expect(
+			set.drafts as Array<unknown>,
+			'the copy left no drafts to review',
+		).toHaveLength(2)
 
 		/* A copy onto itself, and a prefix that is not one, refuse by name. */
 		const itself = await admin.post(`${SETS}/${setUuid}/copy`, {
@@ -533,19 +590,26 @@ test.describe('configuration bundles over HTTP', () => {
 	})
 
 	test('a subject follows one bundle, and unbinding says so', async () => {
-		const twice = await admin.post(`${API}/configuration/bundles/e2e-other-${RUN}/bindings`, {
-			data: { subject: FOLLOWER },
-		})
+		const twice = await admin.post(
+			`${API}/configuration/bundles/e2e-other-${RUN}/bindings`,
+			{
+				data: { subject: FOLLOWER },
+			},
+		)
 		expect(twice.status(), 'a subject was rebound to a second bundle').toBe(409)
 		expect(String((await twice.json()).message ?? '')).toContain(BUNDLE)
 
 		for (const subject of [FOLLOWER, EXCEPTION]) {
-			const gone = await admin.delete(`${BUNDLES}/${BUNDLE}/bindings/${subject}`)
+			const gone = await admin.delete(
+				`${BUNDLES}/${BUNDLE}/bindings/${subject}`,
+			)
 			expect(gone.ok(), `unbinding failed: ${await gone.text()}`).toBeTruthy()
 		}
 
 		const again = await admin.delete(`${BUNDLES}/${BUNDLE}/bindings/${FOLLOWER}`)
-		expect(again.status(), 'unbinding something unbound reported success').toBe(404)
+		expect(again.status(), 'unbinding something unbound reported success').toBe(
+			404,
+		)
 
 		/* Unbinding is not a delete: the subject keeps the value it set. */
 		const kept = await forSubject(EXCEPTION)
@@ -575,7 +639,9 @@ test.describe('the configuration seed over HTTP', () => {
 		/* rbac is the instance key the seed would stage on a fresh instance.
 		 * Reading it before and after is the assertion that seeding stages
 		 * rather than applies: whatever this instance holds, it still holds. */
-		const before = (await (await admin.get(`${EFFECTIVE}?key=rbac`)).json()) as Record<string, unknown>
+		const before = (await (
+			await admin.get(`${EFFECTIVE}?key=rbac`)
+		).json()) as Record<string, unknown>
 
 		const seeded = await admin.post(SEED, { data: { name: `e2e seed ${RUN}` } })
 		expect(seeded.status(), `the seed failed: ${await seeded.text()}`).toBe(201)
@@ -585,7 +651,9 @@ test.describe('the configuration seed over HTTP', () => {
 		const staged = body.seeded as Array<Record<string, unknown>>
 		const skipped = body.skipped as Array<Record<string, unknown>>
 
-		expect(String(set.uuid ?? ''), 'the seed opened no set to review').toMatch(/[0-9a-f-]{36}/)
+		expect(String(set.uuid ?? ''), 'the seed opened no set to review').toMatch(
+			/[0-9a-f-]{36}/,
+		)
 		expect(set.state, 'the seed published instead of staging').toBe('open')
 		expect(
 			staged.length + skipped.length,
@@ -595,16 +663,23 @@ test.describe('the configuration seed over HTTP', () => {
 		/* Every domain it touched is accounted for by name, staged or skipped,
 		 * so an operator reads what it did rather than only what it changed. */
 		for (const row of [...staged, ...skipped]) {
-			expect(String(row.key ?? ''), 'the seed staged an unnamed key').not.toBe('')
+			expect(String(row.key ?? ''), 'the seed staged an unnamed key').not.toBe(
+				'',
+			)
 		}
 
-		const after = (await (await admin.get(`${EFFECTIVE}?key=rbac`)).json()) as Record<string, unknown>
+		const after = (await (
+			await admin.get(`${EFFECTIVE}?key=rbac`)
+		).json()) as Record<string, unknown>
 		expect(after.found, 'the seed changed a live value').toBe(before.found)
 		expect(after.value, 'the seed changed a live value').toEqual(before.value)
 
 		/* Discard the set rather than leaving an instance-key draft open for
 		 * the next person to deploy by accident. */
 		const discarded = await admin.delete(`${SETS}/${String(set.uuid)}`)
-		expect(discarded.ok(), `discarding the seeded set failed: ${await discarded.text()}`).toBeTruthy()
+		expect(
+			discarded.ok(),
+			`discarding the seeded set failed: ${await discarded.text()}`,
+		).toBeTruthy()
 	})
 })

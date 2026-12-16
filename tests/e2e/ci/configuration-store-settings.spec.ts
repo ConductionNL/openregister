@@ -33,7 +33,9 @@ test.use(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {})
  * @param page The page.
  */
 async function openUserSettings(page: Page): Promise<void> {
-	await page.goto('/index.php/apps/openregister/', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/apps/openregister/', {
+		waitUntil: 'domcontentloaded',
+	})
 	const nav = page.locator('[data-testid="cn-nav"]')
 	await expect(nav).toBeVisible({ timeout: 30_000 })
 	const wizard = page.locator('[data-testid="cn-modal"]')
@@ -43,7 +45,9 @@ async function openUserSettings(page: Page): Promise<void> {
 	}
 	await nav.locator('[data-testid="cn-nav-settings"]').click()
 	await nav.locator('[data-testid="cn-nav-personal-settings"]').click()
-	await expect(page.locator('[data-testid="config-store"]')).toBeVisible({ timeout: 15_000 })
+	await expect(page.locator('[data-testid="config-store"]')).toBeVisible({
+		timeout: 15_000,
+	})
 }
 
 test.describe('configuration store settings (federated-config-sharing)', () => {
@@ -59,33 +63,51 @@ test.describe('configuration store settings (federated-config-sharing)', () => {
 				allowedApps: ['openregister'],
 			},
 		})
-		expect(created.status(), 'create a GitHub credential').toBeLessThanOrEqual(201)
+		expect(created.status(), 'create a GitHub credential').toBeLessThanOrEqual(
+			201,
+		)
 		credentialId = (await created.json()).id
-		await request.put(PREFERENCE, { headers: { 'Content-Type': 'application/json' }, data: { value: '' } })
+		await request.put(PREFERENCE, {
+			headers: { 'Content-Type': 'application/json' },
+			data: { value: '' },
+		})
 	})
 
 	test.afterAll(async ({ request }) => {
-		await request.put(PREFERENCE, { headers: { 'Content-Type': 'application/json' }, data: { value: '' } })
+		await request.put(PREFERENCE, {
+			headers: { 'Content-Type': 'application/json' },
+			data: { value: '' },
+		})
 		if (credentialId) {
 			await request.delete(`${API}/credentials/${credentialId}`)
 		}
 	})
 
 	test('shows the signing key the API serves', async ({ page, request }) => {
-		const key = (await (await request.get(`${API}/federated-config/public-key`)).json()).publicKey
+		const key = (
+			await (await request.get(`${API}/federated-config/public-key`)).json()
+		).publicKey
 		expect(key, 'the instance has a signing key').toBeTruthy()
 		await openUserSettings(page)
-		await expect(page.locator('[data-testid="config-store-key"]')).toHaveText(key)
+		await expect(page.locator('[data-testid="config-store-key"]')).toHaveText(
+			key,
+		)
 	})
 
-	test('choosing a GitHub credential stores the preference the store reads', async ({ page, request }) => {
+	test('choosing a GitHub credential stores the preference the store reads', async ({
+		page,
+		request,
+	}) => {
 		await openUserSettings(page)
 		const select = page.locator('[data-testid="config-store-credential"]')
 		await select.click()
-		const name = (await (await request.get(`${API}/credentials?scope=personal`)).json())
-			.results.find((c: { id: string }) => c.id === credentialId).name
+		const name = (
+			await (await request.get(`${API}/credentials?scope=personal`)).json()
+		).results.find((c: { id: string }) => c.id === credentialId).name
 		await page.locator('.vs__dropdown-option', { hasText: name }).click()
-		await expect(page.locator('[data-testid="config-store-credential-saved"]')).toBeVisible()
+		await expect(
+			page.locator('[data-testid="config-store-credential-saved"]'),
+		).toBeVisible()
 
 		const stored = await (await request.get(PREFERENCE)).json()
 		expect(stored.value).toBe(credentialId)
@@ -95,12 +117,19 @@ test.describe('configuration store settings (federated-config-sharing)', () => {
 		await expect(select).toContainText(name)
 	})
 
-	test('offers the registered shareable types to browse', async ({ page, request }) => {
-		const types = (await (await request.get(`${API}/federated-config/types`)).json()).types
+	test('offers the registered shareable types to browse', async ({
+		page,
+		request,
+	}) => {
+		const types = (
+			await (await request.get(`${API}/federated-config/types`)).json()
+		).types
 		await openUserSettings(page)
 		await page.locator('[data-testid="config-store-type"]').click()
 		for (const type of types) {
-			await expect(page.locator('.vs__dropdown-option', { hasText: type.name })).toBeVisible()
+			await expect(
+				page.locator('.vs__dropdown-option', { hasText: type.name }),
+			).toBeVisible()
 		}
 	})
 })
@@ -114,14 +143,26 @@ test.describe('shared configuration trust, admin settings (federated-config-shar
 	})
 
 	test.afterAll(async ({ request }) => {
-		await request.put(TRUST, { headers: { 'Content-Type': 'application/json' }, data: before })
+		await request.put(TRUST, {
+			headers: { 'Content-Type': 'application/json' },
+			data: before,
+		})
 	})
 
-	test('an administrator saves the allowed sources and sees this instance key', async ({ page, request }) => {
-		const key = (await (await request.get(`${API}/federated-config/public-key`)).json()).publicKey
-		await page.goto('/index.php/settings/admin/openregister', { waitUntil: 'domcontentloaded' })
+	test('an administrator saves the allowed sources and sees this instance key', async ({
+		page,
+		request,
+	}) => {
+		const key = (
+			await (await request.get(`${API}/federated-config/public-key`)).json()
+		).publicKey
+		await page.goto('/index.php/settings/admin/openregister', {
+			waitUntil: 'domcontentloaded',
+		})
 		// The section sits on the Integrations tab of the admin settings.
-		await page.getByRole('tab', { name: 'Integrations' }).click({ timeout: 30_000 })
+		await page
+			.getByRole('tab', { name: 'Integrations' })
+			.click({ timeout: 30_000 })
 		const section = page.locator('#federated-config-trust')
 		await section.scrollIntoViewIfNeeded({ timeout: 15_000 })
 		await expect(section.locator('#federated-trust-public-key')).toHaveValue(key)
@@ -131,21 +172,32 @@ test.describe('shared configuration trust, admin settings (federated-config-shar
 		await sources.fill('ConductionNL, gemeente-voorbeeld/zaaktypen')
 		await section.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => (await (await request.get(TRUST)).json()).sourceAllowlist)
+		await expect
+			.poll(
+				async () =>
+					(await (await request.get(TRUST)).json()).sourceAllowlist,
+			)
 			.toContain('ConductionNL')
 	})
 })
 
 test.describe('store kind chips (federated-config-sharing)', () => {
-	test('each offered kind chip reads its type name, not its id', async ({ page, request }) => {
+	test('each offered kind chip reads its type name, not its id', async ({
+		page,
+		request,
+	}) => {
 		const served = await (await request.get(`${API}/store/items`)).json()
-		await page.goto('/index.php/apps/openregister/store', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/apps/openregister/store', {
+			waitUntil: 'domcontentloaded',
+		})
 		const store = page.locator('[data-testid="store-page"]')
 		await expect(store).toBeVisible({ timeout: 30_000 })
 		for (const kind of served.kinds as string[]) {
 			const name = served.kindNames?.[kind]
 			expect(name, `the engine names ${kind}`).toBeTruthy()
-			await expect(store.getByText(name, { exact: true }).first()).toBeVisible()
+			await expect(
+				store.getByText(name, { exact: true }).first(),
+			).toBeVisible()
 			await expect(store.getByText(kind, { exact: true })).toHaveCount(0)
 		}
 	})

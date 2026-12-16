@@ -26,12 +26,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\ExampleSetListingInterface;
+
 /**
  * Lists the example sets and checks, installs or removes one in a background run.
  *
  * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-other-apps-use-the-same-service-in-process
  */
-interface ExampleSetAdminServiceInterface {
+interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 
 	/**
 	 * The runs a caller may start.

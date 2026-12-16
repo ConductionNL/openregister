@@ -31,7 +31,9 @@ jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
  */
 function section(state = {}) {
 	const vm = { ...EdepotHostKeyConfiguration.data(), ...state }
-	for (const [name, method] of Object.entries(EdepotHostKeyConfiguration.methods)) {
+	for (const [name, method] of Object.entries(
+		EdepotHostKeyConfiguration.methods,
+	)) {
 		vm[name] = method.bind(vm)
 	}
 	vm.t = (app, text) => text
@@ -45,12 +47,16 @@ beforeEach(() => {
 
 describe('EdepotHostKeyConfiguration', () => {
 	it('shows the saved fingerprint', async () => {
-		axios.get.mockResolvedValue({ data: { transport: 'sftp', hostKeyFingerprint: 'SHA256:abc' } })
+		axios.get.mockResolvedValue({
+			data: { transport: 'sftp', hostKeyFingerprint: 'SHA256:abc' },
+		})
 		const vm = section()
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/edepot')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/settings/edepot',
+		)
 		expect(vm.fingerprint).toBe('SHA256:abc')
 		expect(vm.loading).toBe(false)
 	})

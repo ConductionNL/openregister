@@ -241,14 +241,10 @@ export default {
 			try {
 				const data = JSON.stringify(auditTrailStore.auditTrailItem, null, 2)
 				await navigator.clipboard.writeText(data)
-				showSuccess(
-					this.t('openregister', 'Full data copied to clipboard'),
-				)
+				showSuccess(this.t('openregister', 'Full data copied to clipboard'))
 			} catch (error) {
 				console.error('Error copying to clipboard:', error)
-				showError(
-					this.t('openregister', 'Failed to copy data'),
-				)
+				showError(this.t('openregister', 'Failed to copy data'))
 			}
 		},
 	},

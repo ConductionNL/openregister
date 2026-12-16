@@ -64,6 +64,7 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function validate(ValidationContext $context, Schema $schema): ?ValidationError {
 		$value = $context->currentData();
 		if (self::isMultipleOf(value: $value, divisor: $this->divisor) === true) {

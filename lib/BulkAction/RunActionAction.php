@@ -70,6 +70,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -81,6 +82,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Run an action';
 	}//end getLabel()
@@ -92,6 +94,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Runs one declared action on every selected object, each as if it was pressed on that object.';
 	}//end getDescription()
@@ -103,6 +106,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -114,6 +118,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [];
 	}//end getGuards()
@@ -129,6 +134,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		if (is_string($parameters['action'] ?? null) === false || trim((string)$parameters['action']) === '') {
 			throw new InvalidArgumentException('The action '.self::ID.' needs the declared action to run in "action".');

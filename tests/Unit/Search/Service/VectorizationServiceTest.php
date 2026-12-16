@@ -53,6 +53,28 @@ class VectorizationServiceTest extends TestCase {
 		$this->service->vectorizeBatch('unknown');
 	}
 
+	public function testAFailingFetchIsLoggedOnceAndRethrown(): void {
+		$strategy = $this->createStrategy();
+		$strategy->method('fetchEntities')->willThrowException(new Exception('fetch broke'));
+		$this->service->registerStrategy('object', $strategy);
+
+		$this->logger->expects($this->once())->method('error')->with(
+			'[VectorizationService] Batch vectorization failed',
+			$this->callback(static fn (array $context): bool => $context['entityType'] === 'object' && $context['error'] === 'fetch broke')
+		);
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('fetch broke');
+
+		$this->service->vectorizeBatch('object');
+	}
+
+	public function testAnUnregisteredTypeIsNotLoggedAsAFailedBatch(): void {
+		$this->logger->expects($this->never())->method('error');
+		$this->expectException(Exception::class);
+
+		$this->service->vectorizeBatch('unknown');
+	}
+
 	public function testVectorizeBatchReturnsZeroWhenNoEntities(): void {
 		$strategy = $this->createStrategy();
 		$strategy->method('fetchEntities')->willReturn([]);

@@ -88,6 +88,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog The inserted entry.
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		$inserted = parent::insert(entity: $entity);
 		$this->forgetNewestBreaking(entity: $inserted);
@@ -102,6 +103,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog The updated entry.
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		$updated = parent::update(entity: $entity);
 		$this->forgetNewestBreaking(entity: $updated);
@@ -116,6 +118,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog The deleted entry.
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		$deleted = parent::delete(entity: $entity);
 		$this->forgetNewestBreaking(entity: $deleted);
@@ -132,6 +135,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @throws DoesNotExistException When not found.
 	 */
+	#[\Override]
 	public function find(int $id): SchemaChangelog {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -149,6 +153,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog[] The entries.
 	 */
+	#[\Override]
 	public function findBySchema(int $schemaId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -168,6 +173,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @return SchemaChangelog The persisted entry.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): SchemaChangelog {
 		$entry = new SchemaChangelog();
 		$entry->hydrate($data);
@@ -189,6 +195,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
+	#[\Override]
 	public function findLatestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
 		$newest = $this->newestBreaking(schemaId: $schemaId);
 		if ($newest === false) {
@@ -338,6 +345,7 @@ class SchemaChangelogMapper extends QBMapper implements SchemaChangelogMapperInt
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
+	#[\Override]
 	public function recordNotice(SchemaChangelog $entry, int $count): SchemaChangelog {
 		$entry->setNoticeSentTo($count);
 		$entry->setNoticeSentAt(new DateTime());

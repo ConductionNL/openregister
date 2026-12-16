@@ -51,6 +51,7 @@ class TimeZoneFormat implements Format {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-calendar-time-zone/tasks.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		if (is_string($data) === false || $data === '') {
 			return false;

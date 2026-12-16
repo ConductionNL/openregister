@@ -11,18 +11,47 @@ import { isMessageView, parseMailUrl } from './mailUrl.js'
 
 describe('isMessageView', () => {
 	it.each([
-		[{ hash: '', href: 'https://nc.test/index.php/apps/mail/box/2/thread/42' }, true],
-		[{ hash: '', href: 'https://nc.test/index.php/apps/mail/box/priority/thread/6' }, true],
-		[{ hash: '#/accounts/1/folders/INBOX/messages/5', href: 'https://nc.test/index.php/apps/mail/#/accounts/1/folders/INBOX/messages/5' }, true],
+		[
+			{
+				hash: '',
+				href: 'https://nc.test/index.php/apps/mail/box/2/thread/42',
+			},
+			true,
+		],
+		[
+			{
+				hash: '',
+				href: 'https://nc.test/index.php/apps/mail/box/priority/thread/6',
+			},
+			true,
+		],
+		[
+			{
+				hash: '#/accounts/1/folders/INBOX/messages/5',
+				href: 'https://nc.test/index.php/apps/mail/#/accounts/1/folders/INBOX/messages/5',
+			},
+			true,
+		],
 		[{ hash: '', href: 'https://nc.test/index.php/apps/mail/box/2' }, false],
 		[{ hash: '', href: 'https://nc.test/index.php/apps/mail/' }, false],
-		[{ hash: '#/accounts/1/folders/INBOX', href: 'https://nc.test/index.php/apps/mail/#/accounts/1/folders/INBOX' }, false],
+		[
+			{
+				hash: '#/accounts/1/folders/INBOX',
+				href: 'https://nc.test/index.php/apps/mail/#/accounts/1/folders/INBOX',
+			},
+			false,
+		],
 	])('%j -> %s', (location, expected) => {
 		expect(isMessageView(location)).toBe(expected)
 	})
 
 	it('reads the hash before the path, as the sidebar observer does', () => {
-		expect(isMessageView({ hash: '#/accounts/1/folders/INBOX', href: 'https://nc.test/index.php/apps/mail/box/2/thread/42#/accounts/1/folders/INBOX' })).toBe(false)
+		expect(
+			isMessageView({
+				hash: '#/accounts/1/folders/INBOX',
+				href: 'https://nc.test/index.php/apps/mail/box/2/thread/42#/accounts/1/folders/INBOX',
+			}),
+		).toBe(false)
 	})
 
 	it('is what useMailObserver re-exports', async () => {

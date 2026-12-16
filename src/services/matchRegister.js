@@ -38,8 +38,9 @@ function identifierText(identifier) {
  * @return {boolean} True when the uuid or the slug matches.
  */
 function nameMatches(register, lowered) {
-	return [register.uuid, register.slug]
-		.some((name) => Boolean(name) && String(name).toLowerCase() === lowered)
+	return [register.uuid, register.slug].some(
+		(name) => Boolean(name) && String(name).toLowerCase() === lowered,
+	)
 }
 
 /**
@@ -56,7 +57,10 @@ export function registerAnswersTo(register, identifier) {
 	}
 	// The id is compared as a string because route params are strings and the
 	// API returns numbers. The other two are lower-cased, as the mapper does.
-	return String(register.id ?? '') === wanted || nameMatches(register, wanted.toLowerCase())
+	return (
+		String(register.id ?? '') === wanted
+		|| nameMatches(register, wanted.toLowerCase())
+	)
 }
 
 /**

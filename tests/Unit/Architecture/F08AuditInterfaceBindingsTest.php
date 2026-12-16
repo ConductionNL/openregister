@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\ContractBindings;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -56,7 +56,7 @@ final class F08AuditInterfaceBindingsTest extends TestCase {
 	private const CLASSES = [
 		AuditSink::class => [AuditSinkShipperInterface::class, 'Service'],
 		ObjectHistoryForReaders::class => [ObjectHistoryForReadersInterface::class, 'Service'],
-		ObjectRetentionHandler::class => [ArchivalSettingsReaderInterface::class, 'Service'],
+		ObjectRetentionHandler::class => [ArchivalSettingsInterface::class, 'Service'],
 		PurposeGuard::class => [PurposeGuardInterface::class, 'Service'],
 	];
 

@@ -7,14 +7,27 @@ jest.mock('../../store/store.js', () => {
 	const { reactive } = require('vue')
 	return {
 		__esModule: true,
-		endpointStore: reactive({ endpointItem: {}, updateEndpoint: jest.fn(), createEndpoint: jest.fn() }),
+		endpointStore: reactive({
+			endpointItem: {},
+			updateEndpoint: jest.fn(),
+			createEndpoint: jest.fn(),
+		}),
 		navigationStore: reactive({ modal: 'editEndpoint', setModal: jest.fn() }),
 	}
 })
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({ __esModule: true, default: { template: '<i />' } }))
+jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({
+	__esModule: true,
+	default: { template: '<i />' },
+}))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({
 	__esModule: true,
-	default: { name: 'CloseCancelButton', props: ['label'], emits: ['click'], template: '<button class="cancel" @click="$emit(\'click\')">{{ label }}</button>' },
+	default: {
+		name: 'CloseCancelButton',
+		props: ['label'],
+		emits: ['click'],
+		template:
+			'<button class="cancel" @click="$emit(\'click\')">{{ label }}</button>',
+	},
 }))
 // vue3-jest merges this SFC's two <script> blocks so that both `vue` and
 // `@nextcloud/vue` land on one `_vue` binding and the template reads the Nc*
@@ -32,18 +45,41 @@ function mockNcStubs() {
 		name,
 		props: ['modelValue', 'label'],
 		emits: ['update:modelValue'],
-		template: '<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
+		template:
+			'<input :aria-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
 	})
 	return {
-		NcDialog: { name: 'NcDialog', props: ['name'], emits: ['update:open'], template: '<section class="dialog"><h2>{{ name }}</h2><slot /></section>' },
+		NcDialog: {
+			name: 'NcDialog',
+			props: ['name'],
+			emits: ['update:open'],
+			template:
+				'<section class="dialog"><h2>{{ name }}</h2><slot /></section>',
+		},
 		NcTextField: field('NcTextField'),
 		NcTextArea: field('NcTextArea'),
-		NcSelect: { name: 'NcSelect', props: ['modelValue', 'label', 'options'], emits: ['update:modelValue'], template: '<select :aria-label="label" />' },
-		NcButton: { name: 'NcButton', props: ['disabled'], emits: ['click'], template: '<button class="save" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+		NcSelect: {
+			name: 'NcSelect',
+			props: ['modelValue', 'label', 'options'],
+			emits: ['update:modelValue'],
+			template: '<select :aria-label="label" />',
+		},
+		NcButton: {
+			name: 'NcButton',
+			props: ['disabled'],
+			emits: ['click'],
+			template:
+				'<button class="save" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		},
 	}
 }
 
-const COMPLETE = { name: 'Zaken', endpoint: '/api/zaken', method: 'GET', targetType: 'register' }
+const COMPLETE = {
+	name: 'Zaken',
+	endpoint: '/api/zaken',
+	method: 'GET',
+	targetType: 'register',
+}
 
 describe('EditEndpoint', () => {
 	beforeEach(() => {
@@ -70,8 +106,22 @@ describe('EditEndpoint', () => {
 
 	it('offers the HTTP methods and target types', () => {
 		const selects = mount(EditEndpoint).findAllComponents({ name: 'NcSelect' })
-		expect(selects[0].props('options')).toEqual(['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'HEAD'])
-		expect(selects[1].props('options')).toEqual(['view', 'agent', 'webhook', 'register', 'schema'])
+		expect(selects[0].props('options')).toEqual([
+			'GET',
+			'POST',
+			'PUT',
+			'DELETE',
+			'PATCH',
+			'OPTIONS',
+			'HEAD',
+		])
+		expect(selects[1].props('options')).toEqual([
+			'view',
+			'agent',
+			'webhook',
+			'register',
+			'schema',
+		])
 	})
 
 	it('writes typed fields into the endpoint item', async () => {
@@ -80,13 +130,20 @@ describe('EditEndpoint', () => {
 		expect(endpointStore.endpointItem.name).toBe('Renamed')
 	})
 
-	it.each(['name', 'endpoint', 'method', 'targetType'])('disables Save while %s is empty', (field) => {
-		endpointStore.endpointItem = { ...COMPLETE, [field]: '' }
-		expect(mount(EditEndpoint).find('button.save').attributes('disabled')).toBeDefined()
-	})
+	it.each(['name', 'endpoint', 'method', 'targetType'])(
+		'disables Save while %s is empty',
+		(field) => {
+			endpointStore.endpointItem = { ...COMPLETE, [field]: '' }
+			expect(
+				mount(EditEndpoint).find('button.save').attributes('disabled'),
+			).toBeDefined()
+		},
+	)
 
 	it('enables Save when every required field is filled', () => {
-		expect(mount(EditEndpoint).find('button.save').attributes('disabled')).toBeUndefined()
+		expect(
+			mount(EditEndpoint).find('button.save').attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('creates a new endpoint, closes and toasts', async () => {
@@ -97,7 +154,9 @@ describe('EditEndpoint', () => {
 		expect(endpointStore.createEndpoint).toHaveBeenCalledWith(COMPLETE)
 		expect(endpointStore.updateEndpoint).not.toHaveBeenCalled()
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
-		expect(OCP.Toast.success).toHaveBeenCalledWith('Endpoint created successfully')
+		expect(OCP.Toast.success).toHaveBeenCalledWith(
+			'Endpoint created successfully',
+		)
 	})
 
 	it('updates an existing endpoint, closes and toasts', async () => {
@@ -106,23 +165,31 @@ describe('EditEndpoint', () => {
 		const wrapper = mount(EditEndpoint)
 		await wrapper.find('button.save').trigger('click')
 		await flushPromises()
-		expect(endpointStore.updateEndpoint).toHaveBeenCalledWith({ ...COMPLETE, id: 5 })
+		expect(endpointStore.updateEndpoint).toHaveBeenCalledWith({
+			...COMPLETE,
+			id: 5,
+		})
 		expect(endpointStore.createEndpoint).not.toHaveBeenCalled()
-		expect(OCP.Toast.success).toHaveBeenCalledWith('Endpoint updated successfully')
+		expect(OCP.Toast.success).toHaveBeenCalledWith(
+			'Endpoint updated successfully',
+		)
 	})
 
 	it.each([
 		[undefined, 'createEndpoint', 'Error creating endpoint: dup'],
 		[5, 'updateEndpoint', 'Error updating endpoint: dup'],
-	])('keeps the modal open and toasts a failed save (id %s)', async (id, action, message) => {
-		endpointStore.endpointItem = { ...COMPLETE, id }
-		endpointStore[action].mockRejectedValue(new Error('dup'))
-		const wrapper = mount(EditEndpoint)
-		await wrapper.find('button.save').trigger('click')
-		await flushPromises()
-		expect(OCP.Toast.error).toHaveBeenCalledWith(message)
-		expect(navigationStore.setModal).not.toHaveBeenCalled()
-	})
+	])(
+		'keeps the modal open and toasts a failed save (id %s)',
+		async (id, action, message) => {
+			endpointStore.endpointItem = { ...COMPLETE, id }
+			endpointStore[action].mockRejectedValue(new Error('dup'))
+			const wrapper = mount(EditEndpoint)
+			await wrapper.find('button.save').trigger('click')
+			await flushPromises()
+			expect(OCP.Toast.error).toHaveBeenCalledWith(message)
+			expect(navigationStore.setModal).not.toHaveBeenCalled()
+		},
+	)
 
 	it('cancel and the dialog close both close the modal', async () => {
 		const wrapper = mount(EditEndpoint)

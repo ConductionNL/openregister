@@ -245,20 +245,40 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		$routes = new AppRouteBase(urlGenerator: $this->urlGenerator);
 		$this->lazyActionLinks ??= new ActionLinkResolver(
 			routes: $routes,
-			tasks: new TaskActionLinks(
-				isRejecting: static fn (string $outcome): bool => in_array(strtolower(trim($outcome)), TaskInterface::REJECTING_OUTCOMES, true),
-				urlGenerator: $this->urlGenerator
-			),
-			objects: new ObjectDetailLinks(
-				logger: $this->logger,
-				routes: $routes,
-				readObject: $this->objectReader(),
-				deepLinkRegistry: $this->deepLinkRegistry
-			)
+			tasks: $this->taskActionLinks(),
+			objects: $this->objectDetailLinks(routes: $routes)
 		);
 
 		return $this->lazyActionLinks;
 	}//end actionLinks()
+
+	/**
+	 * The task action links, treating the rejecting outcomes as rejections.
+	 *
+	 * @return TaskActionLinks The task links.
+	 */
+	private function taskActionLinks(): TaskActionLinks {
+		return new TaskActionLinks(
+			isRejecting: static fn (string $outcome): bool => in_array(strtolower(trim($outcome)), TaskInterface::REJECTING_OUTCOMES, true),
+			urlGenerator: $this->urlGenerator
+		);
+	}//end taskActionLinks()
+
+	/**
+	 * The object detail links over the app's routes.
+	 *
+	 * @param AppRouteBase $routes The app's route base.
+	 *
+	 * @return ObjectDetailLinks The object links.
+	 */
+	private function objectDetailLinks(AppRouteBase $routes): ObjectDetailLinks {
+		return new ObjectDetailLinks(
+			logger: $this->logger,
+			routes: $routes,
+			readObject: $this->objectReader(),
+			deepLinkRegistry: $this->deepLinkRegistry
+		);
+	}//end objectDetailLinks()
 
 	/**
 	 * Reads an object for a relation link, with RBAC on; null without an object service.
@@ -314,6 +334,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
 	 */
+	#[\Override]
 	public function dispatch(ObjectEntity $object, string $trigger, array $context = []): void {
 		$schema = $this->loadSchema(object: $object);
 		if ($schema === null) {
@@ -343,6 +364,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
 	 */
+	#[\Override]
 	public function dispatchWithSchema(ObjectEntity $object, string $trigger, array $context, Schema $schema): void {
 		if ($trigger === self::NOTE_TRIGGER) {
 			$context = $this->noteContext()->enrich(context: $context);
@@ -461,16 +483,27 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 
 		$this->ledger->runRecords->recordNotificationRun(
 			new NotificationRun(
-				subject: new NotificationRunSubject(
-					key: ($firing->spec['key'] ?? null),
-					name: $firing->ruleId,
-					object: $firing->object,
-					eventId: self::storedId(value: $firing->eventId)
-				),
+				subject: self::runSubject(firing: $firing),
 				result: self::runResult(firing: $firing, failure: $failure)
 			)
 		);
 	}//end recordRun()
+
+	/**
+	 * The subject of a rule's run record: the rule, its object and the event that fired it.
+	 *
+	 * @param RuleFiring $firing The firing.
+	 *
+	 * @return NotificationRunSubject The run subject.
+	 */
+	private static function runSubject(RuleFiring $firing): NotificationRunSubject {
+		return new NotificationRunSubject(
+			key: ($firing->spec['key'] ?? null),
+			name: $firing->ruleId,
+			object: $firing->object,
+			eventId: self::storedId(value: $firing->eventId)
+		);
+	}//end runSubject()
 
 	/**
 	 * How one evaluation ended: a failure overrides the tally's outcome and drops its reason.
@@ -1085,12 +1118,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		return new InAppNotice(
 			uid: $delivery->uid,
 			object: $firing->object,
-			rule: new NoticeRule(
-				name: $firing->ruleId,
-				originApp: $firing->originApp,
-				actions: $firing->actions,
-				webPushActive: $firing->hasChannel('web-push')
-			),
+			rule: self::noticeRule(firing: $firing),
 			content: new NoticeContent(
 				subjectKey: $firing->subjectKey,
 				subject: (string)$delivery->subject,
@@ -1099,6 +1127,22 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			)
 		);
 	}//end inAppNotice()
+
+	/**
+	 * The notice rule of a firing: its name, origin app, actions and whether web push is on.
+	 *
+	 * @param RuleFiring $firing The firing.
+	 *
+	 * @return NoticeRule The notice rule.
+	 */
+	private static function noticeRule(RuleFiring $firing): NoticeRule {
+		return new NoticeRule(
+			name: $firing->ruleId,
+			originApp: $firing->originApp,
+			actions: $firing->actions,
+			webPushActive: $firing->hasChannel('web-push')
+		);
+	}//end noticeRule()
 
 	/**
 	 * Record a delivery that did not go out, once per per-recipient channel,
@@ -1569,21 +1613,43 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			notice: new InAppNotice(
 				uid: $flush->recipient,
 				object: $flush->object,
-				rule: new NoticeRule(
-					name: $flush->name,
-					originApp: (string)($flush->payload['originApp'] ?? 'openregister'),
-					actions: (array)($flush->payload['actions'] ?? []),
-					webPushActive: false
-				),
-				content: new NoticeContent(
-					subjectKey: (string)($flush->payload['subjectKey'] ?? $this->canonicalSubject(trigger: 'updated')),
-					subject: $flush->subject,
-					message: $flush->message,
-					context: []
-				)
+				rule: self::queuedNoticeRule(flush: $flush),
+				content: $this->queuedNoticeContent(flush: $flush)
 			)
 		);
 	}//end sendQueuedNotification()
+
+	/**
+	 * The notice rule of a queued flush; web push already went out at enqueue time.
+	 *
+	 * @param QueuedFlush $flush The queued flush.
+	 *
+	 * @return NoticeRule The notice rule.
+	 */
+	private static function queuedNoticeRule(QueuedFlush $flush): NoticeRule {
+		return new NoticeRule(
+			name: $flush->name,
+			originApp: (string)($flush->payload['originApp'] ?? 'openregister'),
+			actions: (array)($flush->payload['actions'] ?? []),
+			webPushActive: false
+		);
+	}//end queuedNoticeRule()
+
+	/**
+	 * The notice content of a queued flush.
+	 *
+	 * @param QueuedFlush $flush The queued flush.
+	 *
+	 * @return NoticeContent The notice content.
+	 */
+	private function queuedNoticeContent(QueuedFlush $flush): NoticeContent {
+		return new NoticeContent(
+			subjectKey: (string)($flush->payload['subjectKey'] ?? $this->canonicalSubject(trigger: 'updated')),
+			subject: $flush->subject,
+			message: $flush->message,
+			context: []
+		);
+	}//end queuedNoticeContent()
 
 	/**
 	 * Send a flushed group as one e-mail, when it was held for that channel.
@@ -1965,17 +2031,26 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		try {
 			$this->ledger->historyMapper->record(entry: self::historyEntry(origin: $origin, record: $record));
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				sprintf(
-					'[AnnotationNotificationDispatcher] history record failed (rule=%s channel=%s): %s',
-					$origin->ruleId,
-					$record->channel,
-					$e->getMessage()
-				)
-			);
-		}//end try
+			$this->logger->debug(self::historyFailurePrefix(origin: $origin, record: $record) . $e->getMessage());
+		}
 
 	}//end recordHistory()
+
+	/**
+	 * The start of the log line for a history record that could not be written.
+	 *
+	 * @param DeliveryOrigin $origin The delivery origin.
+	 * @param DeliveryRecord $record The delivery record.
+	 *
+	 * @return string The prefix, ending before the failure message.
+	 */
+	private static function historyFailurePrefix(DeliveryOrigin $origin, DeliveryRecord $record): string {
+		return sprintf(
+			'[AnnotationNotificationDispatcher] history record failed (rule=%s channel=%s): ',
+			$origin->ruleId,
+			$record->channel
+		);
+	}//end historyFailurePrefix()
 
 	/**
 	 * The history row of one delivery.
@@ -1986,7 +2061,6 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return HistoryEntry
 	 */
 	private static function historyEntry(DeliveryOrigin $origin, DeliveryRecord $record): HistoryEntry {
-		$object = $origin->object;
 		return new HistoryEntry(
 			delivery: new HistoryDelivery(
 				ruleId: $origin->ruleId,
@@ -1994,19 +2068,42 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				recipient: $record->recipient,
 				status: $record->status
 			),
-			target: new HistoryTarget(
-				schemaId: self::storedId(value: $object->getSchema()),
-				registerId: self::storedId(value: $object->getRegister()),
-				objectUuid: self::storedId(value: $object->getUuid()),
-				eventId: $origin->eventId
-			),
-			notice: new HistoryNotice(
-				subject: $record->detail->subject,
-				errorMessage: $record->detail->errorMessage,
-				locale: $record->detail->locale
-			)
+			target: self::historyTarget(origin: $origin),
+			notice: self::historyNotice(record: $record)
 		);
 	}//end historyEntry()
+
+	/**
+	 * The history notice of a delivery: its subject, error message and locale.
+	 *
+	 * @param DeliveryRecord $record The delivery record.
+	 *
+	 * @return HistoryNotice The history notice.
+	 */
+	private static function historyNotice(DeliveryRecord $record): HistoryNotice {
+		return new HistoryNotice(
+			subject: $record->detail->subject,
+			errorMessage: $record->detail->errorMessage,
+			locale: $record->detail->locale
+		);
+	}//end historyNotice()
+
+	/**
+	 * The history target of a delivery: the object's schema, register and uuid, and the event.
+	 *
+	 * @param DeliveryOrigin $origin The delivery origin.
+	 *
+	 * @return HistoryTarget The history target.
+	 */
+	private static function historyTarget(DeliveryOrigin $origin): HistoryTarget {
+		$object = $origin->object;
+		return new HistoryTarget(
+			schemaId: self::storedId(value: $object->getSchema()),
+			registerId: self::storedId(value: $object->getRegister()),
+			objectUuid: self::storedId(value: $object->getUuid()),
+			eventId: $origin->eventId
+		);
+	}//end historyTarget()
 
 	/**
 	 * An object identifier as a history column stores it: null when absent or empty.

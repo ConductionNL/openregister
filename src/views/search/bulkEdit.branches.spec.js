@@ -26,7 +26,12 @@ describe('bulkEditFields leaves out', () => {
 		const properties = {
 			a: { type: 'string', format: 'date' },
 			b: { type: 'integer', format: 5 },
-			c: { type: 'boolean', readOnly: false, hideOnForm: false, immutable: false },
+			c: {
+				type: 'boolean',
+				readOnly: false,
+				hideOnForm: false,
+				immutable: false,
+			},
 		}
 		expect(bulkEditFields({ properties })).toEqual(['a', 'b', 'c'])
 	})
@@ -37,7 +42,11 @@ describe('bulkEditFields leaves out', () => {
 	})
 
 	it('orders numeric strings and keeps unordered ones last', () => {
-		const properties = { z: { type: 'string' }, b: { type: 'string', order: '2' }, a: { type: 'string', order: 1 } }
+		const properties = {
+			z: { type: 'string' },
+			b: { type: 'string', order: '2' },
+			a: { type: 'string', order: 1 },
+		}
 		expect(bulkEditFields({ properties })).toEqual(['a', 'b', 'z'])
 	})
 })
@@ -50,19 +59,46 @@ describe('bulkListQuery keeps and drops', () => {
 	})
 
 	it('drops empty filter values but keeps a truthy one', () => {
-		const filters = { zero: 0, empty: '', no: false, none: null, gone: undefined, one: 1, yes: true, obj: {} }
-		expect(bulkListQuery({ register: 1, schema: 2, filters })).toEqual({ one: 1, yes: true, obj: {} })
+		const filters = {
+			zero: 0,
+			empty: '',
+			no: false,
+			none: null,
+			gone: undefined,
+			one: 1,
+			yes: true,
+			obj: {},
+		}
+		expect(bulkListQuery({ register: 1, schema: 2, filters })).toEqual({
+			one: 1,
+			yes: true,
+			obj: {},
+		})
 	})
 
 	it('lets a filter replace a search param of the same name, in its place', () => {
-		const query = bulkListQuery({ register: 1, schema: 2, a: 'x', b: 'y', filters: { a: ['z'] } })
+		const query = bulkListQuery({
+			register: 1,
+			schema: 2,
+			a: 'x',
+			b: 'y',
+			filters: { a: ['z'] },
+		})
 		expect(query).toEqual({ a: ['z'], b: 'y' })
 		expect(Object.keys(query)).toEqual(['a', 'b'])
 	})
 
 	it('ignores filters that are not an object and keeps 0 and false search params', () => {
-		expect(bulkListQuery({ register: 1, schema: 2, filters: 'kleur', _page: 0, _flag: false, _q: '' }))
-			.toEqual({ _page: 0, _flag: false })
+		expect(
+			bulkListQuery({
+				register: 1,
+				schema: 2,
+				filters: 'kleur',
+				_page: 0,
+				_flag: false,
+				_q: '',
+			}),
+		).toEqual({ _page: 0, _flag: false })
 	})
 
 	it('does not change the params it was given', () => {

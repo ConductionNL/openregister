@@ -50,6 +50,7 @@ class QualityAnnotationValidator implements QualityAnnotationValidatorInterface 
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-3
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$annotation = ($schema['x-openregister-quality'] ?? null);
 		if ($annotation === null) {

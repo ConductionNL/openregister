@@ -91,6 +91,7 @@ class RegisterCalendar implements ICalendar {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getKey(): string {
 		return 'openregister-schema-' . $this->definition->schema->getId();
 	}//end getKey()
@@ -102,6 +103,7 @@ class RegisterCalendar implements ICalendar {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getUri(): string {
 		return 'openregister-schema-' . $this->definition->schema->getId();
 	}//end getUri()
@@ -113,6 +115,7 @@ class RegisterCalendar implements ICalendar {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): ?string {
 		return $this->definition->config['displayName'] ?? $this->definition->schema->getTitle();
 	}//end getDisplayName()
@@ -124,6 +127,7 @@ class RegisterCalendar implements ICalendar {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getDisplayColor(): ?string {
 		return $this->definition->config['color'] ?? self::DEFAULT_COLOR;
 	}//end getDisplayColor()
@@ -135,6 +139,7 @@ class RegisterCalendar implements ICalendar {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getPermissions(): int {
 		return Constants::PERMISSION_READ;
 	}//end getPermissions()
@@ -146,6 +151,7 @@ class RegisterCalendar implements ICalendar {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function isDeleted(): bool {
 		return false;
 	}//end isDeleted()
@@ -167,6 +173,7 @@ class RegisterCalendar implements ICalendar {
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
+	#[\Override]
 	public function search(
 		string $pattern = '',
 		array $searchProperties = [],

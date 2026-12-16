@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionSubjects;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
@@ -71,7 +72,7 @@ class TransitionEngineStringTypesTest extends TestCase {
 	 *
 	 * @return TransitionEngine
 	 */
-	private function engine(array $inputs = [], bool $restorer = true): TransitionEngine {
+	private function engine(array $inputs = [], bool $restorer = true, ?StringTypedValuesRestorerInterface $double = null): TransitionEngine {
 		$line = new ObjectEntity();
 		$line->setUuid(self::OBJ);
 		$line->setRegister('1');
@@ -117,13 +118,13 @@ class TransitionEngineStringTypesTest extends TestCase {
 		$permission = $this->createMock(PermissionHandler::class);
 		$permission->method('hasPermission')->willReturn(true);
 
-		return new TransitionEngine(
+		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new TransitionSubjects($objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapperInterface::class))),
 			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
 			new TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $this->createMock(LoggerInterface::class)),
 			$permission,
-			($restorer === true ? new SchemaTypeConverter() : null)
-		);
+			($double ?? ($restorer === true ? new SchemaTypeConverter() : null))
+		));
 	}//end engine()
 
 	/**
@@ -167,4 +168,24 @@ class TransitionEngineStringTypesTest extends TestCase {
 		$this->assertSame('matched', $this->saved['status']);
 		$this->assertSame(['amount' => 85, 'remittanceInfo' => 'Winter Court WC26-E2E Anna'], $this->saved['rawPayload']);
 	}//end testWithoutTheRestorerTheDataIsSavedAsRead()
+
+	/**
+	 * The lifecycle field and the caller's inputs are the keys the move writes: neither is handed to the restorer.
+	 *
+	 * @return void
+	 */
+	public function testTheLifecycleFieldAndTheInputsAreNotRestored(): void {
+		$double = $this->createMock(StringTypedValuesRestorerInterface::class);
+		$double->expects($this->once())->method('restoreStringTypedValues')->willReturnCallback(
+			function (array $data, array $properties): array {
+				$this->assertSame(['rawPayload', 'counterparty'], array_keys($properties));
+				return $data;
+			}
+		);
+
+		$this->engine(inputs: [['field' => 'note', 'required' => true]], double: $double)
+			->transition(self::OBJ, 'mark-matched', ['note' => 'checked']);
+
+		$this->assertSame('matched', $this->saved['status']);
+	}//end testTheLifecycleFieldAndTheInputsAreNotRestored()
 }//end class

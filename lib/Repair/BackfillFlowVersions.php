@@ -85,6 +85,7 @@ class BackfillFlowVersions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Publish version 1 of every existing flow and pin in-flight runs to it';
 	}//end getName()
@@ -102,6 +103,7 @@ class BackfillFlowVersions implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$flows = (new EveryFlow(flows: $this->container->get(FlowMapperInterface::class)))->read();

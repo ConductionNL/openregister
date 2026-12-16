@@ -67,6 +67,7 @@ class ObjectReadRights implements ObjectReadRightsInterface {
 	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
 	 */
+	#[\Override]
 	public function mayRead(string $userId, ObjectEntityInterface $object, SchemaInterface $schema): bool {
 		if (($object instanceof ObjectEntity) === false || ($schema instanceof Schema) === false) {
 			return false;

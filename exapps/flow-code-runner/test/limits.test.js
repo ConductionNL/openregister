@@ -23,8 +23,14 @@ describe('limitsOf', () => {
 	})
 
 	it('refuses a limit above the ceiling, naming it', () => {
-		assert.throws(() => limitsOf({ timeoutMs: 30001 }, CEILING), { name: 'RangeError', message: "timeoutMs 30001 is above this runner's ceiling of 30000" })
-		assert.throws(() => limitsOf({ memoryMb: 257 }, CEILING), { name: 'RangeError', message: "memoryMb 257 is above this runner's ceiling of 256" })
+		assert.throws(() => limitsOf({ timeoutMs: 30001 }, CEILING), {
+			name: 'RangeError',
+			message: "timeoutMs 30001 is above this runner's ceiling of 30000",
+		})
+		assert.throws(() => limitsOf({ memoryMb: 257 }, CEILING), {
+			name: 'RangeError',
+			message: "memoryMb 257 is above this runner's ceiling of 256",
+		})
 	})
 
 	it('refuses a limit that is not a positive whole number', () => {
@@ -36,6 +42,12 @@ describe('limitsOf', () => {
 describe('ceilingFrom', () => {
 	it('reads the environment, with its own defaults', () => {
 		assert.deepEqual(ceilingFrom({}), { timeoutMs: 30000, memoryMb: 256 })
-		assert.deepEqual(ceilingFrom({ RUNNER_MAX_TIMEOUT_MS: '1000', RUNNER_MAX_MEMORY_MB: '32' }), { timeoutMs: 1000, memoryMb: 32 })
+		assert.deepEqual(
+			ceilingFrom({
+				RUNNER_MAX_TIMEOUT_MS: '1000',
+				RUNNER_MAX_MEMORY_MB: '32',
+			}),
+			{ timeoutMs: 1000, memoryMb: 32 },
+		)
 	})
 })

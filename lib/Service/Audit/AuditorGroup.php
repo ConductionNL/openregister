@@ -66,6 +66,7 @@ final class AuditorGroup implements AuditorGroupInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 */
+	#[\Override]
 	public function name(): string {
 		return trim($this->appConfig->getValueString('openregister', self::CONFIG_KEY, ''));
 	}//end name()
@@ -81,6 +82,7 @@ final class AuditorGroup implements AuditorGroupInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 */
+	#[\Override]
 	public function set(string $group): string {
 		$group = trim($group);
 		if ($group === '') {
@@ -110,6 +112,7 @@ final class AuditorGroup implements AuditorGroupInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 */
+	#[\Override]
 	public function admits(string $uid): bool {
 		$group = $this->name();
 		if ($group === '') {

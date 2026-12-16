@@ -21,7 +21,9 @@ jest.mock('@nextcloud/vue', () =>
  * @return {import('@vue/test-utils').VueWrapper} The picker.
  */
 function mountPicker(props = {}) {
-	return mount(DatabaseTablePicker, { props: { sourceId: 7, modelValue: [], ...props } })
+	return mount(DatabaseTablePicker, {
+		props: { sourceId: 7, modelValue: [], ...props },
+	})
 }
 
 /**
@@ -35,13 +37,20 @@ function answer(ok, body) {
 
 describe('DatabaseTablePicker', () => {
 	it('lists the tables, then the views, of the saved source', async () => {
-		answer(true, { tables: ['applicants', 'permits'], views: ['active_permits'], chosen: [] })
+		answer(true, {
+			tables: ['applicants', 'permits'],
+			views: ['active_permits'],
+			chosen: [],
+		})
 		const wrapper = mountPicker()
 
 		await wrapper.vm.load()
 		await flushPromises()
 
-		expect(global.fetch).toHaveBeenCalledWith('/apps/openregister/api/v1/sources/7/tables', expect.any(Object))
+		expect(global.fetch).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/sources/7/tables',
+			expect.any(Object),
+		)
 		expect(wrapper.vm.names).toEqual([
 			{ name: 'applicants', isView: false },
 			{ name: 'permits', isView: false },
@@ -65,7 +74,10 @@ describe('DatabaseTablePicker', () => {
 		wrapper.vm.toggle('applicants', true)
 		wrapper.vm.toggle('permits', false)
 
-		expect(wrapper.emitted('update:modelValue')[0][0]).toEqual(['permits', 'applicants'])
+		expect(wrapper.emitted('update:modelValue')[0][0]).toEqual([
+			'permits',
+			'applicants',
+		])
 		expect(wrapper.emitted('update:modelValue')[1][0]).toEqual([])
 	})
 
@@ -125,7 +137,11 @@ describe('DatabaseTablePicker edge cases', () => {
 
 describe('sourceForm tables', () => {
 	it('round-trips the pick through the auth config', () => {
-		const connection = connectionOf({ driver: 'pdo_sqlite', path: '/tmp/p.sqlite', tables: ['permits'] })
+		const connection = connectionOf({
+			driver: 'pdo_sqlite',
+			path: '/tmp/p.sqlite',
+			tables: ['permits'],
+		})
 		expect(connection.tables).toEqual(['permits'])
 		expect(authConfigOf(connection, 'pdo_sqlite').tables).toEqual(['permits'])
 		expect(connectionOf({}).tables).toEqual([])

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Retention;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -67,6 +68,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function optedInTables(): array {
 		$tables = [];
 		foreach ($this->sources->registers->findAll(_multitenancy: false) as $register) {
@@ -97,14 +99,16 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function expired(Register $register, Schema $schema, DateTimeImmutable $now, int $limit): array {
-		$qb = $this->expiredQuery(register: $register, schema: $schema, now: $now);
+		$table = new RegisterSchema(register: $register, schema: $schema);
+		$qb    = $this->expiredQuery(table: $table, now: $now);
 		$qb->select('_uuid')->orderBy('_expires', 'ASC')->setMaxResults(max(1, $limit));
 
 		$objects = [];
 		$cursor  = $qb->executeQuery();
 		while (($row = $cursor->fetch()) !== false) {
-			$object = $this->load(register: $register, schema: $schema, uuid: (string)($row['_uuid'] ?? ''));
+			$object = $this->load(table: $table, uuid: (string)($row['_uuid'] ?? ''));
 			if ($object !== null) {
 				$objects[] = $object;
 			}
@@ -126,8 +130,9 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function countExpired(Register $register, Schema $schema, DateTimeImmutable $now): int {
-		$qb = $this->expiredQuery(register: $register, schema: $schema, now: $now);
+		$qb = $this->expiredQuery(table: new RegisterSchema(register: $register, schema: $schema), now: $now);
 		$qb->select($qb->func()->count('*', 'expired'));
 		$cursor = $qb->executeQuery();
 		$count  = (int)$cursor->fetchOne();
@@ -147,6 +152,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function delete(Register $register, Schema $schema, ObjectEntity $object): bool {
 		$this->objects->setRegister(register: $register);
 		$this->objects->setSchema(schema: $schema);
@@ -169,6 +175,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function anonymise(Register $register, Schema $schema, ObjectEntity $object, array $data): void {
 		$this->removeFiles(object: $object);
 
@@ -190,6 +197,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
 	 */
+	#[\Override]
 	public function archive(Register $register, Schema $schema, ObjectEntity $object, string $reason): void {
 		$old = clone $object;
 		// The same marker a person's archive writes (ObjectEntity::archive()), with the system as archiver.
@@ -209,6 +217,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
 	 */
+	#[\Override]
 	public function keep(Register $register, Schema $schema, ObjectEntity $object): void {
 		$old = clone $object;
 		$object->setExpires(null);
@@ -226,6 +235,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function audit(ObjectEntity $object, string $action, array $context): void {
 		$this->sources->audit->createAuditTrailEntry(object: $object, action: $action, context: $context, actorId: self::ACTOR, actorName: self::ACTOR);
 	}//end audit()
@@ -260,15 +270,14 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	/**
 	 * The base query for a table's rows, not in the trash, with an expiry before $now.
 	 *
-	 * @param Register          $register The register.
-	 * @param Schema            $schema   The schema.
-	 * @param DateTimeImmutable $now      The moment of the run.
+	 * @param RegisterSchema    $table The register and schema of the table.
+	 * @param DateTimeImmutable $now   The moment of the run.
 	 *
 	 * @return IQueryBuilder
 	 */
-	private function expiredQuery(Register $register, Schema $schema, DateTimeImmutable $now): IQueryBuilder {
+	private function expiredQuery(RegisterSchema $table, DateTimeImmutable $now): IQueryBuilder {
 		$qb = $this->sources->db->getQueryBuilder();
-		$qb->from($this->sources->magic->getTableNameForRegisterSchema(register: $register, schema: $schema))
+		$qb->from($this->sources->magic->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema))
 			->where($qb->expr()->isNotNull('_expires'))
 			->andWhere($qb->expr()->lt('_expires', $qb->createNamedParameter($now->format('Y-m-d H:i:s'))))
 			// A deleted object keeps its expiry in the trash: without this every run would take it again.
@@ -280,19 +289,18 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	/**
 	 * One object of a table by uuid, or null when it cannot be read.
 	 *
-	 * @param Register $register The register.
-	 * @param Schema   $schema   The schema.
-	 * @param string   $uuid     The uuid.
+	 * @param RegisterSchema $table The register and schema of the table.
+	 * @param string         $uuid  The uuid.
 	 *
 	 * @return ObjectEntity|null
 	 */
-	private function load(Register $register, Schema $schema, string $uuid): ?ObjectEntity {
+	private function load(RegisterSchema $table, string $uuid): ?ObjectEntity {
 		if ($uuid === '') {
 			return null;
 		}
 
 		try {
-			return $this->sources->magic->find($uuid, $register, $schema, false, false, false);
+			return $this->sources->magic->find($uuid, $table->register, $table->schema, false, false, false);
 		} catch (Throwable $error) {
 			$this->logger->warning('[ExpiredObjectSweep] object '.$uuid.' not loadable: '.$error->getMessage(), ['app' => 'openregister']);
 			return null;

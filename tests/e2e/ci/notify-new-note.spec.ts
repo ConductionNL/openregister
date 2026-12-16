@@ -32,7 +32,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const TITLE = `Dakgoot ${RUN}`
 
 /** An API context signed in as one user, without a session cookie that would override it. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -55,12 +58,19 @@ test.describe('a new note is announced to the watchers', () => {
 	let uuid: string
 
 	/** The openregister notifications one user holds about this run's object. */
-	async function noticesFor(user: APIRequestContext): Promise<Array<{ subject: string }>> {
-		const res = await user.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+	async function noticesFor(
+		user: APIRequestContext,
+	): Promise<Array<{ subject: string }>> {
+		const res = await user.get(
+			'/ocs/v2.php/apps/notifications/api/v2/notifications?format=json',
+		)
 		if (!res.ok()) {
 			return []
 		}
-		return ((await res.json()).ocs.data || []).filter((n: { app: string, subject: string }) => n.app === 'openregister' && String(n.subject).includes(TITLE))
+		return ((await res.json()).ocs.data || []).filter(
+			(n: { app: string; subject: string }) =>
+				n.app === 'openregister' && String(n.subject).includes(TITLE),
+		)
 	}
 
 	test.beforeAll(async () => {
@@ -73,14 +83,18 @@ test.describe('a new note is announced to the watchers', () => {
 				title: `Note notice ${RUN}`,
 				slug: `notenotice${RUN}`,
 				properties: { title: { type: 'string' } },
-				authorization: { read: ['authenticated'], update: ['authenticated'] },
+				authorization: {
+					read: ['authenticated'],
+					update: ['authenticated'],
+				},
 				configuration: {
 					'x-openregister-notifications': {
 						'new-comment': {
 							trigger: { type: 'noteAdded' },
 							recipients: [{ watchers: true }],
 							channels: ['nc-notification'],
-							subject: '{{note.author}} commented on {{title}}: {{note.excerpt}}',
+							subject:
+								'{{note.author}} commented on {{title}}: {{note.excerpt}}',
 						},
 					},
 				},
@@ -89,18 +103,28 @@ test.describe('a new note is announced to the watchers', () => {
 		expect(schema.ok(), await schema.text()).toBe(true)
 		schemaId = String((await schema.json()).id)
 
-		const register = await admin.post(`${API}/registers`, { data: { title: `Note notice ${RUN}`, slug: `notenoticeregister${RUN}`, schemas: [Number(schemaId)] } })
+		const register = await admin.post(`${API}/registers`, {
+			data: {
+				title: `Note notice ${RUN}`,
+				slug: `notenoticeregister${RUN}`,
+				schemas: [Number(schemaId)],
+			},
+		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: TITLE } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: TITLE },
+		})
 		expect(record.status(), await record.text()).toBe(201)
 		uuid = (await record.json())['@self'].id
 	})
 
 	test.afterAll(async () => {
 		if (uuid !== undefined) {
-			await watcher.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}/watch`)
+			await watcher.delete(
+				`${API}/objects/${registerId}/${schemaId}/${uuid}/watch`,
+			)
 			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
 			await admin.delete(`${API}/deleted/${uuid}?force=true`)
 		}
@@ -114,10 +138,15 @@ test.describe('a new note is announced to the watchers', () => {
 	})
 
 	test('the watcher is told, the author is not, and the watcher stays subscribed', async () => {
-		const watch = await watcher.put(`${API}/objects/${registerId}/${schemaId}/${uuid}/watch`)
+		const watch = await watcher.put(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}/watch`,
+		)
 		expect(watch.ok(), await watch.text()).toBe(true)
 
-		const note = await author.post(`${API}/objects/${registerId}/${schemaId}/${uuid}/notes`, { data: { message: 'Ladder staat klaar' } })
+		const note = await author.post(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}/notes`,
+			{ data: { message: 'Ladder staat klaar' } },
+		)
 		expect(note.status(), await note.text()).toBe(201)
 
 		let delivered = 0
@@ -131,11 +160,19 @@ test.describe('a new note is announced to the watchers', () => {
 			await new Promise((resolve) => setTimeout(resolve, 2_000))
 		}
 		// Checked whether or not the job ran: a job that ran and dropped the watcher is the regression.
-		const watchers = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}/watchers`)
+		const watchers = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}/watchers`,
+		)
 		expect(watchers.ok(), await watchers.text()).toBe(true)
-		expect(JSON.stringify(await watchers.json()), 'the watcher must stay subscribed').toContain('e2e-other')
+		expect(
+			JSON.stringify(await watchers.json()),
+			'the watcher must stay subscribed',
+		).toContain('e2e-other')
 
-		test.skip(delivered === 0, 'the notification job has not run on this instance within two minutes (background job queue)')
+		test.skip(
+			delivered === 0,
+			'the notification job has not run on this instance within two minutes (background job queue)',
+		)
 
 		const [told] = await noticesFor(watcher)
 		expect(told.subject).toContain('commented on')
@@ -163,16 +200,27 @@ test.describe('a new version is announced to the referrers of its module', () =>
 	const objects: Array<[string, string]> = []
 
 	/** The openregister notifications one user holds about this run's version. */
-	async function versionNoticesFor(user: APIRequestContext): Promise<Array<{ subject: string }>> {
-		const res = await user.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+	async function versionNoticesFor(
+		user: APIRequestContext,
+	): Promise<Array<{ subject: string }>> {
+		const res = await user.get(
+			'/ocs/v2.php/apps/notifications/api/v2/notifications?format=json',
+		)
 		if (!res.ok()) {
 			return []
 		}
-		return ((await res.json()).ocs.data || []).filter((n: { app: string, subject: string }) => n.app === 'openregister' && String(n.subject).includes(VERSION))
+		return ((await res.json()).ocs.data || []).filter(
+			(n: { app: string; subject: string }) =>
+				n.app === 'openregister' && String(n.subject).includes(VERSION),
+		)
 	}
 
 	/** Create a schema readable by every signed-in user. */
-	async function schema(name: string, properties: Record<string, unknown>, configuration: Record<string, unknown> = {}): Promise<string> {
+	async function schema(
+		name: string,
+		properties: Record<string, unknown>,
+		configuration: Record<string, unknown> = {},
+	): Promise<string> {
 		const res = await admin.post(`${API}/schemas`, {
 			data: {
 				title: `${name} ${RUN}`,
@@ -187,8 +235,14 @@ test.describe('a new version is announced to the referrers of its module', () =>
 	}
 
 	/** Create an object as the administrator and remember it for cleanup. */
-	async function create(schemaKey: string, data: Record<string, unknown>): Promise<string> {
-		const res = await admin.post(`${API}/objects/${registerId}/${schemaIds[schemaKey]}`, { data })
+	async function create(
+		schemaKey: string,
+		data: Record<string, unknown>,
+	): Promise<string> {
+		const res = await admin.post(
+			`${API}/objects/${registerId}/${schemaIds[schemaKey]}`,
+			{ data },
+		)
 		expect(res.status(), await res.text()).toBe(201)
 		const id = (await res.json())['@self'].id
 		objects.push([schemaKey, id])
@@ -205,37 +259,57 @@ test.describe('a new version is announced to the referrers of its module', () =>
 			module: { type: 'string', format: 'uuid' },
 			contact: { type: 'string' },
 		})
-		const register = await admin.post(`${API}/registers`, { data: { title: `Referrers ${RUN}`, slug: `referrers${RUN}`, schemas: [Number(schemaIds.module), Number(schemaIds.usage)] } })
+		const register = await admin.post(`${API}/registers`, {
+			data: {
+				title: `Referrers ${RUN}`,
+				slug: `referrers${RUN}`,
+				schemas: [Number(schemaIds.module), Number(schemaIds.usage)],
+			},
+		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
-		schemaIds.version = await schema('version', {
-			title: { type: 'string' },
-			module: { type: 'string', format: 'uuid' },
-		}, {
-			'x-openregister-notifications': {
-				'version-published': {
-					trigger: { type: 'created' },
-					recipients: [{
-						kind: 'referrers',
-						of: 'module',
-						register: `referrers${RUN}`,
-						schema: `usage${RUN}`,
-						property: 'module',
-						recipients: [{ kind: 'field', field: 'contact' }],
-					}],
-					channels: ['nc-notification'],
-					subject: 'A new version is available: {{title}}',
+		schemaIds.version = await schema(
+			'version',
+			{
+				title: { type: 'string' },
+				module: { type: 'string', format: 'uuid' },
+			},
+			{
+				'x-openregister-notifications': {
+					'version-published': {
+						trigger: { type: 'created' },
+						recipients: [
+							{
+								kind: 'referrers',
+								of: 'module',
+								register: `referrers${RUN}`,
+								schema: `usage${RUN}`,
+								property: 'module',
+								recipients: [{ kind: 'field', field: 'contact' }],
+							},
+						],
+						channels: ['nc-notification'],
+						subject: 'A new version is available: {{title}}',
+					},
 				},
 			},
+		)
+		const updated = await admin.put(`${API}/registers/${registerId}`, {
+			data: {
+				title: `Referrers ${RUN}`,
+				slug: `referrers${RUN}`,
+				schemas: Object.values(schemaIds).map(Number),
+			},
 		})
-		const updated = await admin.put(`${API}/registers/${registerId}`, { data: { title: `Referrers ${RUN}`, slug: `referrers${RUN}`, schemas: Object.values(schemaIds).map(Number) } })
 		expect(updated.ok(), await updated.text()).toBe(true)
 	})
 
 	test.afterAll(async () => {
 		for (const [schemaKey, id] of objects.reverse()) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaIds[schemaKey]}/${id}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaIds[schemaKey]}/${id}`,
+			)
 			await admin.delete(`${API}/deleted/${id}?force=true`)
 		}
 		if (registerId !== undefined) {
@@ -249,7 +323,11 @@ test.describe('a new version is announced to the referrers of its module', () =>
 
 	test('the usage contact is told, the publisher is not', async () => {
 		const moduleId = await create('module', { title: `Module ${RUN}` })
-		await create('usage', { title: `Gebruik ${RUN}`, module: moduleId, contact: 'e2e-other' })
+		await create('usage', {
+			title: `Gebruik ${RUN}`,
+			module: moduleId,
+			contact: 'e2e-other',
+		})
 		await create('version', { title: VERSION, module: moduleId })
 
 		let delivered = 0
@@ -262,7 +340,10 @@ test.describe('a new version is announced to the referrers of its module', () =>
 			}
 			await new Promise((resolve) => setTimeout(resolve, 2_000))
 		}
-		test.skip(delivered === 0, 'the notification job has not run on this instance within two minutes (background job queue)')
+		test.skip(
+			delivered === 0,
+			'the notification job has not run on this instance within two minutes (background job queue)',
+		)
 
 		const [told] = await versionNoticesFor(contact)
 		expect(told.subject).toContain('A new version is available')

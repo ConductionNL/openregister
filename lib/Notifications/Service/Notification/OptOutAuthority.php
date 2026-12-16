@@ -128,6 +128,7 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-flow-step-asks-integriq-before-it-mails-an-external-address-req-ero-001
 	 */
+	#[\Override]
 	public function askQuestion(OptOutQuestion $question): array {
 		$addresses = $this->cleanAddresses(addresses: $question->addresses);
 		if ($addresses === []) {
@@ -237,6 +238,7 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-flow-step-asks-integriq-before-it-mails-an-external-address-req-ero-001
 	 */
+	#[\Override]
 	public function decisionFor(array $decisions, string $address): array {
 		return ($decisions[$address] ?? ['send' => false, 'code' => self::CODE_AUTHORITY_UNAVAILABLE, 'unsubscribe' => null]);
 	}//end decisionFor()
@@ -251,6 +253,7 @@ class OptOutAuthority implements OptOutAuthorityInterface {
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-external-mail-carries-the-unsubscribe-link-req-ero-004
 	 */
+	#[\Override]
 	public function withLink(string $body, ?array $unsubscribe): string {
 		$url = trim((string)($unsubscribe['url'] ?? ''));
 		if ($url === '') {

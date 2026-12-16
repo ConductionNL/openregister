@@ -80,6 +80,7 @@ class ImportDecisionTableRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister decision-table register (named decision tables flows reference)';
 	}//end getName()

@@ -38,7 +38,7 @@ function scopedSchemaCount(register, schemas) {
 export function scopeCounts(registers, schemas) {
 	const register = registers.registerItem
 	return {
-		registers: register ? 1 : (registers.registerList?.length || 0),
+		registers: register ? 1 : registers.registerList?.length || 0,
 		schemas: scopedSchemaCount(register, schemas),
 	}
 }

@@ -87,6 +87,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function published(): ?array {
 		$decoded = self::decodedObject(raw: $this->storedStatement());
 		if ($decoded === null) {
@@ -164,6 +165,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function publish(StatementPublication $publication): array {
 		return $this->publishStatement(publication: $publication->trimmed());
 	}//end publish()
@@ -222,6 +224,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function withdraw(): void {
 		$before = ($this->published()['version'] ?? '');
 		$this->platform->appConfig->setValueString(HardeningPolicy::APP_ID, self::STATEMENT_KEY, '');
@@ -238,6 +241,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function acceptanceOf(string $userId): ?array {
 		if (trim($userId) === '') {
 			return null;
@@ -298,6 +302,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function needsAcceptance(string $userId): bool {
 		$statement = $this->published();
 		if ($statement === null || trim($userId) === '') {
@@ -329,6 +334,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function accept(string $userId, string $version): array {
 		$statement = $this->statementToAccept(userId: $userId);
 		$this->refuseAnotherVersion(version: $version, statement: $statement);

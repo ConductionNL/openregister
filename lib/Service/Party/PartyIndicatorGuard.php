@@ -111,6 +111,7 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
+	#[\Override]
 	public function objectsOfParty(string $partyUuid): array {
 		$uuids = [];
 		foreach ($this->links->findByPartyUuid(partyUuid: $partyUuid) as $link) {
@@ -158,6 +159,7 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
+	#[\Override]
 	public function assertPublicationAllowed(string $objectUuid): void {
 		foreach ($this->indicatorsForObject(objectUuid: $objectUuid) as $indicator) {
 			if ($indicator['effect'] !== self::EFFECT_REFUSE_PUBLICATION) {
@@ -188,6 +190,7 @@ class PartyIndicatorGuard implements PartyIndicatorGuardInterface, PartySendRefu
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
+	#[\Override]
 	public function sendRefusalFor(string $partyUuid): ?string {
 		$party = $this->parties->find(partyUuid: $partyUuid);
 		if ($party === null) {

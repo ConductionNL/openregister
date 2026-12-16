@@ -325,6 +325,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getSearchBackendConfig(): array {
 		return $this->operations->searchBackend->getSearchBackendConfig();
 	}//end getSearchBackendConfig()
@@ -338,6 +339,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getLLMSettingsOnly(): array {
 		return $this->stores->llm->getLLMSettingsOnly();
 	}//end getLLMSettingsOnly()
@@ -352,6 +354,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateLLMSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_LLM, data: $data);
 		if ($pending !== null) {
@@ -370,6 +373,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getFileSettingsOnly(): array {
 		return $this->stores->file->getFileSettingsOnly();
 	}//end getFileSettingsOnly()
@@ -384,6 +388,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateFileSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_FILE, data: $data);
 		if ($pending !== null) {
@@ -400,6 +405,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec exclude credential plumbing for the external OpenAnonymiser transport
 	 */
+	#[\Override]
 	public function getOpenAnonymiserPassword(): string {
 		return $this->stores->file->getOpenAnonymiserPassword();
 	}//end getOpenAnonymiserPassword()
@@ -413,6 +419,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getObjectSettingsOnly(): array {
 		return $this->stores->retention->getObjectSettingsOnly();
 	}//end getObjectSettingsOnly()
@@ -427,6 +434,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateObjectSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_OBJECT, data: $data);
 		if ($pending !== null) {
@@ -443,6 +451,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getRetentionSettingsOnly(): array {
 		return $this->stores->retention->getRetentionSettingsOnly();
 	}//end getRetentionSettingsOnly()
@@ -457,6 +466,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateRetentionSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_RETENTION, data: $data);
 		if ($pending !== null) {
@@ -473,6 +483,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getArchivalSettingsOnly(): array {
 		return $this->stores->retention->getArchivalSettingsOnly();
 	}//end getArchivalSettingsOnly()
@@ -487,6 +498,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateArchivalSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_ARCHIVAL, data: $data);
 		if ($pending !== null) {
@@ -505,6 +517,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
+	#[\Override]
 	public function getCacheStats(): array {
 		return $this->operations->cache->getCacheStats();
 	}//end getCacheStats()
@@ -518,6 +531,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
+	#[\Override]
 	public function clearCache(?string $cacheType = null): array {
 		return $this->operations->cache->clearCache($cacheType ?? 'all');
 	}//end clearCache()
@@ -529,6 +543,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-3
 	 */
+	#[\Override]
 	public function warmupNamesCache(): array {
 		return $this->operations->cache->warmupNamesCache();
 	}//end warmupNamesCache()
@@ -542,6 +557,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getSettings(): array {
 		return $this->stores->configuration->getSettings();
 	}//end getSettings()
@@ -556,6 +572,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateSettings(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_SETTINGS, data: $data);
 		if ($pending !== null) {
@@ -572,6 +589,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
+	#[\Override]
 	public function isMultiTenancyEnabled(): bool {
 		return $this->stores->configuration->isMultiTenancyEnabled();
 	}//end isMultiTenancyEnabled()
@@ -583,6 +601,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getRbacSettingsOnly(): array {
 		return $this->stores->configuration->getRbacSettingsOnly();
 	}//end getRbacSettingsOnly()
@@ -597,6 +616,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateRbacSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_RBAC, data: $data);
 		if ($pending !== null) {
@@ -616,6 +636,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getOrganisationSettingsOnly(): array {
 		return $this->stores->configuration->getOrganisationSettingsOnly();
 	}//end getOrganisationSettingsOnly()
@@ -631,6 +652,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateOrganisationSettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_ORGANISATION, data: $data);
 		if ($pending !== null) {
@@ -647,6 +669,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getDefaultOrganisationUuid(): ?string {
 		return $this->stores->configuration->getDefaultOrganisationUuid();
 	}//end getDefaultOrganisationUuid()
@@ -660,6 +683,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
+	#[\Override]
 	public function setDefaultOrganisationUuid(?string $uuid): void {
 		$this->stores->configuration->setDefaultOrganisationUuid($uuid);
 	}//end setDefaultOrganisationUuid()
@@ -671,6 +695,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getTenantId(): ?string {
 		return $this->stores->configuration->getTenantId();
 	}//end getTenantId()
@@ -682,6 +707,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getOrganisationId(): ?string {
 		return $this->stores->configuration->getOrganisationId();
 	}//end getOrganisationId()
@@ -697,6 +723,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getMultitenancySettingsOnly(): array {
 		return $this->stores->configuration->getMultitenancySettingsOnly();
 	}//end getMultitenancySettingsOnly()
@@ -711,6 +738,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
 	 */
+	#[\Override]
 	public function updateMultitenancySettingsOnly(array $data): array {
 		$pending = $this->drafted(domain: SettingsDomainMap::DOMAIN_MULTITENANCY, data: $data);
 		if ($pending !== null) {
@@ -727,6 +755,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
+	#[\Override]
 	public function getVersionInfoOnly(): array {
 		return $this->stores->configuration->getVersionInfoOnly();
 	}//end getVersionInfoOnly()
@@ -741,6 +770,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
+	#[\Override]
 	public function getDatabaseInfo(): ?array {
 		$cachedInfo = $this->config->getAppValue('openregister', 'databaseInfo', '');
 		if (empty($cachedInfo) === true) {
@@ -764,6 +794,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
+	#[\Override]
 	public function hasPostgresExtension(string $extensionName): bool {
 		$dbInfo = $this->getDatabaseInfo();
 		if ($dbInfo === null || ($dbInfo['type'] ?? '') !== 'PostgreSQL') {
@@ -787,6 +818,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
+	#[\Override]
 	public function getPostgresExtensions(): array {
 		$dbInfo = $this->getDatabaseInfo();
 		if ($dbInfo === null || ($dbInfo['type'] ?? '') !== 'PostgreSQL') {
@@ -808,6 +840,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
 	 */
+	#[\Override]
 	public function validateAllObjects(): array {
 		return $this->operations->validation->validateAllObjects();
 	}//end validateAllObjects()
@@ -826,6 +859,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-4
 	 */
+	#[\Override]
 	public function massValidate(MassValidationRequest $request): array {
 		$this->assertValidMassValidation(request: $request);
 
@@ -883,6 +917,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec exclude Pure byte-to-human-readable formatting helper; no orchestration or persisted state.
 	 */
+	#[\Override]
 	public function formatBytes(int $bytes, int $precision = 2): string {
 		$units = ['B', 'KB', 'MB', 'GB', 'TB'];
 		$unitCount = count($units);
@@ -907,6 +942,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec exclude Pure memory-limit-string-to-bytes parsing helper; no orchestration or persisted state.
 	 */
+	#[\Override]
 	public function convertToBytes(string $memoryLimit): int {
 		$memoryLimit = trim($memoryLimit);
 		$last = strtolower($memoryLimit[strlen($memoryLimit) - 1]);
@@ -925,6 +961,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec exclude Pure display helper masking the middle of a token; no orchestration or persisted state.
 	 */
+	#[\Override]
 	public function maskToken(string $token): string {
 		if (strlen($token) <= 8) {
 			return str_repeat('*', strlen($token));
@@ -990,6 +1027,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
+	#[\Override]
 	public function getStats(): array {
 		try {
 			return $this->collectStats();
@@ -1300,6 +1338,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */
+	#[\Override]
 	public function rebase(array $options = []): array {
 		try {
 			return $this->rebaseOrThrow(options: $options);
@@ -1383,6 +1422,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/specs/integration-deck/spec.md
 	 */
+	#[\Override]
 	public function getDeckDefault(string $schemaSlug): ?array {
 		$decoded = json_decode($this->config->getAppValue($this->appName, $this->buildDeckDefaultKey(schemaSlug: $schemaSlug), ''), true);
 		if (is_array($decoded) === false || isset($decoded['boardId'], $decoded['stackId']) === false) {
@@ -1405,6 +1445,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @spec openspec/specs/integration-deck/spec.md
 	 */
+	#[\Override]
 	public function setDeckDefault(string $schemaSlug, DeckPlacement $placement): void {
 		$payload = json_encode(['boardId' => $placement->boardId, 'stackId' => $placement->stackId]);
 		if ($payload === false) {

@@ -28,7 +28,8 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button class="allow" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="allow" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
 jest.mock('../shared/TabErrorState.vue', () => ({
@@ -68,29 +69,42 @@ describe('MailMessageTab', () => {
 		const wrapper = mount(MailMessageTab, { props: { fileId: 11 } })
 		await flushPromises()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/files/11/message')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/files/11/message',
+		)
 		expect(wrapper.text()).toContain('Nieuws van december')
 		expect(wrapper.find('.note').exists()).toBe(true)
 		const frame = wrapper.find('iframe')
-		expect(frame.attributes('sandbox')).toBe('allow-popups allow-popups-to-escape-sandbox')
-		expect(frame.attributes('srcdoc')).toContain("img-src data: cid:;")
+		expect(frame.attributes('sandbox')).toBe(
+			'allow-popups allow-popups-to-escape-sandbox',
+		)
+		expect(frame.attributes('srcdoc')).toContain('img-src data: cid:;')
 		expect(frame.attributes('srcdoc')).not.toContain('https:')
 	})
 
 	it('allows remote content for this message when asked, and shows what the server answers', async () => {
 		axios.get.mockResolvedValue({ data: answer() })
-		axios.post.mockResolvedValue({ data: answer({ remoteAllowed: true, html: '<img src="https://x.example/a.png">' }) })
+		axios.post.mockResolvedValue({
+			data: answer({
+				remoteAllowed: true,
+				html: '<img src="https://x.example/a.png">',
+			}),
+		})
 		const wrapper = mount(MailMessageTab, { props: { fileId: 11 } })
 		await flushPromises()
 
 		await wrapper.find('.allow').trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/files/11/message/remote-content')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/files/11/message/remote-content',
+		)
 		expect(wrapper.find('.note').exists()).toBe(false)
 		// A srcdoc frame inherits the Files page's policy, so the allowed message loads from its own route.
 		const frame = wrapper.find('iframe')
-		expect(frame.attributes('src')).toBe('/index.php/apps/openregister/api/files/11/message/frame')
+		expect(frame.attributes('src')).toBe(
+			'/index.php/apps/openregister/api/files/11/message/frame',
+		)
 		expect(frame.attributes('srcdoc')).toBeUndefined()
 	})
 
@@ -103,7 +117,9 @@ describe('MailMessageTab', () => {
 	})
 
 	it('shows the plain text of a message without HTML', async () => {
-		axios.get.mockResolvedValue({ data: answer({ html: null, remoteHeld: 0, plainText: 'Alleen tekst' }) })
+		axios.get.mockResolvedValue({
+			data: answer({ html: null, remoteHeld: 0, plainText: 'Alleen tekst' }),
+		})
 		const wrapper = mount(MailMessageTab, { props: { fileId: 11 } })
 		await flushPromises()
 
@@ -112,11 +128,15 @@ describe('MailMessageTab', () => {
 	})
 
 	it('shows the error the server names', async () => {
-		axios.get.mockRejectedValue({ response: { data: { error: 'File not found or access denied' } } })
+		axios.get.mockRejectedValue({
+			response: { data: { error: 'File not found or access denied' } },
+		})
 		const wrapper = mount(MailMessageTab, { props: { fileId: 11 } })
 		await flushPromises()
 
-		expect(wrapper.find('.error').text()).toContain('File not found or access denied')
+		expect(wrapper.find('.error').text()).toContain(
+			'File not found or access denied',
+		)
 	})
 
 	it('builds the frame document around the cleaned body', () => {

@@ -208,6 +208,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			if ($this->deferral !== null && $this->deferral->isDeferralEnabled() === true) {
@@ -215,20 +216,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 				return;
 			}
 
-			if ($event instanceof ObjectDeletedEvent) {
-				$this->remove(object: $event->getObject());
-				return;
-			}
-
-			if ($event instanceof ObjectCreatedEvent) {
-				$this->submitIfEligible(object: $event->getObject());
-				return;
-			}
-
-			if ($event instanceof ObjectUpdatedEvent) {
-				$this->submitIfEligible(object: $event->getNewObject());
-				return;
-			}
+			$this->processNow(event: $event);
 		} catch (Throwable $e) {
 			// Context Chat submission must never break the write it observes.
 			$this->logger->warning(
@@ -259,15 +247,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
 	 */
 	private function deferEvent(Event $event): void {
-		$object = null;
-		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectDeletedEvent) {
-			$object = $event->getObject();
-		}
-
-		if ($event instanceof ObjectUpdatedEvent) {
-			$object = $event->getNewObject();
-		}
-
+		$object = self::objectOf(event: $event);
 		if ($object === null) {
 			return;
 		}
@@ -288,6 +268,53 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	}//end deferEvent()
 
 	/**
+	 * Submit or remove the object of a lifecycle event right away.
+	 *
+	 * A delete removes the object's content; a create or update submits the
+	 * object when it is eligible. Any other event is ignored.
+	 *
+	 * @param Event $event Inbound dispatcher event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private function processNow(Event $event): void {
+		$object = self::objectOf(event: $event);
+		if ($object === null) {
+			return;
+		}
+
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->remove(object: $object);
+			return;
+		}
+
+		$this->submitIfEligible(object: $object);
+	}//end processNow()
+
+	/**
+	 * The object a lifecycle event is about: the new state for an update.
+	 *
+	 * @param Event $event Inbound dispatcher event.
+	 *
+	 * @return ObjectEntity|null The object, or null for an event that is no object lifecycle event.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private static function objectOf(Event $event): ?ObjectEntity {
+		if ($event instanceof ObjectUpdatedEvent) {
+			return $event->getNewObject();
+		}
+
+		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectDeletedEvent) {
+			return $event->getObject();
+		}
+
+		return null;
+	}//end objectOf()
+
+	/**
 	 * Submit an object's content when its schema is opted in AND it
 	 * satisfies the publication predicate. When the schema is opted in but
 	 * the object does NOT satisfy the predicate (e.g. a depublished update),
@@ -301,6 +328,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
+	#[\Override]
 	public function submitIfEligible(ObjectEntity $object, ?Schema $schema = null): bool {
 		$schema = ($schema ?? $this->resolveSchema(object: $object));
 		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
@@ -334,6 +362,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
+	#[\Override]
 	public function remove(ObjectEntity $object, ?Schema $schema = null): void {
 		$schema = ($schema ?? $this->resolveSchema(object: $object));
 		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {

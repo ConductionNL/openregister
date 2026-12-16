@@ -87,6 +87,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function format(array|ObjectEntity $result, ?string $term): SearchResultEntry {
 		$hit = self::hitOf(result: $result);
 
@@ -132,6 +133,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
+	#[\Override]
 	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string {
 		$ids = self::hitOf(result: $owner)->ids();
 		if (self::hasFileCoordinates(ids: $ids, fileId: $fileId) === false) {

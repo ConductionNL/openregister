@@ -56,6 +56,7 @@ class OfficeHtmlPdfConverter implements HtmlPdfConverterInterface {
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return $this->officeConverter->isAvailable();
 	}//end isAvailable()
@@ -70,6 +71,7 @@ class OfficeHtmlPdfConverter implements HtmlPdfConverterInterface {
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function htmlToPdf(string $html, bool $landscape): string {
 		$odt = $this->odtWriter->fromHtml(html: $html, landscape: $landscape);
 

@@ -340,12 +340,12 @@ final class TransitionEngineDelegatedAccessGoldenTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
 
-		return new TransitionEngine(
+		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($objects, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($dispatcher, new LifecycleWriteBoundary(new LifecycleActionContext()), $registry),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($session, $appConfig, new NullLogger()),
 			$permissions
-		);
+		));
 	}
 
 	private function caseObject(array $data): ObjectEntity {

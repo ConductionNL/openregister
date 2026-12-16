@@ -225,7 +225,7 @@ class ObjectServiceContextRestorationTest extends TestCase {
 
 		$renderHandler = $this->createMock(RenderObject::class);
 		$renderHandler->method('renderEntity')->willReturnArgument(0);
-		$renderHandler->method('renderEntities')->willReturnArgument(0);
+		$renderHandler->method('renderRows')->willReturnArgument(0);
 
 		// Record the scope the service resolves for a LIST read. This is the
 		// assertion #3408 found missing everywhere.

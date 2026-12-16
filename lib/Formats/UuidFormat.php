@@ -65,6 +65,7 @@ class UuidFormat implements Format {
 	 *
 	 * @return bool True if the value is a canonical UUID.
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		return is_string($data) === true && self::isCanonical(value: $data) === true;
 	}//end validate()

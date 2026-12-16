@@ -668,7 +668,10 @@ test.describe('running a flow', () => {
  * @param {import('@playwright/test').Page} page The page on a flow's editor.
  */
 async function openFlowActions(page) {
-	await page.locator('.app-sidebar-header').getByRole('button', { name: 'Actions' }).click({ timeout: 15000 })
+	await page
+		.locator('.app-sidebar-header')
+		.getByRole('button', { name: 'Actions' })
+		.click({ timeout: 15000 })
 }
 
 test.describe('the Flows page', () => {
@@ -908,7 +911,9 @@ test.describe('the Flows page', () => {
 		})
 		await page.locator('[data-testid="flow-publish"]').click()
 		// Publishing confirms the version number in a dialog first.
-		await page.locator('[data-testid="flow-publish-confirm"]').click({ timeout: 15000 })
+		await page
+			.locator('[data-testid="flow-publish-confirm"]')
+			.click({ timeout: 15000 })
 
 		// 🔑 ASSERT THE BADGE, NOT THE CLICK. A button that posts and silently
 		// fails looks exactly like one that worked; the badge only says
@@ -937,7 +942,9 @@ test.describe('the Flows page', () => {
 		// wired to nothing — this button shipped into the void on hermiq.
 		// The primary action links to the new-flow route, so it renders as a link styled as a button.
 		// Scoped to the header CTA: rows of flows other specs named "New flow" carry the same accessible name.
-		await expect(page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })).toBeVisible({
+		await expect(
+			page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' }),
+		).toBeVisible({
 			timeout: 15000,
 		})
 	})

@@ -114,6 +114,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
+	#[\Override]
 	public function page(ObjectRef $ref, array $params): ?array {
 		$object = $this->access->readableOrAmbiguous(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id);
 		if ($object === null) {
@@ -272,6 +273,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function enforcePurposeOnRoute(string $register, string $schema): void {
 		try {
 			$registerEntity = $this->services->registerMapper->find($register, _rbac: false, _multitenancy: false);

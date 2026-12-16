@@ -63,6 +63,7 @@ class TaskSequenceMapper extends QBMapper implements TaskSequenceMapperInterface
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): TaskSequence {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'uuid', value: $uuid)));
 	}//end findByUuid()
@@ -158,6 +159,7 @@ class TaskSequenceMapper extends QBMapper implements TaskSequenceMapperInterface
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#req-007
 	 */
+	#[\Override]
 	public function findNewestForAnchor(string $anchorObjectUuid, string $templateId): ?TaskSequence {
 		$rows = $this->findForAnchor(anchorObjectUuid: $anchorObjectUuid, templateId: $templateId);
 
