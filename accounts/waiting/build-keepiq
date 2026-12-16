@@ -1,0 +1,1 @@
+2026-12-16T08:55:55Z ag-6 checked client-admin-handover: 1.3 stackiq machine client is stackiq environment-provisioning task 5 (needs a cross-app call design, ADR-041 phantom-RPC gate), 1.5 Playwright needs sealed-handover stack + portal reveal; nothing built. keepiq#2281/#2282 still open.
