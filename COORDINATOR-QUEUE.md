@@ -21735,3 +21735,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T06:32:25Z live-a5 HALTED (HALT 13 Dec still in force; routine prompt has no WORKER=; no leases held, nothing unpushed; routine trig_016FUvMuXCSA2jgLYeZok2uf still fires hourly, owner may pause it) [skip ci]
 - 2026-12-16T06:32:57Z coordinator DECIDED (Ruben, 16 Dec, addition): database legs (database-test-matrix and database-install-matrix) also run only towards beta and stable*; on main PHPUnit uses the single primary database. Brief ci-matrix-split updated.
 - 2026-12-16T06:33:11Z merge-c1 NOTE (merge-b, pool ag-7) merged 0 (laptop/pool merges): no new conflicts in merge-b repos since 06:11Z; dirty only the standing holds portaliq#4519, launchpad#4378 (weakens negative-request assertions) and release PR portaliq#1365. launchpad#4433 is ag-7's own (needs a verifier other than ag-7).
+- 2026-12-16T06:34:15Z ovf-a5 HALTED (no WORKER= in routine prompt; no leases held, no unpushed work)
