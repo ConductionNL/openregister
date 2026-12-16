@@ -997,3 +997,4 @@
 2026-12-16T16:39:14Z ag-7 end build-core-b Notes draft thematiq#3515, Tables/Deck next
 2026-12-16T16:41:03Z ag-4 start
 2026-12-16T16:41:46Z ag-4 end main-green-versioniq no new work (main runs queued, PRs open)
+2026-12-16T16:41:55Z ag-4 idle (remaining free lanes are waiting on merges or held by other workers)
