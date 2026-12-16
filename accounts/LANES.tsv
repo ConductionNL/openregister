@@ -297,3 +297,4 @@ php84-humaniq	8	app-lanes/prompts/php84.md	LANE=php84-humaniq REPO=humaniq	any
 php84-versioniq	8	app-lanes/prompts/php84.md	LANE=php84-versioniq REPO=versioniq	any
 php84-planninq	8	app-lanes/prompts/php84.md	LANE=php84-planninq REPO=planninq	any
 php84-ci	8	app-lanes/prompts/php84-ci.md	LANE=php84-ci	opus
+lp-discussion-widget	20	app-lanes/prompts/lp-discussion-widget.md	LANE=lp-discussion-widget	opus
