@@ -1,1 +1,1 @@
-2026-12-16T08:53:31Z waiting on main's next full code-quality run after the 11 merges (decidiq#3042-#3057); then QuorumDeclarativeTest 2 failures
+2026-12-16T11:05:00Z main-green-decidiq run 49777276723 (post-merge main, afb3f84e) still queued since 10:39Z; then phpmd+Newman budget remain (ag-6)
