@@ -209,3 +209,7 @@ openregister cloud/k13-phpmd-coupling superseded: OrganisationHaltService reads 
 openregister cloud/k13-phpmd-coupling-main duplicate of cloud/k13-phpmd-coupling, superseded the same way (branch-triage-or cc-7)
 openregister cloud/r38-toolgrantset superseded: ToolGrantSet already has value-object methods over ToolGrantCoordinates (has/with/without) on feature/refactoring (branch-triage-or cc-7)
 openregister cloud/q27-linked-entity superseded: LinkedEntityService already takes EntityLink value objects (addLink/removeLink/addLinkToRegister/addLinkToSchema) on feature/refactoring (branch-triage-or cc-7)
+openregister cloud/r11-tenant-records superseded: tenant jobs already take lib/BackgroundJob/Support/TenantRecords on feature/refactoring (branch-triage-or cc-7)
+openregister cloud/r11-wip-integration superseded: TenantRecords, JobRuntime and ConfiguredJobRuntime already on feature/refactoring; rest was WIP (branch-triage-or cc-7)
+openregister cloud/m08-chunk-batch superseded: the approved component map puts ChunkVectorizationBatch in lib/Files/BackgroundJob, where it already is (branch moved it to lib/Search) (branch-triage-or cc-7)
+openregister cloud/q39-concept-repository-catalog superseded: ConceptRepository already takes SchemaCatalogInterface on feature/refactoring (branch-triage-or cc-7)
