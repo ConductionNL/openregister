@@ -1,1 +1,1 @@
-2026-12-16T01:29:21Z thematiq#3488 merged 01:13Z; waits on main's PHPUnit coverage-leg run for its merge commit (shards 1 and 5)
+2026-12-16T03:29:58Z main CI for thematiq merge commits still queued (96 PHPUnit jobs queued at a86b993); re-check once they finish

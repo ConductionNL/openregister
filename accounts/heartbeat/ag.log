@@ -590,16 +590,27 @@
 2026-12-16T02:43:15Z ag-8 end unit-lane-u12-interfacing no PR (scan only, next targets in lastrun)
 2026-12-16T02:43:15Z ag-8 run end: merge-a (VERIFIED openregister#16273 #16281, #15977 conflict resolved), u09 PR 16306, u03 PR 16308
 2026-12-16T02:48:03Z ag-5 start
+2026-12-16T03:20:02Z ag-5 end cov-pw-larpinq 4 PRs merged (larpinq#1355-1358)
 2026-12-16T02:50:20Z ag-7 end main-green-dossiq #10004 psalm fix
 2026-12-16T02:54:55Z ag-6 start
-<<<<<<< HEAD
 2026-12-16T02:56:17Z ag-6 end env-sweep-shared-r1 no code, item 7 already on thematiq main, rest needs render stack
-=======
 2026-12-16T02:56:17Z ag-2 end cov-pw-shillinq finding only (REQ-BFX-004 feed status line missing), no PR
->>>>>>> 653295fb0d74b238efb63f0a0d9018654067befc
 2026-12-16T03:00:22Z ag-6 env-install ok (nextcloud-34 present; download.nextcloud.com and api.launchpad.net refused by proxy), ending
 2026-12-16T03:01:34Z ag-7 start
 2026-12-16T03:03:06Z ag-7 end coordinator pool-merge bare-ref fix, no questions
 2026-12-16T03:08:34Z ag-8 start
 2026-12-16T03:09:06Z ag-8 end perf-stackiq-n1 check, nothing new
 2026-12-16T03:09:26Z ag-8 end perf-thematiq-d1 check, nothing new
+2026-12-16T03:16:11Z ag-8 end unit-lane-u05-frontend PR 16321 merged
+2026-12-16T03:16:48Z ag-7 end merge-c versioniq#1092 verified, merge tooling fixes
+2026-12-16T03:19:48Z ag-1 start
+2026-12-16T03:31:05Z ag-7 end merge-b stackiq#2739 + launchpad#4396 updated
+2026-12-16T03:25:47Z ag-2 start
+2026-12-16T03:26:09Z ag-2 end integriq-n1 unchanged, no code
+2026-12-16T03:26:24Z ag-2 end ovf-n1 nothing free, no PR
+2026-12-16T03:31:32Z ag-7 end dossiq-d1 done (scope empty since cc-7 01:20Z)
+2026-12-16T03:34:44Z ag-7 released unit-lane-u06-size-service unstarted (picked AggregationRunner.php, 6290 lines; no time left in this run for a verified slice)
+2026-12-16T03:35:09Z ag-7 end run: coordinator, merge-c, merge-b, dossiq-d1 done
+2026-12-16T03:35:12Z ag-3 start
+2026-12-16T03:36:26Z ag-3 end or-n1 no code, #1904 lock/delete residue already covered
+2026-12-16T03:36:34Z ag-3 idle

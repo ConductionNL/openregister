@@ -54,3 +54,10 @@ portaliq#4573 superseded (coordinator rule 14 Dec)
 portaliq#4586 superseded (merge-b note)
 portaliq#4623 superseded (merge-b note)
 pipelinq#5241 do not merge (superseded, VERIFIED line 15 Dec)
+shillinq#3904 stale lock refresh: pins @conduction/nextcloud-vue 2.312.2 (8 Dec) under main's 2.312.0-dev.125 (12 Dec); vitest: legesPaymentStep + entryBootstrapCoverage fail (journeyPaymentRenderers.js missing)
+learniq#3393 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.118; Spec Validation manifest Ajv FAIL
+hermiq#2378 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.117
+decidiq#3026 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.117
+stackiq#2733 superseded: its own parts landed as #2735 + #2740, its format part is #2739 (merge-b ag-7 16 Dec)
+stackiq#2736 superseded by stackiq#2739 (same repo-wide prettier pass, older base)
+launchpad#4378 weakens negative-request assertions (networkidle -> domcontentloaded), merge-b NOTE 2026-12-15T06:28:11Z
