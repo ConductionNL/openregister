@@ -834,3 +834,5 @@
 2026-12-16T11:01:50Z ag-7 start
 2026-12-16T11:02:52Z ag-7 end coordinator filinq QUESTION decided; accounts unchanged
 2026-12-16T11:03:06Z ag-7 start merge-b
+2026-12-16T11:08:39Z ag-7 end merge-b VERIFIED keepiq#2281, no-new-red fix
+2026-12-16T11:08:39Z ag-7 start merge-c
