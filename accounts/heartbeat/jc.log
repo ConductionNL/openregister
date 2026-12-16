@@ -412,6 +412,9 @@
 2026-12-16T13:31:10Z jc-2 idle (remaining free lanes checked empty or blocked)
 2026-12-16T13:43:04Z jc-7 end merge-a merged 22 dependabot PRs
 2026-12-16T13:44:57Z jc-4 start
+2026-12-16T13:58:49Z jc-4 end main-green-portaliq portaliq#4649 phpmd slice
 2026-12-16T13:51:24Z jc-7 end main-green-versioniq #1124 carries #1117, conflict resolved
 2026-12-16T13:54:11Z jc-5 start
 2026-12-16T14:00:04Z jc-5 end env-sweep-shared-r1 nextcloud-vue#3598 opened
+2026-12-16T13:58:18Z jc-6 start
+2026-12-16T13:59:58Z jc-4 end env-green-thematiq-phpunit waiting on thematiq#3497
