@@ -1019,3 +1019,8 @@
 2026-12-16T17:35:10Z ag-3 start
 2026-12-16T17:37:20Z ag-8 end main-green-shillinq phpstan fix onto #4005
 2026-12-16T17:36:14Z ag-3 end main-green-learniq no PR: Newman/E2E wait on learniq#3471, PHPUnit on #3468, phpmd 240 structural
+2026-12-16T17:40:01Z ag-8 end main-green-decidiq local recheck, waits on main run
+2026-12-16T17:37:31Z ag-7 end build-core-b Tables thematiq#3517 draft, measured + tests green
+2026-12-16T17:40:18Z ag-4 start
+2026-12-16T17:41:34Z ag-8 end main-green-larpinq Newman budget onto #1366
+2026-12-16T17:41:31Z ag-4 end main-green-opencatalogi symfony advisory bump on #3778
