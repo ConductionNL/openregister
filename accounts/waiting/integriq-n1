@@ -1,1 +1,1 @@
-2026-12-16T08:54:55Z own list landed (fixes batches wait on or-mod port/* branches, #1877 closed); next worker skip unless port branches merge
+2026-12-16T17:20:58Z waiting: last run found nothing safe to start
