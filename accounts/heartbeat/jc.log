@@ -197,6 +197,7 @@
 2026-12-16T01:34:28Z jc-7 end modularity-builder-b5 Y30 1/n merged #16277
 2026-12-16T01:47:29Z jc-8 end merge-a VERIFIED openregister#16276
 2026-12-16T01:36:47Z jc-3 start
+2026-12-16T02:08:45Z jc-3 end cov-pw-humaniq 3 PRs open (#1578 #1579 #1580), merge refused by classifier
 2026-12-16T01:38:35Z jc-7 end modularity-builder-b4 Y33 1/n merged #16283
 2026-12-16T01:42:25Z jc-7 end modularity-builder-b2 Y35 1/n merged #16287
 2026-12-16T01:43:50Z jc-4 start
@@ -207,3 +208,11 @@
 2026-12-16T01:54:15Z jc-5 start
 2026-12-16T01:54:47Z jc-8 run end (4 lanes: thematiq#3489, openregister#16281, VERIFIED openregister#16276, learniq#3459)
 2026-12-16T01:57:34Z jc-6 start
+2026-12-16T02:06:09Z jc-6 end cov-newman-1 larpinq saturated, no PR; openregister/decidiq left
+2026-12-16T02:05:03Z jc-7 start
+2026-12-16T02:06:56Z jc-5 end main-green-filinq filinq#2906 qpdf decrypt refactor, notes in ci-baseline/filinq.md
+2026-12-16T02:07:31Z jc-5 end main-green-decidiq waiting on merges of #3030-#3060
+2026-12-16T02:13:01Z jc-5 end main-green-learniq VERIFIED learniq#3459
+2026-12-16T02:12:15Z jc-8 start
+2026-12-16T02:18:01Z jc-5 end main-green-learniq learniq#3460
+2026-12-16T02:18:41Z jc-5 end (budget of time) cov-pw-integriq-2 released untouched; run summary: filinq#2906, learniq#3459 VERIFIED, learniq#3460, decidiq waiting
