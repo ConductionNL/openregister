@@ -2642,6 +2642,10 @@ Service/Flow/FlowSemanticVersion.php,100,Service,Flows,Flows/Service/Flow/FlowSe
 Service/Flow/FlowSend.php,80,Service,Flows,Flows/Service/Flow/FlowSend.php,0,,Processes
 Service/Flow/FlowSendItem.php,31,Service,Flows,Flows/Service/Flow/FlowSendItem.php,0,,Processes
 Service/Flow/FlowService.php,292,Service,Flows,Flows/Service/Flow/FlowService.php,42,73,Processes
+Service/Flow/FlowAuthoringInterface.php,,Service,,,,,Processes
+Service/Flow/FlowCatalogueInterface.php,,Service,,,,,Processes
+Service/Flow/FlowExecutionInterface.php,,Service,,,,,Processes
+Service/Flow/FlowSharingInterface.php,,Service,,,,,Processes
 Service/Flow/FlowStateBinding.php,45,Service,Flows,Flows/Service/Flow/FlowStateBinding.php,0,,Processes
 Service/Flow/FlowStateHandle.php,48,Service,Flows,Flows/Service/Flow/FlowStateHandle.php,0,,Processes
 Service/Flow/FlowStepDispatcher.php,6,Service,Flows,Flows/Service/Flow/FlowStepDispatcher.php,0,,Processes
