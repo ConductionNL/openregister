@@ -10418,15 +10418,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws \Exception If the information_schema query fails.
 	 */
 	private function loadTableColumnCache(string $tableName): string {
-		// Ensure table name has prefix for information_schema lookup.
-		$prefix = $this->getTablePrefix();
-		$fullTableName = $tableName;
-		if (str_starts_with($tableName, $prefix) === false) {
-			$fullTableName = $prefix . $tableName;
-		}
-
-		// PostgreSQL stores unquoted identifiers in lowercase.
-		$fullTableNameLower = strtolower($fullTableName);
+		$fullTableNameLower = $this->columnCacheKey(tableName: $tableName);
 
 		// OPTIMIZATION: Check in-memory cache first.
 		if (isset(self::$columnExistsCache[$fullTableNameLower]) === true
@@ -10435,57 +10427,107 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			return $fullTableNameLower;
 		}
 
+		$columns = $this->tableColumnsOf(fullTableNameLower: $fullTableNameLower);
+		self::$columnExistsCache[$fullTableNameLower] = $columns['names'];
+		self::$columnTypeCache[$fullTableNameLower]   = $columns['types'];
+
+		return $fullTableNameLower;
+	}//end loadTableColumnCache()
+
+	/**
+	 * The column caches' key for a table: prefixed for the information_schema
+	 * lookup and lower-cased, as PostgreSQL stores unquoted identifiers.
+	 *
+	 * @param string $tableName The table name (with or without the oc_ prefix).
+	 *
+	 * @return string The lower-cased, prefixed table name.
+	 */
+	private function columnCacheKey(string $tableName): string {
+		$prefix = $this->getTablePrefix();
+		if (str_starts_with($tableName, $prefix) === false) {
+			$tableName = $prefix . $tableName;
+		}
+
+		return strtolower($tableName);
+	}//end columnCacheKey()
+
+	/**
+	 * A table's column names and types: from SQLite's own catalogue, else the
+	 * shared catalogue, else one information_schema query (whose answer is
+	 * shared when the table exists).
+	 *
+	 * @param string $fullTableNameLower The column caches' key.
+	 *
+	 * @return array{names: array<string, true>, types: array<string, string>} The columns.
+	 *
+	 * @throws \Exception If the information_schema query fails.
+	 */
+	private function tableColumnsOf(string $fullTableNameLower): array {
 		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
-			$names = [];
-			$types = [];
-			foreach ((new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableNameLower) as $column) {
-				$names[strtolower($column['column_name'])] = true;
-				$types[strtolower($column['column_name'])] = $column['data_type'];
-			}
-
-			self::$columnExistsCache[$fullTableNameLower] = $names;
-			self::$columnTypeCache[$fullTableNameLower]   = $types;
-
-			return $fullTableNameLower;
+			return $this->sqliteTableColumns(fullTableNameLower: $fullTableNameLower);
 		}
 
 		$known = $this->catalogue()->get(kind: 'columns', table: $fullTableNameLower);
 		if (is_array($known) === true && isset($known['names'], $known['types']) === true) {
-			self::$columnExistsCache[$fullTableNameLower] = $known['names'];
-			self::$columnTypeCache[$fullTableNameLower]   = $known['types'];
-
-			return $fullTableNameLower;
+			return ['names' => $known['names'], 'types' => $known['types']];
 		}
 
-		// Load ALL columns for this table in one query (instead of one query per column).
-		// table_name is compared as stored (magic tables are created lower-case).
-		// Wrapping that column in a function keeps PostgreSQL from using the
-		// catalog index, so each lookup walked the columns of every table
-		// (89k columns over 1.7k magic tables: 18-33 ms against 3-4 ms).
+		$columns = $this->informationSchemaColumns(fullTableNameLower: $fullTableNameLower);
+
+		// No columns means no table yet; only a real table's columns are shared.
+		if ($columns['names'] !== []) {
+			$this->catalogue()->set(kind: 'columns', table: $fullTableNameLower, value: $columns);
+		}
+
+		return $columns;
+	}//end tableColumnsOf()
+
+	/**
+	 * A table's column names and types from SQLite's catalogue.
+	 *
+	 * @param string $fullTableNameLower The column caches' key.
+	 *
+	 * @return array{names: array<string, true>, types: array<string, string>} The columns.
+	 */
+	private function sqliteTableColumns(string $fullTableNameLower): array {
+		$columns = ['names' => [], 'types' => []];
+		foreach ((new SqliteCatalogue(db: $this->db))->columns(fullTableName: $fullTableNameLower) as $column) {
+			$columns['names'][strtolower($column['column_name'])] = true;
+			$columns['types'][strtolower($column['column_name'])] = $column['data_type'];
+		}
+
+		return $columns;
+	}//end sqliteTableColumns()
+
+	/**
+	 * A table's column names and types from information_schema, in one query.
+	 *
+	 * Table_name is compared as stored (magic tables are created lower-case).
+	 * Wrapping that column in a function keeps PostgreSQL from using the
+	 * catalog index, so each lookup walked the columns of every table
+	 * (89k columns over 1.7k magic tables: 18-33 ms against 3-4 ms).
+	 *
+	 * @param string $fullTableNameLower The column caches' key.
+	 *
+	 * @return array{names: array<string, true>, types: array<string, string>} The columns.
+	 *
+	 * @throws \Exception If the query fails.
+	 */
+	private function informationSchemaColumns(string $fullTableNameLower): array {
 		$sql = 'SELECT LOWER(column_name) AS col, LOWER(data_type) AS col_type FROM information_schema.columns
                 WHERE table_name = ? AND ' . $this->catalogueScope();
 
 		$stmt = $this->db->prepare($sql);
 		$stmt->execute([$fullTableNameLower]);
 
-		// Cache all columns for this table.
-		$names = [];
-		$types = [];
+		$columns = ['names' => [], 'types' => []];
 		while (($row = $stmt->fetch()) !== false) {
-			$names[$row['col']] = true;
-			$types[$row['col']] = (string)($row['col_type'] ?? '');
+			$columns['names'][$row['col']] = true;
+			$columns['types'][$row['col']] = (string)($row['col_type'] ?? '');
 		}
 
-		self::$columnExistsCache[$fullTableNameLower] = $names;
-		self::$columnTypeCache[$fullTableNameLower] = $types;
-
-		// No columns means no table yet; only a real table's columns are shared.
-		if ($names !== []) {
-			$this->catalogue()->set(kind: 'columns', table: $fullTableNameLower, value: ['names' => $names, 'types' => $types]);
-		}
-
-		return $fullTableNameLower;
-	}//end loadTableColumnCache()
+		return $columns;
+	}//end informationSchemaColumns()
 
 	/**
 	 * Read the catalogue of every table of the given register+schema pairs at once.
