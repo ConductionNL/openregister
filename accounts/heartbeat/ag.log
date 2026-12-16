@@ -1135,3 +1135,5 @@
 2026-12-16T21:24:51Z ag-7 end main-green-portaliq waits on portaliq#4646
 2026-12-16T21:25:16Z ag-7 end ci-consolidate waits on dossiq#10012 CI
 2026-12-16T21:29:22Z ag-7 end or-phpunit-failures #16379 coupling fix, aligned with #16382
+2026-12-16T21:26:10Z ag-2 start
+2026-12-16T21:28:08Z ag-2 end red-pr-c fixed 1, closed 0, withdrawn 0
