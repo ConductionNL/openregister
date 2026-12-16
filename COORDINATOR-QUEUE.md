@@ -22363,3 +22363,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T18:32:44Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf)
 
 - 2026-12-16 jc-8: root cause of today's fleet-wide "Failed to enable required additional app 'integriq'" (E2E + Newman on dossiq, decidiq, learniq, launchpad, buildiq, openregister): the install log says `App "Integriq" cannot be installed ... PHP 8.4 or higher is required.` integriq main now requires PHP 8.4, while the E2E/Newman jobs in the shared quality workflow run PHP 8.3. Fix: run those jobs on PHP 8.4 (ConductionNL/.github quality.yml), or have integriq accept 8.3. Evidence: openregister run 49798138670, job 153602873840.
+- 2026-12-16T18:34:33Z ovf-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_01A35rncQb4gLgXMMySY65uv)
