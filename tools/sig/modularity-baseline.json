@@ -1274,7 +1274,7 @@
   "lib/Service/SystemOperationContext.php",
   "lib/Service/TableDeletionOptions.php",
   "lib/Service/TenantKeyService.php",
-  "lib/Service/TmloServiceInterface.php",
+  "lib/Kernel/Contracts/Core/TmloServiceInterface.php",
   "lib/Service/TranslationSearch.php",
   "lib/Service/TranslationStatusServiceInterface.php",
   "lib/Service/UrnServiceInterface.php",
