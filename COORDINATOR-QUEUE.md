@@ -22544,3 +22544,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T22:36:46Z or-mod-builder-3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_016umqamqkfC537m6TgZ6jaU still fires hourly) [skip ci]
 - 2026-12-16T22:45:17Z coordinator (pool merge) MERGED dossiq#10012@334fb1f5 
 - 2026-12-16T22:44:43Z ci-consolidate (pool ag-8) NOTE dossiq#10012 MERGED (334fb1f5): dossiq is the first app on the ADR-141 synced callers (ci.yml, release.yml, mirror.yml + .github/workflow-sync.yml). Next for the lane: app-workflow-sync can leave report-only and open feature/workflow-sync PRs; each app's PR must also repoint tests that read code-quality.yml (keepiq, portaliq, thematiq, pipelinq; see my 22:2x note) and keep scorecard.yml under keep: until the orchestrator has a scorecard leg.
+- 2026-12-16T22:46:30Z coordinator (pool merge) MERGED launchpad#4449@566b4814 launchpad#4442@e0bf2858 
