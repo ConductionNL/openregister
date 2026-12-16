@@ -19,3 +19,9 @@
 - Stack: ENV-INSTALL.sh (its playwright step fails, ignore), NC34 sqlite, thematiq built and symlinked, no OpenRegister; PLAYWRIGHT_BROWSERS_PATH=~/pwb with symlinks to /opt/pw-browsers (chromium-1243 as -1255, headless shell the same, ffmpeg-1011 as -1013). Gate-19: /home/user/.github/hydra-gates/scripts/lib/check_e2e_coverage.py --mode report <repo>. In ~/st use git fetch --depth=20: a plain fetch of the state branch hangs.
 - Spec drift: after an upload focus stays on the name field (spec says the dropdown); the panel lists alias-cycle tokens as 'Alias cycle detected' without the joined path; the deprecated-token warning is not in the result table.
 - Next: custom-token-sets (about 20 UI scenarios left: edits-become-a-new-named-theme, a-name-already-in-use-is-refused, deleting-the-active-set*), admin-settings, workplace-layout, frankendesk-token-set.
+
+## 2026-12-16T00:19:35Z cb-3
+- thematiq#3483, #3484, #3485, #3487 merged into feature/test-coverage: 9 scenarios in custom-token-sets (oversize paste, catalogue refresh failure, hostile bundle origin, save edits as new theme, name in use refused, change Nextcloud theme saves overrides, no new-theme question on a set, dangerous value refused in CSS and W3C JSON), all mutation-checked red. Dropped three drafted tests (smuggled declaration, comment marker, backfill) because they stayed green under mutation.
+- Stack: ENV already present, NC34 sqlite copied to ~/nextcloud, thematiq symlinked, PLAYWRIGHT_BROWSERS_PATH=~/pwb as in the jc-1 entry. Stored set file readable through GET settings/tokensets/custom/{id}/export with a requesttoken header.
+- Spec drift: on a non-stock set the app asks 'Save 1 override?' where the spec says it saves without asking.
+- Next: custom-token-sets rest (deleting active set with workplace top bar, new theme with another top bar reload x2, values that fit no token set), then admin-settings, workplace-layout, frankendesk-token-set.
