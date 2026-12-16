@@ -1,1 +1,1 @@
-2026-12-16T17:22:35Z humaniq#1587 CI; E2E 9 reds triaged (queue 2026-12-16T17:22:35Z), need a stack run
+2026-12-16T17:35:44Z humaniq#1587 CI (now also CAO seed + bhv wait); then dialog-shell via nextcloud-vue dev bump, transition specs on pgsql
