@@ -2835,6 +2835,8 @@ components:
       - ".*/lib/Service/Operations/MaintenanceModeService[.]php"
       - ".*/lib/Service/Operations/MaintenanceModeServiceInterface[.]php"
       - ".*/lib/Service/Operations/MovedJobState[.]php"
+      - ".*/lib/Service/Operations/OperationsJobControlInterface[.]php"
+      - ".*/lib/Service/Operations/OperationsJobRunsInterface[.]php"
       - ".*/lib/Service/Operations/OperationsJobsService[.]php"
       - ".*/lib/Service/Operations/OperationsJobsServiceInterface[.]php"
       - ".*/lib/Service/Operations/OperationsRunNowServices[.]php"
