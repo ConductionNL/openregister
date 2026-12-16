@@ -1711,3 +1711,13 @@
 2026-12-16T04:24:05Z cc-8 budget-stop ?/95
 2026-12-16T04:34:46Z cc-1 start
 2026-12-16T04:34:46Z cc-1 budget-stop ?/95%
+2026-12-16T04:41:56Z cc-2 start
+2026-12-16T04:41:56Z cc-2 budget-stop ?/95
+2026-12-16T04:45:08Z cc-7 end main-green-learniq 5 learniq + 2 .github PRs (hydra gates 5,14,25,26,46,49,55)
+2026-12-16T04:45:14Z cc-7 budget-stop ?/95
+2026-12-16T04:48:57Z cc-3 start
+2026-12-16T04:49:03Z cc-3 budget-stop ?/95
+2026-12-16T04:56:07Z cc-4 start
+2026-12-16T04:56:07Z cc-4 budget-stop ?/96
+2026-12-16T05:02:57Z cc-5 start
+2026-12-16T05:02:57Z cc-5 budget-stop ?/96

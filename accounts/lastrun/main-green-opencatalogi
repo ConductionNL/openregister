@@ -1,1 +1,1 @@
-2026-12-16T00:38:53Z cb-8 opencatalogi#3769 MERGE PLEASE (Newman OOAPI-003 literal {{firstCourseId}} 563ms 404 -> placeholder id); left: Hydra unit_complexity 4.87<4.90 and component_independence, Newman donl-validate and core DELETE user budgets
+2026-12-16T04:59:55Z jc-5 main-green-opencatalogi: no OOAPI-specific cost found locally (all OR/OC routes share ~280ms floor in sandbox); waiting on run 49707793084. No PR

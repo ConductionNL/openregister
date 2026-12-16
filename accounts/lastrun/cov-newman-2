@@ -1,1 +1,1 @@
-2026-12-16T01:39:15Z cb-2 no stack built: cov-newman-2 apps mined (keepiq 347/348 routes, planninq leftovers need dossiq installed, dossiq flows red on sqlite); week budget 91% so no full multi-repo stack run; left for Opus/full-hour run
+2026-12-16T04:51:10Z ag-5 stack built (env-install + NC34 sqlite + keepiq with local php min-version patch 8.3.37->8.3.0 since sandbox php is 8.3.6); keepiq flows collection 118 req/235 assert green locally; no depth gap added, no code pushed. Next: planninq/dossiq leftovers need dossiq installed
