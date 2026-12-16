@@ -207,3 +207,5 @@ openregister cloud/t14-handoff-routes superseded: HandoffController availability
 openregister cloud/b12-read-cache-bundles superseded: GetObject already takes its sources as a bundle (GetObjectSources) on feature/refactoring (branch-triage-or cc-7)
 openregister cloud/k13-phpmd-coupling superseded: OrganisationHaltService reads appConfig/audit through records on feature/refactoring; TaskForm withNativeFields coupling tweak not needed (PHPMD ratchet tracked elsewhere) (branch-triage-or cc-7)
 openregister cloud/k13-phpmd-coupling-main duplicate of cloud/k13-phpmd-coupling, superseded the same way (branch-triage-or cc-7)
+openregister cloud/r38-toolgrantset superseded: ToolGrantSet already has value-object methods over ToolGrantCoordinates (has/with/without) on feature/refactoring (branch-triage-or cc-7)
+openregister cloud/q27-linked-entity superseded: LinkedEntityService already takes EntityLink value objects (addLink/removeLink/addLinkToRegister/addLinkToSchema) on feature/refactoring (branch-triage-or cc-7)
