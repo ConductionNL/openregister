@@ -1614,3 +1614,4 @@
 2026-12-16T00:48:11Z cc-7 end main-green-openregister PR #16259 ratchet component rows
 2026-12-16T00:48:46Z cc-3 start
 2026-12-16T00:48:57Z cc-7 end perf-stackiq-n1 + perf-thematiq-d1 checks, nothing new
+2026-12-16T01:10:20Z cc-3 end cov-pw-hermiq 2/7 tool-grant-matrix verified on branch, not merged
