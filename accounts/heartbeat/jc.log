@@ -395,3 +395,15 @@
 2026-12-16T12:46:41Z jc-8 end main-green-stackiq analysed, no PR (gate-26/106 need a spec or decision)
 2026-12-16T12:50:45Z jc-8 end main-green-learniq main run queued, no PR
 2026-12-16T13:25:14Z jc-4 end main-green-pipelinq pipelinq#5319 #5320 #5321 opened
+2026-12-16T12:54:21Z jc-5 start
+2026-12-16T12:59:26Z jc-5 end red-pr-a fixed 2, merged-main 1, closed 1 (openregister#16366 #13609 #14064 #13820)
+2026-12-16T12:59:50Z jc-5 idle (remaining free lanes: main-green-* wait on queued main runs, php84-* drafts blocked on Dockerfile decision, n1/d1 lists exhausted)
+2026-12-16T13:05:30Z jc-7 start
+2026-12-16T13:12:27Z jc-8 start
+2026-12-16T13:17:32Z jc-8 end main-green-opencatalogi opencatalogi#3779 opened (Newman login-cost reds), route-cost reds remain
+2026-12-16T13:19:01Z jc-8 end php84-ci .github#1087 opened
+2026-12-16T13:22:46Z jc-1 start
+2026-12-16T13:23:38Z jc-1 end php84-hermiq blocked on Dockerfile base decision, waiting file written for hermiq/keepiq/learniq
+2026-12-16T13:24:08Z jc-1 end red-pr-b fixed 0, closed 0, withdrawn 0 (holds stale, no red left)
+2026-12-16T13:24:56Z jc-1 end ovf-n1 pipelinq quote findings already fixed on main, no PR
+2026-12-16T13:25:11Z jc-1 idle (php84 Dockerfile-blocked, red-pr-b and ovf-n1 found nothing, remaining lanes recently checked empty)

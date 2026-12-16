@@ -1,1 +1,1 @@
-2026-12-16T11:12:43Z hermiq#2441 draft (Dockerfile base image decision, same as decidiq#3065) (ag-6)
+2026-12-16T13:23:38Z jc-1 Dockerfile base image: template .github#928 (app-deploy) still unmerged, nc33 image is PHP 8.3, nc34/35 ship 8.5; PR is draft until the template decision
