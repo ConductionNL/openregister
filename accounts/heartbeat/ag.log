@@ -1035,3 +1035,5 @@
 2026-12-16T18:02:24Z ag-7 end coordinator 5 decisions, new lane perf-ncvue-dashboard-cond
 2026-12-16T18:05:27Z ag-7 end merge-b none conflicting, 8.4 caller line on keepiq#2283 dossiq#10023
 2026-12-16T18:13:48Z ag-7 end merge-c ds#1558 resolved, 2 reds fixed, 8.4 line on decidiq/learniq/buildiq
+2026-12-16T18:08:34Z ag-8 start
+2026-12-16T18:13:37Z ag-8 end merge-a merged 8, 4 branches updated
