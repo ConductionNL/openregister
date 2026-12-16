@@ -153,6 +153,9 @@
 2026-12-15T23:45:08Z jc-4 end main-green-pipelinq waiting on merges of open fix PRs
 2026-12-16T00:01:40Z jc-2 end cov-pw-portaliq portaliq#4633 merged (+2 scenarios)
 2026-12-15T23:53:49Z jc-5 start
+2026-12-16T00:15:09Z jc-5 end cov-pw-shillinq 3 scenarios in shillinq#3985 #3986, findings logged
 2026-12-15T23:54:53Z jc-8 end modularity-builder-b3 Y09 slice 1 pushed unmerged (cloud/mod-Y09-lifecycle-handoffs): new Kernel contract trips testPhpReaderAgreesWithTheScript, see queue
 2026-12-15T23:58:06Z jc-6 start
 2026-12-16T00:05:01Z jc-7 start
+2026-12-16T00:11:37Z jc-8 start
+2026-12-16T00:15:17Z jc-8 end merge-a VERIFIED hermiq#2413 conflict resolved
