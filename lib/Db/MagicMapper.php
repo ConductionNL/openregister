@@ -2453,35 +2453,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function unionBatchArms(MagicUnionBatch $batch, ?array $columns): array {
 		$projectedColumns = $this->unionBatchProjectedColumns(batch: $batch, columns: $columns);
 		$parts            = [];
-		foreach ($this->unionBatchTables(batch: $batch) as [$tableName, $pair]) {
-			$arm = new MagicUnionArm(tableName: $tableName, query: $batch->query, schema: $pair['schema'], register: $pair['register']);
-			$arm->allPropertyColumns = ($columns ?? []);
-			$arm->metadataOnly       = ($columns === null);
-			$arm->projectedColumns   = $projectedColumns;
-			$parts[] = $this->buildUnionSelectPart(arm: $arm);
+		foreach ($batch->registerSchemaPairs as $pair) {
+			$tableName = $this->unionTableForPair(pair: $pair);
+			if ($tableName !== null) {
+				$arm = new MagicUnionArm(tableName: $tableName, query: $batch->query, schema: $pair['schema'], register: $pair['register']);
+				$arm->allPropertyColumns = ($columns ?? []);
+				$arm->metadataOnly       = ($columns === null);
+				$arm->projectedColumns   = $projectedColumns;
+				$parts[] = $this->buildUnionSelectPart(arm: $arm);
+			}
 		}
 
 		return $parts;
 	}//end unionBatchArms()
-
-	/**
-	 * The register+schema pairs of a batch that have a table, each with its table name, in batch order.
-	 *
-	 * @param MagicUnionBatch $batch The batch.
-	 *
-	 * @return array<int, array{0: string, 1: array}> [table name, pair] tuples.
-	 */
-	private function unionBatchTables(MagicUnionBatch $batch): array {
-		$tables = [];
-		foreach ($batch->registerSchemaPairs as $pair) {
-			$tableName = $this->unionTableForPair(pair: $pair);
-			if ($tableName !== null) {
-				$tables[] = [$tableName, $pair];
-			}
-		}
-
-		return $tables;
-	}//end unionBatchTables()
 
 	/**
 	 * The batch's query with only the orderings on columns it projects: a column of another batch is null in all of its rows.
