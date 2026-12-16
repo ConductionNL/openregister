@@ -82,3 +82,11 @@ Build order:
 4. the workspace-demo pin.
 
 Prove each in the cloud, with screenshots against the boards at 1600 and 390 px.
+
+## Parallel thematiq lanes (coordinator, 16 Dec 2026)
+`thematiq-css-consolidation` and `thematiq-inheritance` (both priority 1) also change thematiq's CSS. Before touching thematiq's login or sign-in CSS:
+- read their logs or leases and their open PRs;
+- build on main after their merges, or on their branch if it's still open;
+- never edit the same lines in parallel.
+
+If they move or rename the sign-in files, follow the new location.
