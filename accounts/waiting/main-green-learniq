@@ -1,2 +1,1 @@
-2026-12-16T04:45:08Z waiting on merges of learniq#3448 #3463-#3467 and .github#1078 #1079 (CI queued); then main full run; gate-7 IDOR review is the next real work
-2026-12-16T04:45:53Z note: .github ShellCheck red on every PR since 15 Dec 10:24Z (stable shellcheck 0.12.0, 158 SC2337/SC2336 repo-wide), not .github#1078/#1079's; needs its own pin-or-fix lane
+2026-12-16T06:23:15Z main push run queued/pending on GitHub runners since 04:3x-05:09Z, nothing red to fix

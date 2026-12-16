@@ -275,6 +275,7 @@
 2026-12-16T04:43:43Z jc-4 start
 2026-12-16T04:54:06Z jc-5 start
 2026-12-16T04:57:57Z jc-6 start
+2026-12-16T05:18:23Z jc-6 end main-green-dossiq dossiq#10006 phpmd 21->15
 2026-12-16T04:59:21Z jc-4 end main-green-opencatalogi #3771 opened
 2026-12-16T04:59:52Z jc-8 end thin-kernel-interfaces 3 merged (#16337-#16339), 49 left
 2026-12-16T04:59:55Z jc-5 end main-green-opencatalogi no PR, waiting on main run 49707793084
@@ -286,3 +287,44 @@
 2026-12-16T05:10:45Z jc-7 checked ovf-n1 integriq-n1 or-n1: nothing new
 2026-12-16T05:10:34Z jc-4 end main-green-opencatalogi #3771; end env-sweep-shared-r1 nextcloud-vue#3594
 2026-12-16T05:10:58Z jc-4 end main-green-integriq waiting on merges
+2026-12-16T05:12:02Z jc-8 start
+2026-12-16T05:12:30Z jc-8 end ci-consolidate .github#1067 still open
+2026-12-16T05:12:49Z jc-8 end bench no new MEASURE request
+2026-12-16T05:40:04Z jc-8 end modularity-builder-b4 Y46 slices 1-2 merged (#16343 #16356)
+2026-12-16T05:45:34Z jc-8 end main-green-dossiq dossiq#10008 #10009 MERGE PLEASE
+2026-12-16T05:44:18Z jc-7 end thin-kernel-interfaces merged 16, 33 left
+2026-12-16T05:44:14Z jc-4 start
+2026-12-16T06:24:19Z jc-4 end cov-pw-openregister-3 6 scenarios covered, openregister#16361 #16362 #16363 merged into feature/test-coverage
+2026-12-16T05:45:58Z jc-8 end integriq-n1 nothing new
+2026-12-16T05:45:58Z jc-8 end ovf-n1 nothing new
+2026-12-16T05:46:28Z jc-7 end thin-kernel-interfaces 17 merged this run, 32 left
+2026-12-16T05:54:03Z jc-5 start
+2026-12-16T05:58:08Z jc-6 start
+2026-12-16T06:02:54Z jc-5 end cov-pw-openregister-2 no test added, zoeken-filteren UI exhausted
+2026-12-16T06:05:11+00:00 jc-7 start
+2026-12-16T06:12:04Z jc-8 start
+2026-12-16T06:29:48Z jc-6 end cov-pw-keepiq keepiq#2278 secret-requests e2e 239->250 covered, PR open
+2026-12-16T06:44:02Z jc-4 start
+2026-12-16T06:59:05Z jc-4 end env-green-launchpad-frontend frontend green locally on de46d67, nothing to fix; waiting for CI run
+2026-12-16T06:46:13Z jc-8 end main-green-dossiq dossiq#10011 MERGE PLEASE (6 phpmd classes)
+2026-12-16T06:54:48Z jc-7 end merge-unblock-1216 all 4 items handled: #15978 mergeable+MERGE PLEASE, filinq#2879 buildiq#2444 CodeQL fixed at source, launchpad#4395 brought up, portaliq#4570 hermiq#2387 closed superseded, dossiq#9936 dependabot recreate, dossiq#10008/10009 ready
+2026-12-16T06:59:48Z jc-4 end main-green-keepiq nothing actionable (main CI run pending 2h+, in-flight PRs merged)
+2026-12-16T07:00:05Z jc-4 end run: main CI runs pending 2h+ on launchpad/keepiq/versioniq, no actionable lane; notified owner
+2026-12-16T07:05:12Z jc-7 start
+2026-12-16T07:11:50Z jc-8 start
+2026-12-16T07:18:02Z jc-7 end merge-b VERIFIED launchpad#4433 dossiq#10011 stackiq#2788
+2026-12-16T07:22:45Z jc-1 start
+2026-12-16T07:48:30Z jc-1 end cov-pw-shillinq-2 1 test merged shillinq#3996, 2 app gaps logged
+2026-12-16T07:23:07Z jc-7 end main-green-versioniq locally green, waits on queued main run
+2026-12-16T07:30:29Z jc-7 end thematiq-inheritance 3.1a dark generator resolves the chain (thematiq#3495 13e6a8db)
+2026-12-16T07:37:11Z jc-7 end thematiq-inheritance 3.1b contrast audit resolves the chain (thematiq#3495 118348c)
+2026-12-16T07:40:52Z jc-7 end merge-a VERIFIED integriq#4868 openregister#16365
+2026-12-16T07:42:39Z jc-7 end merge-c VERIFIED buildiq#2447
+2026-12-16T07:42:23Z jc-8 end env-sweep-shared-r1 pin bumps dev.136: pipelinq#5307 dossiq#10013 stackiq#2789 portaliq#4644 launchpad#4435
+2026-12-16T07:43:19Z jc-7 end merge-c VERIFIED design-system#1530
+2026-12-16T07:44:53Z jc-8 end merge-b launchpad#4378 VERIFIED, portaliq#4519 closed superseded, stackiq#2733 left (60-file conflict)
+2026-12-16T07:45:20Z jc-8 end run: env-sweep-shared-r1 pin bumps (5 PRs), merge-b launchpad#4378 VERIFIED + portaliq#4519 closed; main-green filinq/openregister/hermiq wait on queued main runs
+2026-12-16T07:54:04Z jc-5 start
+2026-12-16T07:54:22Z jc-5 lane cov-pw-thematiq
+2026-12-16T08:05:17Z jc-7 start
+2026-12-16T08:12:35Z jc-8 start

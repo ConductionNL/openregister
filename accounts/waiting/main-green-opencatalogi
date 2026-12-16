@@ -1,1 +1,1 @@
-2026-12-16T08:13:49Z opencatalogi#3771 CI green except Newman [budget] (donl-validate, OOAPI courses, listings PUT, cloud/users); merge #3771 then per-route perf
+2026-12-16T07:21:40Z waiting on opencatalogi#3771 (floor fix, checks running); other main reds: Newman [budget] on OpenRegister GET objects/29/139 100 ms (OR route cost, 12 hits) and ~8 E2E specs (data-file-import-failure-alert, federation-directory, harvest-feed, harvest-observability, organisations-page, publication-detail-for-the-portal, publication-schedule-guards) from main run 49707793084; needs a built stack

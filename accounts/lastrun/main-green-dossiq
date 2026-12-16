@@ -1,1 +1,1 @@
-2026-12-16T02:50:20Z ag-7 dossiq#10004 psalm 12 -> 0 MERGE PLEASE; #9981-#9985 merged
+2026-12-16T06:46:13Z jc-8 dossiq#10011 MERGE PLEASE (phpmd: TermijnController coupling + 5 class complexity); with #10006-10010 the phpmd list is empty; one unrelated unit red seen: StatusTypePaletteTest Nieuw board colour

@@ -1723,3 +1723,51 @@
 2026-12-16T05:02:57Z cc-5 budget-stop ?/96
 2026-12-16T05:10:00Z cc-6 start
 2026-12-16T05:10:00Z cc-6 budget-stop ?/96%
+2026-12-16T05:17:02Z cc-7 start
+2026-12-16T05:17:02Z cc-7 budget-stop ?/96
+2026-12-16T05:23:49Z cc-8 start
+2026-12-16T05:23:49Z cc-8 budget-stop ?/96
+2026-12-16T05:34:51Z cc-1 start
+2026-12-16T05:34:51Z cc-1 budget-stop ?/96
+2026-12-16T05:41:57Z cc-2 start
+2026-12-16T05:41:57Z cc-2 budget-stop ?/96
+2026-12-16T05:49:03Z cc-3 start
+2026-12-16T05:49:03Z cc-3 budget-stop ?/96
+2026-12-16T05:56:04Z cc-4 start
+2026-12-16T05:56:04Z cc-4 budget-stop ?/96
+2026-12-16T06:02:56Z cc-5 start
+2026-12-16T06:02:56Z cc-5 budget-stop ?/96
+2026-12-16T06:10:03Z cc-6 start
+2026-12-16T06:10:03Z cc-6 budget-stop ?/96
+2026-12-16T06:17:01Z cc-7 start
+2026-12-16T06:17:01Z cc-7 budget-stop ?/96
+2026-12-16T06:23:49Z cc-8 start
+2026-12-16T06:23:49Z cc-8 budget-stop ?/97
+2026-12-16T06:34:55Z cc-1 start
+2026-12-16T06:34:55Z cc-1 budget-stop ?/97
+2026-12-16T06:41:52Z cc-2 start
+2026-12-16T06:41:52Z cc-2 budget-stop ?/97
+2026-12-16T06:49:05Z cc-3 start
+2026-12-16T06:49:05Z cc-3 budget-stop ?/97
+2026-12-16T06:56:04Z cc-4 start
+2026-12-16T06:56:04Z cc-4 budget-stop ?/97
+2026-12-16T07:03:13Z cc-5 start
+2026-12-16T07:03:13Z cc-5 budget-stop ?/97
+2026-12-16T07:10:21Z cc-6 start
+2026-12-16T07:10:21Z cc-6 budget-stop ?/97
+2026-12-16T07:16:58Z cc-7 start
+2026-12-16T07:16:58Z cc-7 budget-stop ?/97
+2026-12-16T07:24:13Z cc-8 start
+2026-12-16T07:24:13Z cc-8 budget-stop ?/97
+2026-12-16T07:35:17Z cc-1 start
+2026-12-16T07:35:17Z cc-1 budget-stop ?/97
+2026-12-16T07:41:58Z cc-2 start
+2026-12-16T07:41:58Z cc-2 budget-stop ?/97
+2026-12-16T07:49:04Z cc-3 start
+2026-12-16T07:50:14Z cc-3 end build-keepiq released (jc-4 active on it; cc week 97%, no stack lane started)
+2026-12-16T07:55:55Z cc-4 start
+2026-12-16T07:55:55Z cc-4 budget-stop ?/98%
+2026-12-16T08:02:56Z cc-5 start
+2026-12-16T08:02:56Z cc-5 budget-stop ?/98%
+2026-12-16T08:10:07Z cc-6 start
+2026-12-16T08:10:07Z cc-6 budget-stop ?/98
