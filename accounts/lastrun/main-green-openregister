@@ -1,1 +1,1 @@
-2026-12-16T23:00:17Z ag-6 checked, #16368 merged, CI still queued on #16373/#16380
+2026-12-16T23:37:57Z jc-6 main-green-openregister: phpstan throws fixed on openregister#16380; 60 phpstan Kernel-contract errors need decision
