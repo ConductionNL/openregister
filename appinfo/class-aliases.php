@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 69221,
+	'jsonSize' => 70076,
 	'entries'  => [
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\ReportRenderJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\ReportRenderJob', 'eager' => false, 'service' => true],
@@ -32,6 +32,8 @@ return [
 		'OCA\\OpenRegister\\Service\\Aggregation\\ThresholdEvaluationService' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Aggregation\\ThresholdEvaluationService', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Aggregation\\TimeseriesDateBucketValidator' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Aggregation\\TimeseriesDateBucketValidator', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Aggregation\\TimeseriesRequestValidator' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Aggregation\\TimeseriesRequestValidator', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\AnonymousEvaluationContext' => ['class' => 'OCA\\OpenRegister\\Kernel\\Context\\AnonymousEvaluationContext', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Audit\\PurposeRefusedException' => ['class' => 'OCA\\OpenRegister\\Exception\\PurposeRefusedException', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\DashboardService' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\DashboardService', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ExampleSet\\ExampleSetViews' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\ExampleSet\\ExampleSetViews', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Geo\\GeoFeatureCollectionBuilder' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Geo\\GeoFeatureCollectionBuilder', 'eager' => false, 'service' => true],
@@ -55,6 +57,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Integration\\ContactSearch' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Integration\\ContactSearch', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MapsOverviewService' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\MapsOverviewService', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MetricsService' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\MetricsService', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\OrganisationContext' => ['class' => 'OCA\\OpenRegister\\Kernel\\Context\\OrganisationContext', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Quality\\DedupCreatePolicy' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Quality\\DedupCreatePolicy', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Quality\\DismissedPairStore' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Quality\\DismissedPairStore', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Quality\\DuplicateDetectionService' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Quality\\DuplicateDetectionService', 'eager' => true, 'service' => true],
@@ -67,6 +70,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Search\\PlaceholderResolver' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Search\\PlaceholderResolver', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Search\\PropertySearchProfile' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Search\\PropertySearchProfile', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Search\\SearchIndexMaintenance' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Search\\SearchIndexMaintenance', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\SystemOperationContext' => ['class' => 'OCA\\OpenRegister\\Kernel\\Context\\SystemOperationContext', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\VectorizationService' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\VectorizationService', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Vectorization\\Handlers\\EmbeddingGeneratorHandler' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Vectorization\\Handlers\\EmbeddingGeneratorHandler', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Vectorization\\Handlers\\PgVectorPlatform' => ['class' => 'OCA\\OpenRegister\\Search\\Service\\Vectorization\\Handlers\\PgVectorPlatform', 'eager' => false, 'service' => true],
@@ -366,6 +370,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Mcp\\McpToolsService' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Mcp\\McpToolsService', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Mcp\\ToolRegistryFacade' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Mcp\\ToolRegistryFacade', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ToolRegistry' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\ToolRegistry', 'eager' => true, 'service' => true],
+		'OCA\\OpenRegister\\Service\\WriteCause' => ['class' => 'OCA\\OpenRegister\\Kernel\\Context\\WriteCause', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Tool\\AbstractTool' => ['class' => 'OCA\\OpenRegister\\Mcp\\Tool\\AbstractTool', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Tool\\AgentTool' => ['class' => 'OCA\\OpenRegister\\Mcp\\Tool\\AgentTool', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Tool\\ApplicationTool' => ['class' => 'OCA\\OpenRegister\\Mcp\\Tool\\ApplicationTool', 'eager' => false, 'service' => true],

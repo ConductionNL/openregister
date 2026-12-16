@@ -226,6 +226,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Aggregation\\ThresholdEvaluationService', 'OCA\\OpenRegister\\Service\\Aggregation\\ThresholdEvaluationService');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Aggregation\\TimeseriesDateBucketValidator', 'OCA\\OpenRegister\\Service\\Aggregation\\TimeseriesDateBucketValidator');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Aggregation\\TimeseriesRequestValidator', 'OCA\\OpenRegister\\Service\\Aggregation\\TimeseriesRequestValidator');
+	class_alias('OCA\\OpenRegister\\Kernel\\Context\\AnonymousEvaluationContext', 'OCA\\OpenRegister\\Service\\AnonymousEvaluationContext');
+	class_alias('OCA\\OpenRegister\\Exception\\PurposeRefusedException', 'OCA\\OpenRegister\\Service\\Audit\\PurposeRefusedException');
 	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Value\\ChatMessageRequest', 'OCA\\OpenRegister\\Service\\ChatMessageRequest');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\ChatService', 'OCA\\OpenRegister\\Service\\ChatService');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ContextRetrievalHandler', 'OCA\\OpenRegister\\Service\\Chat\\ContextRetrievalHandler');
@@ -356,6 +358,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskPoolRecipientResolver', 'OCA\\OpenRegister\\Service\\Notification\\TaskPoolRecipientResolver');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TokenBucket', 'OCA\\OpenRegister\\Service\\Notification\\TokenBucket');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\UnsubscribeHeaders', 'OCA\\OpenRegister\\Service\\Notification\\UnsubscribeHeaders');
+	class_alias('OCA\\OpenRegister\\Kernel\\Context\\OrganisationContext', 'OCA\\OpenRegister\\Service\\OrganisationContext');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Party\\PartyNotificationService', 'OCA\\OpenRegister\\Service\\Party\\PartyNotificationService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\PendingExtractionWalk', 'OCA\\OpenRegister\\Service\\PendingExtractionWalk');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\PresenceService', 'OCA\\OpenRegister\\Service\\PresenceService');
@@ -373,6 +376,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Search\\PropertySearchProfile', 'OCA\\OpenRegister\\Service\\Search\\PropertySearchProfile');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Search\\SearchIndexMaintenance', 'OCA\\OpenRegister\\Service\\Search\\SearchIndexMaintenance');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\Sharing\\AccessLinkReader', 'OCA\\OpenRegister\\Service\\Sharing\\AccessLinkReader');
+	class_alias('OCA\\OpenRegister\\Kernel\\Context\\SystemOperationContext', 'OCA\\OpenRegister\\Service\\SystemOperationContext');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\TextExtractionService', 'OCA\\OpenRegister\\Service\\TextExtractionService');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\TextExtraction\\DocumentBodyParser', 'OCA\\OpenRegister\\Service\\TextExtraction\\DocumentBodyParser');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\TextExtraction\\DocumentContentReader', 'OCA\\OpenRegister\\Service\\TextExtraction\\DocumentContentReader');
@@ -421,6 +425,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\WebPush\\WebPushService', 'OCA\\OpenRegister\\Service\\WebPush\\WebPushService');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Webhook\\CloudEventFormatter', 'OCA\\OpenRegister\\Service\\Webhook\\CloudEventFormatter');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Webhook\\WebhookInterceptionCache', 'OCA\\OpenRegister\\Service\\Webhook\\WebhookInterceptionCache');
+	class_alias('OCA\\OpenRegister\\Kernel\\Context\\WriteCause', 'OCA\\OpenRegister\\Service\\WriteCause');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\AbstractTool', 'OCA\\OpenRegister\\Tool\\AbstractTool');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\AgentTool', 'OCA\\OpenRegister\\Tool\\AgentTool');
 	class_alias('OCA\\OpenRegister\\Mcp\\Tool\\ApplicationTool', 'OCA\\OpenRegister\\Tool\\ApplicationTool');
