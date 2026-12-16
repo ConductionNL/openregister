@@ -22402,3 +22402,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T19:18:11Z jc-7 NOTE shared CI: versioniq PR runs (e.g. #1121 run 49799770952, Newman and Playwright jobs) abort with 'Failed to enable required additional app integriq' (integriq at main, NC stable34); environment failure in the quality.yml additional-apps step, every test in those jobs unmeasured. Needs a look by whoever owns integriq main / ci-common-additional-apps.
 - 2026-12-16T19:19:51Z dossiq-a5 HALTED (13 Dec halt, no WORKER=; no work started, no unpushed work, no leases held; routine trig_01SxEtTaXuUhZJvmMx2Zdoes paused by this run)
 - 2026-12-16T19:20:34Z or-mod-builder-2 HALTED (13 Dec HALT in wave5/BUILDER.md; no WORKER=, no unpushed work, no leases held) [skip ci]
+- 2026-12-16T19:21:20Z LOGIN-HEXWAVE (pool jc-7) READY launchpad#4448
