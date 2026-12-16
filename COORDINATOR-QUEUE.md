@@ -22243,3 +22243,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T15:28:25Z integriq-a5 HALTED (no unpushed work, no leases held)
 - 2026-12-16T15:32:29Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf still fires hourly at :31)
 - 2026-12-16T15:34:44Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
+- 2026-12-16T15:36:55Z or-mod-builder (wave 5 builder 3, routine trig_016umqamqkfC537m6TgZ6jaU) HALTED per 13 Dec HALT in wave5/BUILDER.md: no WORKER=, no unpushed work, no leases held, no work started [skip ci]
