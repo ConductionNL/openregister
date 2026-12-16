@@ -63,6 +63,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
@@ -551,7 +552,9 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		// MagicMapperFindAcrossAllMagicTablesAccessControlTest.
 		$searchHandler = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class);
 		$searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			static function (IQueryBuilder $qb, MagicReadTable $table, ReadPosture $posture): void {
+			static function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
 				$schema = $table->schema;
 				$_rbac = $posture->rbac;
 				$_multitenancy = $posture->multitenancy;

@@ -69,6 +69,7 @@ use ReflectionClass;
 use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
@@ -392,8 +393,7 @@ class OrganisationContextTenancyTest extends TestCase {
 				$qb = $this->db->getQueryBuilder();
 				$qb->select('t._uuid')->from('t', 't');
 				$this->searchHandler()->applyAccessControlToQuery(
-					qb: $qb,
-					table: new MagicReadTable(schema: $this->schema(read: $read)),
+					run: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(schema: $this->schema(read: $read))),
 					posture: new ReadPosture(rbac: ($query['_rbac'] ?? true), multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false)
 				);
 				return $this->uuids(qb: $qb);

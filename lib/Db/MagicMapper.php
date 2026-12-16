@@ -196,6 +196,7 @@ use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * Dynamic Schema-Based Table Management Service
@@ -5111,8 +5112,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		// (existence is not leaked).
 		if ($_rbac === true || OrganisationContext::multitenancy(requested: $_multitenancy) === true) {
 			$this->searchHandler->applyAccessControlToQuery(
-				qb: $qb,
-				table: new MagicReadTable(schema: $schema, registerId: $register->getId(), tableName: $lookup->tableName),
+				run: new TableFilterRun(
+					qb: $qb,
+					query: [],
+					table: new MagicReadTable(schema: $schema, registerId: $register->getId(), tableName: $lookup->tableName)
+				),
 				posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false)
 			);
 		} else if ($this->rbacHandler !== null) {
@@ -6451,8 +6455,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$this->searchHandler->applyAccessControlToQuery(
-			qb: $accessQb,
-			table: new MagicReadTable(schema: $hit->schema, registerId: $hit->register?->getId(), tableName: $hit->tableName),
+			run: new TableFilterRun(
+				qb: $accessQb,
+				query: [],
+				table: new MagicReadTable(schema: $hit->schema, registerId: $hit->register?->getId(), tableName: $hit->tableName)
+			),
 			posture: new ReadPosture(rbac: $hit->rbac, multitenancy: $hit->multitenancy, multitenancyExplicit: false)
 		);
 
@@ -7678,12 +7685,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		$this->searchHandler->applyAccessControlToQuery(
-			qb: $qb,
-			table: new MagicReadTable(
+			run: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(
 				schema: $schema,
 				registerId: $table['registerId'],
 				tableName: self::TABLE_PREFIX . $table['registerId'] . '_' . $table['schemaId']
-			),
+			)),
 			posture: new ReadPosture(rbac: $_rbac, multitenancy: $_multitenancy, multitenancyExplicit: false)
 		);
 
@@ -11351,8 +11357,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 					->andWhere($qb->expr()->isNull('t.' . self::METADATA_PREFIX . 'deleted'));
 
 				$this->searchHandler->applyAccessControlToQuery(
-					qb: $qb,
-					table: new MagicReadTable(schema: $schema, registerId: $registerId, tableName: $tableName),
+					run: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(schema: $schema, registerId: $registerId, tableName: $tableName)),
 					posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 				);
 
