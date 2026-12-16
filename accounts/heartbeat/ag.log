@@ -791,6 +791,7 @@
 2026-12-16T09:26:43Z ag-2 start
 2026-12-16T09:27:06Z ag-2 end main-green-portaliq waiting on queued main CI runs; no work done
 2026-12-16T09:35:10Z ag-3 start
+2026-12-16T10:14:23Z ag-3 end env-core-apps-conformance guest pages green in 6 sets, PR stays draft
 2026-12-16T09:37:31Z ag-7 end main-green-planninq planninq#1661 READY: maintainability floor back to PASS (refactor); Newman budget reds remain
 2026-12-16T09:41:05Z ag-4 start
 2026-12-16T09:56:43Z ag-4 end env-core-apps-conformance guest error pages fixed 16->4 failures locally, pushed to feature/core-apps-fixes
@@ -804,3 +805,7 @@
 2026-12-16T09:57:38Z ag-6 end main-green-stackiq PRs stackiq#2797 #2798
 2026-12-16T09:59:49Z ag-5 idle after env-sweep-shared-r1; main-green-dossiq/thematiq only cancelled runs
 2026-12-16T10:02:17Z ag-7 start
+2026-12-16T10:03:15Z ag-7 end coordinator queue handled, no new decisions besides planninq#1662
+2026-12-16T10:09:44Z ag-8 start
+2026-12-16T10:11:24Z ag-7 end merge-b keepiq#2250 fixed, dossiq#10016 opened, cancelled runs rerun
+2026-12-16T10:15:38Z ag-7 end merge-a 2 verified, 1 closed superseded, 3 reruns
