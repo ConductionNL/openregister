@@ -1,0 +1,47 @@
+<?php
+
+/**
+ * ObjectTableCatalogueInterface: one role of ObjectTablesInterface.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
+
+/**
+ * List the object tables and the register/schema pairs that have one.
+ *
+ * A role of {@see \OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface}, which extends it.
+ */
+interface ObjectTableCatalogueInterface {
+
+	/**
+	 * The names of every object table in the database.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function listMagicTableNames(): array;
+
+	/**
+	 * Every register/schema pair that has a table.
+	 *
+	 * @return array<int, array<string, int>>
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
+	 */
+	public function getAllRegisterSchemaPairs(): array;
+}//end interface
