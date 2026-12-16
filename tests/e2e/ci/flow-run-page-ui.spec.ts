@@ -19,8 +19,8 @@ import type { APIRequestContext } from '@playwright/test'
  * @spec openspec/specs/flow-and-run-detail-pages/spec.md
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
-import { resolveBaseUrl } from '../base-url.ts'
 import { FlowRunPage } from '../_page-routes.ts'
+import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'

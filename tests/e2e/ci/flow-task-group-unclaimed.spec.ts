@@ -84,15 +84,6 @@ async function pageFor(browser: Browser, user: string): Promise<Page> {
 	return context.newPage()
 }
 
-/** Close any first-visit modal that would swallow clicks. */
-async function dismissBlockingModals(page: Page): Promise<void> {
-	const mask = page.locator('.modal-mask:visible')
-	for (let attempt = 0; attempt < 3 && (await mask.count()) > 0; attempt++) {
-		await page.keyboard.press('Escape')
-		await page.waitForTimeout(300)
-	}
-}
-
 /** The inbox rows of this run's task. */
 function taskRows(page: Page) {
 	return page.locator('tbody tr').filter({ hasText: TITLE })

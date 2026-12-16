@@ -21,7 +21,6 @@ import type { APIRequestContext, Page } from '@playwright/test'
 import type { SeededTarget } from '../_fixtures.ts'
 
 import { expect, request as pwRequest, test } from '@playwright/test'
-import { resolveBaseUrl } from '../base-url.ts'
 import {
 	createObject,
 	createRegister,
@@ -30,6 +29,7 @@ import {
 	makeRunId,
 	teardownTarget,
 } from '../_fixtures.ts'
+import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'

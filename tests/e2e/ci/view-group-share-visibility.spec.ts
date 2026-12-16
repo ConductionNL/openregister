@@ -37,7 +37,6 @@ const MEMBER = `member${RUN}`
 const OUTSIDER = `outsider${RUN}`
 const PASS = `Rd-${RUN}-4711-xQ`
 const GROUP = `handhaving${RUN}`
-const RECORD = `Verzoek ${RUN}`
 
 let api: APIRequestContext
 let registerId = ''

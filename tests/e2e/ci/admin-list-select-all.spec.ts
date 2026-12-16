@@ -1,3 +1,5 @@
+import type { APIRequestContext } from '@playwright/test'
+
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -16,7 +18,6 @@
  * HERMETIC BY CONSTRUCTION. It creates its own sources and removes them.
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
-import type { APIRequestContext } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
 import { resolveBaseUrl } from '../base-url.ts'

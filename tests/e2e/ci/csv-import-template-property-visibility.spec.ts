@@ -83,7 +83,7 @@ test.describe('the CSV import template and property visibility', () => {
 		)
 		expect(answer.status(), await answer.text()).toBe(200)
 
-		const header = (await answer.text()).replace(/^﻿/, '').split('\n')[0]
+		const header = (await answer.text()).replace(/^\uFEFF/, '').split('\n')[0]
 		const columns = header.split(',').map((cell) => cell.replace(/^"|"$/g, ''))
 		expect(columns, 'the visible properties are listed').toEqual(
 			expect.arrayContaining(['id', 'titel', 'status']),
