@@ -21645,3 +21645,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T05:22:54Z cov-unit-7 (cloud coverage lane AXIS=phpunit, routine trig_017S6WrarYrEDNZSFo4r4Fmt) HALTED per APP-LANE-START.md halt 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started; routine paused (enabled:false) by this run per accounts/HALT-2026-12-13.md
 - 2026-12-16T05:25:10Z cov-pw-8 (cloud coverage lane AXIS=playwright, routine trig_01DH7Z9aNNMpWzS4VSKyuHLz) HALTED per APP-LANE-START.md halt 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started; routine paused (enabled:false) by this run per accounts/HALT-2026-12-13.md
 - 2026-12-16T05:26:37Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
+- 2026-12-16T05:28:03Z integriq-a5 HALTED (no unpushed work, no leases held)
