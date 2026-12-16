@@ -600,3 +600,4 @@
 2026-12-16T03:00:22Z ag-6 env-install ok (nextcloud-34 present; download.nextcloud.com and api.launchpad.net refused by proxy), ending
 2026-12-16T03:01:34Z ag-7 start
 2026-12-16T03:03:06Z ag-7 end coordinator pool-merge bare-ref fix, no questions
+2026-12-16T03:08:34Z ag-8 start
