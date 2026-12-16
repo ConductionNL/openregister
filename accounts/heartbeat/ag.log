@@ -528,3 +528,4 @@
 2026-12-16T00:02:06Z ag-7 end coordinator two decisions, accounts healthy
 2026-12-16T00:06:04Z ag-7 end merge-b VERIFIED stackiq#2773, launchpad#4370 CI queued
 2026-12-16T00:08:58Z ag-8 start
+2026-12-16T00:39:16Z ag-8 end env-sweep-apps-r1 partial: dossiq D1 (status names via per-id read) + D2 (u->je, 192 strings; nl key parity fixed; tests updated) in PR dossiq#10002 at 282784f6; open: L1 L2 L4 L5 (launchpad, need axe measuring), K1 workspace-demo, K2 stackiq
