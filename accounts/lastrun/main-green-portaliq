@@ -1,1 +1,1 @@
-2026-12-16T13:58:48Z jc-4 main-green-portaliq: portaliq#4649 (2 phpmd StaticAccess fixes); 85 phpmd findings listed in ci-baseline/portaliq.md; main runs queued/cancelled, no newer full run
+2026-12-16T14:28:48Z ag-2 portaliq#4651 (format, 5 files); phpmd/gates/phpunit untouched

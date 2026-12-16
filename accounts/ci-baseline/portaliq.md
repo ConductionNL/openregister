@@ -6,3 +6,4 @@
 - Fixed: portaliq#4649 (two StaticAccess findings). Left: ClientContactLink -> ClientLinkConfig::fromPortal (static factory, tests call it), SearchSuggestController `$q` (public query param name), the rest are real refactors (DisplayKeys, ListBlockNormaliser, SchoolBlockKeys, CitizenCaseController 1194 lines / 42 methods, ...).
 - Not yet looked at: Hydra Gates list, Frontend Check (format) file list, PHPUnit leg cause, Newman functional failure.
 - Local setup that worked: composer-local route from accounts/WORKER.md; vendor/bin/phpmd, phpcs, phpunit (`-c phpunit-unit.xml --no-coverage`) all run.
+- 2026-12-16 ag-2: Frontend format now only 5 files; fixed in portaliq#4651. Still red/unread: phpmd (83 left), Hydra Gates, PHPUnit, Newman.
