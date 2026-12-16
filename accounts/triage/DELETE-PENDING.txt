@@ -217,3 +217,5 @@ openregister cloud/k34-followup-fixes superseded: relation DOM golden renders fu
 openregister cloud/k34-schema-relation-golden-fix superseded: same fix as k34-followup-fixes, already on feature/refactoring (branch-triage-or cc-7)
 openregister cloud/k35-object-details-format superseded: prettier churn plus inlining CountListItem; main keeps ObjectRelationItem as the CountListItem wrapper (branch-triage-or cc-7)
 openregister cloud/pipelinq-1-nc-note-source superseded: CommentNoteObjectSourceProvider serves the nc-note schema from the acting user's own notes on main (branch-triage-or cc-7)
+openregister cloud/r38-interfacing duplicate: same three commits as cloud/r38-ctors (86467220 9a6c2dce 79bbee34); r38-ctors stays as the one to port (branch-triage-or cc-7)
+openregister cloud/k16-render-mappers-dup abandoned: only swaps use-imports for fully qualified names and shortens two field names to game the coupling count; no behaviour or structure gain (branch-triage-or cc-7)
