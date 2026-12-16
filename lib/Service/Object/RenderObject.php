@@ -5781,11 +5781,11 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		$declares = [];
 		$uuids    = [];
 		foreach ($entities as $entity) {
-			if ($entity instanceof ObjectEntity === false || $entity->getUuid() === null || $entity->getSchema() === null) {
+			$schemaId = self::rowSchemaId(entity: $entity);
+			if ($schemaId === null) {
 				continue;
 			}
 
-			$schemaId = (string) $entity->getSchema();
 			$declares[$schemaId] ??= $this->declaresRegistry(registrySubscriptions: $registrySubscriptions, schemaId: $schemaId);
 			if ($declares[$schemaId] === true) {
 				$uuids[] = (string) $entity->getUuid();
@@ -5794,6 +5794,21 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		return array_values(array_unique($uuids));
 	}//end registryRowUuids()
+
+	/**
+	 * The schema id of a page row that is an object with a uuid and a schema.
+	 *
+	 * @param mixed $entity The page row.
+	 *
+	 * @return string|null The schema id, or null when the row has no uuid or no schema.
+	 */
+	private static function rowSchemaId(mixed $entity): ?string {
+		if ($entity instanceof ObjectEntity === false || $entity->getUuid() === null || $entity->getSchema() === null) {
+			return null;
+		}
+
+		return (string) $entity->getSchema();
+	}//end rowSchemaId()
 
 	/**
 	 * Whether a schema declares a registry.
