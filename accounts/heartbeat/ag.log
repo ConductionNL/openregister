@@ -883,3 +883,12 @@
 2026-12-16T12:29:46Z ag-7 end env-core-apps-conformance thematiq#3506 READY (T4); T2 via #3501; T3 upstream
 2026-12-16T12:30:03Z ag-7 start-lane merge-a
 2026-12-16T12:30:41Z ag-8 end merge-c VERIFIED thematiq#3497 #3501 #3502
+2026-12-16T12:31:47Z ag-8 end env-core-apps-conformance thematiq#3507
+2026-12-16T12:31:12Z ag-7 end merge-a openai-php blocked upstream; no conflicts
+2026-12-16T12:32:01Z ag-7 start-lane draft-no-ci-github
+2026-12-16T12:34:43Z ag-7 end draft-no-ci-github .github#1085 draft (merge after apps)
+2026-12-16T12:35:13Z ag-7 end run: coordinator, merge-a x2, main-green-thematiq (waiting), env-core-apps-conformance (thematiq#3506 READY), draft-no-ci-github (.github#1085 draft)
+2026-12-16T12:35:43Z ag-3 start
+2026-12-16T12:42:15Z ag-4 start
+2026-12-16T12:44:56Z ag-4 end main-green-opencatalogi #3778 floor gate fix
+2026-12-16T12:45:19Z ag-4 lost lease race main-green-keepiq to jc-4; ending run
