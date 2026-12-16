@@ -300,3 +300,9 @@ php84-ci	8	app-lanes/prompts/php84-ci.md	LANE=php84-ci	opus
 lp-discussion-widget	5	app-lanes/prompts/lp-discussion-widget.md	LANE=lp-discussion-widget	opus
 fix-symfony-cache-1216	10	app-lanes/prompts/fix-symfony-cache-1216.md	LANE=fix-symfony-cache-1216	any
 LOGIN-CONDUCTION	5	app-lanes/prompts/LOGIN-CONDUCTION.md	LANE=LOGIN-CONDUCTION	opus
+red-pr-a	9	app-lanes/prompts/red-pr.md	LANE=red-pr-a EVERY=30 REPOS=openregister,nextcloud-vue,hermiq,integriq,dossiq	any
+red-pr-b	9	app-lanes/prompts/red-pr.md	LANE=red-pr-b EVERY=30 REPOS=pipelinq,portaliq,launchpad,keepiq,stackiq,thematiq	any
+red-pr-c	9	app-lanes/prompts/red-pr.md	LANE=red-pr-c EVERY=30 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,opencatalogi,larpinq,versioniq,workspace-demo,design-system,hydra	any
+draft-no-ci-github	2	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-github PART=github	opus
+draft-no-ci-apps	3	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-apps PART=apps	opus
+demo-nc35	1	app-lanes/prompts/demo-nc35.md	LANE=demo-nc35	any

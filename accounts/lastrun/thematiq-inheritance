@@ -1,1 +1,1 @@
-2026-12-16T11:56:45Z ag-8 thematiq#3503 (draft) 1503c75: 3.2a generator derives dark workspace+page, 7 override patches removed, gate/vitest/phpunit no new red; open: 3.2b status tints, 3.2c browser proof (10 sets)
+2026-12-16T12:31:22Z jc-7 thematiq#3503 (draft) 4ea3f72a: 3.2b status tints derived (DarkPaletteService::withStatusTints), tint patches gone from 6 override files, main merged; gate/vitest 3691/lint/format green, PHPUnit only main-owned reds; open: 3.2c browser proof (core-apps/axe/screenshots, 10 sets)

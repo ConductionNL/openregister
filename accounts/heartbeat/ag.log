@@ -861,6 +861,7 @@
 2026-12-16T11:55:23Z ag-6 start
 2026-12-16T11:55:56Z ag-6 end main-green-openregister waiting on #16373, main runs cancelled/queued
 2026-12-16T12:00:54Z ag-6 end main-green-humaniq no fix, needs stack for 12 E2E reds, see lastrun
+2026-12-16T12:12:46Z ag-5 end php84-versioniq versioniq#1122
 2026-12-16T12:02:04Z ag-7 start
 2026-12-16T12:02:59Z ag-7 end coordinator no open questions; #16368 http-foundation decided
 2026-12-16T12:03:13Z ag-7 start-lane merge-a
@@ -868,3 +869,23 @@
 2026-12-16T12:06:00Z ag-7 start-lane main-green-thematiq
 2026-12-16T12:07:14Z ag-7 end main-green-thematiq waiting on thematiq#3497 #3500
 2026-12-16T12:08:14Z ag-7 start-lane env-core-apps-conformance
+2026-12-16T12:11:23Z ag-8 start
+2026-12-16T12:15:57Z ag-5 end php84-planninq planninq#1664
+2026-12-16T12:16:31Z ag-5 end php84-stackiq stackiq PHP 8.4 PR
+2026-12-16T12:17:01Z ag-5 end php84-portaliq portaliq#4646
+2026-12-16T12:17:37Z ag-5 end php84-thematiq thematiq PHP 8.4 PR
+2026-12-16T12:18:16Z ag-5 end php84-openregister openregister PHP 8.4 PR
+2026-12-16T12:18:29Z ag-8 end LOGIN-CONDUCTION workspace-demo#335 draft (thematiq pin), proof run 49794659389 queued
+2026-12-16T12:20:59Z ag-1 start
+2026-12-16T12:21:42Z ag-1 end main-green-dossiq waiting on fresh main run, no code change
+2026-12-16T12:27:41Z ag-2 start
+2026-12-16T12:28:08Z ag-2 end env-green-thematiq-quality waiting on main CI; no fix needed in focus
+2026-12-16T12:29:46Z ag-7 end env-core-apps-conformance thematiq#3506 READY (T4); T2 via #3501; T3 upstream
+2026-12-16T12:30:03Z ag-7 start-lane merge-a
+2026-12-16T12:30:41Z ag-8 end merge-c VERIFIED thematiq#3497 #3501 #3502
+2026-12-16T12:31:47Z ag-8 end env-core-apps-conformance thematiq#3507
+2026-12-16T12:31:12Z ag-7 end merge-a openai-php blocked upstream; no conflicts
+2026-12-16T12:32:01Z ag-7 start-lane draft-no-ci-github
+2026-12-16T12:34:43Z ag-7 end draft-no-ci-github .github#1085 draft (merge after apps)
+2026-12-16T12:35:13Z ag-7 end run: coordinator, merge-a x2, main-green-thematiq (waiting), env-core-apps-conformance (thematiq#3506 READY), draft-no-ci-github (.github#1085 draft)
+2026-12-16T12:35:43Z ag-3 start
