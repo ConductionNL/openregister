@@ -2209,6 +2209,8 @@ components:
       - ".*/lib/Service/Calendar/DeadlineLookup[.]php"
       - ".*/lib/Service/Calendar/EventSpan[.]php"
       - ".*/lib/Service/Calendar/FeedTokenMint[.]php"
+      - ".*/lib/Service/Calendar/FeedTokenMintingInterface[.]php"
+      - ".*/lib/Service/Calendar/FeedTokenRegistryInterface[.]php"
       - ".*/lib/Service/Calendar/IcalendarWriter[.]php"
       - ".*/lib/Service/Calendar/ObjectCalendarFeedRendering[.]php"
       - ".*/lib/Service/Calendar/ObjectCalendarFeedService[.]php"
