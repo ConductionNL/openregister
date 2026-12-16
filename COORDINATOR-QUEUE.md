@@ -22195,3 +22195,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T14:32:26Z live-a5 HALTED [skip ci]
 - 2026-12-16T14:34:31Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
 - 2026-12-16T14:36:58Z or-mod-builder-3 HALTED (13 Dec halt, no WORKER=: no package picked, no unpushed work, no leases held; routine trig_016umqamqkfC537m6TgZ6jaU still fires hourly) [skip ci]
+- 2026-12-16T14:50:23Z php84-integriq (pool jc-3) READY integriq#4872 (no-new-red.sh passes: only phpmd/Quality Report red, inherited from main; Dockerfile NC33 image is a template change outside this PR)
