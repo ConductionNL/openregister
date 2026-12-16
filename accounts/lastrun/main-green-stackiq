@@ -1,1 +1,1 @@
-2026-12-16T21:29:28Z jc-8 no PR: reds are 429s, refactor-sized (phpmd, gate-122/123) or need a decision (gate-106 slug)
+2026-12-16T23:44:23Z jc-4 no PR: main run 49918441436 still red on phpmd + Hydra gates 106/122/123 etc (refactor-sized or decision), same as jc-8; nothing new to fix
