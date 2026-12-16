@@ -1,1 +1,1 @@
-2026-12-16T09:00:50Z jc-8 thematiq#3495 27d8da2 browser proof (9 sets byte-identical CSS, frankendesk 0 custom-property diffs and identical axe over 20 states), phpmd/cs fix; READY; part 2 after merge
+2026-12-16T11:56:45Z ag-8 thematiq#3503 (draft) 1503c75: 3.2a generator derives dark workspace+page, 7 override patches removed, gate/vitest/phpunit no new red; open: 3.2b status tints, 3.2c browser proof (10 sets)
