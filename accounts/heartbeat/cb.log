@@ -1631,3 +1631,4 @@
 2026-12-16T02:21:53Z cb-8 end bench no new MEASURE request
 2026-12-16T02:27:54Z cb-8 end unit-lane-u15-frontend PR 16304 merged
 2026-12-16T02:32:11Z cb-1 start
+2026-12-16T02:44:57Z cb-1 end cov-pw-stackiq 3 scenarios, gate-19 43.8 -> 44.0
