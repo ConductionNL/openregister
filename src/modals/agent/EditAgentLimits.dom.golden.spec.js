@@ -129,7 +129,7 @@ describe('EditAgentLimits golden record', () => {
 		await wrapper.vm.save()
 		await flushPromises()
 		expect(axios.patch.mock.calls).toEqual([
-			['/apps/openregister/api/agents/7', { tools: ['b'], views: ['v-open'] }],
+			['/apps/openregister/api/v1/agents/7', { tools: ['b'], views: ['v-open'] }],
 		])
 		expect(wrapper.emitted()).toEqual({ saved: [[{ id: 7, tools: ['a'] }]] })
 		expect(wrapper.vm.saving).toBe(false)
