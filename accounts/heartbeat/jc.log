@@ -456,3 +456,4 @@
 2026-12-16T16:22:51Z jc-7 end build-core-c Contacts WIP: thematiq#3514 draft (19196de8, feature/build-contacts): contacts.css from build map, axe color-contrast fixed (23->0); next: diff vs screens-src Ct boards (identity.conduction.nl renders look stale vs build map), settings dialog, dark, check:strict; then Tasks, Settings, Mail
 2026-12-16T16:29:44Z jc-8 end build-core-a thematiq#3513 local gates green on the diff, recorded in PR body
 2026-12-16T16:30:04Z jc-8 start merge-a
+2026-12-16T16:33:54Z jc-8 end merge-a merged integriq#4812
