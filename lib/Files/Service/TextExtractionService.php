@@ -147,6 +147,26 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	private const FIXED_SIZE = 'FIXED_SIZE';
 
 	/**
+	 * Chunk metadata summary keys and the payload key each one is read from.
+	 *
+	 * `extraction_method` says how the text was obtained: `llphant` when this service
+	 * read the file, or what the caller named, such as `ocr` (#2033).
+	 *
+	 * @var array<string, string>
+	 */
+	private const METADATA_SUMMARY_KEYS = [
+		'source_type'       => 'source_type',
+		'source_id'         => 'source_id',
+		'chunk_checksum'    => 'checksum',
+		'text_length'       => 'length',
+		'language'          => 'language',
+		'language_level'    => 'language_level',
+		'organisation'      => 'organisation',
+		'owner'             => 'owner',
+		'extraction_method' => 'method',
+	];
+
+	/**
 	 * The separators recursive chunking tries, in order of preference:
 	 * paragraphs, lines, sentences, clauses, words.
 	 *
@@ -1575,20 +1595,13 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * }
 	 */
 	private function summarizeMetadataPayload(array $payload): array {
-		$summary = [
-			'source_type' => $payload['source_type'] ?? null,
-			'source_id' => $payload['source_id'] ?? null,
-			'chunk_checksum' => $payload['checksum'] ?? null,
-			'text_length' => $payload['length'] ?? null,
-			'language' => $payload['language'] ?? null,
-			'language_level' => $payload['language_level'] ?? null,
-			'organisation' => $payload['organisation'] ?? null,
-			'owner' => $payload['owner'] ?? null,
-			// How the text was obtained: `llphant` when this service read the
-			// file, or what the caller named, such as `ocr` (#2033).
-			'extraction_method' => $payload['method'] ?? null,
-			'file_metadata' => $payload['metadata'] ?? [],
-		] + array_intersect_key($payload, array_flip(['extraction_status', 'ceiling_bytes']));
+		$summary = [];
+		foreach (self::METADATA_SUMMARY_KEYS as $summaryKey => $payloadKey) {
+			$summary[$summaryKey] = ($payload[$payloadKey] ?? null);
+		}
+
+		$summary['file_metadata'] = ($payload['metadata'] ?? []);
+		$summary += array_intersect_key($payload, array_flip(['extraction_status', 'ceiling_bytes']));
 		if (isset($payload['archive']) === true) {
 			// Member paths and what could not be read stay findable by metadata.
 			$summary['archive'] = $payload['archive'];
@@ -2024,10 +2037,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		}
 
 		try {
-			$this->analysis->logger->debug(
-				message: '[TextExtractionService] Processing file',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $ncFile['fileid'], 'fileName' => $ncFile['name'] ?? 'unknown']
-			);
+			$this->logPendingFile(ncFile: $ncFile);
 			$this->extractFile(fileId: $fileId);
 			$walk->processed++;
 		} catch (Exception $e) {
@@ -2036,6 +2046,20 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			$this->logPendingFileFailure(ncFile: $ncFile, error: $e);
 		}//end try
 	}//end extractPendingFile()
+
+	/**
+	 * Log the pending file about to be extracted.
+	 *
+	 * @param array $ncFile The file row.
+	 *
+	 * @return void
+	 */
+	private function logPendingFile(array $ncFile): void {
+		$this->analysis->logger->debug(
+			message: '[TextExtractionService] Processing file',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $ncFile['fileid'], 'fileName' => $ncFile['name'] ?? 'unknown']
+		);
+	}//end logPendingFile()
 
 	/**
 	 * Log a pending file whose extraction failed.
@@ -2118,15 +2142,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 */
 	private function getTableCountSafe(string $tableName): int {
 		try {
-			$qb = $this->sources->storage->db->getQueryBuilder();
-			$qb->selectAlias($qb->createFunction('COUNT(*)'), 'cnt')
-				->from($tableName);
-
-			$result = $qb->executeQuery();
-			$count = (int)$result->fetchOne();
-			$result->closeCursor();
-
-			return $count;
+			return $this->countTableRows(tableName: $tableName);
 		} catch (Throwable $e) {
 			$this->analysis->logger->debug(
 				message: '[TextExtractionService] Unable to count table',
@@ -2136,6 +2152,27 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			return 0;
 		}//end try
 	}//end getTableCountSafe()
+
+	/**
+	 * Count the rows in a table; throws when the table is missing.
+	 *
+	 * @param string $tableName Table name without prefix
+	 *
+	 * @return int
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $qb is a well-known NC/Doctrine idiom for a QueryBuilder instance.
+	 */
+	private function countTableRows(string $tableName): int {
+		$qb = $this->sources->storage->db->getQueryBuilder();
+		$qb->selectAlias($qb->createFunction('COUNT(*)'), 'cnt')
+			->from($tableName);
+
+		$result = $qb->executeQuery();
+		$count  = (int)$result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countTableRows()
 
 	/**
 	 * Sanitize extracted text for safe database storage
@@ -2271,16 +2308,30 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		} catch (\OCA\OpenRegister\Exception\EmlParseException $e) {
 			// A file that no longer parses keeps no thread headers from an earlier extraction.
 			$this->storeMailHeaders(fileId: (int)$file->getId(), headers: null);
-			$sanitised = \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::sanitisePiiForLogging(message: $e->getMessage());
-			$this->analysis->logger->error(
-				message: '[TextExtractionService] EML parse failed: ' . $sanitised,
-				context: [
-					'file' => __FILE__, 'line' => __LINE__, 'fileId' => $file->getId(), 'mimeType' => 'message/rfc822', 'exception' => get_class($e),
-				]
-			);
+			$this->logEmlParseFailure(file: $file, error: $e);
 			return null;
 		}//end try
 	}//end extractEml()
+
+	/**
+	 * Log an EML file that could not be parsed, with the message stripped of PII.
+	 *
+	 * @param \OCP\Files\File                                   $file  The EML file.
+	 * @param \OCA\OpenRegister\Exception\EmlParseException $error The parse failure.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EmlParser::sanitisePiiForLogging is a stateless utility.
+	 */
+	private function logEmlParseFailure(\OCP\Files\File $file, \OCA\OpenRegister\Exception\EmlParseException $error): void {
+		$sanitised = \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::sanitisePiiForLogging(message: $error->getMessage());
+		$this->analysis->logger->error(
+			message: '[TextExtractionService] EML parse failed: ' . $sanitised,
+			context: [
+				'file' => __FILE__, 'line' => __LINE__, 'fileId' => $file->getId(), 'mimeType' => 'message/rfc822', 'exception' => get_class($error),
+			]
+		);
+	}//end logEmlParseFailure()
 
 	/**
 	 * Store the thread headers of an `.eml` file, replacing the row an earlier extraction wrote.
