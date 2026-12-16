@@ -1,1 +1,1 @@
-2026-12-16T12:56:47Z main run 49789001475 still in progress (E2E, Newman, PHPUnit); psalm cause is CI-side, see queue
+2026-12-16T15:21:38Z ag-1 main run 49789001475 old (6f1840fc); phpmd/psalm covered by shillinq#4001 (draft, 295 files) and #3999; newer main run 49830287418 queued
