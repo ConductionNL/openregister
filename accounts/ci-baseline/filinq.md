@@ -37,3 +37,7 @@ Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzz
 ## 2026-12-16T02:06:40Z jc-5
 - Main run 49661411675 (084a80c) red jobs now: phpmd 97 (design call), Hydra Gates (8), format (filinq#2879), Newman. Hydra Gates: gate-1/51/54/60 are the open PRs #2876 #2877 #2878; gate-122/123/16 are on the last merged change (#2898): QpdfDecryptor::decrypt McCabe 11 -> filinq#2906; PolicyCrudService::__construct 7 params (was 6), AnonymizationTypeProfileController 5 params and two 6-line clones (VersionController:37-56, SubjectErasureController:77-85) still open; gate-16 names 1 method missing @spec (method not identified in the CI log; read hydra-gate-spec-coverage.log from a local gate run). gate-106 and gate-57 unchanged (park).
 - Merge #2876 #2877 #2878 #2879 first: they clear four gates and the format job without more code.
+
+## 2026-12-16T18:18:06Z ag-7
+- Main run 49788865877 (968efd78) reds mapped: eslint/format/PHPUnit (DocumentRegisterSchemaTest $ref 'case') -> #2909 #2910 #2917 (#2917 repeats #2909+#2910's changes; whichever lands first, the others should merge clean or become empty); gate-58 networkidle -> #2911; Newman = [budget]-only (shared, ci-common-newman); phpmd 97 incl. 3 BooleanArgumentFlag (design call, unchanged); gate-106 slugs (data migration, parked).
+- hydra-gates run locally on main ced3849 with base 968efd7~1: gate-16/122/123 no longer fail (fixed by #2912/#2914); left gate-58 (#2911) and gate-106; gate-22/53 fail locally only for lack of ajv.

@@ -1029,3 +1029,33 @@
 2026-12-16T17:48:11Z ag-5 start
 2026-12-16T17:48:43Z ag-5 end thematiq-inheritance finished, #3503 merged
 2026-12-16T17:52:28Z ag-5 end main-green-buildiq #2479 opened
+2026-12-16T17:55:14Z ag-6 start
+2026-12-16T17:56:20Z ag-6 end main-green-portaliq pushed 2 gate fixes to portaliq#4651
+2026-12-16T18:01:27Z ag-7 start
+2026-12-16T18:02:24Z ag-7 end coordinator 5 decisions, new lane perf-ncvue-dashboard-cond
+2026-12-16T18:05:27Z ag-7 end merge-b none conflicting, 8.4 caller line on keepiq#2283 dossiq#10023
+2026-12-16T18:13:48Z ag-7 end merge-c ds#1558 resolved, 2 reds fixed, 8.4 line on decidiq/learniq/buildiq
+2026-12-16T18:08:34Z ag-8 start
+2026-12-16T18:13:37Z ag-8 end merge-a merged 8, 4 branches updated
+2026-12-16T18:18:06Z ag-7 end main-green-filinq covered by open PRs, waiting
+2026-12-16T18:15:28Z ag-8 end main-green-hermiq 3/22 PHPUnit fixes pushed to hermiq#2443
+2026-12-16T18:16:07Z ag-8 end main-green-filinq waiting on CI; run ends
+2026-12-16T18:27:20Z ag-7 end main-green-versioniq #1135 fatal fix READY
+2026-12-16T18:20:16Z ag-1 start
+2026-12-16T18:21:48Z ag-1 end main-green-buildiq risky tests fixed on buildiq#2479
+2026-12-16T18:21:57Z ag-1 start main-green-portaliq
+2026-12-16T18:28:58Z ag-1 end main-green-portaliq gate-60 icon fixed on portaliq#4651
+2026-12-16T18:26:24Z ag-2 start
+2026-12-16T18:26:44Z ag-2 end red-pr-a no held PRs in repos
+2026-12-16T18:27:51Z ag-2 end red-pr-b fixed 0, closed 0, withdrawn 0 (merged main into launchpad#4395,4436,4438; CI rerun pending)
+2026-12-16T18:27:50Z ag-7 end env-green-thematiq-phpunit waiting on #3497 quality jobs
+2026-12-16T18:38:25Z ag-7 end build-core-c thematiq#3519 draft Settings sheet
+2026-12-16T18:35:13Z ag-3 start
+2026-12-16T18:35:38Z ag-3 end main-green-thematiq waiting on queued main run
+2026-12-16T18:36:13Z ag-3 end build-learniq nothing buildable (5.2 awaits stable release)
+2026-12-16T18:36:28Z ag-3 end build-portaliq nothing buildable (gated)
+2026-12-16T18:36:28Z ag-3 idle
+2026-12-16T18:39:53Z ag-7 end build-core-c NC35 settings DOM mismatch recorded on #3519
+2026-12-16T18:41:30Z ag-7 end merge-a VERIFIED ncvue#3600 #3601; run end
+2026-12-16T18:41:12Z ag-4 start
+2026-12-16T18:42:08Z ag-4 end main-green-planninq read reds, waiting on #1666 + queued run
