@@ -2453,12 +2453,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function unionBatchArms(MagicUnionBatch $batch, ?array $columns): array {
 		$projectedColumns = $this->unionBatchProjectedColumns(batch: $batch, columns: $columns);
 		$parts            = [];
-		foreach ($batch->registerSchemaPairs as $pair) {
-			$tableName = $this->unionTableForPair(pair: $pair);
-			if ($tableName === null) {
-				continue;
-			}
-
+		foreach ($this->unionBatchTables(batch: $batch) as [$tableName, $pair]) {
 			$arm = new MagicUnionArm(tableName: $tableName, query: $batch->query, schema: $pair['schema'], register: $pair['register']);
 			$arm->allPropertyColumns = ($columns ?? []);
 			$arm->metadataOnly       = ($columns === null);
@@ -2468,6 +2463,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $parts;
 	}//end unionBatchArms()
+
+	/**
+	 * The register+schema pairs of a batch that have a table, each with its table name, in batch order.
+	 *
+	 * @param MagicUnionBatch $batch The batch.
+	 *
+	 * @return array<int, array{0: string, 1: array}> [table name, pair] tuples.
+	 */
+	private function unionBatchTables(MagicUnionBatch $batch): array {
+		$tables = [];
+		foreach ($batch->registerSchemaPairs as $pair) {
+			$tableName = $this->unionTableForPair(pair: $pair);
+			if ($tableName !== null) {
+				$tables[] = [$tableName, $pair];
+			}
+		}
+
+		return $tables;
+	}//end unionBatchTables()
 
 	/**
 	 * The batch's query with only the orderings on columns it projects: a column of another batch is null in all of its rows.
@@ -5902,18 +5916,26 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[MagicMapper] Bulk uuid existence probe failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'tableName' => $tableName,
-					'uuids' => count($lookup->uuids),
-					'error' => $e->getMessage(),
-				]
+				context: $this->tableFailureContext(
+					tableName: $tableName,
+					detail: ['uuids' => count($lookup->uuids), 'error' => $e->getMessage()]
+				)
 			);
-
 			throw $e;
 		}
 	}//end findUuidChunkIn()
+
+	/**
+	 * The log context of a failed statement on one magic table.
+	 *
+	 * @param string               $tableName The magic table.
+	 * @param array<string, mixed> $detail    What failed, appended after the table name.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function tableFailureContext(string $tableName, array $detail): array {
+		return array_merge(['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName], $detail);
+	}//end tableFailureContext()
 
 	/**
 	 * The select-all query for one uuid chunk, without soft-deleted rows unless the lookup includes them.
@@ -11548,17 +11570,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array<int, string>
 	 */
 	private function readableUuidsInTable(RegisterSchemaRef $ref, array $uuids): array {
-		$register = $this->registerMapper->find(id: (int)$ref->register, _rbac: false, _multitenancy: false);
-		$schema   = $this->schemaMapper->find(id: (int)$ref->schema, _rbac: false, _multitenancy: false);
-		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
+		$table = $this->existingReadTable(ref: $ref);
+		if ($table === null) {
 			return [];
 		}
-
-		$table = new MagicReadTable(
-			schema: $schema,
-			registerId: (int)$ref->register,
-			tableName: $this->getTableNameForRegisterSchema(register: $register, schema: $schema)
-		);
 
 		// Chunked so a long list never exceeds the driver's parameter limit.
 		$readable = [];
@@ -11568,6 +11583,27 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		return $readable;
 	}//end readableUuidsInTable()
+
+	/**
+	 * The magic table of a register+schema pair by ids, or null when it does not exist; metadata is read without access control.
+	 *
+	 * @param RegisterSchemaRef $ref The register and schema ids.
+	 *
+	 * @return MagicReadTable|null
+	 */
+	private function existingReadTable(RegisterSchemaRef $ref): ?MagicReadTable {
+		$register = $this->registerMapper->find(id: (int)$ref->register, _rbac: false, _multitenancy: false);
+		$schema   = $this->schemaMapper->find(id: (int)$ref->schema, _rbac: false, _multitenancy: false);
+		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
+			return null;
+		}
+
+		return new MagicReadTable(
+			schema: $schema,
+			registerId: (int)$ref->register,
+			tableName: $this->getTableNameForRegisterSchema(register: $register, schema: $schema)
+		);
+	}//end existingReadTable()
 
 	/**
 	 * The uuids of one chunk that survive the read access-control filters, with soft-deleted rows excluded.
