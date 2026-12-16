@@ -476,3 +476,4 @@
 2026-12-16T17:31:43Z jc-2 end env-green-launchpad-frontend cause of red E2E/Newman = integriq needs PHP 8.4, launchpad CI 8.3 (#4440 draft); waiting
 2026-12-16T17:31:48Z jc-8 end env-green-launchpad-frontend launchpad#4447 php 8.4 for newman/playwright
 2026-12-16T17:32:19Z jc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-16T17:37:06Z jc-7 end LOGIN-HEXWAVE nextcloud-vue#3600 (CnHexWaveBackground + mountHexWave, READY/MERGE PLEASE) and thematiq#3518 (draft: hex wave behind conduction-new sign-in, board well/brand column, proof in kvk-demo/state log/LOGIN-HEXWAVE/build); next: reset link + narrow origin, then pin bump after nc-vue release, launchpad banner
