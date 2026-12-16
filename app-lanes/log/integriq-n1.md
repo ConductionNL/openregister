@@ -84,3 +84,4 @@
 - 2026-12-15T20:53:38Z integriq-n1 (pool cb-4): own list unchanged, no new inputs. Waiting refreshed.
 - 2026-12-15T20:53:38Z integriq-n1 (pool cb-4): own list unchanged, no new inputs. Waiting refreshed.
 - 2026-12-16T01:18:03Z integriq-n1 (pool ag-8): own list unchanged and fully landed; the 13 open issues are others' and carry merged Refs PRs. Waiting.
+- 2026-12-16T22:23:57Z integriq-n1 (pool jc-1): own list unchanged and fully landed. Waiting.

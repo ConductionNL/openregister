@@ -1,1 +1,0 @@
-2026-12-16T20:15:57Z thematiq#3524 draft: stripe fill + tests done; layoutBudget cap exceeded (brand-stripe.css loaded on every page), so move the motion to a login-only sheet loaded by LayoutOptionsService; then the grid kind once #3518 is on main; PR 2 not started

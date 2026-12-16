@@ -1,1 +1,1 @@
-2026-12-16T20:15:57Z ag-5 draft thematiq#3524 stripe fill; needs login-only sheet (layoutBudget)
+2026-12-16T22:24:47Z jc-7 thematiq#3524 ee98717a: stripe motion moved to login-only sheet brand-motion-stripe.css; vitest 3700/3700 (layoutBudget green); PHPUnit+goldens not run (no NC tree)
