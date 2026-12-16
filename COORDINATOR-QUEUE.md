@@ -22357,3 +22357,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T18:19:42Z dossiq-a5 HALTED (13 Dec halt, no WORKER=; no work started, no unpushed work, no leases held; routine trig_01SxEtTaXuUhZJvmMx2Zdoes still fires hourly)
 - 2026-12-16T18:20:43Z or-mod-builder-2 HALTED (13 Dec halt, no WORKER=; no work started, no unpushed work, no leases held; routine trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly, already listed in accounts/FOR-RUBEN.md) [skip ci]
 - 2026-12-16T18:27:02Z or-mod-lander HALTED (13 Dec halt, no WORKER=; no work started, no unpushed work, no leases held; routine trig_01Jk3WbwmWHssk3s7iYFwdxb still fires hourly) [skip ci]
+- 2026-12-16T18:28:25Z integriq-a5 HALTED (13 Dec halt, no WORKER=; no work started, no unpushed work, no leases held)
