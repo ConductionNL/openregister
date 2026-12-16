@@ -1610,8 +1610,10 @@
 2026-12-16T01:20:50Z cb-8 start
 2026-12-16T01:27:54Z cb-7 end main-green-decidiq decidiq#3060 MERGE PLEASE, PHPUnit green locally with open PRs
 2026-12-16T01:31:49Z cb-1 start
+2026-12-16T01:53:43Z cb-1 end cov-pw-openregister-2 6 search-trail scenarios merged (#16284 #16289 #16295 #16297)
 2026-12-16T01:38:45Z cb-2 start
 2026-12-16T01:39:15Z cb-2 end cov-newman-2 no work done: apps mined, stack not built (week 91%)
 2026-12-16T01:41:03Z cb-7 end modularity-builder-b3 Y09 slice 1 merged #16286
 2026-12-16T01:46:00Z cb-3 start
 2026-12-16T01:46:57Z cb-3 end cov-pw-planninq spec fix pushed to branch, no stack built
+2026-12-16T01:52:48Z cb-4 start
