@@ -1568,3 +1568,4 @@
 2026-12-15T23:43:43Z cb-7 end unit-lane-u10-complexity PR 16240 merged to feature/refactoring: ReferrersRecipientValidator, OasExtendedTypes, ErrorMessagesDeclaration 31 -> 0 lines above McCabe 5 each (php complexity>5 3.02% -> 3.00%)
 2026-12-15T23:46:03Z cb-3 start
 2026-12-15T23:46:41Z cb-7 end main-green-shillinq shillinq#3981
+2026-12-16T00:19:35Z cb-3 end cov-pw-thematiq thematiq#3483, #3484, #3485, #3487 merged into feature/test-coverage: 9 scenarios in custom-token-sets (oversize paste, catalogue refresh failure, hostile bundle origin, save edits as new theme, name in use refused, change Nextcloud theme saves overrides, no new-theme question on a set, dangerous value refused in CSS and W3C JSON), all mutation-checked red
