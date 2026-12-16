@@ -12,3 +12,7 @@ Rules: accounts/WORKER.md and accounts/BRANCH-MODEL.md.
 
 ## PR-only checks count too (14 Dec)
 Some workflows run only on pull requests (pull-request-lint-check.yaml = eslint over the whole repo as `lint-check`, exporter-e2e and others), so their red never shows on main but blocks every PR to main as 'new red'. Run them against main as well (e.g. `npm run lint` with the same config) and fix their errors on main like any other main red.
+
+
+## One PR per app per run (Ruben, 16 Dec 2026)
+Do not open one PR per finding. Collect every fix of this run in ONE branch feature/fix-main-green-<app>-<UTC date+hour> and ONE non-draft PR to main (one commit per fix). If an earlier PR of this lane is still open and not merged, push onto its branch instead. See accounts/WORKER.md 'One PR per repo per run'.
