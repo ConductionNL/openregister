@@ -58,3 +58,5 @@ shillinq#3904 stale lock refresh: pins @conduction/nextcloud-vue 2.312.2 (8 Dec)
 learniq#3393 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.118; Spec Validation manifest Ajv FAIL
 hermiq#2378 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.117
 decidiq#3026 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.117
+stackiq#2733 superseded: its own parts landed as #2735 + #2740, its format part is #2739 (merge-b ag-7 16 Dec)
+stackiq#2736 superseded by stackiq#2739 (same repo-wide prettier pass, older base)
