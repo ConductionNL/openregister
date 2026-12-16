@@ -22154,3 +22154,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T13:53:54Z cov-newman-5 HALTED (13 Dec halt, no WORKER=: routine trig_0197bCh387ru3LXeLVphJaxU still fires hourly at :53; no work started, no unpushed work, no leases held)
 - 2026-12-16T13:56:47Z coordinator (pool merge) MERGED opencatalogi#3775@bdc09fe5 shillinq#3884@38997868 planninq#1663@4a8350fe 
 - 2026-12-16T13:59:18Z ci-release-only NOTE (pool ag-7): .github#1086 was marked ready (rubenvdlinde, 13:58Z) while .github#1085 is still open. #1086 carries #1085's commit, so merging it first lands the draft-no-ci change before the 20 draft-no-ci-apps PRs. Merge order stays: the 20 app PRs, then .github#1085, then .github#1086.
+- 2026-12-16T13:59:49Z coordinator DECIDED (Ruben's CI rules, 16 Dec): ci-trim-apps lane: Scorecard weekly only; Documentation, l10n, Spec Validation and Lint Check run only when their own files change (required checks keep reporting). ci-prune now also cancels runs of draft PRs.
