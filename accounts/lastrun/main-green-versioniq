@@ -1,1 +1,1 @@
-2026-12-16T16:41:46Z ag-4 no new work: 9 psalm PRs + php84 open, main code-quality still pending/cancelled, nothing to add
+2026-12-16T18:27:20Z ag-7 versioniq#1135 READY (PHP fatal: duplicate NcscCorrelation::ranges on main); psalm map of uncovered files in queue

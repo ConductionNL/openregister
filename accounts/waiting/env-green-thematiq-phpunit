@@ -1,1 +1,1 @@
-2026-12-16T16:27:13Z thematiq#3497 open, checks queued; main code-quality run 49843348006 pending
+2026-12-16T18:27:50Z thematiq#3497: its PHPUnit 6 shards are green on the head; the quality jobs are still queued; then main's next full run
