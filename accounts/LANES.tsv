@@ -313,3 +313,4 @@ design-wcag-boards-r1	1	app-lanes/prompts/design-wcag-boards-r1.md	LANE=design-w
 vng-d5	1	app-lanes/prompts/vng-d5.md	LANE=vng-d5	opus
 vng-d2	1	app-lanes/prompts/vng-d2.md	LANE=vng-d2	opus
 vng-d6	1	app-lanes/prompts/vng-d6.md	LANE=vng-d6	opus
+ci-ncvue	2	app-lanes/prompts/ci-ncvue.md	LANE=ci-ncvue	any
