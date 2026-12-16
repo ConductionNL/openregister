@@ -16,3 +16,4 @@
 2026-12-16T12:50:42Z jc-3 budget ok 25% week
 2026-12-16T12:52:25Z jc-3 end red-pr-b fixed 0, closed 1, withdrawn 0 (2 branches updated from main; Security (composer) red = packagist feed timeout)
 2026-12-16T12:53:44Z jc-3 end red-pr-c fixed 0, closed 2, withdrawn 0
+2026-12-16T12:55:26Z jc-3 end session: NC 35.0.4 env install verified (occ maintenance:install sqlite OK); no free build lane left, coverage stack not started
