@@ -21438,3 +21438,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T00:39:05Z main-green-humaniq cc-8: MERGE PLEASE humaniq#1576 (PHPUnit risky tests) and humaniq#1577 (Hydra gate-16 + gate-122); humaniq#1572 (eslint) still open
 - 2026-12-16T00:40:17Z merge-c (pool cb-8) VERIFIED humaniq#1576 2dd2d081: test-only, @uses ShellRegistrations on ConnectionReporterTest and FleetAppIdResolutionTest for the class loader an earlier test registers; no check weakened (failOnRisky stays), CI running
 - 2026-12-16T00:40:17Z merge-c (pool cb-8) VERIFIED humaniq#1577 0d792356: UnitMembership has no constructor and no properties, so owning an instance is behaviour-neutral; no other caller constructs AttendanceTodayService (DI autowires), both test call sites updated; php -l clean; @spec anchor added to projectShift; CI queued
+- 2026-12-16T00:40:33Z merge-c (pool cb-8) NOTE verified 2: humaniq#1576 humaniq#1577; left open: opencatalogi#3769 needs a verifier other than cb-8
