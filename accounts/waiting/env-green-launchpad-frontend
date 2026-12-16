@@ -1,1 +1,1 @@
-2026-12-16T15:25:17Z launchpad#4436 (bd2660c8) E2E/PHPUnit/Newman still queued on runners since 12:33Z (checked jc-1 15:27Z); nothing else to fix in frontend focus
+2026-12-16T17:31:48Z launchpad#4447 CI run (integriq PHP 8.4 setup fix); then look at the e2e/newman results it produces

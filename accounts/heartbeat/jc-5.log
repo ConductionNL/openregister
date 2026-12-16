@@ -9,3 +9,9 @@
 2026-12-16T14:57:18Z jc-5 end red-pr-a fixed 0, closed 0, withdrawn 0
 2026-12-16T15:22:09Z jc-5 end cov-pw-launchpad +15 scenarios, covered 2977->2992
 2026-12-16T15:54:26Z jc-5 start
+2026-12-16T16:19:28Z jc-5 end env-core-apps-conformance thematiq#3512 settings dialog + phone fixes pushed, still draft
+2026-12-16T16:54:21Z jc-5 start
+2026-12-16T17:25:57Z jc-5 end build-core-a Files#3513 picker fixed, dark ground open, PR draft
+2026-12-16T17:54:33Z jc-5 start
+2026-12-16T18:45:37Z jc-5 end build-core-b Deck thematiq#3520 draft, vitest+stylelint green, per-board pixel table open
+2026-12-16T18:54:52Z jc-5 start

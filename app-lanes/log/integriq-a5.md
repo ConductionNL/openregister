@@ -93,3 +93,5 @@
 - 2026-12-16T13:28:17Z run start+end (integriq-a5): HALT (13 Dec) in force; nothing unpushed, no leases. HALTED.
 - 2026-12-16T14:28:19Z run start+end (integriq-a5): HALT (13 Dec) in force; nothing unpushed, no leases. HALTED.
 - 2026-12-16T15:28:25Z run start+end (integriq-a5): HALT (13 Dec) in force; nothing unpushed, no leases. HALTED.
+- 2026-12-16T17:28:28Z run start+end (integriq-a5): HALT (13 Dec) in force; nothing unpushed, no leases. HALTED.
+- 2026-12-16T18:28:25Z run start+end (integriq-a5): HALT (13 Dec) in force; nothing unpushed, no leases. HALTED.

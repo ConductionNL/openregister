@@ -1,1 +1,1 @@
-2026-12-16T12:50:45Z jc-8 main run 49794168214 still queued; local full-scope hydra-gates on b58bf0e1 lists gate-14 for the AppHost-aliased health/metrics/preferences routes (not a defect: Bootstrap aliases the generic controllers), plus gate-7/23/55/102/107 findings that need CI's diff scope to judge. No PR.
+2026-12-16T17:36:14Z ag-3 read main run 49794168214 jobs; no new PR (see waiting file)

@@ -1,1 +1,1 @@
-2026-12-16T13:06:28Z ag-5 waiting: main run 49794089698 queued, no PR left
+2026-12-16T17:40:01Z ag-8 re-checked decidiq main locally: vitest/phpcs/schema-l10n/6 PHPUnit green; phpmd structural; wait for full run

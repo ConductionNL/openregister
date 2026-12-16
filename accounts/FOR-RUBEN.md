@@ -40,3 +40,4 @@
 - 2026-12-16T14:12:42Z close candidates (merge-c, ag-7): decidiq#3026 shillinq#3904 learniq#3393 (chore/fleet-shared-deps-20261214 heads, refused by branch protection, stale lock refresh) and larpinq#1361 (empty diff, already on main).
 - 2026-12-16T15:04:23Z pre-pool routine cov-pw-6 trig_0193rjuS1HFiaCthcCLNcZsE (:03) still fires hourly and only logs HALTED. Pause it on its account; nothing waits on it.
 - 2026-12-16T15:34:44Z pre-pool routine ovf-a5 trig_01A35rncQb4gLgXMMySY65uv (acct5, :33) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it.
+- 2026-12-16T16:28:39Z pre-pool routine integriq-a5 trig_01CMWxEvf9yk7AT86c98dw1H (acct5, :27) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it.

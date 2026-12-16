@@ -1,1 +1,1 @@
-2026-12-16T13:17:32Z jc-8 opencatalogi#3779: read-errors + OOAPI collections use app passwords (login hash was the 250-700ms over budget); route-cost reds remain
+2026-12-16T17:43:53Z jc-8 read run 49843442846: Newman only 13 [budget] overruns, no functional; no PR

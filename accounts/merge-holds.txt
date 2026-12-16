@@ -1,6 +1,7 @@
-# PRs the pool merge held at 2026-12-16T15:45:28Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-filinq#2909 new red: Security (composer);
-filinq#2910 new red: Security (composer);
-filinq#2911 new red: Security (composer);
-opencatalogi#3777 new red: Security (composer);
-shillinq#4003 new red: E2E Tests (Playwright);
+# PRs the pool merge held at 2026-12-16T18:49:45Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+decidiq#3036 new red: CodeQL;
+design-system#1557 not mergeable (CONFLICTING)
+design-system#1558 not mergeable (CONFLICTING)
+launchpad#4442 new red: E2E Tests (Playwright, shard 2 of 8) E2E Tests (Playwright, shard 4 of 8) E2E Tests (Playwright, shard 7 of 8);
+portaliq#4648 new red: E2E Tests (Playwright);
+portaliq#4649 new red: E2E Tests (Playwright);
