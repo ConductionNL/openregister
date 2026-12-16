@@ -1,1 +1,2 @@
 2026-12-16T17:36:14Z ag-3 read main run 49794168214 jobs; no new PR (see waiting file)
+2026-12-16T19:37:25Z jc-2 learniq#3468 head e4911e2: PHPUnit GREEN 9168/9168 (was 43 failures). Remaining reds are main's: Hydra Gates (5,7,14,18,23,53,55,107), phpmd, REUSE (3 files not in the PR), Newman [budget] only, Playwright. MERGE PLEASE.

@@ -1,1 +1,2 @@
+2026-12-16T19:32:53Z opencatalogi#3779 MERGED 19:02Z (PR run: Newman [budget] reds 17 -> 8; read-errors and OOAPI courses no longer fail); remaining Newman reds are real route cost: donl-validate, settings/load, woo/batches zero-uuid routes, core cloud/users setup calls; Playwright cancelled mid-run on main and on the PR
 2026-12-16T17:43:53Z run 49843442846 E2E result, and a perf lane for the 13 Newman [budget] overruns (no functional failures)
