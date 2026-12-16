@@ -1,1 +1,1 @@
-2026-12-16T17:28:02Z ag-2 build-core-a waiting: nothing buildable (Files PR awaits CI, Calendar blocked by proxy)
+2026-12-16T19:33:39Z ag-7 not started (picked at 19:35Z with 15 min left in the run, stack does not fit): thematiq#3513 Files still draft, CI cancelled (drafts run no CI); open per its body: .files-list__header margin-left 56px, FlSidebar capture (open via the row's details action, OCA.Files.Sidebar.open is gone on 35), then check:strict + lint, then non-draft + READY; Calendar still blocked on the release tarball host
