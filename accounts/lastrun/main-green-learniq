@@ -1,1 +1,1 @@
-2026-12-15T21:46:17Z jc-8 (raced cb-7 on the lease) learniq#3449 MERGE PLEASE, VERIFIED #3448; cb-7 21:39Z: merged main into #3424-#3429, opened #3448
+2026-12-16T02:18:01Z jc-5 learniq#3460 phpmd ShortVariable 8->0; #3459 VERIFIED; rest of phpmd (StaticAccess 125, Coupling 51, ExcessiveClassComplexity 19) is design work
