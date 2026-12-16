@@ -840,6 +840,7 @@
 2026-12-16T11:08:48Z ag-7 lost merge-c (jc-7 holds it), restored its lease
 2026-12-16T11:09:18Z ag-8 start
 2026-12-16T11:09:02Z ag-7 start php84-pipelinq
+2026-12-16T11:56:45Z ag-8 end thematiq-inheritance thematiq#3503 draft (3.2a)
 2026-12-16T11:27:02Z ag-7 end php84-pipelinq draft pipelinq#5316
 2026-12-16T11:11:15Z ag-6 start php84-hermiq
 2026-12-16T11:12:43Z ag-6 end php84-hermiq hermiq#2441 draft
@@ -853,5 +854,8 @@
 2026-12-16T11:44:51Z ag-3 end main-green-portaliq main run still queued, waiting
 2026-12-16T11:40:16Z ag-4 start
 2026-12-16T11:42:39Z ag-7 start php84-launchpad
+2026-12-16T11:50:27Z ag-7 end php84-launchpad draft launchpad#4440
 2026-12-16T11:48:22Z ag-5 start
 2026-12-16T11:58:02Z ag-5 end env-core-apps-conformance thematiq#3504
+2026-12-16T11:55:23Z ag-6 start
+2026-12-16T11:55:56Z ag-6 end main-green-openregister waiting on #16373, main runs cancelled/queued
