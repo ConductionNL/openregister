@@ -4720,4 +4720,42 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		}
 	}//end testTheControllerWrittenRefusalsAreTranslatedEverywhere()
 
+	/**
+	 * The save refusals a create or update answers with 403 (WriteFailureAnswer) are translated.
+	 *
+	 * A malformed data URI in a file property and a dry run against an externally
+	 * served schema reach the caller as `{"error": <message>}` with status 403,
+	 * so each message is a key in every backend catalogue (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSaveInputRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$keys = [
+			'Invalid data URI format',
+			'Invalid base64 content in data URI',
+			'Invalid base64 content',
+			'A dry run cannot preview a write to a schema served from an external source.',
+		];
+		foreach ($keys as $key) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $key], 403));
+			$this->assertSame($nl[$key], $out->getData()['error'], $key);
+			$this->assertNotSame($key, $out->getData()['error'], $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+				}
+			}
+		}
+	}//end testTheSaveInputRefusalsAreTranslatedEverywhere()
+
 }//end class
