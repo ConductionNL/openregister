@@ -59,6 +59,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 
@@ -91,7 +92,9 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		// the seam was consulted (or NOT consulted, in the bypass case) with
 		// the expected _rbac / _multitenancy arguments.
 		$this->searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, MagicReadTable $table, ReadPosture $posture): void {
+			function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
 				$schema = $table->schema;
 				$_rbac = $posture->rbac;
 				$_multitenancy = $posture->multitenancy;

@@ -45,6 +45,7 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use TypeError;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
@@ -358,8 +359,7 @@ final class MagicSearchHandlerAccessPostureGoldenTest extends TestCase {
 		$recorded = $this->record(
 			static function (MagicSearchHandler $handler, array $query, Schema $schema): void {
 				$handler->applyAccessControlToQuery(
-					qb: (new \ReflectionProperty($handler, 'db'))->getValue($handler)->getQueryBuilder(),
-					table: new MagicReadTable(schema: $schema, registerId: 3, tableName: 'openregister_table_1_5'),
+					run: new TableFilterRun(qb: (new \ReflectionProperty($handler, 'db'))->getValue($handler)->getQueryBuilder(), query: [], table: new MagicReadTable(schema: $schema, registerId: 3, tableName: 'openregister_table_1_5')),
 					posture: new ReadPosture(rbac: (($query['_rbac'] ?? true) === true), multitenancy: (($query['_multitenancy'] ?? true) === true), multitenancyExplicit: false)
 				);
 			}

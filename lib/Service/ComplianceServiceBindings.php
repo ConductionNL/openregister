@@ -271,7 +271,7 @@ final class ComplianceServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface::class => \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface::class => \OCA\OpenRegister\Service\AuthorizationAuditService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTrailReaderInterface::class => \OCA\OpenRegister\Service\Audit\ObjectTrailReader::class,
-		\OCA\OpenRegister\Service\TenantKeyRotationInterface::class => \OCA\OpenRegister\Service\TenantKeyService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface::class => \OCA\OpenRegister\Service\TenantKeyService::class,
 		\OCA\OpenRegister\Service\TmloServiceInterface::class => \OCA\OpenRegister\Service\TmloService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface::class => \OCA\OpenRegister\Service\SchemaDeletionService::class,
 		AnonymisationInterface::class                  => AnonymisationBackendService::class,

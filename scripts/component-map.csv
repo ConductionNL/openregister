@@ -27,7 +27,7 @@ AppHost/Observability/HealthCheckExecutor.php,180,AppHost,Platform,Platform/AppH
 AppHost/Observability/HealthResult.php,11,AppHost,Platform,Platform/AppHost/Observability/HealthResult.php,0,,Integrations
 AppHost/Observability/ManifestLoader.php,67,AppHost,Platform,Platform/AppHost/Observability/ManifestLoader.php,49,,Integrations
 AppHost/Observability/MetricDescriptor.php,170,AppHost,Platform,Platform/AppHost/Observability/MetricDescriptor.php,0,,Integrations
-AppHost/Observability/MetricSample.php,20,AppHost,Platform,Platform/AppHost/Observability/MetricSample.php,62,,Integrations
+AppHost/Observability/MetricSample.php,20,AppHost,Platform,Platform/AppHost/Observability/MetricSample.php,62,,Kernel
 AppHost/Observability/MetricSourceInterface.php,7,AppHost,Platform,Platform/AppHost/Observability/MetricSourceInterface.php,0,,Integrations
 AppHost/Observability/MetricsEngine.php,137,AppHost,Platform,Platform/AppHost/Observability/MetricsEngine.php,25,,Integrations
 AppHost/Observability/ObservabilityManifest.php,132,AppHost,Platform,Platform/AppHost/Observability/ObservabilityManifest.php,0,,Integrations
@@ -44,11 +44,11 @@ AppHost/Repair/GenericInitializeSettings.php,118,AppHost,Platform,Platform/AppHo
 AppHost/Routes.php,114,AppHost,Platform,Platform/AppHost/Routes.php,48,,Integrations
 AppHost/Scheduling/CronScheduleEvaluator.php,24,AppHost,Platform,Platform/AppHost/Scheduling/CronScheduleEvaluator.php,0,,Integrations
 AppHost/Scheduling/ScheduleActionAllowList.php,25,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleActionAllowList.php,0,,Platform
-AppHost/Scheduling/ScheduleDescriptor.php,68,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleDescriptor.php,0,,Integrations
+AppHost/Scheduling/ScheduleDescriptor.php,68,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleDescriptor.php,0,,Kernel
 AppHost/Scheduling/ScheduleManifest.php,37,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleManifest.php,0,,Integrations
 AppHost/Scheduling/ScheduleManifestLoader.php,65,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleManifestLoader.php,0,,Integrations
 AppHost/Scheduling/ScheduleReconciler.php,433,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleReconciler.php,0,,Platform
-AppHost/Scheduling/ScheduleValidationException.php,6,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleValidationException.php,0,,Integrations
+AppHost/Scheduling/ScheduleValidationException.php,6,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleValidationException.php,0,,Kernel
 AppHost/Search/AbstractSchemaSearchProvider.php,149,AppHost,Platform,Platform/AppHost/Search/AbstractSchemaSearchProvider.php,0,,Integrations
 AppHost/Service/AppHostSettingsService.php,203,AppHost,Platform,Platform/AppHost/Service/AppHostSettingsService.php,0,,Integrations
 AppHost/Service/FeatureToggleService.php,157,AppHost,Platform,Platform/AppHost/Service/FeatureToggleService.php,0,,Integrations
@@ -3539,7 +3539,7 @@ Service/SchemaImport/SchemaOrgImporter.php,157,Service,Service,Service/SchemaImp
 Service/SchemaImport/SchemaOrgSnapshot.php,177,Service,Service,Service/SchemaImport/SchemaOrgSnapshot.php,0,,Core
 Service/SchemaImport/ThreeWayMerge.php,77,Service,Service,Service/SchemaImport/ThreeWayMerge.php,0,,Core
 Service/SchemaService.php,1026,Service,Configuration,Configuration/Service/SchemaService.php,0,,Configuration
-Service/Schemas/ApprovalChainDeclarations.php,84,Service,Service,Service/Schemas/ApprovalChainDeclarations.php,0,,Core
+Service/Schemas/ApprovalChainDeclarations.php,84,Service,Service,Service/Schemas/ApprovalChainDeclarations.php,0,,Kernel
 Service/Schemas/CodedChoiceDeclaration.php,36,Service,Service,Service/Schemas/CodedChoiceDeclaration.php,0,,Core
 Service/Schemas/CodedChoiceException.php,23,Service,Service,Service/Schemas/CodedChoiceException.php,0,,Core
 Service/Schemas/ExtendingFormDeclaration.php,200,Service,Service,Service/Schemas/ExtendingFormDeclaration.php,0,,Core
@@ -4741,7 +4741,7 @@ Service/Connection/ConnectionHealthParts.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRunWindow.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRegistryMissingException.php,,Service,,,,,Integrations
 Service/Connection/ConnectionRegistryReader.php,,Service,,,,,Integrations
-Service/Connection/ConnectionReportForbiddenException.php,,Service,,,,,Notifications
+Service/Connection/ConnectionReportForbiddenException.php,,Service,,,,,Kernel
 Service/Connection/ConnectionReportKind.php,,Service,,,,,Integrations
 Service/Object/SaveObjects/BulkObjectQuota.php,,Service,,,,,Core
 Service/Object/SaveObjects/BulkQuotaTally.php,,Service,,,,,Core
@@ -4802,7 +4802,7 @@ Calendar/ObjectDateCalendarScope.php,14,Calendar,Platform,Platform/Calendar/Obje
 Calendar/VeventSearchShape.php,202,Calendar,Platform,Platform/Calendar/VeventSearchShape.php,0,,Integrations
 Calendar/VeventComponents.php,95,Calendar,Platform,Platform/Calendar/VeventComponents.php,0,,Integrations
 Controller/ScheduledMessagesController.php,113,Controller,Integrations,Integrations/Controller/ScheduledMessagesController.php,0,,Notifications
-Service/Calendar/ObjectDateEvents.php,26,Service,Work,Work/Service/Calendar/ObjectDateEvents.php,0,,Integrations
+Service/Calendar/ObjectDateEvents.php,26,Service,Work,Work/Service/Calendar/ObjectDateEvents.php,0,,Kernel
 Notifications/Controller/NotificationRecipientAnswerController.php,52,Notifications,Notifications,Notifications/Controller/NotificationRecipientAnswerController.php,0,,Notifications
 Notifications/Service/Notification/RecipientKindAnswer.php,64,Notifications,Notifications,Notifications/Service/Notification/RecipientKindAnswer.php,0,,Notifications
 Db/MagicMapper/MagicTableIndexCatalogue.php,70,Db,Service,Service/Db/MagicMapper/MagicTableIndexCatalogue.php,0,,Core
@@ -6067,3 +6067,9 @@ Service/Sharing/AccessLinkUse.php,,Service,,,,,Kernel
 Search/Service/Vectorization/HybridSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/SemanticSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface.php,,Search,,,,,Kernel
+Service/Lifecycle/TransitionEngineServices.php,,Service,,,,,Processes
+AppHost/Scheduling/ScheduleCall.php,,AppHost,,,,,Kernel
+AppHost/Scheduling/ScheduleCadence.php,,AppHost,,,,,Kernel
+AppHost/Scheduling/IntervalCron.php,,AppHost,,,,,Kernel
+AppHost/Scheduling/ScheduleManifestReader.php,,AppHost,,,,,Integrations
+Service/Delegation/DelegationRequest.php,,Service,,,,,Kernel

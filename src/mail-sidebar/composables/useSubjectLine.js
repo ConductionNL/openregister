@@ -18,12 +18,13 @@ const LINE_CLASS = 'or-mail-subject-line'
 /**
  * The text of the line.
  *
- * @param {number} messages How many messages the conversation shows.
- * @param {string} mailbox The open mailbox's name, or ''.
- * @param {Array<object>} connected The items the mail is connected to.
+ * @param {object} line What the line shows.
+ * @param {number} line.messages How many messages the conversation shows.
+ * @param {string} line.mailbox The open mailbox's name, or ''.
+ * @param {Array<object>} line.connected The items the mail is connected to.
  * @return {string}
  */
-export function subjectLineText(messages, mailbox, connected) {
+export function subjectLineText({ messages, mailbox, connected }) {
 	const parts = []
 	if (messages > 0) parts.push(n('openregister', '%n message', '%n messages', messages))
 	if (mailbox) parts.push(mailbox)
@@ -56,7 +57,7 @@ export function renderSubjectLine(connected) {
 	if (!fields) return
 	const messages = document.querySelectorAll('#mail-message .envelope').length
 	const mailbox = document.querySelector('#app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name')?.textContent.trim() || ''
-	const text = subjectLineText(messages, mailbox, connected)
+	const text = subjectLineText({ messages, mailbox, connected })
 	let line = fields.querySelector(`:scope > .${LINE_CLASS}`)
 	if (!line) {
 		line = document.createElement('p')

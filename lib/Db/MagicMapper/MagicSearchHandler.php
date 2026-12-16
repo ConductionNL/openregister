@@ -1301,27 +1301,27 @@ class MagicSearchHandler {
 	 * org filter for schemas that grant `public` read, and the RBAC filter then
 	 * grants the read — matching the list path exactly.
 	 *
-	 * @param IQueryBuilder  $qb      Query builder (must use FROM alias `t`).
-	 * @param MagicReadTable $table   The schema for the access-control rules, the register of the table being
-	 *                                read (for shared master data) and the bare magic table, so a `_status`
-	 *                                column it could not be given is left out of the draft predicate.
+	 * @param TableFilterRun $run     The query builder (must use FROM alias `t`) and the table: the schema for
+	 *                                the access-control rules, the register of the table being read (for shared
+	 *                                master data) and the bare magic table, so a `_status` column it could not be
+	 *                                given is left out of the draft predicate. Its query is not read.
 	 * @param ReadPosture    $posture Whether RBAC and multitenancy filtering apply; its multitenancyExplicit
 	 *                                is not read, a single-object read never asks for it explicitly.
 	 *
 	 * @return void
 	 */
-	public function applyAccessControlToQuery(IQueryBuilder $qb, MagicReadTable $table, ReadPosture $posture): void {
+	public function applyAccessControlToQuery(TableFilterRun $run, ReadPosture $posture): void {
 		// Mirror the list path: public schemas bypass multitenancy by default.
 		// No explicit multitenancy request exists on the single-object read path,
 		// so multitenancyExplicit is always false here.
 		$resolvedMultitenancy = $this->resolveMultitenancyFlag(
 			_multitenancy: $posture->multitenancy,
 			multitenancyExplicit: false,
-			schema: $table->schema
+			schema: $run->table->schema
 		);
 
 		$this->applyAccessControlFilters(
-			run: new TableFilterRun(qb: $qb, query: [], table: $table),
+			run: $run,
 			posture: new ReadPosture(rbac: $posture->rbac, multitenancy: $resolvedMultitenancy, multitenancyExplicit: false)
 		);
 	}//end applyAccessControlToQuery()

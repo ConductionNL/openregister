@@ -357,8 +357,8 @@ class MagicSearchHandlerAccessConditionsGoldenTest extends TestCase {
 		$this->assertNotContains("\"level\" IN ('open')", $scoped);
 
 		$this->filterCalls = [];
-		$handler->applyAccessControlToQuery(qb: $this->queryBuilder(), table: new MagicReadTable(schema: $this->schema(), tableName: 'oc_t'), posture: new ReadPosture(rbac: false, multitenancy: false, multitenancyExplicit: false));
-		$handler->applyAccessControlToQuery(qb: $this->queryBuilder(), table: new MagicReadTable(schema: $this->schema(), tableName: 'oc_t'), posture: new ReadPosture(rbac: true, multitenancy: false, multitenancyExplicit: false));
+		$handler->applyAccessControlToQuery(run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(), tableName: 'oc_t')), posture: new ReadPosture(rbac: false, multitenancy: false, multitenancyExplicit: false));
+		$handler->applyAccessControlToQuery(run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(), tableName: 'oc_t')), posture: new ReadPosture(rbac: true, multitenancy: false, multitenancyExplicit: false));
 		$this->assertSame(['administrator classification oc_t', 'rbac filters oc_t'], $this->filterCalls);
 	}//end testAnUnscopedReadCarriesTheAdministratorClassification()
 }//end class

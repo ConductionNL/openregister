@@ -46,6 +46,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 #[CoversClass(MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
@@ -126,7 +127,9 @@ class MagicMapperFilterReadableUuidsTest extends TestCase {
 		$this->tableHandler->method('getTableNameForRegisterSchema')->willReturn('openregister_table_26_961');
 
 		$this->searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, MagicReadTable $table, ReadPosture $posture): void {
+			function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
 				$schema = $table->schema;
 				$_rbac = $posture->rbac;
 				$_multitenancy = $posture->multitenancy;
