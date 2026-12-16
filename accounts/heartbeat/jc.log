@@ -506,3 +506,4 @@
 2026-12-16T19:23:35Z jc-1 start
 2026-12-16T19:23:26Z jc-7 end integriq-n1 list stale, nothing to build; QUESTION in queue
 2026-12-16T19:24:13Z jc-7 end integriq-d1 nothing left on main
+2026-12-16T19:24:54Z jc-1 end main-green-stackiq waiting on main run 49882179735
