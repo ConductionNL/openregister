@@ -1,1 +1,1 @@
-2026-12-15T23:48:46Z ag-7 merged #16190 #16221 #16224 #16228 #16229 #16233 #16243 into feature/refactoring (7 wide interfaces split); next: Core ObjectTables/ObjectGrants/SchemaEvolution/AuditRecorder, Translation/Configuration mappers
+2026-12-16T00:53:58Z cb-7 merged #16251 #16256 #16263 into feature/refactoring (ObjectTables, ObjectGrants, SchemaEvolution split); next AuditRecorder, Translation/Configuration mappers, SchemaTeardown
