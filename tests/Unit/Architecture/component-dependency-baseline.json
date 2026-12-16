@@ -1078,7 +1078,7 @@
   "lib/Service/ContractBindings.php -> lib/Service/TenantKeyRotationInterface.php",
   "lib/Service/ContractBindings.php -> lib/Service/TenantKeyService.php",
   "lib/Service/ContractBindings.php -> lib/Service/TmloService.php",
-  "lib/Service/ContractBindings.php -> lib/Service/TmloServiceInterface.php",
+  "lib/Service/ComplianceServiceBindings.php -> lib/Service/TmloServiceInterface.php",
   "lib/Service/CountedRegisterImport.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Service/Credential/CredentialBrokerService.php -> lib/Service/Rbac/GrantLookup.php",
   "lib/Service/Credential/CredentialBrokerService.php -> lib/Service/Sharing/ShareListCheck.php",
