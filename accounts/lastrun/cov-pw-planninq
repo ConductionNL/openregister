@@ -1,1 +1,1 @@
-2026-12-15T23:50:27Z jc-2 planninq#1659 merged into feature/test-coverage: gantt-timeline-view::dependency-arrows-come-from-stored-links (red under mutation). Remaining 138 uncovered need humaniq/mail/case apps, a non-admin session (sandbox sqlite red) or are API/non-UI; no more UI-coverable ones found
+2026-12-16T01:46:57Z cb-3 spec fix only: project-display filter-chip scenario now says six chips (planninq branch feature/cov-planninq-cb3-chip-spec, not merged, no stack built, no test); planninq UI-coverable scenarios otherwise exhausted per jc-2/ag-2
