@@ -11,7 +11,9 @@ max=${1:-40}; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh"
 queued() { grep -E "^- 2026-12-1[3-9]T.*(MERGE PLEASE|VERIFIED)" COORDINATOR-QUEUE.md | awk '{ r = ""; s = $0; while (match(s, /([a-z-]+)?#[0-9]+/)) { gap = substr(s, 1, RSTART - 1); t = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH); if (t ~ /^#/) { if (r != "" && gap ~ /^([ ,\/-]|[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]+|and)*$/) print r t; else r = "" } else { r = t; sub(/#.*/, "", r); print t } } }' | sort -u; }
 # Only refs that are still open, Ruben's and not draft, from one search call. The search API allows 30 calls a
 # minute for the whole account (every worker shares it); when it refuses, check every queued ref one by one.
-src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then comm -12 <(queued) <(echo "$open"); else queued | tail -300; fi; }
+# Never merged by the round: refs in coord/hold.txt (superseded, parked, held) and refs a lane WITHDREW in the queue.
+held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "WITHDRAWN ([A-Za-z]+/)?[a-z-]+#[0-9]+" COORDINATOR-QUEUE.md | grep -oE "[a-z-]+#[0-9]+$"; } | sort -u; }
+src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then comm -12 <(queued) <(echo "$open") | comm -23 - <(held); else queued | comm -23 - <(held) | tail -300; fi; }
 check() { ref=$1; log=$2; max=$3
   repo=${ref%#*}; num=${ref#*#}
   case "$repo" in zaakafhandelapp|softwarecatalogus|Softwarecatalogus) return;; esac
