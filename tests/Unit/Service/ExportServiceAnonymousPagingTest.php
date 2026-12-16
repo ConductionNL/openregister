@@ -52,6 +52,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Export\XmlObjectWriter::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
 final class ExportServiceAnonymousPagingTest extends TestCase {
 
 	/**

@@ -25,12 +25,14 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins that the port reads through the system lookup and the reader-scoped list.
  */
 #[CoversClass(ConnectedSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 final class ConnectedSourcesTest extends TestCase {
 
 	/**

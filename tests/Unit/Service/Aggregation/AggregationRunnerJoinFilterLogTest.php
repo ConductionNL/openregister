@@ -42,11 +42,21 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IDBConnection;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 #[CoversClass(AggregationRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationPresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\JoinedAggregation::class)]
 class AggregationRunnerJoinFilterLogTest extends TestCase {
 
 	public function testUndeclaredKeysAreDroppedFromTheJoinAndLogged(): void {
