@@ -3689,6 +3689,12 @@ Service/Task/TaskSequenceDecisionGuard.php,55,Service,Work,Work/Service/Task/Tas
 Service/Task/TaskSequenceService.php,240,Service,Flows,Flows/Service/Task/TaskSequenceService.php,5,,Processes
 Service/Task/TaskService.php,749,Service,Work,Work/Service/Task/TaskService.php,27,13,Processes
 Service/Task/TaskServiceInterface.php,40,Service,Work,Work/Service/Task/TaskServiceInterface.php,0,,Processes
+Service/Task/TaskAssignmentInterface.php,,Service,,,,,Processes
+Service/Task/TaskAuditTrailInterface.php,,Service,,,,,Processes
+Service/Task/TaskCompletionInterface.php,,Service,,,,,Processes
+Service/Task/TaskCreationInterface.php,,Service,,,,,Processes
+Service/Task/TaskLifecycleTriggersInterface.php,,Service,,,,,Processes
+Service/Task/TaskLookupInterface.php,,Service,,,,,Processes
 Service/Task/TaskState.php,81,Service,Work,Work/Service/Task/TaskState.php,3,315,Processes
 Service/Task/TaskSubjectAccessGuard.php,91,Service,Work,Work/Service/Task/TaskSubjectAccessGuard.php,0,,Processes
 Service/Task/TaskSubjectLocator.php,94,Service,Work,Work/Service/Task/TaskSubjectLocator.php,0,287,Processes
