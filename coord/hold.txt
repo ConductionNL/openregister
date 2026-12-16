@@ -42,3 +42,21 @@ openregister#13800 landed inside the merged #13803 squash (2f79ad3f); now empty/
 openregister#13801 landed inside the merged #13803 squash (2f79ad3f); now empty/dirty, or-x12 closes its own PRs - 2026-12-07T07:27Z cloud coordinator
 .github#1033 held 2026-12-07T11:02:11Z: base main of the dot-named workflow repo; COORDINATOR-LANE section 1 allows base main only for nextcloud-vue and design-system, so a local session merges it (after integriq#4435, now merged) - cloud coordinator B
 .github#1034 base main of .github; 6 Dec rule: .github fixes are Ruben's (BLOCKED-EXTERNAL) - 2026-12-08T23:12:58Z cloud coordinator-a4
+buildiq#2458 superseded by merged #2457 #2459 (coordinator DECIDED 2026-12-15T19:04:47Z: skip, nobody closes)
+thematiq#3427 superseded by merged #3452 #3456 (same decision)
+thematiq#3428 superseded by merged #3451 (same decision)
+learniq#3421 superseded (merge-c 2026-12-15T12:51Z)
+learniq#3422 superseded, empty diff against main (main-green-learniq 2026-12-15T21:29:16Z)
+learniq#3423 superseded (merge-c 2026-12-15T12:51Z)
+portaliq#4519 superseded (merge-b notes 14-16 Dec)
+portaliq#4570 superseded (merge-b notes 14-16 Dec)
+portaliq#4573 superseded (coordinator rule 14 Dec)
+portaliq#4586 superseded (merge-b note)
+portaliq#4623 superseded (merge-b note)
+pipelinq#5241 do not merge (superseded, VERIFIED line 15 Dec)
+shillinq#3904 stale lock refresh: pins @conduction/nextcloud-vue 2.312.2 (8 Dec) under main's 2.312.0-dev.125 (12 Dec); vitest: legesPaymentStep + entryBootstrapCoverage fail (journeyPaymentRenderers.js missing)
+learniq#3393 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.118; Spec Validation manifest Ajv FAIL
+hermiq#2378 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.117
+decidiq#3026 stale lock refresh: nextcloud-vue 2.312.2 under main's dev.117
+stackiq#2733 superseded: its own parts landed as #2735 + #2740, its format part is #2739 (merge-b ag-7 16 Dec)
+stackiq#2736 superseded by stackiq#2739 (same repo-wide prettier pass, older base)

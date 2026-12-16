@@ -15,7 +15,8 @@ fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|cancelled|action_require
 [ -z "$fails" ] && exit 0
 cache=${TMPDIR:-/tmp}/no-new-red/${R//\//_}; mkdir -p ${cache%/*}
 if [ -n "$(find $cache -mmin -10 2>/dev/null)" ]; then mainfails=$(cat $cache); else
-rid=$(gh api "repos/$R/actions/workflows/code-quality.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0].id' 2>/dev/null)
+# A cancelled or skipped run lists no failed jobs, so it would make every red on main look new: take the latest run that finished.
+rid=$(gh api "repos/$R/actions/workflows/code-quality.yml/runs?branch=main&status=completed&per_page=20" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")][0].id // empty' 2>/dev/null)
 sha=$(gh api repos/$R/commits/main --jq .sha)
 mainfails=$( { [ -n "$rid" ] && gh api --paginate "repos/$R/actions/runs/$rid/jobs?per_page=100" --jq '.jobs[]|select(.conclusion=="failure")|.name' 2>/dev/null; runs $sha | awk -F'\t' '$3=="failure"{print $1}'; } | norm | sed '/^$/d')
 echo "$mainfails" > $cache.$$ && mv $cache.$$ $cache; fi
