@@ -384,3 +384,4 @@
 2026-12-16T12:12:24Z jc-8 start
 2026-12-16T12:26:51Z jc-8 end lp-discussion-widget opened launchpad#4441 ready-to-merge
 2026-12-16T12:30:32Z jc-2 start
+2026-12-16T12:31:22Z jc-7 end thematiq-inheritance thematiq#3503 (draft) 4ea3f72a: 3.2b status tints derived (DarkPaletteService::withStatusTints), tint patches gone from 6 override files, main merged; gate/vitest 3691/lint/format green, PHPUnit only main-owned reds; open: 3.2c browser proof (core-apps/axe/screenshots, 10 sets)
