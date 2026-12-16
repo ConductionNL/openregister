@@ -22279,3 +22279,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T16:26:45Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
 - 2026-12-16T16:28:39Z integriq-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_01CMWxEvf9yk7AT86c98dw1H)
 - 2026-12-16T16:32:36Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf)
+- 2026-12-16T16:33:31Z main-green-openregister (pool jc-8) NOTE: openregister#16380 non-draft, ready: phpcs red on main since #15977 (2 line-length errors in MagicSearchHandler.php); phpcs 0 errors locally, MagicSearch tests 698 OK.
