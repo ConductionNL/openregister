@@ -982,3 +982,4 @@
 2026-12-16T15:41:53Z ag-4 start
 2026-12-16T15:46:36Z ag-4 end cov-newman-2 no change (remaining work needs PG16, sqlite sandbox gives false reds)
 2026-12-16T15:48:15Z ag-5 start
+2026-12-16T16:11:00Z ag-5 end cov-newman-6 portaliq +32 requests/81 assertions merged (4652-4654)
