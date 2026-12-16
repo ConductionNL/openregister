@@ -310,7 +310,7 @@ describe('organisation store requests', () => {
 
 	it('searchOrganisations builds the query string and returns the list', async () => {
 		const fetchMock = mockFetch({ [`GET ${BASE}/search?query=acme&_limit=10&_offset=5`]: reply({ organisations: [{ uuid: 'o' }] }) })
-		expect(await useOrganisationStore().searchOrganisations('  acme ', 10, 5)).toEqual([{ uuid: 'o' }])
+		expect(await useOrganisationStore().searchOrganisations('  acme ', { limit: 10, offset: 5 })).toEqual([{ uuid: 'o' }])
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 	})
 
