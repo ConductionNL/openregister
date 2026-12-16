@@ -1,1 +1,1 @@
-2026-12-15T22:26:45Z still waits on the coordinator merging the open main-green PRs (#15982-#16021, #16170; VERIFIED, blocked on required checks) and main code-quality run 49541730730 (63839c03, queued since 12:37Z); ag-7 rechecked
+2026-12-16T00:48:11Z openregister#16259 (ratchet: component rows) MERGE PLEASE; main runs 49541730730 49666808063 queued; PRs #15927-#16021 await merge

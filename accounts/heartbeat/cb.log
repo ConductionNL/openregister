@@ -1587,3 +1587,13 @@
 2026-12-16T00:16:47Z cb-7 end merge-c VERIFIED shillinq#3980
 2026-12-16T00:21:01Z cb-8 start
 2026-12-16T00:21:50Z cb-8 end main-green-dossiq still waiting (8 PRs open, main run queued)
+2026-12-16T00:31:21Z cb-8 end unit-lane-u10-complexity PR 16250 merged, php complexity>5 2.95% -> 2.93%
+2026-12-16T00:31:45Z cb-1 start
+2026-12-16T00:33:42Z cb-8 end env-sweep-shared-r1 no change, item 3 needs a render (note queued)
+2026-12-16T00:32:33Z cb-1 end main-green-openregister waiting on coordinator merges and queued main runs
+2026-12-16T00:32:33Z cb-1 idle
+2026-12-16T00:38:53Z cb-8 end main-green-opencatalogi opencatalogi#3769 MERGE PLEASE, Hydra floor reds recorded
+2026-12-16T00:38:40Z cb-2 start
+2026-12-16T00:40:33Z cb-8 end merge-c VERIFIED humaniq#1576 #1577
+2026-12-16T00:46:02Z cb-3 start
+2026-12-16T00:46:55Z cb-3 end ovf-n1 investigated pipelinq quote-lock item: needs nextcloud-vue change, no PR

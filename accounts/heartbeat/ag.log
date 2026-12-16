@@ -524,13 +524,22 @@
 2026-12-15T23:48:46Z ag-7 end thin-kernel-interfaces +#16243 ObjectDraftsInterface; run done
 2026-12-15T23:48:39Z ag-3 end cov-pw-portaliq 2 scenarios site-resident-menu, portaliq#4632 open (self-merge refused)
 2026-12-15T23:55:37Z ag-6 start
-2026-12-16T00:20:26Z ag-6 end cov-pw-shillinq-3 shillinq#3987 merged, 1 scenario covered
 2026-12-16T00:01:21Z ag-7 start
 2026-12-16T00:02:06Z ag-7 end coordinator two decisions, accounts healthy
 2026-12-16T00:06:04Z ag-7 end merge-b VERIFIED stackiq#2773, launchpad#4370 CI queued
 2026-12-16T00:08:58Z ag-8 start
+2026-12-16T00:39:16Z ag-8 end env-sweep-apps-r1 partial: dossiq D1 (status names via per-id read) + D2 (u->je, 192 strings; nl key parity fixed; tests updated) in PR dossiq#10002 at 282784f6; open: L1 L2 L4 L5 (launchpad, need axe measuring), K1 workspace-demo, K2 stackiq
+2026-12-16T00:20:26Z ag-6 end cov-pw-shillinq-3 shillinq#3987 merged, 1 scenario covered
 2026-12-16T00:09:42Z ag-7 end env-sweep-shared-r1 partial, two fixes pushed, no stack
 2026-12-16T00:26:10Z ag-5 end cov-pw-pipelinq pipelinq#5302 merged, 8 scenarios appointment-booking
 2026-12-16T00:21:09Z ag-1 start
+2026-12-16T00:30:46Z ag-1 end cov-pw-pipelinq-3 stale exclude removed, merged; rest blocked by app drift
 2026-12-16T00:27:45Z ag-5 end cov-pw-pipelinq pipelinq#5302 and #5304 merged, 10 scenarios appointment-booking
 2026-12-16T00:27:01Z ag-2 start
+2026-12-16T00:30:52Z ag-7 end env-sweep-shared-r1 thematiq#3486 + ncvue e92313eb
+2026-12-16T00:31:22Z ag-7 end merge-b nothing new, launchpad#4370 CI queued
+2026-12-16T00:35:18Z ag-3 start
+2026-12-16T00:39:59Z ag-8 lost merge-c lease to cb-8; run ends (env-sweep-apps-r1 done for this run)
+2026-12-16T00:40:19Z ag-4 start
+2026-12-16T00:47:32Z ag-5 start
+2026-12-16T00:48:03Z ag-5 end or-n1 nothing free
