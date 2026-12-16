@@ -1534,7 +1534,7 @@ Listener/WebhookEventListener.php,175,Listener,Flows,Flows/Listener/WebhookEvent
 Listener/WorkingCalendarChangedListener.php,57,Listener,Work,Work/Listener/WorkingCalendarChangedListener.php,0,354,Processes
 Listener/WorkingCalendarDeleteGuardListener.php,56,Listener,Flows,Flows/Listener/WorkingCalendarDeleteGuardListener.php,0,,Processes
 Listener/WorkingCalendarValidationListener.php,72,Listener,Flows,Flows/Listener/WorkingCalendarValidationListener.php,0,,Processes
-Listener/WrittenObjectOfEvent.php,29,Listener,Flows,Flows/Listener/WrittenObjectOfEvent.php,0,,Core
+Listener/WrittenObjectOfEvent.php,29,Listener,Flows,Flows/Listener/WrittenObjectOfEvent.php,0,,Kernel
 Mcp/Attribute/McpTool.php,27,Mcp,Mcp,Mcp/Attribute/McpTool.php,46,,Integrations
 Mcp/Attribute/McpToolTitle.php,10,Mcp,Mcp,Mcp/Attribute/McpToolTitle.php,2,,Integrations
 Mcp/AttributeToolScanner.php,354,Mcp,Mcp,Mcp/AttributeToolScanner.php,5,,Integrations
@@ -6073,3 +6073,4 @@ AppHost/Scheduling/ScheduleCadence.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/IntervalCron.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/ScheduleManifestReader.php,,AppHost,,,,,Integrations
 Service/Delegation/DelegationRequest.php,,Service,,,,,Kernel
+Service/Object/TransitionGate.php,,Service,,,,,Kernel
