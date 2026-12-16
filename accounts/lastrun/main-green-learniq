@@ -1,1 +1,1 @@
-2026-12-16T02:13:01Z jc-5 VERIFIED learniq#3459 (phpmd StaticAccess 7->0); learniq main-green otherwise waits on #3420 #3424 #3448
+2026-12-16T02:18:01Z jc-5 learniq#3460 phpmd ShortVariable 8->0; #3459 VERIFIED; rest of phpmd (StaticAccess 125, Coupling 51, ExcessiveClassComplexity 19) is design work
