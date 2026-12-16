@@ -1,1 +1,1 @@
-2026-12-16T12:05:31Z ag-7 fixed http-foundation advisories on openregister#16368 and hermiq#2440 (VERIFIED); nothing conflicting
+2026-12-16T12:31:12Z ag-7 openai-php advisory blocked upstream (llphant pins ^0.19.2), BLOCKED-EXTERNAL; no new conflicts
