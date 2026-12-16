@@ -1,1 +1,1 @@
-2026-12-15T22:26:45Z still waits on the coordinator merging the open main-green PRs (#15982-#16021, #16170; VERIFIED, blocked on required checks) and main code-quality run 49541730730 (63839c03, queued since 12:37Z); ag-7 rechecked
+2026-12-16T00:32:33Z cb-1 openregister main-green PRs #15927-#16021 still open, main code-quality runs still queued/pending (49541730730, 49666808063); nothing new
