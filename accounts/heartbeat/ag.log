@@ -1058,3 +1058,4 @@
 2026-12-16T18:39:53Z ag-7 end build-core-c NC35 settings DOM mismatch recorded on #3519
 2026-12-16T18:41:30Z ag-7 end merge-a VERIFIED ncvue#3600 #3601; run end
 2026-12-16T18:41:12Z ag-4 start
+2026-12-16T18:42:08Z ag-4 end main-green-planninq read reds, waiting on #1666 + queued run
