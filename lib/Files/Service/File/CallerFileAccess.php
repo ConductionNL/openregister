@@ -62,6 +62,7 @@ final class CallerFileAccess implements CallerFileRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function mayOpen(int $fileId): bool {
 		// An object's file sits in the openregister account's home, never in
 		// the caller's own tree: the object's read rule decides it.

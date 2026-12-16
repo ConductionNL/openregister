@@ -160,6 +160,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function versionsOf(string $flowUuid): array {
 		return $this->versions->findAllForFlow(flowUuid: $flowUuid);
 
@@ -175,6 +176,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function versionOf(string $flowUuid, int $number): ?FlowVersion {
 		return $this->versions->find(flowUuid: $flowUuid, version: $number);
 
@@ -189,6 +191,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function graphOfVersion(FlowVersion $version): ?array {
 		return $this->pin->graphFor($version->getDefinitionHash());
 
@@ -232,6 +235,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function publish(
 		Flow $flow,
 		FlowPublishOptions|string|null $options = new FlowPublishOptions(),
@@ -396,6 +400,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @spec openspec/changes/shipped-flow-update-is-published/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
 	 */
+	#[\Override]
 	public function publishShippedUpdate(Flow $flow): ?FlowVersion {
 		$published = $this->versions->findPublished(flowUuid: (string)$flow->getUuid());
 		if ($published === null || $this->shippedUpdateHeld(flow: $flow, published: $published) === true) {
@@ -470,6 +475,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function createDraft(Flow $flow): FlowVersion {
 		return $this->transactional(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),
@@ -566,6 +572,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function deprecate(Flow $flow): FlowVersion {
 		$flowId = (string)$flow->getUuid();
 		$published = $this->versions->findPublished(flowUuid: $flowId);
@@ -717,6 +724,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
 	 */
+	#[\Override]
 	public function previewPublish(Flow $flow): array {
 		$previous = $this->versions->findPublished(flowUuid: (string)$flow->getUuid());
 

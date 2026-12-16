@@ -24,6 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -255,12 +258,9 @@ class ImportRollbackIntegrationTest extends TestCase {
 
 	private function createObject(array $data): \OCA\OpenRegister\Db\ObjectEntity {
 		return $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 	}//end createObject()
 

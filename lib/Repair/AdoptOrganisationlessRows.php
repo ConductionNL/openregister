@@ -64,6 +64,7 @@ class AdoptOrganisationlessRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Report stored objects without an organisation';
 	}//end getName()
@@ -77,6 +78,7 @@ class AdoptOrganisationlessRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$found = 0;
 		foreach ($this->tables(output: $output) as $target) {

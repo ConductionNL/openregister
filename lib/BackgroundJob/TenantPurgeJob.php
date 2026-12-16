@@ -109,6 +109,7 @@ class TenantPurgeJob extends TimedJob {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-a-purge-must-touch-only-the-organisation-it-purges
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-a-terminated-organisation-must-be-able-to-keep-its-data-in-the-retained-state
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$this->logger->info('[TenantPurgeJob] Starting purge check');
 

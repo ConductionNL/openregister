@@ -74,6 +74,7 @@ class ProviderCatalogue implements ProviderCatalogueInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function get(string $providerId): ?array {
 		$providers = $this->all();
 		$entry = ($providers[$providerId] ?? null);
@@ -95,6 +96,7 @@ class ProviderCatalogue implements ProviderCatalogueInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function all(): array {
 		if ($this->cache !== null) {
 			return $this->cache;

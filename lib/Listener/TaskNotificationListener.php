@@ -82,6 +82,7 @@ class TaskNotificationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof TaskTransitionedEvent) === false) {
 			return;

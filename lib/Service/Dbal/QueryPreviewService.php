@@ -93,6 +93,7 @@ class QueryPreviewService implements QueryPreviewInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyReadScope::platformName() is a pure lookup of the connection's platform.
 	 */
+	#[\Override]
 	public function preview(SourceInterface $source, string $query): array {
 		$sql = trim($query);
 		if ($sql === '') {

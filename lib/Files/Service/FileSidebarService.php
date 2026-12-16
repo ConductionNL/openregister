@@ -282,7 +282,7 @@ class FileSidebarService {
 	 */
 	private static function fileColumns(Schema $schema): array {
 		$columns = [];
-		foreach (($schema->getProperties() ?? []) as $name => $config) {
+		foreach ($schema->getProperties() as $name => $config) {
 			if (self::isFileProperty(config: $config) === true) {
 				$columns[] = self::columnName(name: (string)$name);
 				$columns[] = (string)$name;

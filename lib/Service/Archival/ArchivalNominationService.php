@@ -162,6 +162,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 * @spec openspec/specs/retention-management/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function isTerminalState(Schema $schema, string $state): bool {
 		if (trim($state) === '') {
 			return false;
@@ -212,6 +213,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function nominate(ObjectEntity $object, Schema $schema): array {
 		return $this->nominateFor(run: new NominationRun(object: $object, schema: $schema), cause: new NominationCause(trigger: 'closure'));
 	}//end nominate()
@@ -227,6 +229,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function recompute(NominationRecompute $request): array {
 		$cause = new NominationCause(trigger: 'recompute', actor: $request->actor, reason: $request->reason);
 		return $this->nominateFor(run: new NominationRun(object: $request->object, schema: $request->schema), cause: $cause);
@@ -249,6 +252,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function reclassify(NominationRecompute $request, ?string $classification): array {
 		if ($classification !== null && $this->entryFor(classification: $classification) === null) {
 			throw new ValidationException(

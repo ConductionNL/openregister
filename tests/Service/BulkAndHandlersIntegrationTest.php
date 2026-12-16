@@ -302,6 +302,7 @@ class BulkAndHandlersIntegrationTest extends TestCase {
 		// exact ISO-8601-with-offset shape used to fail outright with
 		// SQLSTATE[22007] on the bulk path before #4773.
 		$this->objectMapper->saveObjectsToRegisterSchemaTable(
+			new RegisterSchema(register: $this->testRegister, schema: $this->testSchema),
 			[
 				[
 					'uuid' => $bulkUuid,
@@ -309,9 +310,7 @@ class BulkAndHandlersIntegrationTest extends TestCase {
 					'occurredAt' => $occurredAt,
 					'validUntil' => $validUntil,
 				],
-			],
-			$this->testRegister,
-			$this->testSchema
+			]
 		);
 
 		$nonBulkEntity = new ObjectEntity();

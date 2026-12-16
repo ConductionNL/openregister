@@ -67,6 +67,7 @@ class PromotionLanding implements PromotionLandingInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
+	#[\Override]
 	public function exportRegister(RegisterInterface $register): array {
 		if ($register instanceof Register === false) {
 			throw new PromotionRefusedException(
@@ -94,6 +95,7 @@ class PromotionLanding implements PromotionLandingInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
+	#[\Override]
 	public function land(string $name, string $description, array $drafts): array {
 		try {
 			$set     = $this->drafts->openSet(name: $name, description: $description);

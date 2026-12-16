@@ -85,6 +85,7 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function moveOffTheEdges(string $objectId, string $toState, string $app, string $reason): ObjectEntity {
 		$app     = trim($app);
 		$reason  = trim($reason);

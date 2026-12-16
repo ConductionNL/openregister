@@ -64,6 +64,7 @@ class ExampleSetListCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-list-the-sets-req-exs-008
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:example-set:list')
 			->setDescription(description: 'List the example sets the enabled apps ship, and whether each is installed');
@@ -81,6 +82,7 @@ class ExampleSetListCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-list-the-sets-req-exs-008
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$sets = $this->catalogue->sets();
 		if ($sets === []) {

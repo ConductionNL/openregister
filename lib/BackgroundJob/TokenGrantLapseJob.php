@@ -97,6 +97,7 @@ class TokenGrantLapseJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$now    = $this->time->getDateTime();

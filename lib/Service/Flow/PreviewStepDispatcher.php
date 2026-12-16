@@ -67,6 +67,7 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
+	#[\Override]
 	public function dispatch(array $step, array $items, array $context): array {
 		$type = trim((string)($step['type'] ?? ''));
 		if ($type === '') {

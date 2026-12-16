@@ -114,6 +114,7 @@ class DescriptorListCommand extends Command {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:descriptors:list')
 			->setDescription(
@@ -139,6 +140,7 @@ class DescriptorListCommand extends Command {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($input->getOption('import') !== null) {
 			return $this->runImport(input: $input, output: $output);

@@ -66,6 +66,7 @@ class GenericInitializeActions implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return sprintf('Initialize %s action-authorization matrix (ADR-023)', $this->appId);
 	}//end getName()
@@ -94,6 +95,7 @@ class GenericInitializeActions implements IRepairStep {
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$existing = $this->actionAuth->getMatrix();
 

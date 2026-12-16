@@ -67,6 +67,7 @@ class ExternalGrantLapseNotifier implements ExternalGrantLapseNotifierInterface 
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function warn(Schema $schema, array $grant): int {
 		$holders = $this->holdersOf(holders: (array)($grant['holders'] ?? []));
 		foreach ($holders as $uid) {

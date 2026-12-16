@@ -95,6 +95,7 @@ class Version1Date20260804000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();
 		if ($schema->hasTable('openregister_flows') === false) {

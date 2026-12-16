@@ -195,7 +195,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/Missing"
+                                            "type": "string",
+                                            "description": "Reference to Missing"
                                         }
                                     }
                                 }

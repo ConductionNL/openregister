@@ -67,6 +67,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function storeVector(StoredVector $vector): int {
 		return $this->storeVectorInDatabase(vector: $vector);
 	}//end storeVector()
@@ -337,6 +338,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#2.2
 	 */
+	#[\Override]
 	public function backfillEmbeddingVectors(int $batchSize = 100, int $afterId = 0): array {
 		$tally = $this->emptyTally(afterId: $afterId);
 

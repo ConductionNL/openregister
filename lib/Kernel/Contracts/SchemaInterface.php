@@ -307,6 +307,7 @@ interface SchemaInterface extends JsonSerializable {
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 
 	/**

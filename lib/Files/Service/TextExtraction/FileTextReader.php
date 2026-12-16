@@ -83,6 +83,7 @@ class FileTextReader implements FileTextReaderInterface {
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
+	#[\Override]
 	public function readFileText(File $file): ?string {
 		$mimeType  = strtolower((string)$file->getMimeType());
 		$extension = strtolower(pathinfo((string)$file->getName(), PATHINFO_EXTENSION));

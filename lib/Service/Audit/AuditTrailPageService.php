@@ -65,6 +65,7 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
+	#[\Override]
 	public function page(AuditTrailQuery $query, int $limit, int $cursor): array {
 		$page = $this->source->pageQuery->page(
 			request: new AuditPageRequest(criteria: new AuditTrailCriteria(filters: $query->filters, search: $query->search), limit: $limit, beforeId: $cursor)
@@ -92,6 +93,7 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
+	#[\Override]
 	public function export(AuditTrailQuery $query, string $format, bool $includeChanges, ?string $actor): array {
 		return $this->exportRows(export: new AuditTrailExport(query: $query, format: $format, includeChanges: $includeChanges, actor: $actor));
 	}//end export()
@@ -146,6 +148,7 @@ class AuditTrailPageService implements AuditTrailPageServiceInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
+	#[\Override]
 	public function query(array $filters, ?string $search): AuditTrailQuery {
 		return new AuditTrailQuery(filters: $filters, search: $search);
 	}//end query()

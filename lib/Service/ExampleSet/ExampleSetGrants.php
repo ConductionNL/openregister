@@ -68,6 +68,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'grants';
 	}//end part()
@@ -79,6 +80,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'grant';
 	}//end noun()
@@ -93,6 +95,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$unknown = array_diff(array_keys($data), self::FIELDS);
 		if ($unknown !== []) {
@@ -154,6 +157,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
+	#[\Override]
 	protected function refusalIn(FilledRow $row, array $context): string {
 		$why = $this->refusal(data: $row->data, users: $row->users);
 		if ($why !== '') {
@@ -231,6 +235,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$uuid   = (string) $data['object'];
@@ -306,6 +311,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		return $this->held(entry: $entry) === null;
 	}//end lost()
@@ -320,6 +326,7 @@ class ExampleSetGrants extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		if ($this->actingAs()->refusal() !== '') {
 			return 'failed';

@@ -148,6 +148,7 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Remove non-flow rows copied into the flow table by the mis-scoped flow migration';
 	}//end getName()
@@ -164,6 +165,7 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$purge = new PhantomFlowPurgeRun();
 

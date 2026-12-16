@@ -76,6 +76,7 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give registers and schemas of a missing organisation the default organisation';
 	}//end getName()
@@ -90,6 +91,7 @@ class AdoptRegistersOfAMissingOrganisation implements IRepairStep {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->db->tableExists('openregister_organisations') === false) {

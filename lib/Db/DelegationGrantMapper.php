@@ -87,6 +87,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findFor(string $principal, string $actingAs): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -118,6 +119,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findOutstandingRequest(DelegationGrant $wanted): ?DelegationGrant {
 		$candidates = $this->latestRequest(principal: (string)$wanted->getPrincipal(), actingAs: (string)$wanted->getActingAs());
 		return $this->firstInScope(candidates: $candidates, scope: ($wanted->getScope() ?? []));
@@ -183,6 +185,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findAwaitingAnswerBy(string $actingAs): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -217,6 +220,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findGrantsOver(string $actingAs): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -246,6 +250,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): DelegationGrant {
 		$qb = $this->db->getQueryBuilder();
 
@@ -268,6 +273,7 @@ class DelegationGrantMapper extends QBMapper implements DelegationGrantMapperInt
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function findHeldBy(string $principal): array {
 		$qb = $this->db->getQueryBuilder();
 

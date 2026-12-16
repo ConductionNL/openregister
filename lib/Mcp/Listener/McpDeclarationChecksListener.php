@@ -50,6 +50,7 @@ final class McpDeclarationChecksListener implements IEventListener, McpDeclarati
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
 			return;

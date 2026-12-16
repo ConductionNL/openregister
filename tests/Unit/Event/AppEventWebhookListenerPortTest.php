@@ -29,9 +29,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pins that the webhook listener implements the Kernel port and that the
- * Processes registrar binds the port to it, and only it.
+ * Integrations registrar binds the port to it, and only it.
  *
- * @covers \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
+ * @covers \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
  */
@@ -52,7 +52,7 @@ final class AppEventWebhookListenerPortTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testTheProcessesRegistrarBindsThePort(): void {
+	public function testTheIntegrationsRegistrarBindsThePort(): void {
 		$aliases = [];
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerServiceAlias')->willReturnCallback(
@@ -63,9 +63,13 @@ final class AppEventWebhookListenerPortTest extends TestCase {
 
 		IntegrationRegistrar::register(context: $context);
 
-		self::assertSame(
-			[[AppEventWebhookListenerInterface::class, WebhookEventListener::class]],
-			array_values(array_filter($aliases, static fn (array $pair): bool => $pair[0] === AppEventWebhookListenerInterface::class))
+		$portAliases = array_values(
+			array_filter(
+				$aliases,
+				static fn (array $pair): bool => $pair[0] === AppEventWebhookListenerInterface::class
+			)
 		);
-	}//end testTheProcessesRegistrarBindsThePort()
+
+		self::assertSame([[AppEventWebhookListenerInterface::class, WebhookEventListener::class]], $portAliases);
+	}//end testTheIntegrationsRegistrarBindsThePort()
 }//end class

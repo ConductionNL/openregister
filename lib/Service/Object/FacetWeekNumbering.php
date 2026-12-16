@@ -71,6 +71,7 @@ class FacetWeekNumbering implements FacetWeekNumberingInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
+	#[\Override]
 	public function labelsFor(array $schemas): ?FacetWeekRelabelInterface {
 		$slug = self::sharedCalendar(schemas: $schemas);
 		try {

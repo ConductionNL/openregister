@@ -52,6 +52,7 @@ final class SchemaCatalog implements SchemaCatalogInterface {
 	 *
 	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
 	 */
+	#[\Override]
 	public function registers(): RegisterMapperInterface {
 		return $this->registers;
 	}//end registers()
@@ -63,6 +64,7 @@ final class SchemaCatalog implements SchemaCatalogInterface {
 	 *
 	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
 	 */
+	#[\Override]
 	public function schemas(): SchemaMapperInterface {
 		return $this->schemas;
 	}//end schemas()
@@ -74,6 +76,7 @@ final class SchemaCatalog implements SchemaCatalogInterface {
 	 *
 	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
 	 */
+	#[\Override]
 	public function tables(): MagicMapperInterface {
 		return $this->tables;
 	}//end tables()

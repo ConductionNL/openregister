@@ -325,6 +325,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-19
 	 */
+	#[\Override]
 	public function run(NamedAggregationRef $ref, ?NamedAggregationOptions $options=null): array {
 		$options ??= new NamedAggregationOptions(bypassRbac: false);
 		$run = $this->namedRun(ref: $ref->registerSchema(), name: $ref->name);
@@ -1330,6 +1331,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 */
+	#[\Override]
 	public function runAdhocByRef(
 		string $registerRef,
 		string $schemaRef,
@@ -1369,6 +1371,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *              the REST controller can validate field allow-lists before building an AggregationQuery.
 	 *              No business logic of its own.
 	 */
+	#[\Override]
 	public function findSchema(string $schemaRef, ?string $registerRef = null): Schema {
 		if ($registerRef !== null && $registerRef !== '') {
 			return $this->loadSchemaInRegister(schemaRef: $schemaRef, registerRef: $registerRef)['schema'];

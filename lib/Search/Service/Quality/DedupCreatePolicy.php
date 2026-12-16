@@ -100,6 +100,7 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-declares-what-a-strong-match-does-at-create
 	 */
+	#[\Override]
 	public function guardCreate(CreateCandidate $candidate): array {
 		$annotation = $this->duplicates->dedupAnnotation(register: $candidate->register, schema: $candidate->schema);
 		if ((string)($annotation['onCreate'] ?? self::DEFAULT_ON_CREATE) !== self::BLOCK) {
@@ -161,6 +162,7 @@ class DedupCreatePolicy implements DedupCreatePolicyInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-declares-what-a-strong-match-does-at-create
 	 */
+	#[\Override]
 	public function recordOverride(ObjectEntityInterface $object, array $matches): void {
 		if (count($matches) === 0 || $object instanceof ObjectEntity === false) {
 			return;

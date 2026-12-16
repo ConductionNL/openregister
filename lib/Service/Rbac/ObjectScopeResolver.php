@@ -99,6 +99,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @return string|null The declared scope, or null when the block declares none.
 	 */
+	#[\Override]
 	public function declaredScope(?array $authorization): ?string {
 		$raw = self::blockValue(authorization: $authorization, key: self::SCOPE_KEY);
 		if ($raw === null || $raw === '') {
@@ -152,6 +153,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @return string One of the SCOPE_* constants.
 	 */
+	#[\Override]
 	public function effectiveScope(?array $objectAuthorization, ?array $schemaAuthorization): string {
 		$onObject = $this->declaredScope(authorization: $objectAuthorization);
 		if ($onObject !== null) {
@@ -174,6 +176,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @return bool True when the object answers only to owner, admins and invitations.
 	 */
+	#[\Override]
 	public function isPrivate(?array $objectAuthorization, ?array $schemaAuthorization): bool {
 		return $this->effectiveScope(
 			objectAuthorization: $objectAuthorization,
@@ -192,6 +195,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @return bool True when objects of this schema are private unless they say otherwise.
 	 */
+	#[\Override]
 	public function schemaDefaultIsPrivate(?array $schemaAuthorization): bool {
 		return $this->declaredScope(authorization: $schemaAuthorization) === self::SCOPE_PRIVATE;
 	}//end schemaDefaultIsPrivate()
@@ -219,6 +223,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function admitsUnconditionally(?string $userId, array $userGroups, ?string $objectOwner, ?array $authorization = null): bool {
 		return $this->isAdministrator(userId: $userId, userGroups: $userGroups) === true
 			|| $this->admitsByGroup(userGroups: $userGroups, authorization: $authorization) === true
@@ -295,6 +300,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function ownerGroup(?array $authorization): ?string {
 		$raw = self::blockValue(authorization: $authorization, key: self::OWNER_GROUP_KEY);
 		if (is_string($raw) === false || $raw === '') {
@@ -334,6 +340,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md
 	 */
+	#[\Override]
 	public function notPrivateSql(AuthorizationColumn $column, bool $defaultPrivate): string {
 		$columnName = $column->name;
 		$scope      = $this->jsonKeySql(column: $column, key: self::SCOPE_KEY);
@@ -405,6 +412,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function ownedByMyGroupSql(AuthorizationColumn $column, array $quotedUserGroups): ?string {
 		if ($quotedUserGroups === []) {
 			return null;
@@ -439,6 +447,7 @@ class ObjectScopeResolver implements ObjectScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function notPrivateOrGrantedSql(string $notPrivateSql, GrantedRows $granted): string {
 		if (empty($granted->quotedUuids) === true) {
 			return $notPrivateSql;

@@ -167,6 +167,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function tree(ObjectTreeQuery $query, bool $_rbac = true): array {
 		$root    = $query->root;
 		$walk    = $this->treeWalk(root: $root, depth: $query->depth);

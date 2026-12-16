@@ -58,6 +58,7 @@ class AccessLinkSubject implements AccessLinkSubjectInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function objectUuid(string $subjectType, string $subjectId): ?string {
 		$id = trim($subjectId);
 		if ($id === '' || $subjectType === AccessLink::SUBJECT_VIEW) {
@@ -80,6 +81,7 @@ class AccessLinkSubject implements AccessLinkSubjectInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function fileId(string $subjectId): ?string {
 		return $this->half(subjectId: trim($subjectId), index: 1);
 	}//end fileId()

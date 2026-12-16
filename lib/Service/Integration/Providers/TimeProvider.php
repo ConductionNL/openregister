@@ -146,26 +146,32 @@ class TimeProvider extends AbstractIntegrationProvider {
 		return $value;
 	}//end backendAppId()
 
+	#[\Override]
 	public function getId(): string {
 		return 'time-tracker';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Time tracker');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'Clock';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'workflow';
 	}//end getGroup()
 
+	#[\Override]
 	public function getRequiredApp(): ?string {
 		return $this->backendAppId();
 	}//end getRequiredApp()
 
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->appManager->isInstalled($this->backendAppId());
 	}//end isEnabled()
@@ -266,6 +272,7 @@ class TimeProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
+	#[\Override]
 	protected function unlinkedRows(string $objectId): array {
 		$marker = self::MARKER_PREFIX . $objectId . ']';
 		$clients = $this->scanNotes(table: 'timemanager_client', marker: $marker);
@@ -322,6 +329,7 @@ class TimeProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour; the
 	 *              health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		$available = $this->isEnabled();
 		$backend = $this->backendAppId();

@@ -62,6 +62,7 @@ class BulkLegalHoldJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$logger = $this->container->get(LoggerInterface::class);
 

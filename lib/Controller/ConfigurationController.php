@@ -212,7 +212,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return JSONResponse<200|500, array<'Failed to fetch configurations'|Configuration>, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array<'Failed to fetch configurations'|Configuration>, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -246,9 +246,9 @@ class ConfigurationController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, Configuration,
-	 *     array<never, never>>|JSONResponse<403|404|500,
+	 *     array{}>|JSONResponse<403|404|500,
 	 *     array{error: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -695,7 +695,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return JSONResponse<200|403|404|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|403|404|500, array, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -748,7 +748,7 @@ class ConfigurationController extends Controller {
 	 *     organization?: array{name: string, avatar_url: ''|mixed,
 	 *     type: 'User'|mixed, url: ''|mixed}, config: array,
 	 *     project_id?: mixed, ref?: 'main'|mixed}|mixed,...},
-	 *     page?: int, per_page?: int}, array<never, never>>
+	 *     page?: int, per_page?: int}, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -1919,7 +1919,7 @@ class ConfigurationController extends Controller {
 	 *
 	 * @return JSONResponse|null Error response if validation fails, null if valid.
 	 *
-	 * @psalm-return JSONResponse<400, array{error: 'Only local configurations can be published'}, array<never, never>>|null
+	 * @psalm-return JSONResponse<400, array{error: 'Only local configurations can be published'}, array{}>|null
 	 */
 	private function validateConfigurationForPublishing(Configuration $configuration): ?JSONResponse {
 		if ($configuration->getIsLocal() !== true) {

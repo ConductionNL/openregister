@@ -66,6 +66,7 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
+	#[\Override]
 	public function recordsNaming(int $schemaId, string $property, string $partyUuid): array {
 		$objects = $this->container->get(ObjectOperationsInterface::class);
 		$records = [];
@@ -117,6 +118,7 @@ final class SearchedPartyRelationshipRecords implements PartyRelationshipRecords
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
+	#[\Override]
 	public function partiesOfRecord(string $objectUuid, array $roles, DateTime $today): array {
 		$parties = [];
 		foreach ($this->links->findPartiesForObject($objectUuid) as $link) {

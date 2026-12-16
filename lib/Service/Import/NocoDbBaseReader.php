@@ -129,6 +129,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
+	#[\Override]
 	public function format(): string {
 		return 'nocodb';
 	}//end format()
@@ -144,6 +145,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
+	#[\Override]
 	public function read(string $filePath): BaseSet {
 		$base = $this->base(filePath: $filePath);
 

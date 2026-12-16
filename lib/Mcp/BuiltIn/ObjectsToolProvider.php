@@ -112,6 +112,7 @@ class ObjectsToolProvider extends AbstractBuiltInToolProvider {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
 	 *     this provider serves one tool.
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$registerId = $arguments['register'] ?? null;
 		$schemaId = $arguments['schema'] ?? null;

@@ -185,6 +185,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function addLink(string $objectUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -215,6 +216,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-remove-link-entities-and-mappers
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function removeLink(string $objectUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -290,6 +292,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 */
+	#[\Override]
 	public function addLinkToRegister(string $registerUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -321,6 +324,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-metadata-columns-on-entity-tables
 	 */
+	#[\Override]
 	public function addLinkToSchema(string $schemaUuid, EntityLink $link): array {
 		$this->validateType(type: $link->type);
 
@@ -356,6 +360,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-reverse-lookup-across-tables
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function reverseLookup(string $type, string $entityId): array {
 		$this->validateType(type: $type);
 		$lookup = new LinkedEntityLookup(type: $type, entityId: $entityId);
@@ -464,7 +469,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 */
 	private function readableObjects(Schema $schema, array $objects, LinkedEntityLookup $lookup): array {
 		$readable = [];
-		foreach ($this->groupByRegister(objects: $objects) as $rows) {
+		foreach ($this->bucketRowsByRegister(objects: $objects) as $rows) {
 			array_push($readable, ...$this->readableRows(schema: $schema, rows: $rows));
 		}
 
@@ -486,14 +491,14 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 *
 	 * @return array<int, ObjectEntity[]> Register id to its rows
 	 */
-	private function groupByRegister(array $objects): array {
+	private function bucketRowsByRegister(array $objects): array {
 		$byRegister = [];
 		foreach ($objects as $object) {
 			$byRegister[(int)$object->getRegister()][] = $object;
 		}
 
 		return $byRegister;
-	}//end groupByRegister()
+	}//end bucketRowsByRegister()
 
 	/**
 	 * The rows of one register the caller may read, in their original order.

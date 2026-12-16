@@ -115,6 +115,7 @@ class RemoveRetiredCronJobs implements IRepairStep {
 	 * @spec exclude See the class docblock — no capability spec covers the
 	 *  namespace move this step cleans up after.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Remove background-job registrations for the retired OpenRegister\Cron namespace';
 	}//end getName()
@@ -134,6 +135,7 @@ class RemoveRetiredCronJobs implements IRepairStep {
 	 * @spec exclude See the class docblock — no capability spec covers the
 	 *  namespace move this step cleans up after.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (self::RETIRED_JOB_CLASSES as $class) {
 			try {

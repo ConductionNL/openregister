@@ -63,6 +63,7 @@ class LifecycleActionRecordListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false) {
 			return;

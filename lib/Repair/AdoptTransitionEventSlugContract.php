@@ -59,6 +59,7 @@ class AdoptTransitionEventSlugContract implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Record the slug contract of ObjectTransitionedEvent';
 	}//end getName()
@@ -72,6 +73,7 @@ class AdoptTransitionEventSlugContract implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$key = TransitionEventScope::SLUG_CONTRACT_FLAG;
 		if ($this->appConfig->hasKey('openregister', $key) === true) {

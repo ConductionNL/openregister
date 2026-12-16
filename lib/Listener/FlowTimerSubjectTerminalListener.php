@@ -77,6 +77,7 @@ class FlowTimerSubjectTerminalListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			if ($event instanceof TaskTerminalEvent === true) {

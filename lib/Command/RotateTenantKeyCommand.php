@@ -74,6 +74,7 @@ class RotateTenantKeyCommand extends Command {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md#new-active-keys-must-be-stored-encrypted-with-status-active
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tenant-key:rotate')
 			->setDescription(description: 'Retire a tenant\'s active HMAC signing key and store a new one')
@@ -92,6 +93,7 @@ class RotateTenantKeyCommand extends Command {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md#new-active-keys-must-be-stored-encrypted-with-status-active
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$tenant = trim((string)$input->getArgument('tenant'));
 		if ($tenant === '') {

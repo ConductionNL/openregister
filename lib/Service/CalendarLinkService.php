@@ -94,6 +94,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
+	#[\Override]
 	public function linkLocatedEvent(LinkTarget $target, CalendarEventKey $key): CalendarLink {
 		$user = $this->requireUser();
 
@@ -225,6 +226,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
+	#[\Override]
 	public function createLinkedEvent(LinkTarget $target, array $eventData): CalendarLink {
 		$user = $this->requireUser();
 		$event = $this->createEventFor(target: $target, eventData: $eventData);
@@ -283,6 +285,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	public function createLinkedEventOn(ObjectRef $object, array $eventData): array {
 		return $this->createLinkedEvent(target: self::targetOf(object: $object), eventData: $eventData)->jsonSerialize();
 	}//end createLinkedEventOn()
@@ -300,6 +303,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	public function linkLocatedEventOn(ObjectRef $object, string $calendarUri, string $eventUid): array {
 		return $this->linkLocatedEvent(
 			target: self::targetOf(object: $object),
@@ -410,6 +414,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkEvent(string $objectUuid, string $eventUid): void {
 		$existing = $this->findExistingLink(objectUuid: $objectUuid, eventUid: $eventUid);
 		$xorTarget = null;
@@ -551,6 +556,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedEvents(string $objectUuid): array {
 		$merged = new LinkedEventMerge();
 
@@ -713,6 +719,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailableCalendars(): array {
 		$user = $this->requireUser();
 
@@ -764,6 +771,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getEventsForCalendar(string $calendarUri, CalendarPickerWindow $window): array {
 		$results = $this->pickerRows(scan: $this->pickerScan(calendarUri: $calendarUri, after: $window->after));
 

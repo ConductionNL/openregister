@@ -60,6 +60,7 @@ class Version1Date20260615000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

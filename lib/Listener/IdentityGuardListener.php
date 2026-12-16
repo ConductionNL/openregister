@@ -75,6 +75,7 @@ class IdentityGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (self::isGuarded(event: $event) === false) {
 			return;

@@ -79,6 +79,7 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReviewPolicy::fromDeclaration is its named constructor.
 	 */
+	#[\Override]
 	public function normalise(mixed $declaration): array {
 		$errors = (new ReviewAnnotationValidator())->validate(configuration: [ReviewPolicy::ANNOTATION => $declaration]);
 		if ($errors !== []) {

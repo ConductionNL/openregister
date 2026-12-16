@@ -58,6 +58,7 @@ class EntityOrganisationResolver implements EntityOrganisationResolverInterface 
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
+	#[\Override]
 	public function forSource(?string $sourceOrganisation): ?string {
 		if ($sourceOrganisation !== null && $sourceOrganisation !== '') {
 			return $sourceOrganisation;

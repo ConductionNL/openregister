@@ -133,6 +133,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function run(ObjectActionTarget $target, ObjectActionRequest $request): array {
 		$call    = new ObjectActionCall(object: $target->object, schema: $target->schema, key: $request->key);
 		$checked = $this->rehearse(call: $call, given: $request->given);
@@ -177,6 +178,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function rehearse(ObjectActionCall $call, array $given): array {
 		$definition = $this->resolve(call: $call);
 		if ($definition === null) {

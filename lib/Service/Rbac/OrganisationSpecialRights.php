@@ -135,6 +135,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function holdsOn(string $right, array $userGroups, ObjectEntity $object): bool {
 		if ($userGroups === []) {
 			return false;
@@ -212,6 +213,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
+	#[\Override]
 	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool {
 		if ($this->isRightInUse(right: $right, userId: $userId) === false) {
 			return false;
@@ -399,6 +401,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
+	#[\Override]
 	public function openToEveryoneInEveryOrganisation(string $right): array {
 		if (in_array(needle: $right, haystack: self::OPEN_BY_DEFAULT, strict: true) === false) {
 			throw new InvalidArgumentException(message: 'The special right ' . $right . ' is never given to everybody');
@@ -476,6 +479,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function give(string $organisationUuid, SpecialRightGrant $grant): bool {
 		$organisation = $this->organisations->findByUuid($organisationUuid);
 		$authorization = $organisation->getAuthorization();
@@ -527,6 +531,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function giveInEveryOrganisation(SpecialRightGrant $grant): array {
 		return $this->inEveryOrganisation(
 			change: fn (Organisation $organisation): bool => $this->give(organisationUuid: (string)$organisation->getUuid(), grant: $grant)

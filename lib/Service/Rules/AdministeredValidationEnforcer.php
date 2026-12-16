@@ -75,6 +75,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(ObjectEntity $newObject, ?ObjectEntity $oldObject): ?array {
 		$schema = $this->schemaOf(object: $newObject);
 		$declared = $this->declaredOn(schema: $schema);

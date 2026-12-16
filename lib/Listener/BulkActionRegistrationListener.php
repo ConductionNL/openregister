@@ -67,6 +67,7 @@ class BulkActionRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof BulkActionRegistrationEvent) === false) {
 			return;

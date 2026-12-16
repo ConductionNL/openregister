@@ -61,6 +61,7 @@ class ObjectAuditSeal implements ObjectAuditSealInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
+	#[\Override]
 	public function sealObjectLine(ObjectEntityInterface $object, string $action, array $fields, string $uuid): void {
 		if ($object instanceof ObjectEntity === false) {
 			throw new InvalidArgumentException('Only a stored object entity can be sealed into the audit trail.');
@@ -82,6 +83,7 @@ class ObjectAuditSeal implements ObjectAuditSealInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
+	#[\Override]
 	public function chainHashesOf(string $uuid): ?array {
 		try {
 			$rows = $this->auditTrails->findTrail(query: new ListQuery(limit: 1, filters: ['uuid' => $uuid]));

@@ -51,6 +51,7 @@ class OasRequestValidator implements OasRequestValidatorInterface {
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md#requirement-request-validation-against-oas-schema
 	 */
+	#[\Override]
 	public function validate(mixed $body, array $schema): array {
 		// The opis/json-schema library operates on object-shaped values; convert
 		// the schema + body via JSON round-trip so we get the right

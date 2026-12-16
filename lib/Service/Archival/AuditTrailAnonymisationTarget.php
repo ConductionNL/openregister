@@ -93,6 +93,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'the audit trail';
 	}//end name()
@@ -108,6 +109,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
+	#[\Override]
 	public function prepare(AnonymisationPlan $plan): void {
 		$this->redacted = [];
 		$afterwards     = [];
@@ -239,6 +241,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
+	#[\Override]
 	public function apply(AnonymisationPlan $plan): void {
 		foreach ($this->redacted as $id => $diff) {
 			$this->store->rewriteDiff(id: $id, changed: $diff);

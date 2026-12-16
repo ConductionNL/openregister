@@ -81,6 +81,7 @@ class ToolRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ToolRegistrationEvent) === false) {
 			return;

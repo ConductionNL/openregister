@@ -172,6 +172,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
 	 */
+	#[\Override]
 	public function parseReference(string $referenceText): ?array {
 		$escapedBase = preg_quote($this->baseUrl(), '/');
 		foreach (self::PATTERNS as $pattern) {
@@ -220,6 +221,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
 	 */
+	#[\Override]
 	public function buildCanonicalUrls(ObjectRef $ref): array {
 		return $this->canonicalUrls(
 			placeholders: ['{registerId}' => (string)$ref->register, '{schemaId}' => (string)$ref->schema, '{uuid}' => $ref->id]
@@ -260,6 +262,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d4
 	 */
+	#[\Override]
 	public function resolveCachePrefix(string $referenceText): string {
 		$parsed = $this->parseReference(referenceText: $referenceText);
 		if ($parsed === null) {
@@ -282,6 +285,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
 	 */
+	#[\Override]
 	public function buildReference(string $referenceText): ?IReference {
 		$parsed = $this->parseReference(referenceText: $referenceText);
 		if ($parsed === null) {
@@ -574,6 +578,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
 	 */
+	#[\Override]
 	public function resolveSchemaName(int $schemaId): string {
 		return $this->filledOrLogged(
 			read: fn () => $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false)->getTitle(),
@@ -591,6 +596,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
 	 */
+	#[\Override]
 	public function resolveRegisterName(int $registerId): string {
 		return $this->filledOrLogged(
 			read: fn () => $this->sources->registerMapper->find($registerId, _multitenancy: false, _rbac: false)->getTitle(),
@@ -666,6 +672,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2
 	 */
+	#[\Override]
 	public function resolveMdiIconUrl(int $schemaId): ?string {
 		$iconName = $this->resolveSchemaIconName(schemaId: $schemaId);
 		if ($iconName === null || MdiIconRenderer::has(icon: $iconName) === false) {
@@ -711,6 +718,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
 	 */
+	#[\Override]
 	public function getAppIconUrl(): string {
 		return $this->urlGenerator->imagePath('openregister', 'app-dark.svg');
 	}//end getAppIconUrl()

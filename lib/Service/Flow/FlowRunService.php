@@ -289,6 +289,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
 	 */
+	#[\Override]
 	public function advanceBranch(FlowRunPass $pass, FlowStreamAdvance $advance): FlowRun {
 		if ($advance->firings() === 0) {
 			return $this->requeue(run: $pass->run);
@@ -816,6 +817,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `FlowCredentialIdentity::resolve()` is a named constructor.
 	 */
+	#[\Override]
 	public function queueRun(string $flowId, FlowRunQueueOptions $options): FlowRun {
 		$trigger = $options->trigger;
 		// Every dispatch path arrives here — manual, trigger, schedule, MCP,
@@ -995,6 +997,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function hasActiveRun(string $flowId): bool {
 		return $this->stores->mapper->hasActiveRun(flowId: $flowId);
 	}//end hasActiveRun()
@@ -1021,6 +1024,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tooling/spec.md
 	 */
+	#[\Override]
 	public function retry(FlowRun $run, ?string $retriedBy = null): ?FlowRun {
 		if ($run->isTerminal() === false) {
 			return null;
@@ -1099,6 +1103,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-suspended-on-an-external-signal-must-be-reachable
 	 */
+	#[\Override]
 	public function signal(FlowRun $run, array $payload = []): ?FlowRun {
 		if ($run->getStatus() !== FlowRun::STATUS_SUSPENDED) {
 			// A queued or running run has not asked for anything yet, and a
@@ -1202,6 +1207,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * rehydrator for a value object; injecting a factory to call it would add a
 	 * dependency without removing any coupling.
 	 */
+	#[\Override]
 	public function executePass(FlowRunPass $pass, FlowRunOrigin $origin): FlowRun {
 		if ($pass->run->isTerminal() === true) {
 			// Re-executing a finished run would repeat every side effect it
@@ -1389,6 +1395,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * suppression reasoning already given there: injecting a factory to call
 	 * them would add a dependency without removing any coupling.
 	 */
+	#[\Override]
 	public function runNode(FlowRunPass $pass, array $config=[]): FlowRun {
 		$run = $pass->run;
 		if ($run->getStatus() !== FlowRun::STATUS_QUEUED) {
@@ -2291,6 +2298,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-partial-run/spec.md
 	 */
+	#[\Override]
 	public function seedItemsFrom(mixed $value): array {
 		return FlowItems::normalise(value: $value);
 	}//end seedItemsFrom()

@@ -532,6 +532,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function hasPermission(PermissionAsk $ask, bool $_rbac = true): bool {
 		return $this->permits(ask: $ask, _rbac: $_rbac);
 	}//end hasPermission()
@@ -549,6 +550,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function updateCrossesOrganisations(Schema $schema, ObjectEntity $row): bool {
 		$check = (new PermissionAsk(schema: $schema, action: 'update'))
 			->askedBy(userId: null, objectOwner: $row->getOwner())
@@ -2102,6 +2104,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function enforcedDenialFor(DenialQuestion $question, ?string $userId = null, array $context = []): ?array {
 		$mode = $this->denyEnforcementMode();
 
@@ -2143,6 +2146,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function permittedActionsFor(VerbListing $listing): array {
 		$asks = static fn (string $verb): PermissionAsk => (new PermissionAsk(schema: $listing->schema, action: $verb))
 			->askedBy(userId: $listing->userId, objectOwner: $listing->object?->getOwner())
@@ -2192,6 +2196,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function provenanceFor(ProvenanceRequest $request): array {
 		$userId = $this->callerId(userId: $request->userId);
 		$principals = $this->denyResolver()->principalsFor(userId: $userId, userGroups: $this->groupsOf(userId: $userId));
@@ -2380,6 +2385,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function denialFor(DenialQuestion $question, ?string $userId = null): ?array {
 		$resolver = $this->denyResolver();
 
@@ -2426,6 +2432,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
+	#[\Override]
 	public function remoteRecipientDenial(SchemaInterface $schema, ObjectEntityInterface $object, array $principals, string $action): ?array {
 		$unresolvable = [
 			'rule' => null,
@@ -2841,6 +2848,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-scope-caching-for-performance
 	 */
+	#[\Override]
 	public function clearPermissionCache(): void {
 		$this->permissionCache = [];
 		$this->finalRefusals = [];
@@ -2895,6 +2903,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
+	#[\Override]
 	public function assertFileWritable(ObjectEntity $object): void {
 		(new FileWriteGuard())->assertWritable(object: $object);
 	}//end assertFileWritable()
@@ -2913,6 +2922,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function clearInheritFromPublicCache(?int $schemaId = null): void {
 		if ($schemaId === null) {
 			$this->inheritPublicCache = [];
@@ -2938,6 +2948,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function checkPermission(
 		Schema $schema,
 		string $action,
@@ -3015,6 +3026,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function filterUuidsForPermissions(array $uuids, bool $_rbac, bool $_multitenancy): array {
 		$caller = $this->bulkCaller(rbac: $_rbac, multitenancy: $_multitenancy);
 
@@ -3178,6 +3190,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function getActiveOrganisationForContext(): ?string {
 		try {
 			// Use container to lazy load OrganisationService to avoid circular dependencies.
@@ -3223,6 +3236,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function hasGroupPermission(GroupRuleRequest $request): bool {
 		return $this->groupRuleVerdict(request: $request);
 	}//end hasGroupPermission()
@@ -3512,6 +3526,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function getAuthorizedGroups(?array $authorization, string $action): array {
 		// If no authorization is set, return empty array (meaning all groups).
 		if (empty($authorization) === true) {
@@ -3556,6 +3571,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-3
 	 */
+	#[\Override]
 	public function getReadableByUsers(ObjectEntity $object): array {
 		// Null means "open / broadcast" or unresolvable: no targeted user list.
 		$groupIds = $this->readerGroupIds(object: $object);
@@ -3583,6 +3599,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
+	#[\Override]
 	public function readsAreOpen(ObjectEntity $object): bool {
 		$schema = $this->schemaForReaders(object: $object);
 		if ($schema === null) {
@@ -3883,6 +3900,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-authorization-resolution-fails-closed
 	 */
+	#[\Override]
 	public function resolveAuthorization(Schema $schema, ?ObjectEntity $object = null): ?array {
 		$authorization = self::stripMcpScope(
 			authorization: $this->resolveAuthorizationRaw(schema: $schema, object: $object)
@@ -3944,6 +3962,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function resolveDeclaredAuthorization(Schema $schema, ?ObjectEntity $object = null): ?array {
 		return self::stripMcpScope(
 			authorization: $this->resolveAuthorizationRaw(schema: $schema, object: $object)
@@ -4102,6 +4121,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function previewDepartmentMatrix(Schema $schema, IUser $user): array {
 		$matrix = ($schema->getAuthorization()[DepartmentMatrixCompiler::KEY] ?? null);
 		if (is_array($matrix) === false) {
@@ -4156,6 +4176,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function matrixRowsFromApps(): MatrixRowsFromApps {
 		$this->matrixRowsFromApps ??= new MatrixRowsFromApps(
 			dispatcher: $this->rules->eventDispatcher,
@@ -4519,6 +4540,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function resolveInheritFromPublic(Schema $schema): bool {
 		$schemaId = $schema->getId();
 		if ($schemaId !== null && array_key_exists($schemaId, $this->inheritPublicCache) === true) {
@@ -4607,6 +4629,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function inheritFromPublicTenantDefault(): bool {
 		try {
 			// IAppConfig tolerates string forms ("true"/"1") here.
@@ -4928,6 +4951,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function expandRoles(array $authorization, Schema $schema): array {
 		// A deny block uses the SAME grammar as the grants beside it, `roles`
 		// included, so it is expanded through this same expander rather than a
@@ -5010,6 +5034,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-declarative-per-transition-authorization-gate
 	 */
+	#[\Override]
 	public function isTransitionAuthorized(TransitionGate $gate, ?string $userId): bool {
 		// Fail-closed: an empty list authorises nobody.
 		if ($gate->authorizationList === []) {
@@ -5182,6 +5207,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function hierarchyParentOf(Schema $schema): ?string {
 		return \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
 	}//end hierarchyParentOf()

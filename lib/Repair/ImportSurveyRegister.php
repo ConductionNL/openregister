@@ -72,6 +72,7 @@ class ImportSurveyRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-001-a-survey-is-its-own-object-with-its-own-questions
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister survey register (surveys register + its four schemas)';
 	}//end getName()

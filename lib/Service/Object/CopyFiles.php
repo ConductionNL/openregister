@@ -79,6 +79,7 @@ class CopyFiles implements ObjectFileCopierInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
+	#[\Override]
 	public function copy(ObjectEntityInterface $source, ObjectEntityInterface $copy): array {
 		if ($source instanceof ObjectEntity === false || $copy instanceof ObjectEntity === false) {
 			return [];

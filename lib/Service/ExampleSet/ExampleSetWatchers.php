@@ -75,6 +75,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'watchers';
 	}//end part()
@@ -86,6 +87,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'watcher';
 	}//end noun()
@@ -100,6 +102,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$refusal = $this->userObjectRefusal(data: $data, users: $users);
 		if ($refusal !== '') {
@@ -122,6 +125,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		return $this->userObjectWrite(
@@ -139,6 +143,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-let-the-sets-own-accounts-follow-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		return $this->userObjectLost(
 			find: fn () => $this->followOrNull(entry: $entry)
@@ -169,6 +174,7 @@ class ExampleSetWatchers extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-takes-away-the-follows-a-set-wrote
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		return $this->userObjectRevert(
 			remove: fn () => $this->follows()->forgetFollow(userId: (string) $entry['user'], objectUuid: (string) $entry['objectUuid'])

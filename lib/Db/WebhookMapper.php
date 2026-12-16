@@ -163,6 +163,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Webhook>
 	 */
+	#[\Override]
 	public function findAll(ListQuery $query): array {
 		// Check if table exists before querying (migrations might not have run yet).
 		if ($this->tableExists() === false) {
@@ -207,6 +208,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @throws DoesNotExistException If webhook not found or not accessible
 	 * @throws MultipleObjectsReturnedException If multiple webhooks found (should not happen)
 	 */
+	#[\Override]
 	public function find(int $id): Webhook {
 		// Check if table exists before querying (migrations might not have run yet).
 		if ($this->tableExists() === false) {
@@ -239,6 +241,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Webhook>
 	 */
+	#[\Override]
 	public function findEnabled(): array {
 		// Check if table exists before querying (migrations might not have run yet).
 		if ($this->noneEnabledAnywhere() === true || $this->tableExists() === false) {
@@ -326,6 +329,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
+	#[\Override]
 	public function findOwnedBy(string $uid): array {
 		if (trim($uid) === '' || $this->tableExists() === false) {
 			return [];
@@ -355,6 +359,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
+	#[\Override]
 	public function disableOwnedBy(string $uid): int {
 		if (trim($uid) === '' || $this->tableExists() === false) {
 			return 0;
@@ -388,6 +393,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function findEnabledForInterceptionScan(): array {
 		// Check if table exists before querying (migrations might not have run yet).
 		if ($this->tableExists() === false) {
@@ -413,6 +419,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @psalm-return array<int<0, max>, Webhook>
 	 */
+	#[\Override]
 	public function findForEvent(string $eventClass): array {
 		// Get all enabled webhooks.
 		$webhooks = $this->findEnabled();
@@ -434,6 +441,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return Webhook The inserted webhook
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		// Verify RBAC permission to create.
 		$this->verifyRbacPermission(action: 'create', entityType: 'webhook');
@@ -492,6 +500,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return Webhook The updated webhook
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		// Verify RBAC permission to update.
 		$this->verifyRbacPermission(action: 'update', entityType: 'webhook');
@@ -553,6 +562,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return Entity The webhook.
 	 */
+	#[\Override]
 	protected function mapRowToEntity(array $row): Entity {
 		if ($this->secrets !== null && isset($row['secret']) === true) {
 			$row['secret'] = ($this->secrets->open(value: (string)$row['secret']) ?? SecretAtRest::UNREADABLE);
@@ -569,6 +579,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return Webhook The deleted webhook
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'webhook');
@@ -604,6 +615,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Boolean flags control update behavior
 	 */
+	#[\Override]
 	public function updateStatistics(Webhook $webhook, bool $success): Webhook {
 		$webhook->setTotalDeliveries($webhook->getTotalDeliveries() + 1);
 		$webhook->setLastTriggeredAt(new DateTime());
@@ -685,6 +697,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return Webhook
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Webhook {
 		$webhook = new Webhook();
 		$webhook->hydrate($data);
@@ -705,6 +718,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
+	#[\Override]
 	public function createOwnedFromArray(array $data, string $owner): Webhook {
 		$webhook = new Webhook();
 		$webhook->hydrate($data);
@@ -723,6 +737,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @throws DoesNotExistException
 	 * @throws MultipleObjectsReturnedException
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Webhook {
 		$webhook = $this->find(id: $id);
 		$webhook->hydrate($data);

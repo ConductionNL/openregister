@@ -72,6 +72,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function put(string $uuid, array $definition, string $owner): string {
 		$stored = $this->stored(uuid: $uuid);
 		if ($stored === null) {
@@ -98,6 +99,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function remove(string $uuid): void {
 		$stored = $this->stored(uuid: $uuid);
 		if ($stored !== null) {
@@ -116,6 +118,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function startManual(string $uuid): string {
 		return (string)$this->flows->run(uuid: $uuid, trigger: Flow::TRIGGER_MANUAL)->getUuid();
 	}//end startManual()

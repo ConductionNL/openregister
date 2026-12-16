@@ -84,6 +84,7 @@ class SurveyWriteListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/survey-object/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->apply(event: $event, object: $event->getObject(), stored: null);

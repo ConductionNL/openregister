@@ -67,6 +67,7 @@ class GiveFederationSharesALifetime implements IRepairStep {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give every federated share without an expiry its lifetime from now';
 	}//end getName()
@@ -80,6 +81,7 @@ class GiveFederationSharesALifetime implements IRepairStep {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->db->tableExists('openregister_federated_shares') === false) {
 			return;

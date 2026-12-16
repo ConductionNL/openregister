@@ -54,6 +54,7 @@ final class MdiIconSvg implements MdiIconSvgInterface {
 	 * @return string|null The SVG markup, or null when the icon is empty or not
 	 *                     in the curated set.
 	 */
+	#[\Override]
 	public function svg(?string $icon): ?string {
 		return self::of(icon: $icon);
 	}//end svg()
