@@ -1,1 +1,1 @@
-2026-12-15T22:39:10Z cb-2 checked: #16008 still open, no slice
+2026-12-16T00:43:29Z cc-2 checked batch 26: #2877 spec already uses BackgroundJob namespace; #180 info.xml doc URLs on openregister.conduction.nl return 200 (openregisters.app/docs 404s, so no change); no PR. Batch 16 (l10n) still free.
