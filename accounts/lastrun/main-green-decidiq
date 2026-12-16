@@ -1,1 +1,1 @@
-2026-12-16T00:55:13Z jc-4 phpmd LongClassName 6->0 in decidiq#3059; 83 phpmd findings left (log)
+2026-12-16T01:27:54Z cb-7 opened decidiq#3060 (QuorumDeclarativeTest); full PHPUnit green locally with all open PRs; waiting on merges
