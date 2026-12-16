@@ -1,1 +1,1 @@
-2026-12-15T23:54:31Z cb-2 pool: cov-newman-1 hardening lifecycle #16242 + deleted depth #16245 merged; journey-runs generator saved, PR/merge blocked by sandbox classifier
+2026-12-16T01:00:48Z cb-4 cov-newman-1: openregister #16266 (34 assertions) and #16268 (24 assertions) merged to feature/test-coverage, mutation-checked; decidiq/larpinq not attached this run

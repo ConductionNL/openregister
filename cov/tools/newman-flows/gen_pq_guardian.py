@@ -173,7 +173,150 @@ seeded = [
     req('RSVP for a child that is not A\'s -> 404', 'POST', '/api/events/{{gd_event}}/rsvp', A, {'childRef': 'newman-not-my-child', 'response': 'yes'}, err(404, 'not_found')),
     req('RSVP with an answer that is not yes or no -> 404', 'POST', '/api/events/{{gd_event}}/rsvp', A, {'childRef': CHILD, 'response': 'perhaps'}, err(404, 'not_found')),
 ]
-cleanup_seed = [
+# ---- 50 seeded: a message thread. A direct thread with a staff member and one message from
+# them are stored over the admin API; A (a participant) reads, answers and marks it read, and
+# a thread A is not part of stays closed to A.
+ME = 'newman-jr-a-{{jr_run}}'
+STAFF = 'newman-guard-staff-{{jr_run}}'
+THREAD = OR + '/portaliq/messageThread'
+MESSAGE = OR + '/portaliq/guardianMessage'
+CREATED = ['pm.test("stored", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });']
+threads = [
+    admin('a direct thread between A and a staff member', 'POST', THREAD,
+          {'kind': 'direct', 'participantRefs': [ME, STAFF], 'groupRef': None, 'createdBy': STAFF, 'createdAt': '2026-12-01T09:00:00+00:00'},
+          CREATED + ['pm.test("remember the thread", function () { ' + saved('gd_thread', 'pm.response.json().id') + ' });'], True),
+    admin('a thread between two other people', 'POST', THREAD,
+          {'kind': 'direct', 'participantRefs': ['newman-guard-other-a-{{jr_run}}', STAFF], 'groupRef': None, 'createdBy': STAFF, 'createdAt': '2026-12-01T09:00:00+00:00'},
+          CREATED + ['pm.test("remember the thread", function () { ' + saved('gd_thread_other', 'pm.response.json().id') + ' });'], True),
+    admin('a first message from the staff member', 'POST', MESSAGE,
+          {'threadRef': '{{gd_thread}}', 'senderRef': STAFF, 'body': 'Goedemiddag, de ouderavond is verplaatst.', 'sentAt': '2026-12-01T09:01:00+00:00', 'readBy': []},
+          CREATED + ['pm.test("remember the message", function () { ' + saved('gd_message', 'pm.response.json().id') + ' });'], True),
+    req('A lists its threads: its own thread is there, the other one is not', 'GET', '/api/messages/threads', A, None,
+        status(200) + IN('gd_thread', 'the thread A takes part in is listed') + NOT_IN('gd_thread_other', 'a thread of two other people is not') + [
+        'pm.test("the thread carries its kind, participants and a summary", function () {',
+        '    const t = pm.response.json().find(x => x.id === pm.collectionVariables.get("gd_thread"));',
+        '    pm.expect(t.kind).to.eql("direct");',
+        '    pm.expect(t.participantRefs).to.include("newman-jr-a-" + pm.collectionVariables.get("jr_run"));',
+        '    pm.expect(t).to.have.property("summary");', '});']),
+    req('A reads the messages of its thread', 'GET', '/api/messages/threads/{{gd_thread}}/messages', A, None,
+        status(200) + ['pm.test("one message, from the staff member, unread by A", function () {',
+        '    const m = pm.response.json();', '    pm.expect(m).to.have.lengthOf(1);',
+        '    pm.expect(m[0].body).to.include("ouderavond");',
+        '    pm.expect(m[0].senderRef).to.eql("newman-guard-staff-" + pm.collectionVariables.get("jr_run"));',
+        '    pm.expect(m[0].readBy).to.not.include("newman-jr-a-" + pm.collectionVariables.get("jr_run"));', '});']),
+    req('A reads the messages of the other people\'s thread -> 404', 'GET', '/api/messages/threads/{{gd_thread_other}}/messages', A, None, err(404, 'not_found')),
+    req('A posts to the other people\'s thread -> 404', 'POST', '/api/messages/threads/{{gd_thread_other}}/messages', A, {'body': 'mag dit?'}, err(404, 'not_found')),
+    req('A marks the other people\'s thread read -> 404', 'POST', '/api/messages/threads/{{gd_thread_other}}/read', A, None, err(404, 'not_found')),
+    req('A answers in its own thread -> 204', 'POST', '/api/messages/threads/{{gd_thread}}/messages', A, {'body': 'Dank, ik kom.'}, status(204)),
+    req('the thread now holds both messages', 'GET', '/api/messages/threads/{{gd_thread}}/messages', A, None,
+        status(200) + ['pm.test("two messages, A\'s answer last", function () {',
+        '    const m = pm.response.json();', '    pm.expect(m).to.have.lengthOf(2);',
+        '    const mine = m.find(x => x.body === "Dank, ik kom.");',
+        '    pm.expect(mine.senderRef).to.eql("newman-jr-a-" + pm.collectionVariables.get("jr_run"));',
+        '    ' + saved('gd_msg_a', 'mine.id'), '});']),
+    req('A marks its thread read -> 204', 'POST', '/api/messages/threads/{{gd_thread}}/read', A, None, status(204)),
+    req('every message of the thread is read by A', 'GET', '/api/messages/threads/{{gd_thread}}/messages', A, None,
+        status(200) + ['pm.test("A is in readBy of every message", function () {',
+        '    const me = "newman-jr-a-" + pm.collectionVariables.get("jr_run");',
+        '    pm.response.json().forEach(function (m) { pm.expect(m.readBy).to.include(me); });', '});']),
+    req('marking the thread read again -> 204, no double entry', 'POST', '/api/messages/threads/{{gd_thread}}/read', A, None, status(204)),
+    req('readBy holds A once', 'GET', '/api/messages/threads/{{gd_thread}}/messages', A, None,
+        status(200) + ['pm.test("A once per message", function () {',
+        '    const me = "newman-jr-a-" + pm.collectionVariables.get("jr_run");',
+        '    pm.response.json().forEach(function (m) { pm.expect(m.readBy.filter(r => r === me)).to.have.lengthOf(1); });', '});']),
+]
+seeded += threads
+
+# ---- 60 seeded: activities. Offers of A's school in every state a guardian can meet: open with a
+# consent statement, draft, closed, full, full with a waiting list, and one of another school.
+OFFER = OR + '/portaliq/activityOffer'
+SIGNUP = OR + '/portaliq/activitySignup'
+STATEMENT = 'Ik geef toestemming voor deelname aan de schaakclub.'
+def offer(name, var, school, status, capacity, waitlist=False, consent=False):
+    body = {'title': 'Newman ' + name + ' {{jr_run}}', 'kind': 'club', 'target': {'schoolRef': school},
+            'termStart': '2027-02-01', 'termEnd': '2027-06-30', 'capacity': capacity, 'waitlistEnabled': waitlist, 'status': status}
+    if consent:
+        body.update({'consentRequired': True, 'consentStatement': STATEMENT})
+    return admin('an activity: ' + name, 'POST', OFFER, body,
+                 CREATED + ['pm.test("remember the activity", function () { ' + saved(var, 'pm.response.json().id') + ' });'], True)
+def fedtest(var, name, expected, extra=None):
+    t = [('pm.test("%s", function () {' % name),
+        '    const a = pm.response.json().find(x => x.id === pm.collectionVariables.get("%s"));' % var]
+    t += ['    pm.expect(a !== undefined).to.eql(%s);' % ('true' if expected else 'false')]
+    if extra:
+        t += extra
+    return t + ['});']
+def fed(var, name, expected, extra=None):
+    return status(200) + fedtest(var, name, expected, extra)
+CH = 'newman-guard-child'
+ACT = '/api/activities/'
+activities = [
+    offer('schaakclub open', 'gd_act', SCHOOL, 'open', 5, consent=True),
+    offer('concept', 'gd_act_draft', SCHOOL, 'draft', 5),
+    offer('gesloten', 'gd_act_closed', SCHOOL, 'closed', 5),
+    offer('vol zonder wachtlijst', 'gd_act_full', SCHOOL, 'open', 1),
+    offer('vol met wachtlijst', 'gd_act_wait', SCHOOL, 'open', 1, waitlist=True),
+    admin('another child holds the one place of the full offer', 'POST', SIGNUP,
+          {'activityRef': '{{gd_act_full}}', 'childRef': 'newman-other-child', 'guardianRef': 'newman-guard-other-g-{{jr_run}}', 'status': 'confirmed', 'signedUpAt': '2026-12-01T09:00:00+00:00', 'confirmedAt': '2026-12-01T09:00:00+00:00'},
+          CREATED + ['pm.test("remember the row", function () { ' + saved('gd_sigx1', 'pm.response.json().id') + ' });'], True),
+    admin('another child holds the one place of the waiting-list offer', 'POST', SIGNUP,
+          {'activityRef': '{{gd_act_wait}}', 'childRef': 'newman-other-child', 'guardianRef': 'newman-guard-other-g-{{jr_run}}', 'status': 'confirmed', 'signedUpAt': '2026-12-01T09:00:00+00:00', 'confirmedAt': '2026-12-01T09:00:00+00:00'},
+          CREATED + ['pm.test("remember the row", function () { ' + saved('gd_sigx2', 'pm.response.json().id') + ' });'], True),
+    offer('andere school', 'gd_act_other', OTHER, 'open', 5),
+    req('the activity feed holds the open, closed, full and waiting-list offers of A\'s school', 'GET', ACT + 'feed', A, None,
+        fed('gd_act', 'the open offer is listed, with no sign-up yet', True,
+            ['    pm.expect(a.title).to.include("schaakclub open");', '    pm.expect(a.mySignups || []).to.be.empty;'])
+        + fedtest('gd_act_closed', 'the closed offer is still listed', True)
+        + fedtest('gd_act_full', 'the full offer is listed', True)
+        + fedtest('gd_act_wait', 'the waiting-list offer is listed', True)),
+    req('the activity feed holds no draft and nothing of another school', 'GET', ACT + 'feed', A, None,
+        fed('gd_act_draft', 'the draft offer is not listed', False) + fedtest('gd_act_other', 'the other school\'s offer is not listed', False)),
+    req('sign up without the consent statement -> 422 consent_required', 'POST', ACT + '{{gd_act}}/signup', A, {'childRef': CH}, err(422, 'consent_required')),
+    req('sign up with another statement -> 422 consent_required', 'POST', ACT + '{{gd_act}}/signup', A, {'childRef': CH, 'acceptedStatement': 'ja hoor'}, err(422, 'consent_required')),
+    req('sign up a child that is not A\'s -> 404', 'POST', ACT + '{{gd_act}}/signup', A, {'childRef': 'newman-not-my-child', 'acceptedStatement': STATEMENT}, err(404, 'not_found')),
+    req('sign up for the other school\'s offer -> 404', 'POST', ACT + '{{gd_act_other}}/signup', A, {'childRef': CH}, err(404, 'not_found')),
+    req('sign up for a draft offer -> 404', 'POST', ACT + '{{gd_act_draft}}/signup', A, {'childRef': CH}, err(404, 'not_found')),
+    req('sign up for a closed offer -> 422 signup_closed', 'POST', ACT + '{{gd_act_closed}}/signup', A, {'childRef': CH}, err(422, 'signup_closed')),
+    req('sign up for a full offer without a waiting list -> 422 activity_full', 'POST', ACT + '{{gd_act_full}}/signup', A, {'childRef': CH}, err(422, 'activity_full')),
+    req('sign up with the consent statement -> a confirmed place', 'POST', ACT + '{{gd_act}}/signup', A, {'childRef': CH, 'note': 'Newman', 'acceptedStatement': STATEMENT},
+        status(200) + ['pm.test("confirmed", function () { pm.expect(pm.response.json().status).to.eql("confirmed"); });']),
+    req('sign up the same child again -> 409 already_signed_up', 'POST', ACT + '{{gd_act}}/signup', A, {'childRef': CH, 'acceptedStatement': STATEMENT}, err(409, 'already_signed_up')),
+    req('the feed shows the confirmed place with the consent', 'GET', ACT + 'feed', A, None,
+        fed('gd_act', 'the offer lists A\'s sign-up', True,
+            ['    pm.expect(a.mySignups).to.have.lengthOf(1);', '    pm.expect(a.mySignups[0].childRef).to.eql("newman-guard-child");',
+             '    pm.expect(a.mySignups[0].status).to.eql("confirmed");'])),
+    req('sign up for a full offer with a waiting list -> waitlisted at position 1', 'POST', ACT + '{{gd_act_wait}}/signup', A, {'childRef': CH},
+        status(200) + ['pm.test("waitlisted, first in line", function () {', '    const b = pm.response.json();',
+        '    pm.expect(b.status).to.eql("waitlisted");', '    pm.expect(b.position).to.eql(1);', '});']),
+    req('the feed shows the waiting-list place', 'GET', ACT + 'feed', A, None,
+        fed('gd_act_wait', 'the offer lists A\'s waiting-list entry', True,
+            ['    pm.expect(a.mySignups).to.have.lengthOf(1);', '    pm.expect(a.mySignups[0].status).to.eql("waitlisted");', '    pm.expect(a.mySignups[0].position).to.eql(1);'])),
+    req('withdraw a child that is not A\'s -> 404', 'POST', ACT + '{{gd_act}}/withdraw', A, {'childRef': 'newman-not-my-child'}, err(404, 'not_found')),
+    req('withdraw from an offer with no sign-up -> 404', 'POST', ACT + '{{gd_act_full}}/withdraw', A, {'childRef': CH}, err(404, 'not_found')),
+    req('withdraw A\'s child -> 204', 'POST', ACT + '{{gd_act}}/withdraw', A, {'childRef': CH}, status(204)),
+    req('withdraw again -> 404', 'POST', ACT + '{{gd_act}}/withdraw', A, {'childRef': CH}, err(404, 'not_found')),
+    req('the feed no longer lists a sign-up on the offer', 'GET', ACT + 'feed', A, None,
+        fed('gd_act', 'no active sign-up left', True, ['    pm.expect(a.mySignups || []).to.be.empty;'])),
+    req('A can sign the same child up again after withdrawing -> confirmed', 'POST', ACT + '{{gd_act}}/signup', A, {'childRef': CH, 'acceptedStatement': STATEMENT},
+        status(200) + ['pm.test("confirmed", function () { pm.expect(pm.response.json().status).to.eql("confirmed"); });']),
+    admin('the stored sign-ups: three rows of A, one withdrawn', 'GET', SIGNUP + '?guardianRef=newman-jr-a-{{jr_run}}', None,
+          status(200) + ['pm.test("withdrawn, confirmed and waitlisted rows", function () {',
+          '    const r = pm.response.json().results;', '    pm.expect(r).to.have.lengthOf(3);',
+          '    pm.expect(r.map(x => x.status).sort()).to.eql(["confirmed", "waitlisted", "withdrawn"]);',
+          '    pm.expect(r.find(x => x.status === "confirmed").consent.statement).to.eql("%s");' % STATEMENT,
+          '    ' + saved('gd_sig1', 'r[0].id'), '    ' + saved('gd_sig2', 'r[1].id'), '    ' + saved('gd_sig3', 'r[2].id'), '});'], True),
+]
+seeded += activities
+activity_cleanup = [admin('cleanup: delete sign-up row %s' % i, 'DELETE', SIGNUP + '/{{gd_sig%s}}' % i, None, ['pm.test("deleted", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });'], True) for i in (1, 2, 3, 'x1', 'x2')]
+for v in ('gd_act', 'gd_act_draft', 'gd_act_closed', 'gd_act_full', 'gd_act_wait', 'gd_act_other'):
+    activity_cleanup.append(admin('cleanup: delete activity ' + v, 'DELETE', OFFER + '/{{%s}}' % v, None, ['pm.test("deleted", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });'], True))
+thread_cleanup = [
+    admin('cleanup: delete A\'s answer', 'DELETE', MESSAGE + '/{{gd_msg_a}}', None, ['pm.test("deleted", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });'], True),
+    admin('cleanup: delete the staff member\'s message', 'DELETE', MESSAGE + '/{{gd_message}}', None, ['pm.test("deleted", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });'], True),
+    admin('cleanup: delete the thread', 'DELETE', THREAD + '/{{gd_thread}}', None, ['pm.test("deleted", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });'], True),
+    admin('cleanup: delete the other thread', 'DELETE', THREAD + '/{{gd_thread_other}}', None, ['pm.test("deleted", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });'], True),
+]
+cleanup_seed = thread_cleanup + activity_cleanup + [
     admin('cleanup: delete the RSVP rows', 'GET', OR + '/portaliq/eventRsvp?guardianRef=newman-jr-a-{{jr_run}}', None,
           status(200) + ['pm.test("remember the rows", function () {',
           '    ' + saved('gd_rsvps', 'pm.response.json().results.map(r => r.id).join(",")'), '});'], True),
