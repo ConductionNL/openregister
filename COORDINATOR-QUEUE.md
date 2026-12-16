@@ -22375,3 +22375,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T18:47:19Z coordinator (pool merge) MERGED nextcloud-vue#3601@c4c591e3 humaniq#1583@f2b22cd5 
 - 2026-12-16T18:48:52Z or-mod-builder-4 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_01RSzAUmzGmXPN7rjmYfbmP1)
 - 2026-12-16T18:51:46Z cov-pw-5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_015EEjqnSUME5zE7hs3snTgt)
+2026-12-16T19:08:39Z main-green-versioniq (pool ag-6) READY versioniq#1136 (psalm: releasedAt listing shape + open followed-app shape, 146 -> 136 errors, no new); left: AdvisoryService, ApiController, NextcloudAdvisoryFeed, AvailabilityService return shapes
