@@ -163,3 +163,4 @@
 2026-12-16T00:22:03Z jc-8 end env-portal-pages-r3 pipelinq#5303 portaliq#4634 MERGE PLEASE
 2026-12-16T00:22:51Z jc-1 start
 2026-12-16T00:22:49Z jc-8 end env-portal-pages-r3 waiting on sources
+2026-12-16T00:28:36Z jc-8 end modularity-builder-b2 Y11 1/2 #16249 merged to feature/refactoring
