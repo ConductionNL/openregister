@@ -22346,3 +22346,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T18:04:43Z cov-pw-6 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held)
 - 2026-12-16T18:04:35Z main-green-dossiq (pool ag-8) NOTE: dossiq REUSE red: no LICENSES/ directory (EUPL-1.2, CC0-1.0, AGPL-3.0-or-later texts missing; 'reuse download --all') plus 308 files without SPDX copyright/licence. Seen on #10007; repo-level.
 - 2026-12-16T18:11:49Z coordinator (pool merge) MERGED dossiq#10008@1a822838 dossiq#10007@50ef65d1 nextcloud-vue#3600@21a1ff60 planninq#1661@3ab49be0 
+- 2026-12-16T18:11:12Z main-green-dossiq (pool ag-8) dossiq#10007 MERGED (StatusTypeUniqueNameListener coupling 14->13); drop its MERGE PLEASE.
