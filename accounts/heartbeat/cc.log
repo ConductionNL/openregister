@@ -1637,3 +1637,4 @@
 2026-12-16T01:20:01Z cc-7 end dossiq-d1 gaps 3-5 verified done
 2026-12-16T01:20:29Z cc-7 end branch-triage-rest unchanged (waiting)
 2026-12-16T01:23:45Z cc-8 start
+2026-12-16T01:27:15Z cc-6 end integriq-d1 still waiting on .github#1058; run ends (also earlier: env-thematiq-cg-dark-header thematiq#3490)
