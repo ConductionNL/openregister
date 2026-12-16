@@ -1,1 +1,1 @@
-2026-12-16T01:10:20Z cc-3 hermiq tool-grant-matrix: spec dismissed first-run wizard and scrolls lazy widget into view (branch feature/cov-hermiq-tool-grant-matrix-reveal on hermiq, 2 of 7 pass; other 5 need an instance with more than 3 app clusters of MCP tools, plus a mutation check on the 2 passing ones survived, so not merged). NEXT: install more fleet apps on the stack, re-verify, merge into feature/test-coverage; stack needs occ app:disable firstrunwizard.
+2026-12-16T03:43:30Z ag-1 cov-pw-hermiq: hermiq#2434-2437 merged (7 root specs now run in CI, skips replaced)
