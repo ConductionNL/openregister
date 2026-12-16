@@ -21817,3 +21817,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T07:44:53Z merge-b (pool jc-8) NOTE closed portaliq#4519 superseded (main merged in leaves an empty diff). Left: stackiq#2733 CONFLICTING in ~60 files (a repo-wide prettier pass two days old; redo it from main as a fresh PR rather than resolving), portaliq#1365 release/v0.2.8 dirty and stale (not a lane PR). Every other Ruben PR in dossiq/pipelinq/portaliq/launchpad/keepiq/stackiq is mergeable_state blocked (rulesets), none conflicting.
 - 2026-12-16T07:49:31Z build-keepiq (pool jc-4) MERGE PLEASE keepiq#2281
 - 2026-12-16T07:48:58Z or-mod-builder-4 HALTED (HALT 13 Dec in force; no WORKER=; no leases held, nothing unpushed) [skip ci]
+- 2026-12-16T07:50:10Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: routine trig_01J2UfjPUEF8FEtXbVPv9HGe still fires hourly at :49; no work started, no unpushed work, no leases held)
