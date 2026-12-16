@@ -11,3 +11,6 @@
 - Fixed by the pin: full-height solid cobalt panel with hex pattern and the app hex cluster, white copy readable, Dutch copy, form on the right.
 - Still off the board (thematiq, not the demo pin): form is a white card on grey instead of a white right column; panel ~930px vs 840; heading "Inloggen bij de werkplek" vs "Log in op je werkplek", no INLOGGEN kicker, no "Werkplek · Conduction" kicker, no trust row, logo without emblem, "Wachtwoord vergeten?" below the button instead of beside the label; at 390 the panel is a short bar without the heading. thematiq#3504 (open, conflicts with main) works the same file.
 - workspace-demo#335 marked READY in the coordinator queue.
+
+## 2026-12-16T14:02:00Z pool ag-8: DONE
+workspace-demo#335 merged after the laptop render check. Screenshot: Image run 49801475011, artifact screenshots-conduction (conduction-login.png, 1440, nl). Not drawn yet: kicker and trust row.
