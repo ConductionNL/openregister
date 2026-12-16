@@ -22217,3 +22217,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T14:57:58Z merge-c (pool ag-7) VERIFIED design-system#1543 3321d2cb: fourth main merge (#1550); same resolution, i18n.py check unchanged. Still racing every board PR on canvas.json/screens.json.
 - 2026-12-16T15:02:43Z main-green-dossiq (pool ag-8) NOTE: dossiq main 3818bc43 eslint red, 3 errors in tests/e2e/my-work-assigned-cases.spec.ts (consistent-type-imports) and tests/e2e/party-contact-case-pill-colour.spec.ts (perfectionist/sort-imports, 2 fixable); reproduced locally, seen on #10007 816f9638.
 - 2026-12-16T15:04:23Z cov-pw-6 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_0193rjuS1HFiaCthcCLNcZsE still fires hourly at :03)
+- 2026-12-16T15:05:31Z main-green-dossiq (pool ag-8) NOTE: dossiq main 3818bc43 check:debt-ratchet red: psalm.inlineSuppressions 250 vs baseline 249 (one @psalm-suppress added on main after #10016); reproduced locally, seen on #10007.
