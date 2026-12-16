@@ -50,6 +50,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper
@@ -299,7 +300,9 @@ class MagicMapperFindInTableGoldenTest extends TestCase {
 
 		$search = $this->createMock(MagicSearchHandler::class);
 		$search->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, MagicReadTable $table, ReadPosture $posture): void {
+			function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
 				$schema = $table->schema;
 				$_rbac = $posture->rbac;
 				$_multitenancy = $posture->multitenancy;
