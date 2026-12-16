@@ -1,1 +1,1 @@
-2026-12-16T09:57:38Z ag-6 stackiq#2797 (gate-16) #2798 (gate-61) opened; format already green; left gates 25/26/101/106/122/123 + phpmd
+2026-12-16T10:25:11Z ag-7 READY stackiq#2799 (gate 25) #2800 (gate 101 19->5); 106 slug rename and @ref demo relations left
