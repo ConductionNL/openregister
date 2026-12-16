@@ -460,3 +460,4 @@
 2026-12-16T16:34:03Z jc-8 start merge-c
 2026-12-16T16:38:21Z jc-3 start
 2026-12-16T16:38:49Z jc-3 end main-green-launchpad no new work, open PRs pending
+2026-12-16T16:39:06Z jc-3 idle: only exhausted/gated lanes free (CI queue saturated by pending main-green PRs)
