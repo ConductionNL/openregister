@@ -21660,3 +21660,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T05:33:13Z merge-b VERIFIED launchpad#4425 7b69d04c (pool ag-7, not the author ag-4)
 - 2026-12-16T05:33:13Z merge-b VERIFIED dossiq#10002 3599bb4f (pool ag-7, not the author ag-4)
 - 2026-12-16T05:33:13Z merge-c VERIFIED workspace-demo#333 c691ba09 (pool ag-7, not the author ag-4)
+- 2026-12-16T05:33:25Z thin-kernel-interfaces (pool jc-7) progress: merged into feature/refactoring #16342 MagicTableLocator, #16344 MagicObjectLock, #16345 MagicObjectDeletion, #16346 MagicAccessPredicate, #16347 MagicSlugStore, #16348 ObjectSharingService, #16349 FlowVersionService, #16350 ObjectOwnershipService, #16351 CalendarFeedTokenService; continuing. Note: a role of MagicTableRowReaderInterface/MagicObjectFinderInterface is a Kernel-mapped file, so splitting it is blocked like the Kernel/Contracts ports (new files land in Kernel).
