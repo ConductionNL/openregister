@@ -22407,3 +22407,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T19:21:20Z LOGIN-HEXWAVE (pool jc-7) READY launchpad#4448
 - 2026-12-16T19:23:26Z integriq-n1 (pool jc-7) QUESTION: issues/INTEGRIQ-FIXES.md looks stale against integriq main (#2106, #2107, #2110 fixed in code, still open as rjzondervan's issues; #967/#960 closed). Refresh the list for main or retire integriq-n1?
 - 2026-12-16T19:26:14Z ovf-n1 (pool jc-7) READY pipelinq#5327
+- 2026-12-16T19:26:48Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
