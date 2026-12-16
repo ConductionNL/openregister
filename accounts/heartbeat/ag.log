@@ -1141,3 +1141,4 @@
 2026-12-16T21:30:52Z ag-7 end red-pr-c fixed 0, closed 0, withdrawn 0
 2026-12-16T21:34:49Z ag-8 end build-core-b gates green on all 3 PRs, Deck golden fixed, still draft
 2026-12-16T21:35:10Z ag-3 start
+2026-12-16T21:36:44Z ag-3 end build-core-c blocked on app tarballs (env installed)

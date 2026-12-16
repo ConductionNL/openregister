@@ -1,1 +1,1 @@
-2026-12-16T19:10:19Z jc-4 settings: NC35 selectors retargeted on thematiq#3519 (axe clean 16 runs); still needs design-system buildmap correction, pixel diffs, check:strict + lint; then Contacts/Tasks/Mail
+2026-12-16T21:36:44Z ag-3 Contacts/Tasks/Mail releases (nextcloud-releases/*) are outside this sandbox's GitHub scope and download hosts are refused, so no app can be installed; only Settings (core, thematiq#3519 by jc-4) is buildable here. Needs an env with those app tarballs.
