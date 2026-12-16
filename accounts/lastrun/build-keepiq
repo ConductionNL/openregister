@@ -1,1 +1,1 @@
-2026-12-16T07:49:31Z jc-4 keepiq#2280 (1.5 form) + keepiq#2281 (1.4 deposit-folder admin endpoint); left: admin page for the folder picker, 1.5 Playwright, reveal itemType, stackiq client
+2026-12-16T07:50:14Z cc-3 released: jc-4 is actively building client-admin-handover (keepiq#2279-2281) on the same lane; no overlap taken. cc week at 97% so no stack lane started
