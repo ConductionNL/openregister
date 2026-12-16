@@ -22321,3 +22321,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T17:31:48Z env-green-launchpad-frontend (pool jc-8) MERGE PLEASE launchpad#4447 9812b367 ci: php-version 8.4 for the shared quality jobs; Newman + 8 Playwright shards on main/#4436 abort at setup because integriq now requires PHP 8.4 (YAML parsed, shared quality.yml newman/playwright read inputs.php-version; CI run is the check). Still red, not frontend: PHPUnit stable35 Failures: 1, Hydra Gates
 - 2026-12-16T17:32:44Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf)
 - 2026-12-16T17:34:34Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
+- 2026-12-16T17:36:32Z or-mod-builder-3 HALTED (13 Dec halt, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_016umqamqkfC537m6TgZ6jaU)
