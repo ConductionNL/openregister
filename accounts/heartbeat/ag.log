@@ -831,6 +831,14 @@
 2026-12-16T10:49:40Z ag-7 end port-stale-or-prs draft openregister#16370 (#13609 port)
 2026-12-16T11:02:36Z ag-3 end main-green-filinq analysis only, phpmd 78 findings recorded
 2026-12-16T10:57:36Z ag-6 start
+2026-12-16T11:10:37Z ag-6 end php84-decidiq duplicate of #3065, dropped
 2026-12-16T11:01:50Z ag-7 start
 2026-12-16T11:02:52Z ag-7 end coordinator filinq QUESTION decided; accounts unchanged
 2026-12-16T11:03:06Z ag-7 start merge-b
+2026-12-16T11:08:39Z ag-7 end merge-b VERIFIED keepiq#2281, no-new-red fix
+2026-12-16T11:08:39Z ag-7 start merge-c
+2026-12-16T11:08:48Z ag-7 lost merge-c (jc-7 holds it), restored its lease
+2026-12-16T11:09:18Z ag-8 start
+2026-12-16T11:09:02Z ag-7 start php84-pipelinq
+2026-12-16T11:11:15Z ag-6 start php84-hermiq
+2026-12-16T11:12:43Z ag-6 end php84-hermiq hermiq#2441 draft
