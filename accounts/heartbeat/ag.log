@@ -818,6 +818,7 @@
 2026-12-16T10:52:15Z ag-2 end cov-pw-learniq-3 5 learniq scenarios covered on feature/test-coverage; empty-framework notice finding logged
 2026-12-16T10:29:12Z ag-8 end env-core-apps-conformance guest pages 48/48 six sets, kvk dark sign-in guard a18ec83c
 2026-12-16T10:35:43Z ag-3 start
+2026-12-16T10:54:22Z ag-3 end main-green-shillinq shillinq#4000 opened (lint+format); phpmd/psalm/gates/newman/phpunit/e2e remain
 2026-12-16T10:36:22Z ag-8 end env-core-apps-conformance READY thematiq#3493 9319690d
 2026-12-16T10:36:53Z ag-8 end merge-action done (.github#1083 by jc-7)
 2026-12-16T10:38:43Z ag-8 end merge-b merged 0, no conflicts; dossiq#10016 first
