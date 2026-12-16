@@ -823,3 +823,4 @@
 2026-12-16T10:41:39Z ag-4 start
 2026-12-16T10:46:27Z ag-4 end fix-symfony-cache-1216 15 PRs opened, 2 already open, lane finished
 2026-12-16T10:43:15Z ag-8 end merge-c decidiq#3036 main merged + lint fixed d7e0a943
+2026-12-16T10:47:34Z ag-4 idle (or-n1, integriq-d1, build-* all checked: nothing new since their last no-op runs)
