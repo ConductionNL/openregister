@@ -665,6 +665,7 @@
 2026-12-16T05:25:50Z ag-1 end cov-newman-1 stack ok, decidiq newman blocked by sqlite JSON_UNQUOTE, no PR
 2026-12-16T05:20:13Z ag-7 end modularity-builder-b5 edges 6->3 (#16340 #16341)
 2026-12-16T05:26:57Z ag-2 start
+2026-12-16T05:37:36Z ag-2 end cov-pw-pipelinq-2 1 scenario, pipelinq#5306 merged
 2026-12-16T05:27:53Z ag-8 end perf-dossiq-n1 profile logged, memcache NOTE queued
 2026-12-16T05:30:00Z ag-8 end merge-c VERIFIED learniq#3463-3467
 2026-12-16T05:33:13Z ag-7 end env-sweep-apps-r1 3 PRs verified+queued, done
