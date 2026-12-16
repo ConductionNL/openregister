@@ -1,1 +1,1 @@
-2026-12-16T13:17:32Z jc-8 opencatalogi#3779: read-errors + OOAPI collections use app passwords (login hash was the 250-700ms over budget); route-cost reds remain
+2026-12-16T17:41:31Z ag-4 opencatalogi#3778: symfony advisory lock bump (Security composer + gate-4); Newman budget reds remain
