@@ -1,1 +1,1 @@
-2026-12-16T06:24:19Z jc-4 6 scenarios covered, PRs openregister#16361 #16362 #16363 merged
+2026-12-16T23:51:34Z jc-2 2 register-i18n UI scenarios (openregister#16384, #16385 merged to feature/test-coverage); remaining openregister uncovered scenarios are mostly backend/API

@@ -577,3 +577,4 @@
 2026-12-16T23:26:25Z jc-1 end red-pr-b fixed 2, closed 0, withdrawn 0
 2026-12-16T23:27:33Z jc-1 end red-pr-c fixed 2, closed 0, withdrawn 0
 2026-12-16T23:30:18Z jc-2 start
+2026-12-16T23:51:34Z jc-2 end cov-pw-openregister-3 2 scenarios covered (register-i18n), 1 source fix, PRs 16384+16385 merged into feature/test-coverage
