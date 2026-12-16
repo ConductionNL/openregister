@@ -3987,6 +3987,8 @@ components:
       - ".*/lib/Service/(NotificationsServiceBindings|NotificationsServiceRegistrar)[.]php"
       - ".*/lib/Service/Interaction/FavouriteService[.]php"
       - ".*/lib/Service/Interaction/FavouriteServiceInterface[.]php"
+      - ".*/lib/Service/Interaction/WatchSelfInterface[.]php"
+      - ".*/lib/Service/Interaction/WatcherAdminInterface[.]php"
       - ".*/lib/Service/Interaction/WatcherCaller[.]php"
       - ".*/lib/Service/Interaction/WatcherService[.]php"
       - ".*/lib/Service/Interaction/WatcherServiceInterface[.]php"
