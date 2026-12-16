@@ -1,6 +1,8 @@
-# Lane vng-d2: a storage that refuses a deletion, PoC for acceptance (deadline 23 December 2026)
+# Lane vng-d2: a storage that refuses a deletion, PoC for acceptance (deadline TODAY, 16 December 2026)
 
 Build deliverable D2 of the VNG Common Ground assignment "Nextcloud archiefwaardige opslag" as a proof of concept the client can accept this year. Architecture choice (a) is confirmed by the client: **the storage layer itself can refuse a deletion** (S3 Object Lock); Nextcloud's job is to honour that refusal and report it, not to hold retention rules of its own. The work goes into the public repo https://github.com/ConductionNL/archiefmeta (AGPL-3.0, base `development`; not a fleet app: you open the PR, the coordinator reviews and merges).
+
+**Urgency (Ruben, 16 Dec): this must be finished today.** Build the whole lane in one go; open the PR as soon as the first criterion is green and keep pushing to it. If something cannot be finished today, push what works, say exactly what is left in the PR body and in COORDINATOR-QUEUE.md, and still finish the lane.
 
 ## Read first
 - `docs/project/d2-ontwerp.mdx` (the D2 design, Dutch), `docs/project/d1-analyse.mdx` (choice (a)), and the evidence: `docs/evidence/s3-object-lock-deletes.md`, `docs/evidence/s3-object-lock-ceph-compliance.md`. Core facts: Nextcloud deletes on S3 without a VersionId, so Object Lock never refuses and Nextcloud reports success while the bytes stay.
