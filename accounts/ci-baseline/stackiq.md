@@ -30,3 +30,7 @@
 
 ## 2026-12-15T22:34:38Z cb-1
 - stackiq#2775 (MERGE PLEASE): psalm red of run 49625528245 = psalm.xml stubfile path tests/Stubs/Db/ListQuery.php no longer exists (moved under tests/Stubs/OpenRegister/Kernel/Contracts/); eslint red = 5 errors in tests/e2e/spec-coverage/lifecycle-roadmap.spec.ts (import order, import() type). Eslint on the file clean locally; psalm not run locally. Left: phpmd (#2763 open), Hydra Gates, Newman, Playwright, PHPUnit (#2774 open).
+
+## 2026-12-16T00:41:13Z cc-8
+- Main run 49667130946 (eff35fd7) read. Red: psalm + eslint (#2775 open), phpmd (#2763 open), Frontend Check format (469 files; #2736/#2739 open), Hydra Gates, Newman, PHPUnit stable35 pgsql only (5404 tests OK, 1 warning that the log does not name), Playwright. #2774 merged.
+- Newman: second stackiq run in a row dying in occ on stable35 ('Symfony Console Application::addCommand() undefined'), so not transient. Cause: register() includes vendor/autoload.php (prepended) and the dev lock had symfony/console 6.4 (robo 4 caps it at ^6). stackiq#2783 bumps robo 5.2.4 / console 7.4 lock-only (as humaniq). MERGE PLEASE. Verified only by its own CI (local NC 34 does not reproduce).
