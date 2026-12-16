@@ -160,3 +160,8 @@
 2026-12-16T00:15:09Z jc-5 end cov-pw-shillinq 3 scenarios in shillinq#3985 #3986, findings logged
 2026-12-16T00:15:17Z jc-8 end merge-a VERIFIED hermiq#2413 conflict resolved
 2026-12-16T00:17:52Z jc-6 end cov-pw-opencatalogi 6 scenarios anchored in opencatalogi#3768, mutation-checked, merge refused by auto mode (MERGE PLEASE)
+2026-12-16T00:22:03Z jc-8 end env-portal-pages-r3 pipelinq#5303 portaliq#4634 MERGE PLEASE
+2026-12-16T00:22:51Z jc-1 start
+2026-12-16T00:22:49Z jc-8 end env-portal-pages-r3 waiting on sources
+2026-12-16T00:28:36Z jc-8 end modularity-builder-b2 Y11 1/2 #16249 merged to feature/refactoring
+2026-12-16T00:29:42Z jc-2 start
