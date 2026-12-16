@@ -662,4 +662,19 @@
 2026-12-16T05:10:46Z ag-7 end merge-a VERIFIED or#15927 #15977, or#15978 mergeable
 2026-12-16T05:11:17Z ag-7 end env-portal-pages-r3 closed as done
 2026-12-16T05:19:38Z ag-1 start
+2026-12-16T05:25:50Z ag-1 end cov-newman-1 stack ok, decidiq newman blocked by sqlite JSON_UNQUOTE, no PR
 2026-12-16T05:20:13Z ag-7 end modularity-builder-b5 edges 6->3 (#16340 #16341)
+2026-12-16T05:26:57Z ag-2 start
+2026-12-16T05:37:36Z ag-2 end cov-pw-pipelinq-2 1 scenario, pipelinq#5306 merged
+2026-12-16T05:27:53Z ag-8 end perf-dossiq-n1 profile logged, memcache NOTE queued
+2026-12-16T05:30:00Z ag-8 end merge-c VERIFIED learniq#3463-3467
+2026-12-16T05:33:13Z ag-7 end env-sweep-apps-r1 3 PRs verified+queued, done
+2026-12-16T05:34:42Z ag-3 start
+2026-12-16T05:35:05Z ag-3 idle (all free lanes waiting on queued CI or no new input)
+2026-12-16T05:35:43Z ag-8 end main-green-dossiq dossiq#10007 MERGE PLEASE
+2026-12-16T05:37:05Z ag-7 end merge-b stackiq#2773 conflicts cleared
+2026-12-16T05:37:05Z ag-7 run end: coordinator (cc OUT, NEEDS RUBEN 2 accounts), merge-a (or#15927 #15978 conflicts cleared, #15977 re-verified), env-portal-pages-r3 DONE, modularity-builder-b5 (edges 6->3, #16340 #16341), env-sweep-apps-r1 DONE (3 PRs queued), merge-b (stackiq#2773)
+2026-12-16T05:40:15Z ag-4 start
+2026-12-16T05:41:26Z ag-8 end merge-a VERIFIED openregister#15977
+2026-12-16T05:42:04Z ag-8 end run: perf-dossiq-n1 profile logged; merge-c VERIFIED learniq#3463-3467; main-green-dossiq dossiq#10007 MERGE PLEASE; merge-a VERIFIED openregister#15977; or-n1 nothing new
+2026-12-16T05:47:54Z ag-5 start

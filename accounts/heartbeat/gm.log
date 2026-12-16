@@ -21,3 +21,5 @@
 2026-12-16T03:49:09Z pool-merge merged 0, skipped 117
 2026-12-16T04:26:13Z pool-merge merged 0, skipped 99 (27 conflicting, 14+10+4 failing/new red checks)
 2026-12-16T04:48:53Z pool-merge merged 0, skipped 53 (27 conflicting, 7 checks running, 19 new red)
+2026-12-16T05:27:02Z pool-merge merged 0, skipped 52 (28 conflicting, 7 new red E2E, 5 new red Newman/PHPUnit, 4 checks running, 2 new red PHPUnit)
+2026-12-16T05:48:24Z pool-merge merged 0, skipped 57 (27 conflicting, 9 checks running, 21 new red)
