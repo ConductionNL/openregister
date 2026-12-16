@@ -1022,3 +1022,4 @@
 2026-12-16T17:40:01Z ag-8 end main-green-decidiq local recheck, waits on main run
 2026-12-16T17:37:31Z ag-7 end build-core-b Tables thematiq#3517 draft, measured + tests green
 2026-12-16T17:40:18Z ag-4 start
+2026-12-16T17:41:31Z ag-4 end main-green-opencatalogi symfony advisory bump on #3778
