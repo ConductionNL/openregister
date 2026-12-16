@@ -1063,6 +1063,7 @@
 2026-12-16T18:48:41Z ag-5 end main-green-buildiq no red on #2479, checks queued
 2026-12-16T18:48:53Z ag-5 idle (remaining free lanes already have open PRs or wait on decisions)
 2026-12-16T18:55:31Z ag-6 start
+2026-12-16T19:08:39Z ag-6 end main-green-versioniq versioniq#1136 psalm 146->136, ready
 2026-12-16T19:02:23Z ag-7 start
 2026-12-16T19:03:18Z ag-7 end coordinator 1 decision, new lane or-dep-rules-green-1216
 2026-12-16T19:07:58Z ag-7 end merge-a nextcloud-vue#2679 conflict resolved
@@ -1070,3 +1071,12 @@
 2026-12-16T19:10:10Z ag-8 end main-green-hermiq waiting on #2443 CI
 2026-12-16T19:11:22Z ag-8 end ci-consolidate READY dossiq#10012, .github#1082 f91d012
 2026-12-16T19:12:25Z ag-8 end php84-decidiq READY decidiq#3065
+2026-12-16T19:13:59Z ag-8 end php84-learniq READY learniq#3471
+2026-12-16T19:13:59Z ag-8 end php84-hermiq READY hermiq#2441
+2026-12-16T19:13:59Z ag-8 end php84-keepiq READY keepiq#2287
+2026-12-16T19:14:23Z ag-8 end php84-humaniq/opencatalogi/shillinq/integriq done (PRs merged)
+2026-12-16T19:14:52Z ag-7 end merge-c ds#1558 #1557 resolved, thematiq#3521
+2026-12-16T19:15:17Z ag-7 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-16T19:15:41Z ag-8 end red-pr-c fixed 1, closed 0, withdrawn 0
+2026-12-16T19:15:49Z ag-8 end red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-16T19:19:26Z ag-1 start
