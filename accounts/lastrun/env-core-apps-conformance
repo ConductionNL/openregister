@@ -1,1 +1,1 @@
-2026-12-16T08:40:24Z jc-1 conduction-new core-apps run on #3493 41c48db: 35 pass, 1 upstream image-alt (spreed link preview); calendar/deck/contacts/mail not installed here
+2026-12-16T09:24:38Z ag-3 thematiq#3493 8f5f8f4 guest/error pages fixed for conduction-new (8/8 sandbox), PR set to draft: layoutBudget red (Calendar +661 bytes, T1 tab rule in workplace-layout.css) and other sets still fail guest footer/dark contrast (kvk, officeeu, rijkshuisstijl); next: trim layout sheets, fix those, then READY line
