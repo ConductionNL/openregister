@@ -552,3 +552,4 @@
 2026-12-16T01:08:48Z ag-8 start
 2026-12-16T01:12:03Z ag-7 end env-green-thematiq-phpunit thematiq#3488 MERGE PLEASE (coverage-leg risky tests)
 2026-12-16T01:13:36Z ag-8 end merge-b VERIFIED portaliq#4581, refused stackiq#2783
+2026-12-16T01:16:36Z ag-8 end main-green-larpinq PRs #1337-#1342 brought up to main
