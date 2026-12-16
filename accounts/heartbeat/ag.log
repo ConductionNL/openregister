@@ -798,3 +798,4 @@
 2026-12-16T09:46:38Z ag-8 released merge-c unworked (ag-7 ran it 09:45Z; only holds dirty); run ends
 2026-12-16T09:48:02Z ag-5 start
 2026-12-16T09:54:59Z ag-6 start
+2026-12-16T09:57:38Z ag-6 end main-green-stackiq PRs stackiq#2797 #2798
