@@ -35,3 +35,9 @@
 - Not covered, reasons: dashboard 'another catalogue's draft stays hidden' (read right on the publication schema is 'authenticated', so no user is kept out of a catalogue; needs a schema-authorization change), first-time-onboarding config-check gate scenarios (the step no longer exists, spec is stale), mass delete 'title reflects the count' (title is 'Delete items', the list names the items), mass validate (one of two fixtures reported 'Failed to validate' in the sandbox; not understood).
 - Saved-searches UI scenarios need portaliq installed (resident pages live there).
 - Stack from scratch took about 10 minutes (ENV present: cp -a /opt/nextcloud-34, composer-cloud.sh, npm ci/build, ci-seed.sh on :8095).
+
+## 2026-12-16T00:17:52Z jc-6 (pool) run
+- OPEN opencatalogi#3768 (base feature/test-coverage, MERGE PLEASE; auto mode refused my merge): @e2e slug anchors for publications::publish-now-moves-the-lifecycle, ::unlisted-still-reachable, ::put-back, ::a-lift-is-logged, ::a-scheduled-publication-without-the-lift-right, ::the-officer-chooses-what-the-tombstone-says. Gate-19 uncovered 310 to 304. Each green locally, red under a mutation (isUnlisted, PublishMove state, PublicationGuard list flag, EmbargoLifts action, EmbargoGuard::check, PublicationTombstone title rule).
+- Not anchored, no mutation possible in this repo: editor scenarios (publicationDate authorization lives in the register JSON, needs re-import) and publications::adding-an-english-summary (behaviour is OpenRegister's).
+- Red in sandbox: schedule-guards page-offers-no-lift, schema-added-field case number, translations Languages card, publish-rights page editor (UI boots Dashboard on path URLs).
+- Stack from scratch ~12 min; ENV-INSTALL.sh ran first (playwright step failed, link chromium_headless_shell-1243 as -1234 in PLAYWRIGHT_BROWSERS_PATH).

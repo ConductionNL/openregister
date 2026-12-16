@@ -7,13 +7,13 @@
 2026-12-15T17:58:52Z jc-6 end main-green-launchpad rechecked, waiting on merges; stackiq in progress by jc-5, nothing else free for sonnet
 2026-12-15T18:05:29Z jc-7 start
 2026-12-15T18:09:04Z jc-7 end merge-c VERIFIED filinq#2879 shillinq#3955 #3956
-2026-12-15T18:16:05Z jc-7 end env-launchpad-cloud-r1 launchpad#4416 MERGE PLEASE, finished
 2026-12-15T18:12:32Z jc-8 start
 2026-12-15T18:13:25Z jc-8 end ci-common-e2e #1064 merged, waiting on queued main runs
+2026-12-15T18:16:05Z jc-7 end env-launchpad-cloud-r1 launchpad#4416 MERGE PLEASE, finished
 2026-12-15T18:18:09Z jc-7 end fix-hex-fade design-system#1522 queued
 2026-12-15T18:23:00Z jc-1 start
-2026-12-15T18:23:29Z jc-1 idle (10/20-band waiting or done; 50-band stack lanes blocked: env lacks /opt/nextcloud-34 and pcov, 30-band opus-only)
 2026-12-15T18:23:13Z jc-7 end perf-dossiq-n1 order audit logged
+2026-12-15T18:23:29Z jc-1 idle (10/20-band waiting or done; 50-band stack lanes blocked: env lacks /opt/nextcloud-34 and pcov, 30-band opus-only)
 2026-12-15T18:28:32Z jc-7 end unit-lane-u09-size-other PR 16081 merged to feature/refactoring
 2026-12-15T18:29:41Z jc-2 start
 2026-12-15T18:30:02Z jc-2 idle (only 50-band stack lanes left; env has no /opt/nextcloud-34)
@@ -21,38 +21,37 @@
 2026-12-15T18:33:20Z jc-7 end unit-lane-u12-interfacing PR 16086 merged
 2026-12-15T18:35:51Z jc-7 end unit-lane-u14-interfacing PR 16090 merged
 2026-12-15T18:37:08Z jc-3 start
-2026-12-15T18:52:09Z jc-3 end cov-pw-keepiq keepiq#2266 merged to feature/test-coverage (2 scenarios); stack works in jc env, see lastrun note
 2026-12-15T18:37:50Z jc-7 end unit-lane-u01-size-service PR 16091 merged
 2026-12-15T18:40:53Z jc-7 end unit-lane-u07-size-service PR 16095 merged
 2026-12-15T18:41:49Z jc-7 end unit-lane-u13-interfacing released unstarted (run ending; candidates looked at: TransitionEngine::withAcceptedInputs needs objectData+inputs+submission, SchemaMapper::slugMatches carries a multitenancy flag next to its ListQuery: both need a small value object)
 2026-12-15T18:44:21Z jc-4 start
 2026-12-15T18:44:39Z jc-4 idle (band 10/20 lanes waiting <2h or done; band 50 lanes need the Nextcloud stack this env lacks)
+2026-12-15T18:52:09Z jc-3 end cov-pw-keepiq keepiq#2266 merged to feature/test-coverage (2 scenarios); stack works in jc env, see lastrun note
 2026-12-15T18:52:44Z jc-3 start cov-pw-keepiq round 2
-2026-12-15T19:10:09Z jc-3 end cov-pw-keepiq keepiq#2266 #2267 merged (5 scenarios)
 2026-12-15T18:54:11Z jc-5 start
-2026-12-15T19:36:18Z jc-5 end cov-pw-thematiq 10 scenarios merged (thematiq#3468-3471), uncovered 909->899; NC download reachable again
 2026-12-15T18:58:30Z jc-6 start
+2026-12-15T19:03:04Z jc-8 end thin-kernel-interfaces 6 role splits merged (#16082-#16103), 98 left
 2026-12-15T19:05:02Z jc-7 start
 2026-12-15T19:09:29Z jc-7 end merge-a VERIFIED openregister#16016 #16019
+2026-12-15T19:10:09Z jc-3 end cov-pw-keepiq keepiq#2266 #2267 merged (5 scenarios)
 2026-12-15T19:12:08Z jc-8 start
 2026-12-15T19:13:34Z jc-7 end integriq-d1 keepiq#2268 MERGE PLEASE
-2026-12-15T19:03:04Z jc-8 end thin-kernel-interfaces 6 role splits merged (#16082-#16103), 98 left
 2026-12-15T19:23:23Z jc-1 start
 2026-12-15T19:24:12Z jc-1 idle (only stack-blocked 50-band lanes free; no /opt/nextcloud-34 in jc env)
 2026-12-15T19:26:19Z jc-6 end cov-pw-larpinq 4 scenarios merged
 2026-12-15T19:29:49Z jc-2 start
-2026-12-15T19:47:38Z jc-2 end cov-pw-launchpad #4418 merged, 6 scenarios
 2026-12-15T19:32:36Z jc-7 end main-green-hermiq hermiq#2429 MERGE PLEASE
 2026-12-15T19:34:29Z jc-7 end merge-c VERIFIED versioniq#1097 decidiq#3042 planninq#1640
 2026-12-15T19:35:15Z jc-7 end main-green-planninq NOTE #1652 E2E reds
 2026-12-15T19:36:02Z jc-7 end perf-stackiq-n1 nothing new (listener diff behaviour-neutral)
+2026-12-15T19:36:18Z jc-5 end cov-pw-thematiq 10 scenarios merged (thematiq#3468-3471), uncovered 909->899; NC download reachable again
 2026-12-15T19:36:55Z jc-3 start
 2026-12-15T19:37:34Z jc-7 end unit-lane-u12-interfacing released untouched (run at ~40 min; picks are public multi-caller APIs: SchemaMapper::findAll 8p, RenderObject::renderEntity 12p, FileService::addFile 10p, or TransitionEngine ctor 5p needing a Services bundle; too large for the time left)
 2026-12-15T19:37:53Z jc-7 end unit-lane-u12-interfacing released again untouched: TransitionEngine ctor (5p) would mean folding permissionHandler/stringTypes into a bundle across ~12 test files plus DI, more than this run had left; next picker run can take it
 2026-12-15T19:44:11Z jc-4 start
+2026-12-15T19:47:38Z jc-2 end cov-pw-launchpad #4418 merged, 6 scenarios
 2026-12-15T19:54:02Z jc-5 start
 2026-12-15T19:57:41Z jc-6 start
-2026-12-15T20:32:35Z jc-6 end cov-pw-hermiq hermiq#2430 merged, edit-then-accept covered
 2026-12-15T20:05:08Z jc-7 start
 2026-12-15T20:06:28Z jc-3 end cov-pw-portaliq portaliq#4624-4628 merged to feature/test-coverage, 11 scenarios tagged, mutation-checked
 2026-12-15T20:08:30Z jc-7 end unit-lane-u15-frontend PR 16130 merged (relationCache 3+ param units 4 -> 0)
@@ -63,83 +62,83 @@
 2026-12-15T20:15:39Z jc-8 end unit-lane-u04-interfacing blocked: composer install refused by auto mode in this session, released
 2026-12-15T20:16:05Z jc-5 end cov-pw-opencatalogi 7 scenarios merged into feature/test-coverage (opencatalogi#3761-#3765)
 2026-12-15T20:23:02Z jc-1 start
-2026-12-15T20:31:37Z jc-1 end cov-unit-learniq PR 3443 merged; lane finished at ceiling
 2026-12-15T20:27:19Z jc-7 end unit-lane-u13-interfacing PR 16136 merged (TransitionEngine 3+ param units 12 -> 8)
 2026-12-15T20:27:58Z jc-7 end modularity-lander-r1 nothing to land
 2026-12-15T20:30:31Z jc-2 start
 2026-12-15T20:30:44Z jc-7 end unit-lane-u12-interfacing PR 16140 merged (ExportService getHeaders 3 -> 2 params)
-2026-12-15T20:59:57Z jc-2 end cov-pw-dossiq 2 specs fixed+merged, 31 admin green, triage logged
+2026-12-15T20:31:37Z jc-1 end cov-unit-learniq PR 3443 merged; lane finished at ceiling
 2026-12-15T20:32:27Z jc-7 end unit-lane-u14-interfacing PR 16141 merged (ImageRedactionService 3+ param units 6 -> 3)
-2026-12-15T20:44:22Z jc-1 end cov-pw-versioniq +5 scenarios (versioniq#1099, #1100 merged into feature/test-coverage)
+2026-12-15T20:32:35Z jc-6 end cov-pw-hermiq hermiq#2430 merged, edit-then-accept covered
 2026-12-15T20:36:30Z jc-7 end modularity-builder-b1 Y71 1/n #16143 merged
 2026-12-15T20:37:09Z jc-3 start
-2026-12-15T20:52:09Z jc-3 end cov-pw-learniq-3 +3 scenarios learniq#3445; stack ~10min via ENV-INSTALL; next parent-conferences/learning-plan UI scenarios
 2026-12-15T20:40:02Z jc-7 end modularity-builder-b2 Y72 1/n #16149 merged
 2026-12-15T20:41:59Z jc-7 end unit-lane-u08-size-other PR 16151 merged (FederationController units above 15 lines 3 -> 1)
 2026-12-15T20:41:59Z jc-7 run end: 8 PRs merged to feature/refactoring (16130 16132 16136 16140 16141 16143 16149 16151)
 2026-12-15T20:43:23Z jc-4 start
+2026-12-15T20:44:22Z jc-1 end cov-pw-versioniq +5 scenarios (versioniq#1099, #1100 merged into feature/test-coverage)
 2026-12-15T20:47:11Z jc-4 end cov-unit-openregister exhausted, marked done (see lastrun)
 2026-12-15T20:48:59Z jc-1 end cov-pw-versioniq +1 SPDX SBOM scenario (versioniq#1101 merged)
+2026-12-15T20:52:09Z jc-3 end cov-pw-learniq-3 +3 scenarios learniq#3445; stack ~10min via ENV-INSTALL; next parent-conferences/learning-plan UI scenarios
 2026-12-15T20:54:07Z jc-5 start
-2026-12-15T21:13:46Z jc-5 end cov-pw-learniq-2 4 scenarios, PRs learniq#3446 #3447; QTI export action bug found
 2026-12-15T20:58:14Z jc-6 start
+2026-12-15T20:59:57Z jc-2 end cov-pw-dossiq 2 specs fixed+merged, 31 admin green, triage logged
 2026-12-15T21:04:50Z jc-7 start
-2026-12-15T21:49:33Z jc-7 end thin-kernel-interfaces 3 interfaces split+merged (#16166 #16173 #16175)
 2026-12-15T21:12:06Z jc-8 start
-2026-12-15T21:22:50Z jc-1 start
+2026-12-15T21:13:46Z jc-5 end cov-pw-learniq-2 4 scenarios, PRs learniq#3446 #3447; QTI export action bug found
 2026-12-15T21:14:03Z jc-8 end merge-a merged 0; no new MERGE PLEASE in openregister/nextcloud-vue/hermiq/integriq since 20:50Z; 43 open MERGE PLEASE PRs checked, dirty only the known superseded/held ones
+2026-12-15T21:22:50Z jc-1 start
 2026-12-15T21:30:06Z jc-2 start
 2026-12-15T21:34:24Z jc-6 end cov-pw-stackiq 3 scenarios, stackiq#2772 merged
 2026-12-15T21:37:09Z jc-3 start
 2026-12-15T21:38:11Z jc-3 end main-green-planninq waiting (no fixable item)
-2026-12-15T21:58:45Z jc-3 end cov-pw-learniq-3 +1 scenario learniq#3450, 4 spec/app mismatches logged
 2026-12-15T21:44:22Z jc-4 start
-2026-12-15T21:45:51Z jc-8 end main-green-learniq #3449 MERGE PLEASE, #3448 VERIFIED; run end
 2026-12-15T21:45:46Z jc-4 end no-lane: only 50-band coverage lanes free for sonnet; ran ENV-INSTALL.sh (php 8.4.28, NC34, gitleaks ok; apt errors, nginx.conf missing, playwright install failed but /opt/pw-browsers/chromium exists); stack build for cov lane not started this run
+2026-12-15T21:45:51Z jc-8 end main-green-learniq #3449 MERGE PLEASE, #3448 VERIFIED; run end
+2026-12-15T21:49:33Z jc-7 end thin-kernel-interfaces 3 interfaces split+merged (#16166 #16173 #16175)
 2026-12-15T21:53:40Z jc-8 end conduction-style-zuiddrecht thematiq#3479 MERGE PLEASE; run end
-2026-12-15T21:54:05Z jc-5 start
 2026-12-15T21:54:01Z jc-8 note: thematiq#3479 superseded by #3478 (VERIFIED); run end
-2026-12-15T22:17:59Z jc-5 end cov-pw-shillinq shillinq#3975 #3976 merged (lots FEFO + status actions)
+2026-12-15T21:54:05Z jc-5 start
 2026-12-15T21:58:06Z jc-6 start
-2026-12-15T22:11:52Z jc-6 end main-green-decidiq PR decidiq#3048
+2026-12-15T21:58:45Z jc-3 end cov-pw-learniq-3 +1 scenario learniq#3450, 4 spec/app mismatches logged
 2026-12-15T22:00:32Z jc-1 end cov-pw-thematiq 4 PRs merged, 21 scenarios (ENV-INSTALL ran; playwright step fails but ~/pwb symlinks to /opt/pw-browsers work)
 2026-12-15T22:05:00Z jc-7 start
 2026-12-15T22:06:23Z jc-7 end main-green-launchpad waiting on main run + merges
 2026-12-15T22:10:45Z jc-7 end conduction-style-stackiq stackiq#2773 MERGE PLEASE
+2026-12-15T22:11:52Z jc-6 end main-green-decidiq PR decidiq#3048
 2026-12-15T22:12:07Z jc-8 start
 2026-12-15T22:12:57Z jc-7 end conduction-style-ncvue nextcloud-vue#3593 item 2; 1 and 3 open
-2026-12-15T22:24:03Z jc-5 end fix-shillinq-default-sort shillinq#3977 opened, MERGE PLEASE queued
+2026-12-15T22:17:59Z jc-5 end cov-pw-shillinq shillinq#3975 #3976 merged (lots FEFO + status actions)
 2026-12-15T22:18:24Z jc-2 end cov-pw-launchpad 9 scenarios in launchpad#4419 #4420, merged into feature/test-coverage
 2026-12-15T22:22:40Z jc-1 start
-2026-12-15T22:44:21Z jc-1 end cov-pw-learniq stack built, attendance-closing branch pushed unverified (sandbox: OR transitions api unresolvable)
+2026-12-15T22:24:03Z jc-5 end fix-shillinq-default-sort shillinq#3977 opened, MERGE PLEASE queued
 2026-12-15T22:29:48Z jc-2 start
 2026-12-15T22:31:22Z jc-2 end main-green-humaniq PR #1572 eslint fix; other reds pending
 2026-12-15T22:36:26Z jc-3 start
 2026-12-15T22:37:27Z jc-7 end thin-kernel-interfaces openregister#16190 (merge blocked for worker, queued)
 2026-12-15T22:42:36Z jc-8 end thin-kernel-interfaces openregister#16193 SearchTrailMapperInterface 26 -> 9 merged into feature/refactoring; #16190 (ConversationMapper, jc-7) still awaits merge; next fleet-free: RegisterMapperInterface/Db mappers (EntityRelationMapper skipped: Core-typed)
-2026-12-15T23:03:25Z jc-5 fix-shillinq-default-sort done: #3977 merged
 2026-12-15T22:44:17Z jc-4 start
+2026-12-15T22:44:21Z jc-1 end cov-pw-learniq stack built, attendance-closing branch pushed unverified (sandbox: OR transitions api unresolvable)
 2026-12-15T22:54:03Z jc-5 start
-2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
 2026-12-15T22:55:49Z jc-4 end branch-triage-rest no actionable branches left without a stack; waiting file written
 2026-12-15T22:56:06Z jc-4 idle (branch-triage-or needs a stack and is worked in waves by others; nothing else cheap free)
 2026-12-15T22:57:59Z jc-6 start
+2026-12-15T23:03:25Z jc-5 fix-shillinq-default-sort done: #3977 merged
 2026-12-15T23:05:00Z jc-7 start
 2026-12-15T23:11:04Z jc-7 end merge-b VERIFIED portaliq#4611, launchpad#4370 made mergeable
-2026-12-15T23:11:46Z jc-7 end modularity-builder-b6 pick NONE
 2026-12-15T23:11:30Z jc-8 start
+2026-12-15T23:11:46Z jc-7 end modularity-builder-b6 pick NONE
 2026-12-15T23:17:09Z jc-3 end cov-pw-buildiq 8 scenarios merged buildiq#2465 #2466
+2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
+2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
 2026-12-15T23:18:45Z jc-8 end unit-lane-u05-frontend PR 16220 merged to feature/refactoring: draftsApi.js, migrationPacks.js, translations.js interfacing to 0 (js 3+ params 1.44% -> 1.11%; next: recordImport.js, fileTabFetch.js, MonitoringOverview.vue, connectedItemActions.js)
 2026-12-15T23:22:46Z jc-1 start
 2026-12-15T23:24:38Z jc-8 end merge-a VERIFIED openregister#16192; merged 0 (laptop merges)
-2026-12-15T23:25:23Z jc-8 end modularity-lander-r1 no open cloud/mod-* PRs to land (workers merge their own into feature/refactoring)
 2026-12-15T23:25:15Z jc-7 end unit-lane-u13-interfacing PR 16222 merged (applyAccessControlToQuery 6->3 params)
+2026-12-15T23:25:23Z jc-8 end modularity-lander-r1 no open cloud/mod-* PRs to land (workers merge their own into feature/refactoring)
 2026-12-15T23:27:23Z jc-7 end unit-lane-u01-size-service PR 16226 merged
 2026-12-15T23:30:00Z jc-2 start
-2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
-2026-12-15T23:31:33Z jc-2 end build-openregister nothing buildable (externally blocked)
 2026-12-15T23:31:10Z jc-7 end unit-lane-u11-complexity PR 16231 merged
-2026-12-15T23:50:27Z jc-2 end cov-pw-planninq planninq#1659 merged (+1 scenario)
+2026-12-15T23:31:33Z jc-2 end build-openregister nothing buildable (externally blocked)
 2026-12-15T23:33:22Z jc-7 end unit-lane-u07-size-service PR 16234 merged
 2026-12-15T23:33:33Z jc-8 end unit-lane-u01-size-service PR 16235 merged to feature/refactoring: ImportHandler resolveSeedSchema/resolveExternal* below 15 lines (file 1090 -> 992 lines in long units)
 2026-12-15T23:35:39Z jc-7 end unit-lane-u08-size-other PR 16236 merged
@@ -149,5 +148,18 @@
 2026-12-15T23:39:53Z jc-6 end cov-pw-keepiq 15 scenarios merged, mutation-checked
 2026-12-15T23:44:16Z jc-4 start
 2026-12-15T23:45:08Z jc-4 end main-green-pipelinq waiting on merges of open fix PRs
+2026-12-15T23:50:27Z jc-2 end cov-pw-planninq planninq#1659 merged (+1 scenario)
 2026-12-15T23:53:49Z jc-5 start
 2026-12-15T23:54:53Z jc-8 end modularity-builder-b3 Y09 slice 1 pushed unmerged (cloud/mod-Y09-lifecycle-handoffs): new Kernel contract trips testPhpReaderAgreesWithTheScript, see queue
+2026-12-15T23:58:06Z jc-6 start
+2026-12-15T23:59:20Z jc-1 end cov-pw-stackiq 7 scenarios merged to feature/test-coverage, #2777 fixes 2 bugs (MERGE PLEASE), gate-19 42.5->43.7
+2026-12-16T00:01:16Z jc-3 end cov-pw-shillinq-2 2 PRs merged to feature/test-coverage (#3983 #3984), 1 closed duplicate
+2026-12-16T00:01:40Z jc-2 end cov-pw-portaliq portaliq#4633 merged (+2 scenarios)
+2026-12-16T00:05:01Z jc-7 start
+2026-12-16T00:11:37Z jc-8 start
+2026-12-16T00:15:09Z jc-5 end cov-pw-shillinq 3 scenarios in shillinq#3985 #3986, findings logged
+2026-12-16T00:15:17Z jc-8 end merge-a VERIFIED hermiq#2413 conflict resolved
+2026-12-16T00:17:52Z jc-6 end cov-pw-opencatalogi 6 scenarios anchored in opencatalogi#3768, mutation-checked, merge refused by auto mode (MERGE PLEASE)
+2026-12-16T00:22:03Z jc-8 end env-portal-pages-r3 pipelinq#5303 portaliq#4634 MERGE PLEASE
+2026-12-16T00:22:51Z jc-1 start
+2026-12-16T00:22:49Z jc-8 end env-portal-pages-r3 waiting on sources
