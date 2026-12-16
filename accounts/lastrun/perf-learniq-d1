@@ -1,1 +1,1 @@
-2026-12-16T00:19:29Z cc-7 CHECK: learniq main 7f671e7c, since 7dadb4a3 no lib/ change; nothing on listeners/middleware/boot
+2026-12-16T04:37:36Z jc-7 CHECK: learniq main 26e05018, GuardianConsentHold change is phpmd renames only; nothing on listeners/middleware/boot to profile

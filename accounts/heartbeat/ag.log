@@ -645,3 +645,6 @@
 2026-12-16T04:34:23Z ag-3 start
 2026-12-16T04:34:44Z ag-3 end or-n1 nothing free
 2026-12-16T04:43:31Z ag-8 end env-green-launchpad-frontend frontend green locally, waits on main CI
+2026-12-16T04:42:26Z ag-3 end cov-pw-dossiq no coverable scenario found (spec-ahead), logged
+2026-12-16T04:40:22Z ag-4 start
+2026-12-16T04:41:00Z ag-4 end main-green-keepiq no new PR, waiting on open PRs

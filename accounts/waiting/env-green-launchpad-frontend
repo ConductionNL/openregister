@@ -1,1 +1,2 @@
 2026-12-16T04:43:31Z launchpad main Code Quality run 49716491191 (2bdb8dac) pending; frontend focus green locally on 589b59f; waits on a completed main run for Newman/Playwright
+2026-12-16T04:42:57Z main CI runs keep getting cancelled by merges (no completed run); local main 589b59f: eslint+manifest checks, prettier, vitest 5602/5602, stylelint 0 errors all green; Newman/E2E shards unreproduced

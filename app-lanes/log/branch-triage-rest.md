@@ -144,3 +144,4 @@
 - 2026-12-16T03:35:22Z launchpad cloud/perf-k1-mount-after-first-frame + cloud/perf-k1-reach-mounts-at-once, dossiq cloud/perf-k1-boot-reads-with-the-page: re-checked, still not on main (main has no mountAfterFirstFrame/inFirstReach); HANDED OFF to new lane perf-port-kept-branches (30, opus) which ports, measures and then deletes or merges them. dossiq cloud/cov-pw-dossiq-review-columns stays for the cov-pw-dossiq lanes, cloud/live-dossiq-zuiddrecht-example-set for its live lane. (pool cc-8)
 2026-12-16T04:13:35Z portaliq#4619 MERGED (cloud/live-learniq-dep-action-draft-label now deletable). (pool cc-7)
 2026-12-16T04:13:59Z launchpad#4411 MERGED; drop its MERGE PLEASE. cloud/done-launchpad-well-settings-board can go (pool cc-7)
+2026-12-16T04:43:05Z pipelinq#5270 MERGED (cloud/live-pipelinq-contacts-head now deletable). All four cc-7 PRs merged: hermiq#2426 learniq#3440 portaliq#4619 pipelinq#5270. (pool cc-7)
