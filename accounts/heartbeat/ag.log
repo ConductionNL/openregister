@@ -988,3 +988,6 @@
 2026-12-16T16:09:25Z ag-8 start
 2026-12-16T16:17:25Z ag-8 end build-core-a Files draft thematiq#3513 @29d30337: sheet now wins over base layout (important+id scope); pixel diff+axe table in body (list 10.1%, axe clean); open: header margin, row hex 24px, filter chips on NC35 markup, sidebar/move capture, check:strict+lint; Calendar not started
 2026-12-16T16:20:16Z ag-1 start
+2026-12-16T16:26:39Z ag-2 start
+2026-12-16T16:27:13Z ag-2 end env-green-thematiq-phpunit waiting on CI
+2026-12-16T16:27:34Z ag-2 end env-sweep-shared-r1 waiting
