@@ -1,1 +1,1 @@
-2026-12-16T06:32:29Z ag-7 PRs launchpad#4433 (gate-7), nextcloud-vue#3595 + .github#1080 (gate-70 opt-out); waits on merges
+2026-12-16T10:21:39Z ag-7 READY launchpad#4438 gate-70 opt-out; main PHPUnit locally 7913/1 (local-only ocp artefact)
