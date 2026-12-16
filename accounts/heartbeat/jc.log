@@ -198,3 +198,4 @@
 2026-12-16T01:38:35Z jc-7 end modularity-builder-b4 Y33 1/n merged #16283
 2026-12-16T01:42:25Z jc-7 end modularity-builder-b2 Y35 1/n merged #16287
 2026-12-16T01:43:50Z jc-4 start
+2026-12-16T01:54:44Z jc-4 end cov-pw-pipelinq-2 no change, filters spec red locally, see app-lanes/log/cov-pw-pipelinq-2.md
