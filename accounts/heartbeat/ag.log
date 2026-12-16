@@ -776,6 +776,7 @@
 2026-12-16T08:48:21Z ag-5 idle
 2026-12-16T08:54:53Z ag-6 start
 2026-12-16T08:55:55Z ag-6 end build-keepiq nothing buildable in-run
+2026-12-16T09:19:10Z ag-6 end cov-pw-shillinq-3 shillinq#3998 merged, 1 scenario (treasury position 90 days)
 2026-12-16T09:02:14Z ag-7 start
 2026-12-16T09:05:18Z ag-7 end env-green-launchpad-frontend fix-forward for #4378 opened as launchpad#4436 (holdsFor quiet window at 5 negative asserts; stub mutation check fails late read, passes quiet)
 2026-12-16T09:06:09Z ag-7 end coordinator nextcloud-vue release dispatched for #3245; DECIDED #13820 close-after-port and no idling while cov lanes free
