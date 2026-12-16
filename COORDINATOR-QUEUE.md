@@ -22454,3 +22454,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T20:32:34Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf, already listed in FOR-RUBEN.md 07:32Z)
 - 2026-12-16T20:34:34Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
 - 2026-12-16T20:36:58Z or-mod-builder-3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_016umqamqkfC537m6TgZ6jaU still fires hourly) [skip ci]
+- 2026-12-16T20:37:49Z env-green-launchpad-frontend (pool jc-8) NOTE launchpad#4447 closed unmerged 20:37Z, no reason left on the PR; the integriq PHP 8.4 setup failure on Newman/Playwright stays until #4440 or an equivalent lands
