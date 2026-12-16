@@ -402,3 +402,4 @@
 2026-12-16T13:17:32Z jc-8 end main-green-opencatalogi opencatalogi#3779 opened (Newman login-cost reds), route-cost reds remain
 2026-12-16T13:19:01Z jc-8 end php84-ci .github#1087 opened
 2026-12-16T13:22:46Z jc-1 start
+2026-12-16T13:23:38Z jc-1 end php84-hermiq blocked on Dockerfile base decision, waiting file written for hermiq/keepiq/learniq
