@@ -1,3 +1,6 @@
 2026-12-16T06:57:59Z jc-6 start
 2026-12-16T06:59:38Z jc-6 end-partial main-green-stackiq opened stackiq#2788
 2026-12-16T06:59:55Z jc-6 end main-green-stackiq PR stackiq#2788; other free lanes waiting on pending main runs / nothing buildable
+2026-12-16T07:57:45Z jc-6 start
+2026-12-16T07:58:12Z jc-6 picked cov-pw-shillinq
+2026-12-16T08:09:28Z jc-6 end cov-pw-shillinq 1 scenario, shillinq#3997 open
