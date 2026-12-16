@@ -1,1 +1,1 @@
-2026-12-16T03:56:20Z cc-4 main buildiq 4e763bda unchanged since last run, no new main run; failures still covered by open PRs #2442 #2446-#2449 #2458 awaiting merge, no code change
+2026-12-16T06:28:18Z ag-8 VERIFIED buildiq#2444 #2446 #2448 #2449 (main merged in); #2447 stub fix + MERGE PLEASE for another verifier

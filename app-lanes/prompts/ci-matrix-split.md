@@ -3,8 +3,8 @@
 Read accounts/WORKER.md and accounts/BRANCH-MODEL.md first (no AI trailers, no [skip ci], one PR in ConductionNL/.github from feature/ci-matrix-split to main; only Ruben merges .github, so end with 'MERGE PLEASE (Ruben) .github#<n>').
 
 ## Ruben's rule
-- Every pull request INTO main and every push ON main: the PHPUnit matrix is ONLY the newest PHP version x the newest Nextcloud branch the app declares.
-- Pull requests and pushes towards beta and towards stable* (main -> beta, main -> stable*): the FULL matrix (every php-test-versions entry x the declared Nextcloud range).
+- Every pull request INTO main and every push ON main: the PHPUnit matrix is ONLY the newest PHP version x the newest Nextcloud branch the app declares, on ONE database.
+- Pull requests and pushes towards beta and towards stable* (main -> beta, main -> stable*): the FULL matrix (every php-test-versions entry x the declared Nextcloud range x every database leg).
 Why: 801 workflow runs were queued against ~160 running on 16 Dec 06:20Z; openregister alone runs 8 to 12 PHP x NC x database combinations per PR. Breadth moves to the release line, where it belongs.
 
 ## Where
@@ -15,7 +15,7 @@ Change it so that:
 2. The reduced PHP version is the NEWEST entry of php-test-versions (highest version), not the primary php-version. Derive it with a small step or a fromJSON expression; do not hard-code a version.
 3. The reduced Nextcloud is the newest declared branch (`needs.nextcloud-matrix.outputs.single-server` today; verify that is the newest and not the oldest).
 4. beta, stable*, workflow_dispatch and schedule keep the full matrix.
-5. Databases: database-test-matrix legs stay as they are (database portability), but each runs only the reduced PHP x NC pair on main. database-install-matrix legs are unchanged.
+5. Databases (Ruben, 16 Dec, added): the extra database legs are a release check too. On main (PRs into main, pushes on main) PHPUnit runs on the single primary `database` input only: database-test-matrix collapses to that one database and database-install-matrix legs are skipped. Towards beta and stable* (and on dispatch/schedule) every database-test-matrix and database-install-matrix leg runs as today.
 6. The coverage leg must still exist on the reduced matrix (it runs on the newest PHP now, so check COVERAGE_LEG logic and the coverage gate that reads it).
 7. Update the input descriptions to the new behaviour.
 
