@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantHolderCeiling
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantAcceptance
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectShareSurfaceTest extends TestCase {
 

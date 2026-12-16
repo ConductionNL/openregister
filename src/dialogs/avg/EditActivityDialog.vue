@@ -106,10 +106,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcSelect, NcTextField } from '@nextcloud/vue'
 import AvgFormFooter from './AvgFormFooter.vue'
 import {
 	LEGAL_BASIS_VOCABULARY,

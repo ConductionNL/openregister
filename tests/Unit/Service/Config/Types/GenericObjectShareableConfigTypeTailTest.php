@@ -26,11 +26,16 @@ use PHPUnit\Framework\TestCase;
 /**
  * Only array entries of a bundle are installed.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(GenericObjectShareableConfigType::class)]
 #[UsesClass(ShareableTypeIdentity::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectSaveOptions::class)]
 #[UsesClass(ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 final class GenericObjectShareableConfigTypeTailTest extends TestCase {
 
 	/**

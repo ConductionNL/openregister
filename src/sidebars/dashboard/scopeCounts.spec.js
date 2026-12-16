@@ -14,19 +14,32 @@ describe('scopeCounts', () => {
 
 	it('counts the selected register and its schemas', () => {
 		const registers = { ...lists, registerItem: { id: 1, schemas: [{}, {}] } }
-		expect(scopeCounts(registers, schemaLists)).toEqual({ registers: 1, schemas: 2 })
-		expect(scopeCounts({ registerItem: { id: 1 } }, schemaLists)).toEqual({ registers: 1, schemas: 0 })
+		expect(scopeCounts(registers, schemaLists)).toEqual({
+			registers: 1,
+			schemas: 2,
+		})
+		expect(scopeCounts({ registerItem: { id: 1 } }, schemaLists)).toEqual({
+			registers: 1,
+			schemas: 0,
+		})
 	})
 
 	it('counts one schema when a schema is selected, with or without a register', () => {
 		const schemas = { ...schemaLists, schemaItem: { id: 9 } }
-		expect(scopeCounts({ ...lists, registerItem: { id: 1, schemas: [{}, {}] } }, schemas))
-			.toEqual({ registers: 1, schemas: 1 })
+		expect(
+			scopeCounts(
+				{ ...lists, registerItem: { id: 1, schemas: [{}, {}] } },
+				schemas,
+			),
+		).toEqual({ registers: 1, schemas: 1 })
 		expect(scopeCounts(lists, schemas)).toEqual({ registers: 3, schemas: 1 })
 	})
 
 	it('counts zero when the lists are not loaded', () => {
 		expect(scopeCounts({}, {})).toEqual({ registers: 0, schemas: 0 })
-		expect(scopeCounts({ registerList: null }, { schemaList: null })).toEqual({ registers: 0, schemas: 0 })
+		expect(scopeCounts({ registerList: null }, { schemaList: null })).toEqual({
+			registers: 0,
+			schemas: 0,
+		})
 	})
 })

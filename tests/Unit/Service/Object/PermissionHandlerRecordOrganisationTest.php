@@ -104,6 +104,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PermissionHandlerRecordOrganisationTest extends TestCase {
 

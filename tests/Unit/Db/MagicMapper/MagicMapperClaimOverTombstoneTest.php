@@ -40,6 +40,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\Schema
  *
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperClaimOverTombstoneTest extends TestCase {
 

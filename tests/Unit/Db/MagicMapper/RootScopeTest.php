@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\TableQuery;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -155,7 +156,7 @@ final class RootScopeTest extends TestCase {
 	private function rootPage(MagicSearchHandler $handler, array $query, Schema $schema): array {
 		$page   = $this->listQuery(table: 't');
 		$scope  = new ReflectionMethod(MagicSearchHandler::class, 'applyRootScope');
-		$hidden = $scope->invoke($handler, $page, $query, self::search(schema: $schema));
+		$hidden = $scope->invoke($handler, $page, new TableQuery(query: $query, tableSearch: self::search(schema: $schema)));
 		$page->select('t._uuid')->orderBy('t._uuid');
 		$uuids = array_map(static fn (array $row): string => (string) $row['_uuid'], $page->executeQuery()->fetchAll());
 

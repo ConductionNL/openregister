@@ -38,15 +38,25 @@ const SCHEMA_TITLE = `Meldingen ${RUN.replace(/\D/g, '')}`
 let target: SeededTarget
 
 test.describe('export dialog PDF', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(120_000)
 
 	test.beforeAll(async ({ request }) => {
-		const register = await createRegister(request, RUN, 'reg', { title: `Register ${RUN.replace(/\D/g, '')}` })
-		const schema = await createSchema(request, RUN, 'sch', undefined, { title: SCHEMA_TITLE })
+		const register = await createRegister(request, RUN, 'reg', {
+			title: `Register ${RUN.replace(/\D/g, '')}`,
+		})
+		const schema = await createSchema(request, RUN, 'sch', undefined, {
+			title: SCHEMA_TITLE,
+		})
 		await linkSchemaToRegister(request, register, [schema.id])
 		target = { register, schema }
-		await createObject(request, register.id, schema.id, { title: 'Losliggende stoeptegel', count: 1 })
+		await createObject(request, register.id, schema.id, {
+			title: 'Losliggende stoeptegel',
+			count: 1,
+		})
 	})
 
 	test.afterAll(async ({ request }) => {
@@ -56,11 +66,20 @@ test.describe('export dialog PDF', () => {
 	})
 
 	// @e2e export-pdf-format::pdf-export-without-an-office-server
-	test('without an office server, PDF names the office server it needs', async ({ page }) => {
+	test('without an office server, PDF names the office server it needs', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/registers`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByText(/Showing \d+ of \d+/).first(), 'the register cards have loaded').toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(/Showing \d+ of \d+/).first(),
+			'the register cards have loaded',
+		).toBeVisible({ timeout: 30_000 })
 		const row = page.locator('tr').filter({ hasText: SCHEMA_TITLE }).first()
-		for (let pageTurn = 0; pageTurn < 10 && (await row.count()) === 0; pageTurn++) {
+		for (
+			let pageTurn = 0;
+			pageTurn < 10 && (await row.count()) === 0;
+			pageTurn++
+		) {
 			const next = page.getByRole('button', { name: 'Next' }).last()
 			if ((await next.count()) === 0 || (await next.isDisabled())) {
 				break
@@ -69,7 +88,9 @@ test.describe('export dialog PDF', () => {
 			await next.click()
 			await page.waitForTimeout(1000)
 		}
-		await expect(row, 'the schema row is on the registers page').toBeVisible({ timeout: 15_000 })
+		await expect(row, 'the schema row is on the registers page').toBeVisible({
+			timeout: 15_000,
+		})
 
 		await row.getByRole('button').last().click()
 		await page.getByRole('menuitem', { name: 'Export' }).click()
@@ -87,7 +108,11 @@ test.describe('export dialog PDF', () => {
 
 		// The dialog stays open and says what is missing, by name.
 		await expect(dialog).toBeVisible()
-		await expect(dialog.getByText(/requires an office server \(Collabora or Euro-Office\)/)).toBeVisible({ timeout: 15_000 })
+		await expect(
+			dialog.getByText(
+				/requires an office server \(Collabora or Euro-Office\)/,
+			),
+		).toBeVisible({ timeout: 15_000 })
 		await expect(dialog.getByText(/status code 501/)).toHaveCount(0)
 	})
 })

@@ -55,7 +55,9 @@ test.describe('the exports area counts downloads on the run', () => {
 			},
 		})
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e downloads register ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e downloads register ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
@@ -63,13 +65,21 @@ test.describe('the exports area counts downloads on the run', () => {
 			data: {
 				title: `e2e downloads schema ${RUN}`,
 				description: 'e2e',
-				properties: { zaaknummer: { type: 'string', title: 'Zaaknummer', maxLength: 64 } },
+				properties: {
+					zaaknummer: {
+						type: 'string',
+						title: 'Zaaknummer',
+						maxLength: 64,
+					},
+				},
 			},
 		})
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
-		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { zaaknummer: `Z-${RUN}` } })
+		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { zaaknummer: `Z-${RUN}` },
+		})
 		expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
 		const body = await obj.json()
 		objectUuid = String((body['@self'] ?? {}).id ?? body.id ?? body.uuid)
@@ -86,7 +96,10 @@ test.describe('the exports area counts downloads on the run', () => {
 				retentionDays: 1,
 			},
 		})
-		expect(profile.status(), `profile create failed: ${await profile.text()}`).toBe(201)
+		expect(
+			profile.status(),
+			`profile create failed: ${await profile.text()}`,
+		).toBe(201)
 		profileId = String((await profile.json()).id)
 
 		const job = await admin.post(`${API}/bulk-jobs`, {
@@ -100,34 +113,51 @@ test.describe('the exports area counts downloads on the run', () => {
 		})
 		expect(job.status(), `bulk job create failed: ${await job.text()}`).toBe(201)
 		jobId = String((await job.json()).id)
-		const commit = await admin.post(`${API}/bulk-jobs/${jobId}/commit`, { data: {} })
-		expect(commit.ok(), `bulk job commit failed: ${await commit.text()}`).toBeTruthy()
+		const commit = await admin.post(`${API}/bulk-jobs/${jobId}/commit`, {
+			data: {},
+		})
+		expect(
+			commit.ok(),
+			`bulk job commit failed: ${await commit.text()}`,
+		).toBeTruthy()
 
 		// The job runs on cron; advance it until the run with a file is listed.
 		const deadline = Date.now() + 180_000
 		while (Date.now() < deadline) {
 			await admin.get('/cron.php')
 			const listed = await admin.get(`${API}/exports?source=whole-set`)
-			const rows = ((await listed.json()).results ?? []) as Array<Record<string, unknown>>
-			const found = rows.find((r) => r.profile === profileName && r.fileId !== null)
+			const rows = ((await listed.json()).results ?? []) as Array<
+				Record<string, unknown>
+			>
+			const found = rows.find(
+				(r) => r.profile === profileName && r.fileId !== null,
+			)
 			if (found) {
 				run = found
 				break
 			}
 		}
-		expect(run, 'the whole-set job never recorded a run with a file').toBeTruthy()
+		expect(
+			run,
+			'the whole-set job never recorded a run with a file',
+		).toBeTruthy()
 		expect(Number(run.downloadCount)).toBe(0)
 	})
 
 	test.afterAll(async () => {
 		if (jobId) await admin.post(`${API}/bulk-jobs/${jobId}/cancel`)
 		if (profileId) await admin.delete(`${API}/export-profiles/${profileId}`)
-		if (objectUuid) await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectUuid}`)
+		if (objectUuid)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectUuid}`,
+			)
 		if (schemaId) await admin.delete(`${API}/schemas/${schemaId}`)
 		if (registerId) await admin.delete(`${API}/registers/${registerId}`)
 	})
 
-	test('two downloads from the register read as 2 on the Exports page', async ({ page }) => {
+	test('two downloads from the register read as 2 on the Exports page', async ({
+		page,
+	}) => {
 		for (let i = 0; i < 2; i++) {
 			const download = await admin.get(`${API}/exports/${run.uuid}/download`)
 			expect(download.status(), `download ${i + 1} was not served`).toBe(200)
@@ -138,11 +168,19 @@ test.describe('the exports area counts downloads on the run', () => {
 		const table = page.locator('table').first()
 		await expect(table).toBeVisible({ timeout: 30_000 })
 
-		const headers = (await table.locator('thead th').allInnerTexts()).map((h) => h.trim())
+		const headers = (await table.locator('thead th').allInnerTexts()).map((h) =>
+			h.trim(),
+		)
 		const downloadsAt = headers.indexOf('Downloads')
 		const statusAt = headers.indexOf('Status')
-		expect(downloadsAt, `no Downloads column in ${JSON.stringify(headers)}`).toBeGreaterThan(-1)
-		expect(statusAt, `no Status column in ${JSON.stringify(headers)}`).toBeGreaterThan(-1)
+		expect(
+			downloadsAt,
+			`no Downloads column in ${JSON.stringify(headers)}`,
+		).toBeGreaterThan(-1)
+		expect(
+			statusAt,
+			`no Status column in ${JSON.stringify(headers)}`,
+		).toBeGreaterThan(-1)
 
 		const row = table.locator('tbody tr', { hasText: String(run.filename) })
 		await expect(row).toHaveCount(1)

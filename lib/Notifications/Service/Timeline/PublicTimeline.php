@@ -50,7 +50,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteReaderInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -74,12 +74,12 @@ class PublicTimeline implements PublicTimelineInterface {
 	 * Constructor.
 	 *
 	 * @param TimelineEntryService $entries Reads the timeline records.
-	 * @param NoteServiceInterface          $notes   Reads the notes a record may not exist for yet.
+	 * @param NoteReaderInterface  $notes   Reads the notes a record may not exist for yet.
 	 * @param LoggerInterface      $logger  PSR logger.
 	 */
 	public function __construct(
 		private readonly TimelineEntryService $entries,
-		private readonly NoteServiceInterface $notes,
+		private readonly NoteReaderInterface $notes,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

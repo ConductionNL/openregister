@@ -85,6 +85,7 @@ final class ConfigurationFileCallersPortsTest extends TestCase {
 			'lib/Service/Configuration/ImportHandler.php' => ['Service\\FileService;', 'RegisterFolderProvisionerInterface'],
 			'lib/Service/Configuration/SeedRelatedItems.php' => ['Service\\FileWriterInterface'],
 			'lib/Service/Configuration/ConfigurationServiceRegistrar.php' => ['Service\\FileService', 'RegisterFolderProvisionerInterface'],
+			'lib/Service/Configuration/ConfigurationServiceFactories.php' => ['Service\\FileService', 'RegisterFolderProvisionerInterface'],
 			'lib/Service/ExampleSet/ExampleSetFiles.php' => ['Service\\FileService', 'FileService::class'],
 			'lib/Service/ExportService.php' => ['NcOfficeConverterInterface'],
 			'lib/Service/Export/Odt/OfficeHtmlPdfConverter.php' => ['NcOfficeConverterInterface'],

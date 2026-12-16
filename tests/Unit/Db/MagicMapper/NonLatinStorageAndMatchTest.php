@@ -27,6 +27,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class NonLatinStorageAndMatchTest extends TestCase {
 

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use InvalidArgumentException;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\IResult;
@@ -63,7 +63,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database connection.
-	 * @param EntityEventsInterface|null $entityEvents Publishes run terminality
+	 * @param RecordEventsInterface|null $entityEvents Publishes run terminality
 	 *                                                (FlowRunTerminalEvent).
 	 *                                          Nullable so the mapper stays
 	 *                                          constructible without a
@@ -72,7 +72,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 */
 	public function __construct(
 		IDBConnection $db,
-		private readonly ?EntityEventsInterface $entityEvents = null,
+		private readonly ?RecordEventsInterface $entityEvents = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_flow_runs', entityClass: FlowRun::class);
 

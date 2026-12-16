@@ -41,6 +41,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSubjects
  * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectCandidates
  * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectClaim
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowRunSubjectRecorderBehaviourTest extends TestCase {
 

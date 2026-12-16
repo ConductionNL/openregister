@@ -158,12 +158,12 @@ export const useTranslationsStore = defineStore('translations', {
 		 * Promote a translation slot to a new workflow status.
 		 *
 		 * @param {string} uuid - Object UUID
-		 * @param {string} property - Property name
-		 * @param {string} language - Language code
-		 * @param {string} status - One of TRANSLATION_STATUSES
+		 * @param {{property: string, language: string, status: string}} slot - The property, the
+		 *     language code and the new status (one of TRANSLATION_STATUSES)
 		 * @spec openspec/specs/frontend-store-client-state/spec.md
 		 */
-		async setStatus(uuid, property, language, status) {
+		async setStatus(uuid, slot) {
+			const { property, language, status } = slot
 			if (!Object.values(TRANSLATION_STATUSES).includes(status)) {
 				throw new Error(`Invalid translation status "${status}"`)
 			}
@@ -176,11 +176,7 @@ export const useTranslationsStore = defineStore('translations', {
 						{ status },
 					)
 					// Patch local cache: update the matching slot in place.
-					patchSlotStatus(this.byObject[uuid], {
-						property,
-						language,
-						status,
-					})
+					patchSlotStatus(this.byObject[uuid], { property, language, status })
 				},
 			})
 		},
@@ -190,20 +186,22 @@ export const useTranslationsStore = defineStore('translations', {
 		 * configured TranslationProvider.
 		 *
 		 * @param {string} uuid - Object UUID
-		 * @param {string} from - Source language
-		 * @param {string} to - Target language
-		 * @param {string[]} [properties] - Optional property whitelist
+		 * @param {{from: string, to: string, properties: (string[]|undefined)}} languages - Source
+		 *     language, target language and an optional property whitelist
 		 * @return {Promise<object>} - { translated: {prop: value}, skipped: {prop: reason} }
 		 * @spec exclude API passthrough to POST /api/translations/object/{uuid}/bulk-translate
 		 */
-		async bulkTranslate(uuid, from, to, properties) {
+		async bulkTranslate(uuid, { from, to, properties }) {
 			return whileTranslating(this, {
 				failure: 'Failed to bulk translate',
 				tag: '[translations.bulkTranslate]',
-				run: async () => (await axios.post(
-					`${API_BASE}/object/${encodeURIComponent(uuid)}/bulk-translate`,
-					{ from, to, properties },
-				)).data,
+				run: async () =>
+					(
+						await axios.post(
+							`${API_BASE}/object/${encodeURIComponent(uuid)}/bulk-translate`,
+							{ from, to, properties },
+						)
+					).data,
 			})
 		},
 
@@ -222,7 +220,8 @@ export const useTranslationsStore = defineStore('translations', {
 			return whileTranslating(this, {
 				failure: 'Failed to search translations',
 				tag: '[translations.search]',
-				run: async () => (await axios.get(`${API_BASE}/search`, { params })).data,
+				run: async () =>
+					(await axios.get(`${API_BASE}/search`, { params })).data,
 			})
 		},
 	},

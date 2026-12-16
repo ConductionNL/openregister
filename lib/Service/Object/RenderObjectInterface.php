@@ -84,35 +84,6 @@ interface RenderObjectInterface {
 	public function redactWriteOnlyFromRows(array &$rows, bool $_rbac = true): void;
 
 	/**
-	 * Render multiple entities with extensions, filters, and field selections.
-	 *
-	 * @param array             $entities      Array of ObjectEntity instances to render.
-	 * @param array|string|null $_extend       Properties to extend/embed in the response.
-	 * @param array|string|null $_filter       Filters to apply to the rendered entities.
-	 * @param array|string|null $_fields       Specific fields to include in the response.
-	 * @param array|string|null $_unset        Fields to exclude from the response.
-	 * @param bool              $_rbac         Whether to apply RBAC checks (default: true).
-	 * @param bool              $_multitenancy Whether to apply multitenancy filtering (default: true).
-	 *
-	 * @return ObjectEntity[]
-	 *
-	 * @psalm-return list<ObjectEntity>
-	 *
-	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
-	 */
-	public function renderEntities(
-		array $entities,
-		array|string|null $_extend = [],
-		array|string|null $_filter = null,
-		array|string|null $_fields = null,
-		array|string|null $_unset = null,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-	): array;
-
-	/**
 	 * Render a page of entities with one selection: extensions, filters and field selections.
 	 *
 	 * @param array           $entities      Array of ObjectEntity instances to render.

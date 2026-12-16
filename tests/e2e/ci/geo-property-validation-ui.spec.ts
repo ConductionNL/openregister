@@ -58,10 +58,17 @@ let schemaId = ''
  * @param page The page.
  */
 async function clearDialogs(page: Page): Promise<void> {
-	for (const selector of ['[data-testid-modal="cn-support-dialog"]', '[data-testid-modal="cn-wizard-dialog"]']) {
+	for (const selector of [
+		'[data-testid-modal="cn-support-dialog"]',
+		'[data-testid-modal="cn-wizard-dialog"]',
+	]) {
 		const dialog = page.locator(selector)
 		if (await dialog.isVisible().catch(() => false)) {
-			await dialog.getByRole('button', { name: /Close|Cancel|Skip/ }).first().click().catch(() => page.keyboard.press('Escape'))
+			await dialog
+				.getByRole('button', { name: /Close|Cancel|Skip/ })
+				.first()
+				.click()
+				.catch(() => page.keyboard.press('Escape'))
 		}
 	}
 }
@@ -121,17 +128,26 @@ async function storedRecords(): Promise<Array<Record<string, unknown>>> {
  * @param value    The GeoJSON to type.
  * @return The dialog.
  */
-async function fillForm(page: Page, property: string, value: unknown): Promise<Locator> {
+async function fillForm(
+	page: Page,
+	property: string,
+	value: unknown,
+): Promise<Locator> {
 	const dialog = await openAddForm(page)
 	await dialog.getByText(property, { exact: true }).click()
 	const json = dialog.locator('.or-geometry-editor textarea')
-	await expect(json, 'the geometry property opens the geometry editor').toBeVisible()
+	await expect(
+		json,
+		'the geometry property opens the geometry editor',
+	).toBeVisible()
 	// The editor's map loads after it mounts; type once it is there, and type
 	// again if the form was still settling and cleared the text.
-	await expect(dialog.locator('.or-geometry-editor .leaflet-container')).toBeVisible()
+	await expect(
+		dialog.locator('.or-geometry-editor .leaflet-container'),
+	).toBeVisible()
 	const text = JSON.stringify(value)
 	await expect(async () => {
-		if (await json.inputValue() !== text) {
+		if ((await json.inputValue()) !== text) {
 			await json.fill(text)
 		}
 		await page.waitForTimeout(500)
@@ -148,13 +164,24 @@ async function fillForm(page: Page, property: string, value: unknown): Promise<L
  * @param value    The broken GeoJSON.
  * @param message  What the refusal must say.
  */
-async function expectRefused(page: Page, property: string, value: unknown, message: RegExp): Promise<void> {
+async function expectRefused(
+	page: Page,
+	property: string,
+	value: unknown,
+	message: RegExp,
+): Promise<void> {
 	const before = (await storedRecords()).length
 	const dialog = await fillForm(page, property, value)
 	await dialog.getByRole('button', { name: 'Create' }).click()
 	await expect(dialog.getByText(message).first()).toBeVisible()
-	await expect(dialog.getByRole('button', { name: 'Create' }), 'the form stays open on the new record').toBeVisible()
-	expect((await storedRecords()).length, 'a refused geometry stores no record').toBe(before)
+	await expect(
+		dialog.getByRole('button', { name: 'Create' }),
+		'the form stays open on the new record',
+	).toBeVisible()
+	expect(
+		(await storedRecords()).length,
+		'a refused geometry stores no record',
+	).toBe(before)
 }
 
 /**
@@ -165,15 +192,24 @@ async function expectRefused(page: Page, property: string, value: unknown, messa
  * @param value    The GeoJSON.
  * @return The stored record.
  */
-async function saveValid(page: Page, property: string, value: unknown): Promise<Record<string, unknown>> {
+async function saveValid(
+	page: Page,
+	property: string,
+	value: unknown,
+): Promise<Record<string, unknown>> {
 	const dialog = await fillForm(page, property, value)
 	await dialog.getByRole('button', { name: 'Create' }).click()
 	let stored: Record<string, unknown> | undefined
 	await expect(async () => {
-		stored = (await storedRecords()).find((o) => JSON.stringify(o[property]) === JSON.stringify(value))
+		stored = (await storedRecords()).find(
+			(o) => JSON.stringify(o[property]) === JSON.stringify(value),
+		)
 		expect(stored, `a record with this ${property} is stored`).toBeTruthy()
 	}).toPass({ timeout: 15_000 })
-	const id = String((stored as Record<string, Record<string, unknown>>)['@self']?.id ?? stored?.id)
+	const id = String(
+		(stored as Record<string, Record<string, unknown>>)['@self']?.id
+			?? stored?.id,
+	)
 	// The form turns into the saved record: its heading names the new id.
 	await expect(page.getByRole('dialog').last()).toContainText(id)
 	return stored as Record<string, unknown>
@@ -182,7 +218,10 @@ async function saveValid(page: Page, property: string, value: unknown): Promise<
 test.describe.configure({ mode: 'serial' })
 
 test.describe('a geometry property accepts its shape and refuses a broken one', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1100 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1100 },
+	})
 	test.setTimeout(90_000)
 
 	test.beforeAll(async () => {
@@ -201,17 +240,37 @@ test.describe('a geometry property accepts its shape and refuses a broken one', 
 				slug: `geovormen-${RUN}`,
 				properties: {
 					title: { type: 'string', title: 'title' },
-					locatie: { type: 'object', format: 'geo:point', title: 'locatie' },
-					grenzen: { type: 'object', format: 'geo:polygon', title: 'grenzen' },
-					traject: { type: 'object', format: 'geo:linestring', title: 'traject' },
-					grondgebied: { type: 'object', format: 'geo:multipolygon', title: 'grondgebied' },
+					locatie: {
+						type: 'object',
+						format: 'geo:point',
+						title: 'locatie',
+					},
+					grenzen: {
+						type: 'object',
+						format: 'geo:polygon',
+						title: 'grenzen',
+					},
+					traject: {
+						type: 'object',
+						format: 'geo:linestring',
+						title: 'traject',
+					},
+					grondgebied: {
+						type: 'object',
+						format: 'geo:multipolygon',
+						title: 'grondgebied',
+					},
 				},
 			},
 		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: TITLE, slug: `geovormen-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: TITLE,
+				slug: `geovormen-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -219,46 +278,117 @@ test.describe('a geometry property accepts its shape and refuses a broken one', 
 
 	test.afterAll(async () => {
 		for (const o of await storedRecords()) {
-			await api.delete(`${API}/objects/${registerId}/${schemaId}/${o['@self']?.id ?? o.id}`)
+			await api.delete(
+				`${API}/objects/${registerId}/${schemaId}/${o['@self']?.id ?? o.id}`,
+			)
 		}
 		if (registerId) await api.delete(`${API}/registers/${registerId}`)
 		if (schemaId) await api.delete(`${API}/schemas/${schemaId}`)
 		await api.dispose()
 	})
 
-	test('a point in WGS84 is stored; a point at [999, 999] is refused with the coordinate range', async ({ page }) => {
-		await expectRefused(page, 'locatie', { type: 'Point', coordinates: [999, 999] },
-			/longitude MUST be between -180 and 180/)
-		const stored = await saveValid(page, 'locatie', { type: 'Point', coordinates: [5.1214, 52.0907] })
-		expect(stored.locatie).toEqual({ type: 'Point', coordinates: [5.1214, 52.0907] })
+	test('a point in WGS84 is stored; a point at [999, 999] is refused with the coordinate range', async ({
+		page,
+	}) => {
+		await expectRefused(
+			page,
+			'locatie',
+			{ type: 'Point', coordinates: [999, 999] },
+			/longitude MUST be between -180 and 180/,
+		)
+		const stored = await saveValid(page, 'locatie', {
+			type: 'Point',
+			coordinates: [5.1214, 52.0907],
+		})
+		expect(stored.locatie).toEqual({
+			type: 'Point',
+			coordinates: [5.1214, 52.0907],
+		})
 	})
 
-	test('a closed polygon is stored; an unclosed ring is refused, naming the ring', async ({ page }) => {
-		await expectRefused(page, 'grenzen',
-			{ type: 'Polygon', coordinates: [[[5.0, 52.0], [5.1, 52.0], [5.1, 52.1], [5.0, 52.1]]] },
-			/Polygon ring #0 is unclosed/)
-		const ring = [[5.0, 52.0], [5.1, 52.0], [5.1, 52.1], [5.0, 52.1], [5.0, 52.0]]
-		const stored = await saveValid(page, 'grenzen', { type: 'Polygon', coordinates: [ring] })
+	test('a closed polygon is stored; an unclosed ring is refused, naming the ring', async ({
+		page,
+	}) => {
+		await expectRefused(
+			page,
+			'grenzen',
+			{
+				type: 'Polygon',
+				coordinates: [
+					[
+						[5.0, 52.0],
+						[5.1, 52.0],
+						[5.1, 52.1],
+						[5.0, 52.1],
+					],
+				],
+			},
+			/Polygon ring #0 is unclosed/,
+		)
+		const ring = [
+			[5.0, 52.0],
+			[5.1, 52.0],
+			[5.1, 52.1],
+			[5.0, 52.1],
+			[5.0, 52.0],
+		]
+		const stored = await saveValid(page, 'grenzen', {
+			type: 'Polygon',
+			coordinates: [ring],
+		})
 		expect(stored.grenzen).toEqual({ type: 'Polygon', coordinates: [ring] })
 	})
 
-	test('a multipolygon is stored as one MultiPolygon; an unclosed member polygon is refused by its index', async ({ page }) => {
-		const island = [[4.7, 53.0], [4.8, 53.0], [4.8, 53.1], [4.7, 53.1], [4.7, 53.0]]
-		const open = [[5.0, 52.0], [5.1, 52.0], [5.1, 52.1], [5.0, 52.1]]
-		await expectRefused(page, 'grondgebied',
+	test('a multipolygon is stored as one MultiPolygon; an unclosed member polygon is refused by its index', async ({
+		page,
+	}) => {
+		const island = [
+			[4.7, 53.0],
+			[4.8, 53.0],
+			[4.8, 53.1],
+			[4.7, 53.1],
+			[4.7, 53.0],
+		]
+		const open = [
+			[5.0, 52.0],
+			[5.1, 52.0],
+			[5.1, 52.1],
+			[5.0, 52.1],
+		]
+		await expectRefused(
+			page,
+			'grondgebied',
 			{ type: 'MultiPolygon', coordinates: [[island], [open]] },
-			/MultiPolygon polygon #1 ring #0 is unclosed/)
+			/MultiPolygon polygon #1 ring #0 is unclosed/,
+		)
 		const mainland = [...open, [5.0, 52.0]]
-		const stored = await saveValid(page, 'grondgebied',
-			{ type: 'MultiPolygon', coordinates: [[island], [mainland]] })
-		expect(stored.grondgebied).toEqual({ type: 'MultiPolygon', coordinates: [[island], [mainland]] })
+		const stored = await saveValid(page, 'grondgebied', {
+			type: 'MultiPolygon',
+			coordinates: [[island], [mainland]],
+		})
+		expect(stored.grondgebied).toEqual({
+			type: 'MultiPolygon',
+			coordinates: [[island], [mainland]],
+		})
 	})
 
-	test('a line of two positions is stored; a line of one position is refused', async ({ page }) => {
-		await expectRefused(page, 'traject', { type: 'LineString', coordinates: [[5.1, 52.0]] },
-			/LineString MUST contain at least 2 coordinate positions/)
-		const line = [[5.1, 52.0], [5.2, 52.1]]
-		const stored = await saveValid(page, 'traject', { type: 'LineString', coordinates: line })
+	test('a line of two positions is stored; a line of one position is refused', async ({
+		page,
+	}) => {
+		await expectRefused(
+			page,
+			'traject',
+			{ type: 'LineString', coordinates: [[5.1, 52.0]] },
+			/LineString MUST contain at least 2 coordinate positions/,
+		)
+		const line = [
+			[5.1, 52.0],
+			[5.2, 52.1],
+		]
+		const stored = await saveValid(page, 'traject', {
+			type: 'LineString',
+			coordinates: line,
+		})
 		expect(stored.traject).toEqual({ type: 'LineString', coordinates: line })
 	})
 })

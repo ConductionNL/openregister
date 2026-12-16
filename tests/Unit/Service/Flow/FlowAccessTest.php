@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * The flow endpoints' three authorisation answers.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowAccess
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowAccessTest extends TestCase {
 

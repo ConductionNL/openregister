@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RbacNestedPathSqlTest extends TestCase {
 

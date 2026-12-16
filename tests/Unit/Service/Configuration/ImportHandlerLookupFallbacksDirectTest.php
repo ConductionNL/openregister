@@ -168,6 +168,30 @@ final class ImportHandlerLookupFallbacksDirectTest extends TestCase {
 		$this->assertSame(3, $this->call('findOwnUnlinkedSchema', 'case', 'dossiq')?->getId());
 	}
 
+	/**
+	 * Of several own unlinked rows the highest version is adopted, a tie keeps the first,
+	 * and a row whose slug only resembles the asked one is never adopted.
+	 *
+	 * @return void
+	 */
+	public function testTheHighestVersionOfTheExactSlugIsAdopted(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([]);
+		$this->class->getProperty('registerMapper')->setValue($this->handler, $registers);
+		$old = self::schema(4, 'dossiq');
+		$old->setVersion('1.2.0');
+		$new = self::schema(5, 'dossiq');
+		$new->setVersion('1.10.0');
+		$tie = self::schema(6, 'dossiq');
+		$tie->setVersion('1.10.0');
+		$near = self::schema(7, 'dossiq');
+		$near->setSlug('Case');
+		$near->setVersion('9.0.0');
+		$this->schemas->method('findBySlug')->willReturn([$old, $new, $near, $tie]);
+
+		$this->assertSame(5, $this->call('findOwnUnlinkedSchema', 'case', 'dossiq')?->getId());
+	}//end testTheHighestVersionOfTheExactSlugIsAdopted()
+
 	public function testPassTwoSkipsASchemaPassOneDidNotMap(): void {
 		$run = new ImportRun(data: [], configuration: new Configuration());
 

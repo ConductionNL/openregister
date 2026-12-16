@@ -34,7 +34,7 @@ final class RenderPageMemo {
 	 *
 	 * @var array<string, int[]>|null
 	 *
-	 * Populated by renderEntities() before its per-entity loop so renderEntity()
+	 * Populated by renderRows() before its per-entity loop so renderEntity()
 	 * does not need to issue one FileMapper query per row when extend does NOT
 	 * cover `\@self.files`. Reset to null after the loop. When null, renderEntity
 	 * falls back to a single-UUID FileMapper call.
@@ -44,7 +44,7 @@ final class RenderPageMemo {
 	/**
 	 * Request-scoped cache of formatted file objects keyed by (string) fileid (PERF-1).
 	 *
-	 * Populated by renderEntities() (batch) before the per-entity loop so that
+	 * Populated by renderRows() (batch) before the per-entity loop so that
 	 * renderFileProperties()/getFileObject() do not issue one FileMapper query per
 	 * file per row. getFileObject() also back-fills this cache on the single-object
 	 * path. Reset after the page loop.

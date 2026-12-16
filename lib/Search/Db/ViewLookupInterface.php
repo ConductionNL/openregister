@@ -1,0 +1,104 @@
+<?php
+
+/**
+ * ViewLookupInterface: one role of ViewMapperInterface.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Search
+ * @package  OCA\OpenRegister\Search\Db
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Db;
+
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+
+/**
+ * Find one view, or the views an owner or a caller sees. Its find() is Core's ViewFinderInterface, narrowed to View.
+ */
+interface ViewLookupInterface extends ViewFinderInterface {
+
+	/**
+	 * Find a view by its ID
+	 *
+	 * Retrieves view by ID (supports both integer ID and UUID) with RBAC and
+	 * organisation filtering. Verifies user has read permission before querying.
+	 *
+	 * The `$_rbac` / `$_multitenancy` flags mirror the pair every other mapper in
+	 * this app carries (see SchemaMapper::find()): they mean "trusted internal
+	 * read", never "public read". They exist so a caller that has ALREADY
+	 * established its own authorization - a published access link, which IS the
+	 * authorization - can resolve the one view it is entitled to serve even
+	 * though there is no session to judge. Left at their defaults the ordinary
+	 * behaviour stands: the session's own permissions and organisation decide.
+	 *
+	 * @param int|string $id The ID (integer) or UUID (string) of the view to find
+	 * @param bool $_rbac Whether to apply the RBAC read check (default: true)
+	 * @param bool $_multitenancy Whether to apply the organisation filter (default: true)
+	 *
+	 * @return View The found view entity
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException If view not found or not accessible
+	 * @throws \Exception If user doesn't have read permission for views
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags mirror the mapper-wide
+	 * `_rbac` / `_multitenancy` convention.
+	 *
+	 * @spec openspec/specs/mariadb-ci-matrix/spec.md#requirement-a-text-identifier-is-never-bound-as-an-integer
+	 */
+	public function find($id, bool $_rbac = true, bool $_multitenancy = true): View;
+
+	/**
+	 * Find all views for a specific owner
+	 *
+	 * @param string $owner The owner user ID
+	 *
+	 * @return View[]
+	 *
+	 * @throws \Exception If user doesn't have read permission
+	 *
+	 * @psalm-return list<\OCA\OpenRegister\Search\Db\View>
+	 */
+	public function findAll(?string $owner = null): array;
+
+	/**
+	 * Every view this caller may see, each carrying the access they hold.
+	 *
+	 * The union `view-group-share` asks for: the caller's own views, the views
+	 * shared with a group they are in, and the public ones.
+	 *
+	 * 🔑 THE GROUP MATCH IS DONE IN PHP AND THAT IS DELIBERATE. `shared_with`
+	 * is JSON in a TEXT column, and the portable ways to match inside it are a
+	 * `LIKE '%"group":"x"%'` — which matches a group whose name is a substring
+	 * of another, and breaks the day the encoder emits a space after the colon
+	 * — or a backend-specific JSON operator, which is four spellings that have
+	 * to agree forever on a question about authorization. The row count makes
+	 * the choice free: a view list is tens of rows per organisation, not
+	 * millions, so the SQL narrows to "mine, public, or shared with anybody"
+	 * and this walks what comes back.
+	 *
+	 * A view the caller may not see is DROPPED rather than returned without an
+	 * access: a row with a null access reaching a client is a row somebody
+	 * renders.
+	 *
+	 * @param ViewerReach $reach The caller, their groups and whether they administer the instance.
+	 *
+	 * @return View[] The views, each with its `access` set.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	public function findAllFor(ViewerReach $reach): array;
+}//end interface

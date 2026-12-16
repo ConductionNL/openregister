@@ -65,7 +65,9 @@ export function rememberedSearchColumns(schemaId) {
 	}
 	try {
 		const stored = JSON.parse(window.localStorage.getItem(key) ?? '[]')
-		return Array.isArray(stored) ? stored.filter((column) => typeof column === 'string') : []
+		return Array.isArray(stored)
+			? stored.filter((column) => typeof column === 'string')
+			: []
 	} catch {
 		return []
 	}

@@ -40,7 +40,10 @@ const MEDEWERKER_PASS = `Medewerker-${RUN}-pass!`
  * @param password The password.
  * @return The context.
  */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -60,7 +63,9 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
  */
 function headerOf(csv: string): string[] {
 	const first = csv.replace(/^\uFEFF/, '').split(/\r?\n/)[0] ?? ''
-	return first.split(',').map((cell) => cell.replace(/^"|"$/g, '').replace(/^'/, ''))
+	return first
+		.split(',')
+		.map((cell) => cell.replace(/^"|"$/g, '').replace(/^'/, ''))
 }
 
 /**
@@ -70,7 +75,10 @@ function headerOf(csv: string): string[] {
  * @return The non-empty lines after the header.
  */
 function rowsOf(csv: string): string[] {
-	return csv.split(/\r?\n/).slice(1).filter((line) => line.trim() !== '')
+	return csv
+		.split(/\r?\n/)
+		.slice(1)
+		.filter((line) => line.trim() !== '')
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -120,44 +128,70 @@ test.describe('export rights and metadata columns', () => {
 		closedSchemaId = (await closed.json()).id
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Export ${RUN}`, slug: `export-${RUN}`, schemas: [openSchemaId, closedSchemaId] },
+			data: {
+				title: `Export ${RUN}`,
+				slug: `export-${RUN}`,
+				schemas: [openSchemaId, closedSchemaId],
+			},
 		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = (await register.json()).id
 
-		for (const [titel, status] of [['Losse stoeptegel', 'nieuw'], ['Kapotte lantaarn', 'afgehandeld']]) {
-			const object = await admin.post(`${API}/objects/${registerId}/${openSchemaId}`, { data: { titel, status } })
+		for (const [titel, status] of [
+			['Losse stoeptegel', 'nieuw'],
+			['Kapotte lantaarn', 'afgehandeld'],
+		]) {
+			const object = await admin.post(
+				`${API}/objects/${registerId}/${openSchemaId}`,
+				{ data: { titel, status } },
+			)
 			expect(object.ok(), await object.text()).toBeTruthy()
 		}
-		const secret = await admin.post(`${API}/objects/${registerId}/${closedSchemaId}`, {
-			data: { titel: `Geheim stuk ${RUN}` },
-		})
+		const secret = await admin.post(
+			`${API}/objects/${registerId}/${closedSchemaId}`,
+			{
+				data: { titel: `Geheim stuk ${RUN}` },
+			},
+		)
 		expect(secret.ok(), await secret.text()).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
 		if (registerId !== null) {
-			await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
 		}
 		for (const id of [openSchemaId, closedSchemaId]) {
 			if (id !== null) {
 				await admin.delete(`${API}/schemas/${id}`).catch(() => undefined)
 			}
 		}
-		await admin.delete(`/ocs/v2.php/cloud/users/${MEDEWERKER}?format=json`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${MEDEWERKER}?format=json`)
+			.catch(() => undefined)
 		await medewerker?.dispose()
 		await admin.dispose()
 	})
 
 	test('a user without the export right gets a 403 and none of the data', async () => {
-		const answer = await medewerker.get(`${API}/objects/${registerId}/${closedSchemaId}/export?format=csv`)
+		const answer = await medewerker.get(
+			`${API}/objects/${registerId}/${closedSchemaId}/export?format=csv`,
+		)
 		expect(answer.status(), 'the export is refused').toBe(403)
 		const body = await answer.text()
-		expect(body, 'no row of the schema leaks into the refusal').not.toContain(`Geheim stuk ${RUN}`)
-		expect(answer.headers()['content-disposition'] ?? '', 'no file is offered').not.toContain('attachment')
+		expect(body, 'no row of the schema leaks into the refusal').not.toContain(
+			`Geheim stuk ${RUN}`,
+		)
+		expect(
+			answer.headers()['content-disposition'] ?? '',
+			'no file is offered',
+		).not.toContain('attachment')
 
 		// The administrator may export the same schema: the refusal is about the user, not the schema.
-		const allowed = await admin.get(`${API}/objects/${registerId}/${closedSchemaId}/export?format=csv`)
+		const allowed = await admin.get(
+			`${API}/objects/${registerId}/${closedSchemaId}/export?format=csv`,
+		)
 		expect(allowed.status()).toBe(200)
 		expect(await allowed.text()).toContain(`Geheim stuk ${RUN}`)
 	})
@@ -168,8 +202,16 @@ test.describe('export rights and metadata columns', () => {
 		const adminCsv = await (await admin.get(path)).text()
 		const adminHeader = headerOf(adminCsv)
 		expect(adminHeader[0], 'the first column is the id').toBe('id')
-		for (const column of ['@self.created', '@self.updated', '@self.owner', '@self.organisation']) {
-			expect(adminHeader, `the administrator's export has ${column}`).toContain(column)
+		for (const column of [
+			'@self.created',
+			'@self.updated',
+			'@self.owner',
+			'@self.organisation',
+		]) {
+			expect(
+				adminHeader,
+				`the administrator's export has ${column}`,
+			).toContain(column)
 		}
 		expect(rowsOf(adminCsv)).toHaveLength(2)
 
@@ -184,6 +226,9 @@ test.describe('export rights and metadata columns', () => {
 			plainHeader.filter((column) => column.startsWith('@self.')),
 			'a plain user sees no metadata column',
 		).toEqual([])
-		expect(rowsOf(plainCsv), 'the same rows, without their metadata').toHaveLength(2)
+		expect(
+			rowsOf(plainCsv),
+			'the same rows, without their metadata',
+		).toHaveLength(2)
 	})
 })

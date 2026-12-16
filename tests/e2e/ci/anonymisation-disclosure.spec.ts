@@ -63,8 +63,14 @@ const PAGE = '/index.php/settings/admin/openregister#search'
 const PRESIDIO_ENDPOINT = 'http://127.0.0.1:9/presidio'
 const UNKNOWN = { trainingUse: 'unknown', retention: 'unknown' }
 
-type Statement = { trainingUse: string, retention: string, declaredBy?: string }
-type Backend = { name: string, configured?: boolean, detector?: Record<string, unknown>, statement?: Statement, evaluation?: Record<string, unknown> }
+type Statement = { trainingUse: string; retention: string; declaredBy?: string }
+type Backend = {
+	name: string
+	configured?: boolean
+	detector?: Record<string, unknown>
+	statement?: Statement
+	evaluation?: Record<string, unknown>
+}
 
 let admin: APIRequestContext
 const before: Record<string, unknown> = {}
@@ -77,7 +83,10 @@ let presidioStatementBefore: Statement | null = null
  */
 async function fileSettings(): Promise<Record<string, unknown>> {
 	const response = await admin.get(`${API}/settings/files`)
-	expect(response.status(), `reading the file settings failed: ${await response.text()}`).toBe(200)
+	expect(
+		response.status(),
+		`reading the file settings failed: ${await response.text()}`,
+	).toBe(200)
 	return await response.json()
 }
 
@@ -88,7 +97,10 @@ async function fileSettings(): Promise<Record<string, unknown>> {
  */
 async function backends(): Promise<Record<string, Backend>> {
 	const response = await admin.get(`${API}/admin/anonymisation/backend-state`)
-	expect(response.status(), `reading backend-state failed: ${await response.text()}`).toBe(200)
+	expect(
+		response.status(),
+		`reading backend-state failed: ${await response.text()}`,
+	).toBe(200)
 	return (await response.json()).backends as Record<string, Backend>
 }
 
@@ -99,13 +111,22 @@ async function backends(): Promise<Record<string, Backend>> {
  */
 async function openEntityRecognition(page: Page): Promise<void> {
 	await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
-	const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity recognition' })
-	await expect(header, 'the file configuration page has no Entity Recognition card').toBeVisible({ timeout: 30_000 })
+	const header = page
+		.locator('h4.collapsible-header')
+		.filter({ hasText: 'Entity recognition' })
+	await expect(
+		header,
+		'the file configuration page has no Entity Recognition card',
+	).toBeVisible({ timeout: 30_000 })
 	await header.click()
 }
 
-test.describe.serial('the anonymisation pipeline names each step and its state', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+test.describe
+	.serial('the anonymisation pipeline names each step and its state', () => {
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(90_000)
 
 	let original: boolean | undefined
@@ -117,7 +138,9 @@ test.describe.serial('the anonymisation pipeline names each step and its state',
 
 	test.afterAll(async ({ request }) => {
 		if (original !== undefined) {
-			await request.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: original } })
+			await request.patch(`${API}/settings/files`, {
+				data: { entityRecognitionEnabled: original },
+			})
 		}
 	})
 
@@ -127,20 +150,35 @@ test.describe.serial('the anonymisation pipeline names each step and its state',
 		const card = page.getByText(/^\S+ Anonymisation pipeline$/)
 		await expect(card).toBeVisible({ timeout: 30_000 })
 		await card.click()
-		return page.locator('.pipeline-step[data-step="anonymiser"] .pipeline-step-state')
+		return page.locator(
+			'.pipeline-step[data-step="anonymiser"] .pipeline-step-state',
+		)
 	}
 
-	test('a step switched off is reported off, naming its setting', async ({ page, request }) => {
-		const off = await request.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: false } })
+	test('a step switched off is reported off, naming its setting', async ({
+		page,
+		request,
+	}) => {
+		const off = await request.patch(`${API}/settings/files`, {
+			data: { entityRecognitionEnabled: false },
+		})
 		expect(off.ok()).toBeTruthy()
 
 		const state = await anonymiserState(page)
-		await expect(state).toHaveText('Off (setting: Entity recognition)', { timeout: 30_000 })
-		await expect(page.locator('.pipeline-step[data-step="pdf-metadata-sanitiser"] .pipeline-step-state')).toHaveText('Always on')
+		await expect(state).toHaveText('Off (setting: Entity recognition)', {
+			timeout: 30_000,
+		})
+		await expect(
+			page.locator(
+				'.pipeline-step[data-step="pdf-metadata-sanitiser"] .pipeline-step-state',
+			),
+		).toHaveText('Always on')
 	})
 
 	test('the same step switched on is reported on', async ({ page, request }) => {
-		const on = await request.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: true } })
+		const on = await request.patch(`${API}/settings/files`, {
+			data: { entityRecognitionEnabled: true },
+		})
 		expect(on.ok()).toBeTruthy()
 
 		const state = await anonymiserState(page)
@@ -148,22 +186,35 @@ test.describe.serial('the anonymisation pipeline names each step and its state',
 	})
 })
 
-test.describe.serial('anonymisation-discloses-itself: the detector on the file configuration page', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+test.describe
+	.serial('anonymisation-discloses-itself: the detector on the file configuration page', () => {
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(90_000)
 
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
 			httpCredentials: { username: ADMIN, password: ADMIN_PASS },
-			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+			extraHTTPHeaders: {
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
 		})
 
 		const stored = await fileSettings()
-		for (const key of ['entityRecognitionEnabled', 'entityRecognitionMethod', 'presidioApiEndpoint']) {
+		for (const key of [
+			'entityRecognitionEnabled',
+			'entityRecognitionMethod',
+			'presidioApiEndpoint',
+		]) {
 			before[key] = stored[key]
 		}
-		const statements = ((stored.anonymisation as Record<string, unknown> | undefined)?.statements ?? {}) as Record<string, Statement>
+		const statements = ((
+			stored.anonymisation as Record<string, unknown> | undefined
+		)?.statements ?? {}) as Record<string, Statement>
 		presidioStatementBefore = statements.presidio ?? null
 
 		const prepared = await admin.patch(`${API}/settings/files`, {
@@ -174,22 +225,38 @@ test.describe.serial('anonymisation-discloses-itself: the detector on the file c
 				anonymisation: { statements: { presidio: UNKNOWN } },
 			},
 		})
-		expect(prepared.status(), `preparing the file settings failed: ${await prepared.text()}`).toBe(200)
+		expect(
+			prepared.status(),
+			`preparing the file settings failed: ${await prepared.text()}`,
+		).toBe(200)
 
 		// The backend state is cached for 60 s; probe Presidio afresh, as the page's connection test does.
-		const probed = await admin.post(`${API}/admin/anonymisation/test-connection`, { data: { method: 'presidio' } })
-		expect(probed.status(), `probing Presidio failed: ${await probed.text()}`).toBe(200)
+		const probed = await admin.post(
+			`${API}/admin/anonymisation/test-connection`,
+			{ data: { method: 'presidio' } },
+		)
+		expect(
+			probed.status(),
+			`probing Presidio failed: ${await probed.text()}`,
+		).toBe(200)
 	})
 
 	test.afterAll(async () => {
 		await admin.patch(`${API}/settings/files`, {
-			data: { ...before, anonymisation: { statements: { presidio: presidioStatementBefore ?? UNKNOWN } } },
+			data: {
+				...before,
+				anonymisation: {
+					statements: { presidio: presidioStatementBefore ?? UNKNOWN },
+				},
+			},
 		})
 		await admin.dispose()
 	})
 
 	// @e2e anonymisation-disclosure::an-administrator-reads-the-measured-figures
-	test('the regex backend shows its figures with the corpus, its version, the detector version and the date', async ({ page }) => {
+	test('the regex backend shows its figures with the corpus, its version, the detector version and the date', async ({
+		page,
+	}) => {
 		const regex = (await backends()).regex
 		const evaluation = regex?.evaluation
 		expect(
@@ -200,19 +267,33 @@ test.describe.serial('anonymisation-discloses-itself: the detector on the file c
 		await openEntityRecognition(page)
 		const block = page.getByTestId('backend-disclosure-regex')
 		await expect(block).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByTestId('not-measured-regex'), 'a measured detector is not described as not measured').toHaveCount(0)
+		await expect(
+			page.getByTestId('not-measured-regex'),
+			'a measured detector is not described as not measured',
+		).toHaveCount(0)
 
 		await expect(block).toContainText(String(evaluation?.corpus))
-		await expect(block).toContainText(`version ${String(evaluation?.corpusVersion)}`)
+		await expect(block).toContainText(
+			`version ${String(evaluation?.corpusVersion)}`,
+		)
 		await expect(block).toContainText(String(regex.detector?.patternSetVersion))
-		await expect(block).toContainText(String(evaluation?.measuredAt).slice(0, 10))
+		await expect(block).toContainText(
+			String(evaluation?.measuredAt).slice(0, 10),
+		)
 
-		const types = Object.keys((evaluation?.types ?? {}) as Record<string, unknown>)
-		expect(types.length, 'the evaluation has figures per entity type').toBeGreaterThan(0)
+		const types = Object.keys(
+			(evaluation?.types ?? {}) as Record<string, unknown>,
+		)
+		expect(
+			types.length,
+			'the evaluation has figures per entity type',
+		).toBeGreaterThan(0)
 		const rows = block.locator('table.backend-accuracy tbody tr')
 		await expect(rows).toHaveCount(types.length)
 		for (const type of types) {
-			const row = rows.filter({ has: page.locator('td', { hasText: new RegExp(`^${type}$`) }) })
+			const row = rows.filter({
+				has: page.locator('td', { hasText: new RegExp(`^${type}$`) }),
+			})
 			await expect(row, `no figures for ${type}`).toHaveCount(1)
 			await expect(row.locator('td').nth(1)).toHaveText(/^(\d+%|—)$/)
 			await expect(row.locator('td').nth(2)).toHaveText(/^(\d+%|—)$/)
@@ -226,10 +307,18 @@ test.describe.serial('anonymisation-discloses-itself: the detector on the file c
 	})
 
 	// @e2e anonymisation-disclosure::an-external-endpoint-is-unknown-until-someone-states-it
-	test('a Presidio endpoint without a statement shows unknown, and the administrator sets both', async ({ page }) => {
+	test('a Presidio endpoint without a statement shows unknown, and the administrator sets both', async ({
+		page,
+	}) => {
 		const presidio = (await backends()).presidio
-		expect(presidio?.configured, 'the Presidio endpoint does not count as configured').toBe(true)
-		expect(presidio?.statement).toMatchObject({ ...UNKNOWN, declaredBy: 'administrator' })
+		expect(
+			presidio?.configured,
+			'the Presidio endpoint does not count as configured',
+		).toBe(true)
+		expect(presidio?.statement).toMatchObject({
+			...UNKNOWN,
+			declaredBy: 'administrator',
+		})
 
 		await openEntityRecognition(page)
 		const block = page.getByTestId('backend-disclosure-presidio')
@@ -245,27 +334,47 @@ test.describe.serial('anonymisation-discloses-itself: the detector on the file c
 		await trainingUse.selectOption('excluded')
 		await retention.fill('P30D')
 		const saved = page.waitForResponse(
-			(response) => ['PUT', 'PATCH', 'POST'].includes(response.request().method())
-				&& /\/apps\/openregister\/api\/(v1\/)?settings\/files$/.test(new URL(response.url()).pathname),
+			(response) =>
+				['PUT', 'PATCH', 'POST'].includes(response.request().method())
+				&& /\/apps\/openregister\/api\/(v1\/)?settings\/files$/.test(
+					new URL(response.url()).pathname,
+				),
 			{ timeout: 15_000 },
 		)
 		await block.getByRole('button', { name: 'Save statement' }).click()
-		expect((await saved).status(), 'saving the statement failed').toBeLessThan(300)
+		expect((await saved).status(), 'saving the statement failed').toBeLessThan(
+			300,
+		)
 		await expect(block.getByRole('alert')).toHaveCount(0)
 
-		await expect.poll(async () => (await backends()).presidio?.statement, { timeout: 15_000 })
-			.toMatchObject({ trainingUse: 'excluded', retention: 'P30D', declaredBy: 'administrator' })
+		await expect
+			.poll(async () => (await backends()).presidio?.statement, {
+				timeout: 15_000,
+			})
+			.toMatchObject({
+				trainingUse: 'excluded',
+				retention: 'P30D',
+				declaredBy: 'administrator',
+			})
 
 		await page.reload({ waitUntil: 'domcontentloaded' })
 		await openEntityRecognition(page)
-		await expect(page.locator('#training-use-presidio')).toHaveValue('excluded', { timeout: 30_000 })
+		await expect(page.locator('#training-use-presidio')).toHaveValue(
+			'excluded',
+			{ timeout: 30_000 },
+		)
 		await expect(page.locator('#retention-presidio')).toHaveValue('P30D')
 	})
 })
 
-test.describe.serial('anonymisation-discloses-itself-pipeline: an officer sees where the text went', () => {
+test.describe
+	.serial('anonymisation-discloses-itself-pipeline: an officer sees where the text went', () => {
 	const RUN = Math.random().toString(36).slice(2, 10)
-	const KEYS = ['entityRecognitionEnabled', 'entityRecognitionMethod', 'presidioApiEndpoint']
+	const KEYS = [
+		'entityRecognitionEnabled',
+		'entityRecognitionMethod',
+		'presidioApiEndpoint',
+	]
 	const found: Record<string, unknown> = {}
 	let api: APIRequestContext
 	const paths: string[] = []
@@ -278,7 +387,9 @@ test.describe.serial('anonymisation-discloses-itself-pipeline: an officer sees w
 	 */
 	async function extractedFile(name: string): Promise<number> {
 		const dav = `/remote.php/dav/files/${ADMIN}/${name}`
-		const put = await api.put(dav, { data: 'Melding van Jan Jansen, jan.jansen@example.org, 06-12345678. Lantaarnpaal kapot.\n' })
+		const put = await api.put(dav, {
+			data: 'Melding van Jan Jansen, jan.jansen@example.org, 06-12345678. Lantaarnpaal kapot.\n',
+		})
 		expect(put.status(), `uploading ${name} failed`).toBeLessThan(300)
 		paths.push(dav)
 		const found = await api.fetch(dav, {
@@ -289,7 +400,10 @@ test.describe.serial('anonymisation-discloses-itself-pipeline: an officer sees w
 		const id = Number(/<oc:fileid>(\d+)</.exec(await found.text())?.[1])
 		expect(id, `no file id for ${name}`).toBeGreaterThan(0)
 		const extracted = await api.post(`${API}/files/${id}/extract`)
-		expect(extracted.status(), `extracting ${name} failed: ${await extracted.text()}`).toBe(200)
+		expect(
+			extracted.status(),
+			`extracting ${name} failed: ${await extracted.text()}`,
+		).toBe(200)
 		return id
 	}
 
@@ -301,9 +415,13 @@ test.describe.serial('anonymisation-discloses-itself-pipeline: an officer sees w
 	 * @return The tab's disclosure block
 	 */
 	async function disclosuresOf(page: Page, id: number) {
-		await page.goto(`/index.php/apps/files/files/${id}?dir=/&opendetails=true`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`/index.php/apps/files/files/${id}?dir=/&opendetails=true`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const tab = page.getByRole('tab', { name: 'Extraction' })
-		await expect(tab, 'the Files sidebar has no Extraction tab').toBeVisible({ timeout: 30_000 })
+		await expect(tab, 'the Files sidebar has no Extraction tab').toBeVisible({
+			timeout: 30_000,
+		})
 		await tab.click()
 		const block = page.locator('.text-disclosures')
 		await expect(block).toBeVisible({ timeout: 20_000 })
@@ -335,32 +453,56 @@ test.describe.serial('anonymisation-discloses-itself-pipeline: an officer sees w
 
 	test.use({ storageState: STORAGE_STATE })
 
-	test('a file whose text went to Presidio lists that disclosure in its Extraction tab', async ({ page }) => {
+	test('a file whose text went to Presidio lists that disclosure in its Extraction tab', async ({
+		page,
+	}) => {
 		const set = await api.patch(`${API}/settings/files`, {
-			data: { entityRecognitionEnabled: true, entityRecognitionMethod: 'presidio', presidioApiEndpoint: PRESIDIO_ENDPOINT },
+			data: {
+				entityRecognitionEnabled: true,
+				entityRecognitionMethod: 'presidio',
+				presidioApiEndpoint: PRESIDIO_ENDPOINT,
+			},
 		})
 		expect(set.status()).toBe(200)
 		const id = await extractedFile(`disclosed-${RUN}.txt`)
 
-		const listed = await (await api.get(`${API}/files/${id}/anonymisation/disclosures`)).json()
-		expect(listed.disclosures, 'the extraction recorded no disclosure').toHaveLength(1)
+		const listed = await (
+			await api.get(`${API}/files/${id}/anonymisation/disclosures`)
+		).json()
+		expect(
+			listed.disclosures,
+			'the extraction recorded no disclosure',
+		).toHaveLength(1)
 
 		const block = await disclosuresOf(page, id)
 		await expect(block).toContainText('Text sent outside this server')
 		const item = block.locator('.text-disclosures__item')
 		await expect(item).toHaveCount(1)
-		await expect(item.locator('.text-disclosures__service')).toHaveText('Presidio')
-		await expect(item.locator('.text-disclosures__host')).toHaveText('127.0.0.1:9')
+		await expect(item.locator('.text-disclosures__service')).toHaveText(
+			'Presidio',
+		)
+		await expect(item.locator('.text-disclosures__host')).toHaveText(
+			'127.0.0.1:9',
+		)
 		await expect(item).toContainText(`${listed.disclosures[0].bytes}`)
 	})
 
-	test('a file extracted with the regex detector says its text stayed on this server', async ({ page }) => {
-		const set = await api.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: true, entityRecognitionMethod: 'regex' } })
+	test('a file extracted with the regex detector says its text stayed on this server', async ({
+		page,
+	}) => {
+		const set = await api.patch(`${API}/settings/files`, {
+			data: {
+				entityRecognitionEnabled: true,
+				entityRecognitionMethod: 'regex',
+			},
+		})
 		expect(set.status()).toBe(200)
 		const id = await extractedFile(`kept-${RUN}.txt`)
 
 		const block = await disclosuresOf(page, id)
-		await expect(block).toContainText('The text of this file was not sent outside this server.')
+		await expect(block).toContainText(
+			'The text of this file was not sent outside this server.',
+		)
 		await expect(block.locator('.text-disclosures__item')).toHaveCount(0)
 	})
 })

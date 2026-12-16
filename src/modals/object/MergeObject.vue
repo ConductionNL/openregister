@@ -571,7 +571,8 @@ import { t } from './l10n.js'
 									|| t('openregister', 'Untitled')
 								}}</span>
 								<span class="object-status deleted"
-									>{{ t('openregister', 'Status') }}: {{ t('openregister', 'Deleted') }}</span
+									>{{ t('openregister', 'Status') }}:
+									{{ t('openregister', 'Deleted') }}</span
 								>
 							</div>
 						</div>
@@ -1044,12 +1045,14 @@ export default {
 		getMergeOptions(property) {
 			const sourceValue = this.sourceObject[property]
 			const targetValue = this.selectedTargetObject[property]
-			const fromSource = () => t('openregister', 'From source: {value}', {
-				value: this.displayValue(sourceValue),
-			})
-			const fromTarget = () => t('openregister', 'From target: {value}', {
-				value: this.displayValue(targetValue),
-			})
+			const fromSource = () =>
+				t('openregister', 'From source: {value}', {
+					value: this.displayValue(sourceValue),
+				})
+			const fromTarget = () =>
+				t('openregister', 'From target: {value}', {
+					value: this.displayValue(targetValue),
+				})
 
 			// Always end with the custom option
 			return [

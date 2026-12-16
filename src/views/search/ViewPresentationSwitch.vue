@@ -71,7 +71,10 @@ import { getCurrentUser } from '@nextcloud/auth'
 import { showError } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
-import { presentationErrorsFrom, saveFailureMessage } from '../../modals/view/presentationErrors.js'
+import {
+	presentationErrorsFrom,
+	saveFailureMessage,
+} from '../../modals/view/presentationErrors.js'
 import { objectStore, viewsStore } from '../../store/store.js'
 import { newViewFrom, switchPresentation } from './presentationSwitch.js'
 
@@ -192,7 +195,12 @@ export default {
 		async saveAsNew() {
 			this.busy = true
 			try {
-				const created = await viewsStore.createView(newViewFrom(this.view, this.presentation, this.newName))
+				const created = await viewsStore.createView(
+					newViewFrom(this.view, {
+						presentation: this.presentation,
+						name: this.newName,
+					}),
+				)
 				viewsStore.setActiveView(created)
 				this.$emit('session', null)
 				this.dialog = null

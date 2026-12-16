@@ -37,9 +37,13 @@ jest.mock('./components/files-sidebar/MailThreadTab.vue', () => ({
 	template: '<p class="thread">{{ fileId }}</p>',
 }))
 const mockSidebarTabs = []
-jest.mock('@nextcloud/files', () => ({
-	registerSidebarTab: (tab) => mockSidebarTabs.push(tab),
-}), { virtual: true })
+jest.mock(
+	'@nextcloud/files',
+	() => ({
+		registerSidebarTab: (tab) => mockSidebarTabs.push(tab),
+	}),
+	{ virtual: true },
+)
 const mockEnsure = jest.fn()
 jest.mock('./integrations/bootstrap.js', () => ({
 	ensureIntegrationRegistry: () => mockEnsure(),
@@ -146,40 +150,43 @@ describe('files-sidebar entry', () => {
 		[1, 'extraction', '_extractionApp', '_extractionProps'],
 		[2, 'thread', '_mailThreadApp', '_mailThreadProps'],
 		[3, 'message', '_mailMessageApp', '_mailMessageProps'],
-	])('tab %i mounts, follows the file and unmounts', async (index, cls, appKey, propsKey) => {
-		load()
-		const tab = tabs[index]
-		const el = document.createElement('div')
+	])(
+		'tab %i mounts, follows the file and unmounts',
+		async (index, cls, appKey, propsKey) => {
+			load()
+			const tab = tabs[index]
+			const el = document.createElement('div')
 
-		tab.mount(el, { id: 5 })
-		await settle()
-		expect(el.querySelector(`.${cls}`).textContent).toBe('5')
-		expect(isReactive(el[propsKey])).toBe(true)
-		const first = el[appKey]
-		expect(first.config.globalProperties.t).toBeUndefined()
-		// A variable, not a literal: the l10n gate extracts literal t() keys from src/.
-		const untranslated = 'x'
-		expect(first._instance.proxy.t('openregister', untranslated)).toBe('x')
+			tab.mount(el, { id: 5 })
+			await settle()
+			expect(el.querySelector(`.${cls}`).textContent).toBe('5')
+			expect(isReactive(el[propsKey])).toBe(true)
+			const first = el[appKey]
+			expect(first.config.globalProperties.t).toBeUndefined()
+			// A variable, not a literal: the l10n gate extracts literal t() keys from src/.
+			const untranslated = 'x'
+			expect(first._instance.proxy.t('openregister', untranslated)).toBe('x')
 
-		await tab.update(el, { id: 6 })
-		expect(el[propsKey].fileId).toBe(6)
+			await tab.update(el, { id: 6 })
+			expect(el[propsKey].fileId).toBe(6)
 
-		const unmount = jest.spyOn(first, 'unmount')
-		tab.mount(el, { id: 7 })
-		await settle()
-		expect(unmount).toHaveBeenCalledTimes(1)
-		expect(el.querySelectorAll(`.${cls}`)).toHaveLength(1)
+			const unmount = jest.spyOn(first, 'unmount')
+			tab.mount(el, { id: 7 })
+			await settle()
+			expect(unmount).toHaveBeenCalledTimes(1)
+			expect(el.querySelectorAll(`.${cls}`)).toHaveLength(1)
 
-		tab.destroy(el)
-		expect(el[appKey]).toBeNull()
-		expect(el[propsKey]).toBeNull()
-		expect(el.innerHTML).toBe('')
+			tab.destroy(el)
+			expect(el[appKey]).toBeNull()
+			expect(el[propsKey]).toBeNull()
+			expect(el.innerHTML).toBe('')
 
-		// Updating or destroying a tab that is not mounted does nothing.
-		await tab.update(el, { id: 8 })
-		tab.destroy(el)
-		expect(el[propsKey]).toBeNull()
-	})
+			// Updating or destroying a tab that is not mounted does nothing.
+			await tab.update(el, { id: 8 })
+			tab.destroy(el)
+			expect(el[propsKey]).toBeNull()
+		},
+	)
 
 	it('destroying a tab before its code arrives leaves nothing mounted', async () => {
 		load()
@@ -191,7 +198,7 @@ describe('files-sidebar entry', () => {
 		expect(el.innerHTML).toBe('')
 	})
 
-	it('a file selected before the tab\'s code arrives is the one it renders', async () => {
+	it("a file selected before the tab's code arrives is the one it renders", async () => {
 		load()
 		const el = document.createElement('div')
 		tabs[1].mount(el, { id: 5 })
@@ -201,7 +208,7 @@ describe('files-sidebar entry', () => {
 		tabs[1].destroy(el)
 	})
 
-	it('a second mount before the first one\'s code arrives renders once, for the second file', async () => {
+	it("a second mount before the first one's code arrives renders once, for the second file", async () => {
 		load()
 		const el = document.createElement('div')
 		tabs[2].mount(el, { id: 5 })
@@ -221,10 +228,29 @@ describe('files-sidebar entry', () => {
 			load()
 			expect(tabs).toEqual([])
 			// Earlier tests' entries still listen for DOMContentLoaded: read this load's four.
-			expect(mockSidebarTabs.slice(-4).map((t) => [t.id, t.displayName, t.tagName, t.order])).toEqual([
-				['openregister-objects', 'Register objects', 'openregister-objects-tab', 70],
-				['openregister-extraction', 'Extraction', 'openregister-extraction-tab', 71],
-				['openregister-conversation', 'Conversation', 'openregister-conversation-tab', 72],
+			expect(
+				mockSidebarTabs
+					.slice(-4)
+					.map((t) => [t.id, t.displayName, t.tagName, t.order]),
+			).toEqual([
+				[
+					'openregister-objects',
+					'Register objects',
+					'openregister-objects-tab',
+					70,
+				],
+				[
+					'openregister-extraction',
+					'Extraction',
+					'openregister-extraction-tab',
+					71,
+				],
+				[
+					'openregister-conversation',
+					'Conversation',
+					'openregister-conversation-tab',
+					72,
+				],
 				['openregister-message', 'Message', 'openregister-message-tab', 73],
 			])
 			for (const tab of mockSidebarTabs.slice(-4)) {
@@ -237,9 +263,19 @@ describe('files-sidebar entry', () => {
 		it('offers the conversation tab for mail files only', () => {
 			load()
 			const [, extraction, conversation] = mockSidebarTabs.slice(-4)
-			expect(conversation.enabled({ node: { fileid: 1, basename: 'report.pdf' } })).toBe(false)
-			expect(conversation.enabled({ node: { fileid: 1, basename: 'Answer.EML' } })).toBe(true)
-			expect(extraction.enabled({ node: { fileid: 1, basename: 'report.pdf' } })).toBe(true)
+			expect(
+				conversation.enabled({
+					node: { fileid: 1, basename: 'report.pdf' },
+				}),
+			).toBe(false)
+			expect(
+				conversation.enabled({
+					node: { fileid: 1, basename: 'Answer.EML' },
+				}),
+			).toBe(true)
+			expect(
+				extraction.enabled({ node: { fileid: 1, basename: 'report.pdf' } }),
+			).toBe(true)
 		})
 
 		it('the element renders the tab for the node it is given, follows a new node and unmounts when removed', async () => {
@@ -276,7 +312,7 @@ describe('files-sidebar entry', () => {
 			expect(el.innerHTML).toBe('')
 		})
 
-		it('an element removed before the tab\'s code arrives mounts nothing', async () => {
+		it("an element removed before the tab's code arrives mounts nothing", async () => {
 			load()
 			const el = document.createElement('openregister-objects-tab')
 			document.body.appendChild(el)

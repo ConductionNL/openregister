@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SchemaReadRight::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]

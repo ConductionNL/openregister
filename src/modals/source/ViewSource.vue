@@ -1,16 +1,16 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import {
-	navigationStore,
-	registerStore,
-	sourceStore,
-} from '../../store/store.js'
+import { navigationStore, registerStore, sourceStore } from '../../store/store.js'
 </script>
 
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'viewSource'"
-		:name="t('openregister', 'View source: {title}', { title: sourceStore.sourceItem?.title || t('openregister', 'Unknown') })"
+		:name="
+			t('openregister', 'View source: {title}', {
+				title: sourceStore.sourceItem?.title || t('openregister', 'Unknown'),
+			})
+		"
 		size="large"
 		noClose>
 		<div class="formContainer viewSourceDialog">
@@ -114,23 +114,27 @@ import {
 				</template>
 				{{ t('openregister', 'Delete source') }}
 			</NcActionButton>
-			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Close')"
+				variant="primary"
+				@click="closeModal" />
 		</template>
 	</CnDialog>
 
 	<EditRegisterFormDialog
 		v-if="showEditRegisterDialog"
 		:item="editingRegister"
-		:afterSave="() => { fetchRegisters() }"
+		:afterSave="
+			() => {
+				fetchRegisters()
+			}
+		"
 		@close="showEditRegisterDialog = false" />
 </template>
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcActionButton,
-	NcActions,
-} from '@nextcloud/vue'
+import { NcActionButton, NcActions } from '@nextcloud/vue'
 import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'

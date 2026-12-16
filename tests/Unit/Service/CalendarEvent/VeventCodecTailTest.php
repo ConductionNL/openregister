@@ -25,6 +25,7 @@ use Sabre\VObject\Reader;
  *
  * @covers \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class VeventCodecTailTest extends TestCase {
 

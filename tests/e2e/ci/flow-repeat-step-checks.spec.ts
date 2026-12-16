@@ -68,18 +68,30 @@ test.afterAll(async () => {
  * @return The flow id.
  */
 async function draft(name: string, loop: object | null): Promise<string> {
-	const nodes: object[] = [{ id: 'start', type: 'openregister.trigger-manual', config: {} }]
+	const nodes: object[] = [
+		{ id: 'start', type: 'openregister.trigger-manual', config: {} },
+	]
 	const edges: object[] = []
 	if (loop !== null) {
 		nodes.push({ id: 'loop', type: 'openregister.iterate', config: loop })
-		edges.push({ id: 'e1', from: 'start', to: 'loop' }, { id: 'e2', from: 'loop', to: 'done' })
+		edges.push(
+			{ id: 'e1', from: 'start', to: 'loop' },
+			{ id: 'e2', from: 'loop', to: 'done' },
+		)
 	} else {
 		edges.push({ id: 'e1', from: 'start', to: 'done' })
 	}
 	nodes.push({ id: 'done', type: 'openregister.end', config: {} })
 
 	const created = await admin.post(`${API}/flows`, {
-		data: { name, description: 'Created by the flow-repeat-step-checks e2e spec.', trigger: 'manual', enabled: true, nodes, edges },
+		data: {
+			name,
+			description: 'Created by the flow-repeat-step-checks e2e spec.',
+			trigger: 'manual',
+			enabled: true,
+			nodes,
+			edges,
+		},
 	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	const id = String((await created.json()).id)
@@ -99,7 +111,9 @@ async function openEditor(page: Page, id: string): Promise<void> {
 	if ((await modal.count()) > 0) {
 		await modal.first().getByRole('button', { name: 'Close' }).click()
 	}
-	await expect(page.getByTestId('flow-lifecycle').first()).toHaveText('Draft', { timeout: 30_000 })
+	await expect(page.getByTestId('flow-lifecycle').first()).toHaveText('Draft', {
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -110,7 +124,9 @@ async function openEditor(page: Page, id: string): Promise<void> {
  */
 async function expectCheckToName(page: Page, missing: string): Promise<void> {
 	await page.getByRole('button', { name: 'Check' }).click()
-	const finding = page.locator('.cn-flow-canvas-messages__text', { hasText: missing })
+	const finding = page.locator('.cn-flow-canvas-messages__text', {
+		hasText: missing,
+	})
 	await expect(finding).toBeVisible()
 	await expect(finding).toContainText('openregister.iterate')
 }
@@ -122,22 +138,37 @@ async function expectCheckToName(page: Page, missing: string): Promise<void> {
  * @param id The flow id.
  */
 async function expectPublishRefused(page: Page, id: string): Promise<void> {
-	await page.locator('.app-sidebar-header').getByRole('button', { name: 'Actions' }).click()
+	await page
+		.locator('.app-sidebar-header')
+		.getByRole('button', { name: 'Actions' })
+		.click()
 	await page.getByRole('menuitem', { name: 'Publish' }).click()
 	const dialog = page.getByTestId('flow-publish-dialog')
 	await expect(dialog).toBeVisible()
 	await dialog.getByTestId('flow-publish-confirm').click()
 
-	await expect(page.locator('.cn-flow-canvas-messages__text', { hasText: /refused|cannot be published/ }).first()).toBeVisible()
+	await expect(
+		page
+			.locator('.cn-flow-canvas-messages__text', {
+				hasText: /refused|cannot be published/,
+			})
+			.first(),
+	).toBeVisible()
 	await expect(page.getByTestId('flow-lifecycle').first()).toHaveText('Draft')
 
 	const head = await (await admin.get(`${API}/flows/${id}`)).json()
 	expect(head.lifecycleStatus).toBe('draft')
 	const versions = await (await admin.get(`${API}/flows/${id}/versions`)).json()
-	expect((versions.results ?? []).filter((row: { status: string }) => row.status === 'published')).toEqual([])
+	expect(
+		(versions.results ?? []).filter(
+			(row: { status: string }) => row.status === 'published',
+		),
+	).toEqual([])
 }
 
-test('a repeat step added from the palette without a source is named by Check and cannot be published', async ({ page }) => {
+test('a repeat step added from the palette without a source is named by Check and cannot be published', async ({
+	page,
+}) => {
 	const id = await draft(`Herhaal ${RUN}`, null)
 	await openEditor(page, id)
 
@@ -145,24 +176,38 @@ test('a repeat step added from the palette without a source is named by Check an
 	await page.getByTestId('flow-add-step').click()
 	await page.getByText('Repeat until done').first().click()
 	await page.getByTestId('flow-save-button').click()
-	await expect.poll(async () => {
-		const stored = await (await admin.get(`${API}/flows/${id}`)).json()
-		return (stored.nodes ?? []).some((node: { type: string }) => node.type === 'openregister.iterate')
-	}).toBe(true)
+	await expect
+		.poll(async () => {
+			const stored = await (await admin.get(`${API}/flows/${id}`)).json()
+			return (stored.nodes ?? []).some(
+				(node: { type: string }) => node.type === 'openregister.iterate',
+			)
+		})
+		.toBe(true)
 
-	await expectCheckToName(page, 'A repeat step needs a source that produces each batch.')
+	await expectCheckToName(
+		page,
+		'A repeat step needs a source that produces each batch.',
+	)
 	await expectPublishRefused(page, id)
 })
 
-test('a repeat step with nothing to repeat is named by Check and cannot be published', async ({ page }) => {
-	const id = await draft(`Leeg ${RUN}`, { source: { type: 'openregister.set-fields', config: { set: {} } }, body: [] })
+test('a repeat step with nothing to repeat is named by Check and cannot be published', async ({
+	page,
+}) => {
+	const id = await draft(`Leeg ${RUN}`, {
+		source: { type: 'openregister.set-fields', config: { set: {} } },
+		body: [],
+	})
 	await openEditor(page, id)
 
 	await expectCheckToName(page, 'A repeat step needs at least one step to repeat.')
 	await expectPublishRefused(page, id)
 })
 
-test('a repeat step limited to zero passes is named by Check and cannot be published', async ({ page }) => {
+test('a repeat step limited to zero passes is named by Check and cannot be published', async ({
+	page,
+}) => {
 	const id = await draft(`Nul ${RUN}`, {
 		source: { type: 'openregister.set-fields', config: { set: {} } },
 		body: [{ type: 'openregister.set-fields', config: { set: {} } }],
@@ -182,10 +227,18 @@ test('a repeat step limited to zero passes is named by Check and cannot be publi
  * @param onLimit What the step does at its limit, or null for the default.
  * @return The run uuid.
  */
-async function runEndlessLoop(name: string, onLimit: string | null): Promise<string> {
+async function runEndlessLoop(
+	name: string,
+	onLimit: string | null,
+): Promise<string> {
 	const loop: Record<string, unknown> = {
-		source: { type: 'openregister.set-fields', config: { set: { page: 'next' } } },
-		body: [{ type: 'openregister.set-fields', config: { set: { seen: 'yes' } } }],
+		source: {
+			type: 'openregister.set-fields',
+			config: { set: { page: 'next' } },
+		},
+		body: [
+			{ type: 'openregister.set-fields', config: { set: { seen: 'yes' } } },
+		],
 		maxIterations: 3,
 	}
 	if (onLimit !== null) {
@@ -212,23 +265,33 @@ async function openRun(page: Page, uuid: string, name: string): Promise<void> {
 	if ((await modal.count()) > 0) {
 		await modal.first().getByRole('button', { name: 'Close' }).click()
 	}
-	await expect(page.getByTestId('run-detail-title')).toContainText(name, { timeout: 30_000 })
+	await expect(page.getByTestId('run-detail-title')).toContainText(name, {
+		timeout: 30_000,
+	})
 }
 
-test('a repeat step whose source never runs out fails the run and names its limit', async ({ page }) => {
+test('a repeat step whose source never runs out fails the run and names its limit', async ({
+	page,
+}) => {
 	const name = `Eindeloos ${RUN}`
 	const uuid = await runEndlessLoop(name, null)
 	await openRun(page, uuid, name)
 
 	await expect(page.getByTestId('run-detail-status')).toHaveText('Failed')
-	await expect(page.getByTestId('run-detail-failure')).toContainText('did not finish within 3 iterations')
+	await expect(page.getByTestId('run-detail-failure')).toContainText(
+		'did not finish within 3 iterations',
+	)
 
 	const steps = page.getByTestId('run-detail-steps')
-	const end = steps.locator('li').filter({ has: page.locator('strong', { hasText: /^End$/ }) })
+	const end = steps
+		.locator('li')
+		.filter({ has: page.locator('strong', { hasText: /^End$/ }) })
 	await expect(end).toContainText('Not reached')
 })
 
-test('a repeat step told to stop at its limit ends the loop and the run carries on', async ({ page }) => {
+test('a repeat step told to stop at its limit ends the loop and the run carries on', async ({
+	page,
+}) => {
 	const name = `Begrensd ${RUN}`
 	const uuid = await runEndlessLoop(name, 'stop')
 	await openRun(page, uuid, name)
@@ -237,7 +300,9 @@ test('a repeat step told to stop at its limit ends the loop and the run carries 
 	await expect(page.getByTestId('run-detail-failure')).toHaveCount(0)
 
 	const steps = page.getByTestId('run-detail-steps')
-	const end = steps.locator('li').filter({ has: page.locator('strong', { hasText: /^End$/ }) })
+	const end = steps
+		.locator('li')
+		.filter({ has: page.locator('strong', { hasText: /^End$/ }) })
 	await expect(end).toBeVisible()
 	await expect(end).not.toContainText('Not reached')
 })

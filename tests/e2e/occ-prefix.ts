@@ -29,7 +29,10 @@ export function occPrefix(options: { container?: boolean } = {}): string | null 
 	if (options.container !== false && process.env.NC_CONTAINER) {
 		return `docker exec -u www-data ${process.env.NC_CONTAINER} php occ`
 	}
-	const workspace = process.env.GITHUB_ACTIONS === 'true' ? process.env.GITHUB_WORKSPACE : undefined
+	const workspace =
+		process.env.GITHUB_ACTIONS === 'true'
+			? process.env.GITHUB_WORKSPACE
+			: undefined
 	if (workspace) {
 		const occ = join(workspace, 'server', 'occ')
 		if (existsSync(occ)) {

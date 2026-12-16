@@ -116,7 +116,7 @@ class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 	 * @return bool True when the boundary applies.
 	 */
 	private function contextBounds(MagicSearchHandler $handler, Schema $schema): bool {
-		return (new ReflectionMethod(MagicSearchHandler::class, 'multitenancyApplies'))->invoke($handler, $schema, false, false, false);
+		return (new ReflectionMethod(MagicSearchHandler::class, 'multitenancyApplies'))->invoke($handler, $schema, new \OCA\OpenRegister\Db\MagicMapper\ReadPosture(rbac: false, multitenancy: false, multitenancyExplicit: false));
 	}//end contextBounds()
 
 	/**

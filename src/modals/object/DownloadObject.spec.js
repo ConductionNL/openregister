@@ -11,7 +11,10 @@ jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-codemirror6', () => ({}))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({}))
-jest.mock('@codemirror/lang-json', () => ({ json: () => null, jsonParseLinter: () => null }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: () => null,
+	jsonParseLinter: () => null,
+}))
 
 /**
  * A bare modal context with the modal's methods.
@@ -51,13 +54,31 @@ describe('DownloadObject.downloadObject', () => {
 	})
 
 	it.each([
-		['a rejection with a message', () => Promise.reject(new Error('Gone')), 'Gone'],
-		['a rejection without one', () => Promise.reject({}), 'An error occurred while downloading the object'],
-		['a store call that throws', () => { throw new Error('Broken') }, 'Broken'],
+		[
+			'a rejection with a message',
+			() => Promise.reject(new Error('Gone')),
+			'Gone',
+		],
+		[
+			'a rejection without one',
+			() => Promise.reject({}),
+			'An error occurred while downloading the object',
+		],
+		[
+			'a store call that throws',
+			() => {
+				throw new Error('Broken')
+			},
+			'Broken',
+		],
 	])('shows %s', async (label, download, message) => {
 		objectStore.downloadObject = jest.fn(download)
 		const ctx = context()
 		await ctx.downloadObject()
-		expect([ctx.success, ctx.error, ctx.loading]).toEqual([false, message, false])
+		expect([ctx.success, ctx.error, ctx.loading]).toEqual([
+			false,
+			message,
+			false,
+		])
 	})
 })

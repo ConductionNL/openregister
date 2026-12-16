@@ -14,10 +14,30 @@ import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSettingsStore } from './settings.js'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() } }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: jest.fn((app, text) => text), translatePlural: jest.fn((app, one) => one) }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: jest.fn((path) => path) }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: {
+		get: jest.fn(),
+		post: jest.fn(),
+		put: jest.fn(),
+		patch: jest.fn(),
+		delete: jest.fn(),
+	},
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: jest.fn((app, text) => text),
+	translatePlural: jest.fn((app, one) => one),
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: jest.fn((path) => path),
+}))
 
 describe('settings store loadCacheStats', () => {
 	beforeEach(() => {
@@ -30,7 +50,12 @@ describe('settings store loadCacheStats', () => {
 	})
 
 	it('a successful answer makes the statistics available', async () => {
-		axios.get.mockResolvedValue({ data: { overview: { totalCacheEntries: 4 }, distributed: { available: true } } })
+		axios.get.mockResolvedValue({
+			data: {
+				overview: { totalCacheEntries: 4 },
+				distributed: { available: true },
+			},
+		})
 		const store = useSettingsStore()
 		await store.loadCacheStats()
 		expect(store.cacheStats.unavailable).toBe(false)
@@ -39,11 +64,15 @@ describe('settings store loadCacheStats', () => {
 	})
 
 	it('an answer carrying an error stays unavailable and keeps the reason', async () => {
-		axios.get.mockResolvedValue({ data: { error: 'Cache statistics unavailable: boom' } })
+		axios.get.mockResolvedValue({
+			data: { error: 'Cache statistics unavailable: boom' },
+		})
 		const store = useSettingsStore()
 		await store.loadCacheStats()
 		expect(store.cacheStats.unavailable).toBe(true)
-		expect(store.cacheStats.errorMessage).toBe('Cache statistics unavailable: boom')
+		expect(store.cacheStats.errorMessage).toBe(
+			'Cache statistics unavailable: boom',
+		)
 	})
 })
 
@@ -55,17 +84,24 @@ describe('settings store clearCache', () => {
 
 	it('the server clear report (no success flag) counts as cleared', async () => {
 		const { showSuccess, showError } = jest.requireMock('@nextcloud/dialogs')
-		axios.delete.mockResolvedValue({ data: { type: 'all', results: {}, errors: [], totalCleared: 0 } })
+		axios.delete.mockResolvedValue({
+			data: { type: 'all', results: {}, errors: [], totalCleared: 0 },
+		})
 		axios.get.mockResolvedValue({ data: {} })
 		await useSettingsStore().clearCache()
-		expect(axios.delete).toHaveBeenCalledWith(expect.stringContaining('settings/cache'), { data: { type: 'all' } })
+		expect(axios.delete).toHaveBeenCalledWith(
+			expect.stringContaining('settings/cache'),
+			{ data: { type: 'all' } },
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Cache cleared successfully')
 		expect(showError).not.toHaveBeenCalled()
 	})
 
 	it('an explicit success: false is still a refusal', async () => {
 		const { showSuccess, showError } = jest.requireMock('@nextcloud/dialogs')
-		axios.delete.mockResolvedValue({ data: { success: false, message: 'Not allowed' } })
+		axios.delete.mockResolvedValue({
+			data: { success: false, message: 'Not allowed' },
+		})
 		await useSettingsStore().clearCache('object')
 		expect(showSuccess).not.toHaveBeenCalled()
 		expect(showError).toHaveBeenCalled()

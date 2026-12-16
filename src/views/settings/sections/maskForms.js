@@ -20,12 +20,42 @@ export const COUNTED_FORMS = ['first', 'last']
  * it. The label is a catalogue key, or a code that is not translated.
  */
 export const MASK_FORM_TYPES = [
-	{ type: 'IBAN', label: 'IBANs', translate: true, forms: [PLACEHOLDER, 'first', 'last'] },
-	{ type: 'SSN', label: 'BSN', translate: false, forms: [PLACEHOLDER, 'first', 'last'] },
-	{ type: 'PHONE', label: 'Phone numbers', translate: true, forms: [PLACEHOLDER, 'first', 'last'] },
-	{ type: 'EMAIL', label: 'Email addresses', translate: true, forms: [PLACEHOLDER, 'email-local'] },
-	{ type: 'DATE', label: 'Dates', translate: true, forms: [PLACEHOLDER, 'generalise'] },
-	{ type: 'ADDRESS', label: 'Addresses', translate: true, forms: [PLACEHOLDER, 'generalise'] },
+	{
+		type: 'IBAN',
+		label: 'IBANs',
+		translate: true,
+		forms: [PLACEHOLDER, 'first', 'last'],
+	},
+	{
+		type: 'SSN',
+		label: 'BSN',
+		translate: false,
+		forms: [PLACEHOLDER, 'first', 'last'],
+	},
+	{
+		type: 'PHONE',
+		label: 'Phone numbers',
+		translate: true,
+		forms: [PLACEHOLDER, 'first', 'last'],
+	},
+	{
+		type: 'EMAIL',
+		label: 'Email addresses',
+		translate: true,
+		forms: [PLACEHOLDER, 'email-local'],
+	},
+	{
+		type: 'DATE',
+		label: 'Dates',
+		translate: true,
+		forms: [PLACEHOLDER, 'generalise'],
+	},
+	{
+		type: 'ADDRESS',
+		label: 'Addresses',
+		translate: true,
+		forms: [PLACEHOLDER, 'generalise'],
+	},
 ]
 
 /** The count a counted form starts with when it is chosen. */
@@ -62,7 +92,9 @@ function formOf(entry, forms) {
  * @return {number} The count
  */
 function storedCountOf(form, entry) {
-	return COUNTED_FORMS.includes(form) && Number.isInteger(entry.n) && entry.n >= 1 ? entry.n : DEFAULT_KEEP
+	return COUNTED_FORMS.includes(form) && Number.isInteger(entry.n) && entry.n >= 1
+		? entry.n
+		: DEFAULT_KEEP
 }
 
 /**

@@ -60,6 +60,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RetentionControllerLegalHoldTest extends TestCase {
 

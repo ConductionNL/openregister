@@ -98,7 +98,10 @@ export default {
 				runtime: {
 					...runtime,
 					user: { ...(runtime.user || {}), isAdmin: this.isAdmin },
-					app: { ...(runtime.app || {}), featuresRoadmapEnabled: this.featuresRoadmapEnabled },
+					app: {
+						...(runtime.app || {}),
+						featuresRoadmapEnabled: this.featuresRoadmapEnabled,
+					},
 				},
 			}
 		},
@@ -115,7 +118,10 @@ export default {
 		 */
 		featuresRoadmapEnabled() {
 			try {
-				return loadState('openregister', 'features_roadmap_disabled', false) !== true
+				return (
+					loadState('openregister', 'features_roadmap_disabled', false)
+					!== true
+				)
 			} catch {
 				return true
 			}

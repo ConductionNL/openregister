@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -102,9 +102,9 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * Announces when applications are created, updated, or deleted.
 	 *
-	 * @var EntityEventsInterface Entity events publisher
+	 * @var AppEntityEventsInterface Entity events publisher
 	 */
-	private readonly EntityEventsInterface $entityEvents;
+	private readonly AppEntityEventsInterface $entityEvents;
 
 	/**
 	 * Constructor
@@ -114,7 +114,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @param IDBConnection $db Database connection for queries
 	 * @param TenancyServices $tenancy Organisation mapper, session and groups for multi-tenancy and RBAC
-	 * @param EntityEventsInterface $entityEvents Announces application events
+	 * @param AppEntityEventsInterface $entityEvents Announces application events
 	 *
 	 * @return void
 	 */
@@ -122,7 +122,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 		IDBConnection $db,
 		// REMOVED: Services should not be in mappers.
 		TenancyServices $tenancy,
-		EntityEventsInterface $entityEvents,
+		AppEntityEventsInterface $entityEvents,
 	) {
 		// Initialize parent mapper with table name and entity class.
 		parent::__construct(db: $db, tableName: 'openregister_applications', entityClass: Application::class);

@@ -6,7 +6,11 @@ import { mount } from '@vue/test-utils'
 import { reactive } from 'vue'
 import { objectUsageGuard } from './objectUsageGuard.js'
 
-jest.mock('../store/store.js', () => ({ __esModule: true, objectStore: {}, schemaStore: {} }))
+jest.mock('../store/store.js', () => ({
+	__esModule: true,
+	objectStore: {},
+	schemaStore: {},
+}))
 
 /**
  * A dialog using the guard, counting its init calls.
@@ -18,7 +22,11 @@ function dialog(state) {
 	return {
 		mixins: [objectUsageGuard(() => state.open)],
 		data: () => ({ objects: [], inits: 0 }),
-		methods: { initDialog() { this.inits++ } },
+		methods: {
+			initDialog() {
+				this.inits++
+			},
+		},
 		template: '<p>{{ state.open ? "open" : "closed" }} {{ inits }}</p>',
 		setup: () => ({ state }),
 	}

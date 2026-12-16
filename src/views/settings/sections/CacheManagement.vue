@@ -2,7 +2,12 @@
 	<div>
 		<SettingsSection
 			:name="t('openregister', 'Cache management')"
-			:description="t('openregister', 'Monitor and manage API caching for better performance')"
+			:description="
+				t(
+					'openregister',
+					'Monitor and manage API caching for better performance',
+				)
+			"
 			:loading="loadingCache"
 			:loadingMessage="t('openregister', 'Loading cache statistics…')">
 			<template #actions>
@@ -36,20 +41,57 @@
 			<!-- Cache Unavailable Message -->
 			<div v-if="cacheStats.unavailable" class="cache-unavailable">
 				<div class="unavailable-message">
-					<h4>⚠️ {{ t('openregister', 'Cache statistics unavailable') }}</h4>
-					<p>{{ t('openregister', 'Cache monitoring is not available. This can happen when:') }}</p>
+					<h4>
+						⚠️ {{ t('openregister', 'Cache statistics unavailable') }}
+					</h4>
+					<p>
+						{{
+							t(
+								'openregister',
+								'Cache monitoring is not available. This can happen when:',
+							)
+						}}
+					</p>
 					<ul>
-						<li>{{ t('openregister', 'Cache systems are not properly configured') }}</li>
-						<li>{{ t('openregister', 'Statistics collection is disabled for performance reasons') }}</li>
-						<li>{{ t('openregister', 'Cache backends do not support statistics') }}</li>
+						<li>
+							{{
+								t(
+									'openregister',
+									'Cache systems are not properly configured',
+								)
+							}}
+						</li>
+						<li>
+							{{
+								t(
+									'openregister',
+									'Statistics collection is disabled for performance reasons',
+								)
+							}}
+						</li>
+						<li>
+							{{
+								t(
+									'openregister',
+									'Cache backends do not support statistics',
+								)
+							}}
+						</li>
 					</ul>
 					<div v-if="cacheStats.errorMessage" class="error-details">
-						<strong>{{ t('openregister', 'Technical details:') }}</strong>
+						<strong>{{
+							t('openregister', 'Technical details:')
+						}}</strong>
 						{{ cacheStats.errorMessage }}
 					</div>
 					<p class="performance-note">
 						<strong>{{ t('openregister', 'Note:') }}</strong>
-						{{ t('openregister', 'This is normal. Storing cache metadata in database tables would slow the system down. The caches work, but detailed statistics are not collected.') }}
+						{{
+							t(
+								'openregister',
+								'This is normal. Storing cache metadata in database tables would slow the system down. The caches work, but detailed statistics are not collected.',
+							)
+						}}
 					</p>
 				</div>
 			</div>
@@ -68,7 +110,9 @@
 										)
 									}}%</span
 								>
-								<span class="metric-label">{{ t('openregister', 'Overall success') }}</span>
+								<span class="metric-label">{{
+									t('openregister', 'Overall success')
+								}}</span>
 							</div>
 						</div>
 						<div class="cache-overview-card">
@@ -77,7 +121,9 @@
 								<span class="metric-value">{{
 									formatBytes(cacheStats.overview.totalCacheSize)
 								}}</span>
-								<span class="metric-label">{{ t('openregister', 'Memory used') }}</span>
+								<span class="metric-label">{{
+									t('openregister', 'Memory used')
+								}}</span>
 							</div>
 						</div>
 						<div class="cache-overview-card">
@@ -86,7 +132,9 @@
 								<span class="metric-value">{{
 									cacheStats.overview.totalCacheEntries.toLocaleString()
 								}}</span>
-								<span class="metric-label">{{ t('openregister', 'Cache items') }}</span>
+								<span class="metric-label">{{
+									t('openregister', 'Cache items')
+								}}</span>
 							</div>
 						</div>
 						<div class="cache-overview-card">
@@ -99,7 +147,9 @@
 										)
 									}}×</span
 								>
-								<span class="metric-label">{{ t('openregister', 'Speed boost') }}</span>
+								<span class="metric-label">{{
+									t('openregister', 'Speed boost')
+								}}</span>
 							</div>
 						</div>
 					</div>
@@ -116,7 +166,9 @@
 							<h5>{{ service.name }}</h5>
 							<div class="service-stats">
 								<div class="service-stat">
-									<span class="stat-label">{{ t('openregister', 'Entries:') }}</span>
+									<span class="stat-label">{{
+										t('openregister', 'Entries:')
+									}}</span>
 									<span class="stat-value">{{
 										(
 											cacheStats.services[service.key].entries
@@ -125,7 +177,9 @@
 									}}</span>
 								</div>
 								<div class="service-stat">
-									<span class="stat-label">{{ t('openregister', 'Hit rate:') }}</span>
+									<span class="stat-label">{{
+										t('openregister', 'Hit rate:')
+									}}</span>
 									<span
 										class="stat-value"
 										:class="
@@ -143,7 +197,9 @@
 									</span>
 								</div>
 								<div class="service-stat">
-									<span class="stat-label">{{ t('openregister', 'Memory:') }}</span>
+									<span class="stat-label">{{
+										t('openregister', 'Memory:')
+									}}</span>
 									<span class="stat-value">{{
 										formatBytes(
 											cacheStats.services[service.key]
@@ -159,13 +215,17 @@
 							<h5>{{ t('openregister', 'Distributed cache') }}</h5>
 							<div class="service-stats">
 								<div class="service-stat">
-									<span class="stat-label">{{ t('openregister', 'Backend:') }}</span>
+									<span class="stat-label">{{
+										t('openregister', 'Backend:')
+									}}</span>
 									<span class="stat-value">{{
 										getDistributedCacheBackend()
 									}}</span>
 								</div>
 								<div class="service-stat">
-									<span class="stat-label">{{ t('openregister', 'Status:') }}</span>
+									<span class="stat-label">{{
+										t('openregister', 'Status:')
+									}}</span>
 									<span
 										class="stat-value"
 										:class="
@@ -212,9 +272,16 @@
 										{{ t('openregister', 'Average hit time') }}
 									</td>
 									<td class="performance-table-value">
-										{{ formatMilliseconds(cacheStats.performance.averageHitTime) }}
+										{{
+											formatMilliseconds(
+												cacheStats.performance
+													.averageHitTime,
+											)
+										}}
 									</td>
-									<td class="performance-table-value">&lt; {{ formatMilliseconds(5) }}</td>
+									<td class="performance-table-value">
+										&lt; {{ formatMilliseconds(5) }}
+									</td>
 									<td
 										class="performance-table-value"
 										:class="
@@ -234,7 +301,12 @@
 										{{ t('openregister', 'Average miss time') }}
 									</td>
 									<td class="performance-table-value">
-										{{ formatMilliseconds(cacheStats.performance.averageMissTime) }}
+										{{
+											formatMilliseconds(
+												cacheStats.performance
+													.averageMissTime,
+											)
+										}}
 									</td>
 									<td class="performance-table-value">
 										&lt; {{ formatMilliseconds(500) }}
@@ -293,11 +365,18 @@
 				<div class="cache-warmup">
 					<h4>{{ t('openregister', 'Cache warmup schedule') }}</h4>
 					<p class="warmup-description">
-						{{ t('openregister', 'Automatic cache warmup prevents cold-start delays. A background job fills the caches at the configured interval.') }}
+						{{
+							t(
+								'openregister',
+								'Automatic cache warmup prevents cold-start delays. A background job fills the caches at the configured interval.',
+							)
+						}}
 					</p>
 					<div class="warmup-controls">
 						<div class="warmup-select">
-							<label for="warmup-interval">{{ t('openregister', 'Warmup interval:') }}</label>
+							<label for="warmup-interval">{{
+								t('openregister', 'Warmup interval:')
+							}}</label>
 							<NcSelect
 								:inputLabel="t('openregister', 'Warmup interval')"
 								inputId="warmup-interval"
@@ -321,19 +400,29 @@
 									<Refresh v-else :size="20" />
 								</template>
 								{{
-									warmingUpCache ? t('openregister', 'Warming up…') : t('openregister', 'Run now')
+									warmingUpCache
+										? t('openregister', 'Warming up…')
+										: t('openregister', 'Run now')
 								}}
 							</NcButton>
 						</div>
 					</div>
 					<p v-if="warmupLastRun" class="warmup-last-run">
-						{{ t('openregister', 'Last warmup: {date}', { date: formatDate(warmupLastRun) }) }}
+						{{
+							t('openregister', 'Last warmup: {date}', {
+								date: formatDate(warmupLastRun),
+							})
+						}}
 					</p>
 				</div>
 
 				<div class="cache-footer">
 					<p class="cache-updated">
-						{{ t('openregister', 'Last updated: {date}', { date: formatDate(cacheStats.lastUpdated) }) }}
+						{{
+							t('openregister', 'Last updated: {date}', {
+								date: formatDate(cacheStats.lastUpdated),
+							})
+						}}
 					</p>
 				</div>
 			</div>
@@ -552,7 +641,11 @@ export default {
 		 * @return {string}
 		 */
 		formatMilliseconds(value) {
-			return new Intl.NumberFormat(getCanonicalLocale(), { style: 'unit', unit: 'millisecond', unitDisplay: 'short' }).format(Number(value) || 0)
+			return new Intl.NumberFormat(getCanonicalLocale(), {
+				style: 'unit',
+				unit: 'millisecond',
+				unitDisplay: 'short',
+			}).format(Number(value) || 0)
 		},
 
 		/**

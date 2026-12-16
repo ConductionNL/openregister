@@ -4,13 +4,27 @@
 			<div class="viewMain">
 				<QualityPageFrame
 					:title="t('openregister', 'Master entities')"
-					:description="t('openregister', 'Survivorship-enabled objects for a register and schema, with their materialised quality columns.')"
-					:selectDescription="t('openregister', 'Choose a survivorship-enabled register and schema above to list its master entities.')"
+					:description="
+						t(
+							'openregister',
+							'Survivorship-enabled objects for a register and schema, with their materialised quality columns.',
+						)
+					"
+					:selectDescription="
+						t(
+							'openregister',
+							'Choose a survivorship-enabled register and schema above to list its master entities.',
+						)
+					"
 					:empty="masterEntities.length === 0"
 					:emptyName="t('openregister', 'No master entities found')"
-					:emptyDescription="t('openregister', 'This schema has no objects yet.')">
+					:emptyDescription="
+						t('openregister', 'This schema has no objects yet.')
+					">
 					<template #toolbar>
-						<div v-if="hasSelection && masterEntities.length" class="sortBar">
+						<div
+							v-if="hasSelection && masterEntities.length"
+							class="sortBar">
 							<NcSelect
 								v-model="sortModel"
 								class="sortSelect"
@@ -56,7 +70,8 @@
 								<td>
 									<span
 										:class="
-											'badge badge-status-' + entity.qualityStatus
+											'badge badge-status-'
+											+ entity.qualityStatus
 										"
 										>{{ entity.qualityStatus ?? '—' }}</span
 									>
@@ -85,11 +100,7 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcAppContent,
-	NcButton,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcAppContent, NcButton, NcSelect } from '@nextcloud/vue'
 import AccountMultipleOutline from 'vue-material-design-icons/AccountMultipleOutline.vue'
 import GoldenRecordDetail from './GoldenRecordDetail.vue'
 import { qualityStore } from '../../store/store.js'
@@ -181,8 +192,10 @@ export default {
 				'-',
 			)
 			await qualityStore.fetchMasterEntities(
-				qualityStore.selectedRegister,
-				qualityStore.selectedSchema,
+				{
+					register: qualityStore.selectedRegister,
+					schema: qualityStore.selectedSchema,
+				},
 				{ _sort: sort, _order: order },
 			)
 		},
@@ -202,11 +215,11 @@ export default {
 		 */
 		async selectEntity(entity) {
 			this.selectedObject = entity
-			await qualityStore.fetchGoldenRecord(
-				qualityStore.selectedRegister,
-				qualityStore.selectedSchema,
-				entity.id,
-			)
+			await qualityStore.fetchGoldenRecord({
+				register: qualityStore.selectedRegister,
+				schema: qualityStore.selectedSchema,
+				id: entity.id,
+			})
 		},
 	},
 }

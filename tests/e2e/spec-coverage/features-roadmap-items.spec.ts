@@ -30,7 +30,7 @@ interface StubIssue {
 	title: string
 	body?: string
 	plusOne?: number
-	labels?: Array<{ name: string, color?: string }>
+	labels?: Array<{ name: string; color?: string }>
 }
 
 /**
@@ -100,7 +100,9 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	/**
 	 * @e2e features-roadmap-menu::highest-reaction-issue-renders-first
 	 */
-	test('the most-reacted issue renders first, each card showing its count', async ({ page }) => {
+	test('the most-reacted issue renders first, each card showing its count', async ({
+		page,
+	}) => {
 		await openRoadmapWith(page, [
 			{ number: 9101, title: 'E2E seven reactions', plusOne: 7 },
 			{ number: 9102, title: 'E2E fifteen reactions', plusOne: 15 },
@@ -122,13 +124,17 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	/**
 	 * @e2e features-roadmap-menu::markdown-body-renders-as-formatted-html
 	 */
-	test('a markdown body renders as bold, italic and a two-item list', async ({ page }) => {
+	test('a markdown body renders as bold, italic and a two-item list', async ({
+		page,
+	}) => {
 		const title = 'E2E markdown body'
-		await openRoadmapWith(page, [{
-			number: 9111,
-			title,
-			body: '**bold** and *italic*\n\n- item one\n- item two',
-		}])
+		await openRoadmapWith(page, [
+			{
+				number: 9111,
+				title,
+				body: '**bold** and *italic*\n\n- item one\n- item two',
+			},
+		])
 
 		const body = card(page, title).locator('.cn-roadmap-item__body')
 		await expect(body.locator('strong')).toHaveText('bold')
@@ -141,7 +147,9 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	/**
 	 * @e2e features-roadmap-menu::xss-in-body-is-stripped
 	 */
-	test('a script and an onerror handler in a body are stripped', async ({ page }) => {
+	test('a script and an onerror handler in a body are stripped', async ({
+		page,
+	}) => {
 		const title = 'E2E hostile body'
 		const dialogs: string[] = []
 		page.on('dialog', async (dialog) => {
@@ -149,11 +157,13 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 			await dialog.dismiss()
 		})
 
-		await openRoadmapWith(page, [{
-			number: 9121,
-			title,
-			body: "<script>alert('x')</script><img src=x onerror=alert(1)>\n\nvisible text",
-		}])
+		await openRoadmapWith(page, [
+			{
+				number: 9121,
+				title,
+				body: "<script>alert('x')</script><img src=x onerror=alert(1)>\n\nvisible text",
+			},
+		])
 
 		const item = card(page, title)
 		await expect(item).toBeVisible()
@@ -161,7 +171,9 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 		await expect(item.locator('[onerror]')).toHaveCount(0)
 		// The rest of the body still renders: the sanitiser removed the attack,
 		// not the whole body.
-		await expect(item.locator('.cn-roadmap-item__body')).toContainText('visible text')
+		await expect(item.locator('.cn-roadmap-item__body')).toContainText(
+			'visible text',
+		)
 		expect(dialogs, 'a script in the issue body ran').toHaveLength(0)
 	})
 
@@ -170,21 +182,22 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	 */
 	test('pipeline labels are filtered out of the label chips', async ({ page }) => {
 		const title = 'E2E labelled issue'
-		await openRoadmapWith(page, [{
-			number: 9131,
-			title,
-			labels: [
-				{ name: 'enhancement', color: 'a2eeef' },
-				{ name: 'build:running', color: 'ededed' },
-				{ name: 'ready-for-code-review', color: 'ededed' },
-				{ name: 'accessibility', color: '0e8a16' },
-			],
-		}])
-
-		await expect(card(page, title).locator('.cn-roadmap-item__label-chip')).toHaveText([
-			'enhancement',
-			'accessibility',
+		await openRoadmapWith(page, [
+			{
+				number: 9131,
+				title,
+				labels: [
+					{ name: 'enhancement', color: 'a2eeef' },
+					{ name: 'build:running', color: 'ededed' },
+					{ name: 'ready-for-code-review', color: 'ededed' },
+					{ name: 'accessibility', color: '0e8a16' },
+				],
+			},
 		])
+
+		await expect(
+			card(page, title).locator('.cn-roadmap-item__label-chip'),
+		).toHaveText(['enhancement', 'accessibility'])
 	})
 
 	/**
@@ -192,11 +205,13 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	 */
 	test('a label chip keeps its GitHub colour', async ({ page }) => {
 		const title = 'E2E coloured label'
-		await openRoadmapWith(page, [{
-			number: 9141,
-			title,
-			labels: [{ name: 'enhancement', color: 'a2eeef' }],
-		}])
+		await openRoadmapWith(page, [
+			{
+				number: 9141,
+				title,
+				labels: [{ name: 'enhancement', color: 'a2eeef' }],
+			},
+		])
 
 		const chip = card(page, title).locator('.cn-roadmap-item__label-chip', {
 			hasText: 'enhancement',
@@ -216,11 +231,13 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	 */
 	test('a relative image in a body renders verbatim', async ({ page }) => {
 		const title = 'E2E relative image'
-		await openRoadmapWith(page, [{
-			number: 9153,
-			title,
-			body: 'before <img src="./assets/diagram.png" alt="diagram"> after',
-		}])
+		await openRoadmapWith(page, [
+			{
+				number: 9153,
+				title,
+				body: 'before <img src="./assets/diagram.png" alt="diagram"> after',
+			},
+		])
 
 		const body = card(page, title).locator('.cn-roadmap-item__body')
 		await expect(body).toContainText('before')
@@ -238,7 +255,9 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	 *
 	 * @e2e features-roadmap-menu::external-image-is-stripped
 	 */
-	test('an external image in a body is stripped and never requested', async ({ page }) => {
+	test('an external image in a body is stripped and never requested', async ({
+		page,
+	}) => {
 		const title = 'E2E external image'
 		const pixelRequests: string[] = []
 		page.on('request', (request) => {
@@ -246,17 +265,21 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 				pixelRequests.push(request.url())
 			}
 		})
-		await openRoadmapWith(page, [{
-			number: 9151,
-			title,
-			body: 'before <img src="https://tracker.example/pixel.gif" alt="pixel"> after',
-		}])
+		await openRoadmapWith(page, [
+			{
+				number: 9151,
+				title,
+				body: 'before <img src="https://tracker.example/pixel.gif" alt="pixel"> after',
+			},
+		])
 
 		const body = card(page, title).locator('.cn-roadmap-item__body')
 		await expect(body).toContainText('before')
 		await expect(body).toContainText('after')
 		await expect(body.locator('img')).toHaveCount(0)
-		await expect(card(page, title).locator('img[src*="tracker.example"]')).toHaveCount(0)
+		await expect(
+			card(page, title).locator('img[src*="tracker.example"]'),
+		).toHaveCount(0)
 		expect(pixelRequests, 'the tracking pixel was requested').toHaveLength(0)
 	})
 
@@ -268,11 +291,13 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	 */
 	test('a data: URL image in a body is stripped', async ({ page }) => {
 		const title = 'E2E data image'
-		await openRoadmapWith(page, [{
-			number: 9152,
-			title,
-			body: 'before <img src="data:image/png;base64,iVBORw0KGgo=" alt="inline"> after',
-		}])
+		await openRoadmapWith(page, [
+			{
+				number: 9152,
+				title,
+				body: 'before <img src="data:image/png;base64,iVBORw0KGgo=" alt="inline"> after',
+			},
+		])
 
 		const body = card(page, title).locator('.cn-roadmap-item__body')
 		await expect(body).toContainText('before')

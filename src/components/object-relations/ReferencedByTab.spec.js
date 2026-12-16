@@ -11,7 +11,10 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ReferencedByTab from './ReferencedByTab.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
@@ -22,16 +25,27 @@ jest.mock('@nextcloud/router', () => ({
 }))
 jest.mock('@nextcloud/vue', () => ({
 	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => null },
-	NcEmptyContent: { name: 'NcEmptyContent', props: ['name'], template: '<div class="empty">{{ name }}</div>' },
+	NcEmptyContent: {
+		name: 'NcEmptyContent',
+		props: ['name'],
+		template: '<div class="empty">{{ name }}</div>',
+	},
 	NcListItem: {
 		name: 'NcListItem',
 		props: ['name'],
 		emits: ['click'],
-		template: '<li class="item" @click="$emit(\'click\')">{{ name }}|<slot name="subname" /></li>',
+		template:
+			'<li class="item" @click="$emit(\'click\')">{{ name }}|<slot name="subname" /></li>',
 	},
 }))
-jest.mock('vue-material-design-icons/CubeOutline.vue', () => ({ name: 'CubeOutline', render: () => null }))
-jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => ({ name: 'LinkVariantOff', render: () => null }))
+jest.mock('vue-material-design-icons/CubeOutline.vue', () => ({
+	name: 'CubeOutline',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => ({
+	name: 'LinkVariantOff',
+	render: () => null,
+}))
 jest.mock('../shared/TabErrorState.vue', () => ({
 	name: 'TabErrorState',
 	props: ['name', 'description'],
@@ -83,16 +97,18 @@ describe('ReferencedByTab', () => {
 		expect(axios.get).toHaveBeenCalledWith(
 			'/index.php/apps/openregister/api/v1/objects/1/2/obj-1/referenced-by',
 		)
-		const headings = wrapper.findAll('.referenced-by-tab__heading').map((h) => h.text())
+		const headings = wrapper
+			.findAll('.referenced-by-tab__heading')
+			.map((h) => h.text())
 		expect(headings).toEqual(['Besluit 3', 'notitie 1'])
 		expect(wrapper.findAll('.item').map((i) => i.text())).toEqual([
 			`Besluit 1|open · ${new Date(UPDATED).toLocaleString()}`,
 			'r2|',
 			'Note|draft',
 		])
-		expect(wrapper.findAll('.referenced-by-tab__more').map((m) => m.text())).toEqual([
-			'and 1 more',
-		])
+		expect(
+			wrapper.findAll('.referenced-by-tab__more').map((m) => m.text()),
+		).toEqual(['and 1 more'])
 	})
 
 	it('opens a record by slug, or by id without one', async () => {
@@ -116,9 +132,13 @@ describe('ReferencedByTab', () => {
 	})
 
 	it('shows the server error, then clears it on a successful reload', async () => {
-		axios.get.mockRejectedValueOnce({ response: { data: { error: 'No access' } } })
+		axios.get.mockRejectedValueOnce({
+			response: { data: { error: 'No access' } },
+		})
 		const wrapper = await mountTab()
-		expect(wrapper.findComponent({ name: 'TabErrorState' }).props('description')).toBe('No access')
+		expect(
+			wrapper.findComponent({ name: 'TabErrorState' }).props('description'),
+		).toBe('No access')
 		axios.get.mockResolvedValueOnce({ data: { groups: GROUPS } })
 		await wrapper.setProps({ objectId: 'obj-2' })
 		await flushPromises()
@@ -149,6 +169,8 @@ describe('ReferencedByTab', () => {
 		const wrapper = await mountTab()
 		expect(wrapper.vm.formatDate('')).toBe('')
 		expect(wrapper.vm.formatDate('soon')).toBe('soon')
-		expect(wrapper.vm.formatDate(UPDATED)).toBe(new Date(UPDATED).toLocaleString())
+		expect(wrapper.vm.formatDate(UPDATED)).toBe(
+			new Date(UPDATED).toLocaleString(),
+		)
 	})
 })

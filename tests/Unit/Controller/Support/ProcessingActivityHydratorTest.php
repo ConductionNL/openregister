@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Controller\Support\ProcessingActivityHydrator
  * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ProcessingActivityHydratorTest extends TestCase {
 	public function testEveryKnownFieldIsWrittenAndTheSameEntityReturned(): void {

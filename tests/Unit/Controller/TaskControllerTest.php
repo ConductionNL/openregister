@@ -96,6 +96,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
  * @covers \OCA\OpenRegister\Exception\TaskFormRefusedException
  * @covers \OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException
  * @covers \OCA\OpenRegister\Exception\TaskMandateRefusedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TaskControllerTest extends TestCase {
 

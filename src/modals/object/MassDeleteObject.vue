@@ -39,8 +39,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 			{{ t('openregister', 'Objects will be soft deleted and moved to the') }}
 			<a href="#" class="deleted-link" @click.prevent="navigateToDeleted">{{
 				t('openregister', 'deleted objects section')
-			}}</a
-			>.
+			}}</a>.
 			{{
 				t(
 					'openregister',
@@ -143,9 +142,10 @@ export default {
 			this.successText = t('openregister', 'Objects deleted: {count}', {
 				count: deleted,
 			})
-			this.error = failed > 0
-				? t('openregister', 'Objects failed: {count}', { count: failed })
-				: false
+			this.error =
+				failed > 0
+					? t('openregister', 'Objects failed: {count}', { count: failed })
+					: false
 			this.afterDelete(deleted, failed)
 		},
 

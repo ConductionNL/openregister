@@ -20,7 +20,10 @@ export function classifications() {
 		{ id: 'open', label: t('openregister', 'Public') },
 		{ id: 'internal', label: t('openregister', 'Internal') },
 		{ id: 'confidential', label: t('openregister', 'Confidential') },
-		{ id: 'strictly-confidential', label: t('openregister', 'Strictly confidential') },
+		{
+			id: 'strictly-confidential',
+			label: t('openregister', 'Strictly confidential'),
+		},
 	]
 }
 
@@ -48,7 +51,10 @@ export function updateFrequencies() {
  * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
  */
 export function catalogueVocabulary() {
-	return { classifications: classifications(), updateFrequencies: updateFrequencies() }
+	return {
+		classifications: classifications(),
+		updateFrequencies: updateFrequencies(),
+	}
 }
 
 /**
@@ -65,7 +71,9 @@ export function classificationColumn() {
 		label: t('openregister', 'Classification'),
 		sortable: true,
 		enum: options.map((option) => option.id),
-		enumLabels: Object.fromEntries(options.map((option) => [option.id, option.label])),
+		enumLabels: Object.fromEntries(
+			options.map((option) => [option.id, option.label]),
+		),
 	}
 }
 
@@ -95,14 +103,42 @@ export function classificationLabel(id) {
  */
 export function catalogueRows(schema) {
 	const catalogue = schema?.catalogue || {}
-	const join = (...parts) => parts.filter((part) => typeof part === 'string' && part.trim() !== '').join(', ')
-	const frequency = updateFrequencies().find((option) => option.id === catalogue.updateFrequency)
+	const join = (...parts) =>
+		parts
+			.filter((part) => typeof part === 'string' && part.trim() !== '')
+			.join(', ')
+	const frequency = updateFrequencies().find(
+		(option) => option.id === catalogue.updateFrequency,
+	)
 
 	return [
-		{ key: 'owner', label: t('openregister', 'Owner'), value: join(catalogue.maintainer?.organisation, catalogue.maintainer?.department) },
-		{ key: 'contact', label: t('openregister', 'Contact person'), value: join(catalogue.contact?.name, catalogue.contact?.email) },
-		{ key: 'sourceSystem', label: t('openregister', 'Source system'), value: join(catalogue.sourceSystem) },
-		{ key: 'updateFrequency', label: t('openregister', 'Update frequency'), value: frequency?.label ?? join(catalogue.updateFrequency) },
-		{ key: 'classification', label: t('openregister', 'Confidentiality'), value: classificationLabel(schema?.classification) },
+		{
+			key: 'owner',
+			label: t('openregister', 'Owner'),
+			value: join(
+				catalogue.maintainer?.organisation,
+				catalogue.maintainer?.department,
+			),
+		},
+		{
+			key: 'contact',
+			label: t('openregister', 'Contact person'),
+			value: join(catalogue.contact?.name, catalogue.contact?.email),
+		},
+		{
+			key: 'sourceSystem',
+			label: t('openregister', 'Source system'),
+			value: join(catalogue.sourceSystem),
+		},
+		{
+			key: 'updateFrequency',
+			label: t('openregister', 'Update frequency'),
+			value: frequency?.label ?? join(catalogue.updateFrequency),
+		},
+		{
+			key: 'classification',
+			label: t('openregister', 'Confidentiality'),
+			value: classificationLabel(schema?.classification),
+		},
 	]
 }

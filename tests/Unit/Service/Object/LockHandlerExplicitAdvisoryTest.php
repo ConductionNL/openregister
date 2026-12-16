@@ -53,6 +53,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(StatisticsScope::class)]
 #[UsesClass(LockRequest::class)]
 #[UsesClass(LockRunStep::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\LockRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 final class LockHandlerExplicitAdvisoryTest extends TestCase {
 
 	public function testAnAdvisoryRequestNeverLooksForAStoredObject(): void {

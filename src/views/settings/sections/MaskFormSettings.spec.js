@@ -21,23 +21,43 @@ jest.mock('vue-material-design-icons/Information.vue', () => ({}))
 jest.mock('vue-material-design-icons/Key.vue', () => ({}))
 jest.mock('vue-material-design-icons/Magnify.vue', () => ({}))
 jest.mock('vue-material-design-icons/Refresh.vue', () => ({}))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('../../../components/shared/SettingsCard.vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `[${text}]` }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `[${text}]`,
+}))
 
 describe('mask form rows', () => {
 	it('shows every offered type, unset ones on the placeholder', () => {
 		const rows = rowsFromMaskForms({ IBAN: { form: 'last', n: 4 } })
 
-		expect(rows.map((row) => row.type)).toEqual(['IBAN', 'SSN', 'PHONE', 'EMAIL', 'DATE', 'ADDRESS'])
+		expect(rows.map((row) => row.type)).toEqual([
+			'IBAN',
+			'SSN',
+			'PHONE',
+			'EMAIL',
+			'DATE',
+			'ADDRESS',
+		])
 		expect(rows[0]).toEqual({ type: 'IBAN', form: 'last', n: 4 })
-		expect(rows[1]).toEqual({ type: 'SSN', form: 'placeholder', n: DEFAULT_KEEP })
+		expect(rows[1]).toEqual({
+			type: 'SSN',
+			form: 'placeholder',
+			n: DEFAULT_KEEP,
+		})
 	})
 
 	it('shows a form the type does not offer as the placeholder', () => {
-		expect(rowsFromMaskForms({ EMAIL: { form: 'first', n: 2 } })[3].form).toBe('placeholder')
+		expect(rowsFromMaskForms({ EMAIL: { form: 'first', n: 2 } })[3].form).toBe(
+			'placeholder',
+		)
 		expect(rowsFromMaskForms(null)[0].form).toBe('placeholder')
 	})
 
@@ -60,16 +80,31 @@ describe('mask form rows', () => {
 		rows[2].form = 'first'
 		rows[2].n = 0
 
-		expect(maskFormsFromRows(rows, { LICENSE_PLATE: { form: 'first', n: 2 } })).toEqual({
+		expect(
+			maskFormsFromRows(rows, { LICENSE_PLATE: { form: 'first', n: 2 } }),
+		).toEqual({
 			LICENSE_PLATE: { form: 'first', n: 2 },
 			PHONE: { form: 'first', n: DEFAULT_KEEP },
 		})
 	})
 	it('reads a stored count that is not a positive integer as the default, and ignores a count on an uncounted form', () => {
-		const rows = rowsFromMaskForms({ IBAN: { form: 'first', n: 0 }, SSN: { form: 'last', n: 2.5 }, PHONE: { form: 'last', n: '3' }, DATE: { form: 'generalise', n: 7 } })
+		const rows = rowsFromMaskForms({
+			IBAN: { form: 'first', n: 0 },
+			SSN: { form: 'last', n: 2.5 },
+			PHONE: { form: 'last', n: '3' },
+			DATE: { form: 'generalise', n: 7 },
+		})
 
-		expect(rows.slice(0, 3).map((row) => row.n)).toEqual([DEFAULT_KEEP, DEFAULT_KEEP, DEFAULT_KEEP])
-		expect(rows[4]).toEqual({ type: 'DATE', form: 'generalise', n: DEFAULT_KEEP })
+		expect(rows.slice(0, 3).map((row) => row.n)).toEqual([
+			DEFAULT_KEEP,
+			DEFAULT_KEEP,
+			DEFAULT_KEEP,
+		])
+		expect(rows[4]).toEqual({
+			type: 'DATE',
+			form: 'generalise',
+			n: DEFAULT_KEEP,
+		})
 	})
 
 	it('saves a typed count as a number, a non-number as the default, and ignores a stored map that is not an object', () => {
@@ -96,7 +131,8 @@ describe('MaskFormSettings', () => {
 	function instance(value) {
 		const vm = { value, $emit: jest.fn() }
 		Object.assign(vm, MaskFormSettings.data.call(vm))
-		for (const [name, fn] of Object.entries(MaskFormSettings.methods)) vm[name] = fn.bind(vm)
+		for (const [name, fn] of Object.entries(MaskFormSettings.methods))
+			vm[name] = fn.bind(vm)
 		return vm
 	}
 
@@ -105,7 +141,10 @@ describe('MaskFormSettings', () => {
 
 		vm.setForm(vm.rows[0], { id: 'last' })
 
-		expect(vm.$emit).toHaveBeenCalledWith('change', { IBAN: { form: 'last', n: DEFAULT_KEEP }, DATE: { form: 'generalise' } })
+		expect(vm.$emit).toHaveBeenCalledWith('change', {
+			IBAN: { form: 'last', n: DEFAULT_KEEP },
+			DATE: { form: 'generalise' },
+		})
 	})
 
 	it('ignores a count that is not a whole number of at least one', () => {
@@ -116,14 +155,23 @@ describe('MaskFormSettings', () => {
 		expect(vm.$emit).not.toHaveBeenCalled()
 
 		vm.setKeep(vm.rows[0], '2')
-		expect(vm.$emit).toHaveBeenCalledWith('change', { IBAN: { form: 'last', n: 2 } })
+		expect(vm.$emit).toHaveBeenCalledWith('change', {
+			IBAN: { form: 'last', n: 2 },
+		})
 	})
 
 	it('offers each type only its forms', () => {
 		const vm = instance({})
 
-		expect(vm.optionsFor('EMAIL').map((option) => option.id)).toEqual(['placeholder', 'email-local'])
-		expect(vm.optionsFor('IBAN').map((option) => option.id)).toEqual(['placeholder', 'first', 'last'])
+		expect(vm.optionsFor('EMAIL').map((option) => option.id)).toEqual([
+			'placeholder',
+			'email-local',
+		])
+		expect(vm.optionsFor('IBAN').map((option) => option.id)).toEqual([
+			'placeholder',
+			'first',
+			'last',
+		])
 		expect(vm.typeLabel('SSN')).toBe('BSN')
 		expect(vm.typeLabel('IBAN')).toBe('[IBANs]')
 	})
@@ -144,7 +192,8 @@ describe('FileConfiguration mask forms', () => {
 			getAnonymisationBackendState: jest.fn().mockResolvedValue(null),
 		}
 		const vm = { ...FileConfiguration.data(), settingsStore: store }
-		for (const [name, fn] of Object.entries(FileConfiguration.methods)) vm[name] = fn.bind(vm)
+		for (const [name, fn] of Object.entries(FileConfiguration.methods))
+			vm[name] = fn.bind(vm)
 		return { vm, store }
 	}
 
@@ -152,7 +201,9 @@ describe('FileConfiguration mask forms', () => {
 	afterEach(() => console.error.mockRestore())
 
 	it('takes over the stored mask forms', async () => {
-		const { vm } = section({ anonymisation: { maskForms: { IBAN: { form: 'last', n: 4 } } } })
+		const { vm } = section({
+			anonymisation: { maskForms: { IBAN: { form: 'last', n: 4 } } },
+		})
 
 		await vm.loadSettings()
 
@@ -160,12 +211,19 @@ describe('FileConfiguration mask forms', () => {
 	})
 
 	it('leaves the mask forms out of a save nobody changed them for', async () => {
-		const { vm, store } = section({ anonymisation: { requireReview: false, maskForms: { IBAN: { form: 'last', n: 4 } } } })
+		const { vm, store } = section({
+			anonymisation: {
+				requireReview: false,
+				maskForms: { IBAN: { form: 'last', n: 4 } },
+			},
+		})
 		await vm.loadSettings()
 
 		await vm.saveSettings()
 
-		expect(store.saveFileSettings.mock.calls[0][0].anonymisation).toEqual({ requireReview: false })
+		expect(store.saveFileSettings.mock.calls[0][0].anonymisation).toEqual({
+			requireReview: false,
+		})
 	})
 
 	it('sends the changed mask forms on save', async () => {
@@ -175,7 +233,12 @@ describe('FileConfiguration mask forms', () => {
 		await vm.setMaskForms({ IBAN: { form: 'last', n: 4 } })
 
 		expect(store.saveFileSettings).toHaveBeenCalledWith(
-			expect.objectContaining({ anonymisation: { requireReview: false, maskForms: { IBAN: { form: 'last', n: 4 } } } }),
+			expect.objectContaining({
+				anonymisation: {
+					requireReview: false,
+					maskForms: { IBAN: { form: 'last', n: 4 } },
+				},
+			}),
 		)
 	})
 })

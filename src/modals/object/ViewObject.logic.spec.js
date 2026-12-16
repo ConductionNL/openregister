@@ -22,15 +22,30 @@ jest.mock('../../store/store.js', () => ({
 		setObjectItem: jest.fn(),
 	},
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
-	registerStore: { registerItem: null, setRegisterItem: jest.fn(), getRegister: jest.fn() },
-	schemaStore: { schemaItem: null, schemaList: [], setSchemaItem: jest.fn(), getSchema: jest.fn() },
+	registerStore: {
+		registerItem: null,
+		setRegisterItem: jest.fn(),
+		getRegister: jest.fn(),
+	},
+	schemaStore: {
+		schemaItem: null,
+		schemaList: [],
+		setSchemaItem: jest.fn(),
+		getSchema: jest.fn(),
+	},
 	dashboardStore: {},
 	organisationStore: {},
 }))
-jest.mock('@codemirror/lang-json', () => ({ json: jest.fn(), jsonParseLinter: jest.fn() }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: jest.fn(),
+	jsonParseLinter: jest.fn(),
+}))
 jest.mock('@nextcloud/dialogs', () => ({ showWarning: jest.fn() }))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-codemirror6', () => ({}))
 jest.mock('vue-material-design-icons/Alert.vue', () => ({}))
 jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({}))
@@ -60,7 +75,8 @@ jest.mock('../../components/PaginationComponent.vue', () => ({}))
 jest.mock('../../components/tabs/AppTab.vue', () => ({}))
 jest.mock('../../components/tabs/AppTabs.vue', () => ({}))
 
-const { objectStore, navigationStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { objectStore, navigationStore, registerStore, schemaStore } =
+	jest.requireMock('../../store/store.js')
 const { computed, methods } = ViewObject
 
 /**
@@ -80,14 +96,23 @@ function modal(state = {}) {
 	}
 	for (const [name, fn] of Object.entries(computed)) {
 		if (!(name in state)) {
-			Object.defineProperty(vm, name, { get: () => fn.call(vm), configurable: true, enumerable: true })
+			Object.defineProperty(vm, name, {
+				get: () => fn.call(vm),
+				configurable: true,
+				enumerable: true,
+			})
 		}
 	}
 	for (const [name, fn] of Object.entries(methods)) {
 		if (typeof fn === 'function' && !(name in state)) vm[name] = fn.bind(vm)
 	}
 	for (const [key, value] of Object.entries(state)) {
-		Object.defineProperty(vm, key, { value, writable: true, configurable: true, enumerable: true })
+		Object.defineProperty(vm, key, {
+			value,
+			writable: true,
+			configurable: true,
+			enumerable: true,
+		})
 	}
 	return vm
 }
@@ -108,22 +133,36 @@ describe('ViewObject new-record scope', () => {
 	it('asks for a register and schema only for a new record with a choice', () => {
 		objectStore.availableRegistersForNewObject = [{ id: 1 }, { id: 2 }]
 		objectStore.availableSchemasForNewObject = [{ id: 5 }]
-		expect(modal({ registerSchemaSelectionConfirmed: false }).showRegisterSchemaSelection).toBe(true)
-		expect(modal({ registerSchemaSelectionConfirmed: true }).showRegisterSchemaSelection).toBe(false)
+		expect(
+			modal({ registerSchemaSelectionConfirmed: false })
+				.showRegisterSchemaSelection,
+		).toBe(true)
+		expect(
+			modal({ registerSchemaSelectionConfirmed: true })
+				.showRegisterSchemaSelection,
+		).toBe(false)
 
 		objectStore.availableRegistersForNewObject = [{ id: 1 }]
-		expect(modal({ registerSchemaSelectionConfirmed: false }).showRegisterSchemaSelection).toBe(false)
+		expect(
+			modal({ registerSchemaSelectionConfirmed: false })
+				.showRegisterSchemaSelection,
+		).toBe(false)
 
 		objectStore.objectItem = { '@self': { id: 'x' } }
 		objectStore.availableRegistersForNewObject = [{ id: 1 }, { id: 2 }]
-		expect(modal({ registerSchemaSelectionConfirmed: false }).showRegisterSchemaSelection).toBe(false)
+		expect(
+			modal({ registerSchemaSelectionConfirmed: false })
+				.showRegisterSchemaSelection,
+		).toBe(false)
 	})
 
 	it('can proceed with a single option or a made choice', () => {
 		objectStore.availableRegistersForNewObject = [{ id: 1 }]
 		objectStore.availableSchemasForNewObject = [{ id: 5 }, { id: 6 }]
 		expect(modal().canProceedToProperties).toBeFalsy()
-		expect(modal({ selectedSchemaForNewObject: { id: 6 } }).canProceedToProperties).toBeTruthy()
+		expect(
+			modal({ selectedSchemaForNewObject: { id: 6 } }).canProceedToProperties,
+		).toBeTruthy()
 		expect(modal().availableRegisters).toEqual([{ id: 1 }])
 	})
 
@@ -131,7 +170,11 @@ describe('ViewObject new-record scope', () => {
 		objectStore.availableRegistersForNewObject = [{ id: 1 }]
 		objectStore.availableSchemasForNewObject = [{ id: 5 }]
 		const initializeData = jest.fn()
-		const vm = modal({ initializeData, selectedRegisterForNewObject: null, selectedSchemaForNewObject: null })
+		const vm = modal({
+			initializeData,
+			selectedRegisterForNewObject: null,
+			selectedSchemaForNewObject: null,
+		})
 		vm.confirmRegisterSchemaSelection()
 		expect(registerStore.setRegisterItem).toHaveBeenCalledWith({ id: 1 })
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith({ id: 5 })
@@ -143,22 +186,44 @@ describe('ViewObject new-record scope', () => {
 describe('ViewObject property rows and schema', () => {
 	it('lists the record fields and then the schema fields it lacks', () => {
 		objectStore.objectItem = { '@self': {}, id: 1, title: 'A' }
-		const vm = modal({ currentSchema: { properties: { title: { type: 'string' }, count: { type: 'integer', default: 3 } } } })
+		const vm = modal({
+			currentSchema: {
+				properties: {
+					title: { type: 'string' },
+					count: { type: 'integer', default: 3 },
+				},
+			},
+		})
 		const rows = vm.objectProperties
 		expect(rows[0]).toEqual(['title', 'A'])
 		expect(rows.map(([key]) => key)).toEqual(['title', 'count'])
 	})
 
 	it('lists only the schema fields for a new record', () => {
-		const vm = modal({ currentSchema: { properties: { a: { type: 'string' } } } })
+		const vm = modal({
+			currentSchema: { properties: { a: { type: 'string' } } },
+		})
 		expect(vm.objectProperties.map(([key]) => key)).toEqual(['a'])
 		expect(modal({ currentSchema: null }).objectProperties).toEqual([])
 	})
 
 	it('merges inherited allOf properties under the own ones', () => {
-		schemaStore.schemaList = [{ id: 1, uuid: 'p', properties: { a: { title: 'parent' }, b: { title: 'b' } } }]
-		schemaStore.schemaItem = { id: 2, allOf: ['p', { id: 1 }], properties: { a: { title: 'own' } } }
-		expect(modal().currentSchema.properties).toEqual({ a: { title: 'own' }, b: { title: 'b' } })
+		schemaStore.schemaList = [
+			{
+				id: 1,
+				uuid: 'p',
+				properties: { a: { title: 'parent' }, b: { title: 'b' } },
+			},
+		]
+		schemaStore.schemaItem = {
+			id: 2,
+			allOf: ['p', { id: 1 }],
+			properties: { a: { title: 'own' } },
+		}
+		expect(modal().currentSchema.properties).toEqual({
+			a: { title: 'own' },
+			b: { title: 'b' },
+		})
 
 		schemaStore.schemaItem = { id: 3, properties: { x: {} } }
 		expect(modal().currentSchema).toBe(schemaStore.schemaItem)
@@ -172,15 +237,36 @@ describe('ViewObject property rows and schema', () => {
 	})
 
 	it('derives form fields from the schema and typed record values', () => {
-		objectStore.objectItem = { '@self': {}, id: 1, flag: true, n: 2, list: [], obj: {}, s: 'x', nothing: null, known: 'k' }
-		const fields = modal({ currentSchema: { properties: { known: { type: 'string', title: 'Known' }, blank: null } } }).formFields
+		objectStore.objectItem = {
+			'@self': {},
+			id: 1,
+			flag: true,
+			n: 2,
+			list: [],
+			obj: {},
+			s: 'x',
+			nothing: null,
+			known: 'k',
+		}
+		const fields = modal({
+			currentSchema: {
+				properties: {
+					known: { type: 'string', title: 'Known' },
+					blank: null,
+				},
+			},
+		}).formFields
 		expect(fields.known).toEqual({ type: 'string', title: 'Known' })
 		expect(fields.blank).toEqual({ type: 'string' })
 		expect(fields.flag.type).toBe('boolean')
 		expect(fields.n.type).toBe('number')
 		expect(fields.list.type).toBe('array')
 		expect(fields.obj.type).toBe('object')
-		expect(fields.s).toEqual({ type: 'string', title: 's', description: 'Property: s' })
+		expect(fields.s).toEqual({
+			type: 'string',
+			title: 's',
+			description: 'Property: s',
+		})
 		expect(fields.nothing.type).toBe('string')
 		expect(fields['@self']).toBeUndefined()
 		expect(fields.id).toBeUndefined()
@@ -212,7 +298,9 @@ describe('ViewObject files', () => {
 	})
 
 	it('reads register and schema ids from references or objects, and registers the file type', () => {
-		objectStore.objectItem = { '@self': { id: 'o-1', register: { id: 3 }, schema: 7 } }
+		objectStore.objectItem = {
+			'@self': { id: 'o-1', register: { id: 3 }, schema: 7 },
+		}
 		const vm = modal()
 		expect(vm._getRegisterSchemaIds()).toEqual({ registerId: 3, schemaId: 7 })
 		expect(vm._getFileParams()).toEqual({ type: '3-7', objectId: 'o-1' })
@@ -227,7 +315,10 @@ describe('ViewObject files', () => {
 	it('opens a file in the Files app at its folder', () => {
 		const open = jest.spyOn(window, 'open').mockImplementation(() => {})
 		modal().openFile({ id: 9, path: '/admin/files/Docs/a b/x.pdf' })
-		expect(open).toHaveBeenCalledWith('/index.php/apps/files/files/9?dir=%2FDocs%2Fa%20b&openfile=true', '_blank')
+		expect(open).toHaveBeenCalledWith(
+			'/index.php/apps/files/files/9?dir=%2FDocs%2Fa%20b&openfile=true',
+			'_blank',
+		)
 		open.mockRestore()
 	})
 
@@ -244,9 +335,14 @@ describe('ViewObject metadata and titles', () => {
 		const vm = modal({
 			registerTitle: 'Reg',
 			schemaTitle: '',
-			formData: { id: 5, '@self': { version: '1.0', validation: null, owner: 'ann' } },
+			formData: {
+				id: 5,
+				'@self': { version: '1.0', validation: null, owner: 'ann' },
+			},
 		})
-		const rows = Object.fromEntries(vm.metadataProperties.map(([label, value]) => [label, value]))
+		const rows = Object.fromEntries(
+			vm.metadataProperties.map(([label, value]) => [label, value]),
+		)
 		expect(rows).toMatchObject({
 			ID: 5,
 			Register: 'Reg',
@@ -260,24 +356,36 @@ describe('ViewObject metadata and titles', () => {
 	})
 
 	it('reports validation as valid or invalid and has no rows without a record', () => {
-		const valid = modal({ formData: { '@self': { validation: { ok: 1 } } } }).metadataProperties
+		const valid = modal({
+			formData: { '@self': { validation: { ok: 1 } } },
+		}).metadataProperties
 		expect(valid.find(([label]) => label === 'Validation')[1]).toBe('Valid')
-		const invalid = modal({ formData: { '@self': { validation: false } } }).metadataProperties
+		const invalid = modal({
+			formData: { '@self': { validation: false } },
+		}).metadataProperties
 		expect(invalid.find(([label]) => label === 'Validation')[1]).toBe('Invalid')
 		expect(modal({ formData: null }).metadataProperties).toEqual([])
 	})
 
 	it('reads a row without an @self block (an object-source schema) as not validated (#2722)', () => {
-		const rows = modal({ formData: { id: 7, applicant_id: 1 } }).metadataProperties
-		expect(rows.find(([label]) => label === 'Validation')[1]).toBe('Not validated')
+		const rows = modal({
+			formData: { id: 7, applicant_id: 1 },
+		}).metadataProperties
+		expect(rows.find(([label]) => label === 'Validation')[1]).toBe(
+			'Not validated',
+		)
 	})
 
 	it('titles a new record and an existing one with its schema', () => {
 		expect(modal().getModalTitle()).toBe('Add Object')
 		objectStore.objectItem = { '@self': { id: 1, name: 'Case 1' } }
-		expect(modal({ currentSchema: { title: 'Case' } }).getModalTitle()).toBe('Case 1 (Case)')
+		expect(modal({ currentSchema: { title: 'Case' } }).getModalTitle()).toBe(
+			'Case 1 (Case)',
+		)
 		objectStore.objectItem = { '@self': { id: 2 }, name: 'Named' }
-		expect(modal({ currentSchema: null }).getModalTitle()).toBe('Named (Unknown schema)')
+		expect(modal({ currentSchema: null }).getModalTitle()).toBe(
+			'Named (Unknown schema)',
+		)
 	})
 
 	it('loads the register and schema titles, or Not set without a record', async () => {
@@ -300,7 +408,11 @@ describe('ViewObject metadata and titles', () => {
 		objectStore.objectItem = { '@self': { uuid: 'u-1' } }
 		registerStore.registerItem = { id: 3 }
 		schemaStore.schemaItem = { id: 4 }
-		expect(modal().relationContext).toEqual({ register: 3, schema: 4, id: 'u-1' })
+		expect(modal().relationContext).toEqual({
+			register: 3,
+			schema: 4,
+			id: 'u-1',
+		})
 		objectStore.objectItem = { '@self': { id: 9, register: 1 } }
 		schemaStore.schemaItem = null
 		expect(modal().relationContext).toBeNull()
@@ -317,7 +429,11 @@ describe('ViewObject metadata and titles', () => {
 
 	it('resets the form and clears the modal and dialog on close', () => {
 		const timer = setTimeout(() => {}, 10000)
-		const vm = modal({ propertyChangeDebounceTimers: { a: timer }, error: 'x', activeTab: 3 })
+		const vm = modal({
+			propertyChangeDebounceTimers: { a: timer },
+			error: 'x',
+			activeTab: 3,
+		})
 		vm.closeModal()
 		expect(vm.error).toBeNull()
 		expect(vm.activeTab).toBe(0)
@@ -347,18 +463,34 @@ describe('ViewObject property messages', () => {
 
 	it('names the first problem of a property value', () => {
 		const vm = modal({ currentSchema: schema })
-		expect(vm.getPropertyErrorMessage('title', '')).toBe("Required property 'title' is missing or empty")
-		expect(vm.getPropertyErrorMessage('count', 'x')).toBe("Property 'count' should be number but is string")
-		expect(vm.getPropertyErrorMessage('when', 'not a date')).toBe("Property 'when' should be a valid date-time format")
-		expect(vm.getPropertyErrorMessage('kind', 'other')).toBe("Property 'kind' should be 'case' but is 'other'")
-		expect(vm.getPropertyErrorMessage('count', 3)).toBe("Property 'count' has an invalid value")
-		expect(vm.getPropertyErrorMessage('ghost', 1)).toContain("Property 'ghost' is not defined in the current schema")
+		expect(vm.getPropertyErrorMessage('title', '')).toBe(
+			"Required property 'title' is missing or empty",
+		)
+		expect(vm.getPropertyErrorMessage('count', 'x')).toBe(
+			"Property 'count' should be number but is string",
+		)
+		expect(vm.getPropertyErrorMessage('when', 'not a date')).toBe(
+			"Property 'when' should be a valid date-time format",
+		)
+		expect(vm.getPropertyErrorMessage('kind', 'other')).toBe(
+			"Property 'kind' should be 'case' but is 'other'",
+		)
+		expect(vm.getPropertyErrorMessage('count', 3)).toBe(
+			"Property 'count' has an invalid value",
+		)
+		expect(vm.getPropertyErrorMessage('ghost', 1)).toContain(
+			"Property 'ghost' is not defined in the current schema",
+		)
 	})
 
 	it('explains warnings and new properties', () => {
 		const vm = modal()
-		expect(vm.getPropertyWarningMessage('x')).toContain("Property 'x' exists in the object")
-		expect(vm.getPropertyNewMessage('y')).toContain("Property 'y' is defined in the schema")
+		expect(vm.getPropertyWarningMessage('x')).toContain(
+			"Property 'x' exists in the object",
+		)
+		expect(vm.getPropertyNewMessage('y')).toContain(
+			"Property 'y' is defined in the schema",
+		)
 	})
 
 	it('classes a property as warning, new, valid or invalid', () => {
@@ -393,15 +525,25 @@ describe('ViewObject property messages', () => {
 })
 
 describe('ViewObject inline editing', () => {
-	const schema = { properties: { title: { type: 'string' }, tags: { type: 'array' } } }
+	const schema = {
+		properties: { title: { type: 'string' }, tags: { type: 'array' } },
+	}
 
 	it('ignores clicks on inline controls and on the selected property', () => {
 		const selectProperty = jest.fn()
-		const vm = modal({ currentSchema: schema, selectProperty, selectedProperty: 'title' })
+		const vm = modal({
+			currentSchema: schema,
+			selectProperty,
+			selectedProperty: 'title',
+		})
 		const input = { tagName: 'INPUT', closest: () => null }
 		vm.handleRowClick('tags', { target: input })
-		vm.handleRowClick('title', { target: { tagName: 'TD', closest: () => null } })
-		vm.handleRowClick('tags', { target: { tagName: 'SPAN', closest: () => ({}) } })
+		vm.handleRowClick('title', {
+			target: { tagName: 'TD', closest: () => null },
+		})
+		vm.handleRowClick('tags', {
+			target: { tagName: 'SPAN', closest: () => ({}) },
+		})
 		expect(selectProperty).not.toHaveBeenCalled()
 	})
 
@@ -415,7 +557,9 @@ describe('ViewObject inline editing', () => {
 
 		vm.getPropertyDisplayName = (key) => key.toUpperCase()
 		vm.editInline('tags')
-		expect(showWarning).toHaveBeenCalledWith(expect.stringContaining("Property 'TAGS' has type 'array'"))
+		expect(showWarning).toHaveBeenCalledWith(
+			expect.stringContaining("Property 'TAGS' has type 'array'"),
+		)
 	})
 
 	it('warns instead of editing a property that is not editable', () => {
@@ -428,12 +572,16 @@ describe('ViewObject inline editing', () => {
 			isPropertyEditable: () => false,
 			getEditabilityWarning: (key, value) => `no ${key}=${value}`,
 		})
-		vm.handleRowClick('title', { target: { tagName: 'TD', closest: () => null } })
+		vm.handleRowClick('title', {
+			target: { tagName: 'TD', closest: () => null },
+		})
 		expect(editInline).not.toHaveBeenCalled()
 		expect(showWarning).toHaveBeenCalledWith('no title=A')
 
 		vm.isPropertyEditable = () => true
-		vm.handleRowClick('title', { target: { tagName: 'TD', closest: () => null } })
+		vm.handleRowClick('title', {
+			target: { tagName: 'TD', closest: () => null },
+		})
 		expect(editInline).toHaveBeenCalledWith('title')
 	})
 })

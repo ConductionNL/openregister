@@ -48,7 +48,14 @@ describe('ExportRegister state', () => {
 		const ctx = context()
 
 		expect(ctx.exportFormat).toBe('excel')
-		expect(ctx.exportFormats.map((format) => format.value)).toEqual(['excel', 'csv', 'tsv', 'json', 'xml', 'pdf'])
+		expect(ctx.exportFormats.map((format) => format.value)).toEqual([
+			'excel',
+			'csv',
+			'tsv',
+			'json',
+			'xml',
+			'pdf',
+		])
 		expect(ctx.loading).toBe(false)
 		expect(ctx.error).toBeNull()
 	})

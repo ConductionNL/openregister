@@ -255,13 +255,9 @@ class ExportProfileService implements ExportProfileServiceInterface {
 	 * @return void
 	 */
 	private function recordRefusal(ProfileExportRun $run, ExportRefusedException $refusal): void {
-		$this->recorder->recordRefused(
-			profile: ($run->profile->getName() ?? ''),
-			rule: $refusal->getRule(),
-			reason: $refusal->getMessage(),
-			register: $run->profile->getRegisterId(),
-			schema: $run->profile->getSchemaId(),
-			actorId: $run->actorUid
+		$this->recorder->recordRefusal(
+			refusal: new ExportRefusal(profile: ($run->profile->getName() ?? ''), rule: $refusal->getRule(), reason: $refusal->getMessage()),
+			scope: new ExportScope(register: $run->profile->getRegisterId(), schema: $run->profile->getSchemaId(), actorId: $run->actorUid)
 		);
 	}//end recordRefusal()
 
@@ -275,14 +271,14 @@ class ExportProfileService implements ExportProfileServiceInterface {
 	 */
 	private function recordCompletion(ProfileExportRun $run, int $rowCount): void {
 		$profile = $run->profile;
-		$this->recorder->recordCompleted(
-			profile: ($profile->getName() ?? ''),
-			rowCount: $rowCount,
-			format: ($profile->getFormat() ?? 'csv'),
-			valueMode: ($profile->getValueMode() ?? ExportProfile::MODE_STORED),
-			register: $profile->getRegisterId(),
-			schema: $profile->getSchemaId(),
-			actorId: $run->actorUid
+		$this->recorder->recordCompletion(
+			completion: new ExportCompletion(
+				profile: ($profile->getName() ?? ''),
+				rowCount: $rowCount,
+				format: ($profile->getFormat() ?? 'csv'),
+				valueMode: ($profile->getValueMode() ?? ExportProfile::MODE_STORED)
+			),
+			scope: new ExportScope(register: $profile->getRegisterId(), schema: $profile->getSchemaId(), actorId: $run->actorUid)
 		);
 	}//end recordCompletion()
 

@@ -132,7 +132,6 @@ export default {
 			return dashboardStore.getOrphanedItems
 		},
 
-
 		/**
 		 * The register and schema counts that open the system totals table.
 		 *
@@ -141,15 +140,18 @@ export default {
 		registerCountRows() {
 			// The Dashboard may read the totals only: then count from the
 			// register and schema lists.
-			const counts = dashboardStore.registers.length > 0
-				? { registers: this.filteredRegisters.length, schemas: this.totalSchemas }
-				: scopeCounts(registerStore, schemaStore)
+			const counts =
+				dashboardStore.registers.length > 0
+					? {
+							registers: this.filteredRegisters.length,
+							schemas: this.totalSchemas,
+						}
+					: scopeCounts(registerStore, schemaStore)
 			return [
 				{ label: t('openregister', 'Registers'), count: counts.registers },
 				{ label: t('openregister', 'Schemas'), count: counts.schemas },
 			]
 		},
-
 	},
 
 	watch: {
@@ -203,8 +205,6 @@ export default {
 	},
 
 	methods: {
-
-
 		/**
 		 * Re-run the object search for the current register/schema with the search term.
 		 *

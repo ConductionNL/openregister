@@ -14,7 +14,9 @@ describe('orderParams', () => {
 	})
 
 	it('sorts ascending for an unknown direction', () => {
-		expect(orderParams('title', 'sideways')).toEqual({ _order: { title: 'asc' } })
+		expect(orderParams('title', 'sideways')).toEqual({
+			_order: { title: 'asc' },
+		})
 	})
 
 	it('clears the sort without a column', () => {
@@ -24,12 +26,28 @@ describe('orderParams', () => {
 
 describe('headerSortOf', () => {
 	it('reads the column and direction back from _order', () => {
-		expect(headerSortOf({ _order: { title: 'desc' } })).toEqual({ sortKey: 'title', sortOrder: 'desc' })
-		expect(headerSortOf({ _order: '{"rank":"ASC"}' })).toEqual({ sortKey: 'rank', sortOrder: 'asc' })
+		expect(headerSortOf({ _order: { title: 'desc' } })).toEqual({
+			sortKey: 'title',
+			sortOrder: 'desc',
+		})
+		expect(headerSortOf({ _order: '{"rank":"ASC"}' })).toEqual({
+			sortKey: 'rank',
+			sortOrder: 'asc',
+		})
 	})
 
 	it('has no sorted column without an _order', () => {
-		for (const params of [{}, null, { _order: null }, { _order: 'not json' }, { _order: [] }, { _order: {} }, { _order: '"title"' }, { _order: '[1]' }, { _order: 'null' }]) {
+		for (const params of [
+			{},
+			null,
+			{ _order: null },
+			{ _order: 'not json' },
+			{ _order: [] },
+			{ _order: {} },
+			{ _order: '"title"' },
+			{ _order: '[1]' },
+			{ _order: 'null' },
+		]) {
 			expect(headerSortOf(params)).toEqual({ sortKey: null, sortOrder: 'asc' })
 		}
 	})

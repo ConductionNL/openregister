@@ -56,11 +56,14 @@ test.describe('the duplicate candidates page', () => {
 
 	let admin: APIRequestContext
 	let registerId = ''
-	const schemas: Record<string, { id: string, slug: string }> = {}
-	const created: Array<{ schema: string, uuid: string }> = []
+	const schemas: Record<string, { id: string; slug: string }> = {}
+	const created: Array<{ schema: string; uuid: string }> = []
 
 	/** Create a schema with the given dedup annotation; remember id and slug. */
-	async function schema(key: string, dedup: Record<string, unknown>): Promise<void> {
+	async function schema(
+		key: string,
+		dedup: Record<string, unknown>,
+	): Promise<void> {
 		const slug = `dup-${key}-${RUN}`
 		const res = await admin.post(`${API}/schemas`, {
 			data: {
@@ -79,8 +82,14 @@ test.describe('the duplicate candidates page', () => {
 	}
 
 	/** Create an object in one of the schemas and return its uuid. */
-	async function object(key: string, data: Record<string, string>): Promise<string> {
-		const res = await admin.post(`${API}/objects/${registerId}/${schemas[key].id}`, { data })
+	async function object(
+		key: string,
+		data: Record<string, string>,
+	): Promise<string> {
+		const res = await admin.post(
+			`${API}/objects/${registerId}/${schemas[key].id}`,
+			{ data },
+		)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		const uuid = uuidOf(await res.json())
 		created.push({ schema: schemas[key].id, uuid })
@@ -90,9 +99,12 @@ test.describe('the duplicate candidates page', () => {
 
 	/** Open the duplicates page for one schema of the test register. */
 	async function openPage(page: Page, key: string): Promise<void> {
-		await page.goto(`${APP}/duplicates?register=${REGISTER_SLUG}&schema=${schemas[key].slug}`, {
-			waitUntil: 'domcontentloaded',
-		})
+		await page.goto(
+			`${APP}/duplicates?register=${REGISTER_SLUG}&schema=${schemas[key].slug}`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		const modal = page.locator('[data-testid="cn-modal"]')
 		if ((await modal.count()) > 0) {
 			await modal.first().getByRole('button', { name: 'Close' }).click()
@@ -101,8 +113,12 @@ test.describe('the duplicate candidates page', () => {
 
 	/** The page has finished loading and says there is nothing to review. */
 	async function expectNoCandidates(page: Page): Promise<void> {
-		await expect(page.getByText('No duplicate candidates found')).toBeVisible({ timeout: 20_000 })
-		await expect(page.locator('[data-testid="mdm-duplicate-row"]')).toHaveCount(0)
+		await expect(page.getByText('No duplicate candidates found')).toBeVisible({
+			timeout: 20_000,
+		})
+		await expect(page.locator('[data-testid="mdm-duplicate-row"]')).toHaveCount(
+			0,
+		)
 	}
 
 	let jan = ''
@@ -123,12 +139,18 @@ test.describe('the duplicate candidates page', () => {
 			},
 		})
 
-		await schema('people', { matchRules: PEOPLE_RULES, threshold: 0.85, dismissGroups: ['admin'] })
+		await schema('people', {
+			matchRules: PEOPLE_RULES,
+			threshold: 0.85,
+			dismissGroups: ['admin'],
+		})
 		await schema('single', { matchRules: PEOPLE_RULES })
 		await schema('blocked', { matchRules: PEOPLE_RULES, blockingKeys: ['city'] })
 		await schema('ordered', { matchRules: PEOPLE_RULES, threshold: 0.4 })
 		await schema('many', { matchRules: [{ field: 'email', method: 'exact' }] })
-		await schema('norules', { matchRules: [{ method: 'nonsense' }, { weight: 2 }] })
+		await schema('norules', {
+			matchRules: [{ method: 'nonsense' }, { weight: 2 }],
+		})
 
 		const register = await admin.post(`${API}/registers`, {
 			data: {
@@ -141,31 +163,83 @@ test.describe('the duplicate candidates page', () => {
 		registerId = String((await register.json()).id)
 
 		// The near duplicate: one e-mail, the name typed twice with other case and spacing.
-		jan = await object('people', { email: `jan-${RUN}@example.org`, name: 'Jan Jansen', city: 'Utrecht' })
-		janAgain = await object('people', { email: `jan-${RUN}@example.org`, name: '  jan   JANSEN ', city: 'Utrecht' })
+		jan = await object('people', {
+			email: `jan-${RUN}@example.org`,
+			name: 'Jan Jansen',
+			city: 'Utrecht',
+		})
+		janAgain = await object('people', {
+			email: `jan-${RUN}@example.org`,
+			name: '  jan   JANSEN ',
+			city: 'Utrecht',
+		})
 		// Differs from both on every rule field: must stay out of every pair.
-		piet = await object('people', { email: `piet-${RUN}@example.org`, name: 'Piet Pietersen', city: 'Utrecht' })
+		piet = await object('people', {
+			email: `piet-${RUN}@example.org`,
+			name: 'Piet Pietersen',
+			city: 'Utrecht',
+		})
 
-		await object('single', { email: `solo-${RUN}@example.org`, name: 'Solo Persoon', city: 'Gouda' })
+		await object('single', {
+			email: `solo-${RUN}@example.org`,
+			name: 'Solo Persoon',
+			city: 'Gouda',
+		})
 
 		// Identical on every rule field, only the blocking key differs.
-		await object('blocked', { email: `twin-${RUN}@example.org`, name: 'Tweeling', city: 'Delft' })
-		await object('blocked', { email: `twin-${RUN}@example.org`, name: 'Tweeling', city: 'Leiden' })
+		await object('blocked', {
+			email: `twin-${RUN}@example.org`,
+			name: 'Tweeling',
+			city: 'Delft',
+		})
+		await object('blocked', {
+			email: `twin-${RUN}@example.org`,
+			name: 'Tweeling',
+			city: 'Leiden',
+		})
 
 		// Two pairs of differing strength: X agrees on e-mail and name, Y on the e-mail only.
-		strongA = await object('ordered', { email: `x-${RUN}@example.org`, name: 'Klaas Kramer', city: 'Ede' })
-		strongB = await object('ordered', { email: `x-${RUN}@example.org`, name: 'klaas  KRAMER', city: 'Ede' })
-		weakA = await object('ordered', { email: `y-${RUN}@example.org`, name: 'Mies Bouwman', city: 'Ede' })
-		weakB = await object('ordered', { email: `y-${RUN}@example.org`, name: 'Truus Visser', city: 'Ede' })
+		strongA = await object('ordered', {
+			email: `x-${RUN}@example.org`,
+			name: 'Klaas Kramer',
+			city: 'Ede',
+		})
+		strongB = await object('ordered', {
+			email: `x-${RUN}@example.org`,
+			name: 'klaas  KRAMER',
+			city: 'Ede',
+		})
+		weakA = await object('ordered', {
+			email: `y-${RUN}@example.org`,
+			name: 'Mies Bouwman',
+			city: 'Ede',
+		})
+		weakB = await object('ordered', {
+			email: `y-${RUN}@example.org`,
+			name: 'Truus Visser',
+			city: 'Ede',
+		})
 
 		// Seven objects sharing one e-mail: 7 x 6 / 2 = 21 pairs, one more than a page.
 		for (let i = 0; i < 7; i++) {
-			await object('many', { email: `veel-${RUN}@example.org`, name: `Persoon ${i}`, city: 'Ede' })
+			await object('many', {
+				email: `veel-${RUN}@example.org`,
+				name: `Persoon ${i}`,
+				city: 'Ede',
+			})
 		}
 
 		// Identical objects, but the schema declares no rule the scorer can use.
-		await object('norules', { email: `same-${RUN}@example.org`, name: 'Zelfde', city: 'Zeist' })
-		await object('norules', { email: `same-${RUN}@example.org`, name: 'Zelfde', city: 'Zeist' })
+		await object('norules', {
+			email: `same-${RUN}@example.org`,
+			name: 'Zelfde',
+			city: 'Zeist',
+		})
+		await object('norules', {
+			email: `same-${RUN}@example.org`,
+			name: 'Zelfde',
+			city: 'Zeist',
+		})
 	})
 
 	test.afterAll(async () => {
@@ -184,7 +258,9 @@ test.describe('the duplicate candidates page', () => {
 		await admin.dispose()
 	})
 
-	test('flags the near duplicate once, scored by the annotation rules, and leaves the different person out', async ({ page }) => {
+	test('flags the near duplicate once, scored by the annotation rules, and leaves the different person out', async ({
+		page,
+	}) => {
 		await openPage(page, 'people')
 
 		const rows = page.locator('[data-testid="mdm-duplicate-row"]')
@@ -192,7 +268,10 @@ test.describe('the duplicate candidates page', () => {
 		await expect(rows).toHaveCount(1)
 
 		const cells = rows.first().locator('td')
-		const pairIds = [await cells.nth(0).innerText(), await cells.nth(1).innerText()].map((s) => s.trim())
+		const pairIds = [
+			await cells.nth(0).innerText(),
+			await cells.nth(1).innerText(),
+		].map((s) => s.trim())
 		expect(pairIds.sort()).toEqual([jan, janAgain].sort())
 		expect(pairIds).not.toContain(piet)
 
@@ -200,7 +279,9 @@ test.describe('the duplicate candidates page', () => {
 		expect(score).toBeGreaterThanOrEqual(0.85)
 		expect(score).toBeLessThanOrEqual(1)
 
-		const matchedOn = (await cells.nth(3).innerText()).split(',').map((s) => s.trim())
+		const matchedOn = (await cells.nth(3).innerText())
+			.split(',')
+			.map((s) => s.trim())
 		expect(matchedOn).toEqual(expect.arrayContaining(['email', 'name']))
 
 		await expect(page.getByText(piet)).toHaveCount(0)
@@ -211,7 +292,9 @@ test.describe('the duplicate candidates page', () => {
 		await expectNoCandidates(page)
 	})
 
-	test('two otherwise identical objects in different blocks are not paired', async ({ page }) => {
+	test('two otherwise identical objects in different blocks are not paired', async ({
+		page,
+	}) => {
 		await openPage(page, 'blocked')
 		await expectNoCandidates(page)
 	})
@@ -222,11 +305,20 @@ test.describe('the duplicate candidates page', () => {
 		const rows = page.locator('[data-testid="mdm-duplicate-row"]')
 		await expect(rows).toHaveCount(2, { timeout: 20_000 })
 
-		const cellsOf = async (index: number): Promise<string[]> => (await rows.nth(index).getByRole('cell').allInnerTexts()).map((text) => text.trim())
+		const cellsOf = async (index: number): Promise<string[]> =>
+			(await rows.nth(index).getByRole('cell').allInnerTexts()).map((text) =>
+				text.trim(),
+			)
 		const first = await cellsOf(0)
 		const second = await cellsOf(1)
-		expect([first[0], first[1]].sort(), 'the strong pair heads the list').toEqual([strongA, strongB].sort())
-		expect([second[0], second[1]].sort(), 'the e-mail-only pair follows').toEqual([weakA, weakB].sort())
+		expect(
+			[first[0], first[1]].sort(),
+			'the strong pair heads the list',
+		).toEqual([strongA, strongB].sort())
+		expect(
+			[second[0], second[1]].sort(),
+			'the e-mail-only pair follows',
+		).toEqual([weakA, weakB].sort())
 		expect(Number(first[2]), 'scores descend').toBeGreaterThan(Number(second[2]))
 		expect(first[3]).toContain('name')
 		expect(second[3]).not.toContain('name')
@@ -237,25 +329,39 @@ test.describe('the duplicate candidates page', () => {
 		await openPage(page, 'many')
 		const rows = page.locator('[data-testid="mdm-duplicate-row"]')
 
-		await expect(page.getByText('Showing 1-20 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(
+			page.getByText('Showing 1-20 of 21', { exact: true }),
+		).toBeVisible({ timeout: 20_000 })
 		await expect(rows).toHaveCount(20)
 		await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled()
 
 		await page.getByRole('button', { name: 'Next' }).click()
-		await expect(page.getByText('Showing 21-21 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(
+			page.getByText('Showing 21-21 of 21', { exact: true }),
+		).toBeVisible({ timeout: 20_000 })
 		await expect(rows).toHaveCount(1)
 		await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled()
 	})
 
-	test('a schema whose rules are all malformed shows no candidates', async ({ page }) => {
+	test('a schema whose rules are all malformed shows no candidates', async ({
+		page,
+	}) => {
 		await openPage(page, 'norules')
 		await expectNoCandidates(page)
 	})
 
-	test('a pair dismissed as not a duplicate is not offered again', async ({ page }) => {
+	test('a pair dismissed as not a duplicate is not offered again', async ({
+		page,
+	}) => {
 		const dismissed = await admin.post(
 			`${API}/objects/duplicates/${REGISTER_SLUG}/${schemas.people.slug}/dismiss`,
-			{ data: { objectA: jan, objectB: janAgain, reason: 'Two people with the same name, checked by phone' } },
+			{
+				data: {
+					objectA: jan,
+					objectB: janAgain,
+					reason: 'Two people with the same name, checked by phone',
+				},
+			},
 		)
 		expect(dismissed.status(), await dismissed.text()).toBe(200)
 

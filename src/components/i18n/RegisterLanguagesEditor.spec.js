@@ -1,4 +1,6 @@
-import RegisterLanguagesEditor, { nativeLanguageName } from './RegisterLanguagesEditor.vue'
+import RegisterLanguagesEditor, {
+	nativeLanguageName,
+} from './RegisterLanguagesEditor.vue'
 
 /**
  * See TranslationStatusChip.spec.js for why we exercise the component
@@ -184,7 +186,9 @@ describe('RegisterLanguagesEditor', () => {
 			callMethod('remove', ctx, 0)
 			expect(ctx._emitted).toEqual([])
 			expect(ctx.confirming).toBeNull()
-			expect(ctx.error).toBe('The default language cannot be removed. Change the default language first.')
+			expect(ctx.error).toBe(
+				'The default language cannot be removed. Change the default language first.',
+			)
 		})
 
 		it('is a no-op when disabled', () => {
@@ -247,7 +251,7 @@ describe('RegisterLanguagesEditor', () => {
 })
 
 describe('RegisterLanguagesEditor emits', () => {
-	it('declares input, so a parent @input never receives the add field\'s native input events', () => {
+	it("declares input, so a parent @input never receives the add field's native input events", () => {
 		// Undeclared, Vue 3 falls the parent's @input through to the root element;
 		// typing in the add field then replaced the language list with an Event.
 		expect(RegisterLanguagesEditor.emits).toContain('input')

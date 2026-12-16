@@ -136,8 +136,10 @@ function sharedOption() {
 function sharedFields() {
 	try {
 		return {
-			FormSelectField: require('../components/shared/FormSelectField.vue').default,
-			FormCheckboxField: require('../components/shared/FormCheckboxField.vue').default,
+			FormSelectField: require('../components/shared/FormSelectField.vue')
+				.default,
+			FormCheckboxField: require('../components/shared/FormCheckboxField.vue')
+				.default,
 		}
 	} catch {
 		return {}

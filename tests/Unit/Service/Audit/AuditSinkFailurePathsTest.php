@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AuditSink::class)]
 #[UsesClass(AuditSinkStatus::class)]
 #[UsesClass(AuditTrail::class)]

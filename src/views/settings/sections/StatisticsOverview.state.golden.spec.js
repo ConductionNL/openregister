@@ -41,7 +41,6 @@ jest.mock('../../../store/settings.js', () => {
 	return { useSettingsStore }
 })
 
-
 /**
  * Every object reachable from a value.
  *

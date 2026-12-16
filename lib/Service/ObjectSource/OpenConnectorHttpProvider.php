@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Service\MappingService;
@@ -52,7 +53,7 @@ use Throwable;
  *
  * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
  */
-class OpenConnectorHttpProvider implements ObjectSourceProvider {
+class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	use CountsThroughFindAll;
 
 	/**

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\Service\File\FileRestrictionStore
  *
  * @spec openspec/specs/file-actions/spec.md#requirement-a-file-in-an-objects-folder-can-carry-a-read-restriction-req-pfrr-001
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FileRestrictionStoreReadTest extends TestCase {
 

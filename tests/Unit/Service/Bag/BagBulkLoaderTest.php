@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(BagBulkLoader::class)]
 #[UsesClass(BagAddressLookup::class)]
 #[UsesClass(BagExtractReader::class)]

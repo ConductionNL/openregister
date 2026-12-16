@@ -305,12 +305,13 @@ test.describe('a department by role matrix', () => {
 		// A reused instance can hold the owner's departments of earlier runs as
 		// well, so this asserts membership, not the whole list.
 		expect(body.values, "the owner's own department").toContain(`VTH-${RUN}`)
-		expect(body.values, 'and not the department the owner is not in').not.toContain(
-			`Belastingen-${RUN}`,
-		)
+		expect(
+			body.values,
+			'and not the department the owner is not in',
+		).not.toContain(`Belastingen-${RUN}`)
 		expect(
 			JSON.stringify(body.scopes),
-			'the compiled read scope names the owner\'s department',
+			"the compiled read scope names the owner's department",
 		).toContain(`VTH-${RUN}`)
 		expect(
 			JSON.stringify(body.scopes),
@@ -335,7 +336,9 @@ test.describe('a department by role matrix', () => {
 			)
 
 			const before = await (
-				await admin.get(`/index.php/apps/openregister/api/schemas/${schemaId}`)
+				await admin.get(
+					`/index.php/apps/openregister/api/schemas/${schemaId}`,
+				)
 			).json()
 
 			await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, {
@@ -344,7 +347,10 @@ test.describe('a department by role matrix', () => {
 			// The tab reads the schema once when it opens, so wait for the page to
 			// have loaded it before opening the tab.
 			await expect(
-				page.getByRole('heading', { level: 2, name: `e2e matrix schema ${RUN}` }),
+				page.getByRole('heading', {
+					level: 2,
+					name: `e2e matrix schema ${RUN}`,
+				}),
 			).toBeVisible({ timeout: 30_000 })
 			await page.getByRole('button', { name: 'Rights', exact: true }).click()
 
@@ -355,7 +361,9 @@ test.describe('a department by role matrix', () => {
 			await expect(
 				grid.getByRole('columnheader', { name: ROLE_GROUP }),
 			).toBeVisible()
-			await expect(grid.getByRole('rowheader', { name: '$self' })).toBeVisible()
+			await expect(
+				grid.getByRole('rowheader', { name: '$self' }),
+			).toBeVisible()
 			await expect(
 				grid.getByRole('checkbox', { name: `$self / ${ROLE_GROUP} / Read` }),
 			).toBeChecked()
@@ -384,11 +392,17 @@ test.describe('a department by role matrix', () => {
 					{ timeout: 30_000 },
 				)
 				.toEqual([
-					{ value: '$self', group: ROLE_GROUP, actions: ['read', 'handle'] },
+					{
+						value: '$self',
+						group: ROLE_GROUP,
+						actions: ['read', 'handle'],
+					},
 				])
 
 			const after = await (
-				await admin.get(`/index.php/apps/openregister/api/schemas/${schemaId}`)
+				await admin.get(
+					`/index.php/apps/openregister/api/schemas/${schemaId}`,
+				)
 			).json()
 			expect(after.authorization.create).toEqual(before.authorization.create)
 			expect(after.authorization.update).toEqual(before.authorization.update)
@@ -401,7 +415,10 @@ test.describe('a department by role matrix', () => {
 			const picker = page.locator('.matrixPreview')
 			await picker.getByRole('combobox').click()
 			await picker.getByRole('combobox').fill(OWNER)
-			await page.getByRole('option', { name: new RegExp(OWNER) }).first().click()
+			await page
+				.getByRole('option', { name: new RegExp(OWNER) })
+				.first()
+				.click()
 
 			const preview = page.locator('[data-testid="matrix-preview"]')
 			await expect(preview).toBeVisible({ timeout: 30_000 })

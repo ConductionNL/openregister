@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\MatrixCompileRun
  * @uses   \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
  * @uses   \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DepartmentMatrixCompilerGoldenTest extends TestCase {
 

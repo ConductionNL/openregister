@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
 
 /**
  * Fail-closed rights and fail-open bookkeeping of ObjectExportController::export().
@@ -61,6 +62,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectExportControllerFailClosedTest extends TestCase {
 
@@ -282,8 +284,11 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->resolvable();
 		$this->asking('tsv');
 		$recorder = $this->createMock(ExportAuditRecorderInterface::class);
-		$recorder->expects($this->once())->method('recordCompleted')
-			->with($this->anything(), 2, 'tsv');
+		$recorder->expects($this->once())->method('recordCompletion')
+			->with(
+				$this->callback(static fn (ExportCompletion $completion): bool => $completion->rowCount === 2 && $completion->format === 'tsv'),
+				$this->anything()
+			);
 		$this->containerWith([ExportRightService::class => $this->granting(), ExportAuditRecorderInterface::class => $recorder]);
 		$this->exportService->expects($this->once())->method('exportToTsv')->willReturn("naam\tstatus\nA\topen\nB\tdicht\n");
 		$this->exportService->expects($this->never())->method('exportToCsv');

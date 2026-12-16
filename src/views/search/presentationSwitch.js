@@ -59,12 +59,13 @@ export async function switchPresentation({ view, presentation, uid, updateView }
  * presentation the reader chose, private to them.
  *
  * @param {object} view The open view
- * @param {object} presentation The session presentation
- * @param {string} name The new view's name
+ * @param {object} choice What the reader chose
+ * @param {object} choice.presentation The session presentation
+ * @param {string} choice.name The new view's name
  * @return {object}
  * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
-export function newViewFrom(view, presentation, name) {
+export function newViewFrom(view, { presentation, name }) {
 	return {
 		name: name.trim(),
 		description: view.description || '',

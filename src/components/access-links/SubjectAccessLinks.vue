@@ -86,8 +86,14 @@
 					<span v-if="link.hasPassword">{{
 						t('openregister', 'Password protected')
 					}}</span>
-					<span v-if="link.createdBy" class="object-access-links__creator">{{ t('openregister', 'Created by') }}: {{ link.createdBy }}</span>
-					<span class="object-access-links__uses">{{ t('openregister', 'Uses') }}: {{ link.useCount ?? 0 }}</span>
+					<span v-if="link.createdBy" class="object-access-links__creator"
+						>{{ t('openregister', 'Created by') }}:
+						{{ link.createdBy }}</span
+					>
+					<span class="object-access-links__uses"
+						>{{ t('openregister', 'Uses') }}:
+						{{ link.useCount ?? 0 }}</span
+					>
 				</div>
 				<div class="object-access-links__actions">
 					<!-- Another person's link comes without its address, and only its minter switches it. -->
@@ -306,7 +312,10 @@ export default {
 		 * @return {{subjectType: string, subjectId: string}} The subject.
 		 */
 		subject() {
-			return { subjectType: this.subjectType, subjectId: String(this.subjectId) }
+			return {
+				subjectType: this.subjectType,
+				subjectId: String(this.subjectId),
+			}
 		},
 
 		/**

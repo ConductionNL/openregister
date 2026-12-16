@@ -44,11 +44,15 @@ test.describe.configure({ mode: 'serial' })
  * @param registerId The register.
  */
 async function openDiagram(page: Page, registerId: string): Promise<void> {
-	await page.goto(`/index.php/apps/openregister/registers/${registerId}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(`/index.php/apps/openregister/registers/${registerId}`, {
+		waitUntil: 'domcontentloaded',
+	})
 	const diagramButton = page.getByRole('button', { name: 'Diagram', exact: true })
 	await expect(diagramButton).toBeVisible({ timeout: 30_000 })
 	await diagramButton.dispatchEvent('click')
-	await expect(page.locator('[data-testid="register-model-table"]')).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('[data-testid="register-model-table"]')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 test.describe('a register model as a diagram', () => {
@@ -68,9 +72,16 @@ test.describe('a register model as a diagram', () => {
 		})
 
 		const person = await admin.post(`${API}/schemas`, {
-			data: { title: PERSON, description: 'e2e', properties: { naam: { type: 'string', title: 'Naam' } } },
+			data: {
+				title: PERSON,
+				description: 'e2e',
+				properties: { naam: { type: 'string', title: 'Naam' } },
+			},
 		})
-		expect(person.ok(), `schema create failed: ${await person.text()}`).toBeTruthy()
+		expect(
+			person.ok(),
+			`schema create failed: ${await person.text()}`,
+		).toBeTruthy()
 		personId = String((await person.json()).id)
 
 		const zaak = await admin.post(`${API}/schemas`, {
@@ -79,7 +90,11 @@ test.describe('a register model as a diagram', () => {
 				description: 'e2e',
 				properties: {
 					onderwerp: { type: 'string', title: 'Onderwerp' },
-					aanvrager: { type: 'object', title: 'Aanvrager', $ref: personId },
+					aanvrager: {
+						type: 'object',
+						title: 'Aanvrager',
+						$ref: personId,
+					},
 				},
 			},
 		})
@@ -87,7 +102,11 @@ test.describe('a register model as a diagram', () => {
 		caseId = String((await zaak.json()).id)
 
 		const reg = await admin.post(`${API}/registers`, {
-			data: { title: `e2e model ${RUN}`, description: 'e2e', schemas: [Number(personId), Number(caseId)] },
+			data: {
+				title: `e2e model ${RUN}`,
+				description: 'e2e',
+				schemas: [Number(personId), Number(caseId)],
+			},
 		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
@@ -105,13 +124,19 @@ test.describe('a register model as a diagram', () => {
 		await admin.dispose()
 	})
 
-	test('the link is drawn and listed, and the table passes axe', async ({ page }) => {
+	test('the link is drawn and listed, and the table passes axe', async ({
+		page,
+	}) => {
 		await openDiagram(page, registerId)
 
 		// 2.1: both schemas are boxes and the link is a line.
 		const canvas = page.locator('[data-testid="register-model-diagram"]')
-		await expect(canvas.locator('.vue-flow__node', { hasText: PERSON })).toBeVisible()
-		await expect(canvas.locator('.vue-flow__node', { hasText: CASE })).toBeVisible()
+		await expect(
+			canvas.locator('.vue-flow__node', { hasText: PERSON }),
+		).toBeVisible()
+		await expect(
+			canvas.locator('.vue-flow__node', { hasText: CASE }),
+		).toBeVisible()
 		await expect(canvas.locator('.vue-flow__edge')).toHaveCount(1)
 
 		// The table lists the same link: case.aanvrager -> person.
@@ -123,11 +148,22 @@ test.describe('a register model as a diagram', () => {
 		// 2.3: the keyboard-reachable rendering passes an automated accessibility check.
 		await page.addScriptTag({ path: require.resolve('axe-core') })
 		const violations = await page.evaluate(async () => {
-			const result = await (window as unknown as { axe: { run: (context: string) => Promise<{ violations: Array<{ id: string, nodes: unknown[] }> }> } })
-				.axe.run('[data-testid="register-model-table"]')
-			return result.violations.map((violation) => `${violation.id} (${violation.nodes.length})`)
+			const result = await (
+				window as unknown as {
+					axe: {
+						run: (context: string) => Promise<{
+							violations: Array<{ id: string; nodes: unknown[] }>
+						}>
+					}
+				}
+			).axe.run('[data-testid="register-model-table"]')
+			return result.violations.map(
+				(violation) => `${violation.id} (${violation.nodes.length})`,
+			)
 		})
-		expect(violations, 'the model table has accessibility violations').toEqual([])
+		expect(violations, 'the model table has accessibility violations').toEqual(
+			[],
+		)
 
 		// 2.1: following the linked schema opens it.
 		await row.getByRole('link', { name: PERSON }).click()
@@ -137,17 +173,25 @@ test.describe('a register model as a diagram', () => {
 	test('a moved box stays where it was left after a reload', async ({ page }) => {
 		await openDiagram(page, registerId)
 
-		const box = page.locator('[data-testid="register-model-diagram"] .vue-flow__node', { hasText: PERSON })
+		const box = page.locator(
+			'[data-testid="register-model-diagram"] .vue-flow__node',
+			{ hasText: PERSON },
+		)
 		await expect(box).toBeVisible()
 		// The diagram sits below the register's charts; a drag needs it on screen.
-		await page.locator('[data-testid="register-model-diagram"] .vue-flow').scrollIntoViewIfNeeded()
+		await page
+			.locator('[data-testid="register-model-diagram"] .vue-flow')
+			.scrollIntoViewIfNeeded()
 		const before = await box.boundingBox()
 		expect(before).not.toBeNull()
 
 		const saved = page.waitForResponse(
-			(response) => ['PUT', 'POST'].includes(response.request().method())
+			(response) =>
+				['PUT', 'POST'].includes(response.request().method())
 				// The versioned route (`/api/v1/...`) or the unversioned one.
-				&& new RegExp(`/api/(v1/)?preferences/register-model-layout-${registerId}\\b`).test(response.url()),
+				&& new RegExp(
+					`/api/(v1/)?preferences/register-model-layout-${registerId}\\b`,
+				).test(response.url()),
 			{ timeout: 15_000 },
 		)
 		const startX = (before?.x ?? 0) + 20
@@ -157,36 +201,58 @@ test.describe('a register model as a diagram', () => {
 		await page.mouse.move(startX + 60, startY + 90, { steps: 12 })
 		await page.mouse.move(startX + 120, startY + 180, { steps: 12 })
 		await page.mouse.up()
-		expect((await saved).status(), 'the moved position was not saved').toBeLessThan(300)
+		expect(
+			(await saved).status(),
+			'the moved position was not saved',
+		).toBeLessThan(300)
 
 		const moved = await box.boundingBox()
-		expect(Math.abs((moved?.y ?? 0) - (before?.y ?? 0)), 'the box did not move').toBeGreaterThan(50)
+		expect(
+			Math.abs((moved?.y ?? 0) - (before?.y ?? 0)),
+			'the box did not move',
+		).toBeGreaterThan(50)
 
 		// Measured relative to the other box, so a different fit after the
 		// reload does not read as a lost position.
-		const other = page.locator('[data-testid="register-model-diagram"] .vue-flow__node', { hasText: CASE })
+		const other = page.locator(
+			'[data-testid="register-model-diagram"] .vue-flow__node',
+			{ hasText: CASE },
+		)
 		const gapBefore = (moved?.y ?? 0) - ((await other.boundingBox())?.y ?? 0)
 
 		await page.reload({ waitUntil: 'domcontentloaded' })
 		await openDiagram(page, registerId)
 		await expect(box).toBeVisible()
-		await page.locator('[data-testid="register-model-diagram"] .vue-flow').scrollIntoViewIfNeeded()
+		await page
+			.locator('[data-testid="register-model-diagram"] .vue-flow')
+			.scrollIntoViewIfNeeded()
 		const after = await box.boundingBox()
 		const gapAfter = (after?.y ?? 0) - ((await other.boundingBox())?.y ?? 0)
-		expect(Math.sign(gapAfter), 'the moved box is not on the side it was left').toBe(Math.sign(gapBefore))
-		expect(Math.abs(gapAfter - gapBefore), 'the moved box is not where it was left').toBeLessThan(Math.abs(gapBefore) * 0.25 + 10)
+		expect(
+			Math.sign(gapAfter),
+			'the moved box is not on the side it was left',
+		).toBe(Math.sign(gapBefore))
+		expect(
+			Math.abs(gapAfter - gapBefore),
+			'the moved box is not where it was left',
+		).toBeLessThan(Math.abs(gapBefore) * 0.25 + 10)
 	})
 
 	test('the download is an SVG of the model', async ({ page }) => {
 		await openDiagram(page, registerId)
 
 		const download = page.waitForEvent('download')
-		await page.locator('[data-testid="register-model-download"]').dispatchEvent('click')
+		await page
+			.locator('[data-testid="register-model-download"]')
+			.dispatchEvent('click')
 		const file = await download
 		expect(file.suggestedFilename()).toBe(`register-${registerId}-model.svg`)
 
 		const content = fs.readFileSync(String(await file.path()), 'utf8')
-		expect(content.trimStart().startsWith('<svg'), 'the download does not start with <svg').toBe(true)
+		expect(
+			content.trimStart().startsWith('<svg'),
+			'the download does not start with <svg',
+		).toBe(true)
 		expect(content, 'the SVG draws both schemas').toContain(PERSON)
 		expect(content).toContain(CASE)
 	})

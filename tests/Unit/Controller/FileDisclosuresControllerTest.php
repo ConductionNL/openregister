@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A reader and a non-reader asking for a file's disclosures.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(FileDisclosuresController::class)]
 #[UsesClass(CallerFileAccess::class)]
 #[UsesClass(TextDisclosure::class)]

@@ -695,7 +695,7 @@ class RenderObjectDeepTest extends TestCase {
 	 * Test renderEntities with empty entity list returns empty.
 	 */
 	public function testRenderEntitiesEmptyList(): void {
-		$result = $this->handler->renderEntities(entities: []);
+		$result = $this->handler->renderRows(entities: [], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 		$this->assertSame([], $result);
 	}
 
@@ -708,10 +708,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_extend: 'field1,field2'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: 'field1,field2'));
 
 		$this->assertCount(1, $result);
 	}
@@ -725,11 +722,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_extend: [],
-			_fields: 'name,age'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_fields' => 'name,age'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -743,10 +736,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_filter: 'status=active'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => 'status=active'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -760,10 +750,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_unset: 'secret'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_unset' => 'secret'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -777,10 +764,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity],
-			_extend: null
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: null));
 
 		$this->assertCount(1, $result);
 	}
@@ -795,10 +779,7 @@ class RenderObjectDeepTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntities(
-			entities: [$entity1, $entity2],
-			_extend: []
-		);
+		$result = $this->handler->renderRows(entities: [$entity1, $entity2], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertCount(2, $result);
 	}

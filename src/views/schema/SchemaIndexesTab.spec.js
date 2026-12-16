@@ -12,14 +12,28 @@ import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
-	NcAppContentDetails: { name: 'NcAppContentDetails', render() { return require('vue').h('div', {}, this.$slots.default()) } },
-	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => require('vue').h('x-loading') },
+	NcAppContentDetails: {
+		name: 'NcAppContentDetails',
+		render() {
+			return require('vue').h('div', {}, this.$slots.default())
+		},
+	},
+	NcLoadingIcon: {
+		name: 'NcLoadingIcon',
+		render: () => require('vue').h('x-loading'),
+	},
 }))
-jest.mock('../../services/schemaIndexes.js', () => ({ __esModule: true, fetchSchemaIndexes: jest.fn() }))
+jest.mock('../../services/schemaIndexes.js', () => ({
+	__esModule: true,
+	fetchSchemaIndexes: jest.fn(),
+}))
 
 const SCHEMA = { id: 12, slug: 'zaken' }
 
@@ -41,7 +55,9 @@ async function mountTab() {
  * @return {Array<Array<string>>} The rows
  */
 function rows(wrapper) {
-	return wrapper.findAll('tbody tr').map((row) => row.findAll('td').map((cell) => cell.text()))
+	return wrapper
+		.findAll('tbody tr')
+		.map((row) => row.findAll('td').map((cell) => cell.text()))
 }
 
 beforeEach(() => {
@@ -55,10 +71,34 @@ describe('SchemaIndexesTab', () => {
 				{
 					register: 3,
 					indexes: [
-						{ name: 't_registratiedatum_sort_idx', property: 'registratiedatum', column: 'registratiedatum', kind: 'btree', flag: 'indexed' },
-						{ name: 't_omschrijving_trgm_idx', property: 'omschrijving', column: 'omschrijving', kind: 'trigram', flag: 'searchable' },
-						{ name: 't_status_facet_idx', property: 'status', column: 'status', kind: 'btree', flag: 'facetable' },
-						{ name: 'handmade', property: null, column: null, kind: 'other', flag: null },
+						{
+							name: 't_registratiedatum_sort_idx',
+							property: 'registratiedatum',
+							column: 'registratiedatum',
+							kind: 'btree',
+							flag: 'indexed',
+						},
+						{
+							name: 't_omschrijving_trgm_idx',
+							property: 'omschrijving',
+							column: 'omschrijving',
+							kind: 'trigram',
+							flag: 'searchable',
+						},
+						{
+							name: 't_status_facet_idx',
+							property: 'status',
+							column: 'status',
+							kind: 'btree',
+							flag: 'facetable',
+						},
+						{
+							name: 'handmade',
+							property: null,
+							column: null,
+							kind: 'other',
+							flag: null,
+						},
 					],
 				},
 				{ register: 5, indexes: [] },
@@ -69,9 +109,16 @@ describe('SchemaIndexesTab', () => {
 		const wrapper = await mountTab()
 
 		expect(fetchSchemaIndexes).toHaveBeenCalledWith(12)
-		expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual(['Table of register 3', 'Table of register 5'])
+		expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual([
+			'Table of register 3',
+			'Table of register 5',
+		])
 		expect(rows(wrapper)).toEqual([
-			['registratiedatum', 'Index for filtering and sorting', 't_registratiedatum_sort_idx'],
+			[
+				'registratiedatum',
+				'Index for filtering and sorting',
+				't_registratiedatum_sort_idx',
+			],
 			['omschrijving', 'Index for text search', 't_omschrijving_trgm_idx'],
 			['status', 'Facetable', 't_status_facet_idx'],
 			['—', 'Not a field setting (kept on synchronisation)', 'handmade'],
@@ -86,7 +133,9 @@ describe('SchemaIndexesTab', () => {
 		const wrapper = await mountTab()
 
 		expect(wrapper.find('table').exists()).toBe(false)
-		expect(wrapper.text()).toContain('No register stores objects of this schema in its own table yet.')
+		expect(wrapper.text()).toContain(
+			'No register stores objects of this schema in its own table yet.',
+		)
 	})
 
 	it('shows a refusal when the list cannot be read', async () => {
@@ -94,7 +143,9 @@ describe('SchemaIndexesTab', () => {
 
 		const wrapper = await mountTab()
 
-		expect(wrapper.find('[role="alert"]').text()).toBe('The index list could not be read.')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'The index list could not be read.',
+		)
 		expect(wrapper.find('table').exists()).toBe(false)
 	})
 

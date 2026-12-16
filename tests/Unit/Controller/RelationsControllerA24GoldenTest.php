@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationsControllerA24GoldenTest extends TestCase {
 	use RegistersContainerServices;

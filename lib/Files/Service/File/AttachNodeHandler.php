@@ -74,39 +74,80 @@ class AttachNodeHandler {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
 	 */
 	public function attach(ObjectEntity $object, Node $node): array {
-		$files = [];
-		$skipped = 0;
-
-		if ($node instanceof File === true) {
-			$files[] = $node;
-		} elseif ($node instanceof Folder === true) {
-			foreach ($node->getDirectoryListing() as $child) {
-				if ($child instanceof File === false) {
-					continue;
-				}
-
-				if (count($files) >= self::MAX_FILES) {
-					$skipped++;
-					continue;
-				}
-
-				$files[] = $child;
-			}
-		}
+		[$files, $skipped] = $this->filesOf(node: $node);
 
 		$attached = [];
 		foreach ($files as $file) {
-			$content = $file->fopen('r');
-			if ($content === false) {
-				$content = $file->getContent();
-			}
-
-			$attached[] = $this->fileService->addFile(
-				target: new FileTarget(object: $object),
-				upload: new FileUpload(fileName: $file->getName(), content: $content, share: false)
-			);
+			$attached[] = $this->attachFile(object: $object, file: $file);
 		}
 
 		return ['attached' => $attached, 'skipped' => $skipped];
 	}//end attach()
+
+	/**
+	 * The files a node stands for: the file itself, or the files directly inside a folder.
+	 *
+	 * @param Node $node The caller's file or folder.
+	 *
+	 * @return array{0: File[], 1: int} The files, and how many were left out.
+	 */
+	private function filesOf(Node $node): array {
+		if ($node instanceof File === true) {
+			return [[$node], 0];
+		}
+
+		if ($node instanceof Folder === false) {
+			return [[], 0];
+		}
+
+		return $this->folderFiles(folder: $node);
+	}//end filesOf()
+
+	/**
+	 * The files directly inside a folder, at most MAX_FILES of them.
+	 *
+	 * @param Folder $folder The folder.
+	 *
+	 * @return array{0: File[], 1: int} The files, and how many were left out.
+	 */
+	private function folderFiles(Folder $folder): array {
+		$files = [];
+		$skipped = 0;
+		foreach ($folder->getDirectoryListing() as $child) {
+			if ($child instanceof File === false) {
+				continue;
+			}
+
+			if (count($files) >= self::MAX_FILES) {
+				$skipped++;
+				continue;
+			}
+
+			$files[] = $child;
+		}
+
+		return [$files, $skipped];
+	}//end folderFiles()
+
+	/**
+	 * Write one file to the object through the pipeline.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param File         $file   The caller's file.
+	 *
+	 * @return File The file as written to the object.
+	 *
+	 * @throws \Exception When the pipeline refuses the file.
+	 */
+	private function attachFile(ObjectEntity $object, File $file): File {
+		$content = $file->fopen('r');
+		if ($content === false) {
+			$content = $file->getContent();
+		}
+
+		return $this->fileService->addFile(
+			target: new FileTarget(object: $object),
+			upload: new FileUpload(fileName: $file->getName(), content: $content, share: false)
+		);
+	}//end attachFile()
 }//end class

@@ -38,6 +38,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\HydrationKey
  * @uses   \OCA\OpenRegister\Db\JsonFieldsTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 	use RecordsQueries;

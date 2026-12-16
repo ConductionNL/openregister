@@ -182,7 +182,7 @@ final class ObjectSourceWiring {
 			'breakers' => \OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class,
 		],
 		DbalObjectSourceProvider::class => [
-			'sourceMapper'      => \OCA\OpenRegister\Db\SourceMapperInterface::class,
+			'sources'           => \OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface::class,
 			'connectionFactory' => DbalConnectionFactory::class,
 			'logger'            => 'Psr\Log\LoggerInterface',
 			'guards'            => DbalReadGuards::class,

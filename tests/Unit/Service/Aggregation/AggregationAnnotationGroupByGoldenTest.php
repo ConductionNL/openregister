@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\GroupByMember
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AggregationAnnotationGroupByGoldenTest extends TestCase {
 

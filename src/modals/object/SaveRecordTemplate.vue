@@ -62,7 +62,12 @@
 					{{ t('openregister', 'Everyone') }}
 				</NcCheckboxRadioSwitch>
 				<p class="recordTemplateForm__hint">
-					{{ t('openregister', 'Only people who may create these records can use the template.') }}
+					{{
+						t(
+							'openregister',
+							'Only people who may create these records can use the template.',
+						)
+					}}
 				</p>
 			</fieldset>
 		</div>
@@ -75,7 +80,11 @@
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="saved ? t('openregister', 'Close') : t('openregister', 'Cancel')" @click="closeDialog" />
+			<CloseCancelButton
+				:label="
+					saved ? t('openregister', 'Close') : t('openregister', 'Cancel')
+				"
+				@click="closeDialog" />
 			<NcButton
 				v-if="!saved"
 				:disabled="!canSave"
@@ -224,8 +233,14 @@ export default {
 		 * @return {object|null}
 		 */
 		recordSchema() {
-			const wanted = String(recordScope(objectStore.objectItem, 'schema') ?? '')
-			const matches = (schema) => schema && (String(schema.id) === wanted || schema.uuid === wanted || schema.slug === wanted)
+			const wanted = String(
+				recordScope(objectStore.objectItem, 'schema') ?? '',
+			)
+			const matches = (schema) =>
+				schema
+				&& (String(schema.id) === wanted
+					|| schema.uuid === wanted
+					|| schema.slug === wanted)
 			if (matches(schemaStore.schemaItem)) return schemaStore.schemaItem
 			return (schemaStore.schemaList || []).find(matches) || null
 		},
@@ -244,7 +259,10 @@ export default {
 			this.saving = false
 			this.saved = false
 			this.error = ''
-			this.choices = templateFieldChoices(objectStore.objectItem || {}, this.recordSchema())
+			this.choices = templateFieldChoices(
+				objectStore.objectItem || {},
+				this.recordSchema(),
+			)
 		},
 
 		/**
@@ -263,7 +281,9 @@ export default {
 				this.saved = true
 				this.closeTimeout = setTimeout(this.closeDialog, 2000)
 			} catch (e) {
-				this.error = e?.message || translate('openregister', 'The template could not be saved.')
+				this.error =
+					e?.message
+					|| translate('openregister', 'The template could not be saved.')
 			} finally {
 				this.saving = false
 			}
@@ -278,7 +298,9 @@ export default {
 		 * @return {object}
 		 */
 		templatePayload(record) {
-			const fields = this.choices.filter((choice) => choice.keep).map((choice) => choice.field)
+			const fields = this.choices
+				.filter((choice) => choice.keep)
+				.map((choice) => choice.field)
 			return {
 				name: this.name.trim(),
 				description: this.description.trim(),

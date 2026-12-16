@@ -69,6 +69,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Dto\DeletionEffects
  * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FederationControllerTokenGateTest extends TestCase {
 

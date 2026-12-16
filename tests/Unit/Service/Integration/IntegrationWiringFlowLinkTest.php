@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowWiring
  * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
+ * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
 final class IntegrationWiringFlowLinkTest extends TestCase {
 

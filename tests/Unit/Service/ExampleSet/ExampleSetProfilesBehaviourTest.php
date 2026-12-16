@@ -38,6 +38,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProfiles
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
  * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppReach
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetProfilesBehaviourTest extends TestCase {
 

@@ -41,6 +41,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilePublishingHandlerTailW12Test extends TestCase {
 	use PassThroughDigestsTrait;

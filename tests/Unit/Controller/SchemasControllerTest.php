@@ -189,7 +189,7 @@ class SchemasControllerTest extends TestCase {
 					return $groupManager;
 				}
 
-				if ($id === \OCA\OpenRegister\Service\SchemaTeardownInterface::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface::class) {
 					return $schemaDeletionService;
 				}
 

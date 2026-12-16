@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MovedObjectLookupTest extends TestCase {
 

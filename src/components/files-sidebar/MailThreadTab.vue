@@ -33,7 +33,9 @@
 				:style="{ '--mail-thread-depth': entry.depth }"
 				:aria-current="entry.current ? 'true' : null">
 				<span v-if="entry.gap" class="mail-thread-tab__entry">
-					<span class="mail-thread-tab__subject">{{ t('openregister', 'Not available') }}</span>
+					<span class="mail-thread-tab__subject">{{
+						t('openregister', 'Not available')
+					}}</span>
 					<span class="mail-thread-tab__meta">{{ entry.messageId }}</span>
 				</span>
 				<span v-else-if="entry.current" class="mail-thread-tab__entry">
@@ -76,9 +78,10 @@ export function depthsOf(thread) {
 			return depths.get(messageId)
 		}
 		const parent = parents.get(messageId)
-		const depth = parent && parents.has(parent) && !seen.has(parent)
-			? depthOf(parent, new Set([...seen, messageId])) + 1
-			: 0
+		const depth =
+			parent && parents.has(parent) && !seen.has(parent)
+				? depthOf(parent, new Set([...seen, messageId])) + 1
+				: 0
 		depths.set(messageId, depth)
 		return depth
 	}
@@ -127,11 +130,15 @@ export default {
 				key: node.messageId || `gap-${index}`,
 				messageId: node.messageId,
 				subject: node.subject,
-				meta: [node.from, this.formatDate(node.sentAt)].filter(Boolean).join(' · '),
+				meta: [node.from, this.formatDate(node.sentAt)]
+					.filter(Boolean)
+					.join(' · '),
 				gap: node.gap === true,
 				current: index === this.position,
 				depth: depths.get(node.messageId) || 0,
-				href: node.fileId ? generateUrl('/f/{fileId}', { fileId: node.fileId }) : null,
+				href: node.fileId
+					? generateUrl('/f/{fileId}', { fileId: node.fileId })
+					: null,
 			}))
 		},
 	},
@@ -148,7 +155,10 @@ export default {
 		async fetchThread() {
 			this.startThreadLoad()
 			try {
-				const url = generateUrl('/apps/openregister/api/v1/files/{fileId}/thread', { fileId: this.fileId })
+				const url = generateUrl(
+					'/apps/openregister/api/v1/files/{fileId}/thread',
+					{ fileId: this.fileId },
+				)
 				const response = await axios.get(url)
 				this.showThread(response.data)
 			} catch (err) {

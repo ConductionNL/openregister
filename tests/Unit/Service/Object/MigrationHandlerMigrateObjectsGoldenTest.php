@@ -72,6 +72,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MigrationHandlerMigrateObjectsGoldenTest extends TestCase {
 

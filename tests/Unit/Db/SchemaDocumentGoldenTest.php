@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRegistrar
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemaDocumentGoldenTest extends TestCase {
 

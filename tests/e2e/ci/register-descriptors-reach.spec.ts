@@ -38,19 +38,36 @@ let admin: APIRequestContext
 
 /** Set the groups the OpenRegister admin settings are delegated to. */
 async function delegateTo(groups: string[]): Promise<void> {
-	const res = await admin.post(DELEGATION, { data: { newGroups: groups.map((gid) => ({ gid })), class: SETTINGS_CLASS } })
-	expect(res.status(), `delegating the OpenRegister settings failed: ${await res.text()}`).toBe(200)
+	const res = await admin.post(DELEGATION, {
+		data: { newGroups: groups.map((gid) => ({ gid })), class: SETTINGS_CLASS },
+	})
+	expect(
+		res.status(),
+		`delegating the OpenRegister settings failed: ${await res.text()}`,
+	).toBe(200)
 }
 
 /** A browser context signed in through the login form. */
-async function signedIn(browser: Browser, user: string, password: string): Promise<BrowserContext> {
-	const context = await browser.newContext({ baseURL: BASE, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: {}, viewport: { width: 1600, height: 1000 } })
+async function signedIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<BrowserContext> {
+	const context = await browser.newContext({
+		baseURL: BASE,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: {},
+		viewport: { width: 1600, height: 1000 },
+	})
 	const page = await context.newPage()
 	await page.goto('/index.php/login')
 	await page.fill('#user', user)
 	await page.fill('#password', password)
 	await page.locator('#password').press('Enter')
-	await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30_000, waitUntil: 'commit' })
+	await page.waitForURL((url) => !url.pathname.includes('/login'), {
+		timeout: 30_000,
+		waitUntil: 'commit',
+	})
 	await page.close()
 	return context
 }
@@ -73,21 +90,31 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('an enabled app that declares no descriptor gets no row, and the total is the rows drawn', async ({ browser }) => {
-	const apps = await (await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')).json()
+test('an enabled app that declares no descriptor gets no row, and the total is the rows drawn', async ({
+	browser,
+}) => {
+	const apps = await (
+		await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
+	).json()
 	const enabled: string[] = apps.ocs?.data?.apps ?? []
-	expect(enabled, 'files and dashboard are enabled on this instance').toEqual(expect.arrayContaining(['files', 'dashboard']))
+	expect(enabled, 'files and dashboard are enabled on this instance').toEqual(
+		expect.arrayContaining(['files', 'dashboard']),
+	)
 
 	const context = await signedIn(browser, ADMIN, ADMIN_PASS)
 	const page = await context.newPage()
 	await page.goto(PANEL, { waitUntil: 'domcontentloaded' })
 	const panel = page.locator('#register-descriptors')
-	await expect(panel.locator('table.descriptors__table')).toBeVisible({ timeout: 30_000 })
+	await expect(panel.locator('table.descriptors__table')).toBeVisible({
+		timeout: 30_000,
+	})
 
 	const rows = panel.locator('table.descriptors__table tbody tr')
 	const count = await rows.count()
 	expect(count, 'openregister declares its own registers').toBeGreaterThan(0)
-	const appCells = (await rows.locator('td:first-child').allInnerTexts()).map((text) => text.trim())
+	const appCells = (await rows.locator('td:first-child').allInnerTexts()).map(
+		(text) => text.trim(),
+	)
 
 	// The apps without a descriptor are omitted entirely, not listed as absent.
 	for (const app of ['files', 'dashboard']) {
@@ -96,24 +123,38 @@ test('an enabled app that declares no descriptor gets no row, and the total is t
 	await expect(panel.locator('tbody tr', { hasText: /^files\b/ })).toHaveCount(0)
 
 	// Every row drawn is a declared descriptor, and the total says how many.
-	await expect(panel.locator('.descriptors__count--muted')).toHaveText(`${count} declared in total`)
+	await expect(panel.locator('.descriptors__count--muted')).toHaveText(
+		`${count} declared in total`,
+	)
 	await context.close()
 })
 
-test('a signed-in non-administrator who can open the admin page is refused the inventory', async ({ browser }) => {
+test('a signed-in non-administrator who can open the admin page is refused the inventory', async ({
+	browser,
+}) => {
 	await delegateTo([GROUP])
 
 	const context = await signedIn(browser, OTHER, PASS)
 	const page = await context.newPage()
-	const inventory = page.waitForResponse((response) => new URL(response.url()).pathname === INVENTORY, { timeout: 30_000 })
+	const inventory = page.waitForResponse(
+		(response) => new URL(response.url()).pathname === INVENTORY,
+		{ timeout: 30_000 },
+	)
 	await page.goto(PANEL, { waitUntil: 'domcontentloaded' })
 	const panel = page.locator('#register-descriptors')
-	await expect(panel, 'the delegated colleague reaches the OpenRegister admin page').toBeVisible({ timeout: 30_000 })
+	await expect(
+		panel,
+		'the delegated colleague reaches the OpenRegister admin page',
+	).toBeVisible({ timeout: 30_000 })
 
 	// WHEN the colleague's panel requests the inventory THEN the request is refused.
 	expect((await inventory).status()).toBe(403)
-	await expect(panel.locator('.descriptors__hint--bad')).toContainText('Could not read the descriptor inventory')
-	await expect(panel.locator('.descriptors__hint--bad')).toContainText('must be an admin')
+	await expect(panel.locator('.descriptors__hint--bad')).toContainText(
+		'Could not read the descriptor inventory',
+	)
+	await expect(panel.locator('.descriptors__hint--bad')).toContainText(
+		'must be an admin',
+	)
 	await expect(panel.locator('table.descriptors__table')).toHaveCount(0)
 	await context.close()
 })

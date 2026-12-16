@@ -56,13 +56,13 @@ async function adminContext(): Promise<APIRequestContext> {
 
 /** Three records, as [name, longitude, latitude]. */
 const RECORDS: Array<[string, number, number]> = [
-	['Gracht Noord', 4.8800, 52.3750],
-	['Gracht Zuid', 4.8840, 52.3300],
-	['Biltstraat', 5.1300, 52.0950],
+	['Gracht Noord', 4.88, 52.375],
+	['Gracht Zuid', 4.884, 52.33],
+	['Biltstraat', 5.13, 52.095],
 ]
 
 /** The centre of a marker on screen. */
-async function centre(marker: Locator): Promise<{ x: number, y: number }> {
+async function centre(marker: Locator): Promise<{ x: number; y: number }> {
 	const box = await marker.boundingBox()
 	expect(box, 'a marker without a box').not.toBeNull()
 	return { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 }
@@ -73,26 +73,37 @@ async function centre(marker: Locator): Promise<{ x: number, y: number }> {
  *
  * @param page The page with the map open.
  */
-async function markersByName(page: Page): Promise<Record<string, { x: number, y: number }>> {
+async function markersByName(
+	page: Page,
+): Promise<Record<string, { x: number; y: number }>> {
 	const markers = page.locator('.or-map-view__map path.leaflet-interactive')
 	// The map animates its fit and its zoom: read the markers once they hold still.
 	let last = ''
-	await expect.poll(async () => {
-		const now = JSON.stringify(await markers.evaluateAll((paths) => paths.map((path) => {
-			const box = path.getBoundingClientRect()
-			return [Math.round(box.x), Math.round(box.y)]
-		})))
-		const settled = now === last
-		last = now
-		return settled
-	}, { intervals: [400], timeout: 15_000 }).toBe(true)
-	const byName: Record<string, { x: number, y: number }> = {}
-	for (let i = 0; i < await markers.count(); i++) {
+	await expect
+		.poll(
+			async () => {
+				const now = JSON.stringify(
+					await markers.evaluateAll((paths) =>
+						paths.map((path) => {
+							const box = path.getBoundingClientRect()
+							return [Math.round(box.x), Math.round(box.y)]
+						}),
+					),
+				)
+				const settled = now === last
+				last = now
+				return settled
+			},
+			{ intervals: [400], timeout: 15_000 },
+		)
+		.toBe(true)
+	const byName: Record<string, { x: number; y: number }> = {}
+	for (let i = 0; i < (await markers.count()); i++) {
 		const point = await centre(markers.nth(i))
 		await page.mouse.move(point.x, point.y)
 		const tooltip = page.locator('.leaflet-tooltip')
 		await expect(tooltip).toHaveCount(1)
-		byName[(await tooltip.textContent() ?? '').trim()] = point
+		byName[((await tooltip.textContent()) ?? '').trim()] = point
 		// Off the map, so the tooltip closes before the next marker is read.
 		await page.mouse.move(1, 1)
 		await expect(tooltip).toHaveCount(0)
@@ -101,7 +112,10 @@ async function markersByName(page: Page): Promise<Record<string, { x: number, y:
 }
 
 test.describe('records on the map', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1440, height: 1100 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1440, height: 1100 },
+	})
 
 	let admin: APIRequestContext
 	let registerId: string
@@ -118,7 +132,11 @@ test.describe('records on the map', () => {
 				properties: {
 					naam: { type: 'string', title: 'Naam' },
 					omschrijving: { type: 'string', title: 'Omschrijving' },
-					locatie: { type: 'object', format: 'geo:point', title: 'Locatie' },
+					locatie: {
+						type: 'object',
+						format: 'geo:point',
+						title: 'Locatie',
+					},
 				},
 				configuration: { objectNameField: 'naam' },
 			},
@@ -137,9 +155,16 @@ test.describe('records on the map', () => {
 		registerId = String((await register.json()).id)
 
 		for (const [naam, lon, lat] of RECORDS) {
-			const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
-				data: { naam, omschrijving: `Melding bij ${naam}`, locatie: { type: 'Point', coordinates: [lon, lat] } },
-			})
+			const record = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{
+					data: {
+						naam,
+						omschrijving: `Melding bij ${naam}`,
+						locatie: { type: 'Point', coordinates: [lon, lat] },
+					},
+				},
+			)
 			expect(record.status(), await record.text()).toBe(201)
 			uuids.push((await record.json())['@self'].id)
 		}
@@ -161,21 +186,39 @@ test.describe('records on the map', () => {
 
 	/** Open the map view of the test schema. */
 	async function openMap(page: Page): Promise<void> {
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`)
-		await expect(page.getByText('Biltstraat').first()).toBeVisible({ timeout: 30_000 })
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`,
+		)
+		await expect(page.getByText('Biltstraat').first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await page.getByTestId('search-open-map').click()
 		await expect(page.getByTestId('search-map')).toBeVisible()
-		await expect(page.locator('.or-map-view__map path.leaflet-interactive')).toHaveCount(RECORDS.length, { timeout: 30_000 })
+		await expect(
+			page.locator('.or-map-view__map path.leaflet-interactive'),
+		).toHaveCount(RECORDS.length, { timeout: 30_000 })
 	}
 
-	test('one marker per record, in place, on PDOK BRT, fitted, opening its record', async ({ page }) => {
+	test('one marker per record, in place, on PDOK BRT, fitted, opening its record', async ({
+		page,
+	}) => {
 		await openMap(page)
 
 		// PDOK BRT Achtergrondkaart is the default base layer: chosen in the
 		// layer picker, and the tiles the map asks for come from its WMTS.
-		await expect(page.locator('.or-map-view__layer-select')).toContainText('BRT Achtergrondkaart')
-		await expect.poll(async () => page.locator('.or-map-view__map img.leaflet-tile').first().getAttribute('src'))
-			.toContain('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/')
+		await expect(page.locator('.or-map-view__layer-select')).toContainText(
+			'BRT Achtergrondkaart',
+		)
+		await expect
+			.poll(async () =>
+				page
+					.locator('.or-map-view__map img.leaflet-tile')
+					.first()
+					.getAttribute('src'),
+			)
+			.toContain(
+				'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/',
+			)
 
 		// Every record is a marker, named by its objectNameField.
 		const at = await markersByName(page)
@@ -201,7 +244,9 @@ test.describe('records on the map', () => {
 		}
 		const spreadY = at.Biltstraat.y - at['Gracht Noord'].y
 		const spreadX = at.Biltstraat.x - at['Gracht Noord'].x
-		expect(Math.max(spreadX, spreadY)).toBeGreaterThan(Math.min(map!.width, map!.height) / 3)
+		expect(Math.max(spreadX, spreadY)).toBeGreaterThan(
+			Math.min(map!.width, map!.height) / 3,
+		)
 
 		// Clicking a marker opens that record with its properties.
 		await page.mouse.click(at.Biltstraat.x, at.Biltstraat.y)
@@ -211,10 +256,16 @@ test.describe('records on the map', () => {
 		await expect(dialog).toContainText('Melding bij Biltstraat')
 	})
 
-	test('the map is labelled, zooms from the keyboard, and its list opens records with Enter', async ({ page }) => {
+	test('the map is labelled, zooms from the keyboard, and its list opens records with Enter', async ({
+		page,
+	}) => {
 		await openMap(page)
 
-		await expect(page.getByRole('application', { name: `Map with ${RECORDS.length} object locations` })).toBeVisible()
+		await expect(
+			page.getByRole('application', {
+				name: `Map with ${RECORDS.length} object locations`,
+			}),
+		).toBeVisible()
 
 		// The zoom control is reachable and works with the keyboard: one step
 		// out halves the distance between two markers (out, so all stay in view).
@@ -224,7 +275,9 @@ test.describe('records on the map', () => {
 		await expect(zoomOut).toBeFocused()
 		await page.keyboard.press('Enter')
 		const after = await markersByName(page)
-		const ratio = (after.Biltstraat.y - after['Gracht Noord'].y) / (before.Biltstraat.y - before['Gracht Noord'].y)
+		const ratio =
+			(after.Biltstraat.y - after['Gracht Noord'].y)
+			/ (before.Biltstraat.y - before['Gracht Noord'].y)
 		expect(ratio).toBeCloseTo(0.5, 1)
 
 		// The text alternative lists the same records and opens one with Enter.

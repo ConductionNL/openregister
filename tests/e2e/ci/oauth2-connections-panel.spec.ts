@@ -30,7 +30,8 @@ const PASSWORD = process.env.OR_PASSWORD || 'admin'
 // The user settings dialog; App.vue opens it on this hash.
 const SETTINGS_PATH = '/apps/openregister/#user-settings'
 // The broker's metadata objects: one per stored credential, no secret in them.
-const BROKER_OBJECTS_PATH = '/index.php/apps/openregister/api/objects/credential-broker/brokeredcredential'
+const BROKER_OBJECTS_PATH =
+	'/index.php/apps/openregister/api/objects/credential-broker/brokeredcredential'
 
 /**
  * Basic-auth header for the seeding calls.
@@ -74,9 +75,15 @@ test.describe('the connected-accounts panel', () => {
 	// dialog on a fresh instance and swallow the clicks.
 	test.beforeEach(async ({ page }) => {
 		await page.addInitScript(() => {
-			window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
+			window.localStorage.setItem(
+				'cn-walkthrough-seen:openregister',
+				'999.0.0',
+			)
 			for (let v = 0; v <= 20; v++) {
-				window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+				window.localStorage.setItem(
+					`cn-setup-wizard-dismissed:openregister:${v}`,
+					'1',
+				)
 			}
 		})
 	})
@@ -92,7 +99,9 @@ test.describe('the connected-accounts panel', () => {
 
 	test.afterAll(async ({ request }) => {
 		if (seededId !== '') {
-			await request.delete(`${BROKER_OBJECTS_PATH}/${seededId}`, { headers: authHeader() })
+			await request.delete(`${BROKER_OBJECTS_PATH}/${seededId}`, {
+				headers: authHeader(),
+			})
 		}
 	})
 
@@ -106,11 +115,17 @@ test.describe('the connected-accounts panel', () => {
 
 		const item = page.getByTestId(`oauth2-connection-${seededId}`)
 		await expect(item).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByTestId(`oauth2-status-${seededId}`)).toHaveText('Relink needed')
+		await expect(page.getByTestId(`oauth2-status-${seededId}`)).toHaveText(
+			'Relink needed',
+		)
 
 		// Reconnect asks the server to start a flow for THIS credential: same id,
 		// same provider and server, so the re-authorisation lands on it.
-		const start = page.waitForRequest((req) => req.url().includes('/api/v1/credentials/oauth2/start') && req.method() === 'POST')
+		const start = page.waitForRequest(
+			(req) =>
+				req.url().includes('/api/v1/credentials/oauth2/start')
+				&& req.method() === 'POST',
+		)
 		await page.getByTestId(`oauth2-reconnect-${seededId}`).click()
 		const body = (await start).postDataJSON()
 		expect(body).toMatchObject({
@@ -128,18 +143,37 @@ test.describe('the connected-accounts panel', () => {
 	/**
 	 * @e2e credential-oauth2-connect::the-panel-shows-no-secret-material
 	 */
-	test('a connection shows its handle, scopes and expiry, and no token', async ({ page }) => {
+	test('a connection shows its handle, scopes and expiry, and no token', async ({
+		page,
+	}) => {
 		await page.goto(SETTINGS_PATH)
 
 		const item = page.getByTestId(`oauth2-connection-${seededId}`)
 		await expect(item).toBeVisible({ timeout: 30_000 })
-		await expect(item.locator('.oauth2-connections__handle')).toHaveText(SEEDED.account.handle)
-		await expect(item.locator('.oauth2-connections__scopes')).toHaveText('read, write:statuses')
-		await expect(item.locator('.oauth2-connections__expiry')).toContainText('Expires')
-		await expect(item.locator('.oauth2-connections__expiry')).toContainText('2027')
+		await expect(item.locator('.oauth2-connections__handle')).toHaveText(
+			SEEDED.account.handle,
+		)
+		await expect(item.locator('.oauth2-connections__scopes')).toHaveText(
+			'read, write:statuses',
+		)
+		await expect(item.locator('.oauth2-connections__expiry')).toContainText(
+			'Expires',
+		)
+		await expect(item.locator('.oauth2-connections__expiry')).toContainText(
+			'2027',
+		)
 
-		const panelText = await page.getByTestId('oauth2-connections-section').innerText()
-		for (const secret of ['Bearer ', 'access_token', 'refresh_token', 'vaultRef', 'clientCredentialRef', 'code_verifier']) {
+		const panelText = await page
+			.getByTestId('oauth2-connections-section')
+			.innerText()
+		for (const secret of [
+			'Bearer ',
+			'access_token',
+			'refresh_token',
+			'vaultRef',
+			'clientCredentialRef',
+			'code_verifier',
+		]) {
 			expect(panelText).not.toContain(secret)
 		}
 	})

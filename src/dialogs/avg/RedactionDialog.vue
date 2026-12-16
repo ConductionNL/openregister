@@ -49,10 +49,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcSelect, NcTextField } from '@nextcloud/vue'
 import AvgFormFooter from './AvgFormFooter.vue'
 import { avgStore } from '../../store/store.js'
 import { caseDialogProps, groundOptions } from './caseDialog.js'

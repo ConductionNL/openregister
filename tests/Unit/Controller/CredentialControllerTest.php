@@ -99,6 +99,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Controller\Support\CredentialCaller
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CredentialControllerTest extends TestCase {
 

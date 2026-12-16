@@ -60,13 +60,15 @@ describe('itemRequest', () => {
 		const store = { loading: false, error: 'old' }
 		const log = jest.fn()
 		const failure = new Error('boom')
-		await expect(itemRequest(store, {
-			clearsError: true,
-			log,
-			run: async () => {
-				throw failure
-			},
-		})).rejects.toBe(failure)
+		await expect(
+			itemRequest(store, {
+				clearsError: true,
+				log,
+				run: async () => {
+					throw failure
+				},
+			}),
+		).rejects.toBe(failure)
 		expect(log).toHaveBeenCalledWith(failure)
 		expect(store.error).toBe('boom')
 		expect(store.loading).toBe(false)
@@ -74,12 +76,14 @@ describe('itemRequest', () => {
 
 	it('wraps a failure in the failure text when one is given', async () => {
 		const store = { loading: false, error: null }
-		await expect(itemRequest(store, {
-			failure: 'Could not save',
-			log: jest.fn(),
-			run: async () => {
-				throw new Error('boom')
-			},
-		})).rejects.toThrow('Could not save: boom')
+		await expect(
+			itemRequest(store, {
+				failure: 'Could not save',
+				log: jest.fn(),
+				run: async () => {
+					throw new Error('boom')
+				},
+			}),
+		).rejects.toThrow('Could not save: boom')
 	})
 })

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Exception\BulkJobRefusedException
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\BulkJob\RehearsedJob
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BulkJobGuardsUndoPlanTest extends TestCase
 {

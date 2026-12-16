@@ -27,6 +27,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
  * @uses   \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class EntityEditAuditorOrganisationTest extends TestCase {
 

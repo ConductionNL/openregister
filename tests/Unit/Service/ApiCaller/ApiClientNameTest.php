@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/api-client-libraries/specs/api-client-libraries/spec.md#requirement-the-caller-record-names-the-client-library
  *
  * @covers \OCA\OpenRegister\Service\ApiCaller\ApiClientName
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ApiClientNameTest extends TestCase {
 

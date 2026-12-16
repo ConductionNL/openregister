@@ -13,10 +13,21 @@ import AnonymisationPipelineList from './AnonymisationPipelineList.vue'
 import FileConfiguration from './FileConfiguration.vue'
 import LlmConfiguration from './LlmConfiguration.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/gen${url}` }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => text, translatePlural: (app, one, many) => many }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => text,
+	translatePlural: (app, one, many) => many,
+}))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({}))
 jest.mock('vue-material-design-icons/Check.vue', () => ({}))
@@ -90,22 +101,36 @@ describe('AnonymisationPipelineList refreshKey', () => {
 
 	it('reads again when a save replaces the backend state', () => {
 		const vm = { load: jest.fn() }
-		AnonymisationPipelineList.watch.refreshKey.call(vm, { backends: { a: 1 } }, { backends: {} })
+		AnonymisationPipelineList.watch.refreshKey.call(
+			vm,
+			{ backends: { a: 1 } },
+			{ backends: {} },
+		)
 		expect(vm.load).toHaveBeenCalledTimes(1)
 	})
 })
 
 describe('FileConfiguration mount', () => {
 	it('sends file settings, object settings, extraction stats and backend state before any answers', async () => {
-		const answers = { file: deferred(), object: deferred(), stats: deferred(), state: deferred() }
+		const answers = {
+			file: deferred(),
+			object: deferred(),
+			stats: deferred(),
+			state: deferred(),
+		}
 		const settingsStore = {
 			getFileSettings: jest.fn(() => answers.file.promise),
 			getObjectSettings: jest.fn(() => answers.object.promise),
 			getExtractionStats: jest.fn(() => answers.stats.promise),
 			getAnonymisationBackendState: jest.fn(() => answers.state.promise),
 		}
-		const vm = instance(FileConfiguration, { ...FileConfiguration.data.call({}), settingsStore })
-		vm.loadBackendState = jest.fn(FileConfiguration.methods.loadBackendState.bind(vm))
+		const vm = instance(FileConfiguration, {
+			...FileConfiguration.data.call({}),
+			settingsStore,
+		})
+		vm.loadBackendState = jest.fn(
+			FileConfiguration.methods.loadBackendState.bind(vm),
+		)
 
 		const mounting = FileConfiguration.mounted.call(vm)
 		await settle()
@@ -138,7 +163,10 @@ describe('FileConfiguration mount', () => {
 				throw new Error('not a function')
 			}),
 		}
-		const vm = instance(FileConfiguration, { ...FileConfiguration.data.call({}), settingsStore })
+		const vm = instance(FileConfiguration, {
+			...FileConfiguration.data.call({}),
+			settingsStore,
+		})
 
 		await expect(FileConfiguration.mounted.call(vm)).resolves.toBeUndefined()
 		expect(vm.backendState).toBeNull()
@@ -148,25 +176,33 @@ describe('FileConfiguration mount', () => {
 
 describe('LlmConfiguration', () => {
 	it('takes the vector backend from the LLM settings it loaded, without a second read', async () => {
-		const vm = instance(LlmConfiguration, { llmSettings: { vectorConfig: { backend: 'solr' } } })
+		const vm = instance(LlmConfiguration, {
+			llmSettings: { vectorConfig: { backend: 'solr' } },
+		})
 
 		await expect(vm.vectorBackend()).resolves.toBe('solr')
 		expect(axios.get).not.toHaveBeenCalled()
 	})
 
 	it('reads the LLM settings for the vector backend while they are not loaded', async () => {
-		axios.get.mockResolvedValue({ data: { vectorConfig: { backend: 'database' } } })
+		axios.get.mockResolvedValue({
+			data: { vectorConfig: { backend: 'database' } },
+		})
 		const vm = instance(LlmConfiguration, { llmSettings: { enabled: false } })
 
 		await expect(vm.vectorBackend()).resolves.toBe('database')
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/llm')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/settings/llm',
+		)
 	})
 
 	it('sends the chat and extraction stats at mount, and the vector stats and database info after the settings', async () => {
 		const settings = deferred()
 		const order = []
 		const vm = {
-			settingsStore: { getExtractionStats: jest.fn(async () => order.push('extraction')) },
+			settingsStore: {
+				getExtractionStats: jest.fn(async () => order.push('extraction')),
+			},
 			loadChatStats: jest.fn(async () => order.push('chat')),
 			loadSettings: jest.fn(() => settings.promise),
 			loadVectorStats: jest.fn(async () => order.push('vector')),

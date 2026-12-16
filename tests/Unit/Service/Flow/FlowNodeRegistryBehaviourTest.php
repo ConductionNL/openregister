@@ -47,6 +47,7 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
  * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
  * @uses   \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowNodeRegistryBehaviourTest extends TestCase {
 

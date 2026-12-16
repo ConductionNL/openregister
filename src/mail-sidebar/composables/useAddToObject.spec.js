@@ -21,7 +21,8 @@ jest.mock('./useAttachmentDrag.js', () => ({
 function attachment() {
 	const el = document.createElement('div')
 	el.className = 'attachment'
-	el.innerHTML = '<div class="mail-attached--content"></div><div class="action-item"></div>'
+	el.innerHTML =
+		'<div class="mail-attached--content"></div><div class="action-item"></div>'
 	return el
 }
 
@@ -29,8 +30,8 @@ describe('decorateAttachment', () => {
 	it('puts one labelled action before the menu, and updates it in place', () => {
 		const el = attachment()
 		const onAdd = jest.fn()
-		decorateAttachment(el, 'Add to case', onAdd)
-		decorateAttachment(el, 'Add to complaint', onAdd)
+		decorateAttachment(el, { label: 'Add to case', onAdd })
+		decorateAttachment(el, { label: 'Add to complaint', onAdd })
 		const buttons = el.querySelectorAll('.or-mail-add-to-object')
 		expect(buttons).toHaveLength(1)
 		expect(buttons[0].textContent).toBe('Add to complaint')
@@ -40,7 +41,7 @@ describe('decorateAttachment', () => {
 
 	it('hides the action while the mail is connected to nothing', () => {
 		const el = attachment()
-		decorateAttachment(el, '', jest.fn())
+		decorateAttachment(el, { label: '', onAdd: jest.fn() })
 		expect(el.querySelector('.or-mail-add-to-object').hidden).toBe(true)
 	})
 
@@ -49,7 +50,7 @@ describe('decorateAttachment', () => {
 		const opened = jest.fn()
 		el.addEventListener('click', opened)
 		const onAdd = jest.fn()
-		decorateAttachment(el, 'Add to case', onAdd)
+		decorateAttachment(el, { label: 'Add to case', onAdd })
 		el.querySelector('.or-mail-add-to-object').click()
 		expect(onAdd).toHaveBeenCalledWith(mockPayload)
 		expect(opened).not.toHaveBeenCalled()

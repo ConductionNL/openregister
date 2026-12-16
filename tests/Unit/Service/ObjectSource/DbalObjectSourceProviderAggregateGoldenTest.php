@@ -21,7 +21,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
@@ -239,11 +239,11 @@ class DbalObjectSourceProviderAggregateGoldenTest extends TestCase {
 		$source->setType(($setup['sourceType'] ?? 'database'));
 		$source->setAuthConfig(['driver' => ($setup['driver'] ?? 'pdo_sqlite'), 'path' => ($setup['path'] ?? self::$dbPath)]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
 		if (($setup['sourceFails'] ?? false) === true) {
-			$sourceMapper->method('findForSystem')->willThrowException(new \RuntimeException('source table gone'));
+			$sourceMapper->method('forSystem')->willThrowException(new \RuntimeException('source table gone'));
 		} else {
-			$sourceMapper->method('findForSystem')->willReturn($source);
+			$sourceMapper->method('forSystem')->willReturn($source);
 		}
 
 		$factory = $this->createMock(DbalConnectionFactory::class);
@@ -290,7 +290,7 @@ class DbalObjectSourceProviderAggregateGoldenTest extends TestCase {
 		};
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: $factory,
 			logger: $logger
 		);

@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerLedgerEntry
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowTimerLedgerEntryTest extends TestCase {
 

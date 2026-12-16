@@ -18,7 +18,10 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/AccountCircle.vue', () => ({}))
 jest.mock('vue-material-design-icons/AccountMinus.vue', () => ({}))
@@ -36,7 +39,6 @@ jest.mock('../../components/tabs/AppTabs.vue', () => ({}))
 jest.mock('./RemoveUserDialog.vue', () => ({}))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn() }))
 
-
 const { canChangeSpecialRights } = EditOrganisation.computed
 
 /**
@@ -53,19 +55,27 @@ function may(organisationItem, user) {
 
 describe('EditOrganisation — who may change special rights', () => {
 	it('lets the owner change them', () => {
-		expect(may({ uuid: 'org-1', owner: 'anna' }, { uid: 'anna', isAdmin: false })).toBe(true)
+		expect(
+			may({ uuid: 'org-1', owner: 'anna' }, { uid: 'anna', isAdmin: false }),
+		).toBe(true)
 	})
 
 	it('lets an administrator change them', () => {
-		expect(may({ uuid: 'org-1', owner: 'anna' }, { uid: 'root', isAdmin: true })).toBe(true)
+		expect(
+			may({ uuid: 'org-1', owner: 'anna' }, { uid: 'root', isAdmin: true }),
+		).toBe(true)
 	})
 
 	it('shows them read-only to a member who is not the owner', () => {
-		expect(may({ uuid: 'org-1', owner: 'anna' }, { uid: 'bram', isAdmin: false })).toBe(false)
+		expect(
+			may({ uuid: 'org-1', owner: 'anna' }, { uid: 'bram', isAdmin: false }),
+		).toBe(false)
 	})
 
 	it('shows them read-only on an organisation without an owner', () => {
-		expect(may({ uuid: 'org-1', owner: '' }, { uid: 'bram', isAdmin: false })).toBe(false)
+		expect(
+			may({ uuid: 'org-1', owner: '' }, { uid: 'bram', isAdmin: false }),
+		).toBe(false)
 	})
 
 	it('lets the creator of a new organisation set them', () => {

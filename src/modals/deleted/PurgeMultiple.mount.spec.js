@@ -12,12 +12,25 @@ jest.mock('../../store/store.js', () => {
 	const { reactive } = require('vue')
 	return {
 		__esModule: true,
-		deletedStore: reactive({ selectedForBulkAction: [], permanentlyDeleteMultiple: jest.fn(), clearSelectedForBulkAction: jest.fn() }),
-		navigationStore: reactive({ dialog: 'permanentlyDeleteMultiple', setDialog: jest.fn() }),
+		deletedStore: reactive({
+			selectedForBulkAction: [],
+			permanentlyDeleteMultiple: jest.fn(),
+			clearSelectedForBulkAction: jest.fn(),
+		}),
+		navigationStore: reactive({
+			dialog: 'permanentlyDeleteMultiple',
+			setDialog: jest.fn(),
+		}),
 	}
 })
-jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { emit: jest.fn() } }))
-jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({ __esModule: true, default: { template: '<i class="trash" />' } }))
+jest.mock('../../eventBus.js', () => ({
+	__esModule: true,
+	default: { emit: jest.fn() },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { template: '<i class="trash" />' },
+}))
 // The shared review dialog has its own specs; a stand-in exposes the props this
 // dialog passes and raises the events it listens to.
 jest.mock('./BulkSelectionDialog.vue', () => ({
@@ -72,12 +85,20 @@ describe('PurgeMultiple (mounted)', () => {
 	})
 
 	it('submit purges the selected ids and reports the count', async () => {
-		deletedStore.permanentlyDeleteMultiple.mockResolvedValue({ deleted: 2, failed: 0 })
+		deletedStore.permanentlyDeleteMultiple.mockResolvedValue({
+			deleted: 2,
+			failed: 0,
+		})
 		const wrapper = mount(PurgeMultiple)
 		dialog(wrapper).vm.$emit('submit')
 		await flushPromises()
-		expect(deletedStore.permanentlyDeleteMultiple).toHaveBeenCalledWith(['a', 'b'])
-		expect(dialog(wrapper).vm.$attrs.successMessage).toBe('Successfully permanently deleted 2 objects')
+		expect(deletedStore.permanentlyDeleteMultiple).toHaveBeenCalledWith([
+			'a',
+			'b',
+		])
+		expect(dialog(wrapper).vm.$attrs.successMessage).toBe(
+			'Successfully permanently deleted 2 objects',
+		)
 	})
 
 	it('close closes the dialog', () => {

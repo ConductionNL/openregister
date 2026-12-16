@@ -82,12 +82,12 @@ class TransitionEngineProviderWriteTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->actions = new LifecycleActionContext();
 
-		$this->engine = new TransitionEngine(
+		$this->engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new LifecycleWriteBoundary($this->actions), $this->registry),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $this->appConfig(), $this->logger),
 			$this->permission()
-		);
+		));
 	}//end setUp()
 
 	/**
@@ -334,12 +334,12 @@ class TransitionEngineProviderWriteTest extends TestCase {
 		$serverContainer = $this->createMock(\OCP\IServerContainer::class);
 		$serverContainer->method('get')->willThrowException($notFound);
 
-		$engine = new TransitionEngine(
+		$engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new LifecycleWriteBoundary(new LifecycleActionContext()), new LifecycleActionProviderRegistry(new \OCA\OpenRegister\Service\Lifecycle\ContainerLookup($container, $serverContainer, $this->logger))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $this->appConfig(), $this->logger),
 			$this->permission()
-		);
+		));
 
 		$this->wire($this->caseObject(), $this->providerAnnotation());
 

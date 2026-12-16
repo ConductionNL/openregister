@@ -144,13 +144,16 @@ function useEndpointReads(state: TEndpointState) {
 			throw new Error('Endpoint ID is required for testing')
 		}
 
-		return fetch(`${apiEndpoint}/${item.id}/test`, withRequestToken({
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({ data: testData }),
-		}))
+		return fetch(
+			`${apiEndpoint}/${item.id}/test`,
+			withRequestToken({
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({ data: testData }),
+			}),
+		)
 			.then((response) => {
 				return response.json().then((data) => {
 					if (!response.ok) {
@@ -181,10 +184,7 @@ function useEndpointReads(state: TEndpointState) {
  * @param refreshEndpointList - The list refresh
  * @return The write actions
  */
-function useEndpointWrites(
-	state: TEndpointState,
-	refreshEndpointList: () => void,
-) {
+function useEndpointWrites(state: TEndpointState, refreshEndpointList: () => void) {
 	/**
 	 * Send an endpoint to the API, then make the answer the active item and
 	 * refresh the list.
@@ -196,13 +196,16 @@ function useEndpointWrites(
 	 */
 	const saveEndpoint = (method: keyof typeof SAVES, item: TEndpointItem) => {
 		const save = SAVES[method]
-		return fetch(save.url(item), withRequestToken({
-			method,
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify(item),
-		}))
+		return fetch(
+			save.url(item),
+			withRequestToken({
+				method,
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(item),
+			}),
+		)
 			.then((response) => {
 				if (!response.ok) {
 					throw new Error(`Failed to ${save.verb} endpoint`)
@@ -252,15 +255,21 @@ function useEndpointWrites(
 			throw new Error('Endpoint ID is required for deletion')
 		}
 
-		return fetch(`${apiEndpoint}/${item.id}`, withRequestToken({
-			method: 'DELETE',
-		}))
+		return fetch(
+			`${apiEndpoint}/${item.id}`,
+			withRequestToken({
+				method: 'DELETE',
+			}),
+		)
 			.then((response) => {
 				if (!response.ok) {
 					throw new Error('Failed to delete endpoint')
 				}
 				// Clear the active item if it was the deleted one.
-				if (state.endpointItem.value && state.endpointItem.value.id === item.id) {
+				if (
+					state.endpointItem.value
+					&& state.endpointItem.value.id === item.id
+				) {
 					state.setEndpointItem(null)
 				}
 				refreshEndpointList()

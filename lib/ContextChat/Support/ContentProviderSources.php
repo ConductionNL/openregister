@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\ContextChat\Support;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 
@@ -57,11 +57,11 @@ final readonly class ContentProviderSources {
 	/**
 	 * Take the lookups from the schema catalog.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register, schema and magic-table mappers.
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
-	public function __construct(SchemaCatalogInterface $catalog) {
+	public function __construct(RegisterSchemaCatalogInterface $catalog) {
 		$this->schemaMapper = $catalog->schemas();
 		$this->registerMapper = $catalog->registers();
 		$this->magicMapper = $catalog->tables();

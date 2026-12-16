@@ -74,6 +74,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Archival\DecidedEntry
  * @uses \OCA\OpenRegister\Service\Archival\ReviewAnswer
  * @uses \OCA\OpenRegister\Service\Archival\ReviewerAnswer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArchivalControllerAcknowledgeConflictsTest extends TestCase {
 

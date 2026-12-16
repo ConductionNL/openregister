@@ -56,6 +56,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
  * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
  * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FederatedStoreCatalogTest extends TestCase {
 	/** @var ShareableConfigTypeRegistry&MockObject */

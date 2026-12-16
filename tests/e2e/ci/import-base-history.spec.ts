@@ -34,10 +34,15 @@ const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 
 const API = '/index.php/apps/openregister/api'
 
-const FIXTURE = readFileSync(join(__dirname, '../../Fixtures/import/baserow-meldingen-statushistorie.json'))
+const FIXTURE = readFileSync(
+	join(__dirname, '../../Fixtures/import/baserow-meldingen-statushistorie.json'),
+)
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -49,10 +54,16 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 }
 
 test.describe('a history table becomes the audit trail', () => {
-	test.use({ storageState: join(__dirname, '..', '.auth', 'admin.json'), viewport: { width: 1440, height: 1100 } })
+	test.use({
+		storageState: join(__dirname, '..', '.auth', 'admin.json'),
+		viewport: { width: 1440, height: 1100 },
+	})
 
 	let admin: APIRequestContext
-	let written: { register: number | null, schemas: Record<string, number> } = { register: null, schemas: {} }
+	let written: { register: number | null; schemas: Record<string, number> } = {
+		register: null,
+		schemas: {},
+	}
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
@@ -63,11 +74,17 @@ test.describe('a history table becomes the audit trail', () => {
 			if (written.register === null) {
 				continue
 			}
-			const listing = await admin.get(`${API}/objects/${written.register}/${schemaId}?_limit=200`)
+			const listing = await admin.get(
+				`${API}/objects/${written.register}/${schemaId}?_limit=200`,
+			)
 			if (listing.ok()) {
-				for (const object of ((await listing.json()).results ?? []) as Array<Record<string, any>>) {
+				for (const object of ((await listing.json()).results ?? []) as Array<
+					Record<string, any>
+				>) {
 					const uuid = String(object['@self']?.id ?? object.id)
-					await admin.delete(`${API}/objects/${written.register}/${schemaId}/${uuid}`)
+					await admin.delete(
+						`${API}/objects/${written.register}/${schemaId}/${uuid}`,
+					)
 					await admin.delete(`${API}/deleted/${uuid}?force=true`)
 				}
 			}
@@ -79,16 +96,31 @@ test.describe('a history table becomes the audit trail', () => {
 		await admin.dispose()
 	})
 
-	test('step 2 names the history table, the task counts its entries, the record carries them', async ({ page }) => {
+	test('step 2 names the history table, the task counts its entries, the record carries them', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
-		await page.goto('/index.php/apps/openregister/registers', { waitUntil: 'domcontentloaded' })
-		await page.getByRole('button', { name: /^Actions$/ }).first().click()
+		await page.goto('/index.php/apps/openregister/registers', {
+			waitUntil: 'domcontentloaded',
+		})
+		await page
+			.getByRole('button', { name: /^Actions$/ })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: 'Import' }).click()
 		await page.getByText('Import a whole base', { exact: true }).click()
 		await page.locator('[data-test="base-product-baserow"]').click()
-		await page.locator('[data-test="base-file"]').setInputFiles({ name: 'meldingbeheer.json', mimeType: 'application/json', buffer: FIXTURE })
+		await page.locator('[data-test="base-file"]').setInputFiles({
+			name: 'meldingbeheer.json',
+			mimeType: 'application/json',
+			buffer: FIXTURE,
+		})
 
-		const read = page.waitForResponse((response) => response.url().includes('/import-previews/base') && response.request().method() === 'POST')
+		const read = page.waitForResponse(
+			(response) =>
+				response.url().includes('/import-previews/base')
+				&& response.request().method() === 'POST',
+		)
 		await page.locator('[data-test="base-read"]').click()
 		const plan = await (await read).json()
 
@@ -97,55 +129,112 @@ test.describe('a history table becomes the audit trail', () => {
 		await expect(history.nth(0)).toHaveText('Statushistorie')
 		await expect(history.nth(1)).toHaveText('skipped')
 		await expect(history.nth(2)).toHaveText('3')
-		await expect(page.locator('[data-test="base-history-Statushistorie"]')).toHaveText('becomes audit trail on Meldingen')
+		await expect(
+			page.locator('[data-test="base-history-Statushistorie"]'),
+		).toHaveText('becomes audit trail on Meldingen')
 		// No type is proposed for it, and the back link "Meldingen" has to it is not a relation.
-		await expect(page.locator('[data-test="base-table-Meldingen"] td').nth(1)).toHaveText('Meldingen (new)')
-		await expect(page.locator('[data-test="base-table-Meldingen"]')).not.toContainText('becomes a relation')
-		await expect(page.locator('[data-test="base-proposal"]')).not.toContainText('Statushistorie (new)')
+		await expect(
+			page.locator('[data-test="base-table-Meldingen"] td').nth(1),
+		).toHaveText('Meldingen (new)')
+		await expect(
+			page.locator('[data-test="base-table-Meldingen"]'),
+		).not.toContainText('becomes a relation')
+		await expect(page.locator('[data-test="base-proposal"]')).not.toContainText(
+			'Statushistorie (new)',
+		)
 		expect(Object.keys(plan.proposal?.schemas ?? {})).toEqual(['Meldingen'])
-		await page.screenshot({ path: test.info().outputPath('whole-base-history-step-2.png') })
+		await page.screenshot({
+			path: test.info().outputPath('whole-base-history-step-2.png'),
+		})
 
-		const confirmed = page.waitForResponse((response) => response.url().includes('/import-previews/base/confirm'))
+		const confirmed = page.waitForResponse((response) =>
+			response.url().includes('/import-previews/base/confirm'),
+		)
 		await page.locator('[data-test="base-confirm"]').click()
 		const job = await (await confirmed).json()
 		const deadline = Date.now() + 120_000
-		while (Date.now() < deadline && !(await page.locator('[data-test="base-progress"]').innerText()).includes('Completed')) {
+		while (
+			Date.now() < deadline
+			&& !(
+				await page.locator('[data-test="base-progress"]').innerText()
+			).includes('Completed')
+		) {
 			await admin.get('/cron.php')
 			await page.waitForTimeout(2_000)
 		}
-		await expect(page.locator('[data-test="base-progress"]')).toContainText('Completed')
+		await expect(page.locator('[data-test="base-progress"]')).toContainText(
+			'Completed',
+		)
 
 		// The task names per history table how many entries were written and how many rows were skipped.
 		const outcome = page.locator('[data-test="base-outcome-Statushistorie"]')
 		await expect(outcome).toContainText('2 records')
 		await expect(outcome).toContainText('becomes audit trail on Meldingen')
 		await expect(outcome).toContainText('Not imported: 1')
-		await expect(page.locator('[data-test="base-outcome-Meldingen"]')).toContainText('2 records')
-		await page.screenshot({ path: test.info().outputPath('whole-base-history-task.png') })
+		await expect(
+			page.locator('[data-test="base-outcome-Meldingen"]'),
+		).toContainText('2 records')
+		await page.screenshot({
+			path: test.info().outputPath('whole-base-history-task.png'),
+		})
 
 		const done = await (await admin.get(`${API}/bulk-jobs/${job.id}`)).json()
 		written = { register: done.report.register, schemas: done.report.schemas }
 		expect(Object.keys(written.schemas)).toEqual(['Meldingen'])
-		expect(done.report.history).toEqual([expect.objectContaining({ table: 'Statushistorie', parent: 'Meldingen', entries: 2, skipped: 1 })])
+		expect(done.report.history).toEqual([
+			expect.objectContaining({
+				table: 'Statushistorie',
+				parent: 'Meldingen',
+				entries: 2,
+				skipped: 1,
+			}),
+		])
 
 		// Every history row of "Losse stoeptegel" is one audit trail entry on that record, with its values and source table.
-		const listing = await (await admin.get(`${API}/objects/${written.register}/${written.schemas.Meldingen}?_limit=50`)).json()
+		const listing = await (
+			await admin.get(
+				`${API}/objects/${written.register}/${written.schemas.Meldingen}?_limit=50`,
+			)
+		).json()
 		const meldingen = listing.results as Array<Record<string, any>>
-		expect(meldingen.map((object) => object.omschrijving).sort()).toEqual(['Kapotte lantaarnpaal', 'Losse stoeptegel'])
-		const tegel = meldingen.find((object) => object.omschrijving === 'Losse stoeptegel')
+		expect(meldingen.map((object) => object.omschrijving).sort()).toEqual([
+			'Kapotte lantaarnpaal',
+			'Losse stoeptegel',
+		])
+		const tegel = meldingen.find(
+			(object) => object.omschrijving === 'Losse stoeptegel',
+		)
 		const uuid = String(tegel?.['@self']?.id ?? tegel?.id)
-		const trail = await (await admin.get(`${API}/objects/${written.register}/${written.schemas.Meldingen}/${uuid}/audit-trails?_limit=100`)).json()
-		const entries = ((trail.results ?? trail) as Array<Record<string, any>>).filter((entry) => entry.action === 'import.history')
+		const trail = await (
+			await admin.get(
+				`${API}/objects/${written.register}/${written.schemas.Meldingen}/${uuid}/audit-trails?_limit=100`,
+			)
+		).json()
+		const entries = (
+			(trail.results ?? trail) as Array<Record<string, any>>
+		).filter((entry) => entry.action === 'import.history')
 		expect(entries).toHaveLength(2)
-		const statuses = entries.map((entry) => JSON.stringify(entry.changed ?? entry.context ?? entry)).join(' ')
+		const statuses = entries
+			.map((entry) => JSON.stringify(entry.changed ?? entry.context ?? entry))
+			.join(' ')
 		expect(statuses).toContain('Ontvangen')
 		expect(statuses).toContain('In behandeling')
 		expect(statuses).toContain('Statushistorie')
 		expect(statuses).not.toContain('Afgehandeld')
 
 		// The other melding has no history rows, so no entries.
-		const lamp = meldingen.find((object) => object.omschrijving === 'Kapotte lantaarnpaal')
-		const lampTrail = await (await admin.get(`${API}/objects/${written.register}/${written.schemas.Meldingen}/${String(lamp?.['@self']?.id ?? lamp?.id)}/audit-trails?_limit=100`)).json()
-		expect(((lampTrail.results ?? lampTrail) as Array<Record<string, any>>).filter((entry) => entry.action === 'import.history')).toHaveLength(0)
+		const lamp = meldingen.find(
+			(object) => object.omschrijving === 'Kapotte lantaarnpaal',
+		)
+		const lampTrail = await (
+			await admin.get(
+				`${API}/objects/${written.register}/${written.schemas.Meldingen}/${String(lamp?.['@self']?.id ?? lamp?.id)}/audit-trails?_limit=100`,
+			)
+		).json()
+		expect(
+			((lampTrail.results ?? lampTrail) as Array<Record<string, any>>).filter(
+				(entry) => entry.action === 'import.history',
+			),
+		).toHaveLength(0)
 	})
 })

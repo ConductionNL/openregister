@@ -219,4 +219,52 @@ class MagicMapperSchemaOwnershipTest extends TestCase {
 		$this->assertSame([], $ownership['schemaToRegisterId']);
 		$this->assertSame([], $ownership['registers']);
 	}//end testAFailingMembershipLookupAnswersAnEmptyMap()
+
+	/**
+	 * When two filtered registers list the same schema, the first one loaded
+	 * keeps it; both registers are still loaded.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstFilteredRegisterKeepsASharedSchema(): void {
+		$this->registerMapper->method('find')->willReturnCallback(
+			fn (int $id): Register => $this->register($id, ($id === 7 ? [4306, 4307] : [4307, 4308]))
+		);
+
+		$ownership = $this->resolve([7, 9]);
+
+		$this->assertSame([4306 => 7, 4307 => 7, 4308 => 9], $ownership['schemaToRegisterId']);
+		$this->assertSame([7, 9], array_keys($ownership['registers']));
+		$this->assertSame([7, 9], array_keys($ownership['registersCache']));
+	}//end testTheFirstFilteredRegisterKeepsASharedSchema()
+
+	/**
+	 * In the membership table, the first row claiming a schema keeps it, and a
+	 * row whose schemas are not a JSON array claims nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheFirstMembershipRowKeepsASharedSchemaAndABrokenRowClaimsNothing(): void {
+		$rows = [
+			['id' => 7, 'schemas' => '[4306, 4307]'],
+			['id' => 8, 'schemas' => 'not json'],
+			['id' => 9, 'schemas' => '[4307, 4308]'],
+		];
+
+		$result = $this->createMock(IResult::class);
+		$result->method('fetch')->willReturnOnConsecutiveCalls($rows[0], $rows[1], $rows[2], false);
+		$result->expects($this->once())->method('closeCursor');
+
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
+		$queryBuilder->method('select')->willReturnSelf();
+		$queryBuilder->method('from')->willReturnSelf();
+		$queryBuilder->method('executeQuery')->willReturn($result);
+		$this->db->method('getQueryBuilder')->willReturn($queryBuilder);
+
+		$ownership = $this->resolve([]);
+
+		$this->assertSame([4306 => 7, 4307 => 7, 4308 => 9], $ownership['schemaToRegisterId']);
+		$this->assertSame([], $ownership['registers']);
+		$this->assertSame([], $ownership['registersCache']);
+	}//end testTheFirstMembershipRowKeepsASharedSchemaAndABrokenRowClaimsNothing()
 }//end class

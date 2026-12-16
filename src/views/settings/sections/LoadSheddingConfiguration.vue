@@ -31,7 +31,12 @@
 				type="switch"
 				:disabled="loading || saving"
 				@update:modelValue="values.pressureEnabled = $event">
-				{{ t('openregister', 'Refuse heavy requests under database pressure') }}
+				{{
+					t(
+						'openregister',
+						'Refuse heavy requests under database pressure',
+					)
+				}}
 			</NcCheckboxRadioSwitch>
 
 			<fieldset
@@ -55,9 +60,7 @@
 
 			<NcButton variant="primary" :disabled="loading || saving" @click="save">
 				{{
-					saving
-						? t('openregister', 'Saving…')
-						: t('openregister', 'Save')
+					saving ? t('openregister', 'Saving…') : t('openregister', 'Save')
 				}}
 			</NcButton>
 		</template>
@@ -80,11 +83,35 @@ function breakerGroup() {
 		id: 'breaker',
 		label: t('openregister', 'Dependency breakers'),
 		fields: [
-			{ name: 'breakerMinCalls', label: t('openregister', 'Calls a breaker needs before it can open') },
-			{ name: 'breakerMinFailures', label: t('openregister', 'Failures a breaker needs before it can open') },
-			{ name: 'breakerFailurePercent', label: t('openregister', 'Share of failed calls that opens a breaker (%)') },
-			{ name: 'breakerCoolDown', label: t('openregister', 'First wait before a trial call (seconds)') },
-			{ name: 'breakerMaxCoolDown', label: t('openregister', 'Longest wait before a trial call (seconds)') },
+			{
+				name: 'breakerMinCalls',
+				label: t('openregister', 'Calls a breaker needs before it can open'),
+			},
+			{
+				name: 'breakerMinFailures',
+				label: t(
+					'openregister',
+					'Failures a breaker needs before it can open',
+				),
+			},
+			{
+				name: 'breakerFailurePercent',
+				label: t(
+					'openregister',
+					'Share of failed calls that opens a breaker (%)',
+				),
+			},
+			{
+				name: 'breakerCoolDown',
+				label: t('openregister', 'First wait before a trial call (seconds)'),
+			},
+			{
+				name: 'breakerMaxCoolDown',
+				label: t(
+					'openregister',
+					'Longest wait before a trial call (seconds)',
+				),
+			},
 		],
 	}
 }
@@ -99,10 +126,34 @@ function pressureGroup() {
 		id: 'pressure',
 		label: t('openregister', 'Database pressure'),
 		fields: [
-			{ name: 'pressureMinRequests', label: t('openregister', 'Requests needed before pressure is judged') },
-			{ name: 'pressureSlowMs', label: t('openregister', 'A request counts as slow after (milliseconds)') },
-			{ name: 'pressureSlowPercent', label: t('openregister', 'Share of slow requests that means pressure (%)') },
-			{ name: 'pressureErrorPercent', label: t('openregister', 'Share of database errors that means pressure (%)') },
+			{
+				name: 'pressureMinRequests',
+				label: t(
+					'openregister',
+					'Requests needed before pressure is judged',
+				),
+			},
+			{
+				name: 'pressureSlowMs',
+				label: t(
+					'openregister',
+					'A request counts as slow after (milliseconds)',
+				),
+			},
+			{
+				name: 'pressureSlowPercent',
+				label: t(
+					'openregister',
+					'Share of slow requests that means pressure (%)',
+				),
+			},
+			{
+				name: 'pressureErrorPercent',
+				label: t(
+					'openregister',
+					'Share of database errors that means pressure (%)',
+				),
+			},
 		],
 	}
 }
@@ -189,12 +240,18 @@ export default {
 		helperOf(name) {
 			if (this.invalid.includes(name)) {
 				const { min, max } = this.boundsOf(name)
-				return t('openregister', 'Must be a whole number from {min} to {max}.', { min, max })
+				return t(
+					'openregister',
+					'Must be a whole number from {min} to {max}.',
+					{ min, max },
+				)
 			}
 
 			return this.defaults[name] === undefined
 				? ''
-				: t('openregister', 'Default: {value}', { value: this.defaults[name] })
+				: t('openregister', 'Default: {value}', {
+						value: this.defaults[name],
+					})
 		},
 
 		/**
@@ -209,10 +266,12 @@ export default {
 				.filter((name) => {
 					const value = Number(this.values[name])
 					const { min, max } = this.boundsOf(name)
-					return String(this.values[name] ?? '').trim() === ''
+					return (
+						String(this.values[name] ?? '').trim() === ''
 						|| Number.isInteger(value) === false
 						|| value < min
 						|| value > max
+					)
 				})
 		},
 
@@ -232,7 +291,9 @@ export default {
 			}
 
 			try {
-				const stored = await this.settingsStore.updateLoadSheddingSettings(this.payload())
+				const stored = await this.settingsStore.updateLoadSheddingSettings(
+					this.payload(),
+				)
 				this.keepStored(stored)
 			} catch {
 				// The store has already shown the server's refusal; the form keeps what was typed.
@@ -245,7 +306,9 @@ export default {
 		 * @return {object} The settings to store.
 		 */
 		payload() {
-			const payload = { pressureEnabled: this.values.pressureEnabled !== false }
+			const payload = {
+				pressureEnabled: this.values.pressureEnabled !== false,
+			}
 			for (const group of this.groups) {
 				for (const field of group.fields) {
 					payload[field.name] = Number(this.values[field.name])

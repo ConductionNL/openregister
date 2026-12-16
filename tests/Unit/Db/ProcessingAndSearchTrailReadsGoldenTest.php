@@ -49,6 +49,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailPage
  * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ProcessingAndSearchTrailReadsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

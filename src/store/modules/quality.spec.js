@@ -92,7 +92,7 @@ describe('Quality Store', () => {
 			})
 
 			const store = useQualityStore()
-			await store.fetchLowQualityObjects('16', '1207')
+			await store.fetchLowQualityObjects({ register: '16', schema: '1207' })
 
 			expect(store.lowQualityObjects).toHaveLength(1)
 			expect(store.lowQualityTotal).toBe(1)
@@ -120,7 +120,7 @@ describe('Quality Store', () => {
 			})
 
 			const store = useQualityStore()
-			await store.fetchDuplicates('16', '1207')
+			await store.fetchDuplicates({ register: '16', schema: '1207' })
 
 			expect(store.duplicates).toEqual([
 				{ objectA: 'a', objectB: 'b', score: 0.9, matchedOn: ['email'] },
@@ -212,11 +212,11 @@ describe('Quality Store', () => {
 			axios.post.mockResolvedValueOnce({ data: operation })
 
 			const store = useQualityStore()
-			const result = await store.executeMerge(
-				'obj-a',
-				'obj-b',
-				'duplicate-confirmed',
-			)
+			const result = await store.executeMerge({
+				from: 'obj-a',
+				into: 'obj-b',
+				reason: 'duplicate-confirmed',
+			})
 
 			expect(axios.post).toHaveBeenCalledWith(
 				expect.stringContaining('/objects/merge/execute'),
@@ -230,7 +230,7 @@ describe('Quality Store', () => {
 			const store = useQualityStore()
 
 			await expect(
-				store.executeMerge('obj-a', 'obj-b', 'reason'),
+				store.executeMerge({ from: 'obj-a', into: 'obj-b', reason: 'reason' }),
 			).rejects.toBeTruthy()
 			expect(store.error).toBe('boom')
 		})
@@ -283,12 +283,11 @@ describe('Quality Store', () => {
 			axios.post.mockResolvedValueOnce({ data: recomputed })
 
 			const store = useQualityStore()
-			const result = await store.setAttributeOverride(
-				'obj-1',
-				'legalName',
-				'Steward Co',
-				'Confirmed with client',
-			)
+			const result = await store.setAttributeOverride('obj-1', {
+				attribute: 'legalName',
+				value: 'Steward Co',
+				rationale: 'Confirmed with client',
+			})
 
 			expect(axios.post).toHaveBeenCalledWith(
 				expect.stringContaining('/objects/survivorship/obj-1/override'),
@@ -308,7 +307,10 @@ describe('Quality Store', () => {
 			const store = useQualityStore()
 
 			await expect(
-				store.setAttributeOverride('obj-1', 'legalName', 'Steward Co'),
+				store.setAttributeOverride('obj-1', {
+					attribute: 'legalName',
+					value: 'Steward Co',
+				}),
 			).rejects.toBeTruthy()
 			expect(store.error).toBe('Forbidden')
 		})
@@ -403,7 +405,7 @@ describe('Quality Store', () => {
 			axios.patch.mockResolvedValueOnce({ data: recomputed })
 
 			const store = useQualityStore()
-			const result = await store.touchObject('16', '1207', 'obj-1')
+			const result = await store.touchObject({ register: '16', schema: '1207', id: 'obj-1' })
 
 			expect(axios.patch).toHaveBeenCalledWith(
 				expect.stringContaining('/objects/16/1207/obj-1'),
@@ -417,7 +419,7 @@ describe('Quality Store', () => {
 			const store = useQualityStore()
 
 			await expect(
-				store.touchObject('16', '1207', 'obj-1'),
+				store.touchObject({ register: '16', schema: '1207', id: 'obj-1' }),
 			).rejects.toBeTruthy()
 			expect(store.error).toBe('boom')
 		})

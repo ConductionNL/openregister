@@ -54,7 +54,11 @@ describe('settleConfirmRequest', () => {
 			Promise.resolve({ response: { ok: false } }),
 			'Failed',
 		)
-		expect(dialog).toMatchObject({ success: false, error: false, loading: false })
+		expect(dialog).toMatchObject({
+			success: false,
+			error: false,
+			loading: false,
+		})
 		expect(dialog.closeModalTimeout).toBeNull()
 		jest.runAllTimers()
 		expect(dialog.closeDialog).not.toHaveBeenCalled()
@@ -62,8 +66,16 @@ describe('settleConfirmRequest', () => {
 
 	it("shows the error's message, or the fallback without one", async () => {
 		const dialog = makeDialog()
-		await settleConfirmRequest(dialog, Promise.reject(new Error('Gone')), 'Failed')
-		expect(dialog).toMatchObject({ success: false, error: 'Gone', loading: false })
+		await settleConfirmRequest(
+			dialog,
+			Promise.reject(new Error('Gone')),
+			'Failed',
+		)
+		expect(dialog).toMatchObject({
+			success: false,
+			error: 'Gone',
+			loading: false,
+		})
 		await settleConfirmRequest(dialog, Promise.reject(new Error('')), 'Failed')
 		expect(dialog.error).toBe('Failed')
 	})

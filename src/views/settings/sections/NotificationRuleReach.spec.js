@@ -18,7 +18,8 @@ jest.mock('../../../components/shared/SettingsSection.vue', () => ({
 	default: {
 		name: 'SettingsSection',
 		props: ['name', 'description'],
-		template: '<section><h2>{{ name }}</h2><p class="description">{{ description }}</p><slot /></section>',
+		template:
+			'<section><h2>{{ name }}</h2><p class="description">{{ description }}</p><slot /></section>',
 	},
 }))
 
@@ -33,7 +34,11 @@ async function section(answer) {
 	const wrapper = mount(NotificationRuleReach, {
 		global: {
 			mocks: {
-				t: (app, text, vars = {}) => Object.entries(vars).reduce((out, [k, v]) => out.replace(`{${k}}`, v), text),
+				t: (app, text, vars = {}) =>
+					Object.entries(vars).reduce(
+						(out, [k, v]) => out.replace(`{${k}}`, v),
+						text,
+					),
 			},
 		},
 	})
@@ -49,40 +54,66 @@ describe('notification rule reach section', () => {
 	it('reads the reach record from the administrator endpoint', async () => {
 		await section(() => Promise.resolve({ data: { rulesReachingNobody: [] } }))
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/notification-rule-reach')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/notification-rule-reach',
+		)
 	})
 
 	it('names each rule that reached nobody with how often and when last', async () => {
-		const wrapper = await section(() => Promise.resolve({
-			data: {
-				rulesReachingNobody: [
-					{ rule: 'case-assigned', occurrences: 12, lastSeen: '2023-11-14T22:13:20Z' },
-					{ rule: 'task-due', occurrences: 1, lastSeen: '2023-11-13T08:00:00Z' },
-				],
-			},
-		}))
+		const wrapper = await section(() =>
+			Promise.resolve({
+				data: {
+					rulesReachingNobody: [
+						{
+							rule: 'case-assigned',
+							occurrences: 12,
+							lastSeen: '2023-11-14T22:13:20Z',
+						},
+						{
+							rule: 'task-due',
+							occurrences: 1,
+							lastSeen: '2023-11-13T08:00:00Z',
+						},
+					],
+				},
+			}),
+		)
 
 		const rules = wrapper.findAll('.rule-reach__rule')
 		expect(rules).toHaveLength(2)
 		expect(rules[0].find('.rule-reach__name').text()).toBe('case-assigned')
 		expect(rules[0].text()).toContain('Times reached nobody: 12.')
-		expect(rules[0].text()).toContain(new Date('2023-11-14T22:13:20Z').toLocaleString())
+		expect(rules[0].text()).toContain(
+			new Date('2023-11-14T22:13:20Z').toLocaleString(),
+		)
 		expect(rules[1].find('.rule-reach__name').text()).toBe('task-due')
-		expect(wrapper.text()).not.toContain('Every notification rule reached at least one recipient.')
+		expect(wrapper.text()).not.toContain(
+			'Every notification rule reached at least one recipient.',
+		)
 	})
 
 	it('says every rule reached somebody when the record is empty', async () => {
-		const wrapper = await section(() => Promise.resolve({ data: { rulesReachingNobody: [], needsAPerson: false } }))
+		const wrapper = await section(() =>
+			Promise.resolve({
+				data: { rulesReachingNobody: [], needsAPerson: false },
+			}),
+		)
 
 		expect(wrapper.findAll('.rule-reach__rule')).toHaveLength(0)
-		expect(wrapper.text()).toContain('Every notification rule reached at least one recipient.')
+		expect(wrapper.text()).toContain(
+			'Every notification rule reached at least one recipient.',
+		)
 	})
 
 	it('says it could not read the record rather than claiming all is well', async () => {
 		const wrapper = await section(() => Promise.reject(new Error('403')))
 
-		expect(wrapper.text()).toContain('Could not load which notification rules reached nobody.')
-		expect(wrapper.text()).not.toContain('Every notification rule reached at least one recipient.')
+		expect(wrapper.text()).toContain(
+			'Could not load which notification rules reached nobody.',
+		)
+		expect(wrapper.text()).not.toContain(
+			'Every notification rule reached at least one recipient.',
+		)
 	})
 
 	it('shows it is loading until the record arrives', async () => {
@@ -92,13 +123,19 @@ describe('notification rule reach section', () => {
 	})
 
 	it('treats a malformed answer as an empty record', async () => {
-		const wrapper = await section(() => Promise.resolve({ data: { rulesReachingNobody: 'nope' } }))
+		const wrapper = await section(() =>
+			Promise.resolve({ data: { rulesReachingNobody: 'nope' } }),
+		)
 
 		expect(wrapper.findAll('.rule-reach__rule')).toHaveLength(0)
-		expect(wrapper.text()).toContain('Every notification rule reached at least one recipient.')
+		expect(wrapper.text()).toContain(
+			'Every notification rule reached at least one recipient.',
+		)
 	})
 
 	it('shows an unreadable time as it was given', () => {
-		expect(NotificationRuleReach.methods.formatDate('not a date')).toBe('not a date')
+		expect(NotificationRuleReach.methods.formatDate('not a date')).toBe(
+			'not a date',
+		)
 	})
 })

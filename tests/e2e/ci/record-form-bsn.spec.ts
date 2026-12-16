@@ -40,25 +40,41 @@ async function stored(): Promise<Record<string, any>> {
 
 /** Open the record's page and its edit dialog. */
 async function openEditDialog(page: Page): Promise<Locator> {
-	await page.goto(`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`)
+	await page.goto(
+		`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`,
+	)
 	await page.getByRole('button', { name: 'Actions' }).last().click()
 	await page.getByRole('menuitem', { name: 'Edit' }).click()
 	const dialog = page.getByRole('dialog', { name: new RegExp(TITLE) })
-	await expect(dialog.getByRole('tab', { name: 'Properties' })).toBeVisible({ timeout: 30_000 })
-	await expect(dialog.locator('tr').filter({ has: page.locator('span[title="Property: naam"]') })).toContainText(TITLE)
+	await expect(dialog.getByRole('tab', { name: 'Properties' })).toBeVisible({
+		timeout: 30_000,
+	})
+	await expect(
+		dialog
+			.locator('tr')
+			.filter({ has: page.locator('span[title="Property: naam"]') }),
+	).toContainText(TITLE)
 	await page.waitForLoadState('networkidle')
 	return dialog
 }
 
 /** Type a value into the BSN row, save, and expect the refusal on screen. */
-async function saveRefused(page: Page, dialog: Locator, value: string): Promise<void> {
-	const row = dialog.locator('tr').filter({ has: page.locator('span[title="Property: bsn"]') })
+async function saveRefused(
+	page: Page,
+	dialog: Locator,
+	value: string,
+): Promise<void> {
+	const row = dialog
+		.locator('tr')
+		.filter({ has: page.locator('span[title="Property: bsn"]') })
 	await row.click()
 	const input = row.locator('.value-cell input')
 	await expect(input).toHaveValue(VALID_BSN)
 	await input.fill(value)
 
-	const refused = page.waitForResponse((res) => res.request().method() === 'PUT' && res.url().includes(uuid))
+	const refused = page.waitForResponse(
+		(res) => res.request().method() === 'PUT' && res.url().includes(uuid),
+	)
 	await dialog.getByRole('button', { name: 'Save' }).click()
 	expect((await refused).status()).toBe(400)
 	const message = dialog.getByTestId('view-object-save-error')
@@ -94,27 +110,40 @@ test.describe('a BSN field refuses what the elfproef alone would pass', () => {
 		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
-		const register = await api.post(`${API}/registers`, { data: { title: `Inwonerregister ${RUN}`, slug: `inwonerregister-${RUN}`, schemas: [Number(schemaId)] } })
+		const register = await api.post(`${API}/registers`, {
+			data: {
+				title: `Inwonerregister ${RUN}`,
+				slug: `inwonerregister-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
+		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
-		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { naam: TITLE, bsn: VALID_BSN } })
+		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { naam: TITLE, bsn: VALID_BSN },
+		})
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
 		uuid = String(body['@self']?.id ?? body.id)
 	})
 
 	test.afterAll(async () => {
-		if (uuid !== '') await api.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		if (uuid !== '')
+			await api.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
 		if (registerId !== '') await api.delete(`${API}/registers/${registerId}`)
 		if (schemaId !== '') await api.delete(`${API}/schemas/${schemaId}`)
 		await api.dispose()
 	})
 
-	test('the all-zero BSN is refused with a message naming the field', async ({ page }) => {
+	test('the all-zero BSN is refused with a message naming the field', async ({
+		page,
+	}) => {
 		await saveRefused(page, await openEditDialog(page), '000000000')
 	})
 
-	test('a ten-digit number is refused, not trimmed into a valid BSN', async ({ page }) => {
+	test('a ten-digit number is refused, not trimmed into a valid BSN', async ({
+		page,
+	}) => {
 		// 1234567820 starts with the valid 123456782: trimming or a prefix match would accept it.
 		await saveRefused(page, await openEditDialog(page), '1234567820')
 	})

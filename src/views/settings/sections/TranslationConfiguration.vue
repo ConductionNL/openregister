@@ -13,7 +13,12 @@
 	<SettingsSection
 		id="translation"
 		:name="t('openregister', 'Translation')"
-		:description="t('openregister', 'Translate record fields with the provider Nextcloud\'s Task Processing offers. Nothing is sent until you choose it and confirm.')">
+		:description="
+			t(
+				'openregister',
+				'Translate record fields with the provider Nextcloud\'s Task Processing offers. Nothing is sent until you choose it and confirm.',
+			)
+		">
 		<NcCheckboxRadioSwitch
 			v-model="useTaskProcessing"
 			type="switch"
@@ -23,25 +28,35 @@
 
 		<template v-if="useTaskProcessing">
 			<ul v-if="providers.length > 0" class="translation-providers">
-				<li v-for="provider in providers" :key="provider.taskType" class="translation-providers__item">
+				<li
+					v-for="provider in providers"
+					:key="provider.taskType"
+					class="translation-providers__item">
 					{{ providerLine(provider) }}
 				</li>
 			</ul>
 			<p v-else class="field-hint">
-				{{ t('openregister', 'Nextcloud reports no Task Processing provider for translation.') }}
+				{{
+					t(
+						'openregister',
+						'Nextcloud reports no Task Processing provider for translation.',
+					)
+				}}
 			</p>
 
 			<NcCheckboxRadioSwitch
 				v-model="allowExternal"
 				:disabled="loading || saving">
-				{{ t('openregister', 'Record text is sent to this provider to be translated. I confirm this.') }}
+				{{
+					t(
+						'openregister',
+						'Record text is sent to this provider to be translated. I confirm this.',
+					)
+				}}
 			</NcCheckboxRadioSwitch>
 		</template>
 
-		<NcButton
-			variant="primary"
-			:disabled="loading || saving"
-			@click="save">
+		<NcButton variant="primary" :disabled="loading || saving" @click="save">
 			<template #icon>
 				<NcLoadingIcon v-if="saving" :size="20" />
 				<Save v-else :size="20" />
@@ -66,7 +81,13 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
  */
 export default {
 	name: 'TranslationConfiguration',
-	components: { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, Save, SettingsSection },
+	components: {
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcLoadingIcon,
+		Save,
+		SettingsSection,
+	},
 
 	data() {
 		return {
@@ -98,10 +119,16 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/v1/settings/translation'))
+				const response = await axios.get(
+					generateUrl('/apps/openregister/api/v1/settings/translation'),
+				)
 				this.apply(response.data)
 			} catch (error) {
-				showError(this.t('openregister', 'Failed to load settings: {error}', { error: error?.message || '' }))
+				showError(
+					this.t('openregister', 'Failed to load settings: {error}', {
+						error: error?.message || '',
+					}),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -129,8 +156,12 @@ export default {
 		 */
 		providerLine(provider) {
 			return provider.local === true
-				? this.t('openregister', '{name} runs on this server', { name: provider.name })
-				: this.t('openregister', '{name} runs outside this server', { name: provider.name })
+				? this.t('openregister', '{name} runs on this server', {
+						name: provider.name,
+					})
+				: this.t('openregister', '{name} runs outside this server', {
+						name: provider.name,
+					})
 		},
 
 		/**
@@ -142,12 +173,22 @@ export default {
 		async save() {
 			this.saving = true
 			try {
-				const response = await axios.put(generateUrl('/apps/openregister/api/v1/settings/translation'), {
-					provider: this.useTaskProcessing ? 'taskprocessing' : 'identity',
-					allowExternal: this.useTaskProcessing && this.allowExternal,
-				})
+				const response = await axios.put(
+					generateUrl('/apps/openregister/api/v1/settings/translation'),
+					{
+						provider: this.useTaskProcessing
+							? 'taskprocessing'
+							: 'identity',
+						allowExternal: this.useTaskProcessing && this.allowExternal,
+					},
+				)
 				this.apply(response.data)
-				showSuccess(this.t('openregister', 'Translation settings saved successfully'))
+				showSuccess(
+					this.t(
+						'openregister',
+						'Translation settings saved successfully',
+					),
+				)
 			} catch {
 				showError(this.t('openregister', 'Failed to save settings'))
 			} finally {

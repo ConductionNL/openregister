@@ -56,9 +56,9 @@ export function usageShare(organisation, kind) {
  * @return {number|null} The percentage
  */
 export function quotaPercent(organisation) {
-	const shares = USAGE_KINDS
-		.map((kind) => usageShare(organisation, kind))
-		.filter((share) => share !== null)
+	const shares = USAGE_KINDS.map((kind) => usageShare(organisation, kind)).filter(
+		(share) => share !== null,
+	)
 	if (shares.length === 0) {
 		return null
 	}
@@ -73,7 +73,10 @@ export function quotaPercent(organisation) {
  * @return {boolean} True when a measurement is needed
  */
 export function needsMeasuredUsage(organisation) {
-	return isLimit(organisation?.quota?.objects) || isLimit(organisation?.quota?.storage)
+	return (
+		isLimit(organisation?.quota?.objects)
+		|| isLimit(organisation?.quota?.storage)
+	)
 }
 
 /**
@@ -84,9 +87,8 @@ export function needsMeasuredUsage(organisation) {
  * @return {Array<{kind: string, used: number|null, limit: number, share: number|null}>} The lines
  */
 export function usageLines(organisation) {
-	return USAGE_KINDS
-		.filter((kind) => isLimit(organisation?.quota?.[kind]))
-		.map((kind) => {
+	return USAGE_KINDS.filter((kind) => isLimit(organisation?.quota?.[kind])).map(
+		(kind) => {
 			const used = organisation?.usage?.[kind]
 			return {
 				kind,
@@ -94,7 +96,8 @@ export function usageLines(organisation) {
 				limit: organisation.quota[kind],
 				share: usageShare(organisation, kind),
 			}
-		})
+		},
+	)
 }
 
 /**
@@ -106,10 +109,15 @@ export function usageLines(organisation) {
  */
 export async function fetchMeasuredUsage(uuid, fetcher = fetch) {
 	try {
-		const response = await fetcher(generateUrl(`/apps/openregister/api/organisations/${encodeURIComponent(uuid)}`), {
-			method: 'GET',
-			headers: { Accept: 'application/json' },
-		})
+		const response = await fetcher(
+			generateUrl(
+				`/apps/openregister/api/organisations/${encodeURIComponent(uuid)}`,
+			),
+			{
+				method: 'GET',
+				headers: { Accept: 'application/json' },
+			},
+		)
 		if (!response.ok) {
 			return null
 		}

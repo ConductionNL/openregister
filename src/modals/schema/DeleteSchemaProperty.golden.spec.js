@@ -40,9 +40,14 @@ const REGISTERS = {
 
 const COLLECTIONS = {
 	empty: () => [],
-	perRegister: (filters) => (filters.register === 3
-		? []
-		: [{ id: `a${filters.register}`, email: 'x' }, { id: `b${filters.register}` }, { id: `c${filters.register}`, email: '' }]),
+	perRegister: (filters) =>
+		filters.register === 3
+			? []
+			: [
+					{ id: `a${filters.register}`, email: 'x' },
+					{ id: `b${filters.register}` },
+					{ id: `c${filters.register}`, email: '' },
+				],
 }
 
 describe('DeleteSchemaProperty.initDialog', () => {

@@ -116,7 +116,8 @@ import { applicationStore, navigationStore } from '../../store/store.js'
 						</div>
 						<div class="detailRow">
 							<strong>{{ t('openregister', 'Status') }}:</strong>
-							<ActiveStatus :active="applicationStore.applicationItem.active" />
+							<ActiveStatus
+								:active="applicationStore.applicationItem.active" />
 						</div>
 						<div
 							v-if="applicationStore.applicationItem.created"

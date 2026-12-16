@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
  * @uses \OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class HiddenDecisionTest extends TestCase {
 

@@ -108,13 +108,9 @@ export default {
 				await navigator.clipboard.writeText(
 					this.formatChanges(auditTrailStore.auditTrailItem.changed),
 				)
-				showSuccess(
-					this.t('openregister', 'Changes copied to clipboard'),
-				)
+				showSuccess(this.t('openregister', 'Changes copied to clipboard'))
 			} catch {
-				showError(
-					this.t('openregister', 'Failed to copy changes'),
-				)
+				showError(this.t('openregister', 'Failed to copy changes'))
 			}
 		},
 	},

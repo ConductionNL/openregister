@@ -1,4 +1,3 @@
-
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +37,10 @@ const OLD_IBAN = 'NL91ABNA0417164300'
 const NEW_IBAN = 'NL20INGB0001234567'
 
 /** An API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -64,8 +66,20 @@ test.describe('a change held for approval', () => {
 		submitter = await contextFor(SUBMITTER, PASS)
 		approver = await contextFor(APPROVER, PASS)
 
-		expect((await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: GROUP } })).ok()).toBeTruthy()
-		expect((await admin.post(`/ocs/v2.php/cloud/users/${APPROVER}/groups`, { form: { groupid: GROUP } })).ok()).toBeTruthy()
+		expect(
+			(
+				await admin.post('/ocs/v2.php/cloud/groups', {
+					form: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
+		expect(
+			(
+				await admin.post(`/ocs/v2.php/cloud/users/${APPROVER}/groups`, {
+					form: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
 
 		const schema = await admin.post(`${API}/schemas`, {
 			data: {
@@ -95,15 +109,22 @@ test.describe('a change held for approval', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Leveranciers ${RUN}`, slug: `leveranciers-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Leveranciers ${RUN}`,
+				slug: `leveranciers-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		// The create carries an IBAN too, so it is created by the administrator before the gate matters.
-		const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
-			data: { name: `Bakkerij Jansen ${RUN}` },
-		})
+		const created = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{
+				data: { name: `Bakkerij Jansen ${RUN}` },
+			},
+		)
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
 		uuid = String(body['@self']?.id ?? body.id)
@@ -125,29 +146,49 @@ test.describe('a change held for approval', () => {
 
 	test('the first IBAN is set through the gate as well', async () => {
 		// Setting an IBAN where there was none is a change to a gated field too: approve it through the chain.
-		const first = await admin.patch(`${API}/objects/${registerId}/${schemaId}/${uuid}`, { data: { iban: OLD_IBAN } })
+		const first = await admin.patch(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			{ data: { iban: OLD_IBAN } },
+		)
 		expect(first.status(), await first.text()).toBe(202)
 
-		const tasks = await approver.get(`${API}/flow-tasks?objectUuid=${uuid}&isTerminal=false&scope=all`)
+		const tasks = await approver.get(
+			`${API}/flow-tasks?objectUuid=${uuid}&isTerminal=false&scope=all`,
+		)
 		expect(tasks.status()).toBe(200)
 		const task = ((await tasks.json()).results ?? [])[0]
 		expect(task, 'the approver sees the approval task').toBeTruthy()
 		await approver.post(`${API}/flow-tasks/${task.uuid}/claim`, { data: {} })
-		const approved = await approver.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approved' } })
+		const approved = await approver.post(
+			`${API}/flow-tasks/${task.uuid}/complete`,
+			{ data: { outcome: 'approved' } },
+		)
 		expect(approved.status(), await approved.text()).toBe(200)
 
-		const read = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const read = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect((await read.json()).iban).toBe(OLD_IBAN)
 	})
 
-	test('a gated change waits, shows on the record and is applied on approval', async ({ browser }) => {
-		const held = await submitter.patch(`${API}/objects/${registerId}/${schemaId}/${uuid}`, { data: { iban: NEW_IBAN } })
+	test('a gated change waits, shows on the record and is applied on approval', async ({
+		browser,
+	}) => {
+		const held = await submitter.patch(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			{ data: { iban: NEW_IBAN } },
+		)
 		expect(held.status(), await held.text()).toBe(202)
 		const pendingKey = String((await held.json()).pendingChange ?? '')
 		expect(pendingKey).toMatch(/^pending-\d+$/)
 
-		const unchanged = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
-		expect((await unchanged.json()).iban, 'the record still reads the old IBAN').toBe(OLD_IBAN)
+		const unchanged = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
+		expect(
+			(await unchanged.json()).iban,
+			'the record still reads the old IBAN',
+		).toBe(OLD_IBAN)
 
 		// The record page shows the pending change: the delta and the submitter.
 		const context = await browser.newContext({
@@ -155,7 +196,9 @@ test.describe('a change held for approval', () => {
 			httpCredentials: { username: ADMIN, password: ADMIN_PASS },
 		})
 		const page = await context.newPage()
-		await page.goto(`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`)
+		await page.goto(
+			`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		const panel = page.getByTestId(`pending-change-${pendingKey}`)
 		await expect(panel).toBeVisible()
 		await expect(panel).toContainText(OLD_IBAN)
@@ -164,18 +207,29 @@ test.describe('a change held for approval', () => {
 		await expect(page.getByTestId('pending-change-task').first()).toBeVisible()
 
 		// The submitter may not decide their own change.
-		const tasks = await approver.get(`${API}/flow-tasks?objectUuid=${uuid}&isTerminal=false&scope=all`)
+		const tasks = await approver.get(
+			`${API}/flow-tasks?objectUuid=${uuid}&isTerminal=false&scope=all`,
+		)
 		const task = ((await tasks.json()).results ?? [])[0]
 		expect(task, 'the approver sees the approval task').toBeTruthy()
-		const own = await submitter.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approved' } })
+		const own = await submitter.post(`${API}/flow-tasks/${task.uuid}/complete`, {
+			data: { outcome: 'approved' },
+		})
 		expect(own.status(), 'separation of duties refuses the submitter').toBe(403)
 
 		await approver.post(`${API}/flow-tasks/${task.uuid}/claim`, { data: {} })
-		const approved = await approver.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approved' } })
+		const approved = await approver.post(
+			`${API}/flow-tasks/${task.uuid}/complete`,
+			{ data: { outcome: 'approved' } },
+		)
 		expect(approved.status(), await approved.text()).toBe(200)
 
-		const applied = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
-		expect((await applied.json()).iban, 'the approved change is applied').toBe(NEW_IBAN)
+		const applied = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
+		expect((await applied.json()).iban, 'the approved change is applied').toBe(
+			NEW_IBAN,
+		)
 
 		await page.reload()
 		await expect(page.getByTestId('pending-change-panel')).toHaveCount(0)

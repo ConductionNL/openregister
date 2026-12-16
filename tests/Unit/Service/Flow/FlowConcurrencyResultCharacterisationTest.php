@@ -23,6 +23,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowConcurrency
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowConcurrencyResultCharacterisationTest extends TestCase {
 

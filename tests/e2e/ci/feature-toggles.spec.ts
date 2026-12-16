@@ -40,7 +40,9 @@ const KEY = 'orders'
  * @param on Whether the toggle is on.
  */
 async function setToggle(request: APIRequestContext, on: boolean): Promise<void> {
-	const response = await request.put(SETTINGS, { data: { features: { [KEY]: on } } })
+	const response = await request.put(SETTINGS, {
+		data: { features: { [KEY]: on } },
+	})
 	expect(response.status(), `PUT ${SETTINGS}`).toBe(200)
 }
 
@@ -52,7 +54,9 @@ async function setToggle(request: APIRequestContext, on: boolean): Promise<void>
  */
 async function flipOnAdminPage(page: Page, on: boolean): Promise<void> {
 	await page.goto(ADMIN_PAGE, { waitUntil: 'domcontentloaded' })
-	const toggle = page.getByRole('checkbox', { name: /Orders/ }).or(page.getByRole('switch', { name: /Orders/ }))
+	const toggle = page
+		.getByRole('checkbox', { name: /Orders/ })
+		.or(page.getByRole('switch', { name: /Orders/ }))
 	await expect(toggle.first()).toBeVisible({ timeout: 30_000 })
 	if ((await toggle.first().isChecked()) !== on) {
 		await toggle.first().click({ force: true })
@@ -63,14 +67,22 @@ async function flipOnAdminPage(page: Page, on: boolean): Promise<void> {
 }
 
 test.describe('feature-toggles', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(120_000)
 
 	test.beforeEach(async ({ request }) => {
 		const response = await request.get(SETTINGS)
 		const body = response.ok() ? await response.json() : null
-		const declared = (body?.featureDeclarations ?? []).some((feature: { key?: string }) => feature?.key === KEY)
-		test.skip(!declared, `${APP} is not on this instance or declares no '${KEY}' toggle`)
+		const declared = (body?.featureDeclarations ?? []).some(
+			(feature: { key?: string }) => feature?.key === KEY,
+		)
+		test.skip(
+			!declared,
+			`${APP} is not on this instance or declares no '${KEY}' toggle`,
+		)
 	})
 
 	test.afterEach(async ({ request }) => {
@@ -79,33 +91,56 @@ test.describe('feature-toggles', () => {
 
 	// @e2e apphost-settings-plane::an-administrator-switches-a-feature-off
 	// @e2e apphost-settings-plane::a-page-disappears-when-its-feature-is-off
-	test('switching a feature off on the admin page hides its page, on brings it back', async ({ page, request }) => {
+	test('switching a feature off on the admin page hides its page, on brings it back', async ({
+		page,
+		request,
+	}) => {
 		await setToggle(request, true)
 
 		await page.goto(APP_PAGE, { waitUntil: 'domcontentloaded' })
-		const ordersEntry = page.locator('#app-navigation-vue, nav').getByRole('link', { name: 'Orders', exact: true })
-		await expect(ordersEntry, 'on by default: the Orders entry is in the navigation').toBeVisible({ timeout: 30_000 })
+		const ordersEntry = page
+			.locator('#app-navigation-vue, nav')
+			.getByRole('link', { name: 'Orders', exact: true })
+		await expect(
+			ordersEntry,
+			'on by default: the Orders entry is in the navigation',
+		).toBeVisible({ timeout: 30_000 })
 
 		await flipOnAdminPage(page, false)
 		const stored = await (await request.get(SETTINGS)).json()
 		expect(stored.features?.[KEY], 'the plane answers the override').toBe(false)
 
 		await page.goto(APP_PAGE, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('#app-navigation-vue, nav').getByRole('link', { name: 'Dashboard', exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.locator('#app-navigation-vue, nav')
+				.getByRole('link', { name: 'Dashboard', exact: true }),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(ordersEntry, 'off: the Orders entry is gone').toHaveCount(0)
 
 		await page.goto(`${APP_PAGE}orders`, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('#app-navigation-vue, nav').getByRole('link', { name: 'Dashboard', exact: true })).toBeVisible({ timeout: 30_000 })
-		await expect(page, 'off: the Orders route does not open the Orders page').not.toHaveURL(/\/orders$/)
+		await expect(
+			page
+				.locator('#app-navigation-vue, nav')
+				.getByRole('link', { name: 'Dashboard', exact: true }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page,
+			'off: the Orders route does not open the Orders page',
+		).not.toHaveURL(/\/orders$/)
 
 		await flipOnAdminPage(page, true)
 		await page.goto(APP_PAGE, { waitUntil: 'domcontentloaded' })
-		await expect(ordersEntry, 'on again: the Orders entry is back').toBeVisible({ timeout: 30_000 })
+		await expect(ordersEntry, 'on again: the Orders entry is back').toBeVisible({
+			timeout: 30_000,
+		})
 	})
 
 	// @e2e exclude {validator, covered by unit tests}
 	test('the plane refuses an undeclared toggle', async ({ request }) => {
-		const response = await request.put(SETTINGS, { data: { features: { 'no-such-feature': true } } })
+		const response = await request.put(SETTINGS, {
+			data: { features: { 'no-such-feature': true } },
+		})
 		expect(response.status()).toBe(422)
 		expect(await response.text()).toContain('no-such-feature')
 	})

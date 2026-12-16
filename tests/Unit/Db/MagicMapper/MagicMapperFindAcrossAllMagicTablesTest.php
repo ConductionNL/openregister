@@ -28,6 +28,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
+use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
@@ -61,6 +63,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
@@ -549,7 +552,12 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		// MagicMapperFindAcrossAllMagicTablesAccessControlTest.
 		$searchHandler = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class);
 		$searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			static function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true): void {
+			static function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
+				$schema = $table->schema;
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
 				// No-op: the fake DB driver already answers the verification
 				// query with the same row it located, so "no filtering
 				// applied" reproduces the pre-fix pass-through behaviour

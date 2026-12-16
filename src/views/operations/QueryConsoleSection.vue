@@ -11,17 +11,19 @@
 	<section class="consoleSection queryConsole">
 		<h2>{{ t('openregister', 'Query console') }}</h2>
 		<p class="queryConsoleNote">
-			{{ t('openregister', 'Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded.') }}
+			{{
+				t(
+					'openregister',
+					'Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded.',
+				)
+			}}
 		</p>
 
 		<p class="queryConsoleLabel">
 			{{ t('openregister', 'GraphQL query') }}
 		</p>
 		<div class="queryConsoleEditor" data-test="query-editor">
-			<CodeMirror
-				v-model="query"
-				:basic="true"
-				:dark="dark" />
+			<CodeMirror v-model="query" :basic="true" :dark="dark" />
 		</div>
 
 		<p class="queryConsoleLabel">
@@ -42,10 +44,14 @@
 				@click="run">
 				{{ t('openregister', 'Run query') }}
 			</NcButton>
-			<NcButton :disabled="running || query.trim() === ''" @click="download('csv')">
+			<NcButton
+				:disabled="running || query.trim() === ''"
+				@click="download('csv')">
 				{{ t('openregister', 'Download CSV') }}
 			</NcButton>
-			<NcButton :disabled="running || query.trim() === ''" @click="download('json')">
+			<NcButton
+				:disabled="running || query.trim() === ''"
+				@click="download('json')">
 				{{ t('openregister', 'Download JSON') }}
 			</NcButton>
 		</div>
@@ -56,7 +62,12 @@
 
 		<template v-if="result !== null">
 			<p class="queryConsoleFacts">
-				{{ t('openregister', 'Rows: {count}. Duration: {duration} ms.', { count: rowCount, duration: durationMs }) }}
+				{{
+					t('openregister', 'Rows: {count}. Duration: {duration} ms.', {
+						count: rowCount,
+						duration: durationMs,
+					})
+				}}
 			</p>
 			<NcNoteCard v-if="truncated" type="warning">
 				{{ t('openregister', 'The result was cut off at 1,000 rows.') }}
@@ -98,7 +109,12 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcNoteCard } from '@nextcloud/vue'
 import CodeMirror from 'vue-codemirror6'
 import { getTheme } from '../../services/getTheme.js'
-import { downloadName, failureMessage, messageOf, parseVariables } from './queryConsoleRequest.js'
+import {
+	downloadName,
+	failureMessage,
+	messageOf,
+	parseVariables,
+} from './queryConsoleRequest.js'
 import { tableOf } from './queryConsoleTable.js'
 
 /** The route a run posts to. */
@@ -167,7 +183,9 @@ export default {
 		 * @return {number} The count
 		 */
 		rowCount() {
-			return Number(this.result?.extensions?.rows ?? this.table?.rows.length ?? 0)
+			return Number(
+				this.result?.extensions?.rows ?? this.table?.rows.length ?? 0,
+			)
 		},
 
 		/**
@@ -235,7 +253,9 @@ export default {
 		 * @return {void}
 		 */
 		couldNotRun(message) {
-			this.error = t('openregister', 'The query could not run: {message}', { message })
+			this.error = t('openregister', 'The query could not run: {message}', {
+				message,
+			})
 		},
 
 		/**
@@ -280,16 +300,19 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async run() {
-			await this.request(async (body) => {
-				const response = await axios.post(generateUrl(RUN_ROUTE), body)
-				this.result = response.data
-				const message = messageOf(response.data)
-				if (message !== '') {
-					this.couldNotRun(message)
-				}
-			}, () => {
-				this.result = null
-			})
+			await this.request(
+				async (body) => {
+					const response = await axios.post(generateUrl(RUN_ROUTE), body)
+					this.result = response.data
+					const message = messageOf(response.data)
+					if (message !== '') {
+						this.couldNotRun(message)
+					}
+				},
+				() => {
+					this.result = null
+				},
+			)
 		},
 
 		/**
@@ -300,7 +323,11 @@ export default {
 		 */
 		async download(format) {
 			await this.request(async (body) => {
-				const response = await axios.post(generateUrl(EXPORT_ROUTE), { ...body, format }, { responseType: 'blob' })
+				const response = await axios.post(
+					generateUrl(EXPORT_ROUTE),
+					{ ...body, format },
+					{ responseType: 'blob' },
+				)
 				this.save(response.data, downloadName(response, format))
 			})
 		},

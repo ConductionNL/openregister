@@ -43,15 +43,35 @@ const SCHEMA_TITLE = `Meldingen ${RUN.replace(/\D/g, '')}`
 let target: SeededTarget
 
 test.describe('import dialog validation', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(120_000)
 
 	test.beforeAll(async ({ request }) => {
-		const register = await createRegister(request, RUN, 'reg', { title: `Register ${RUN.replace(/\D/g, '')}` })
-		const schema = await createSchema(request, RUN, 'sch', {
-			title: { type: 'string', title: 'Title', minLength: 1, required: true },
-			status: { type: 'string', title: 'Status', enum: ['nieuw', 'in_behandeling', 'afgehandeld'] },
-		}, { title: SCHEMA_TITLE, required: ['title'] })
+		const register = await createRegister(request, RUN, 'reg', {
+			title: `Register ${RUN.replace(/\D/g, '')}`,
+		})
+		const schema = await createSchema(
+			request,
+			RUN,
+			'sch',
+			{
+				title: {
+					type: 'string',
+					title: 'Title',
+					minLength: 1,
+					required: true,
+				},
+				status: {
+					type: 'string',
+					title: 'Status',
+					enum: ['nieuw', 'in_behandeling', 'afgehandeld'],
+				},
+			},
+			{ title: SCHEMA_TITLE, required: ['title'] },
+		)
 		await linkSchemaToRegister(request, register, [schema.id])
 		target = { register, schema }
 	})
@@ -62,11 +82,21 @@ test.describe('import dialog validation', () => {
 		}
 	})
 
-	test('with validation on, the valid rows are imported and each refused row is reported with its reason', async ({ page, request }) => {
+	test('with validation on, the valid rows are imported and each refused row is reported with its reason', async ({
+		page,
+		request,
+	}) => {
 		await page.goto(`${APP}/registers`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByText(/Showing \d+ of \d+/).first(), 'the register cards have loaded').toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(/Showing \d+ of \d+/).first(),
+			'the register cards have loaded',
+		).toBeVisible({ timeout: 30_000 })
 		const row = page.locator('tr').filter({ hasText: SCHEMA_TITLE }).first()
-		for (let pageTurn = 0; pageTurn < 10 && (await row.count()) === 0; pageTurn++) {
+		for (
+			let pageTurn = 0;
+			pageTurn < 10 && (await row.count()) === 0;
+			pageTurn++
+		) {
 			const next = page.getByRole('button', { name: 'Next' }).last()
 			if ((await next.count()) === 0 || (await next.isDisabled())) {
 				break
@@ -75,20 +105,25 @@ test.describe('import dialog validation', () => {
 			await next.click()
 			await page.waitForTimeout(1000)
 		}
-		await expect(row, 'the schema row is on the registers page').toBeVisible({ timeout: 15_000 })
+		await expect(row, 'the schema row is on the registers page').toBeVisible({
+			timeout: 15_000,
+		})
 
 		await row.getByRole('button').last().click()
 		await page.getByRole('menuitem', { name: 'Import' }).click()
-		const dialog = page.getByRole('dialog', { name: 'Import data into register' })
+		const dialog = page.getByRole('dialog', {
+			name: 'Import data into register',
+		})
 		await expect(dialog).toBeVisible()
 
-		const csv = [
-			'id,title,status',
-			',Losliggende stoeptegel,nieuw',
-			',,nieuw',
-			',Kapotte lantaarnpaal,afgehandeld',
-			',Volle prullenbak,ongeldig',
-		].join('\n') + '\n'
+		const csv =
+			[
+				'id,title,status',
+				',Losliggende stoeptegel,nieuw',
+				',,nieuw',
+				',Kapotte lantaarnpaal,afgehandeld',
+				',Volle prullenbak,ongeldig',
+			].join('\n') + '\n'
 		await dialog.locator('input[type="file"]').setInputFiles({
 			name: 'meldingen.csv',
 			mimeType: 'text/csv',
@@ -97,7 +132,9 @@ test.describe('import dialog validation', () => {
 		await dialog.getByRole('button', { name: 'Import', exact: true }).click()
 
 		const summary = dialog.locator('.sheetSummaryTable tbody tr').first()
-		await expect(dialog.getByRole('heading', { name: 'Import summary' })).toBeVisible({ timeout: 60_000 })
+		await expect(
+			dialog.getByRole('heading', { name: 'Import summary' }),
+		).toBeVisible({ timeout: 60_000 })
 		await expect(summary.locator('td.found')).toHaveText('4')
 		await expect(summary.locator('td.created')).toHaveText('2')
 		await expect(summary.locator('td.errors')).toContainText('2')
@@ -107,11 +144,26 @@ test.describe('import dialog validation', () => {
 		const errors = dialog.locator('.errorTable tbody tr.errorRow')
 		await expect(errors).toHaveCount(2)
 		const messages = await errors.locator('.errorMessage').allTextContents()
-		expect(messages.some((m) => /required property \(title\) is missing/.test(m))).toBe(true)
-		expect(messages.some((m) => /'status' should be one of: 'nieuw', 'in_behandeling', 'afgehandeld', but is 'ongeldig'/.test(m))).toBe(true)
+		expect(
+			messages.some((m) => /required property \(title\) is missing/.test(m)),
+		).toBe(true)
+		expect(
+			messages.some((m) =>
+				/'status' should be one of: 'nieuw', 'in_behandeling', 'afgehandeld', but is 'ongeldig'/.test(
+					m,
+				),
+			),
+		).toBe(true)
 
 		// The valid rows are in the register, the refused ones are not.
-		const { results: objects } = await listObjects(request, target.register.id, target.schema.id)
-		expect(objects.map((o: Record<string, any>) => o.title).sort()).toEqual(['Kapotte lantaarnpaal', 'Losliggende stoeptegel'])
+		const { results: objects } = await listObjects(
+			request,
+			target.register.id,
+			target.schema.id,
+		)
+		expect(objects.map((o: Record<string, any>) => o.title).sort()).toEqual([
+			'Kapotte lantaarnpaal',
+			'Losliggende stoeptegel',
+		])
 	})
 })

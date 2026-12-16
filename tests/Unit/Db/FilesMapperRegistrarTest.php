@@ -45,6 +45,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ServiceAliases
  * @uses   \OCA\OpenRegister\Db\MapperWiring
  * @uses \OCA\OpenRegister\Db\EntityRelationMapper
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
 final class FilesMapperRegistrarTest extends TestCase {
 

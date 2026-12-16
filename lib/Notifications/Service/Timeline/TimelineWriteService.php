@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteWriterInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -59,7 +59,7 @@ class TimelineWriteService {
 	/**
 	 * Constructor.
 	 *
-	 * @param NoteServiceInterface     $notes   Writes the comment that carries the text.
+	 * @param NoteWriterInterface      $notes   Writes the comment that carries the text.
 	 * @param TimelineEntryService     $entries Writes the record.
 	 * @param TimelineEntryDerivations $derived The references, mentions and text blocks of the text.
 	 * @param LoggerInterface          $logger  Logger for the derived steps that fail soft.
@@ -67,7 +67,7 @@ class TimelineWriteService {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly NoteServiceInterface $notes,
+		private readonly NoteWriterInterface $notes,
 		private readonly TimelineEntryService $entries,
 		private readonly TimelineEntryDerivations $derived,
 		private readonly LoggerInterface $logger,

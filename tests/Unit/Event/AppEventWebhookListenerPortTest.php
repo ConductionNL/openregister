@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
-use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Listener\WebhookEventListener;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventListener;
 use PHPUnit\Framework\TestCase;

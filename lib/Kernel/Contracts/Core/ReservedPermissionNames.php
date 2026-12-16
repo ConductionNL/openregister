@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\PermissionVocabularyInterface;
 
 /**
  * The canonical verbs and the control keys of an authorization block, as Core's permission catalogue defines them.
@@ -41,7 +41,7 @@ final class ReservedPermissionNames {
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	public static function isReserved(string $key): bool {
-		return isset(PermissionCatalogueInterface::CANONICAL[$key]) === true
-			|| in_array($key, PermissionCatalogueInterface::CONTROL_KEYS, true) === true;
+		return isset(PermissionVocabularyInterface::CANONICAL[$key]) === true
+			|| in_array($key, PermissionVocabularyInterface::CONTROL_KEYS, true) === true;
 	}//end isReserved()
 }//end class

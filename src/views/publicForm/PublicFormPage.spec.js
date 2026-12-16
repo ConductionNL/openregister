@@ -7,22 +7,30 @@ import PublicFormPage from './PublicFormPage.vue'
  */
 
 jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnFormPage: {} }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => text }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => text,
+}))
 jest.mock('@nextcloud/router', () => ({
 	__esModule: true,
-	generateUrl: (url, params) => '/index.php' + url.replace('{formId}', params.formId),
+	generateUrl: (url, params) =>
+		'/index.php' + url.replace('{formId}', params.formId),
 }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true, NcEmptyContent: {} }))
 
 describe('PublicFormPage', () => {
 	it('sends the form to its public submit route', () => {
-		const endpoint = PublicFormPage.computed.submitEndpoint.call({ form: { id: 'f-1' } })
+		const endpoint = PublicFormPage.computed.submitEndpoint.call({
+			form: { id: 'f-1' },
+		})
 
 		expect(endpoint).toBe('/index.php/apps/openregister/api/v1/forms/f-1/submit')
 	})
 
 	it('has no form id to send to when the form is not open', () => {
-		expect(PublicFormPage.computed.submitEndpoint.call({ form: null })).toBe('/index.php/apps/openregister/api/v1/forms//submit')
+		expect(PublicFormPage.computed.submitEndpoint.call({ form: null })).toBe(
+			'/index.php/apps/openregister/api/v1/forms//submit',
+		)
 	})
 
 	it('starts unsent and shows the confirmation once sent', () => {

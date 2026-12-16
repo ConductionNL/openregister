@@ -40,7 +40,13 @@ const schemaIds: string[] = []
 
 /** Create one schema through the API and remember it for removal. */
 async function createSchema(title: string): Promise<string> {
-	const res = await api.post(`${API}/schemas`, { data: { title, slug: title.toLowerCase().replace(/\s+/g, '-'), properties: { title: { type: 'string' } } } })
+	const res = await api.post(`${API}/schemas`, {
+		data: {
+			title,
+			slug: title.toLowerCase().replace(/\s+/g, '-'),
+			properties: { title: { type: 'string' } },
+		},
+	})
 	expect(res.status(), await res.text()).toBe(201)
 	const id = String((await res.json()).id)
 	schemaIds.push(id)
@@ -49,7 +55,10 @@ async function createSchema(title: string): Promise<string> {
 
 /** Narrow the schemas list to this run, so both schemas are on the first page. */
 async function searchThisRun(page: Page): Promise<void> {
-	const search = page.getByRole('searchbox').or(page.getByPlaceholder('Search')).first()
+	const search = page
+		.getByRole('searchbox')
+		.or(page.getByPlaceholder('Search'))
+		.first()
 	if (await search.isVisible().catch(() => false)) {
 		await search.fill(RUN)
 	}
@@ -81,28 +90,39 @@ test.describe('a schema classified for a catalogue', () => {
 	})
 
 	// @e2e schema-catalogue-metadata::a-functional-administrator-classifies-a-record-type
-	test('the classification is set on the Catalogue tab and saved', async ({ page }) => {
+	test('the classification is set on the Catalogue tab and saved', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/schemas')
 		await searchThisRun(page)
-		const card = page.locator('.registerSchemaCard').filter({ hasText: CLASSIFIED })
+		const card = page
+			.locator('.registerSchemaCard')
+			.filter({ hasText: CLASSIFIED })
 		await card.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
 		const dialog = page.getByRole('dialog', { name: 'Edit schema' })
 		await dialog.getByRole('tab', { name: 'Catalogue' }).click()
 		await dialog.getByRole('combobox').first().click()
-		await expect(page.getByRole('option'), 'the four classifications are offered').toHaveCount(4)
+		await expect(
+			page.getByRole('option'),
+			'the four classifications are offered',
+		).toHaveCount(4)
 		await page.getByRole('option', { name: 'Internal' }).click()
 		await dialog.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const res = await api.get(`${API}/schemas/${schemaIds[0]}`)
-			return (await res.json()).classification
-		}).toBe('internal')
+		await expect
+			.poll(async () => {
+				const res = await api.get(`${API}/schemas/${schemaIds[0]}`)
+				return (await res.json()).classification
+			})
+			.toBe('internal')
 	})
 
 	// @e2e schema-catalogue-metadata::a-data-steward-lists-the-internal-record-types
-	test('the table shows the label and its header filter keeps only that classification', async ({ page }) => {
+	test('the table shows the label and its header filter keeps only that classification', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/schemas')
 		await page.getByRole('button', { name: 'Table', exact: true }).click()
 		await searchThisRun(page)

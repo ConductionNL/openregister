@@ -45,13 +45,16 @@ async function adminContext(): Promise<APIRequestContext> {
 
 /** Three records, as [name, longitude, latitude]; two share the word Gracht. */
 const RECORDS: Array<[string, number, number]> = [
-	['Gracht Noord', 4.8800, 52.3750],
-	['Gracht Zuid', 4.8840, 52.3700],
-	['Biltstraat', 5.1300, 52.0950],
+	['Gracht Noord', 4.88, 52.375],
+	['Gracht Zuid', 4.884, 52.37],
+	['Biltstraat', 5.13, 52.095],
 ]
 
 test.describe('the map is a view beside the table', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1440, height: 1100 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1440, height: 1100 },
+	})
 
 	let admin: APIRequestContext
 	let registerId: string
@@ -68,7 +71,11 @@ test.describe('the map is a view beside the table', () => {
 				slug: `maptoggle${RUN}`,
 				properties: {
 					naam: { type: 'string', title: 'Naam' },
-					locatie: { type: 'object', format: 'geo:point', title: 'Locatie' },
+					locatie: {
+						type: 'object',
+						format: 'geo:point',
+						title: 'Locatie',
+					},
 				},
 				configuration: { objectNameField: 'naam' },
 			},
@@ -98,22 +105,33 @@ test.describe('the map is a view beside the table', () => {
 		registerId = String((await register.json()).id)
 
 		for (const [naam, lon, lat] of RECORDS) {
-			const record = await admin.post(`${API}/objects/${registerId}/${geoSchemaId}`, {
-				data: { naam, locatie: { type: 'Point', coordinates: [lon, lat] } },
-			})
+			const record = await admin.post(
+				`${API}/objects/${registerId}/${geoSchemaId}`,
+				{
+					data: {
+						naam,
+						locatie: { type: 'Point', coordinates: [lon, lat] },
+					},
+				},
+			)
 			expect(record.status(), await record.text()).toBe(201)
 			uuids.push((await record.json())['@self'].id)
 		}
-		const record = await admin.post(`${API}/objects/${registerId}/${plainSchemaId}`, {
-			data: { naam: 'Zonder locatie' },
-		})
+		const record = await admin.post(
+			`${API}/objects/${registerId}/${plainSchemaId}`,
+			{
+				data: { naam: 'Zonder locatie' },
+			},
+		)
 		expect(record.status(), await record.text()).toBe(201)
 		uuids.push(`${plainSchemaId}:${(await record.json())['@self'].id}`)
 	})
 
 	test.afterAll(async () => {
 		for (const entry of uuids) {
-			const [schema, uuid] = entry.includes(':') ? entry.split(':') : [geoSchemaId, entry]
+			const [schema, uuid] = entry.includes(':')
+				? entry.split(':')
+				: [geoSchemaId, entry]
 			await admin.delete(`${API}/objects/${registerId}/${schema}/${uuid}`)
 			await admin.delete(`${API}/deleted/${uuid}?force=true`)
 		}
@@ -129,30 +147,59 @@ test.describe('the map is a view beside the table', () => {
 	})
 
 	test('a schema without a geometry offers no map', async ({ page }) => {
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${plainSchemaId}`)
-		await expect(page.getByText('Zonder locatie').first()).toBeVisible({ timeout: 30_000 })
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${plainSchemaId}`,
+		)
+		await expect(page.getByText('Zonder locatie').first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId('search-open-map')).toHaveCount(0)
 	})
 
-	test('the map keeps the search and lists the records it shows', async ({ page }) => {
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${geoSchemaId}`)
-		await expect(page.getByText('Biltstraat').first()).toBeVisible({ timeout: 30_000 })
+	test('the map keeps the search and lists the records it shows', async ({
+		page,
+	}) => {
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${geoSchemaId}`,
+		)
+		await expect(page.getByText('Biltstraat').first()).toBeVisible({
+			timeout: 30_000,
+		})
 
-		await page.getByRole('textbox', { name: 'Search', exact: true }).fill('Gracht')
-		await expect(page.getByText('Biltstraat')).toHaveCount(0, { timeout: 30_000 })
+		await page
+			.getByRole('textbox', { name: 'Search', exact: true })
+			.fill('Gracht')
+		await expect(page.getByText('Biltstraat')).toHaveCount(0, {
+			timeout: 30_000,
+		})
 
 		await page.getByTestId('search-open-map').click()
 		await expect(page.getByTestId('search-map')).toBeVisible()
 		const listed = page.getByTestId('map-location')
 		await expect(listed).toHaveCount(2, { timeout: 30_000 })
 		// Each record is named by its schema's objectNameField, not its uuid.
-		expect((await listed.locator('.or-map-view__open').allTextContents()).map((text) => text.trim()).sort())
-			.toEqual(RECORDS.filter(([naam]) => naam.startsWith('Gracht')).map(([naam]) => naam).sort())
+		expect(
+			(await listed.locator('.or-map-view__open').allTextContents())
+				.map((text) => text.trim())
+				.sort(),
+		).toEqual(
+			RECORDS.filter(([naam]) => naam.startsWith('Gracht'))
+				.map(([naam]) => naam)
+				.sort(),
+		)
 		// The list reads each record's point as "lat, lon" with six decimals.
-		expect((await listed.locator('.or-map-view__coords').allTextContents()).map((text) => text.trim()).sort())
-			.toEqual(RECORDS.filter(([naam]) => naam.startsWith('Gracht'))
-				.map(([, lon, lat]) => `${lat.toFixed(6)}, ${lon.toFixed(6)}`).sort())
-		await expect(page.locator('.or-map-view__map path.leaflet-interactive')).toHaveCount(2)
+		expect(
+			(await listed.locator('.or-map-view__coords').allTextContents())
+				.map((text) => text.trim())
+				.sort(),
+		).toEqual(
+			RECORDS.filter(([naam]) => naam.startsWith('Gracht'))
+				.map(([, lon, lat]) => `${lat.toFixed(6)}, ${lon.toFixed(6)}`)
+				.sort(),
+		)
+		await expect(
+			page.locator('.or-map-view__map path.leaflet-interactive'),
+		).toHaveCount(2)
 
 		await page.getByTestId('search-close-map').click()
 		await expect(page.getByTestId('search-map')).toHaveCount(0)

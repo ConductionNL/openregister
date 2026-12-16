@@ -36,7 +36,6 @@ use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Event\RegisterDeletedEvent;
 use OCA\OpenRegister\Event\RegisterUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
@@ -48,12 +47,11 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterfac
 use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar;
+use OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar;
 use OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
 use OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller;
@@ -860,10 +858,8 @@ final class ListenerRegistrar {
 		// A state that declares `freezesObject: true` freezes the object on entry,
 		// so a closed phase's data stops changing without anybody clicking Freeze.
 		$context->registerEventListener(ObjectTransitionedEvent::class, StateEntryFreezeListener::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, HandoffQueueDrainListenerInterface::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, HandoffQueueDrainListenerInterface::class);
-		// Queue-mode handoff drain on app enable: a provider may have appeared.
-		$context->registerEventListener(\OCP\App\Events\AppEnableEvent::class, HandoffQueueDrainListenerInterface::class);
+		// Queue-mode handoff drain on schema save and app enable (Integrations registers it in this slot).
+		IntegrationsListenerRegistrar::handoffQueueDrain(context: $context);
 	}//end registerProjectionAndHandoffListeners()
 
 	/**
@@ -920,19 +916,8 @@ final class ListenerRegistrar {
 	 * @return void
 	 */
 	private static function registerWebhookAndGraphQlListeners(IRegistrationContext $context): void {
-		// Webhook delivery (Integrations).
-		// OPS-2: register for EVERY event the listener's extractPayload() handles,
-		// not just create — otherwise update/delete/lock/revert/register/schema
-		// webhooks silently never deliver.
-		$context->registerEventListener(ObjectCreatedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(ObjectDeletedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(RegisterCreatedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(RegisterUpdatedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(RegisterDeletedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(SchemaCreatedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(SchemaUpdatedEvent::class, WebhookDeliveryListenerInterface::class);
-		$context->registerEventListener(SchemaDeletedEvent::class, WebhookDeliveryListenerInterface::class);
+		// Webhook delivery on object, register and schema changes (Integrations registers it in this slot).
+		IntegrationsListenerRegistrar::webhookDelivery(context: $context);
 
 		// GraphQL subscription event listeners.
 		NotificationsListenerRegistrar::graphQlSubscriptions(context: $context);

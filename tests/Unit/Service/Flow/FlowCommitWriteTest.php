@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunCommitRows
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStepOutcome
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStreamRef
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowCommitWriteTest extends TestCase {
 

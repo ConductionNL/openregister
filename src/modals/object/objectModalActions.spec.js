@@ -10,10 +10,18 @@ import DownloadObject from './DownloadObject.vue'
 import LockObject from './LockObject.vue'
 import MassDeleteObject from './MassDeleteObject.vue'
 import UploadObject from './UploadObject.vue'
-import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
+import {
+	navigationStore,
+	objectStore,
+	registerStore,
+	schemaStore,
+} from '../../store/store.js'
 
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@codemirror/lang-json', () => ({ json: () => ({}), jsonParseLinter: () => () => [] }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: () => ({}),
+	jsonParseLinter: () => () => [],
+}))
 jest.mock('vue-codemirror6', () => ({}))
 jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({}))
 jest.mock('vue-material-design-icons/AutoFix.vue', () => ({}))
@@ -78,7 +86,14 @@ afterEach(() => jest.useRealTimers())
 
 describe('UploadObject option loaders', () => {
 	it('turns the mappings into single-select options', async () => {
-		objectStore.getMappings = jest.fn(() => Promise.resolve({ data: [{ id: 4, name: 'Map A' }, { id: 5, name: 'Map B' }] }))
+		objectStore.getMappings = jest.fn(() =>
+			Promise.resolve({
+				data: [
+					{ id: 4, name: 'Map A' },
+					{ id: 5, name: 'Map B' },
+				],
+			}),
+		)
 		const ctx = context(UploadObject)
 		ctx.initializeMappings()
 		expect(ctx.mappingsLoading).toBe(true)
@@ -86,7 +101,10 @@ describe('UploadObject option loaders', () => {
 		expect(ctx.mappings).toEqual({
 			multiple: false,
 			closeOnSelect: true,
-			options: [{ id: 4, label: 'Map A' }, { id: 5, label: 'Map B' }],
+			options: [
+				{ id: 4, label: 'Map A' },
+				{ id: 5, label: 'Map B' },
+			],
 			value: null,
 		})
 		expect(ctx.mappingsLoading).toBe(false)
@@ -108,14 +126,20 @@ describe('UploadObject option loaders', () => {
 
 	it('labels the registers by title once the list is refreshed', async () => {
 		registerStore.refreshRegisterList = jest.fn(() => {
-			registerStore.registerList = [{ id: 3, title: 'Main' }, { id: 8, title: 'Archive' }]
+			registerStore.registerList = [
+				{ id: 3, title: 'Main' },
+				{ id: 8, title: 'Archive' },
+			]
 			return Promise.resolve()
 		})
 		const ctx = context(UploadObject)
 		ctx.initializeRegisters()
 		expect(ctx.registersLoading).toBe(true)
 		await flush()
-		expect(ctx.registers.options).toEqual([{ id: 3, label: 'Main' }, { id: 8, label: 'Archive' }])
+		expect(ctx.registers.options).toEqual([
+			{ id: 3, label: 'Main' },
+			{ id: 8, label: 'Archive' },
+		])
 		expect(ctx.registers.multiple).toBe(false)
 		expect(ctx.registersLoading).toBe(false)
 	})
@@ -135,7 +159,13 @@ describe('UploadObject option loaders', () => {
 
 describe('UploadObject form helpers', () => {
 	it('closes the modal and resets the form', () => {
-		const ctx = context(UploadObject, { success: true, loading: true, error: 'x', hasUpdated: true, object: '{"a":1}' })
+		const ctx = context(UploadObject, {
+			success: true,
+			loading: true,
+			error: 'x',
+			hasUpdated: true,
+			object: '{"a":1}',
+		})
 		ctx.closeModal()
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
 		expect(ctx.success).toBeNull()
@@ -160,12 +190,26 @@ describe('UploadObject form helpers', () => {
 
 describe('LockObject.closeModal', () => {
 	it('closes, cancels the pending close and resets the form', () => {
-		const ctx = context(LockObject, { process: 'review', duration: 60, success: true, loading: true, error: 'x' })
-		ctx.closeModalTimeout = setTimeout(() => { throw new Error('should be cancelled') }, 2000)
+		const ctx = context(LockObject, {
+			process: 'review',
+			duration: 60,
+			success: true,
+			loading: true,
+			error: 'x',
+		})
+		ctx.closeModalTimeout = setTimeout(() => {
+			throw new Error('should be cancelled')
+		}, 2000)
 		ctx.closeModal()
 		jest.advanceTimersByTime(5000)
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
-		expect(ctx).toMatchObject({ process: '', duration: 3600, success: null, loading: false, error: null })
+		expect(ctx).toMatchObject({
+			process: '',
+			duration: 3600,
+			success: null,
+			loading: false,
+			error: null,
+		})
 	})
 })
 
@@ -185,7 +229,11 @@ describe('DownloadObject lifecycle', () => {
 	})
 
 	it('closes, cancels the pending close and resets its state', () => {
-		const ctx = context(DownloadObject, { success: true, loading: true, error: 'x' })
+		const ctx = context(DownloadObject, {
+			success: true,
+			loading: true,
+			error: 'x',
+		})
 		const closer = jest.fn()
 		ctx.closeModalTimeout = setTimeout(closer, 2000)
 		ctx.closeDialog()
@@ -206,7 +254,9 @@ describe('MassDeleteObject', () => {
 		objectStore.refetchSearchCollection = jest.fn()
 		objectStore.refreshObjectList = jest.fn(() => Promise.resolve())
 		objectStore.selectedObjects = ['a', 'b']
-		const ctx = context(MassDeleteObject, { selectedObjects: [{ id: 'a' }, { id: 'b' }] })
+		const ctx = context(MassDeleteObject, {
+			selectedObjects: [{ id: 'a' }, { id: 'b' }],
+		})
 		ctx.$router = { push: jest.fn() }
 		return ctx
 	}
@@ -219,38 +269,62 @@ describe('MassDeleteObject', () => {
 		expect(ctx.loading).toBe(true)
 		await flush()
 		expect(objectStore.massDeleteObject).toHaveBeenCalledWith(['a', 'b'])
-		expect(ctx).toMatchObject({ result, success: true, error: false, loading: false, startClosing: true })
+		expect(ctx).toMatchObject({
+			result,
+			success: true,
+			error: false,
+			loading: false,
+			startClosing: true,
+		})
 		expect(objectStore.selectedObjects).toEqual([])
 		expect(objectStore.refetchSearchCollection).toHaveBeenCalledTimes(1)
 		expect(navigationStore.setDialog).toHaveBeenCalledWith(false)
 	})
 
 	it('stays open and reports when nothing was deleted', async () => {
-		objectStore.massDeleteObject = jest.fn(() => Promise.resolve({ successfulIds: [], failedIds: ['a', 'b'] }))
+		objectStore.massDeleteObject = jest.fn(() =>
+			Promise.resolve({ successfulIds: [], failedIds: ['a', 'b'] }),
+		)
 		const ctx = dialog()
 		ctx.deleteObject()
 		await flush()
-		expect(ctx).toMatchObject({ success: false, error: 'Objects failed: {count}', loading: false })
+		expect(ctx).toMatchObject({
+			success: false,
+			error: 'Objects failed: {count}',
+			loading: false,
+		})
 		expect(objectStore.refetchSearchCollection).not.toHaveBeenCalled()
 		expect(navigationStore.setDialog).not.toHaveBeenCalled()
 	})
 
 	it('reports both outcomes on a partial delete and stays open', async () => {
-		objectStore.massDeleteObject = jest.fn(() => Promise.resolve({ successfulIds: ['a'], failedIds: ['b'] }))
+		objectStore.massDeleteObject = jest.fn(() =>
+			Promise.resolve({ successfulIds: ['a'], failedIds: ['b'] }),
+		)
 		const ctx = dialog()
 		ctx.deleteObject()
 		await flush()
-		expect(ctx).toMatchObject({ success: true, successText: 'Objects deleted: {count}', error: 'Objects failed: {count}' })
+		expect(ctx).toMatchObject({
+			success: true,
+			successText: 'Objects deleted: {count}',
+			error: 'Objects failed: {count}',
+		})
 		expect(objectStore.refetchSearchCollection).toHaveBeenCalledTimes(1)
 		expect(navigationStore.setDialog).not.toHaveBeenCalled()
 	})
 
 	it('shows the reason a delete was refused', async () => {
-		objectStore.massDeleteObject = jest.fn(() => Promise.reject(new Error('Forbidden')))
+		objectStore.massDeleteObject = jest.fn(() =>
+			Promise.reject(new Error('Forbidden')),
+		)
 		const ctx = dialog()
 		ctx.deleteObject()
 		await flush()
-		expect(ctx).toMatchObject({ success: false, error: 'Forbidden', loading: false })
+		expect(ctx).toMatchObject({
+			success: false,
+			error: 'Forbidden',
+			loading: false,
+		})
 	})
 
 	it('falls back to a generic message for a failure without one', async () => {

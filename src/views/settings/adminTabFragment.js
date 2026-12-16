@@ -13,7 +13,17 @@
  */
 
 /** The tab ids of the admin page, in strip order (the fragment; never renamed). */
-export const ADMIN_TAB_IDS = Object.freeze(['general', 'access', 'flows', 'retention', 'search', 'notifications', 'cache', 'integrations', 'monitoring'])
+export const ADMIN_TAB_IDS = Object.freeze([
+	'general',
+	'access',
+	'flows',
+	'retention',
+	'search',
+	'notifications',
+	'cache',
+	'integrations',
+	'monitoring',
+])
 
 /** The element id a section draws, and the tab that holds it. */
 export const SECTION_TABS = Object.freeze({
@@ -69,8 +79,10 @@ export function moveSectionAnchorToTab(win = globalThis.window) {
  * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function addressAnchor(location) {
-	return decodeURIComponent(String(location.hash || '').replace(/^#/, ''))
+	return (
+		decodeURIComponent(String(location.hash || '').replace(/^#/, ''))
 		|| linkedSectionAnchor(location.href)
+	)
 }
 
 /**
@@ -82,7 +94,11 @@ function addressAnchor(location) {
  * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 function sectionTab(anchor) {
-	if (anchor === '' || ADMIN_TAB_IDS.includes(anchor) || !Object.hasOwn(SECTION_TABS, anchor)) {
+	if (
+		anchor === ''
+		|| ADMIN_TAB_IDS.includes(anchor)
+		|| !Object.hasOwn(SECTION_TABS, anchor)
+	) {
 		return null
 	}
 	return SECTION_TABS[anchor]
@@ -152,9 +168,12 @@ function withScrollDefaults(options) {
 		frames: 120,
 		settle: 180,
 	}
-	return Object.fromEntries(Object.entries(defaults).map(
-		([key, fallback]) => [key, options[key] === undefined ? fallback : options[key]],
-	))
+	return Object.fromEntries(
+		Object.entries(defaults).map(([key, fallback]) => [
+			key,
+			options[key] === undefined ? fallback : options[key],
+		]),
+	)
 }
 
 /**
@@ -226,8 +245,11 @@ function watchReader(doc) {
 	const moved = () => {
 		reader.moved = true
 	}
-	READER_EVENTS.forEach((name) => doc.addEventListener?.(name, moved, { passive: true, once: true }))
-	reader.stop = () => READER_EVENTS.forEach((name) => doc.removeEventListener?.(name, moved))
+	READER_EVENTS.forEach((name) =>
+		doc.addEventListener?.(name, moved, { passive: true, once: true }),
+	)
+	reader.stop = () =>
+		READER_EVENTS.forEach((name) => doc.removeEventListener?.(name, moved))
 	return reader
 }
 

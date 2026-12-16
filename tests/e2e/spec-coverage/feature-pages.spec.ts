@@ -206,7 +206,11 @@ test.describe('feature-pages — real UI render + actions', () => {
 		await expectHeading(page, /My Account/i)
 		await expectHeading(page, /Scoped app passwords/i)
 		await expectButton(page, /Scope an app password/i)
-		await expect(page.getByRole('button', { name: /Change password|Create new token|Export my data/i })).toHaveCount(0)
+		await expect(
+			page.getByRole('button', {
+				name: /Change password|Create new token|Export my data/i,
+			}),
+		).toHaveCount(0)
 		expect(e.console, e.console.join(' | ')).toHaveLength(0)
 	})
 

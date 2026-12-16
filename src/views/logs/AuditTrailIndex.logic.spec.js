@@ -38,12 +38,20 @@ jest.mock('../../store/store.js', () => ({
 	navigationStore: { setDialog: jest.fn() },
 	searchTrailStore: {},
 }))
-jest.mock('../../eventBus.js', () => ({ emit: jest.fn(), on: jest.fn(), off: jest.fn() }))
+jest.mock('../../eventBus.js', () => ({
+	emit: jest.fn(),
+	on: jest.fn(),
+	off: jest.fn(),
+}))
 jest.mock('../../components/PaginationComponent.vue', () => ({}))
 jest.mock('../../components/shared/ActionMenu.vue', () => ({}))
 jest.mock('vue-material-design-icons/Check.vue', () => ({ name: 'Check' }))
-jest.mock('vue-material-design-icons/CompareHorizontal.vue', () => ({ name: 'CompareHorizontal' }))
-jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({ name: 'ContentCopy' }))
+jest.mock('vue-material-design-icons/CompareHorizontal.vue', () => ({
+	name: 'CompareHorizontal',
+}))
+jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({
+	name: 'ContentCopy',
+}))
 jest.mock('vue-material-design-icons/Delete.vue', () => ({ name: 'Delete' }))
 jest.mock('vue-material-design-icons/Download.vue', () => ({}))
 jest.mock('vue-material-design-icons/Eye.vue', () => ({ name: 'Eye' }))
@@ -88,9 +96,24 @@ afterEach(() => {
 
 describe('computed', () => {
 	it('defaults the pagination the store does not know', () => {
-		expect(computed.paginationData.call({})).toEqual({ page: 1, pages: 1, total: 0, limit: 50 })
-		auditTrailStore.auditTrailPagination = { page: 3, pages: 9, total: 410, limit: 25 }
-		expect(computed.paginationData.call({})).toEqual({ page: 3, pages: 9, total: 410, limit: 25 })
+		expect(computed.paginationData.call({})).toEqual({
+			page: 1,
+			pages: 1,
+			total: 0,
+			limit: 50,
+		})
+		auditTrailStore.auditTrailPagination = {
+			page: 3,
+			pages: 9,
+			total: 410,
+			limit: 25,
+		}
+		expect(computed.paginationData.call({})).toEqual({
+			page: 3,
+			pages: 9,
+			total: 410,
+			limit: 25,
+		})
 	})
 
 	it('passes the list through only when it is an array', () => {
@@ -111,7 +134,11 @@ describe('auditTrailActions', () => {
 		const row = { id: 4, changed: { a: 1 } }
 
 		const entries = methods.auditTrailActions.call(ctx, row)
-		expect(entries.map((e) => e.label)).toEqual(['View details', 'View changes', 'Copy data'])
+		expect(entries.map((e) => e.label)).toEqual([
+			'View details',
+			'View changes',
+			'Copy data',
+		])
 		expect(entries[1].hidden).toBe(false)
 		expect(entries[2].icon.name).toBe('ContentCopy')
 		expect(entries[2].iconClass).toBeUndefined()
@@ -166,7 +193,9 @@ describe('store and dialog calls', () => {
 		expect(auditTrailStore.refreshAuditTrailList).toHaveBeenCalledTimes(1)
 		expect(showError).not.toHaveBeenCalled()
 
-		auditTrailStore.refreshAuditTrailList.mockRejectedValueOnce(new Error('down'))
+		auditTrailStore.refreshAuditTrailList.mockRejectedValueOnce(
+			new Error('down'),
+		)
 		await page().loadAuditTrails()
 		expect(showError).toHaveBeenCalledWith('Error loading audit trails')
 	})
@@ -175,7 +204,9 @@ describe('store and dialog calls', () => {
 		const ctx = page()
 		ctx.loadAuditTrails = jest.fn()
 		methods.handleFiltersChanged.call(ctx, { action: 'create' })
-		expect(auditTrailStore.setAuditTrailFilters).toHaveBeenCalledWith({ action: 'create' })
+		expect(auditTrailStore.setAuditTrailFilters).toHaveBeenCalledWith({
+			action: 'create',
+		})
 		expect(ctx.loadAuditTrails).toHaveBeenCalledTimes(1)
 	})
 
@@ -238,8 +269,13 @@ describe('onSort', () => {
 		await methods.onSort.call(ctx, { key: 'userName', order: 'desc' })
 		expect(ctx.sortKey).toBe('userName')
 		expect(ctx.sortOrder).toBe('desc')
-		expect(auditTrailStore.setAuditTrailSort).toHaveBeenCalledWith({ user_name: 'DESC' })
-		expect(auditTrailStore.fetchAuditTrails).toHaveBeenCalledWith({ page: 1, limit: 25 })
+		expect(auditTrailStore.setAuditTrailSort).toHaveBeenCalledWith({
+			user_name: 'DESC',
+		})
+		expect(auditTrailStore.fetchAuditTrails).toHaveBeenCalledWith({
+			page: 1,
+			limit: 25,
+		})
 	})
 
 	it('clears the sort for an unknown column and defaults to ascending', async () => {
@@ -269,13 +305,18 @@ describe('copyData', () => {
 	it('copies the row as JSON and flags it for two seconds', async () => {
 		jest.useFakeTimers()
 		const writeText = jest.fn().mockResolvedValue()
-		Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+		Object.defineProperty(navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		})
 		const ctx = page()
 
 		await ctx.copyData(row)
 		expect(writeText).toHaveBeenCalledWith(json)
 		expect(ctx.copyStates[5]).toBe(true)
-		expect(showSuccess).toHaveBeenCalledWith('Audit trail data copied to clipboard')
+		expect(showSuccess).toHaveBeenCalledWith(
+			'Audit trail data copied to clipboard',
+		)
 
 		jest.advanceTimersByTime(2000)
 		expect(ctx.copyStates[5]).toBe(false)
@@ -311,7 +352,10 @@ describe('immutability', () => {
 	// Audit trail entries are hash-chained and the API refuses every delete
 	// (405), so the page offers neither a row delete nor a mass delete.
 	it('offers no delete on the list', () => {
-		const source = require('fs').readFileSync(require.resolve('./AuditTrailIndex.vue'), 'utf8')
+		const source = require('fs').readFileSync(
+			require.resolve('./AuditTrailIndex.vue'),
+			'utf8',
+		)
 		expect(source).toContain(':showMassDelete="false"')
 		expect(source).toContain(':selectable="false"')
 		expect(source).not.toContain('@massDelete')

@@ -1,7 +1,9 @@
 <template>
 	<SettingsSection
 		:name="t('openregister', 'Role-based access control (RBAC)')"
-		:description="t('openregister', 'Configure access permissions and user groups')"
+		:description="
+			t('openregister', 'Configure access permissions and user groups')
+		"
 		:loading="loading"
 		:loadingMessage="t('openregister', 'Loading RBAC settings...')">
 		<template #actions>
@@ -11,7 +13,12 @@
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				{{ t('openregister', 'Role-based access control (RBAC) lets you control who can access and modify the different parts of your Open Register. When it is enabled, users are assigned to Nextcloud groups that set their permissions for registers, schemas and objects. It uses the built-in Nextcloud groups, not separate roles.') }}
+				{{
+					t(
+						'openregister',
+						'Role-based access control (RBAC) lets you control who can access and modify the different parts of your Open Register. When it is enabled, users are assigned to Nextcloud groups that set their permissions for registers, schemas and objects. It uses the built-in Nextcloud groups, not separate roles.',
+					)
+				}}
 			</p>
 			<p class="toggle-status">
 				<strong>{{ t('openregister', 'Status') }}:</strong>
@@ -31,18 +38,66 @@
 					rbacOptions.enabled
 						? t('openregister', 'Disabling RBAC will:')
 						: t('openregister', 'Enabling RBAC will:')
-				}}</strong><br>
+				}}</strong><br />
 				<span v-if="!rbacOptions.enabled">
-					• {{ t('openregister', 'Provide fine-grained access control over registers and schemas') }}<br>
-					• {{ t('openregister', 'Let you assign users to Nextcloud groups (Viewer, Editor, Admin)') }}<br>
-					• {{ t('openregister', 'Keep multi-user environments secure with clear permission boundaries') }}<br>
-					• {{ t('openregister', 'Require a group for new users who access the system') }}
+					•
+					{{
+						t(
+							'openregister',
+							'Provide fine-grained access control over registers and schemas',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Let you assign users to Nextcloud groups (Viewer, Editor, Admin)',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Keep multi-user environments secure with clear permission boundaries',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Require a group for new users who access the system',
+						)
+					}}
 				</span>
 				<span v-else>
-					• {{ t('openregister', 'Remove all group-based restrictions and permissions') }}<br>
-					• {{ t('openregister', 'Give all users full access to all registers and schemas') }}<br>
-					• {{ t('openregister', 'Simplify user management but reduce security controls') }}<br>
-					• {{ t('openregister', 'Allow unrestricted access to sensitive data and configuration') }}
+					•
+					{{
+						t(
+							'openregister',
+							'Remove all group-based restrictions and permissions',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Give all users full access to all registers and schemas',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Simplify user management but reduce security controls',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Allow unrestricted access to sensitive data and configuration',
+						)
+					}}
 				</span>
 			</p>
 		</div>
@@ -73,20 +128,37 @@
 					}}
 				</NcCheckboxRadioSwitch>
 				<p class="option-description">
-					{{ t('openregister', 'Allow administrators to bypass all RBAC restrictions') }}
+					{{
+						t(
+							'openregister',
+							'Allow administrators to bypass all RBAC restrictions',
+						)
+					}}
 				</p>
 
 				<h4>{{ t('openregister', 'Default user groups') }}</h4>
 				<p class="option-description">
-					{{ t('openregister', 'Configure which Nextcloud groups each type of user gets by default') }}
+					{{
+						t(
+							'openregister',
+							'Configure which Nextcloud groups each type of user gets by default',
+						)
+					}}
 				</p>
 
 				<div class="groups-table">
 					<div class="groups-row">
 						<div class="group-label">
-							<strong>{{ t('openregister', 'Anonymous users') }}</strong>
+							<strong>{{
+								t('openregister', 'Anonymous users')
+							}}</strong>
 							<p class="user-type-description">
-								{{ t('openregister', 'Visitors who are not logged in and open public content without authentication') }}
+								{{
+									t(
+										'openregister',
+										'Visitors who are not logged in and open public content without authentication',
+									)
+								}}
 							</p>
 						</div>
 						<div class="group-select">
@@ -100,9 +172,16 @@
 
 					<div class="groups-row">
 						<div class="group-label">
-							<strong>{{ t('openregister', 'Default new users') }}</strong>
+							<strong>{{
+								t('openregister', 'Default new users')
+							}}</strong>
 							<p class="user-type-description">
-								{{ t('openregister', 'Logged-in users who are not in a specific group yet') }}
+								{{
+									t(
+										'openregister',
+										'Logged-in users who are not in a specific group yet',
+									)
+								}}
 							</p>
 						</div>
 						<div class="group-select">
@@ -116,9 +195,16 @@
 
 					<div class="groups-row">
 						<div class="group-label">
-							<strong>{{ t('openregister', 'Default object owner') }}</strong>
+							<strong>{{
+								t('openregister', 'Default object owner')
+							}}</strong>
 							<p class="user-type-description">
-								{{ t('openregister', 'The user who becomes owner of a new object when no owner is given') }}
+								{{
+									t(
+										'openregister',
+										'The user who becomes owner of a new object when no owner is given',
+									)
+								}}
 							</p>
 						</div>
 						<div class="group-select">
@@ -137,10 +223,7 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcCheckboxRadioSwitch,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 /**
  * @spec openspec/specs/rbac-scopes/spec.md#requirement-oas-scope-generation-from-rbac-configuration
  * @spec openspec/specs/rbac-scopes/spec.md

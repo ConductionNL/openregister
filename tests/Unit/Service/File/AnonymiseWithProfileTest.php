@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
  * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymiseWithProfileTest extends TestCase {
 

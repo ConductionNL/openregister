@@ -21,11 +21,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ContentSearchGuards;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guards default to RBAC and multitenancy on, and keep both when the organisation is set.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ContentSearchGuards::class)]
 class ContentSearchGuardsTest extends TestCase {
 

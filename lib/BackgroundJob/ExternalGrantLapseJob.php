@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Rbac\RbacChecks;
-use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExternalGrantLapseNotifierInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;

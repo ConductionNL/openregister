@@ -59,6 +59,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\File\FolderAccessDenial
  * @uses \OCA\OpenRegister\Service\File\FolderBindRun
  * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 

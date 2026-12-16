@@ -46,11 +46,13 @@ export function bulkEditFields(schema) {
  * @return {boolean} True when the property is offered
  */
 function isSettable(property) {
-	return isObject(property)
+	return (
+		isObject(property)
 		&& isEditableOnForm(property)
 		&& !isRelation(property)
 		&& SETTABLE_TYPES.includes(valueType(property))
 		&& !isPerRowFormat(property)
+	)
 }
 
 /**
@@ -70,7 +72,11 @@ function isObject(value) {
  * @return {boolean} True when the form offers it for writing
  */
 function isEditableOnForm(property) {
-	return property.readOnly !== true && property.hideOnForm !== true && property.immutable !== true
+	return (
+		property.readOnly !== true
+		&& property.hideOnForm !== true
+		&& property.immutable !== true
+	)
 }
 
 /**
@@ -90,7 +96,9 @@ function isRelation(property) {
  * @return {string|undefined} The type
  */
 function valueType(property) {
-	return Array.isArray(property.type) ? property.type.find((t) => t !== 'null') : property.type
+	return Array.isArray(property.type)
+		? property.type.find((t) => t !== 'null')
+		: property.type
 }
 
 /**
@@ -100,7 +108,10 @@ function valueType(property) {
  * @return {boolean} True for a uuid, url, e-mail, file or password format
  */
 function isPerRowFormat(property) {
-	return typeof property.format === 'string' && PER_ROW_FORMATS.includes(property.format)
+	return (
+		typeof property.format === 'string'
+		&& PER_ROW_FORMATS.includes(property.format)
+	)
 }
 
 /**
@@ -153,7 +164,9 @@ export function bulkListQuery(searchParams) {
 	delete params.schema
 	delete params.filters
 	Object.assign(params, filledFilters(searchParams.filters))
-	return Object.fromEntries(Object.entries(params).filter(([, value]) => !isEmptyParam(value)))
+	return Object.fromEntries(
+		Object.entries(params).filter(([, value]) => !isEmptyParam(value)),
+	)
 }
 
 /**
@@ -163,7 +176,11 @@ export function bulkListQuery(searchParams) {
  * @return {boolean} True when both are set
  */
 function hasRegisterAndSchema(searchParams) {
-	return Boolean(searchParams) && !isUnset(searchParams.register) && !isUnset(searchParams.schema)
+	return (
+		Boolean(searchParams)
+		&& !isUnset(searchParams.register)
+		&& !isUnset(searchParams.schema)
+	)
 }
 
 /**
@@ -176,7 +193,9 @@ function filledFilters(filters) {
 	if (!isObject(filters)) {
 		return {}
 	}
-	return Object.fromEntries(Object.entries(filters).filter(([, values]) => hasFilterValue(values)))
+	return Object.fromEntries(
+		Object.entries(filters).filter(([, values]) => hasFilterValue(values)),
+	)
 }
 
 /**
@@ -235,6 +254,8 @@ export function bulkJobsHref(router) {
  * @return {string} The address
  */
 function matchedHref(resolved) {
-	const matched = Boolean(resolved && resolved.matched && resolved.matched.length > 0)
+	const matched = Boolean(
+		resolved && resolved.matched && resolved.matched.length > 0,
+	)
 	return (matched && resolved.href) || ''
 }

@@ -247,7 +247,9 @@ function widgetRawValue(data, field) {
  * @return {string}
  */
 function plainValue(raw) {
-	return typeof raw === 'number' ? new Intl.NumberFormat('nl-NL').format(raw) : String(raw)
+	return typeof raw === 'number'
+		? new Intl.NumberFormat('nl-NL').format(raw)
+		: String(raw)
 }
 
 /**
@@ -267,7 +269,11 @@ function dateValue(raw) {
 /** The formatters of a widget's `valueFormat`; any other format is shown plain. */
 const VALUE_FORMATTERS = Object.freeze({
 	percent: (raw) => `${(Number(raw) * 100).toFixed(1)}%`,
-	currency: (raw) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(Number(raw)),
+	currency: (raw) =>
+		new Intl.NumberFormat('nl-NL', {
+			style: 'currency',
+			currency: 'EUR',
+		}).format(Number(raw)),
 	duration: (raw) => `${Number(raw).toFixed(0)}s`,
 	date: dateValue,
 })
@@ -279,7 +285,9 @@ const VALUE_FORMATTERS = Object.freeze({
  * @return {function(object|Array|number|string): string}
  */
 function valueFormatter(format) {
-	return Object.hasOwn(VALUE_FORMATTERS, format) ? VALUE_FORMATTERS[format] : plainValue
+	return Object.hasOwn(VALUE_FORMATTERS, format)
+		? VALUE_FORMATTERS[format]
+		: plainValue
 }
 
 /**
@@ -336,7 +344,9 @@ function trendEntries(data, field) {
  */
 function trendNumbers(entries, widget) {
 	const valueField = widget.options?.valueField || 'value'
-	return entries.map((entry) => Number(entry[valueField] ?? entry.value ?? entry.count ?? entry))
+	return entries.map((entry) =>
+		Number(entry[valueField] ?? entry.value ?? entry.count ?? entry),
+	)
 }
 
 /**
@@ -361,7 +371,17 @@ function groupValue(group, valueField) {
 }
 
 /** The flat-output fields a stats widget lists, in order (the AggregationRunner's name, metric and value among them). */
-const STAT_FIELDS = Object.freeze(['name', 'metric', 'value', 'count', 'sum', 'avg', 'min', 'max', 'count_distinct'])
+const STAT_FIELDS = Object.freeze([
+	'name',
+	'metric',
+	'value',
+	'count',
+	'sum',
+	'avg',
+	'min',
+	'max',
+	'count_distinct',
+])
 
 const ICON_MAP = {
 	ChartBoxOutline,
@@ -721,10 +741,14 @@ export default {
 			if (!data) return []
 			// If the aggregation returned grouped data: { groups: [{ key, value }] }
 			if (Array.isArray(data.groups)) {
-				return [{ name: widget.title, data: groupNumbers(data.groups, widget) }]
+				return [
+					{ name: widget.title, data: groupNumbers(data.groups, widget) },
+				]
 			}
 			// Pie/donut wants a flat number array.
-			return isPieChart(widget) && Array.isArray(data) ? data.map(pieValue) : []
+			return isPieChart(widget) && Array.isArray(data)
+				? data.map(pieValue)
+				: []
 		},
 
 		/**
@@ -807,7 +831,10 @@ export default {
 		 */
 		sparklineData(data, widget) {
 			if (!data) return []
-			return trendNumbers(trendEntries(data, widget.options?.trendField || 'groups'), widget)
+			return trendNumbers(
+				trendEntries(data, widget.options?.trendField || 'groups'),
+				widget,
+			)
 		},
 
 		/**
@@ -841,17 +868,15 @@ export default {
 			}
 			// Fall back to top-level numeric fields. Includes the
 			// AggregationRunner's flat-output keys (name, metric, value).
-			return STAT_FIELDS
-				.filter(
-					(k) => k in data && data[k] !== null && data[k] !== undefined,
-				)
-				.map((k) => ({
-					label: k,
-					value:
-						typeof data[k] === 'number'
-							? this.formatValue(data[k], widget)
-							: String(data[k]),
-				}))
+			return STAT_FIELDS.filter(
+				(k) => k in data && data[k] !== null && data[k] !== undefined,
+			).map((k) => ({
+				label: k,
+				value:
+					typeof data[k] === 'number'
+						? this.formatValue(data[k], widget)
+						: String(data[k]),
+			}))
 		},
 	},
 }

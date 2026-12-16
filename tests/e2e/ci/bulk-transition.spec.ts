@@ -60,7 +60,10 @@ function occ(args: string): string | null {
 	if (prefix === null) {
 		return null
 	}
-	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return execSync(`${prefix} ${args}`, {
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
+	})
 }
 
 /**
@@ -69,7 +72,9 @@ function occ(args: string): string | null {
  * @return Whether occ was reachable
  */
 function runBulkJobs(): boolean {
-	const listed = occ('background-job:list --output=json --class="OCA\\\\OpenRegister\\\\BackgroundJob\\\\BulkJobRunner"')
+	const listed = occ(
+		'background-job:list --output=json --class="OCA\\\\OpenRegister\\\\BackgroundJob\\\\BulkJobRunner"',
+	)
 	if (listed === null) {
 		return false
 	}
@@ -87,11 +92,17 @@ function runBulkJobs(): boolean {
 async function clearDialogs(page: Page): Promise<void> {
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 	}
 	const setup = page.getByRole('dialog', { name: /Set up/ })
 	if (await setup.isVisible().catch(() => false)) {
-		await setup.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await setup
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 	}
 }
 
@@ -115,9 +126,16 @@ async function pick(page: Page, index: number, label: string): Promise<void> {
  * @return Title to status
  */
 async function statuses(): Promise<Record<string, string>> {
-	const response = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=10`)
+	const response = await api.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=10`,
+	)
 	const body = await response.json()
-	return Object.fromEntries((body.results as Array<Record<string, string>>).map((o) => [o.title, o.status]))
+	return Object.fromEntries(
+		(body.results as Array<Record<string, string>>).map((o) => [
+			o.title,
+			o.status,
+		]),
+	)
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -143,7 +161,10 @@ test.describe('the status of a selection changes through one lifecycle action', 
 				slug: `aanvragen-${RUN}`,
 				properties: {
 					title: { type: 'string' },
-					status: { type: 'string', enum: ['ontvangen', 'in-behandeling', 'afgehandeld'] },
+					status: {
+						type: 'string',
+						enum: ['ontvangen', 'in-behandeling', 'afgehandeld'],
+					},
 				},
 				configuration: { 'x-openregister-lifecycle': LIFECYCLE },
 			},
@@ -152,20 +173,29 @@ test.describe('the status of a selection changes through one lifecycle action', 
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: TITLE, slug: `aanvragen-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: TITLE,
+				slug: `aanvragen-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		for (const record of RECORDS) {
-			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: record })
+			const created = await api.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: record },
+			)
 			expect(created.status(), await created.text()).toBe(201)
 			const body = await created.json()
 			uuids.push(String(body['@self']?.id ?? body.id))
 		}
 
 		// A new record starts in the initial state; C is moved on with a single transition.
-		const moved = await api.post(`${API}/objects/${uuids[2]}/transition`, { data: { action: 'start' } })
+		const moved = await api.post(`${API}/objects/${uuids[2]}/transition`, {
+			data: { action: 'start' },
+		})
 		expect(moved.status(), await moved.text()).toBe(200)
 	})
 
@@ -182,14 +212,19 @@ test.describe('the status of a selection changes through one lifecycle action', 
 		await api.dispose()
 	})
 
-	test('three selected records move through start in the Change status dialog', async ({ page }) => {
+	test('three selected records move through start in the Change status dialog', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/tables')
 		await clearDialogs(page)
 		await pick(page, 0, TITLE)
 		await pick(page, 1, TITLE)
 		await expect(page.locator('table tbody tr')).toHaveCount(RECORDS.length)
 
-		await page.locator('table thead input[type=checkbox]').first().click({ force: true })
+		await page
+			.locator('table thead input[type=checkbox]')
+			.first()
+			.click({ force: true })
 		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Change status' }).click()
 
@@ -201,7 +236,9 @@ test.describe('the status of a selection changes through one lifecycle action', 
 		await page.getByRole('option', { name: 'start', exact: true }).click()
 
 		await dialog.getByTestId('bulk-transition-preview').click()
-		await expect(dialog.getByTestId('bulk-job-state')).toContainText('Nothing has been written yet')
+		await expect(dialog.getByTestId('bulk-job-state')).toContainText(
+			'Nothing has been written yet',
+		)
 		await expect(dialog.getByTestId('bulk-job-count-applied')).toContainText('2')
 		await expect(dialog.getByTestId('bulk-job-count-skipped')).toContainText('1')
 		expect(await statuses(), 'the preview writes nothing').toEqual({
@@ -211,7 +248,10 @@ test.describe('the status of a selection changes through one lifecycle action', 
 		})
 
 		await dialog.getByTestId('bulk-job-commit').click()
-		test.skip(!runBulkJobs(), 'BulkJobRunner not reachable through occ (set OR_OCC or NC_CONTAINER)')
+		test.skip(
+			!runBulkJobs(),
+			'BulkJobRunner not reachable through occ (set OR_OCC or NC_CONTAINER)',
+		)
 
 		await expect.poll(statuses, { timeout: 20_000 }).toEqual({
 			'Aanvraag A': 'in-behandeling',

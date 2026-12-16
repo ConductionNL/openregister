@@ -238,6 +238,11 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		);
 		$this->assertSame([['id' => '   '], null], $this->call('extractUuidAndNormalizeObject', [['id' => '   '], null]));
 		$this->assertSame([[], null], $this->call('extractUuidAndNormalizeObject', [[], null]));
+		// A client sends any JSON type as the id: a number reads as its text, an array or object is no id (was a trim() TypeError, HTTP 500).
+		$this->assertSame([['id' => 5], '5'], $this->call('extractUuidAndNormalizeObject', [['id' => 5], null]));
+		$this->assertSame([['id' => ['a']], null], $this->call('extractUuidAndNormalizeObject', [['id' => ['a']], null]));
+		$this->assertSame([['@self' => ['id' => ['o' => 1]]], null], $this->call('extractUuidAndNormalizeObject', [['@self' => ['id' => ['o' => 1]]], null]));
+		$this->assertSame([['id' => false], null], $this->call('extractUuidAndNormalizeObject', [['id' => false], null]));
 	}//end testTheUuidComesFromTheArgumentTheEntityOrTheData()
 
 	public function testAnObjectIdIsLookedUpInContextOnlyWithBothRegisterAndSchema(): void {

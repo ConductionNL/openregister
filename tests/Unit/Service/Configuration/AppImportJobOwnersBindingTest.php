@@ -33,6 +33,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Configuration\AppImportJobRecorder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AppImportJobOwnersBindingTest extends TestCase {
 

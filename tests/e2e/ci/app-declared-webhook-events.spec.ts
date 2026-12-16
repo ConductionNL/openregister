@@ -44,8 +44,13 @@ let api: APIRequestContext
 
 /** Enable or disable the declaring stand-in through the provisioning API. */
 async function setAppEnabled(on: boolean): Promise<void> {
-	const res = on ? await api.post(`${APPS_API}/${APP}`) : await api.delete(`${APPS_API}/${APP}`)
-	expect(res.ok(), `${on ? 'enable' : 'disable'} ${APP}: ${await res.text()}`).toBe(true)
+	const res = on
+		? await api.post(`${APPS_API}/${APP}`)
+		: await api.delete(`${APPS_API}/${APP}`)
+	expect(
+		res.ok(),
+		`${on ? 'enable' : 'disable'} ${APP}: ${await res.text()}`,
+	).toBe(true)
 }
 
 /** Delete every webhook this file can have created. */
@@ -55,9 +60,12 @@ async function removeHooks(): Promise<void> {
 		return
 	}
 	const body = await res.json()
-	const hooks: Array<{ id: number, name: string }> = body.results ?? body ?? []
+	const hooks: Array<{ id: number; name: string }> = body.results ?? body ?? []
 	for (const hook of hooks) {
-		if (typeof hook.name === 'string' && hook.name.startsWith('Pakketten e2e ')) {
+		if (
+			typeof hook.name === 'string'
+			&& hook.name.startsWith('Pakketten e2e ')
+		) {
 			await api.delete(`${API}/webhooks/${hook.id}`)
 		}
 	}
@@ -65,7 +73,9 @@ async function removeHooks(): Promise<void> {
 
 /** Open "Create webhook" on its Events tab and unfold the event select. */
 async function openEventSelect(page: Page): Promise<void> {
-	await page.goto('/index.php/apps/openregister/webhooks', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/apps/openregister/webhooks', {
+		waitUntil: 'domcontentloaded',
+	})
 	await page.getByRole('button', { name: 'Create webhook' }).click()
 	const dialog = page.getByRole('dialog')
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
@@ -82,8 +92,11 @@ async function offeredEvents(page: Page): Promise<string[]> {
 
 test.describe.configure({ mode: 'serial', timeout: 300_000 })
 
-test.describe('an app\'s own event on the webhooks', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1200 } })
+test.describe("an app's own event on the webhooks", () => {
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1200 },
+	})
 
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
@@ -108,12 +121,16 @@ test.describe('an app\'s own event on the webhooks', () => {
 	/**
 	 * @e2e app-declared-webhook-events::the-catalogue-shows-an-apps-events
 	 */
-	test('the event select offers the built-in events, then the app\'s declared event', async ({ page }) => {
+	test("the event select offers the built-in events, then the app's declared event", async ({
+		page,
+	}) => {
 		// Without the app, its event is not offered.
 		await openEventSelect(page)
 		const builtIn = await offeredEvents(page)
 		expect(builtIn.length, 'built-in events are offered').toBeGreaterThan(0)
-		expect(builtIn.some((label) => label.includes('Parcel delivered'))).toBe(false)
+		expect(builtIn.some((label) => label.includes('Parcel delivered'))).toBe(
+			false,
+		)
 		await page.keyboard.press('Escape')
 
 		await setAppEnabled(true)
@@ -128,7 +145,9 @@ test.describe('an app\'s own event on the webhooks', () => {
 		// The option shows what the app declared: its description and category, type after.
 		const declared = page.locator('.vs__dropdown-menu [role="option"]').last()
 		await declared.scrollIntoViewIfNeeded()
-		await expect(declared).toContainText('A parcel reached its recipient (e2e stand-in)')
+		await expect(declared).toContainText(
+			'A parcel reached its recipient (e2e stand-in)',
+		)
 		await expect(declared).toContainText(/E2E parcels\s*•\s*After/)
 
 		// Picking it selects the app's class and offers the payload property the
@@ -137,13 +156,17 @@ test.describe('an app\'s own event on the webhooks', () => {
 		const dialog = page.getByRole('dialog')
 		await expect(dialog.locator('.vs__selected').first()).toHaveText(EVENT_CLASS)
 		await dialog.getByRole('combobox').nth(1).click()
-		await expect(page.locator('.vs__dropdown-menu [role="option"]')).toHaveText(['payload'])
+		await expect(page.locator('.vs__dropdown-menu [role="option"]')).toHaveText([
+			'payload',
+		])
 	})
 
 	/**
 	 * @e2e app-declared-webhook-events::the-apps-payload-reaches-the-webhook
 	 */
-	test('a webhook on the app\'s event is delivered the app\'s payload, as its log shows', async ({ page }) => {
+	test("a webhook on the app's event is delivered the app's payload, as its log shows", async ({
+		page,
+	}) => {
 		await setAppEnabled(true)
 
 		// The receiver reads the event payload itself (payloadAsIs); the target is
@@ -162,7 +185,9 @@ test.describe('an app\'s own event on the webhooks', () => {
 		const hook = await created.json()
 
 		// The app dispatches its event.
-		const fired = await api.post(`/index.php/apps/${APP}/parcels/${PARCEL}/delivered`)
+		const fired = await api.post(
+			`/index.php/apps/${APP}/parcels/${PARCEL}/delivered`,
+		)
 		expect(fired.status(), await fired.text()).toBe(200)
 
 		// Delivery runs as a background job. cron.php in ajax mode runs one job per
@@ -173,23 +198,31 @@ test.describe('an app\'s own event on the webhooks', () => {
 			for (let i = 0; i < 10; i++) {
 				await api.get('/cron.php')
 			}
-			const logs = await (await api.get(`${API}/webhooks/${hook.id}/logs`)).json()
+			const logs = await (
+				await api.get(`${API}/webhooks/${hook.id}/logs`)
+			).json()
 			logged = (logs.results ?? logs ?? []).length
 		}
 		expect(logged, 'the delivery attempt is logged').toBe(1)
 
 		// Read it on screen: Webhooks > the hook's View logs > View details.
-		await page.goto('/index.php/apps/openregister/webhooks', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/apps/openregister/webhooks', {
+			waitUntil: 'domcontentloaded',
+		})
 		const row = page.locator('tr').filter({ hasText: HOOK_NAME })
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'View logs' }).click()
-		await expect(page.getByText('Webhook logs').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText('Webhook logs').first()).toBeVisible({
+			timeout: 30_000,
+		})
 
 		// The page opened from the hook's row is filtered to it, by name.
 		const filter = page.locator('.vs__selected').first()
 		await expect(filter).toHaveText(HOOK_NAME, { timeout: 30_000 })
-		const logRow = page.locator('tbody tr').filter({ hasText: 'ParcelDeliveredEvent' })
+		const logRow = page
+			.locator('tbody tr')
+			.filter({ hasText: 'ParcelDeliveredEvent' })
 		await expect(logRow).toHaveCount(1, { timeout: 30_000 })
 
 		// The attempt names its webhook and, delivered with a 200, reads Success
@@ -201,7 +234,10 @@ test.describe('an app\'s own event on the webhooks', () => {
 		// One row action, so NcActions draws it inline.
 		await logRow.getByRole('button', { name: 'View details' }).click()
 
-		const body = page.locator('.codeBlock').filter({ hasText: 'Request body' }).locator('pre')
+		const body = page
+			.locator('.codeBlock')
+			.filter({ hasText: 'Request body' })
+			.locator('pre')
 		await expect(body).toBeVisible({ timeout: 30_000 })
 		// Exactly the app's payload: its three keys and nothing OpenRegister adds.
 		expect(JSON.parse(await body.innerText())).toEqual({

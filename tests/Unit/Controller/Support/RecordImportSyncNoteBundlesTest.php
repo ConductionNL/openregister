@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(RecordImportControllerServices::class)]
 #[CoversClass(RecordImportReading::class)]
 #[CoversClass(RecordImportOutcome::class)]

@@ -60,9 +60,7 @@ export async function fetchConversationMessages(token) {
 		messages.push(...transcriptEntries(page))
 		cursor = read < MAX_MESSAGES ? olderCursor(page, cursor) : null
 	} while (cursor !== null)
-	return messages
-		.slice(0, MAX_MESSAGES)
-		.sort((a, b) => a.timestamp - b.timestamp)
+	return messages.slice(0, MAX_MESSAGES).sort((a, b) => a.timestamp - b.timestamp)
 }
 
 /**
@@ -136,7 +134,9 @@ function isSystemMessage(message) {
  * @return {number|null}
  */
 function olderCursor(page, previous) {
-	const oldest = Math.min(...page.map((message) => Number(message?.id)).filter(Number.isFinite))
+	const oldest = Math.min(
+		...page.map((message) => Number(message?.id)).filter(Number.isFinite),
+	)
 	if (page.length < PAGE_SIZE || !Number.isFinite(oldest) || oldest === previous) {
 		return null
 	}
@@ -151,11 +151,22 @@ function olderCursor(page, previous) {
  * @return {Promise<{spawnDialog: (dialog: object, props: object) => Promise<object|undefined>, AttachToObjectDialog: object, showError: (text: string) => void, showSuccess: (text: string) => void}>}
  */
 async function loadPicker() {
-	const [{ spawnDialog }, { default: AttachToObjectDialog }, { showError, showSuccess }, { registerLibraryTranslations }] = await Promise.all([
-		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/vue/functions/dialog'),
-		import(/* webpackChunkName: "talk-actions-app" */ '../dialogs/files/AttachToObjectDialog.vue'),
+	const [
+		{ spawnDialog },
+		{ default: AttachToObjectDialog },
+		{ showError, showSuccess },
+		{ registerLibraryTranslations },
+	] = await Promise.all([
+		import(
+			/* webpackChunkName: "talk-actions-app" */ '@nextcloud/vue/functions/dialog'
+		),
+		import(
+			/* webpackChunkName: "talk-actions-app" */ '../dialogs/files/AttachToObjectDialog.vue'
+		),
 		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/dialogs'),
-		import(/* webpackChunkName: "talk-actions-app" */ '../services/libraryTranslations.js'),
+		import(
+			/* webpackChunkName: "talk-actions-app" */ '../services/libraryTranslations.js'
+		),
 	])
 	registerLibraryTranslations()
 	return { spawnDialog, AttachToObjectDialog, showError, showSuccess }
@@ -234,7 +245,9 @@ export async function saveChat({ metadata } = {}) {
 		return false
 	}
 	const conversation = conversationName(metadata)
-	const saved = await picker.spawnDialog(picker.AttachToObjectDialog, { chat: { conversation, messages } })
+	const saved = await picker.spawnDialog(picker.AttachToObjectDialog, {
+		chat: { conversation, messages },
+	})
 	return reportSaved(saved, picker)
 }
 

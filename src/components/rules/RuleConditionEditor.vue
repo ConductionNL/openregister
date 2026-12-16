@@ -165,7 +165,11 @@ export default {
 			return [
 				{ key: 'op', label: t('openregister', 'Operator') },
 				{ key: 'arity', label: t('openregister', 'Takes') },
-				{ key: 'description', label: t('openregister', 'What it does'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'description',
+					label: t('openregister', 'What it does'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 

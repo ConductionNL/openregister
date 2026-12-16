@@ -7,11 +7,23 @@ import { objectName } from './objectName.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'lockObject'"
-		:name="t('openregister', 'Lock {name}', { name: objectName(objectStore.objectItem) || t('openregister', 'Object') })"
+		:name="
+			t('openregister', 'Lock {name}', {
+				name:
+					objectName(objectStore.objectItem)
+					|| t('openregister', 'Object'),
+			})
+		"
 		size="normal"
 		noClose>
 		<p v-if="success === null">
-			{{ t('openregister', 'Do you want to lock {name}? Locking an object prevents other users from changing it until it is unlocked. You can give an optional process name to say why it is locked, and a duration after which it unlocks by itself. Only the user who locked the object or an administrator can unlock it earlier.', { name: objectName(objectStore.objectItem) }) }}
+			{{
+				t(
+					'openregister',
+					'Do you want to lock {name}? Locking an object prevents other users from changing it until it is unlocked. You can give an optional process name to say why it is locked, and a duration after which it unlocks by itself. Only the user who locked the object or an administrator can unlock it earlier.',
+					{ name: objectName(objectStore.objectItem) },
+				)
+			}}
 		</p>
 		<NcNoteCard v-if="success" type="success">
 			<p>{{ t('openregister', 'Object successfully locked') }}</p>
@@ -50,12 +62,7 @@ import { objectName } from './objectName.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 
@@ -108,7 +115,8 @@ export default {
 				this.error = null
 				this.closeModalTimeout = setTimeout(this.closeModal, 2000)
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to lock object')
+				this.error =
+					error.message || t('openregister', 'Failed to lock object')
 			} finally {
 				this.loading = false
 			}
@@ -126,7 +134,6 @@ export default {
 				this.duration || undefined,
 			)
 		},
-
 	},
 }
 </script>

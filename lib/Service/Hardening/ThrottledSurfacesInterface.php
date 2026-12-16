@@ -33,8 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Hardening;
 
-use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
-
 /**
  * The throttler actions this app registers attempts against, as constants.
  *
@@ -46,9 +44,11 @@ interface ThrottledSurfacesInterface {
 	/**
 	 * A scoped, expiring link that opens one record for somebody with no account.
 	 *
+	 * The same literal as the sharing service's THROTTLE_ACTION (ThrottleActionLiteralsTest pins it).
+	 *
 	 * @var string
 	 */
-	public const ACCESS_LINK = AccessLinkServiceInterface::THROTTLE_ACTION;
+	public const ACCESS_LINK = 'openregister_access_link';
 
 	/**
 	 * A calendar feed served against a token.

@@ -31,8 +31,13 @@ const API = '/index.php/apps/openregister/api'
 const RUN = Math.random().toString(36).slice(2, 10)
 
 /** An API context, signed in when credentials are given and anonymous otherwise. */
-async function contextFor(credentials?: [string, string]): Promise<APIRequestContext> {
-	const headers: Record<string, string> = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
+async function contextFor(
+	credentials?: [string, string],
+): Promise<APIRequestContext> {
+	const headers: Record<string, string> = {
+		'OCS-APIRequest': 'true',
+		Accept: 'application/json',
+	}
 	if (credentials !== undefined) {
 		headers.Authorization = `Basic ${Buffer.from(`${credentials[0]}:${credentials[1]}`).toString('base64')}`
 	}
@@ -63,20 +68,31 @@ test.describe('anonymous access follows the public grant, both ways', () => {
 		openSchemaId = String((await open.json()).id)
 
 		const closed = await admin.post(`${API}/schemas`, {
-			data: { title: `Anon closed ${RUN}`, slug: `anon-closed-${RUN}`, properties: { title: { type: 'string' } } },
+			data: {
+				title: `Anon closed ${RUN}`,
+				slug: `anon-closed-${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
 		})
 		expect(closed.ok(), await closed.text()).toBe(true)
 		closedSchemaId = String((await closed.json()).id)
 
 		const reg = await admin.post(`${API}/registers`, {
-			data: { title: `Anon planes ${RUN}`, slug: `anon-planes-${RUN}`, schemas: [Number(openSchemaId), Number(closedSchemaId)] },
+			data: {
+				title: `Anon planes ${RUN}`,
+				slug: `anon-planes-${RUN}`,
+				schemas: [Number(openSchemaId), Number(closedSchemaId)],
+			},
 		})
 		expect(reg.ok(), await reg.text()).toBe(true)
 		registerId = String((await reg.json()).id)
 
 		for (const schemaId of [openSchemaId, closedSchemaId]) {
 			for (const title of ['een', 'twee', 'drie']) {
-				const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title } })
+				const res = await admin.post(
+					`${API}/objects/${registerId}/${schemaId}`,
+					{ data: { title } },
+				)
 				expect(res.status(), await res.text()).toBe(201)
 				created.push([schemaId, (await res.json())['@self'].id])
 			}
@@ -101,29 +117,45 @@ test.describe('anonymous access follows the public grant, both ways', () => {
 	})
 
 	test('an anonymous read returns the rows of a public schema and none of a closed one', async () => {
-		const open = await anonymous.get(`${API}/objects/${registerId}/${openSchemaId}`)
+		const open = await anonymous.get(
+			`${API}/objects/${registerId}/${openSchemaId}`,
+		)
 		expect(open.status()).toBe(200)
 		expect((await open.json()).results).toHaveLength(3)
 
-		const closed = await anonymous.get(`${API}/objects/${registerId}/${closedSchemaId}`)
+		const closed = await anonymous.get(
+			`${API}/objects/${registerId}/${closedSchemaId}`,
+		)
 		expect(closed.status()).toBe(200)
 		expect((await closed.json()).results).toHaveLength(0)
 	})
 
-	test('an anonymous write to a public-read schema is refused, the administrator\'s is not', async () => {
-		const refused = await anonymous.post(`${API}/objects/${registerId}/${openSchemaId}`, { data: { title: 'anoniem' } })
+	test("an anonymous write to a public-read schema is refused, the administrator's is not", async () => {
+		const refused = await anonymous.post(
+			`${API}/objects/${registerId}/${openSchemaId}`,
+			{ data: { title: 'anoniem' } },
+		)
 		expect(refused.status()).toBe(403)
 
-		const listed = await admin.get(`${API}/objects/${registerId}/${openSchemaId}`)
-		expect((await listed.json()).results.map((row: { title: string }) => row.title)).not.toContain('anoniem')
+		const listed = await admin.get(
+			`${API}/objects/${registerId}/${openSchemaId}`,
+		)
+		expect(
+			(await listed.json()).results.map((row: { title: string }) => row.title),
+		).not.toContain('anoniem')
 
-		const allowed = await admin.post(`${API}/objects/${registerId}/${openSchemaId}`, { data: { title: 'beheerder' } })
+		const allowed = await admin.post(
+			`${API}/objects/${registerId}/${openSchemaId}`,
+			{ data: { title: 'beheerder' } },
+		)
 		expect(allowed.status()).toBe(201)
 		created.push([openSchemaId, (await allowed.json())['@self'].id])
 	})
 
 	test('an anonymous register update is refused and leaves the register as it was', async () => {
-		const refused = await anonymous.put(`${API}/registers/${registerId}`, { data: { title: 'Gekaapt' } })
+		const refused = await anonymous.put(`${API}/registers/${registerId}`, {
+			data: { title: 'Gekaapt' },
+		})
 		expect([401, 403]).toContain(refused.status())
 
 		const register = await admin.get(`${API}/registers/${registerId}`)

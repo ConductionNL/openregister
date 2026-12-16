@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class IdentifierArmsTest extends TestCase {
 	public function testANumericIdentifierAsksTheIdArmFirstThenSlugThenUuid(): void {

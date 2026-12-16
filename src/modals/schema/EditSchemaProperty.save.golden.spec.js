@@ -93,12 +93,19 @@ const LOAD_CASES = {
 					interval: 'year',
 					format: 'yyyy',
 					useDefaultRanges: false,
-					ranges: [{ label: 'Old', from: '1900', to: '1950' }, { label: '', from: '', to: '' }, {}],
+					ranges: [
+						{ label: 'Old', from: '1900', to: '1950' },
+						{ label: '', from: '', to: '' },
+						{},
+					],
 				},
 			},
 			objectConfiguration: { handling: 'related-object', queryParams: 'a=1' },
 			fileConfiguration: { maxSize: 5 },
-			items: { type: 'object', objectConfiguration: { handling: 'nested', queryParams: 'b=2' } },
+			items: {
+				type: 'object',
+				objectConfiguration: { handling: 'nested', queryParams: 'b=2' },
+			},
 		},
 	},
 	'facet config without options, null order, items without object configuration': {
@@ -124,7 +131,10 @@ describe('EditSchemaProperty initializeSchemaItem', () => {
 	Object.entries(LOAD_CASES).forEach(([label, { key, property }]) => {
 		it(`loads: ${label}`, () => {
 			schemaStore.schemaPropertyKey = key
-			schemaStore.schemaItem = { id: 1, properties: property === null ? {} : { [key]: property } }
+			schemaStore.schemaItem = {
+				id: 1,
+				properties: property === null ? {} : { [key]: property },
+			}
 			const ctx = form()
 			ctx.initializeSchemaItem()
 			expect(JSON.stringify(state(ctx), null, 1)).toMatchSnapshot()
@@ -135,7 +145,11 @@ describe('EditSchemaProperty initializeSchemaItem', () => {
 const SAVE_CASES = {
 	'facet off, edit with rename, not required, untyped items dropped': {
 		key: 'old',
-		schemaItem: { id: 3, required: ['old', 'new', 'other'], properties: { old: { type: 'string' }, keep: { type: 'number' } } },
+		schemaItem: {
+			id: 3,
+			required: ['old', 'new', 'other'],
+			properties: { old: { type: 'string' }, keep: { type: 'number' } },
+		},
 		form: { propertyTitle: 'new', facetableEnabled: false },
 		properties: { required: false, order: '2', minLength: '1.5', maximum: 'x' },
 	},
@@ -155,14 +169,26 @@ const SAVE_CASES = {
 			facetType: 'date_histogram',
 			facetInterval: 'week',
 			facetFormat: 'ww',
-			facetConfig: { aggregated: true, title: ' Born ', description: ' When ', order: '3' },
+			facetConfig: {
+				aggregated: true,
+				title: ' Born ',
+				description: ' When ',
+				order: '3',
+			},
 		},
 		properties: { required: true, items: { $ref: '#/x' } },
 	},
 	'date histogram without format': {
 		key: null,
 		schemaItem: { id: 3, properties: {} },
-		form: { propertyTitle: 'born', facetableEnabled: true, isDateProperty: true, facetType: 'date_histogram', facetInterval: 'day', facetFormat: '' },
+		form: {
+			propertyTitle: 'born',
+			facetableEnabled: true,
+			isDateProperty: true,
+			facetType: 'date_histogram',
+			facetInterval: 'day',
+			facetFormat: '',
+		},
 	},
 	'date range with custom ranges': {
 		key: null,
@@ -173,38 +199,84 @@ const SAVE_CASES = {
 			isDateProperty: true,
 			facetType: 'date_range',
 			facetUseDefaultRanges: false,
-			facetCustomRanges: [{ label: 'A', from: '1', to: '2' }, { label: 'B', from: '', to: '9' }, { label: '', from: '1', to: '2' }, { label: 'C' }],
+			facetCustomRanges: [
+				{ label: 'A', from: '1', to: '2' },
+				{ label: 'B', from: '', to: '9' },
+				{ label: '', from: '1', to: '2' },
+				{ label: 'C' },
+			],
 		},
 	},
 	'date range with default ranges': {
 		key: null,
 		schemaItem: { id: 3, properties: {} },
-		form: { propertyTitle: 'born', facetableEnabled: true, isDateProperty: true, facetType: 'date_range', facetUseDefaultRanges: true },
+		form: {
+			propertyTitle: 'born',
+			facetableEnabled: true,
+			isDateProperty: true,
+			facetType: 'date_range',
+			facetUseDefaultRanges: true,
+		},
 	},
 	'date range without defaults and no custom ranges': {
 		key: null,
 		schemaItem: { id: 3, properties: {} },
-		form: { propertyTitle: 'born', facetableEnabled: true, isDateProperty: true, facetType: 'date_range', facetUseDefaultRanges: false, facetCustomRanges: [] },
+		form: {
+			propertyTitle: 'born',
+			facetableEnabled: true,
+			isDateProperty: true,
+			facetType: 'date_range',
+			facetUseDefaultRanges: false,
+			facetCustomRanges: [],
+		},
 	},
 	'other facet type on a date property': {
 		key: null,
 		schemaItem: { id: 3, properties: {} },
-		form: { propertyTitle: 'born', facetableEnabled: true, isDateProperty: true, facetType: 'terms' },
+		form: {
+			propertyTitle: 'born',
+			facetableEnabled: true,
+			isDateProperty: true,
+			facetType: 'terms',
+		},
 	},
 	'facet type set on a non-date property': {
 		key: null,
 		schemaItem: { id: 3, properties: {} },
-		form: { propertyTitle: 'n', facetableEnabled: true, isDateProperty: false, facetType: 'date_range' },
+		form: {
+			propertyTitle: 'n',
+			facetableEnabled: true,
+			isDateProperty: false,
+			facetType: 'date_range',
+		},
 	},
 	'not aggregated, unparseable order': {
 		key: null,
 		schemaItem: { id: 3, properties: {} },
-		form: { propertyTitle: 'n', facetableEnabled: true, facetConfig: { aggregated: false, title: '   ', description: '', order: 'abc' } },
+		form: {
+			propertyTitle: 'n',
+			facetableEnabled: true,
+			facetConfig: {
+				aggregated: false,
+				title: '   ',
+				description: '',
+				order: 'abc',
+			},
+		},
 	},
 	'blank title only, null order': {
 		key: null,
 		schemaItem: { id: 3, properties: {} },
-		form: { propertyTitle: 'n', facetableEnabled: true, facetConfig: { aggregated: true, title: '  ', description: '  ', order: null } },
+		form: {
+			propertyTitle: 'n',
+			facetableEnabled: true,
+			facetConfig: {
+				aggregated: true,
+				title: '  ',
+				description: '  ',
+				order: null,
+			},
+		},
 	},
 	'not required but no required list': {
 		key: 'n',
@@ -239,19 +311,29 @@ describe('EditSchemaProperty addSchemaProperty', () => {
 		it(`saves: ${label}`, async () => {
 			schemaStore.schemaPropertyKey = c.key
 			schemaStore.schemaItem = JSON.parse(JSON.stringify(c.schemaItem))
-			schemaStore.saveSchema = jest.fn(() => Promise.resolve({ response: { ok: true } }))
+			schemaStore.saveSchema = jest.fn(() =>
+				Promise.resolve({ response: { ok: true } }),
+			)
 			const ctx = form(c.form)
 			Object.assign(ctx.properties, c.properties || {})
 			await save(ctx)
 			expect(schemaStore.saveSchema).toHaveBeenCalledTimes(1)
-			expect(JSON.stringify({
-				saved: schemaStore.saveSchema.mock.calls[0][0],
-				storeProperties: schemaStore.schemaItem.properties,
-				loading: ctx.loading,
-				success: ctx.success,
-				error: ctx.error,
-				closeScheduled: ctx.closeModalTimeout !== undefined && ctx.closeModalTimeout !== null,
-			}, null, 1)).toMatchSnapshot()
+			expect(
+				JSON.stringify(
+					{
+						saved: schemaStore.saveSchema.mock.calls[0][0],
+						storeProperties: schemaStore.schemaItem.properties,
+						loading: ctx.loading,
+						success: ctx.success,
+						error: ctx.error,
+						closeScheduled:
+							ctx.closeModalTimeout !== undefined
+							&& ctx.closeModalTimeout !== null,
+					},
+					null,
+					1,
+				),
+			).toMatchSnapshot()
 		})
 	})
 
@@ -262,8 +344,16 @@ describe('EditSchemaProperty addSchemaProperty', () => {
 		const ctx = form({ propertyTitle: 'n' })
 		await save(ctx)
 		expect(schemaStore.saveSchema).not.toHaveBeenCalled()
-		expect([ctx.loading, ctx.success, ctx.error, schemaStore.schemaItem.properties]).toEqual([
-			false, false, 'The property could not be created because the schema has no id', {},
+		expect([
+			ctx.loading,
+			ctx.success,
+			ctx.error,
+			schemaStore.schemaItem.properties,
+		]).toEqual([
+			false,
+			false,
+			'The property could not be created because the schema has no id',
+			{},
 		])
 	})
 
@@ -272,13 +362,29 @@ describe('EditSchemaProperty addSchemaProperty', () => {
 	it('leaves unset numeric keywords out and keeps the ones that are set', async () => {
 		schemaStore.schemaPropertyKey = null
 		schemaStore.schemaItem = { id: 3, properties: {} }
-		schemaStore.saveSchema = jest.fn(() => Promise.resolve({ response: { ok: true } }))
+		schemaStore.saveSchema = jest.fn(() =>
+			Promise.resolve({ response: { ok: true } }),
+		)
 		const ctx = form({ propertyTitle: 'prioriteit' })
-		Object.assign(ctx.properties, { type: 'string', minLength: '2', maxLength: 0, minimum: '', maximum: null, order: '3' })
+		Object.assign(ctx.properties, {
+			type: 'string',
+			minLength: '2',
+			maxLength: 0,
+			minimum: '',
+			maximum: null,
+			order: '3',
+		})
 		await save(ctx)
 
 		const saved = schemaStore.saveSchema.mock.calls[0][0].properties.prioriteit
-		for (const keyword of ['maxLength', 'minimum', 'maximum', 'multipleOf', 'minItems', 'maxItems']) {
+		for (const keyword of [
+			'maxLength',
+			'minimum',
+			'maximum',
+			'multipleOf',
+			'minItems',
+			'maxItems',
+		]) {
 			expect(saved).not.toHaveProperty(keyword)
 		}
 		expect(saved.minLength).toBe(2)
@@ -292,16 +398,24 @@ describe('EditSchemaProperty addSchemaProperty', () => {
 		['string', true, true],
 		['string', false, undefined],
 		['number', true, undefined],
-	])('a %s property with Translatable %s saves translatable %s', async (type, on, expected) => {
-		schemaStore.schemaPropertyKey = null
-		schemaStore.schemaItem = { id: 3, properties: {} }
-		schemaStore.saveSchema = jest.fn(() => Promise.resolve({ response: { ok: true } }))
-		const ctx = form({ propertyTitle: 'omschrijving' })
-		Object.assign(ctx.properties, { type, translatable: on })
-		await save(ctx)
+	])(
+		'a %s property with Translatable %s saves translatable %s',
+		async (type, on, expected) => {
+			schemaStore.schemaPropertyKey = null
+			schemaStore.schemaItem = { id: 3, properties: {} }
+			schemaStore.saveSchema = jest.fn(() =>
+				Promise.resolve({ response: { ok: true } }),
+			)
+			const ctx = form({ propertyTitle: 'omschrijving' })
+			Object.assign(ctx.properties, { type, translatable: on })
+			await save(ctx)
 
-		expect(schemaStore.saveSchema.mock.calls[0][0].properties.omschrijving.translatable).toBe(expected)
-	})
+			expect(
+				schemaStore.saveSchema.mock.calls[0][0].properties.omschrijving
+					.translatable,
+			).toBe(expected)
+		},
+	)
 
 	it('records a failed save', async () => {
 		schemaStore.schemaPropertyKey = null
@@ -309,6 +423,10 @@ describe('EditSchemaProperty addSchemaProperty', () => {
 		schemaStore.saveSchema = jest.fn(() => Promise.reject(new Error('down')))
 		const ctx = form({ propertyTitle: 'n' })
 		await save(ctx)
-		expect([ctx.loading, ctx.success, String(ctx.error)]).toEqual([false, false, 'Error: down'])
+		expect([ctx.loading, ctx.success, String(ctx.error)]).toEqual([
+			false,
+			false,
+			'Error: down',
+		])
 	})
 })

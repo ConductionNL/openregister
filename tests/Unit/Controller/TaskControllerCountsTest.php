@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TaskControllerCountsTest extends TestCase {
 

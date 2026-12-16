@@ -93,7 +93,9 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		it('GETs the activity list with the filter params and stores the results', async () => {
 			axios.get.mockResolvedValue({ data: { results: [{ uuid: 'a' }] } })
 			const out = await store.fetchActivities({ status: 'published' })
-			expect(axios.get).toHaveBeenCalledWith(`${AVG}/processing-activities`, { params: { status: 'published' } })
+			expect(axios.get).toHaveBeenCalledWith(`${AVG}/processing-activities`, {
+				params: { status: 'published' },
+			})
 			expect(out).toEqual([{ uuid: 'a' }])
 			expect(store.activities).toEqual([{ uuid: 'a' }])
 			expect(store.loading).toBe(false)
@@ -102,13 +104,17 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		it('stores an empty list when the response carries no results', async () => {
 			axios.get.mockResolvedValue({ data: {} })
 			await store.fetchActivities()
-			expect(axios.get).toHaveBeenCalledWith(`${AVG}/processing-activities`, { params: {} })
+			expect(axios.get).toHaveBeenCalledWith(`${AVG}/processing-activities`, {
+				params: {},
+			})
 			expect(store.activities).toEqual([])
 		})
 
 		it('records the error message and rethrows on failure', async () => {
 			axios.get.mockRejectedValue(failure({ message: 'down' }))
-			await expect(store.fetchActivities()).rejects.toEqual({ message: 'down' })
+			await expect(store.fetchActivities()).rejects.toEqual({
+				message: 'down',
+			})
 			expect(store.error).toBe('down')
 			expect(store.loading).toBe(false)
 		})
@@ -129,7 +135,9 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		it('GETs one activity with an encoded identifier', async () => {
 			axios.get.mockResolvedValue({ data: { uuid: 'a/b' } })
 			const out = await store.fetchActivity('a/b')
-			expect(axios.get).toHaveBeenCalledWith(`${AVG}/processing-activities/a%2Fb`)
+			expect(axios.get).toHaveBeenCalledWith(
+				`${AVG}/processing-activities/a%2Fb`,
+			)
 			expect(out).toEqual({ uuid: 'a/b' })
 			expect(store.activeActivity).toEqual({ uuid: 'a/b' })
 		})
@@ -151,14 +159,18 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			store.activities = [{ uuid: 'old' }]
 			axios.post.mockResolvedValue({ data: { uuid: 'new' } })
 			const out = await store.createActivity({ name: 'N' })
-			expect(axios.post).toHaveBeenCalledWith(`${AVG}/processing-activities`, { name: 'N' })
+			expect(axios.post).toHaveBeenCalledWith(`${AVG}/processing-activities`, {
+				name: 'N',
+			})
 			expect(out).toEqual({ uuid: 'new' })
 			expect(store.activities).toEqual([{ uuid: 'old' }, { uuid: 'new' }])
 			expect(store.activeActivity).toEqual({ uuid: 'new' })
 		})
 
 		it('prefers the server error over the exception message', async () => {
-			axios.post.mockRejectedValue(failure({ message: 'net', serverError: 'Admin only' }))
+			axios.post.mockRejectedValue(
+				failure({ message: 'net', serverError: 'Admin only' }),
+			)
 			await expect(store.createActivity({})).rejects.toBeDefined()
 			expect(store.error).toBe('Admin only')
 			expect(store.activities).toEqual([])
@@ -173,13 +185,22 @@ describe('AVG store — processing activities and DSAR actions', () => {
 
 	describe('updateActivity', () => {
 		it('PUTs the payload and replaces the matching list entry and active activity', async () => {
-			store.activities = [{ uuid: 'a', v: 1 }, { uuid: 'b', v: 1 }]
+			store.activities = [
+				{ uuid: 'a', v: 1 },
+				{ uuid: 'b', v: 1 },
+			]
 			store.activeActivity = { uuid: 'a', v: 1 }
 			axios.put.mockResolvedValue({ data: { uuid: 'a', v: 2 } })
 			const out = await store.updateActivity('a', { v: 2 })
-			expect(axios.put).toHaveBeenCalledWith(`${AVG}/processing-activities/a`, { v: 2 })
+			expect(axios.put).toHaveBeenCalledWith(
+				`${AVG}/processing-activities/a`,
+				{ v: 2 },
+			)
 			expect(out).toEqual({ uuid: 'a', v: 2 })
-			expect(store.activities).toEqual([{ uuid: 'a', v: 2 }, { uuid: 'b', v: 1 }])
+			expect(store.activities).toEqual([
+				{ uuid: 'a', v: 2 },
+				{ uuid: 'b', v: 1 },
+			])
 			expect(store.activeActivity).toEqual({ uuid: 'a', v: 2 })
 		})
 
@@ -191,7 +212,9 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		})
 
 		it('records the server error and rethrows', async () => {
-			axios.put.mockRejectedValue(failure({ serverError: 'Invalid legal basis' }))
+			axios.put.mockRejectedValue(
+				failure({ serverError: 'Invalid legal basis' }),
+			)
 			await expect(store.updateActivity('a', {})).rejects.toBeDefined()
 			expect(store.error).toBe('Invalid legal basis')
 		})
@@ -211,15 +234,22 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			]
 			axios.delete.mockResolvedValue({})
 			expect(await store.archiveActivity('c1')).toBe(true)
-			expect(axios.delete).toHaveBeenCalledWith(`${AVG}/processing-activities/c1`)
-			expect(store.activities.map((a) => a.status)).toEqual(['archived', 'published'])
+			expect(axios.delete).toHaveBeenCalledWith(
+				`${AVG}/processing-activities/c1`,
+			)
+			expect(store.activities.map((a) => a.status)).toEqual([
+				'archived',
+				'published',
+			])
 
 			await store.archiveActivity(8)
 			expect(store.activities[1].status).toBe('archived')
 		})
 
 		it('matches by uuid as well', async () => {
-			store.activities = [{ id: 1, uuid: 'u1', code: 'c1', status: 'published' }]
+			store.activities = [
+				{ id: 1, uuid: 'u1', code: 'c1', status: 'published' },
+			]
 			axios.delete.mockResolvedValue({})
 			await store.archiveActivity('u1')
 			expect(store.activities[0].status).toBe('archived')
@@ -280,14 +310,18 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		it('sends only the subject when type and mode are absent', async () => {
 			axios.get.mockResolvedValue({ data: { hits: 1 } })
 			await store.runAccess({ subject: 's' })
-			expect(axios.get).toHaveBeenCalledWith(`${AVG}/access`, { params: { subject: 's' } })
+			expect(axios.get).toHaveBeenCalledWith(`${AVG}/access`, {
+				params: { subject: 's' },
+			})
 			expect(store.dsarResults).toEqual({ hits: 1 })
 		})
 
 		it('adds type and mode when given', async () => {
 			axios.get.mockResolvedValue({ data: {} })
 			await store.runAccess({ subject: 's', type: 'bsn', mode: 'full' })
-			expect(axios.get).toHaveBeenCalledWith(`${AVG}/access`, { params: { subject: 's', type: 'bsn', mode: 'full' } })
+			expect(axios.get).toHaveBeenCalledWith(`${AVG}/access`, {
+				params: { subject: 's', type: 'bsn', mode: 'full' },
+			})
 		})
 
 		it('records server error, message, or default', async () => {
@@ -309,14 +343,18 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		it('POSTs a committed erasure without the dryRun flag', async () => {
 			axios.post.mockResolvedValue({ data: { erased: 3 } })
 			await store.runErasure({ subject: 's' })
-			expect(axios.post).toHaveBeenCalledWith(`${AVG}/erasure`, null, { params: { subject: 's' } })
+			expect(axios.post).toHaveBeenCalledWith(`${AVG}/erasure`, null, {
+				params: { subject: 's' },
+			})
 			expect(store.dsarSummary).toEqual({ erased: 3 })
 		})
 
 		it('POSTs a dry run with type and dryRun=true', async () => {
 			axios.post.mockResolvedValue({ data: {} })
 			await store.runErasure({ subject: 's', type: 'email', dryRun: true })
-			expect(axios.post).toHaveBeenCalledWith(`${AVG}/erasure`, null, { params: { subject: 's', type: 'email', dryRun: 'true' } })
+			expect(axios.post).toHaveBeenCalledWith(`${AVG}/erasure`, null, {
+				params: { subject: 's', type: 'email', dryRun: 'true' },
+			})
 		})
 
 		it('records the erasure error', async () => {
@@ -337,22 +375,32 @@ describe('AVG store — processing activities and DSAR actions', () => {
 
 		it('GETs the portability envelope with subject and type', async () => {
 			axios.get.mockResolvedValue({ data: { envelope: 1 } })
-			expect(await store.runPortability({ subject: 's', type: 't' })).toEqual({ envelope: 1 })
-			expect(axios.get).toHaveBeenCalledWith(`${AVG}/portability`, { params: { subject: 's', type: 't' } })
+			expect(await store.runPortability({ subject: 's', type: 't' })).toEqual({
+				envelope: 1,
+			})
+			expect(axios.get).toHaveBeenCalledWith(`${AVG}/portability`, {
+				params: { subject: 's', type: 't' },
+			})
 		})
 
 		it('omits type when absent', async () => {
 			axios.get.mockResolvedValue({ data: {} })
 			await store.runPortability({ subject: 's' })
-			expect(axios.get).toHaveBeenCalledWith(`${AVG}/portability`, { params: { subject: 's' } })
+			expect(axios.get).toHaveBeenCalledWith(`${AVG}/portability`, {
+				params: { subject: 's' },
+			})
 		})
 
 		it('records the portability error', async () => {
 			axios.get.mockRejectedValueOnce(failure({ serverError: 'x' }))
-			await expect(store.runPortability({ subject: 's' })).rejects.toBeDefined()
+			await expect(
+				store.runPortability({ subject: 's' }),
+			).rejects.toBeDefined()
 			expect(store.error).toBe('x')
 			axios.get.mockRejectedValueOnce(failure())
-			await expect(store.runPortability({ subject: 's' })).rejects.toBeDefined()
+			await expect(
+				store.runPortability({ subject: 's' }),
+			).rejects.toBeDefined()
 			expect(store.error).toBe('Failed to run portability')
 		})
 	})
@@ -379,7 +427,9 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		it('fetchCases merges filters over the default limit and accepts a bare array', async () => {
 			axios.get.mockResolvedValue({ data: [{ id: 1 }] })
 			await store.fetchCases({ status: 'open', _limit: 5 })
-			expect(axios.get).toHaveBeenCalledWith(CASE_URL, { params: { _limit: 5, status: 'open' } })
+			expect(axios.get).toHaveBeenCalledWith(CASE_URL, {
+				params: { _limit: 5, status: 'open' },
+			})
 			expect(store.cases).toEqual([{ id: 1 }])
 		})
 
@@ -436,7 +486,9 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			store.activeCase = { id: 'c' }
 			axios.post.mockResolvedValue({})
 			expect(await store.transitionCase('c', 'close')).toEqual({ id: 'c' })
-			expect(axios.post).toHaveBeenCalledWith(`${CASES}/c/transition`, { action: 'close' })
+			expect(axios.post).toHaveBeenCalledWith(`${CASES}/c/transition`, {
+				action: 'close',
+			})
 		})
 
 		it('transitionCase defaults its error message', async () => {
@@ -449,13 +501,20 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			axios.post.mockResolvedValue({ data: { id: 'c' } })
 			await store.draftDenial('c', '')
 			expect(axios.put).not.toHaveBeenCalled()
-			expect(axios.post).toHaveBeenCalledWith(`${CASES}/c/transition`, { action: 'draftDenial' })
+			expect(axios.post).toHaveBeenCalledWith(`${CASES}/c/transition`, {
+				action: 'draftDenial',
+			})
 		})
 
 		it('finaliseDenial posts the finaliseDenial transition', async () => {
 			axios.post.mockResolvedValue({ data: { id: 'c', status: 'denied' } })
-			expect(await store.finaliseDenial('c')).toEqual({ id: 'c', status: 'denied' })
-			expect(axios.post).toHaveBeenCalledWith(`${CASES}/c/transition`, { action: 'finaliseDenial' })
+			expect(await store.finaliseDenial('c')).toEqual({
+				id: 'c',
+				status: 'denied',
+			})
+			expect(axios.post).toHaveBeenCalledWith(`${CASES}/c/transition`, {
+				action: 'finaliseDenial',
+			})
 		})
 
 		it.each([
@@ -463,32 +522,48 @@ describe('AVG store — processing activities and DSAR actions', () => {
 			['generateBundle', 'bundle', 'Bundle generation failed'],
 			['verifyIdentity', 'verify-identity', 'Identity verification failed'],
 			['escalateRegulator', 'escalate', 'Regulator escalation failed'],
-		])('%s POSTs to /%s and reports server error, message, then default', async (action, path, fallback) => {
-			axios.post.mockResolvedValueOnce({ data: { done: action } })
-			expect(await store[action]('c')).toEqual({ done: action })
-			expect(axios.post).toHaveBeenLastCalledWith(`${CASES}/c/${path}`)
-			expect(store.loading).toBe(false)
+		])(
+			'%s POSTs to /%s and reports server error, message, then default',
+			async (action, path, fallback) => {
+				axios.post.mockResolvedValueOnce({ data: { done: action } })
+				expect(await store[action]('c')).toEqual({ done: action })
+				expect(axios.post).toHaveBeenLastCalledWith(`${CASES}/c/${path}`)
+				expect(store.loading).toBe(false)
 
-			axios.post.mockRejectedValueOnce(failure({ message: 'm', serverError: 'srv' }))
-			await expect(store[action]('c')).rejects.toBeDefined()
-			expect(store.error).toBe('srv')
+				axios.post.mockRejectedValueOnce(
+					failure({ message: 'm', serverError: 'srv' }),
+				)
+				await expect(store[action]('c')).rejects.toBeDefined()
+				expect(store.error).toBe('srv')
 
-			axios.post.mockRejectedValueOnce(failure({ message: 'm' }))
-			await expect(store[action]('c')).rejects.toBeDefined()
-			expect(store.error).toBe('m')
+				axios.post.mockRejectedValueOnce(failure({ message: 'm' }))
+				await expect(store[action]('c')).rejects.toBeDefined()
+				expect(store.error).toBe('m')
 
-			axios.post.mockRejectedValueOnce(failure())
-			await expect(store[action]('c')).rejects.toBeDefined()
-			expect(store.error).toBe(fallback)
-			expect(store.loading).toBe(false)
-		})
+				axios.post.mockRejectedValueOnce(failure())
+				await expect(store[action]('c')).rejects.toBeDefined()
+				expect(store.error).toBe(fallback)
+				expect(store.loading).toBe(false)
+			},
+		)
 
 		it('extendDeadline POSTs the reason and reports the server refusal', async () => {
-			axios.post.mockResolvedValueOnce({ data: { extendedUntil: '2026-08-20T12:00:00+00:00' } })
-			expect(await store.extendDeadline('c', 'Complex request')).toEqual({ extendedUntil: '2026-08-20T12:00:00+00:00' })
-			expect(axios.post).toHaveBeenLastCalledWith(`${CASES}/c/extend`, { reason: 'Complex request' })
+			axios.post.mockResolvedValueOnce({
+				data: { extendedUntil: '2026-08-20T12:00:00+00:00' },
+			})
+			expect(await store.extendDeadline('c', 'Complex request')).toEqual({
+				extendedUntil: '2026-08-20T12:00:00+00:00',
+			})
+			expect(axios.post).toHaveBeenLastCalledWith(`${CASES}/c/extend`, {
+				reason: 'Complex request',
+			})
 
-			axios.post.mockRejectedValueOnce(failure({ message: 'm', serverError: 'The deadline has already been extended once.' }))
+			axios.post.mockRejectedValueOnce(
+				failure({
+					message: 'm',
+					serverError: 'The deadline has already been extended once.',
+				}),
+			)
 			await expect(store.extendDeadline('c', 'again')).rejects.toBeDefined()
 			expect(store.error).toBe('The deadline has already been extended once.')
 
@@ -501,7 +576,9 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		it('applyRedaction POSTs the redaction payload', async () => {
 			axios.post.mockResolvedValueOnce({ data: { redacted: 'name' } })
 			const payload = { field: 'name', after: '***', ground: 'g' }
-			expect(await store.applyRedaction('c', payload)).toEqual({ redacted: 'name' })
+			expect(await store.applyRedaction('c', payload)).toEqual({
+				redacted: 'name',
+			})
 			expect(axios.post).toHaveBeenCalledWith(`${CASES}/c/redactions`, payload)
 			axios.post.mockRejectedValueOnce(failure())
 			await expect(store.applyRedaction('c', payload)).rejects.toBeDefined()
@@ -511,7 +588,10 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		it('downloadBundle GETs the blob with the one-time token', async () => {
 			axios.get.mockResolvedValueOnce({ data: 'BYTES' })
 			expect(await store.downloadBundle('c', 'tok')).toBe('BYTES')
-			expect(axios.get).toHaveBeenCalledWith(`${CASES}/c/bundle/download`, { params: { token: 'tok' }, responseType: 'blob' })
+			expect(axios.get).toHaveBeenCalledWith(`${CASES}/c/bundle/download`, {
+				params: { token: 'tok' },
+				responseType: 'blob',
+			})
 			axios.get.mockRejectedValueOnce(failure({ serverError: 'token spent' }))
 			await expect(store.downloadBundle('c', 'tok')).rejects.toBeDefined()
 			expect(store.error).toBe('token spent')
@@ -525,9 +605,15 @@ describe('AVG store — processing activities and DSAR actions', () => {
 		const PACK_URL = `${OBJECTS}/dsar-policy-packs/dsarPolicyPack`
 
 		it('uses the first pack when neither the jurisdiction nor default exists', async () => {
-			axios.get.mockResolvedValue({ data: [{ jurisdiction: 'be' }, { jurisdiction: 'fr' }] })
-			expect(await store.fetchActivePolicyPack({ jurisdiction: 'nl' })).toEqual({ jurisdiction: 'be' })
-			expect(axios.get).toHaveBeenCalledWith(PACK_URL, { params: { _limit: 200 } })
+			axios.get.mockResolvedValue({
+				data: [{ jurisdiction: 'be' }, { jurisdiction: 'fr' }],
+			})
+			expect(
+				await store.fetchActivePolicyPack({ jurisdiction: 'nl' }),
+			).toEqual({ jurisdiction: 'be' })
+			expect(axios.get).toHaveBeenCalledWith(PACK_URL, {
+				params: { _limit: 200 },
+			})
 		})
 
 		it('stores null when there are no packs at all', async () => {

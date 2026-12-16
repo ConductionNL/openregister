@@ -51,10 +51,17 @@ let objectId = ''
  * @param page The page.
  */
 async function clearDialogs(page: Page): Promise<void> {
-	for (const selector of ['[data-testid-modal="cn-support-dialog"]', '[data-testid-modal="cn-wizard-dialog"]']) {
+	for (const selector of [
+		'[data-testid-modal="cn-support-dialog"]',
+		'[data-testid-modal="cn-wizard-dialog"]',
+	]) {
 		const dialog = page.locator(selector)
 		if (await dialog.isVisible().catch(() => false)) {
-			await dialog.getByRole('button', { name: /Close|Cancel|Skip/ }).first().click().catch(() => page.keyboard.press('Escape'))
+			await dialog
+				.getByRole('button', { name: /Close|Cancel|Skip/ })
+				.first()
+				.click()
+				.catch(() => page.keyboard.press('Escape'))
 		}
 	}
 }
@@ -101,7 +108,10 @@ async function openList(page: Page): Promise<void> {
  */
 async function openRecord(page: Page): Promise<Locator> {
 	await openList(page)
-	const row = page.getByRole('row').filter({ hasText: `Dossier ${RUN}` }).first()
+	const row = page
+		.getByRole('row')
+		.filter({ hasText: `Dossier ${RUN}` })
+		.first()
 	await expect(row).toBeVisible({ timeout: 20_000 })
 	// A click on an editable cell stays in the cell (REQ-RFCE-002), so the
 	// record opens from the row's actions.
@@ -118,7 +128,9 @@ async function openRecord(page: Page): Promise<Locator> {
  * @return The record.
  */
 async function stored(): Promise<Record<string, unknown>> {
-	const response = await api.get(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+	const response = await api.get(
+		`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+	)
 	expect(response.status()).toBe(200)
 	return response.json()
 }
@@ -126,7 +138,10 @@ async function stored(): Promise<Record<string, unknown>> {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('each declared field gets its own editor', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1100 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1100 },
+	})
 	test.setTimeout(90_000)
 
 	test.beforeAll(async () => {
@@ -145,9 +160,17 @@ test.describe('each declared field gets its own editor', () => {
 				slug: `veldeditors-${RUN}`,
 				properties: {
 					title: { type: 'string', title: 'title' },
-					ingangsdatum: { type: 'string', format: 'date', title: 'ingangsdatum' },
+					ingangsdatum: {
+						type: 'string',
+						format: 'date',
+						title: 'ingangsdatum',
+					},
 					spoed: { type: 'boolean', title: 'spoed' },
-					status: { type: 'string', enum: ['open', 'closed'], title: 'status' },
+					status: {
+						type: 'string',
+						enum: ['open', 'closed'],
+						title: 'status',
+					},
 					email: { type: 'string', format: 'email', title: 'email' },
 					reference: { type: 'string', title: 'reference' },
 				},
@@ -156,7 +179,11 @@ test.describe('each declared field gets its own editor', () => {
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: TITLE, slug: `veldeditors-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: TITLE,
+				slug: `veldeditors-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -176,26 +203,40 @@ test.describe('each declared field gets its own editor', () => {
 	})
 
 	test.afterAll(async () => {
-		if (objectId) await api.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+		if (objectId)
+			await api.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
 		if (registerId) await api.delete(`${API}/registers/${registerId}`)
 		if (schemaId) await api.delete(`${API}/schemas/${schemaId}`)
 		await api.dispose()
 	})
 
-	test('a date gets a date picker and a yes or no field a switch', async ({ page }) => {
+	test('a date gets a date picker and a yes or no field a switch', async ({
+		page,
+	}) => {
 		const dialog = await openRecord(page)
 		await dialog.getByText('ingangsdatum', { exact: true }).first().click()
-		const date = dialog.locator('.value-input-container .native-datetime-picker input[type="date"]')
+		const date = dialog.locator(
+			'.value-input-container .native-datetime-picker input[type="date"]',
+		)
 		await expect(date, 'the date property is a date input').toBeVisible()
 		await expect(date).toHaveValue('2026-12-01')
 
 		await dialog.getByText('spoed', { exact: true }).first().click()
-		const toggle = dialog.locator('.value-input-container .checkbox-radio-switch-switch, .value-input-container [role="switch"]').first()
+		const toggle = dialog
+			.locator(
+				'.value-input-container .checkbox-radio-switch-switch, .value-input-container [role="switch"]',
+			)
+			.first()
 		await expect(toggle, 'the yes or no property is a switch').toBeVisible()
-		await expect(dialog.locator('.value-input-container input[type="text"]'), 'and no text field').toHaveCount(0)
+		await expect(
+			dialog.locator('.value-input-container input[type="text"]'),
+			'and no text field',
+		).toHaveCount(0)
 	})
 
-	test('an enum field is a choice list of the declared values, and saving stores the choice', async ({ page }) => {
+	test('an enum field is a choice list of the declared values, and saving stores the choice', async ({
+		page,
+	}) => {
 		const dialog = await openRecord(page)
 		await dialog.getByText('status', { exact: true }).first().click()
 		const select = dialog.locator('.value-input-container').getByRole('combobox')
@@ -206,43 +247,72 @@ test.describe('each declared field gets its own editor', () => {
 		await page.getByRole('option', { name: 'closed', exact: true }).click()
 		await dialog.getByRole('button', { name: /^Save/ }).first().click()
 		await expect(async () => {
-			expect((await stored()).status, 'the chosen value is saved').toBe('closed')
+			expect((await stored()).status, 'the chosen value is saved').toBe(
+				'closed',
+			)
 		}).toPass({ timeout: 15_000 })
 	})
 
-	test('a wrong email address is refused with a message that names the field', async ({ page }) => {
+	test('a wrong email address is refused with a message that names the field', async ({
+		page,
+	}) => {
 		const dialog = await openRecord(page)
 		await dialog.getByText('email', { exact: true }).first().click()
 		const input = dialog.getByRole('textbox', { name: 'email' })
 		await expect(input, 'an email property is edited as text').toBeVisible()
 		// The editor mounts with the stored value; type once it has settled.
 		await expect(async () => {
-			if (await input.inputValue() !== 'jan-at-example') {
+			if ((await input.inputValue()) !== 'jan-at-example') {
 				await input.fill('jan-at-example')
 			}
 			await page.waitForTimeout(300)
 			await expect(input).toHaveValue('jan-at-example', { timeout: 100 })
 		}).toPass({ timeout: 10_000 })
 		await dialog.getByRole('button', { name: /^Save/ }).first().click()
-		await expect(dialog.getByText(/email/i).and(dialog.getByText(/format|valid|address/i)).first(),
-			'the refusal names email').toBeVisible({ timeout: 15_000 })
-		expect((await stored()).email, 'the stored address is unchanged').toBe('jan@example.nl')
+		await expect(
+			dialog
+				.getByText(/email/i)
+				.and(dialog.getByText(/format|valid|address/i))
+				.first(),
+			'the refusal names email',
+		).toBeVisible({ timeout: 15_000 })
+		expect((await stored()).email, 'the stored address is unchanged').toBe(
+			'jan@example.nl',
+		)
 	})
 
-	test('a record editor fixes a value in the list by double clicking the cell', async ({ page }) => {
+	test('a record editor fixes a value in the list by double clicking the cell', async ({
+		page,
+	}) => {
 		await openList(page)
-		const row = page.getByRole('row').filter({ hasText: `Dossier ${RUN}` }).first()
+		const row = page
+			.getByRole('row')
+			.filter({ hasText: `Dossier ${RUN}` })
+			.first()
 		await expect(row).toBeVisible({ timeout: 20_000 })
-		const cell = row.locator('.editable-cell').filter({ hasText: 'REF-1' }).first()
+		const cell = row
+			.locator('.editable-cell')
+			.filter({ hasText: 'REF-1' })
+			.first()
 		await expect(cell, 'the reference cell is editable in place').toBeVisible()
 		await cell.dblclick()
 		const editor = row.getByRole('textbox')
-		await expect(editor, 'an in-place editor opens, not the record').toBeVisible()
+		await expect(
+			editor,
+			'an in-place editor opens, not the record',
+		).toBeVisible()
 		await editor.fill(`REF-${RUN}`)
 		await editor.press('Enter')
-		await expect(row.locator('.editable-cell').filter({ hasText: `REF-${RUN}` }).first()).toBeVisible()
+		await expect(
+			row
+				.locator('.editable-cell')
+				.filter({ hasText: `REF-${RUN}` })
+				.first(),
+		).toBeVisible()
 		await expect(async () => {
-			expect((await stored()).reference, 'the new value is saved').toBe(`REF-${RUN}`)
+			expect((await stored()).reference, 'the new value is saved').toBe(
+				`REF-${RUN}`,
+			)
 		}).toPass({ timeout: 15_000 })
 	})
 })

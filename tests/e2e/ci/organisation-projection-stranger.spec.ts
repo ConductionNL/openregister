@@ -71,7 +71,11 @@ async function apiAs(user: string, password: string): Promise<APIRequestContext>
  *
  * @return The page.
  */
-async function signedIn(browser: Browser, user: string, password: string): Promise<Page> {
+async function signedIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		baseURL: BASE,
 		viewport: { width: 1600, height: 1000 },
@@ -84,7 +88,10 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
 	await context.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -106,22 +113,36 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
  * @return The HTTP status of the detail read the page made.
  */
 async function openLink(page: Page, id: string): Promise<number> {
-	const answered = page.waitForResponse((response) => {
-		const path = new URL(response.url()).pathname
-		return path.includes('/api/') && path.endsWith(`/${id}`) && response.request().method() === 'GET'
-	}, { timeout: 60_000 })
-	await page.goto(`/index.php/apps/openregister/objects/directory/nc-organisation/${id}`, { waitUntil: 'domcontentloaded' })
+	const answered = page.waitForResponse(
+		(response) => {
+			const path = new URL(response.url()).pathname
+			return (
+				path.includes('/api/')
+				&& path.endsWith(`/${id}`)
+				&& response.request().method() === 'GET'
+			)
+		},
+		{ timeout: 60_000 },
+	)
+	await page.goto(
+		`/index.php/apps/openregister/objects/directory/nc-organisation/${id}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	return (await answered).status()
 }
 
 test.beforeAll(async () => {
 	admin = await apiAs(ADMIN, ADMIN_PASS)
-	const created = await admin.post(`${API}/objects/directory/nc-organisation`, { data: { name: NAME, description: 'Aangemaakt door de e2e-test.' } })
+	const created = await admin.post(`${API}/objects/directory/nc-organisation`, {
+		data: { name: NAME, description: 'Aangemaakt door de e2e-test.' },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	uuid = String((await created.json()).id)
 	expect(uuid).toMatch(/^[0-9a-f-]{36}$/)
 
-	const added = await admin.post('/ocs/v2.php/cloud/users', { form: { userid: STRANGER, password: PASSWORD } })
+	const added = await admin.post('/ocs/v2.php/cloud/users', {
+		form: { userid: STRANGER, password: PASSWORD },
+	})
 	expect(added.ok(), await added.text()).toBeTruthy()
 })
 
@@ -130,32 +151,48 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('a colleague outside the organisation gets the same 404 and empty page for it as for a uuid that never existed', async ({ browser }) => {
+test('a colleague outside the organisation gets the same 404 and empty page for it as for a uuid that never existed', async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, STRANGER, PASSWORD)
 
 	// The organisation they do not belong to: 404, nothing of it on the page.
 	expect(await openLink(page, uuid)).toBe(404)
-	await expect(page.getByText('No object selected')).toBeVisible({ timeout: 60_000 })
+	await expect(page.getByText('No object selected')).toBeVisible({
+		timeout: 60_000,
+	})
 	const content = page.locator('#content')
 	await expect(content).not.toContainText(NAME)
 	await expect(content).not.toContainText('Aangemaakt door de e2e-test.')
-	const list = page.locator('.app-content-list, [class*="app-content-list"]').first()
+	const list = page
+		.locator('.app-content-list, [class*="app-content-list"]')
+		.first()
 	await expect(list).not.toContainText(uuid)
 	const deniedPage = (await content.innerText()).replaceAll(uuid, '<id>')
 
 	// A uuid that never existed: the same status and the same page.
 	expect(await openLink(page, NEVER)).toBe(404)
-	await expect(page.getByText('No object selected')).toBeVisible({ timeout: 60_000 })
-	await expect.poll(async () => (await content.innerText()).replaceAll(NEVER, '<id>'), { timeout: 30_000 }).toBe(deniedPage)
+	await expect(page.getByText('No object selected')).toBeVisible({
+		timeout: 60_000,
+	})
+	await expect
+		.poll(async () => (await content.innerText()).replaceAll(NEVER, '<id>'), {
+			timeout: 30_000,
+		})
+		.toBe(deniedPage)
 
 	await page.context().close()
 })
 
-test('the administrator opens the same link and sees the organisation, with no oin key since it has none', async ({ browser }) => {
+test('the administrator opens the same link and sees the organisation, with no oin key since it has none', async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, ADMIN, ADMIN_PASS)
 
 	expect(await openLink(page, uuid)).toBe(200)
-	await expect(page.locator('#content').getByText(`"${NAME}"`)).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content').getByText(`"${NAME}"`)).toBeVisible({
+		timeout: 60_000,
+	})
 	await expect(page.getByText('No object selected')).toHaveCount(0)
 
 	// Created without an OIN: the key is absent from the Data tab and the object, not null.

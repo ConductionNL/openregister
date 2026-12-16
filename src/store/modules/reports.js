@@ -46,9 +46,11 @@ export const DEFAULT_DASHBOARD_SCHEMA = 'dashboard'
  * The cache key builder per widget data-source mode.
  */
 const WIDGET_CACHE_KEYS = {
-	aggregation: (ds) => `agg:${ds.register || ''}:${ds.schema || ''}:${ds.aggregation || ''}`,
+	aggregation: (ds) =>
+		`agg:${ds.register || ''}:${ds.schema || ''}:${ds.aggregation || ''}`,
 	graphql: (ds) => `gql:${(ds.graphqlQuery || '').slice(0, 200)}`,
-	statistics: (ds) => `stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`,
+	statistics: (ds) =>
+		`stats:${ds.endpoint ? ds.endpoint + ':' : ''}${ds.register || ''}:${ds.schema || ''}`,
 }
 
 /**
@@ -81,7 +83,8 @@ const WIDGET_FETCHERS = {
 export const STATISTICS_ENDPOINTS = {
 	'audit-trail/statistics': '/dashboard/statistics/audit-trail',
 	'audit-trail/action-chart-data': '/dashboard/charts/audit-trail-actions',
-	'audit-trail/action-distribution': '/dashboard/statistics/audit-trail-distribution',
+	'audit-trail/action-distribution':
+		'/dashboard/statistics/audit-trail-distribution',
 }
 
 /**
@@ -93,8 +96,11 @@ export const STATISTICS_ENDPOINTS = {
  * @spec exclude Client-side URL of the aggregation API passthrough.
  */
 function aggregationUrl(dataSource) {
-	const parts = [dataSource.register, dataSource.schema, dataSource.aggregation]
-		.map((part) => encodeURIComponent(part || ''))
+	const parts = [
+		dataSource.register,
+		dataSource.schema,
+		dataSource.aggregation,
+	].map((part) => encodeURIComponent(part || ''))
 	if (parts.some((part) => !part)) {
 		throw new Error(
 			'aggregation data-source requires register, schema, and aggregation name',
@@ -106,7 +112,11 @@ function aggregationUrl(dataSource) {
 /**
  * The query parameter each statistics data-source field is sent as.
  */
-const STATISTICS_PARAMS = { register: 'registerId', schema: 'schemaId', hours: 'hours' }
+const STATISTICS_PARAMS = {
+	register: 'registerId',
+	schema: 'schemaId',
+	hours: 'hours',
+}
 
 /**
  * The query parameters of a statistics data source: only the fields it sets.
@@ -333,7 +343,10 @@ export const useReportsStore = defineStore('reports', {
 			if (!query) {
 				throw new Error('graphql data-source requires graphqlQuery')
 			}
-			const response = await axios.post(generateUrl('/apps/openregister/api/graphql'), { query })
+			const response = await axios.post(
+				generateUrl('/apps/openregister/api/graphql'),
+				{ query },
+			)
 			return response.data?.data ?? response.data
 		},
 
@@ -346,7 +359,8 @@ export const useReportsStore = defineStore('reports', {
 		 */
 		async _fetchStatistics(dataSource) {
 			const params = statisticsParams(dataSource)
-			const path = STATISTICS_ENDPOINTS[dataSource.endpoint] || '/dashboard/statistics'
+			const path =
+				STATISTICS_ENDPOINTS[dataSource.endpoint] || '/dashboard/statistics'
 			const response = await axios.get(`${API_BASE}${path}`, {
 				params,
 			})

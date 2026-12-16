@@ -46,8 +46,12 @@ const IPV4_MAPPED_PREFIX = '::ffff:'
  */
 function isPrivateIPv4(address) {
 	const [a, b] = address.split('.').map(Number)
-	return a >= IPV4_MULTICAST_FROM
-		|| PRIVATE_IPV4_RANGES.some(([first, low, high]) => a === first && b >= low && b <= high)
+	return (
+		a >= IPV4_MULTICAST_FROM
+		|| PRIVATE_IPV4_RANGES.some(
+			([first, low, high]) => a === first && b >= low && b <= high,
+		)
+	)
 }
 
 /**
@@ -74,7 +78,9 @@ function isPrivateIPv6(lower) {
  * @return {boolean} Whether it is refused
  */
 export function isPrivateAddress(address) {
-	return isIP(address) === 4 ? isPrivateIPv4(address) : isPrivateIPv6(address.toLowerCase())
+	return isIP(address) === 4
+		? isPrivateIPv4(address)
+		: isPrivateIPv6(address.toLowerCase())
 }
 
 /**
@@ -120,8 +126,13 @@ function allowedHost(url, allowed) {
  */
 async function assertPublicHost(host, lookup) {
 	const addresses = await lookup(host)
-	if (addresses.length === 0 || addresses.some(({ address }) => isPrivateAddress(address))) {
-		throw new Error(`fetch refused: ${host} resolves to a private or loopback address`)
+	if (
+		addresses.length === 0
+		|| addresses.some(({ address }) => isPrivateAddress(address))
+	) {
+		throw new Error(
+			`fetch refused: ${host} resolves to a private or loopback address`,
+		)
 	}
 }
 
@@ -136,7 +147,10 @@ async function assertPublicHost(host, lookup) {
 function egressInit(init, signal) {
 	return {
 		method: typeof init.method === 'string' ? init.method : 'GET',
-		headers: init.headers && typeof init.headers === 'object' ? init.headers : undefined,
+		headers:
+			init.headers && typeof init.headers === 'object'
+				? init.headers
+				: undefined,
 		body: typeof init.body === 'string' ? init.body : undefined,
 		// A redirect could lead anywhere; the code sees it and decides.
 		redirect: 'manual',
@@ -154,9 +168,15 @@ function egressInit(init, signal) {
 async function readEgressResponse(response, host) {
 	const body = await response.text()
 	if (Buffer.byteLength(body) > MAX_BODY_BYTES) {
-		throw new Error(`fetch refused: the response from ${host} is larger than ${MAX_BODY_BYTES} bytes`)
+		throw new Error(
+			`fetch refused: the response from ${host} is larger than ${MAX_BODY_BYTES} bytes`,
+		)
 	}
-	return { status: response.status, headers: Object.fromEntries(response.headers), body }
+	return {
+		status: response.status,
+		headers: Object.fromEntries(response.headers),
+		body,
+	}
 }
 
 /**
@@ -168,7 +188,11 @@ async function readEgressResponse(response, host) {
  * @param {Function} [options.fetchImpl] The fetch that sends the request
  * @return {Function} `(url, init, signal) => Promise<{status, headers, body}>`
  */
-export function boundFetch({ hosts, lookup = (host) => dnsLookup(host, { all: true }), fetchImpl = fetch }) {
+export function boundFetch({
+	hosts,
+	lookup = (host) => dnsLookup(host, { all: true }),
+	fetchImpl = fetch,
+}) {
 	const allowed = new Set(hosts)
 	return async (rawUrl, init = {}, signal) => {
 		const url = parseEgressUrl(rawUrl)

@@ -210,16 +210,22 @@ test.describe('doelbinding and the shipped trail over HTTP', () => {
 				headers: { 'X-Processing-Purpose': boundPurpose },
 			},
 		)
-		expect(seeded.ok(), `seeding the bound record failed: ${await seeded.text()}`).toBeTruthy()
+		expect(
+			seeded.ok(),
+			`seeding the bound record failed: ${await seeded.text()}`,
+		).toBeTruthy()
 		const seededBody = await seeded.json()
 		boundObjectId = String(seededBody['@self']?.id ?? seededBody.id)
 	})
 
 	test.afterAll(async () => {
 		if (boundObjectId !== '') {
-			await admin.delete(`${API}/objects/${registerId}/${boundSchemaId}/${boundObjectId}`, {
-				headers: { 'X-Processing-Purpose': boundPurpose },
-			})
+			await admin.delete(
+				`${API}/objects/${registerId}/${boundSchemaId}/${boundObjectId}`,
+				{
+					headers: { 'X-Processing-Purpose': boundPurpose },
+				},
+			)
 		}
 
 		if (registerId !== '') {

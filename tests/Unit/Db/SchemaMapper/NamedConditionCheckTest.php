@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rules\RuleEffect
  * @uses \OCA\OpenRegister\Service\Rules\RuleOrigin
  * @uses \OCA\OpenRegister\Service\Rules\RuleScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class NamedConditionCheckTest extends TestCase {
 

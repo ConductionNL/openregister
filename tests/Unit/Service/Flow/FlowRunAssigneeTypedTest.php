@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * A resolver whose roster the test can change between answers.
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RosterResolver implements IPrincipalResolver {
 

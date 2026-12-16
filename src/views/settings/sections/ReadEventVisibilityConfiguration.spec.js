@@ -13,7 +13,11 @@ import { useSettingsStore } from '../../../store/settings.js'
 
 jest.mock('../../../store/settings.js', () => {
 	const { reactive } = require('vue')
-	const store = reactive({ saving: false, loadAuditSettings: jest.fn(), updateAuditSettings: jest.fn() })
+	const store = reactive({
+		saving: false,
+		loadAuditSettings: jest.fn(),
+		updateAuditSettings: jest.fn(),
+	})
 	return { useSettingsStore: () => store }
 })
 jest.mock('@nextcloud/vue', () => {
@@ -26,7 +30,11 @@ jest.mock('@nextcloud/vue', () => {
 			return h('div', { ...this.$attrs, class: `stub-${name}` }, slots)
 		},
 	})
-	return { __esModule: true, NcButton: stub('NcButton'), NcSelect: stub('NcSelect') }
+	return {
+		__esModule: true,
+		NcButton: stub('NcButton'),
+		NcSelect: stub('NcSelect'),
+	}
 })
 
 const groups = [
@@ -41,7 +49,9 @@ const groups = [
  * @return {Promise<object>} The wrapper.
  */
 async function mountIt() {
-	const wrapper = mount(ReadEventVisibilityConfiguration, { global: { mocks: { t: (app, text) => text } } })
+	const wrapper = mount(ReadEventVisibilityConfiguration, {
+		global: { mocks: { t: (app, text) => text } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -56,7 +66,10 @@ describe('ReadEventVisibilityConfiguration', () => {
 	})
 
 	it('shows the stored groups as chosen, by their names', async () => {
-		store.loadAuditSettings.mockResolvedValue({ readEventsVisibleTo: ['jeugd'], groups })
+		store.loadAuditSettings.mockResolvedValue({
+			readEventsVisibleTo: ['jeugd'],
+			groups,
+		})
 		const wrapper = await mountIt()
 
 		expect(wrapper.vm.groups).toEqual(groups)
@@ -65,30 +78,43 @@ describe('ReadEventVisibilityConfiguration', () => {
 	})
 
 	it('keeps a stored group that no longer exists, so saving does not drop it unseen', async () => {
-		store.loadAuditSettings.mockResolvedValue({ readEventsVisibleTo: ['gone'], groups })
+		store.loadAuditSettings.mockResolvedValue({
+			readEventsVisibleTo: ['gone'],
+			groups,
+		})
 		const wrapper = await mountIt()
 
 		expect(wrapper.vm.selected).toEqual([{ id: 'gone', label: 'gone' }])
 	})
 
 	it('saves the chosen group ids', async () => {
-		store.loadAuditSettings.mockResolvedValue({ readEventsVisibleTo: [], groups })
+		store.loadAuditSettings.mockResolvedValue({
+			readEventsVisibleTo: [],
+			groups,
+		})
 		const wrapper = await mountIt()
 		wrapper.vm.selected = [groups[1], groups[2]]
 
 		await wrapper.vm.save()
 
-		expect(store.updateAuditSettings).toHaveBeenCalledWith({ readEventsVisibleTo: ['jeugd', 'wmo'] })
+		expect(store.updateAuditSettings).toHaveBeenCalledWith({
+			readEventsVisibleTo: ['jeugd', 'wmo'],
+		})
 	})
 
 	it('saves an empty list when no group is chosen: only administrators', async () => {
-		store.loadAuditSettings.mockResolvedValue({ readEventsVisibleTo: ['jeugd'], groups })
+		store.loadAuditSettings.mockResolvedValue({
+			readEventsVisibleTo: ['jeugd'],
+			groups,
+		})
 		const wrapper = await mountIt()
 		wrapper.vm.selected = []
 
 		await wrapper.vm.save()
 
-		expect(store.updateAuditSettings).toHaveBeenCalledWith({ readEventsVisibleTo: [] })
+		expect(store.updateAuditSettings).toHaveBeenCalledWith({
+			readEventsVisibleTo: [],
+		})
 	})
 
 	it('starts empty when the settings cannot be read', async () => {

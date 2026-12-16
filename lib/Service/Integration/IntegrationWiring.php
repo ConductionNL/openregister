@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AccountConsumerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
+use OCA\OpenRegister\Db\ConnectedSources;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessageDeliveryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\PageWidgetDeclarationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ConnectionStatusReporterInterface;
@@ -151,6 +153,7 @@ final class IntegrationWiring {
 	public const BINDINGS = [
 		\OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface::class => PromotionIntegrationRows::class,
 		AccountConsumerInterface::class => AccountConsumerLookup::class,
+		ConnectedSourcesInterface::class => ConnectedSources::class,
 		\OCA\OpenRegister\Service\AuthenticationTokenFetcherInterface::class => \OCA\OpenRegister\Service\AuthenticationService::class,
 		AppDeepLinksInterface::class => DeepLinkRegistryService::class,
 		CloudEventFormatterInterface::class => CloudEventFormatter::class,
@@ -158,6 +161,12 @@ final class IntegrationWiring {
 		\OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface::class => ConnectionReporter::class,
 		CredentialSecretReaderInterface::class => CredentialStore::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInterface::class
+			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerInjectionInterface::class
+			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerRequestInterface::class
+			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface::class
 			=> \OCA\OpenRegister\Service\Credential\CredentialBrokerService::class,
 		EmailServiceInterface::class => EmailService::class,
 		OutboundMailLinkRecorderInterface::class => OutboundMailLinkWriter::class,
@@ -236,6 +245,7 @@ final class IntegrationWiring {
 			=> \OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator::class,
 		\OCA\OpenRegister\Service\Handoff\HandoffServiceInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\LifecycleHandoffsInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface::class => \OCA\OpenRegister\Service\Sync\HarvestPipelineService::class,
 		\OCA\OpenRegister\Service\MappingServiceInterface::class => \OCA\OpenRegister\Service\MappingService::class,

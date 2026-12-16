@@ -14,7 +14,8 @@
 export const TRAINING_USES = ['excluded', 'permitted', 'unknown']
 
 /** An ISO 8601 duration, as the server accepts it. */
-const DURATION = /^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/
+const DURATION =
+	/^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/
 
 /**
  * Whether a detector field holds a real value: a non-empty string other than `unknown`.
@@ -52,7 +53,9 @@ export function detectorLabel(detector) {
 		return 'unknown'
 	}
 	if (isKnown(detector.model)) {
-		return isKnown(detector.modelVersion) ? `${detector.model} ${detector.modelVersion}` : detector.model
+		return isKnown(detector.modelVersion)
+			? `${detector.model} ${detector.modelVersion}`
+			: detector.model
 	}
 	if (isKnown(detector.patternSetVersion)) {
 		return `${detector.engine || 'regex'} ${detector.patternSetVersion}`
@@ -68,7 +71,9 @@ export function detectorLabel(detector) {
  * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
  */
 export function percent(value) {
-	return typeof value === 'number' && Number.isFinite(value) ? `${Math.round(value * 100)}%` : '—'
+	return typeof value === 'number' && Number.isFinite(value)
+		? `${Math.round(value * 100)}%`
+		: '—'
 }
 
 /**
@@ -114,12 +119,18 @@ export function disclosureRows(backendState, labels = {}) {
 	const backends = Object.values(backendState?.backends || {})
 	return backends
 		.filter((backend) => backend.name !== 'hybrid' && backend.statement)
-		.filter((backend) => backend.configured || backend.name === backendState.activeMethod)
+		.filter(
+			(backend) =>
+				backend.configured || backend.name === backendState.activeMethod,
+		)
 		.map((backend) => ({
 			name: backend.name,
 			label: labels[backend.name] || backend.name,
 			editable: backend.statement.declaredBy !== 'product',
-			statement: { trainingUse: backend.statement.trainingUse, retention: backend.statement.retention },
+			statement: {
+				trainingUse: backend.statement.trainingUse,
+				retention: backend.statement.retention,
+			},
 			accuracy: accuracyOf(backend),
 		}))
 }
@@ -144,7 +155,11 @@ export function isRetention(value) {
  * @return {boolean}
  */
 function hasAdminStatement(backend) {
-	return Boolean(backend.statement) && backend.statement.declaredBy !== 'product' && backend.name !== 'hybrid'
+	return (
+		Boolean(backend.statement)
+		&& backend.statement.declaredBy !== 'product'
+		&& backend.name !== 'hybrid'
+	)
 }
 
 /**
@@ -158,9 +173,17 @@ function hasAdminStatement(backend) {
  */
 export function statementsPayload(backendState, { name, statement }) {
 	const statements = {}
-	for (const backend of Object.values(backendState?.backends || {}).filter(hasAdminStatement)) {
-		statements[backend.name] = { trainingUse: backend.statement.trainingUse, retention: backend.statement.retention }
+	for (const backend of Object.values(backendState?.backends || {}).filter(
+		hasAdminStatement,
+	)) {
+		statements[backend.name] = {
+			trainingUse: backend.statement.trainingUse,
+			retention: backend.statement.retention,
+		}
 	}
-	statements[name] = { trainingUse: statement.trainingUse, retention: String(statement.retention).trim() }
+	statements[name] = {
+		trainingUse: statement.trainingUse,
+		retention: String(statement.retention).trim(),
+	}
 	return statements
 }

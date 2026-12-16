@@ -14,8 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DeletedFilter::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletionMoment::class)]
 class DeletedFilterTest extends TestCase {

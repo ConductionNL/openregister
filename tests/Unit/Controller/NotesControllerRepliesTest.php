@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\NoteStep
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class NotesControllerRepliesTest extends TestCase {
 

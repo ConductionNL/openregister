@@ -21,11 +21,15 @@
 				v-for="field in fields"
 				:key="field.key"
 				class="or-create-connected-dialog__field"
-				:class="{ 'or-create-connected-dialog__field--wide': field.control === 'textarea' }">
+				:class="{
+					'or-create-connected-dialog__field--wide':
+						field.control === 'textarea',
+				}">
 				<label
 					:for="`occ-${field.key}`"
 					class="or-create-connected-dialog__label">
-					{{ field.label }}<span v-if="field.required" aria-hidden="true"> *</span>
+					{{ field.label
+					}}<span v-if="field.required" aria-hidden="true"> *</span>
 					<span v-else class="or-create-connected-dialog__optional">{{
 						t('openregister', '(optional)')
 					}}</span>
@@ -37,7 +41,10 @@
 					v-model="form[field.key]"
 					:required="field.required"
 					class="or-create-connected-dialog__input">
-					<option v-for="opt in field.options" :key="opt.value" :value="opt.value">
+					<option
+						v-for="opt in field.options"
+						:key="opt.value"
+						:value="opt.value">
 						{{ opt.label }}
 					</option>
 				</select>
@@ -73,12 +80,14 @@
 					:required="field.required"
 					class="or-create-connected-dialog__input"
 					@focus="showFieldStart" />
-
 			</div>
 		</div>
 
 		<template #actions>
-			<NcButton :disabled="saving" variant="secondary" @click="$emit('cancel')">
+			<NcButton
+				:disabled="saving"
+				variant="secondary"
+				@click="$emit('cancel')">
 				{{ t('openregister', 'Cancel') }}
 			</NcButton>
 			<NcButton
@@ -135,7 +144,8 @@ const CONTROL_RULES = [
 	// Multi-line for the obviously long fields.
 	{
 		control: 'textarea',
-		applies: (key) => /notes|description|body|message|summary|content/i.test(key),
+		applies: (key) =>
+			/notes|description|body|message|summary|content/i.test(key),
 	},
 ]
 
@@ -147,7 +157,11 @@ const CONTROL_RULES = [
  * @return {boolean}
  */
 export function isGroup(def) {
-	return def.referenceType === 'nextcloud-group' || def.format === 'nc-group' || def.widget === 'group'
+	return (
+		def.referenceType === 'nextcloud-group'
+		|| def.format === 'nc-group'
+		|| def.widget === 'group'
+	)
 }
 
 /**
@@ -159,9 +173,13 @@ export function isGroup(def) {
  * @return {Array<{key: string}>}
  */
 export function inSchemaOrder(fields, props) {
-	const rank = (field) => (Number.isFinite(props[field.key]?.order) ? props[field.key].order : Number.POSITIVE_INFINITY)
-	return fields.map((field, index) => ({ field, index }))
-		.sort((a, b) => (rank(a.field) - rank(b.field)) || (a.index - b.index))
+	const rank = (field) =>
+		Number.isFinite(props[field.key]?.order)
+			? props[field.key].order
+			: Number.POSITIVE_INFINITY
+	return fields
+		.map((field, index) => ({ field, index }))
+		.sort((a, b) => rank(a.field) - rank(b.field) || a.index - b.index)
 		.map(({ field }) => field)
 }
 
@@ -172,7 +190,12 @@ export function inSchemaOrder(fields, props) {
  * @return {boolean}
  */
 export function isRelation(def) {
-	return typeof def.$ref === 'string' && def.$ref !== '' && def.type !== 'array' && def.type !== 'object'
+	return (
+		typeof def.$ref === 'string'
+		&& def.$ref !== ''
+		&& def.type !== 'array'
+		&& def.type !== 'object'
+	)
 }
 
 /**
@@ -264,7 +287,11 @@ function withCurrentOption(options, current) {
  */
 export function relationOptions(objects, { filter = {}, current = '' } = {}) {
 	const options = objects
-		.filter((object) => matchesRelationFilter(object, filter) || relatedIdOf(object) === current)
+		.filter(
+			(object) =>
+				matchesRelationFilter(object, filter)
+				|| relatedIdOf(object) === current,
+		)
 		.map(relationOptionOf)
 		.filter((option) => option.value !== '')
 	return withCurrentOption(options, current)
@@ -299,10 +326,15 @@ async function readRelationOptions(vm, key) {
 	const current = currentOf(vm, key)
 	try {
 		const response = await axios.get(
-			generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', { register: vm.register.id, schema: def.$ref }),
+			generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', {
+				register: vm.register.id,
+				schema: def.$ref,
+			}),
 			{ params: relationQuery(filter) },
 		)
-		const objects = Array.isArray(response.data?.results) ? response.data.results : []
+		const objects = Array.isArray(response.data?.results)
+			? response.data.results
+			: []
 		return relationOptions(objects, { filter, current })
 	} catch {
 		return relationOptions([], { current })
@@ -318,7 +350,9 @@ async function readRelationOptions(vm, key) {
  */
 export function dateOf(value) {
 	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''))
-	return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null
+	return match
+		? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+		: null
 }
 
 /**
@@ -353,7 +387,10 @@ export function loadingOptions(current) {
  * @return {Array<{value: string, label: string}>}
  */
 export function groupOptions(groups, current) {
-	const options = (groups || []).map((group) => ({ value: group.id, label: group.label || group.id }))
+	const options = (groups || []).map((group) => ({
+		value: group.id,
+		label: group.label || group.id,
+	}))
 	return withCurrentOption(options, current)
 }
 
@@ -389,7 +426,9 @@ function mappedEnumLabel(def, value) {
  * @return {string|null}
  */
 function listedEnumLabel(def, index) {
-	const list = [def.enumNames, def.enumLabels].find((candidate) => Array.isArray(candidate))
+	const list = [def.enumNames, def.enumLabels].find((candidate) =>
+		Array.isArray(candidate),
+	)
 	return list ? filledString(list[index]) : null
 }
 
@@ -403,7 +442,9 @@ function listedEnumLabel(def, index) {
  */
 export function enumLabel(def, index) {
 	const value = def.enum[index]
-	return mappedEnumLabel(def, value) || listedEnumLabel(def, index) || String(value)
+	return (
+		mappedEnumLabel(def, value) || listedEnumLabel(def, index) || String(value)
+	)
 }
 
 /**
@@ -450,7 +491,9 @@ function currentOf(vm, key) {
  * @return {Array<{value: string, label: string}>}
  */
 function groupFieldOptions(vm, key) {
-	return vm.groupsLoaded ? groupOptions(vm.groups, currentOf(vm, key)) : loadingOptions(currentOf(vm, key))
+	return vm.groupsLoaded
+		? groupOptions(vm.groups, currentOf(vm, key))
+		: loadingOptions(currentOf(vm, key))
 }
 
 /**
@@ -477,7 +520,9 @@ function fieldOptions(vm, key) {
 	const def = propertyOf(vm, key)
 	if (isGroup(def)) return groupFieldOptions(vm, key)
 	const options = enumOptions(vm, def)
-	return options.length > 0 || !isRelation(def) ? options : relationFieldOptions(vm, key)
+	return options.length > 0 || !isRelation(def)
+		? options
+		: relationFieldOptions(vm, key)
 }
 
 export default {
@@ -549,7 +594,9 @@ export default {
 		 * @spec openspec/specs/integration-email/spec.md
 		 */
 		schemaName() {
-			return this.schema ? itemName(this.schema) : sentenceName(this.schemaTitle)
+			return this.schema
+				? itemName(this.schema)
+				: sentenceName(this.schemaTitle)
 		},
 
 		/**
@@ -561,16 +608,21 @@ export default {
 		fields() {
 			const props = this.schema?.properties || {}
 			const required = this.schema?.required || []
-			return inSchemaOrder(Object.keys(this.initialData).map((key) => {
-				const def = props[key] || {}
-				return {
-					key,
-					label: def.title ? this.translateLabel(def.title) : this.humanize(key),
-					control: this.controlFor(key, def),
-					options: fieldOptions(this, key),
-					required: required.includes(key),
-				}
-			}), props)
+			return inSchemaOrder(
+				Object.keys(this.initialData).map((key) => {
+					const def = props[key] || {}
+					return {
+						key,
+						label: def.title
+							? this.translateLabel(def.title)
+							: this.humanize(key),
+						control: this.controlFor(key, def),
+						options: fieldOptions(this, key),
+						required: required.includes(key),
+					}
+				}),
+				props,
+			)
 		},
 	},
 
@@ -634,14 +686,34 @@ export default {
 		 */
 		async loadGroups() {
 			const props = this.schema?.properties || {}
-			if (!Object.keys(this.initialData).some((key) => isGroup(props[key] || {}))) return
+			if (
+				!Object.keys(this.initialData).some((key) =>
+					isGroup(props[key] || {}),
+				)
+			)
+				return
 			try {
-				const response = await axios.get(generateOcsUrl('core/autocomplete/get'), {
-					params: { search: '', itemType: ' ', itemId: ' ', 'shareTypes[]': 1, limit: 200 },
-					headers: { 'OCS-APIRequest': 'true' },
-				})
+				const response = await axios.get(
+					generateOcsUrl('core/autocomplete/get'),
+					{
+						params: {
+							search: '',
+							itemType: ' ',
+							itemId: ' ',
+							'shareTypes[]': 1,
+							limit: 200,
+						},
+						headers: { 'OCS-APIRequest': 'true' },
+					},
+				)
 				const data = response.data?.ocs?.data
-				this.groups = Array.isArray(data) ? data.filter((entry) => entry.source === 'groups' || entry.source === undefined) : []
+				this.groups = Array.isArray(data)
+					? data.filter(
+							(entry) =>
+								entry.source === 'groups'
+								|| entry.source === undefined,
+						)
+					: []
 			} catch {
 				// The current id stays the only choice.
 			} finally {
@@ -660,7 +732,10 @@ export default {
 			if (this.startShown) return
 			this.startShown = true
 			const input = event.target
-			if (input?.type === 'text' && typeof input.setSelectionRange === 'function') {
+			if (
+				input?.type === 'text'
+				&& typeof input.setSelectionRange === 'function'
+			) {
 				input.setSelectionRange(0, 0)
 				input.scrollLeft = 0
 			}
@@ -674,7 +749,12 @@ export default {
 		 */
 		async loadOwnerCatalogue() {
 			const app = this.register?.application
-			if (!app || app === 'openregister' || typeof loadTranslations !== 'function') return
+			if (
+				!app
+				|| app === 'openregister'
+				|| typeof loadTranslations !== 'function'
+			)
+				return
 			try {
 				await loadTranslations(app)
 				this.catalogueLoaded++
@@ -717,11 +797,15 @@ export default {
 		async loadRelations() {
 			const props = this.schema?.properties || {}
 			if (!this.register?.id) return
-			const keys = Object.keys(this.initialData).filter((key) => isRelation(props[key] || {}))
-			await Promise.all(keys.map(async (key) => {
-				const options = await readRelationOptions(this, key)
-				this.relations = { ...this.relations, [key]: options }
-			}))
+			const keys = Object.keys(this.initialData).filter((key) =>
+				isRelation(props[key] || {}),
+			)
+			await Promise.all(
+				keys.map(async (key) => {
+					const options = await readRelationOptions(this, key)
+					this.relations = { ...this.relations, [key]: options }
+				}),
+			)
 		},
 
 		/**

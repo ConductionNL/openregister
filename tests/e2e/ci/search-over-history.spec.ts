@@ -28,7 +28,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const API = '/index.php/apps/openregister/api'
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -56,13 +59,21 @@ test.describe('a list filtered by a state a case has left', () => {
 		expect(response.status(), await response.text()).toBe(200)
 		const body = await response.json()
 
-		return ((body.results ?? []) as Array<{ title: string }>).map((r) => r.title).sort()
+		return ((body.results ?? []) as Array<{ title: string }>)
+			.map((r) => r.title)
+			.sort()
 	}
 
 	/** Move a case along its lifecycle. */
 	async function move(title: string, action: string): Promise<void> {
-		const response = await admin.post(`${API}/objects/${ids[title]}/transition`, { data: { action } })
-		expect(response.ok(), `${action} on ${title}: ${await response.text()}`).toBeTruthy()
+		const response = await admin.post(
+			`${API}/objects/${ids[title]}/transition`,
+			{ data: { action } },
+		)
+		expect(
+			response.ok(),
+			`${action} on ${title}: ${await response.text()}`,
+		).toBeTruthy()
 	}
 
 	test.beforeAll(async () => {
@@ -71,7 +82,10 @@ test.describe('a list filtered by a state a case has left', () => {
 			data: {
 				title: `e2e zaak met historie ${RUN}`,
 				slug: schema,
-				properties: { title: { type: 'string' }, status: { type: 'string' } },
+				properties: {
+					title: { type: 'string' },
+					status: { type: 'string' },
+				},
 				'x-openregister-lifecycle': {
 					field: 'status',
 					initial: 'ontvangen',
@@ -79,20 +93,36 @@ test.describe('a list filtered by a state a case has left', () => {
 					terminal: ['afgesloten'],
 					transitions: {
 						bezwaar: { from: ['ontvangen'], to: 'bezwaar' },
-						sluiten: { from: ['ontvangen', 'bezwaar'], to: 'afgesloten' },
+						sluiten: {
+							from: ['ontvangen', 'bezwaar'],
+							to: 'afgesloten',
+						},
 					},
 				},
 			},
 		})
 		expect(sch.ok(), `schema: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e historie ${RUN}`, slug: register, schemas: [Number(schemaId)] } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: {
+				title: `e2e historie ${RUN}`,
+				slug: register,
+				schemas: [Number(schemaId)],
+			},
+		})
 		expect(reg.ok(), `register: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
-		for (const title of ['door bezwaar gesloten', 'nu in bezwaar', 'nooit in bezwaar']) {
+		for (const title of [
+			'door bezwaar gesloten',
+			'nu in bezwaar',
+			'nooit in bezwaar',
+		]) {
 			const created = await admin.post(list(), { data: { title } })
-			expect(created.ok(), `case ${title}: ${await created.text()}`).toBeTruthy()
+			expect(
+				created.ok(),
+				`case ${title}: ${await created.text()}`,
+			).toBeTruthy()
 			const body = await created.json()
 			ids[title] = String(body.id ?? body['@self'].id)
 		}
@@ -115,7 +145,10 @@ test.describe('a list filtered by a state a case has left', () => {
 	})
 
 	test('was ever in bezwaar lists the case that left it and the one in it now', async () => {
-		expect(await titles('_was_ever[status]=bezwaar')).toEqual(['door bezwaar gesloten', 'nu in bezwaar'])
+		expect(await titles('_was_ever[status]=bezwaar')).toEqual([
+			'door bezwaar gesloten',
+			'nu in bezwaar',
+		])
 	})
 
 	test('the current state lists only the case in it now', async () => {
@@ -123,14 +156,20 @@ test.describe('a list filtered by a state a case has left', () => {
 	})
 
 	test('was ever in bezwaar and closed now lists only the case that left it', async () => {
-		expect(await titles('_was_ever[status]=bezwaar&status=afgesloten')).toEqual(['door bezwaar gesloten'])
+		expect(await titles('_was_ever[status]=bezwaar&status=afgesloten')).toEqual([
+			'door bezwaar gesloten',
+		])
 	})
 
 	test('changed between yesterday and tomorrow lists the cases that moved', async () => {
 		const day = 24 * 3600 * 1000
 		const from = new Date(Date.now() - day).toISOString()
 		const until = new Date(Date.now() + day).toISOString()
-		expect(await titles(`_changed_between[status]=${encodeURIComponent(`${from},${until}`)}`)).toEqual(['door bezwaar gesloten', 'nu in bezwaar'])
+		expect(
+			await titles(
+				`_changed_between[status]=${encodeURIComponent(`${from},${until}`)}`,
+			),
+		).toEqual(['door bezwaar gesloten', 'nu in bezwaar'])
 	})
 
 	test('a history filter on a property that is not a lifecycle field is refused by name', async () => {

@@ -55,12 +55,15 @@ test.describe('the data quality page', () => {
 
 	let admin: APIRequestContext
 	let registerId = ''
-	const schemas: Record<string, { id: string, slug: string }> = {}
-	const created: Array<{ schema: string, uuid: string }> = []
+	const schemas: Record<string, { id: string; slug: string }> = {}
+	const created: Array<{ schema: string; uuid: string }> = []
 	const ids: Record<string, string> = {}
 
 	/** Create a schema with the given quality annotation and no score property of its own. */
-	async function schema(key: string, quality: Record<string, unknown>): Promise<void> {
+	async function schema(
+		key: string,
+		quality: Record<string, unknown>,
+	): Promise<void> {
 		const slug = `dq-${key}-${RUN}`
 		const res = await admin.post(`${API}/schemas`, {
 			data: {
@@ -79,8 +82,15 @@ test.describe('the data quality page', () => {
 	}
 
 	/** Create an object in one of the schemas and remember its uuid under a name. */
-	async function object(key: string, name: string, data: Record<string, string>): Promise<void> {
-		const res = await admin.post(`${API}/objects/${registerId}/${schemas[key].id}`, { data })
+	async function object(
+		key: string,
+		name: string,
+		data: Record<string, string>,
+	): Promise<void> {
+		const res = await admin.post(
+			`${API}/objects/${registerId}/${schemas[key].id}`,
+			{ data },
+		)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		const uuid = uuidOf(await res.json())
 		created.push({ schema: schemas[key].id, uuid })
@@ -89,18 +99,26 @@ test.describe('the data quality page', () => {
 
 	/** Open the data quality page for one schema of the test register. */
 	async function openPage(page: Page, key: string): Promise<void> {
-		await page.goto(`${APP}/quality?register=${REGISTER_SLUG}&schema=${schemas[key].slug}`, {
-			waitUntil: 'domcontentloaded',
-		})
+		await page.goto(
+			`${APP}/quality?register=${REGISTER_SLUG}&schema=${schemas[key].slug}`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		const modal = page.locator('[data-testid="cn-modal"]')
 		if ((await modal.count()) > 0) {
 			await modal.first().getByRole('button', { name: 'Close' }).click()
 		}
-		await expect(page.getByRole('heading', { name: 'Lowest-quality objects' })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('heading', { name: 'Lowest-quality objects' }),
+		).toBeVisible({ timeout: 30_000 })
 	}
 
 	/** The score and status the lowest-quality table shows for one object. */
-	async function rowOf(page: Page, name: string): Promise<{ score: number, status: string }> {
+	async function rowOf(
+		page: Page,
+		name: string,
+	): Promise<{ score: number; status: string }> {
 		const row = page.getByRole('row').filter({ hasText: ids[name] })
 		await expect(row, `${name} is listed`).toHaveCount(1, { timeout: 20_000 })
 		const cells = row.getByRole('cell')
@@ -111,7 +129,11 @@ test.describe('the data quality page', () => {
 
 	/** The number a KPI card shows. */
 	async function kpi(page: Page, label: string): Promise<string> {
-		const card = page.locator('.kpiCard').filter({ has: page.locator('.kpiLabel', { hasText: new RegExp(`^${label}$`) }) })
+		const card = page.locator('.kpiCard').filter({
+			has: page.locator('.kpiLabel', {
+				hasText: new RegExp(`^${label}$`),
+			}),
+		})
 		return (await card.locator('.kpiValue').innerText()).trim()
 	}
 
@@ -162,15 +184,32 @@ test.describe('the data quality page', () => {
 
 		const now = new Date().toISOString()
 		const halfLifeAgo = new Date(Date.now() - 180 * DAY).toISOString()
-		await object('steward', 'complete', { name: 'Gemeentehuis', email: `balie-${RUN}@zuiddrecht.example`, updatedAt: now })
-		await object('steward', 'incomplete', { name: 'Bibliotheek', updatedAt: now })
-		await object('steward', 'badFormat', { name: 'Zwembad', email: 'geen adres', updatedAt: now })
-		await object('steward', 'stale', { name: 'Sporthal', email: `sport-${RUN}@zuiddrecht.example`, updatedAt: halfLifeAgo })
+		await object('steward', 'complete', {
+			name: 'Gemeentehuis',
+			email: `balie-${RUN}@zuiddrecht.example`,
+			updatedAt: now,
+		})
+		await object('steward', 'incomplete', {
+			name: 'Bibliotheek',
+			updatedAt: now,
+		})
+		await object('steward', 'badFormat', {
+			name: 'Zwembad',
+			email: 'geen adres',
+			updatedAt: now,
+		})
+		await object('steward', 'stale', {
+			name: 'Sporthal',
+			email: `sport-${RUN}@zuiddrecht.example`,
+			updatedAt: halfLifeAgo,
+		})
 		await object('steward', 'empty', { email: 'onbekend' })
 		await object('weighted', 'nameOnly', { name: 'Stadhuis' })
 		// Twenty nameless objects (score 0) and one named (score 1): 21 rows, one more than a page.
 		for (let i = 0; i < 20; i++) {
-			await object('paged', `nameless${i}`, { email: `leeg-${i}-${RUN}@zuiddrecht.example` })
+			await object('paged', `nameless${i}`, {
+				email: `leeg-${i}-${RUN}@zuiddrecht.example`,
+			})
 		}
 		await object('paged', 'named', { name: 'Raadhuis' })
 	})
@@ -188,7 +227,9 @@ test.describe('the data quality page', () => {
 		await admin.dispose()
 	})
 
-	test('a complete object scores 1 and an incomplete one lower', async ({ page }) => {
+	test('a complete object scores 1 and an incomplete one lower', async ({
+		page,
+	}) => {
 		await openPage(page, 'steward')
 
 		const complete = await rowOf(page, 'complete')
@@ -201,7 +242,9 @@ test.describe('the data quality page', () => {
 		expect(incomplete.score).toBeCloseTo(0.5, 2)
 	})
 
-	test('an e-mail that is no e-mail scores zero on the format rule only', async ({ page }) => {
+	test('an e-mail that is no e-mail scores zero on the format rule only', async ({
+		page,
+	}) => {
 		await openPage(page, 'steward')
 
 		// Required name, required e-mail and freshness hold; the format rule scores 0: 3 of 4.
@@ -219,7 +262,9 @@ test.describe('the data quality page', () => {
 
 	// @e2e mdm-quality-api::status-buckets-honour-the-schema-thresholds
 	// @e2e mdm-quality-api::worst-objects-first
-	test('the status comes from the schema thresholds, and the counts add up', async ({ page }) => {
+	test('the status comes from the schema thresholds, and the counts add up', async ({
+		page,
+	}) => {
 		await openPage(page, 'steward')
 
 		expect((await rowOf(page, 'complete')).status).toBe('good')
@@ -240,21 +285,36 @@ test.describe('the data quality page', () => {
 	})
 
 	// @e2e mdm-quality-api::average-and-buckets-over-a-scored-schema
-	test('the average is the mean score and the buckets add up to every object', async ({ page }) => {
+	test('the average is the mean score and the buckets add up to every object', async ({
+		page,
+	}) => {
 		await openPage(page, 'steward')
 
 		// 1 + 0.5 + 0.75 + 0.875 + 0.25 over five objects.
 		expect(Number(await kpi(page, 'Average score'))).toBeCloseTo(0.675, 1)
-		const buckets = Number(await kpi(page, 'Good')) + Number(await kpi(page, 'Fair')) + Number(await kpi(page, 'Poor'))
+		const buckets =
+			Number(await kpi(page, 'Good'))
+			+ Number(await kpi(page, 'Fair'))
+			+ Number(await kpi(page, 'Poor'))
 		expect(buckets, 'good + fair + poor is not the number of objects').toBe(5)
-		for (const name of ['complete', 'incomplete', 'badFormat', 'stale', 'empty']) {
+		for (const name of [
+			'complete',
+			'incomplete',
+			'badFormat',
+			'stale',
+			'empty',
+		]) {
 			await rowOf(page, name)
 		}
 	})
 
 	// @e2e mdm-quality-api::score-distribution-histogram
-	test('the score histogram counts every object in its tenth', async ({ page }) => {
-		const stats = await admin.get(`${API}/objects/quality/${registerId}/${schemas.steward.id}/stats`)
+	test('the score histogram counts every object in its tenth', async ({
+		page,
+	}) => {
+		const stats = await admin.get(
+			`${API}/objects/quality/${registerId}/${schemas.steward.id}/stats`,
+		)
 		expect(stats.status(), await stats.text()).toBe(200)
 		await openPage(page, 'steward')
 
@@ -269,54 +329,93 @@ test.describe('the data quality page', () => {
 		let counts: string[]
 		if (await fallback.count()) {
 			await expect(fallback.locator('tbody tr')).toHaveCount(10)
-			counts = (await fallback.locator('tbody tr').evaluateAll((rows) => rows.map((row) => (row.lastElementChild?.textContent ?? '').trim())))
+			counts = await fallback
+				.locator('tbody tr')
+				.evaluateAll((rows) =>
+					rows.map((row) =>
+						(row.lastElementChild?.textContent ?? '').trim(),
+					),
+				)
 			await expect(fallback.locator('tbody tr').nth(9)).toContainText('90-100')
 		} else {
 			await expect(bars).toHaveCount(10)
-			counts = await bars.evaluateAll((nodes) => nodes.map((n) => String(n.getAttribute('val'))))
+			counts = await bars.evaluateAll((nodes) =>
+				nodes.map((n) => String(n.getAttribute('val'))),
+			)
 		}
-		expect(counts, 'one count per tenth, never an object').toEqual(expected.map(String))
+		expect(counts, 'one count per tenth, never an object').toEqual(
+			expected.map(String),
+		)
 	})
 
 	// @e2e mdm-quality-api::pagination
-	test('the lowest-quality list pages through 21 objects twenty at a time', async ({ page }) => {
+	test('the lowest-quality list pages through 21 objects twenty at a time', async ({
+		page,
+	}) => {
 		await openPage(page, 'paged')
 		const section = page.locator('.lowestQualitySection')
 		const rows = section.locator('tbody tr')
 
-		await expect(section.getByText('Showing 1-20 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(
+			section.getByText('Showing 1-20 of 21', { exact: true }),
+		).toBeVisible({ timeout: 20_000 })
 		await expect(rows).toHaveCount(20)
-		await expect(section.getByRole('row').filter({ hasText: ids.named }), 'the best object is not on the first page').toHaveCount(0)
-		await expect(section.getByRole('button', { name: 'Previous' })).toBeDisabled()
+		await expect(
+			section.getByRole('row').filter({ hasText: ids.named }),
+			'the best object is not on the first page',
+		).toHaveCount(0)
+		await expect(
+			section.getByRole('button', { name: 'Previous' }),
+		).toBeDisabled()
 
 		await section.getByRole('button', { name: 'Next' }).click()
-		await expect(section.getByText('Showing 21-21 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(
+			section.getByText('Showing 21-21 of 21', { exact: true }),
+		).toBeVisible({ timeout: 20_000 })
 		await expect(rows).toHaveCount(1)
-		await expect(rows.first(), 'the highest score comes last').toContainText(ids.named)
+		await expect(rows.first(), 'the highest score comes last').toContainText(
+			ids.named,
+		)
 		await expect(section.getByRole('button', { name: 'Next' })).toBeDisabled()
 
 		await section.getByRole('button', { name: 'Previous' }).click()
-		await expect(section.getByText('Showing 1-20 of 21', { exact: true })).toBeVisible({ timeout: 20_000 })
+		await expect(
+			section.getByText('Showing 1-20 of 21', { exact: true }),
+		).toBeVisible({ timeout: 20_000 })
 		await expect(rows).toHaveCount(20)
 	})
 
 	// @e2e mdm-quality-api::empty-schema-returns-zeroed-statistics
-	test('a scored schema without objects shows the empty state, not an error', async ({ page }) => {
-		const stats = await admin.get(`${API}/objects/quality/${registerId}/${schemas.unused.id}/stats`)
+	test('a scored schema without objects shows the empty state, not an error', async ({
+		page,
+	}) => {
+		const stats = await admin.get(
+			`${API}/objects/quality/${registerId}/${schemas.unused.id}/stats`,
+		)
 		expect(stats.status(), await stats.text()).toBe(200)
 
-		await page.goto(`${APP}/quality?register=${REGISTER_SLUG}&schema=${schemas.unused.slug}`, {
-			waitUntil: 'domcontentloaded',
-		})
+		await page.goto(
+			`${APP}/quality?register=${REGISTER_SLUG}&schema=${schemas.unused.slug}`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		const modal = page.locator('[data-testid="cn-modal"]')
 		if ((await modal.count()) > 0) {
 			await modal.first().getByRole('button', { name: 'Close' }).click()
 		}
-		await expect(page.getByText('No scored objects for this schema', { exact: true })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(/error|failed/i), 'the empty schema produced an error').toHaveCount(0)
+		await expect(
+			page.getByText('No scored objects for this schema', { exact: true }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(/error|failed/i),
+			'the empty schema produced an error',
+		).toHaveCount(0)
 	})
 
-	test('a weight of 3 against 1 makes the one field worth three quarters', async ({ page }) => {
+	test('a weight of 3 against 1 makes the one field worth three quarters', async ({
+		page,
+	}) => {
 		await openPage(page, 'weighted')
 
 		const nameOnly = await rowOf(page, 'nameOnly')

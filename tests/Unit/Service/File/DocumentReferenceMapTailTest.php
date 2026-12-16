@@ -24,11 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\DocumentReferenceMap;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * DocumentReferenceMap::rewriteObject() for an absent property.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DocumentReferenceMap::class)]
 class DocumentReferenceMapTailTest extends TestCase {
 

@@ -87,11 +87,14 @@ async function postImport(request) {
 		5 * 60 * 1000,
 	) // 5 minutes warning
 
-	const response = await fetch(request.endpoint, withRequestToken({
-		method: 'POST',
-		body: request.formData,
-		signal: controller.signal,
-	}))
+	const response = await fetch(
+		request.endpoint,
+		withRequestToken({
+			method: 'POST',
+			body: request.formData,
+			signal: controller.signal,
+		}),
+	)
 
 	clearTimeout(timeoutId)
 	const responseData = await importAnswer(response)
@@ -492,9 +495,12 @@ export const useRegisterStore = defineStore('register', {
 				failure: 'Failed to delete register',
 				log: (error) => console.error('Error deleting register:', error),
 				run: async () => {
-					const response = await fetch(registerUrl(registerItem), withRequestToken({
-						method: 'DELETE',
-					}))
+					const response = await fetch(
+						registerUrl(registerItem),
+						withRequestToken({
+							method: 'DELETE',
+						}),
+					)
 					const responseData = await objectAnswer(response)
 					this.refreshRegisterList()
 					this.setRegisterItem(null)
@@ -576,17 +582,16 @@ export const useRegisterStore = defineStore('register', {
 		},
 
 		/**
-		 * @param file
-		 * @param heartbeatCallback
-		 * @param options The import flags the dialog set ({ includeObjects, validation, events }); null sends none.
+		 * @param {File} file The register file to import
+		 * @param {{onHeartbeat?: Function|null, options?: object|null}} run The heartbeat callback, and the import flags the dialog set ({ includeObjects, validation, events }); null sends none.
 		 * @spec exclude Thin API passthrough — POST /api/registers/{id}/import; observable contract owned by data-import-export (the heartbeat it spins up is spec'd separately under frontend-client-state-orchestration REQ-001).
 		 */
-		async importRegister(file, heartbeatCallback = null, options = null) {
+		async importRegister(file, { onHeartbeat = null, options = null } = {}) {
 			const registerId = importTargetId(this, file)
 			const schemaId = await csvImportSchemaId(file)
 			const request = importRequest({ file, registerId, schemaId, options })
 			// Heartbeats every 15 seconds keep large imports past the gateway timeout.
-			const heartbeat = this.startImportHeartbeat(15000, heartbeatCallback)
+			const heartbeat = this.startImportHeartbeat(15000, onHeartbeat)
 			try {
 				return await importAndRefresh(this, request)
 			} finally {

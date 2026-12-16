@@ -36,10 +36,17 @@ let schemaId = ''
  * @param page The page.
  */
 async function clearDialogs(page: Page): Promise<void> {
-	for (const selector of ['[data-testid-modal="cn-support-dialog"]', '[data-testid-modal="cn-wizard-dialog"]']) {
+	for (const selector of [
+		'[data-testid-modal="cn-support-dialog"]',
+		'[data-testid-modal="cn-wizard-dialog"]',
+	]) {
 		const dialog = page.locator(selector)
 		if (await dialog.isVisible().catch(() => false)) {
-			await dialog.getByRole('button', { name: /Close|Cancel|Skip/ }).first().click().catch(() => page.keyboard.press('Escape'))
+			await dialog
+				.getByRole('button', { name: /Close|Cancel|Skip/ })
+				.first()
+				.click()
+				.catch(() => page.keyboard.press('Escape'))
 		}
 	}
 }
@@ -84,10 +91,18 @@ test.describe('a save-time computed value is derived and stored on create', () =
 			data: {
 				title: TITLE,
 				slug: `offertetotaal-${RUN}`,
-				properties: { title: { type: 'string' }, price: { type: 'number' }, total: { type: 'number' } },
+				properties: {
+					title: { type: 'string' },
+					price: { type: 'number' },
+					total: { type: 'number' },
+				},
 				configuration: {
 					'x-openregister-calculations': {
-						total: { type: 'number', materialise: true, expression: { mul: [{ prop: 'price' }, 2] } },
+						total: {
+							type: 'number',
+							materialise: true,
+							expression: { mul: [{ prop: 'price' }, 2] },
+						},
 					},
 				},
 			},
@@ -95,7 +110,11 @@ test.describe('a save-time computed value is derived and stored on create', () =
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: TITLE, slug: `offertetotaal-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: TITLE,
+				slug: `offertetotaal-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -104,14 +123,18 @@ test.describe('a save-time computed value is derived and stored on create', () =
 	test.afterAll(async () => {
 		const list = await api.get(`${API}/objects/${registerId}/${schemaId}`)
 		for (const o of (await list.json()).results ?? []) {
-			await api.delete(`${API}/objects/${registerId}/${schemaId}/${o['@self']?.id ?? o.id}`)
+			await api.delete(
+				`${API}/objects/${registerId}/${schemaId}/${o['@self']?.id ?? o.id}`,
+			)
 		}
 		if (registerId) await api.delete(`${API}/registers/${registerId}`)
 		if (schemaId) await api.delete(`${API}/schemas/${schemaId}`)
 		await api.dispose()
 	})
 
-	test('creating a record with only a price stores and shows the doubled total', async ({ page }) => {
+	test('creating a record with only a price stores and shows the doubled total', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/tables')
 		await clearDialogs(page)
 		await pick(page, 0, TITLE)

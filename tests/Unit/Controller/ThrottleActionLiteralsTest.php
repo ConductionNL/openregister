@@ -73,6 +73,7 @@ final class ThrottleActionLiteralsTest extends TestCase {
 	 * @return void
 	 */
 	public function testLiteralsKeepTheirValues(): void {
+		$this->assertSame(expected: ThrottledSurfacesInterface::ACCESS_LINK, actual: \OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface::THROTTLE_ACTION);
 		$this->assertSame(expected: ThrottledSurfacesInterface::CALENDAR_FEED, actual: CalendarFeedController::THROTTLE_ACTION);
 		$this->assertSame(expected: ThrottledSurfacesInterface::CASE_LINK_SURFACE, actual: CaseTokenController::THROTTLE_ACTION);
 		$this->assertSame(expected: ThrottledSurfacesInterface::OAUTH2_CALLBACK, actual: CredentialOauth2Controller::THROTTLE_ACTION);

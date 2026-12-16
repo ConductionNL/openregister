@@ -30,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  * RunFlowOperationFlows carries the flow mapper and the run service.
  */
 #[CoversClass(RunFlowOperationFlows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class RunFlowOperationFlowsTest extends TestCase {
 	public function testCarriesMapperAndRunner(): void {
 		$flows  = $this->createMock(FlowMapperInterface::class);

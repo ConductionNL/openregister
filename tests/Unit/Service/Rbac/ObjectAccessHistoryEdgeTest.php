@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
  * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectAccessHistoryEdgeTest extends TestCase {
 

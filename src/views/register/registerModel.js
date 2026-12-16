@@ -154,7 +154,11 @@ export function toCanvasNodes(model, positions = {}) {
 			slug: node.slug ?? null,
 			external: node.external === true,
 			readable: node.readable !== false,
-			properties: compact ? [] : (Array.isArray(node.properties) ? node.properties : []),
+			properties: compact
+				? []
+				: Array.isArray(node.properties)
+					? node.properties
+					: [],
 		},
 	}))
 
@@ -162,7 +166,12 @@ export function toCanvasNodes(model, positions = {}) {
 		if (edge.dangling === true) {
 			nodes.push({
 				id: danglingId(index),
-				data: { kind: 'dangling', title: null, target: edge.target ?? null, properties: [] },
+				data: {
+					kind: 'dangling',
+					title: null,
+					target: edge.target ?? null,
+					properties: [],
+				},
 			})
 		}
 	})
@@ -217,7 +226,12 @@ export function toCanvasEdges(model) {
  * @return {Array<object>} The rows.
  */
 export function edgeRows(model) {
-	const byId = new Map((Array.isArray(model?.nodes) ? model.nodes : []).map((node) => [String(node.id), node]))
+	const byId = new Map(
+		(Array.isArray(model?.nodes) ? model.nodes : []).map((node) => [
+			String(node.id),
+			node,
+		]),
+	)
 	const edges = Array.isArray(model?.edges) ? model.edges : []
 
 	return edges.map((edge, index) => ({
@@ -336,7 +350,9 @@ function targetState(edge, shown) {
 export function applyPositionChanges(positions, changes) {
 	const next = { ...positions }
 	let save = false
-	const moves = (Array.isArray(changes) ? changes : []).filter((change) => change?.type === 'position')
+	const moves = (Array.isArray(changes) ? changes : []).filter(
+		(change) => change?.type === 'position',
+	)
 	for (const change of moves) {
 		if (isPoint(change.position)) {
 			next[change.id] = { x: change.position.x, y: change.position.y }
@@ -414,8 +430,10 @@ function svgEdge(edge, placed) {
 	const x2 = to.position.x
 	const y2 = to.position.y + SVG_LINE_HEIGHT
 	const dash = edge.data.dangling ? ' stroke-dasharray="4 4"' : ''
-	return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#555"${dash}/>`
+	return (
+		`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#555"${dash}/>`
 		+ `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 4}" font-size="11" text-anchor="middle">${xml(edge.data.property)} (${xml(edge.data.marker)})</text>`
+	)
 }
 
 /**
@@ -431,7 +449,9 @@ function boxTitle(node, labels) {
 		return `${labels.dangling}: ${node.data.target ?? ''}`
 	}
 
-	return node.data.readable === false ? labels.hidden : (node.data.title ?? node.data.slug)
+	return node.data.readable === false
+		? labels.hidden
+		: (node.data.title ?? node.data.slug)
 }
 
 /**
@@ -443,17 +463,22 @@ function boxTitle(node, labels) {
  */
 function svgBox(node, labels) {
 	const { x, y } = node.position
-	const dash = node.data.external || node.data.kind === 'dangling' ? ' stroke-dasharray="4 4"' : ''
+	const dash =
+		node.data.external || node.data.kind === 'dangling'
+			? ' stroke-dasharray="4 4"'
+			: ''
 	const properties = node.data.properties.map((property, index) => {
 		const type = property.type ? `: ${property.type}` : ''
 		return `<text x="8" y="${SVG_LINE_HEIGHT * (index + 2)}" font-size="11">${xml(property.name)}${xml(type)}</text>`
 	})
 
-	return `<g transform="translate(${x},${y})">`
+	return (
+		`<g transform="translate(${x},${y})">`
 		+ `<rect width="${SVG_NODE_WIDTH}" height="${boxHeight(node)}" rx="6" fill="#fff" stroke="#222"${dash}/>`
 		+ `<text x="8" y="${SVG_LINE_HEIGHT}" font-size="13" font-weight="bold">${xml(boxTitle(node, labels))}</text>`
 		+ properties.join('')
 		+ '</g>'
+	)
 }
 
 /**
@@ -465,10 +490,21 @@ function svgBox(node, labels) {
 function svgFrame(nodes) {
 	const minX = Math.min(0, ...nodes.map((node) => node.position.x))
 	const minY = Math.min(0, ...nodes.map((node) => node.position.y))
-	const maxX = Math.max(0, ...nodes.map((node) => node.position.x + SVG_NODE_WIDTH))
-	const maxY = Math.max(0, ...nodes.map((node) => node.position.y + boxHeight(node)))
+	const maxX = Math.max(
+		0,
+		...nodes.map((node) => node.position.x + SVG_NODE_WIDTH),
+	)
+	const maxY = Math.max(
+		0,
+		...nodes.map((node) => node.position.y + boxHeight(node)),
+	)
 
-	return { x: minX - 10, y: minY - 10, width: maxX - minX + 20, height: maxY - minY + 20 }
+	return {
+		x: minX - 10,
+		y: minY - 10,
+		width: maxX - minX + 20,
+		height: maxY - minY + 20,
+	}
 }
 
 /**
@@ -479,8 +515,10 @@ function svgFrame(nodes) {
  * @return {string} The SVG document.
  */
 function svgDocument(frame, body) {
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frame.x} ${frame.y} ${frame.width} ${frame.height}" width="${frame.width}" height="${frame.height}" font-family="sans-serif">`
+	return (
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${frame.x} ${frame.y} ${frame.width} ${frame.height}" width="${frame.width}" height="${frame.height}" font-family="sans-serif">`
 		+ `<rect x="${frame.x}" y="${frame.y}" width="${frame.width}" height="${frame.height}" fill="#fff"/>`
 		+ body
 		+ '</svg>'
+	)
 }

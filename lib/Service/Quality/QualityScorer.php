@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Quality;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use Throwable;
 
 /**

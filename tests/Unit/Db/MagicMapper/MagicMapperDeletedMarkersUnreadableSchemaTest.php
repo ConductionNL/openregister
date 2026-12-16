@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\DeletedScanTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -39,6 +40,7 @@ use ReflectionProperty;
  */
 #[CoversClass(MagicMapper::class)]
 #[UsesClass(OrganisationContext::class)]
+#[UsesClass(DeletedScanTable::class)]
 class MagicMapperDeletedMarkersUnreadableSchemaTest extends TestCase {
 
 	public function testAnUnreadableSchemaYieldsNoMarkersAndRunsNoQuery(): void {
@@ -70,9 +72,7 @@ class MagicMapperDeletedMarkersUnreadableSchemaTest extends TestCase {
 
 		$markers = (new ReflectionMethod(MagicMapper::class, 'deletedMarkersInTable'))->invoke(
 			$mapper,
-			'openregister_table_3_7',
-			['registerId' => 3, 'schemaId' => 7],
-			['rbac' => true, 'multitenancy' => false]
+			new DeletedScanTable(table: ['registerId' => 3, 'schemaId' => 7], access: ['rbac' => true, 'multitenancy' => false])
 		);
 
 		$this->assertSame([], $markers);

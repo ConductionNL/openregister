@@ -34,7 +34,10 @@ jest.mock('@nextcloud/vue', () => ({
 	NcNoteCard: { name: 'NcNoteCard', render: () => null },
 	NcTextField: { name: 'NcTextField', render: () => null },
 }))
-jest.mock('../../components/shared/CloseCancelButton.vue', () => ({ name: 'CloseCancelButton', render: () => null }))
+jest.mock('../../components/shared/CloseCancelButton.vue', () => ({
+	name: 'CloseCancelButton',
+	render: () => null,
+}))
 
 const meldingen = {
 	id: 9,
@@ -63,7 +66,9 @@ function context(extra = {}) {
 	for (const [name, method] of Object.entries(SaveRecordTemplate.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
-	Object.defineProperty(ctx, 'canSave', { get: () => SaveRecordTemplate.computed.canSave.call(ctx) })
+	Object.defineProperty(ctx, 'canSave', {
+		get: () => SaveRecordTemplate.computed.canSave.call(ctx),
+	})
 	return ctx
 }
 
@@ -79,7 +84,7 @@ describe('SaveRecordTemplate', () => {
 
 	afterEach(() => jest.useRealTimers())
 
-	it('opens on the record\'s fields from its schema, the date unticked', () => {
+	it("opens on the record's fields from its schema, the date unticked", () => {
 		const ctx = context({ name: 'old', error: 'old', saved: true })
 		ctx.reset()
 
@@ -88,7 +93,12 @@ describe('SaveRecordTemplate', () => {
 			{ field: 'prioriteit', label: 'Prioriteit', keep: true },
 			{ field: 'gemeld', label: 'Gemeld', keep: false },
 		])
-		expect([ctx.name, ctx.error, ctx.saved, ctx.visibility]).toEqual(['', '', false, 'private'])
+		expect([ctx.name, ctx.error, ctx.saved, ctx.visibility]).toEqual([
+			'',
+			'',
+			false,
+			'private',
+		])
 	})
 
 	it('needs a name, a kept field, and a group when shared with one', () => {
@@ -101,7 +111,9 @@ describe('SaveRecordTemplate', () => {
 		expect(ctx.canSave).toBe(false)
 		ctx.group = 'kcc'
 		expect(ctx.canSave).toBe(true)
-		ctx.choices.forEach((choice) => { choice.keep = false })
+		ctx.choices.forEach((choice) => {
+			choice.keep = false
+		})
 		expect(ctx.canSave).toBe(false)
 	})
 
@@ -133,7 +145,9 @@ describe('SaveRecordTemplate', () => {
 	})
 
 	it('shows the refusal and stays open', async () => {
-		saveRecordTemplate.mockRejectedValueOnce(new Error('You may not create records in this schema.'))
+		saveRecordTemplate.mockRejectedValueOnce(
+			new Error('You may not create records in this schema.'),
+		)
 		const ctx = context()
 		ctx.reset()
 		ctx.name = 'Melding'
@@ -149,18 +163,35 @@ describe('SaveRecordTemplate', () => {
 
 	it('takes the register and schema ids from objects, from the record itself, or none', async () => {
 		saveRecordTemplate.mockResolvedValue({ id: 't1' })
-		objectStore.objectItem = { '@self': { register: { id: 3 }, schema: { slug: 'meldingen' } }, categorie: 'Wateroverlast' }
-		const ctx = context({ name: 'Melding', choices: [{ field: 'categorie', keep: true }] })
+		objectStore.objectItem = {
+			'@self': { register: { id: 3 }, schema: { slug: 'meldingen' } },
+			categorie: 'Wateroverlast',
+		}
+		const ctx = context({
+			name: 'Melding',
+			choices: [{ field: 'categorie', keep: true }],
+		})
 		await ctx.save()
-		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '3', schema: '' }))
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(
+			expect.objectContaining({ register: '3', schema: '' }),
+		)
 
-		objectStore.objectItem = { '@self': null, register: 4, schema: 0, categorie: 'x' }
+		objectStore.objectItem = {
+			'@self': null,
+			register: 4,
+			schema: 0,
+			categorie: 'x',
+		}
 		await ctx.save()
-		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '4', schema: '0' }))
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(
+			expect.objectContaining({ register: '4', schema: '0' }),
+		)
 
 		objectStore.objectItem = null
 		await ctx.save()
-		expect(saveRecordTemplate).toHaveBeenLastCalledWith(expect.objectContaining({ register: '', schema: '', values: {} }))
+		expect(saveRecordTemplate).toHaveBeenLastCalledWith(
+			expect.objectContaining({ register: '', schema: '', values: {} }),
+		)
 	})
 
 	it('sends nothing while the form is incomplete', async () => {

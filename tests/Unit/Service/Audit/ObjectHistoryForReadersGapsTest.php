@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectHistoryForReadersGapsTest extends TestCase {
 

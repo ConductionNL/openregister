@@ -301,23 +301,7 @@ final class MagicTableIndexer {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function createEqualityIndex(MagicTableIndexRun $run, array $propertyConfig): void {
-		$name    = $run->columnIndexName(suffix: self::EQUALITY_SUFFIX);
-		$isText  = $this->isTextProperty(propertyConfig: $propertyConfig);
-		$isMySql = $run->isPostgres === false && $this->isSqlite() === false;
-
-		$sql = "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$run->quotedColumn})";
-		if ($run->isPostgres === true && $isText === true) {
-			$sql = "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} USING HASH ({$run->quotedColumn})";
-		}
-
-		if ($isMySql === true) {
-			$column = $run->quotedColumn;
-			if ($isText === true) {
-				$column .= '('.self::TEXT_PREFIX_LENGTH.')';
-			}
-
-			$sql = "CREATE INDEX {$name} ON {$run->fullTableName} ({$column})";
-		}
+		$sql = $this->equalityIndexSql(run: $run, isText: $this->isTextProperty(propertyConfig: $propertyConfig));
 
 		try {
 			$this->db->executeStatement($sql);
@@ -329,6 +313,38 @@ final class MagicTableIndexer {
 			);
 		}
 	}//end createEqualityIndex()
+
+	/**
+	 * The statement that creates a column's equality index on this platform.
+	 *
+	 * @param MagicTableIndexRun $run    The index-creation pass, positioned on the column.
+	 * @param bool               $isText Whether the column holds text.
+	 *
+	 * @return string
+	 */
+	private function equalityIndexSql(MagicTableIndexRun $run, bool $isText): string {
+		$name = $run->columnIndexName(suffix: self::EQUALITY_SUFFIX);
+		if ($run->isPostgres === true) {
+			$using = '';
+			if ($isText === true) {
+				$using = 'USING HASH ';
+			}
+
+			return "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} {$using}({$run->quotedColumn})";
+		}
+
+		if ($this->isSqlite() === true) {
+			return "CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} ({$run->quotedColumn})";
+		}
+
+		// MySQL and MariaDB have no IF NOT EXISTS and index a text column by its leading characters.
+		$prefix = '';
+		if ($isText === true) {
+			$prefix = '('.self::TEXT_PREFIX_LENGTH.')';
+		}
+
+		return "CREATE INDEX {$name} ON {$run->fullTableName} ({$run->quotedColumn}{$prefix})";
+	}//end equalityIndexSql()
 
 	/**
 	 * Whether the connection is SQLite.
@@ -446,7 +462,7 @@ final class MagicTableIndexer {
 			return null;
 		}
 
-		$defined = static fn (mixed $name): bool => is_string($name) === true && is_array($properties[$name] ?? null) === true;
+		$defined = static fn (mixed $name): bool => self::isDefinedProperty(name: $name, properties: $properties);
 		$names   = array_values(array_unique(array_filter($entry, $defined)));
 		if (count($names) < 2 || count($names) !== count($entry)) {
 			return null;
@@ -454,6 +470,18 @@ final class MagicTableIndexer {
 
 		return $names;
 	}//end compositeEntryNames()
+
+	/**
+	 * Whether a composite index entry names a property the schema defines.
+	 *
+	 * @param mixed                   $name       One name in the entry.
+	 * @param array<array-key, mixed> $properties The schema's properties.
+	 *
+	 * @return bool
+	 */
+	private static function isDefinedProperty(mixed $name, array $properties): bool {
+		return is_string($name) === true && is_array($properties[$name] ?? null) === true;
+	}//end isDefinedProperty()
 
 	/**
 	 * Create the PostgreSQL-only indexes: the GIN index on `_relations` for
@@ -876,10 +904,21 @@ final class MagicTableIndexer {
 			return false;
 		}
 
+		return $this->hasLowerIndexFlag(propertyConfig: $propertyConfig);
+	}//end wantsLowerIndex()
+
+	/**
+	 * Whether a property is facetable, indexed, or searchable with pg_trgm available.
+	 *
+	 * @param array $propertyConfig The property definition.
+	 *
+	 * @return bool
+	 */
+	private function hasLowerIndexFlag(array $propertyConfig): bool {
 		return ($propertyConfig['facetable'] ?? false) === true
 			|| ($propertyConfig['indexed'] ?? false) === true
 			|| (($propertyConfig['searchable'] ?? false) === true && $this->trgm->available() === true);
-	}//end wantsLowerIndex()
+	}//end hasLowerIndexFlag()
 
 	/**
 	 * Drop the convention-named property indexes no property flag asks for

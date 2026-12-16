@@ -48,6 +48,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Export\ExportProfileStores;
 use OCA\OpenRegister\Service\Export\ExportProfileSteps;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 final class ExportProfileServiceTest extends TestCase {
 	private ExportRightService&MockObject $rights;
@@ -126,14 +129,10 @@ final class ExportProfileServiceTest extends TestCase {
 		);
 		$this->exportService->expects(self::never())->method('fetchExportObjects');
 		$this->recorder->expects(self::once())
-			->method('recordRefused')
+			->method('recordRefusal')
 			->with(
-				self::equalTo('Maandelijkse aanlevering'),
-				self::equalTo('export-right-missing'),
-				self::equalTo('no export for you'),
-				self::equalTo(7),
-				self::equalTo(19),
-				self::equalTo('behandelaar-1')
+				self::equalTo(new ExportRefusal(profile: 'Maandelijkse aanlevering', rule: 'export-right-missing', reason: 'no export for you')),
+				self::equalTo(new ExportScope(register: 7, schema: 19, actorId: 'behandelaar-1'))
 			);
 
 		$this->expectException(ExportRefusedException::class);
@@ -148,15 +147,10 @@ final class ExportProfileServiceTest extends TestCase {
 			['bytes' => 'x', 'rowCount' => 412, 'metadata' => ['valueMode' => 'rendered']]
 		);
 		$this->recorder->expects(self::once())
-			->method('recordCompleted')
+			->method('recordCompletion')
 			->with(
-				self::equalTo('Maandelijkse aanlevering'),
-				self::equalTo(412),
-				self::equalTo('csv'),
-				self::equalTo('rendered'),
-				self::equalTo(7),
-				self::equalTo(19),
-				self::equalTo('eigenaar-1')
+				self::equalTo(new ExportCompletion(profile: 'Maandelijkse aanlevering', rowCount: 412, format: 'csv', valueMode: 'rendered')),
+				self::equalTo(new ExportScope(register: 7, schema: 19, actorId: 'eigenaar-1'))
 			);
 
 		$written = $this->service()->run($this->profile(), 'eigenaar-1');

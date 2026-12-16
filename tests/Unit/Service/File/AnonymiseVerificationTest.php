@@ -89,6 +89,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
  * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
  * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymiseVerificationTest extends TestCase {
 

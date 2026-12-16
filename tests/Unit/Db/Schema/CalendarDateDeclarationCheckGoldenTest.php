@@ -43,6 +43,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
  * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateLayout
  * @uses \OCA\OpenRegister\Service\Calendar\ObjectDateTerm
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 

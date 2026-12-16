@@ -22,13 +22,24 @@ const cache = new Map()
  * @return {Promise<string>}
  */
 function lookUpDisplayName(uid) {
-	return axios.get(generateOcsUrl('core/autocomplete/get'), {
-		params: { search: uid, itemType: ' ', itemId: ' ', 'shareTypes[]': 0, limit: 10 },
-		headers: { 'OCS-APIRequest': 'true' },
-	}).then((response) => {
-		const match = (response.data?.ocs?.data || []).find((entry) => entry.id === uid)
-		return match?.label || uid
-	}).catch(() => uid)
+	return axios
+		.get(generateOcsUrl('core/autocomplete/get'), {
+			params: {
+				search: uid,
+				itemType: ' ',
+				itemId: ' ',
+				'shareTypes[]': 0,
+				limit: 10,
+			},
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		.then((response) => {
+			const match = (response.data?.ocs?.data || []).find(
+				(entry) => entry.id === uid,
+			)
+			return match?.label || uid
+		})
+		.catch(() => uid)
 }
 
 /**

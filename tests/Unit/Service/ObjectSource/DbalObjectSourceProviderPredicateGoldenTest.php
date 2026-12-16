@@ -14,7 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Query\QueryBuilder;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use PHPUnit\Framework\TestCase;
@@ -261,7 +261,7 @@ class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 	 */
 	private function provider(): DbalObjectSourceProvider {
 		return new DbalObjectSourceProvider(
-			sourceMapper: $this->createMock(SourceMapper::class),
+			sources: $this->createMock(ConnectedSourcesInterface::class),
 			connectionFactory: $this->createMock(DbalConnectionFactory::class),
 			logger: new NullLogger()
 		);

@@ -63,7 +63,10 @@ describe('ClearAuditTrails — a failed clear', () => {
 		expect(ctx.success).toBe(false)
 		expect(ctx.error).toBe('Audit trail is immutable')
 		expect(ctx.loading).toBe(false)
-		expect(errorSpy).toHaveBeenCalledWith('Error clearing audit trails:', failure)
+		expect(errorSpy).toHaveBeenCalledWith(
+			'Error clearing audit trails:',
+			failure,
+		)
 		expect(auditTrailStore.refreshAuditTrailList).not.toHaveBeenCalled()
 		jest.advanceTimersByTime(3000)
 		expect(ctx.closeDialog).not.toHaveBeenCalled()

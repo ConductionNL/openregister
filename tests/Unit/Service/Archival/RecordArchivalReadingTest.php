@@ -44,6 +44,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
  * @uses \OCA\OpenRegister\Service\Archival\UnestablishedValues
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RecordArchivalReadingTest extends TestCase {
 

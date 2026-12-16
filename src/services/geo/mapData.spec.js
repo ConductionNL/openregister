@@ -116,16 +116,29 @@ describe('buildMarkers', () => {
 	it('labels a record by its objectNameField name (@self.name), not its uuid', () => {
 		const uuid = '0b6f3c1e-1111-4222-8333-944455556666'
 		const markers = buildMarkers([
-			{ id: uuid, '@self': { id: uuid, name: 'Stadhuis Zuiddrecht' }, plek: { type: 'Point', coordinates: [4.3, 52.0] } },
+			{
+				id: uuid,
+				'@self': { id: uuid, name: 'Stadhuis Zuiddrecht' },
+				plek: { type: 'Point', coordinates: [4.3, 52.0] },
+			},
 		])
 		expect(markers[0].title).toBe('Stadhuis Zuiddrecht')
 	})
 
-	it('falls back to the row\'s own fields when @self.name only repeats the id or uuid', () => {
+	it("falls back to the row's own fields when @self.name only repeats the id or uuid", () => {
 		const uuid = '0b6f3c1e-1111-4222-8333-944455556666'
 		const markers = buildMarkers([
-			{ id: uuid, title: 'Bibliotheek', '@self': { id: uuid, uuid, name: uuid }, plek: { type: 'Point', coordinates: [4.3, 52.0] } },
-			{ id: 5, '@self': { id: 5, name: '' }, plek: { type: 'Point', coordinates: [4.3, 52.0] } },
+			{
+				id: uuid,
+				title: 'Bibliotheek',
+				'@self': { id: uuid, uuid, name: uuid },
+				plek: { type: 'Point', coordinates: [4.3, 52.0] },
+			},
+			{
+				id: 5,
+				'@self': { id: 5, name: '' },
+				plek: { type: 'Point', coordinates: [4.3, 52.0] },
+			},
 		])
 		expect(markers.map((m) => m.title)).toEqual(['Bibliotheek', '5'])
 	})
@@ -156,9 +169,16 @@ describe('formatWgs84', () => {
 	})
 })
 
-describe('isGeoProperty (the server\'s declaredGeoType test)', () => {
+describe("isGeoProperty (the server's declaredGeoType test)", () => {
 	it('accepts every geo format and geo type, without case', () => {
-		for (const format of ['geo:point', 'geo:linestring', 'geo:polygon', 'geo:multipolygon', 'geo:geometry', 'geo:bag']) {
+		for (const format of [
+			'geo:point',
+			'geo:linestring',
+			'geo:polygon',
+			'geo:multipolygon',
+			'geo:geometry',
+			'geo:bag',
+		]) {
 			expect(isGeoProperty({ type: 'object', format })).toBe(true)
 		}
 		expect(isGeoProperty({ type: 'GEO:Polygon' })).toBe(true)
@@ -176,12 +196,20 @@ describe('isGeoProperty (the server\'s declaredGeoType test)', () => {
 
 describe('geoPropertyOf', () => {
 	it('names the first geometry property of a schema', () => {
-		const schema = { properties: { title: { type: 'string' }, where: { type: 'object', format: 'geo:point' }, area: { type: 'geo:polygon' } } }
+		const schema = {
+			properties: {
+				title: { type: 'string' },
+				where: { type: 'object', format: 'geo:point' },
+				area: { type: 'geo:polygon' },
+			},
+		}
 		expect(geoPropertyOf(schema)).toBe('where')
 	})
 
 	it('is null for a schema without one, or without properties', () => {
-		expect(geoPropertyOf({ properties: { title: { type: 'string' } } })).toBeNull()
+		expect(
+			geoPropertyOf({ properties: { title: { type: 'string' } } }),
+		).toBeNull()
 		expect(geoPropertyOf({})).toBeNull()
 		expect(geoPropertyOf(null)).toBeNull()
 	})
@@ -189,27 +217,55 @@ describe('geoPropertyOf', () => {
 
 describe('tileUrl', () => {
 	it('serves a PDOK WMTS layer in Web Mercator under its layer name', () => {
-		expect(tileUrl(defaultBaseLayer())).toBe('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png')
-		expect(tileUrl(BASE_LAYERS.find((layer) => layer.id === 'luchtfoto'))).toBe('https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg')
+		expect(tileUrl(defaultBaseLayer())).toBe(
+			'https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/standaard/EPSG:3857/{z}/{x}/{y}.png',
+		)
+		expect(tileUrl(BASE_LAYERS.find((layer) => layer.id === 'luchtfoto'))).toBe(
+			'https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg',
+		)
 	})
 
 	it('keeps a TMS template as it is, and is empty for no layer', () => {
-		expect(tileUrl(BASE_LAYERS.find((layer) => layer.id === 'osm'))).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png')
+		expect(tileUrl(BASE_LAYERS.find((layer) => layer.id === 'osm'))).toBe(
+			'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+		)
 		expect(tileUrl(null)).toBe('')
 	})
 })
 
 describe('drawnArea', () => {
-	const ring = [[5.1, 52.0], [5.2, 52.0], [5.2, 52.1], [5.1, 52.0]]
+	const ring = [
+		[5.1, 52.0],
+		[5.2, 52.0],
+		[5.2, 52.1],
+		[5.1, 52.0],
+	]
 
 	it('reads the polygon of a drawn layer', () => {
-		const layer = { toGeoJSON: () => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }) }
+		const layer = {
+			toGeoJSON: () => ({
+				type: 'Feature',
+				properties: {},
+				geometry: { type: 'Polygon', coordinates: [ring] },
+			}),
+		}
 		expect(drawnArea(layer)).toEqual({ type: 'Polygon', coordinates: [ring] })
 	})
 
 	it('refuses a line, a point and a layer without GeoJSON', () => {
-		expect(drawnArea({ toGeoJSON: () => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: ring } }) })).toBeNull()
-		expect(drawnArea({ toGeoJSON: () => ({ type: 'Point', coordinates: [5, 52] }) })).toBeNull()
+		expect(
+			drawnArea({
+				toGeoJSON: () => ({
+					type: 'Feature',
+					geometry: { type: 'LineString', coordinates: ring },
+				}),
+			}),
+		).toBeNull()
+		expect(
+			drawnArea({
+				toGeoJSON: () => ({ type: 'Point', coordinates: [5, 52] }),
+			}),
+		).toBeNull()
 		expect(drawnArea({})).toBeNull()
 	})
 })
@@ -218,7 +274,19 @@ describe('mapData characterisation (unit split)', () => {
 	const point = { type: 'Point', coordinates: [4.3, 52.0] }
 
 	it('keeps a bare MultiPolygon and refuses a missing layer', () => {
-		const multi = { type: 'MultiPolygon', coordinates: [[[[4, 52], [5, 52], [5, 53], [4, 52]]]] }
+		const multi = {
+			type: 'MultiPolygon',
+			coordinates: [
+				[
+					[
+						[4, 52],
+						[5, 52],
+						[5, 53],
+						[4, 52],
+					],
+				],
+			],
+		}
 		expect(drawnArea({ toGeoJSON: () => multi })).toEqual(multi)
 		expect(drawnArea(null)).toBeNull()
 		expect(drawnArea({ toGeoJSON: () => null })).toBeNull()
@@ -226,7 +294,12 @@ describe('mapData characterisation (unit split)', () => {
 
 	it('answers null bounds for a non-array', () => {
 		expect(markerBounds(null)).toBeNull()
-		expect(markerBounds([{ lon: 4, lat: 52 }])).toEqual({ west: 4, south: 52, east: 4, north: 52 })
+		expect(markerBounds([{ lon: 4, lat: 52 }])).toEqual({
+			west: 4,
+			south: 52,
+			east: 4,
+			north: 52,
+		})
 	})
 
 	it('titles a row without @self from its own name, then its id', () => {
@@ -240,7 +313,9 @@ describe('mapData characterisation (unit split)', () => {
 	})
 
 	it('takes the id from @self when the row has none', () => {
-		const [marker] = buildMarkers([{ '@self': { id: 'u-9', name: 'u-9' }, title: 'Brug', plek: point }])
+		const [marker] = buildMarkers([
+			{ '@self': { id: 'u-9', name: 'u-9' }, title: 'Brug', plek: point },
+		])
 		expect(marker.id).toBe('u-9')
 		expect(marker.title).toBe('Brug')
 	})

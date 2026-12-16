@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -173,9 +173,9 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	/**
 	 * Immutable hash-chained audit-trail writer.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var ToolCallAuditInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly ToolCallAuditInterface $auditTrailMapper;
 
 	/**
 	 * PSR logger.

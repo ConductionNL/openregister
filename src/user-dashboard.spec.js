@@ -11,22 +11,36 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => `t:${text}`,
 	translatePlural: (app, one) => one,
 }))
-jest.mock('./integrations/bootstrap.js', () => ({ ensureIntegrationRegistry: jest.fn() }))
-jest.mock('./services/libraryTranslations.js', () => ({ registerLibraryTranslations: jest.fn() }))
-jest.mock('@conduction/nextcloud-vue/dist/esm/library-style.js', () => ({}), { virtual: true })
-jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnIntegrationWidgetGrid/CnIntegrationWidgetGrid.vue.js', () => {
-	const { h } = require('vue')
-	return {
-		__esModule: true,
-		default: {
-			name: 'CnIntegrationWidgetGrid',
-			props: { surface: String },
-			render() {
-				return h('div', { class: 'grid', 'data-surface': this.surface }, this.t('openregister', 'Integrations'))
+jest.mock('./integrations/bootstrap.js', () => ({
+	ensureIntegrationRegistry: jest.fn(),
+}))
+jest.mock('./services/libraryTranslations.js', () => ({
+	registerLibraryTranslations: jest.fn(),
+}))
+jest.mock('@conduction/nextcloud-vue/dist/esm/library-style.js', () => ({}), {
+	virtual: true,
+})
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnIntegrationWidgetGrid/CnIntegrationWidgetGrid.vue.js',
+	() => {
+		const { h } = require('vue')
+		return {
+			__esModule: true,
+			default: {
+				name: 'CnIntegrationWidgetGrid',
+				props: { surface: String },
+				render() {
+					return h(
+						'div',
+						{ class: 'grid', 'data-surface': this.surface },
+						this.t('openregister', 'Integrations'),
+					)
+				},
 			},
-		},
-	}
-}, { virtual: true })
+		}
+	},
+	{ virtual: true },
+)
 
 /**
  * Let the dynamic import of the umbrella module settle.
@@ -121,7 +135,8 @@ describe('user-dashboard entry', () => {
 	})
 
 	it('does not mount twice into an already mounted tile', async () => {
-		document.body.innerHTML = '<div id="openregister-integrations" data-openregister-mounted="1"></div>'
+		document.body.innerHTML =
+			'<div id="openregister-integrations" data-openregister-mounted="1"></div>'
 		load()
 		await flush()
 		expect(document.querySelectorAll('.grid')).toHaveLength(0)
@@ -156,7 +171,9 @@ describe('user-dashboard entry', () => {
 	})
 
 	it('also tries once the document has loaded', async () => {
-		const state = jest.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+		const state = jest
+			.spyOn(document, 'readyState', 'get')
+			.mockReturnValue('loading')
 		load()
 		document.body.innerHTML = '<div id="openregister-integrations"></div>'
 		document.dispatchEvent(new Event('DOMContentLoaded'))
@@ -173,7 +190,10 @@ describe('user-dashboard entry', () => {
 		document.body.innerHTML = '<div id="openregister-integrations"></div>'
 		load()
 		await flush()
-		expect(document.getElementById('openregister-integrations').dataset.openregisterMounted).toBe('')
+		expect(
+			document.getElementById('openregister-integrations').dataset
+				.openregisterMounted,
+		).toBe('')
 		expect(error).toHaveBeenCalledTimes(1)
 		error.mockRestore()
 		jest.dontMock('./user-dashboard/umbrella.js')
@@ -188,7 +208,9 @@ describe('user-dashboard entry', () => {
 		register.mock.calls[0][1](panel, { widget: {} })
 
 		// Synchronously, before the umbrella chunk has arrived.
-		expect(panel.querySelectorAll('.icon-loading[data-openregister-loading]')).toHaveLength(1)
+		expect(
+			panel.querySelectorAll('.icon-loading[data-openregister-loading]'),
+		).toHaveLength(1)
 		expect(panel.getAttribute('aria-busy')).toBe('true')
 		expect(panel.querySelector('.grid')).toBeNull()
 
@@ -217,9 +239,14 @@ describe('user-dashboard entry', () => {
 	it('has no static imports, so the entry never joins the shared vendor chunk', () => {
 		const fs = require('fs')
 		const path = require('path')
-		const source = fs.readFileSync(path.join(__dirname, 'user-dashboard.js'), 'utf8')
+		const source = fs.readFileSync(
+			path.join(__dirname, 'user-dashboard.js'),
+			'utf8',
+		)
 		expect(source).not.toMatch(/^\s*import\s[^(]/m)
 		expect(source).not.toMatch(/\brequire\(/)
-		expect(source).toMatch(/import\(\s*\/\* webpackChunkName: "user-dashboard-umbrella" \*\/ '\.\/user-dashboard\/umbrella\.js'\)/)
+		expect(source).toMatch(
+			/import\(\s*\/\* webpackChunkName: "user-dashboard-umbrella" \*\/ '\.\/user-dashboard\/umbrella\.js'\s*\)/,
+		)
 	})
 })

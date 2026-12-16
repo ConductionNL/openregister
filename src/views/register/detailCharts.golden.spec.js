@@ -8,7 +8,10 @@ import RegisterDetail from './RegisterDetail.vue'
 jest.mock('vue3-apexcharts', () => ({}))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@conduction/nextcloud-vue', () => ({}))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('../../components/schema/SchemaDraftBar.vue', () => ({}))
 jest.mock('../../modals/register/EditRegisterFormDialog.vue', () => ({}))
 jest.mock('../../services/registerOas.js', () => ({}))
@@ -53,7 +56,10 @@ jest.mock('../../store/store.js', () => ({
 const { dashboardStore, registerStore } = jest.requireMock('../../store/store.js')
 
 const FILLED = {
-	auditTrailActions: { labels: ['Mon', 'Tue'], series: [{ name: 'create', data: [1, 2] }] },
+	auditTrailActions: {
+		labels: ['Mon', 'Tue'],
+		series: [{ name: 'create', data: [1, 2] }],
+	},
 	objectsBySchema: { labels: ['A', 'B'], series: [3, 4] },
 	objectsByRegister: { labels: ['R1'], series: [5] },
 	objectsBySize: { labels: ['0-1KB', '1-10KB'], series: [6, 7] },
@@ -74,32 +80,39 @@ const PAGES = { RegisterDetail, SchemaDetails }
 
 const computedOf = (component, name) => component.computed[name].call({})
 
-describe.each(Object.keys(CHART_DATA))('chart options with %s chart data', (mode) => {
-	beforeEach(() => {
-		dashboardStore.chartData = CHART_DATA[mode]
-	})
+describe.each(Object.keys(CHART_DATA))(
+	'chart options with %s chart data',
+	(mode) => {
+		beforeEach(() => {
+			dashboardStore.chartData = CHART_DATA[mode]
+		})
 
-	it.each([
-		['RegisterDetail', 'auditTrailChartOptions'],
-		['RegisterDetail', 'schemaChartOptions'],
-		['RegisterDetail', 'sizeChartOptions'],
-		['SchemaDetails', 'auditTrailChartOptions'],
-		['SchemaDetails', 'registerChartOptions'],
-		['SchemaDetails', 'sizeChartOptions'],
-	])('%s.%s', (label, name) => {
-		const component = PAGES[label]
-		expect(computedOf(component, name)).toMatchSnapshot(
-			`${component.name}.${name}`,
-		)
-	})
-})
+		it.each([
+			['RegisterDetail', 'auditTrailChartOptions'],
+			['RegisterDetail', 'schemaChartOptions'],
+			['RegisterDetail', 'sizeChartOptions'],
+			['SchemaDetails', 'auditTrailChartOptions'],
+			['SchemaDetails', 'registerChartOptions'],
+			['SchemaDetails', 'sizeChartOptions'],
+		])('%s.%s', (label, name) => {
+			const component = PAGES[label]
+			expect(computedOf(component, name)).toMatchSnapshot(
+				`${component.name}.${name}`,
+			)
+		})
+	},
+)
 
 describe('the schema detail page without chart data', () => {
 	it('still builds its options', () => {
 		dashboardStore.chartData = undefined
-		expect(computedOf(SchemaDetails, 'auditTrailChartOptions').xaxis.categories).toEqual([])
+		expect(
+			computedOf(SchemaDetails, 'auditTrailChartOptions').xaxis.categories,
+		).toEqual([])
 		expect(computedOf(SchemaDetails, 'registerChartOptions').labels).toEqual([])
-		expect(computedOf(SchemaDetails, 'sizeChartOptions').xaxis.categories).toEqual([])
+		expect(
+			computedOf(SchemaDetails, 'sizeChartOptions').xaxis.categories,
+		).toEqual([])
 	})
 })
 
@@ -107,7 +120,10 @@ describe.each([
 	['RegisterDetail', RegisterDetail],
 	['RegisterSideBar', RegisterSideBar],
 ])('%s.register', (label, component) => {
-	const registers = [{ id: 7, title: 'Seven' }, { id: '8', title: 'Eight' }]
+	const registers = [
+		{ id: 7, title: 'Seven' },
+		{ id: '8', title: 'Eight' },
+	]
 	const resolve = (route) => component.computed.register.call({ $route: route })
 
 	beforeEach(() => {

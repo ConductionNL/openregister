@@ -423,12 +423,7 @@ import { n, t } from './l10n.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
 import ArrowRight from 'vue-material-design-icons/ArrowRight.vue'
 // Icons
@@ -452,13 +447,16 @@ import { failedTransfer } from './transferResult.js'
  * @throws {Error} With the server's error when the migration is refused
  */
 async function postMigration(request) {
-	const response = await fetch('/index.php/apps/openregister/api/v1/migrate', withRequestToken({
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify(request),
-	}))
+	const response = await fetch(
+		'/index.php/apps/openregister/api/v1/migrate',
+		withRequestToken({
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(request),
+		}),
+	)
 
 	const result = await response.json().catch(() => ({}))
 	if (!response.ok) {

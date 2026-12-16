@@ -46,13 +46,23 @@ export function preloadDashboardWidgets(widgets = dashboardWidgets()) {
 		if (type === null) {
 			continue
 		}
-		const entry = getWidgetTypeEntry(type)
-		if (entry && entry.renderer) {
-			loadLazyComponent(entry.renderer)
+		const renderer = rendererOf(type)
+		if (renderer) {
+			loadLazyComponent(renderer)
 			started.push(type)
 		}
 	}
 	return started
+}
+
+/**
+ * The registry renderer of a widget type, if the registry knows one.
+ *
+ * @param {string} type The widget type.
+ * @return {unknown} The renderer (a lazy component), or null.
+ */
+function rendererOf(type) {
+	return getWidgetTypeEntry(type)?.renderer || null
 }
 
 /**

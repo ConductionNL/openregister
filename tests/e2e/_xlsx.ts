@@ -17,7 +17,11 @@ import * as zlib from 'zlib'
  * @return The escaped text.
  */
 function xml(value: string): string {
-	return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
 }
 
 /**
@@ -42,7 +46,10 @@ function columnLetters(index: number): string {
  */
 function columnIndex(ref: string): number {
 	const letters = (ref.match(/^[A-Z]+/) ?? ['A'])[0]
-	return [...letters].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0) - 1
+	return (
+		[...letters].reduce((sum, letter) => sum * 26 + letter.charCodeAt(0) - 64, 0)
+		- 1
+	)
 }
 
 /**
@@ -112,7 +119,11 @@ function unzip(archive: Buffer): Map<string, Buffer> {
 		const commentLength = archive.readUInt16LE(at + 32)
 		const localAt = archive.readUInt32LE(at + 42)
 		const name = archive.toString('utf8', at + 46, at + 46 + nameLength)
-		const dataAt = localAt + 30 + archive.readUInt16LE(localAt + 26) + archive.readUInt16LE(localAt + 28)
+		const dataAt =
+			localAt
+			+ 30
+			+ archive.readUInt16LE(localAt + 26)
+			+ archive.readUInt16LE(localAt + 28)
 		const raw = archive.subarray(dataAt, dataAt + compressedSize)
 		entries.set(name, method === 8 ? zlib.inflateRawSync(raw) : Buffer.from(raw))
 		at += 46 + nameLength + extraLength + commentLength
@@ -128,7 +139,10 @@ function unzip(archive: Buffer): Map<string, Buffer> {
  */
 function unxml(value: string): string {
 	return value
-		.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, '\'')
+		.replace(/&lt;/g, '<')
+		.replace(/&gt;/g, '>')
+		.replace(/&quot;/g, '"')
+		.replace(/&apos;/g, "'")
 		.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
 		.replace(/&amp;/g, '&')
 }
@@ -141,16 +155,42 @@ function unxml(value: string): string {
  */
 export function writeXlsx(sheets: Array<[string, string[][]]>): Buffer {
 	const parts: Array<[string, Buffer]> = []
-	const put = (name: string, text: string) => parts.push([name, Buffer.from(text, 'utf8')])
+	const put = (name: string, text: string) =>
+		parts.push([name, Buffer.from(text, 'utf8')])
 	const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-	const sheetOverrides = sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')
-	put('[Content_Types].xml', `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheetOverrides}</Types>`)
-	put('_rels/.rels', `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`)
-	put('xl/workbook.xml', `${head}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map(([title], i) => `<sheet name="${xml(title)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`)
-	put('xl/_rels/workbook.xml.rels', `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}</Relationships>`)
+	const sheetOverrides = sheets
+		.map(
+			(_, i) =>
+				`<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
+		)
+		.join('')
+	put(
+		'[Content_Types].xml',
+		`${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${sheetOverrides}</Types>`,
+	)
+	put(
+		'_rels/.rels',
+		`${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+	)
+	put(
+		'xl/workbook.xml',
+		`${head}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map(([title], i) => `<sheet name="${xml(title)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`,
+	)
+	put(
+		'xl/_rels/workbook.xml.rels',
+		`${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}</Relationships>`,
+	)
 	sheets.forEach(([, rows], i) => {
-		const body = rows.map((cells, r) => `<row r="${r + 1}">${cells.map((cell, c) => cell === '' ? '' : `<c r="${columnLetters(c)}${r + 1}" t="inlineStr"><is><t xml:space="preserve">${xml(cell)}</t></is></c>`).join('')}</row>`).join('')
-		put(`xl/worksheets/sheet${i + 1}.xml`, `${head}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${body}</sheetData></worksheet>`)
+		const body = rows
+			.map(
+				(cells, r) =>
+					`<row r="${r + 1}">${cells.map((cell, c) => (cell === '' ? '' : `<c r="${columnLetters(c)}${r + 1}" t="inlineStr"><is><t xml:space="preserve">${xml(cell)}</t></is></c>`)).join('')}</row>`,
+			)
+			.join('')
+		put(
+			`xl/worksheets/sheet${i + 1}.xml`,
+			`${head}<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${body}</sheetData></worksheet>`,
+		)
 	})
 	return zip(parts)
 }
@@ -164,16 +204,35 @@ export function writeXlsx(sheets: Array<[string, string[][]]>): Buffer {
 export function readXlsx(file: Buffer): Array<[string, string[][]]> {
 	const parts = unzip(file)
 	const text = (name: string) => parts.get(name)?.toString('utf8') ?? ''
-	const shared = [...text('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g)]
-		.map((si) => [...si[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => unxml(t[1])).join(''))
-	const targets = new Map([...text('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\b[^>]*>/g)]
-		.map((rel) => [rel[0].match(/Id="([^"]+)"/)?.[1] ?? '', rel[0].match(/Target="([^"]+)"/)?.[1] ?? '']))
+	const shared = [
+		...text('xl/sharedStrings.xml').matchAll(/<si>([\s\S]*?)<\/si>/g),
+	].map((si) =>
+		[...si[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)]
+			.map((t) => unxml(t[1]))
+			.join(''),
+	)
+	const targets = new Map(
+		[
+			...text('xl/_rels/workbook.xml.rels').matchAll(/<Relationship\b[^>]*>/g),
+		].map((rel) => [
+			rel[0].match(/Id="([^"]+)"/)?.[1] ?? '',
+			rel[0].match(/Target="([^"]+)"/)?.[1] ?? '',
+		]),
+	)
 	return [...text('xl/workbook.xml').matchAll(/<sheet\b[^>]*>/g)].map((sheet) => {
 		const title = unxml(sheet[0].match(/name="([^"]*)"/)?.[1] ?? '')
-		const target = (targets.get(sheet[0].match(/r:id="([^"]+)"/)?.[1] ?? '') ?? '').replace(/^\/?(xl\/)?/, '')
-		const rows = [...text(`xl/${target}`).matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>|<row\b[^>]*\/>/g)].map((row) => {
+		const target = (
+			targets.get(sheet[0].match(/r:id="([^"]+)"/)?.[1] ?? '') ?? ''
+		).replace(/^\/?(xl\/)?/, '')
+		const rows = [
+			...text(`xl/${target}`).matchAll(
+				/<row\b[^>]*>([\s\S]*?)<\/row>|<row\b[^>]*\/>/g,
+			),
+		].map((row) => {
 			const cells: string[] = []
-			for (const cell of (row[1] ?? '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+			for (const cell of (row[1] ?? '').matchAll(
+				/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g,
+			)) {
 				const attributes = cell[1]
 				const inner = cell[2] ?? ''
 				const type = attributes.match(/t="([^"]+)"/)?.[1]
@@ -182,11 +241,18 @@ export function readXlsx(file: Buffer): Array<[string, string[][]]> {
 				if (type === 's' && value !== undefined) {
 					content = shared[Number(value)] ?? ''
 				} else if (type === 'inlineStr') {
-					content = [...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => unxml(t[1])).join('')
+					content = [...inner.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)]
+						.map((t) => unxml(t[1]))
+						.join('')
 				} else if (value !== undefined) {
 					content = unxml(value)
 				}
-				cells[columnIndex(attributes.match(/r="([^"]+)"/)?.[1] ?? columnLetters(cells.length))] = content
+				cells[
+					columnIndex(
+						attributes.match(/r="([^"]+)"/)?.[1]
+							?? columnLetters(cells.length),
+					)
+				] = content
 			}
 			return Array.from(cells, (c) => c ?? '')
 		})

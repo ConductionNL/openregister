@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\CorrectionTargetsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 
 /**

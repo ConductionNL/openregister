@@ -12,9 +12,16 @@
 					class="tokens-section__granted"
 					:data-granted="granted.tokenId">
 					<div class="tokens-section__info">
-						<strong>{{ granted.label || `${t('openregister', 'App password')} ${granted.tokenId}` }}</strong>
-						<span v-if="granted.grant" class="tokens-section__preview">{{ (granted.grant.verbs || []).join(', ') }}</span>
-						<span v-if="granted.grant && granted.grant.expiresAt" class="tokens-section__expires">
+						<strong>{{
+							granted.label
+							|| `${t('openregister', 'App password')} ${granted.tokenId}`
+						}}</strong>
+						<span v-if="granted.grant" class="tokens-section__preview">{{
+							(granted.grant.verbs || []).join(', ')
+						}}</span>
+						<span
+							v-if="granted.grant && granted.grant.expiresAt"
+							class="tokens-section__expires">
 							{{ t('openregister', 'Expires') }}:
 							{{ formatDate(granted.grant.expiresAt) }}
 						</span>
@@ -76,7 +83,9 @@ export default {
 		 */
 		async loadGrantedTokens() {
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/tokens/grants'))
+				const { data } = await axios.get(
+					generateUrl('/apps/openregister/api/v1/tokens/grants'),
+				)
 				this.grantedTokens = data?.results || []
 			} catch {
 				this.grantedTokens = []

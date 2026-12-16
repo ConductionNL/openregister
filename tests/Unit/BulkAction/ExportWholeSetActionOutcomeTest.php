@@ -37,6 +37,9 @@ use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 final class ExportWholeSetActionOutcomeTest extends TestCase {
 
@@ -174,9 +177,12 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 	public function testARefusalIsAuditedWithEveryFieldAndWritesNothing(): void {
 		$this->profiles->method('find')->willReturn($this->profile());
 		$this->rights->method('refusalForUid')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
-		$this->recorder->expects(self::once())->method('recordRefused')
-			->with('Datawarehouse', 'export-right-missing', 'no export for you', 7, 19, 'eigenaar-1');
-		$this->recorder->expects(self::never())->method('recordCompleted');
+		$this->recorder->expects(self::once())->method('recordRefusal')
+			->with(
+				new ExportRefusal(profile: 'Datawarehouse', rule: 'export-right-missing', reason: 'no export for you'),
+				new ExportScope(register: 7, schema: 19, actorId: 'eigenaar-1')
+			);
+		$this->recorder->expects(self::never())->method('recordCompletion');
 		$this->writer->expects(self::never())->method('csvLineFor');
 		$this->rootFolder->expects(self::never())->method('getUserFolder');
 
@@ -192,9 +198,12 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 		$this->writer->method('csvLineFor')->willReturn("\"Z-001\"\n");
 		$path = (string)tempnam(sys_get_temp_dir(), 'r19wholeset');
 		$this->files($path);
-		$this->recorder->expects(self::never())->method('recordRefused');
-		$this->recorder->expects(self::once())->method('recordCompleted')
-			->with('Datawarehouse', 1, 'csv', ExportProfile::MODE_STORED, 7, 19, 'eigenaar-1');
+		$this->recorder->expects(self::never())->method('recordRefusal');
+		$this->recorder->expects(self::once())->method('recordCompletion')
+			->with(
+				new ExportCompletion(profile: 'Datawarehouse', rowCount: 1, format: 'csv', valueMode: ExportProfile::MODE_STORED),
+				new ExportScope(register: 7, schema: 19, actorId: 'eigenaar-1')
+			);
 
 		$result = $this->action()->apply(step: new BulkStep(object: $this->object(), parameters: ['profileId' => 42], commit: true, actor: $this->actor()));
 
@@ -209,7 +218,7 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 		$this->rights->method('refusalForUid')->willReturn(null);
 		$this->writer->method('csvLineFor')->willReturn("\"Z-001\"\n");
 		$this->rootFolder->method('getUserFolder')->willThrowException(new RuntimeException('quota'));
-		$this->recorder->expects(self::never())->method('recordCompleted');
+		$this->recorder->expects(self::never())->method('recordCompletion');
 
 		$result = $this->action()->apply(step: new BulkStep(object: $this->object(), parameters: ['profileId' => 42], commit: true, actor: $this->actor()));
 
@@ -257,7 +266,7 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 	 */
 	public function testATargetThatIsNotAFileFailsTheRow(): void {
 		$this->exportsHolding(target: $this->createMock(Folder::class));
-		$this->recorder->expects(self::never())->method('recordCompleted');
+		$this->recorder->expects(self::never())->method('recordCompletion');
 
 		$result = $this->commitOne();
 
@@ -274,7 +283,7 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 		$file = $this->createMock(File::class);
 		$file->method('fopen')->willReturn(false);
 		$this->exportsHolding(target: $file);
-		$this->recorder->expects(self::never())->method('recordCompleted');
+		$this->recorder->expects(self::never())->method('recordCompletion');
 
 		$result = $this->commitOne();
 

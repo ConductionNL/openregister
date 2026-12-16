@@ -52,43 +52,154 @@ export function registerLibraryTranslations() {
  * list to the catalogues the installed library ships.
  */
 export const LIBRARY_CATALOGUES = {
-	be: () => import(/* webpackChunkName: "nextcloud-vue-l10n-be" */ '@conduction/nextcloud-vue/l10n/be.json'),
-	bg: () => import(/* webpackChunkName: "nextcloud-vue-l10n-bg" */ '@conduction/nextcloud-vue/l10n/bg.json'),
-	bs: () => import(/* webpackChunkName: "nextcloud-vue-l10n-bs" */ '@conduction/nextcloud-vue/l10n/bs.json'),
-	ca: () => import(/* webpackChunkName: "nextcloud-vue-l10n-ca" */ '@conduction/nextcloud-vue/l10n/ca.json'),
-	cs: () => import(/* webpackChunkName: "nextcloud-vue-l10n-cs" */ '@conduction/nextcloud-vue/l10n/cs.json'),
-	da: () => import(/* webpackChunkName: "nextcloud-vue-l10n-da" */ '@conduction/nextcloud-vue/l10n/da.json'),
-	de: () => import(/* webpackChunkName: "nextcloud-vue-l10n-de" */ '@conduction/nextcloud-vue/l10n/de.json'),
-	el: () => import(/* webpackChunkName: "nextcloud-vue-l10n-el" */ '@conduction/nextcloud-vue/l10n/el.json'),
-	en: () => import(/* webpackChunkName: "nextcloud-vue-l10n-en" */ '@conduction/nextcloud-vue/l10n/en.json'),
-	es: () => import(/* webpackChunkName: "nextcloud-vue-l10n-es" */ '@conduction/nextcloud-vue/l10n/es.json'),
-	et: () => import(/* webpackChunkName: "nextcloud-vue-l10n-et" */ '@conduction/nextcloud-vue/l10n/et.json'),
-	fi: () => import(/* webpackChunkName: "nextcloud-vue-l10n-fi" */ '@conduction/nextcloud-vue/l10n/fi.json'),
-	fr: () => import(/* webpackChunkName: "nextcloud-vue-l10n-fr" */ '@conduction/nextcloud-vue/l10n/fr.json'),
-	ga: () => import(/* webpackChunkName: "nextcloud-vue-l10n-ga" */ '@conduction/nextcloud-vue/l10n/ga.json'),
-	hr: () => import(/* webpackChunkName: "nextcloud-vue-l10n-hr" */ '@conduction/nextcloud-vue/l10n/hr.json'),
-	hu: () => import(/* webpackChunkName: "nextcloud-vue-l10n-hu" */ '@conduction/nextcloud-vue/l10n/hu.json'),
-	is: () => import(/* webpackChunkName: "nextcloud-vue-l10n-is" */ '@conduction/nextcloud-vue/l10n/is.json'),
-	it: () => import(/* webpackChunkName: "nextcloud-vue-l10n-it" */ '@conduction/nextcloud-vue/l10n/it.json'),
-	lb: () => import(/* webpackChunkName: "nextcloud-vue-l10n-lb" */ '@conduction/nextcloud-vue/l10n/lb.json'),
-	lt: () => import(/* webpackChunkName: "nextcloud-vue-l10n-lt" */ '@conduction/nextcloud-vue/l10n/lt.json'),
-	lv: () => import(/* webpackChunkName: "nextcloud-vue-l10n-lv" */ '@conduction/nextcloud-vue/l10n/lv.json'),
-	mk: () => import(/* webpackChunkName: "nextcloud-vue-l10n-mk" */ '@conduction/nextcloud-vue/l10n/mk.json'),
-	mt: () => import(/* webpackChunkName: "nextcloud-vue-l10n-mt" */ '@conduction/nextcloud-vue/l10n/mt.json'),
-	nb: () => import(/* webpackChunkName: "nextcloud-vue-l10n-nb" */ '@conduction/nextcloud-vue/l10n/nb.json'),
-	nl: () => import(/* webpackChunkName: "nextcloud-vue-l10n-nl" */ '@conduction/nextcloud-vue/l10n/nl.json'),
-	pl: () => import(/* webpackChunkName: "nextcloud-vue-l10n-pl" */ '@conduction/nextcloud-vue/l10n/pl.json'),
-	pt: () => import(/* webpackChunkName: "nextcloud-vue-l10n-pt" */ '@conduction/nextcloud-vue/l10n/pt.json'),
-	rm: () => import(/* webpackChunkName: "nextcloud-vue-l10n-rm" */ '@conduction/nextcloud-vue/l10n/rm.json'),
-	ro: () => import(/* webpackChunkName: "nextcloud-vue-l10n-ro" */ '@conduction/nextcloud-vue/l10n/ro.json'),
-	ru: () => import(/* webpackChunkName: "nextcloud-vue-l10n-ru" */ '@conduction/nextcloud-vue/l10n/ru.json'),
-	sk: () => import(/* webpackChunkName: "nextcloud-vue-l10n-sk" */ '@conduction/nextcloud-vue/l10n/sk.json'),
-	sl: () => import(/* webpackChunkName: "nextcloud-vue-l10n-sl" */ '@conduction/nextcloud-vue/l10n/sl.json'),
-	sq: () => import(/* webpackChunkName: "nextcloud-vue-l10n-sq" */ '@conduction/nextcloud-vue/l10n/sq.json'),
-	sr: () => import(/* webpackChunkName: "nextcloud-vue-l10n-sr" */ '@conduction/nextcloud-vue/l10n/sr.json'),
-	sv: () => import(/* webpackChunkName: "nextcloud-vue-l10n-sv" */ '@conduction/nextcloud-vue/l10n/sv.json'),
-	tr: () => import(/* webpackChunkName: "nextcloud-vue-l10n-tr" */ '@conduction/nextcloud-vue/l10n/tr.json'),
-	uk: () => import(/* webpackChunkName: "nextcloud-vue-l10n-uk" */ '@conduction/nextcloud-vue/l10n/uk.json'),
+	be: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-be" */ '@conduction/nextcloud-vue/l10n/be.json'
+		),
+	bg: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-bg" */ '@conduction/nextcloud-vue/l10n/bg.json'
+		),
+	bs: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-bs" */ '@conduction/nextcloud-vue/l10n/bs.json'
+		),
+	ca: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-ca" */ '@conduction/nextcloud-vue/l10n/ca.json'
+		),
+	cs: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-cs" */ '@conduction/nextcloud-vue/l10n/cs.json'
+		),
+	da: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-da" */ '@conduction/nextcloud-vue/l10n/da.json'
+		),
+	de: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-de" */ '@conduction/nextcloud-vue/l10n/de.json'
+		),
+	el: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-el" */ '@conduction/nextcloud-vue/l10n/el.json'
+		),
+	en: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-en" */ '@conduction/nextcloud-vue/l10n/en.json'
+		),
+	es: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-es" */ '@conduction/nextcloud-vue/l10n/es.json'
+		),
+	et: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-et" */ '@conduction/nextcloud-vue/l10n/et.json'
+		),
+	fi: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-fi" */ '@conduction/nextcloud-vue/l10n/fi.json'
+		),
+	fr: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-fr" */ '@conduction/nextcloud-vue/l10n/fr.json'
+		),
+	ga: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-ga" */ '@conduction/nextcloud-vue/l10n/ga.json'
+		),
+	hr: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-hr" */ '@conduction/nextcloud-vue/l10n/hr.json'
+		),
+	hu: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-hu" */ '@conduction/nextcloud-vue/l10n/hu.json'
+		),
+	is: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-is" */ '@conduction/nextcloud-vue/l10n/is.json'
+		),
+	it: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-it" */ '@conduction/nextcloud-vue/l10n/it.json'
+		),
+	lb: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-lb" */ '@conduction/nextcloud-vue/l10n/lb.json'
+		),
+	lt: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-lt" */ '@conduction/nextcloud-vue/l10n/lt.json'
+		),
+	lv: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-lv" */ '@conduction/nextcloud-vue/l10n/lv.json'
+		),
+	mk: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-mk" */ '@conduction/nextcloud-vue/l10n/mk.json'
+		),
+	mt: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-mt" */ '@conduction/nextcloud-vue/l10n/mt.json'
+		),
+	nb: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-nb" */ '@conduction/nextcloud-vue/l10n/nb.json'
+		),
+	nl: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-nl" */ '@conduction/nextcloud-vue/l10n/nl.json'
+		),
+	pl: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-pl" */ '@conduction/nextcloud-vue/l10n/pl.json'
+		),
+	pt: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-pt" */ '@conduction/nextcloud-vue/l10n/pt.json'
+		),
+	rm: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-rm" */ '@conduction/nextcloud-vue/l10n/rm.json'
+		),
+	ro: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-ro" */ '@conduction/nextcloud-vue/l10n/ro.json'
+		),
+	ru: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-ru" */ '@conduction/nextcloud-vue/l10n/ru.json'
+		),
+	sk: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-sk" */ '@conduction/nextcloud-vue/l10n/sk.json'
+		),
+	sl: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-sl" */ '@conduction/nextcloud-vue/l10n/sl.json'
+		),
+	sq: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-sq" */ '@conduction/nextcloud-vue/l10n/sq.json'
+		),
+	sr: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-sr" */ '@conduction/nextcloud-vue/l10n/sr.json'
+		),
+	sv: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-sv" */ '@conduction/nextcloud-vue/l10n/sv.json'
+		),
+	tr: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-tr" */ '@conduction/nextcloud-vue/l10n/tr.json'
+		),
+	uk: () =>
+		import(
+			/* webpackChunkName: "nextcloud-vue-l10n-uk" */ '@conduction/nextcloud-vue/l10n/uk.json'
+		),
 }
 
 /**
@@ -222,7 +333,10 @@ export async function loadLibraryTranslations(load = loadCatalogue) {
  * @param {function(): Promise<void>} [loadNow] Registers the catalogue (a seam for tests).
  * @return {void}
  */
-export function loadLibraryTranslationsWhenIdle(win = window, loadNow = loadLibraryTranslations) {
+export function loadLibraryTranslationsWhenIdle(
+	win = window,
+	loadNow = loadLibraryTranslations,
+) {
 	const idle = () => {
 		if (typeof win.requestIdleCallback === 'function') {
 			win.requestIdleCallback(() => loadNow(), { timeout: 2000 })

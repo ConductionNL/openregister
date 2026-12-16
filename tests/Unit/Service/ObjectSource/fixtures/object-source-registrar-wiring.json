@@ -210,13 +210,13 @@
     },
     "OCA\\OpenRegister\\Service\\ObjectSource\\DbalObjectSourceProvider": {
         "asked": [
-            "OCA\\OpenRegister\\Db\\SourceMapperInterface",
+            "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ConnectedSourcesInterface",
             "OCA\\OpenRegister\\Service\\Dbal\\DbalConnectionFactory",
             "Psr\\Log\\LoggerInterface",
             "OCA\\OpenRegister\\Service\\ObjectSource\\DbalReadGuards"
         ],
         "params": {
-            "sourceMapper": "OCA\\OpenRegister\\Db\\SourceMapperInterface",
+            "sources": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ConnectedSourcesInterface",
             "connectionFactory": "OCA\\OpenRegister\\Service\\Dbal\\DbalConnectionFactory",
             "logger": "Psr\\Log\\LoggerInterface",
             "guards": "(no property)"

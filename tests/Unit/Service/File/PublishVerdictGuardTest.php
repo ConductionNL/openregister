@@ -59,6 +59,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
  * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PublishVerdictGuardTest extends TestCase {
 	use PassThroughDigestsTrait;

@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DeclaredErrorMessageTest extends TestCase {
 

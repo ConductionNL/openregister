@@ -29,7 +29,8 @@ export function cardSize(gallery) {
 const FILE_ID = /^\d+$/
 
 /** The record file preview route; the record checks the reader's access. */
-const RECORD_PREVIEW_ROUTE = '/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/{fileId}/preview?width={edge}&height={edge}'
+const RECORD_PREVIEW_ROUTE =
+	'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/{fileId}/preview?width={edge}&height={edge}'
 
 /** Nextcloud's own preview service. */
 const CORE_PREVIEW_ROUTE = '/core/preview?fileId={fileId}&x={edge}&y={edge}&a=1'
@@ -43,7 +44,11 @@ const CORE_PREVIEW_ROUTE = '/core/preview?fileId={fileId}&x={edge}&y={edge}&a=1'
  */
 function recordFileRoute(record) {
 	const self = record?.['@self'] ?? {}
-	const route = { register: self.register, schema: self.schema, id: self.id ?? record?.id }
+	const route = {
+		register: self.register,
+		schema: self.schema,
+		id: self.id ?? record?.id,
+	}
 	return Object.values(route).every(Boolean) ? route : null
 }
 
@@ -78,7 +83,10 @@ export function previewUrl(fileId, { size, record = null } = {}) {
  * @return {boolean}
  */
 function isFileId(value) {
-	return typeof value === 'number' || (typeof value === 'string' && FILE_ID.test(value))
+	return (
+		typeof value === 'number'
+		|| (typeof value === 'string' && FILE_ID.test(value))
+	)
 }
 
 /**
@@ -180,7 +188,9 @@ export function recordCover(record, { gallery, schema } = {}) {
 	const cover = { size: cardSize(gallery), record }
 	const fieldUrl = field ? coverUrl(record?.[field], cover) : null
 	if (fieldUrl) return fieldUrl
-	return usesOwnImage(field, schema) ? coverUrl(record?.['@self']?.image, cover) : null
+	return usesOwnImage(field, schema)
+		? coverUrl(record?.['@self']?.image, cover)
+		: null
 }
 
 /**
@@ -225,7 +235,10 @@ export function galleryCards(records, view = {}) {
  */
 export function gallerySchema(schema, gallery) {
 	const base = schema || {}
-	const configuration = { ...(base.configuration || {}), objectImageField: COVER_KEY }
+	const configuration = {
+		...(base.configuration || {}),
+		objectImageField: COVER_KEY,
+	}
 	if (gallery?.titleField) configuration.objectNameField = gallery.titleField
 	return { ...base, configuration }
 }
@@ -238,7 +251,9 @@ export function gallerySchema(schema, gallery) {
  */
 export function galleryCardFields(gallery) {
 	const fields = Array.isArray(gallery?.cardFields) ? gallery.cardFields : []
-	return fields.filter((field) => typeof field === 'string' && field !== '').slice(0, 4)
+	return fields
+		.filter((field) => typeof field === 'string' && field !== '')
+		.slice(0, 4)
 }
 
 /**

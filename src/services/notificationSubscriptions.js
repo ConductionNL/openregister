@@ -49,11 +49,14 @@ export async function listSubscriptions() {
  * @spec openspec/specs/notificatie-engine/spec.md
  */
 export async function subscribe({ registerId = null, schemaId = null } = {}) {
-	const response = await fetch(BASE, withRequestToken({
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ registerId, schemaId }),
-	}))
+	const response = await fetch(
+		BASE,
+		withRequestToken({
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ registerId, schemaId }),
+		}),
+	)
 	if (!response.ok) {
 		throw new Error(`Failed to subscribe: HTTP ${response.status}`)
 	}
@@ -87,10 +90,13 @@ function tupleQuery(registerId, schemaId) {
 export async function unsubscribe({ registerId = null, schemaId = null } = {}) {
 	const qs = tupleQuery(registerId, schemaId)
 
-	const response = await fetch(`${BASE}?${qs.toString()}`, withRequestToken({
-		method: 'DELETE',
-		headers: { 'Content-Type': 'application/json' },
-	}))
+	const response = await fetch(
+		`${BASE}?${qs.toString()}`,
+		withRequestToken({
+			method: 'DELETE',
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	)
 	if (!response.ok) {
 		throw new Error(`Failed to unsubscribe: HTTP ${response.status}`)
 	}

@@ -57,8 +57,17 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
-	const me = await page.evaluate(() => (window as unknown as { OC?: { getCurrentUser?: () => { uid: string } } }).OC?.getCurrentUser?.().uid)
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
+	const me = await page.evaluate(
+		() =>
+			(
+				window as unknown as {
+					OC?: { getCurrentUser?: () => { uid: string } }
+				}
+			).OC?.getCurrentUser?.().uid,
+	)
 	expect(me).toBe(user)
 	return page
 }
@@ -76,7 +85,9 @@ async function tasksWidget(page: Page) {
 	}
 	const widget = page.locator('.cn-tasks-widget')
 	await expect(widget).toBeVisible({ timeout: 30_000 })
-	await expect(widget.locator('.cn-tasks-widget__row').first()).toBeVisible({ timeout: 30_000 })
+	await expect(widget.locator('.cn-tasks-widget__row').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	return widget
 }
 
@@ -94,7 +105,9 @@ test.describe('the dashboard tasks widget', () => {
 				Accept: 'application/json',
 			},
 		})
-		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: ILSE, password: PASS } })
+		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+			data: { userid: ILSE, password: PASS },
+		})
 		expect(made.ok(), await made.text()).toBeTruthy()
 		for (let i = 1; i <= OPEN_TASKS; i++) {
 			const created = await admin.post(`${API}/flow-tasks`, {
@@ -114,28 +127,46 @@ test.describe('the dashboard tasks widget', () => {
 
 	test.afterAll(async () => {
 		for (const uuid of tasks) {
-			await admin.post(`${API}/flow-tasks/${uuid}/cancel`, { data: { reason: `e2e ${RUN} cleanup` } }).catch(() => undefined)
+			await admin
+				.post(`${API}/flow-tasks/${uuid}/cancel`, {
+					data: { reason: `e2e ${RUN} cleanup` },
+				})
+				.catch(() => undefined)
 		}
-		await admin.delete(`/ocs/v2.php/cloud/users/${ILSE}?format=json`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${ILSE}?format=json`)
+			.catch(() => undefined)
 		await admin.dispose()
 	})
 
-	test('the widget draws a page of rows and counts every open task', async ({ browser }) => {
+	test('the widget draws a page of rows and counts every open task', async ({
+		browser,
+	}) => {
 		const ilse = await signedIn(browser, ILSE)
 		const widget = await tasksWidget(ilse)
 
 		await expect(widget.locator('.cn-tasks-widget__row')).toHaveCount(PAGE)
-		await expect(widget.locator('.cn-tasks-widget__count')).toHaveText(`${OPEN_TASKS} open tasks`)
-		await expect(widget.locator('.cn-tasks-widget__more')).toHaveText(`+${OPEN_TASKS - PAGE} more`)
+		await expect(widget.locator('.cn-tasks-widget__count')).toHaveText(
+			`${OPEN_TASKS} open tasks`,
+		)
+		await expect(widget.locator('.cn-tasks-widget__more')).toHaveText(
+			`+${OPEN_TASKS - PAGE} more`,
+		)
 
 		// One task less on the server: the count follows the total, the page stays full.
-		const cancelled = await admin.post(`${API}/flow-tasks/${tasks[0]}/cancel`, { data: { reason: `e2e ${RUN}` } })
+		const cancelled = await admin.post(`${API}/flow-tasks/${tasks[0]}/cancel`, {
+			data: { reason: `e2e ${RUN}` },
+		})
 		expect(cancelled.status(), await cancelled.text()).toBeLessThan(300)
 		await ilse.reload({ waitUntil: 'domcontentloaded' })
 		const after = await tasksWidget(ilse)
-		await expect(after.locator('.cn-tasks-widget__count')).toHaveText(`${OPEN_TASKS - 1} open tasks`)
+		await expect(after.locator('.cn-tasks-widget__count')).toHaveText(
+			`${OPEN_TASKS - 1} open tasks`,
+		)
 		await expect(after.locator('.cn-tasks-widget__row')).toHaveCount(PAGE)
-		await expect(after.locator('.cn-tasks-widget__more')).toHaveText(`+${OPEN_TASKS - 1 - PAGE} more`)
+		await expect(after.locator('.cn-tasks-widget__more')).toHaveText(
+			`+${OPEN_TASKS - 1 - PAGE} more`,
+		)
 		await ilse.context().close()
 	})
 })

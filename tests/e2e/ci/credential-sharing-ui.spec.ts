@@ -61,7 +61,10 @@ async function pageAs(browser: Browser, user: string): Promise<Page> {
 	await context.addInitScript(() => {
 		window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
 		for (let v = 0; v <= 20; v++) {
-			window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+			window.localStorage.setItem(
+				`cn-setup-wizard-dismissed:openregister:${v}`,
+				'1',
+			)
 		}
 	})
 	return context.newPage()
@@ -73,7 +76,7 @@ async function openSharePanel(page: Page) {
 	await expect(item).toBeVisible({ timeout: 30_000 })
 	const panel = item.getByTestId('credential-share-panel')
 	await expect(async () => {
-		if (await panel.count() === 0) {
+		if ((await panel.count()) === 0) {
 			await item.getByTestId('credential-share-toggle').click()
 		}
 		await expect(panel).toBeVisible({ timeout: 2_000 })
@@ -99,7 +102,12 @@ test.describe('sharing a credential from the settings screen', () => {
 		owner = await apiAs(OWNER)
 		other = await apiAs(OTHER)
 		const created = await owner.post(CREDENTIALS, {
-			data: { name: NAME, provider: 'stripe', secret: `sk_test_${RUN}`, allowedApps: ['openregister'] },
+			data: {
+				name: NAME,
+				provider: 'stripe',
+				secret: `sk_test_${RUN}`,
+				allowedApps: ['openregister'],
+			},
 		})
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
@@ -119,32 +127,47 @@ test.describe('sharing a credential from the settings screen', () => {
 		expect(await brokerStatusAs(other, credentialId)).toBe(403)
 	})
 
-	test('the owner shares it with a person through the Share panel', async ({ browser }) => {
+	test('the owner shares it with a person through the Share panel', async ({
+		browser,
+	}) => {
 		const page = await pageAs(browser, OWNER)
 		await page.goto(SETTINGS_PATH)
 
 		const panel = await openSharePanel(page)
 		await expect(panel.getByTestId('credential-share-empty')).toBeVisible()
 		await panel.getByTestId('credential-share-who').locator('input').fill(OTHER)
-		await page.getByRole('option', { name: new RegExp(OTHER) }).first().click()
+		await page
+			.getByRole('option', { name: new RegExp(OTHER) })
+			.first()
+			.click()
 
-		const saved = page.waitForResponse((r) => r.url().includes(`/credentials/${credentialId}/shares`) && r.request().method() === 'PUT')
+		const saved = page.waitForResponse(
+			(r) =>
+				r.url().includes(`/credentials/${credentialId}/shares`)
+				&& r.request().method() === 'PUT',
+		)
 		await panel.getByTestId('credential-share-add').click()
 		expect((await saved).status()).toBe(200)
 		await expect(panel.getByTestId('credential-share-row')).toHaveCount(1)
 
-		const shares = await (await owner.get(`${CREDENTIALS}/${credentialId}/shares`)).json()
+		const shares = await (
+			await owner.get(`${CREDENTIALS}/${credentialId}/shares`)
+		).json()
 		expect(JSON.stringify(shares)).toContain(OTHER)
 		await page.context().close()
 	})
 
-	test('the other person sees it under Shared with you and may use it', async ({ browser }) => {
+	test('the other person sees it under Shared with you and may use it', async ({
+		browser,
+	}) => {
 		const page = await pageAs(browser, OTHER)
 		await page.goto(SETTINGS_PATH)
 
 		const shared = page.getByTestId('credentials-shared-with-me')
 		await expect(shared).toBeVisible({ timeout: 30_000 })
-		await expect(shared.getByTestId('credential-shared-row').filter({ hasText: NAME })).toHaveCount(1)
+		await expect(
+			shared.getByTestId('credential-shared-row').filter({ hasText: NAME }),
+		).toHaveCount(1)
 		// Read only: the recipient gets no Share or Delete on someone else's credential.
 		await expect(shared.getByTestId('credential-share-toggle')).toHaveCount(0)
 		await page.context().close()
@@ -152,14 +175,20 @@ test.describe('sharing a credential from the settings screen', () => {
 		expect(await brokerStatusAs(other, credentialId)).not.toBe(403)
 	})
 
-	test('after the owner removes the share the call is refused again', async ({ browser }) => {
+	test('after the owner removes the share the call is refused again', async ({
+		browser,
+	}) => {
 		const page = await pageAs(browser, OWNER)
 		await page.goto(SETTINGS_PATH)
 
 		const panel = await openSharePanel(page)
 		await expect(panel.getByTestId('credential-share-row')).toHaveCount(1)
 
-		const saved = page.waitForResponse((r) => r.url().includes(`/credentials/${credentialId}/shares`) && r.request().method() === 'PUT')
+		const saved = page.waitForResponse(
+			(r) =>
+				r.url().includes(`/credentials/${credentialId}/shares`)
+				&& r.request().method() === 'PUT',
+		)
 		await panel.getByTestId('credential-share-remove').click()
 		expect((await saved).status()).toBe(200)
 		await expect(panel.getByTestId('credential-share-empty')).toBeVisible()

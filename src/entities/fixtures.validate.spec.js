@@ -1,4 +1,7 @@
-import { mockApplication, mockApplicationData } from './application/application.mock.ts'
+import {
+	mockApplication,
+	mockApplicationData,
+} from './application/application.mock.ts'
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +34,9 @@ describe('entity fixtures', () => {
 
 	it('builds the entities from the data it is given', () => {
 		const one = mockDatabaseData().slice(1, 2)
-		expect(mockDatabase(one).map((d) => d.name)).toEqual(['Analytics PostgreSQL Database'])
+		expect(mockDatabase(one).map((d) => d.name)).toEqual([
+			'Analytics PostgreSQL Database',
+		])
 		const trail = mockAuditTrailData().slice(0, 1)
 		expect(mockAuditTrail(trail).map((a) => a.id)).toEqual([trail[0].id])
 	})

@@ -6,7 +6,13 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'viewConfiguration'"
-		:name="t('openregister', 'View configuration: {title}', { title: configurationStore.configurationItem?.title || t('openregister', 'Unknown') })"
+		:name="
+			t('openregister', 'View configuration: {title}', {
+				title:
+					configurationStore.configurationItem?.title
+					|| t('openregister', 'Unknown'),
+			})
+		"
 		size="large"
 		noClose>
 		<div class="formContainer viewConfigurationDialog">
@@ -25,7 +31,8 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 					<div class="propertyItem">
 						<strong>{{ t('openregister', 'Type') }}:</strong>
 						<span>{{
-							configurationStore.configurationItem?.type || t('openregister', 'Unknown')
+							configurationStore.configurationItem?.type
+							|| t('openregister', 'Unknown')
 						}}</span>
 					</div>
 					<div
@@ -45,9 +52,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				<!-- Configuration Tab -->
 				<div v-if="activeTab === 0" class="tabPanel">
 					<div
-						v-if="
-							configurationStore.configurationItem?.configuration
-						"
+						v-if="configurationStore.configurationItem?.configuration"
 						class="configurationJsonContainer">
 						<h3>{{ t('openregister', 'Configuration data') }}</h3>
 						<div class="jsonViewer">
@@ -100,7 +105,10 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				</template>
 				{{ t('openregister', 'Delete configuration') }}
 			</NcActionButton>
-			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Close')"
+				variant="primary"
+				@click="closeModal" />
 		</template>
 	</CnDialog>
 </template>

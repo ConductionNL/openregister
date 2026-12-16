@@ -30,58 +30,92 @@ const ENTITY = { id: ID, qualityScore: 0.6, qualityStatus: 'fair' }
 
 /** Two sources that disagree on legalName and agree on email. */
 const DISAGREEING = [
-	{ sourceSystem: 'crm', values: { legalName: 'Acme BV', email: 'info@acme.test' } },
-	{ sourceSystem: 'kvk', values: { legalName: 'Acme B.V.', email: 'info@acme.test' } },
+	{
+		sourceSystem: 'crm',
+		values: { legalName: 'Acme BV', email: 'info@acme.test' },
+	},
+	{
+		sourceSystem: 'kvk',
+		values: { legalName: 'Acme B.V.', email: 'info@acme.test' },
+	},
 ]
 
 /** One request the stubs saw. */
-type Seen = { method: string, path: string, body: unknown }
+type Seen = { method: string; path: string; body: unknown }
 
 type Answers = {
 	sources: object[]
 	/** The golden record's provenance before and after a successful save. */
 	provenance: (saved: boolean) => object
-	override?: { status: number, body: object }
+	override?: { status: number; body: object }
 }
 
 function json(route: Route, body: unknown, status = 200) {
-	return route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+	return route.fulfill({
+		status,
+		contentType: 'application/json',
+		body: JSON.stringify(body),
+	})
 }
 
 async function stubMdm(page: Page, answers: Answers): Promise<Seen[]> {
 	const seen: Seen[] = []
 	let saved = false
 	const base = new RegExp(`^${API.replace(/\//g, '\\/')}/(registers|objects)(/|$)`)
-	await page.route((url) => base.test(url.pathname), async (route) => {
-		const request = route.request()
-		const url = new URL(request.url())
-		const p = url.pathname.slice(API.length)
-		const method = request.method()
-		seen.push({ method, path: p, body: request.postDataJSON?.() ?? null })
-		if (method === 'GET' && p === '/registers') return json(route, { results: [REGISTER] })
-		if (method === 'GET' && p === `/registers/${REGISTER.id}/schemas`) return json(route, { results: [SCHEMA] })
-		if (method === 'GET' && p === `/objects/${REGISTER.id}/${SCHEMA.id}`) return json(route, { results: [ENTITY], total: 1 })
-		if (method === 'GET' && p === `/objects/${REGISTER.id}/${SCHEMA.id}/${ID}`) {
-			return json(route, {
-				...ENTITY,
-				'@self': { register: REGISTER.id, schema: SCHEMA.id },
-				attributeProvenance: answers.provenance(saved),
-			})
-		}
-		if (method === 'GET' && p === `/objects/survivorship/${ID}/sources`) return json(route, { sources: answers.sources })
-		if (method === 'POST' && p === '/objects/trust-configuration/trustConfiguration') {
-			return json(route, { id: 'trust-1', ...(request.postDataJSON() as object) }, 201)
-		}
-		if (method === 'PATCH' && p === `/objects/${REGISTER.id}/${SCHEMA.id}/${ID}`) {
-			saved = true
-			return json(route, { ...ENTITY })
-		}
-		if (method === 'POST' && p === `/objects/survivorship/${ID}/override`) {
-			if ((answers.override?.status ?? 200) < 400) saved = true
-			return json(route, answers.override?.body ?? { ...ENTITY }, answers.override?.status ?? 200)
-		}
-		return route.continue()
-	})
+	await page.route(
+		(url) => base.test(url.pathname),
+		async (route) => {
+			const request = route.request()
+			const url = new URL(request.url())
+			const p = url.pathname.slice(API.length)
+			const method = request.method()
+			seen.push({ method, path: p, body: request.postDataJSON?.() ?? null })
+			if (method === 'GET' && p === '/registers')
+				return json(route, { results: [REGISTER] })
+			if (method === 'GET' && p === `/registers/${REGISTER.id}/schemas`)
+				return json(route, { results: [SCHEMA] })
+			if (method === 'GET' && p === `/objects/${REGISTER.id}/${SCHEMA.id}`)
+				return json(route, { results: [ENTITY], total: 1 })
+			if (
+				method === 'GET'
+				&& p === `/objects/${REGISTER.id}/${SCHEMA.id}/${ID}`
+			) {
+				return json(route, {
+					...ENTITY,
+					'@self': { register: REGISTER.id, schema: SCHEMA.id },
+					attributeProvenance: answers.provenance(saved),
+				})
+			}
+			if (method === 'GET' && p === `/objects/survivorship/${ID}/sources`)
+				return json(route, { sources: answers.sources })
+			if (
+				method === 'POST'
+				&& p === '/objects/trust-configuration/trustConfiguration'
+			) {
+				return json(
+					route,
+					{ id: 'trust-1', ...(request.postDataJSON() as object) },
+					201,
+				)
+			}
+			if (
+				method === 'PATCH'
+				&& p === `/objects/${REGISTER.id}/${SCHEMA.id}/${ID}`
+			) {
+				saved = true
+				return json(route, { ...ENTITY })
+			}
+			if (method === 'POST' && p === `/objects/survivorship/${ID}/override`) {
+				if ((answers.override?.status ?? 200) < 400) saved = true
+				return json(
+					route,
+					answers.override?.body ?? { ...ENTITY },
+					answers.override?.status ?? 200,
+				)
+			}
+			return route.continue()
+		},
+	)
 	return seen
 }
 
@@ -89,7 +123,10 @@ const writes = (seen: Seen[]) => seen.filter((s) => s.method !== 'GET')
 
 /** Open the golden record of the one master entity and its conflict modal. */
 async function openConflicts(page: Page) {
-	await page.goto(`${APP}/master-entities?register=${REGISTER.id}&schema=${SCHEMA.id}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(
+		`${APP}/master-entities?register=${REGISTER.id}&schema=${SCHEMA.id}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	await page.getByTestId('mdm-view-golden-record').click({ timeout: 30_000 })
 	const panel = page.locator('.goldenRecordPanel')
 	await expect(panel.getByTestId('provenance-table')).toBeVisible()
@@ -101,7 +138,9 @@ async function openConflicts(page: Page) {
 
 /** Pick the option of the conflict select labelled for `attribute`. */
 async function pickWinner(page: Page, attribute: string, label: string) {
-	await page.getByRole('combobox', { name: `Winning source for ${attribute}` }).click()
+	await page
+		.getByRole('combobox', { name: `Winning source for ${attribute}` })
+		.click()
 	await page.getByRole('option').filter({ hasText: label }).click()
 }
 
@@ -117,10 +156,13 @@ test.describe('mdm-conflict-resolution-ui — resolving disagreeing sources', ()
 	 * @e2e mdm-conflict-resolution-ui::persistent-choice-writes-a-trust-configuration-row
 	 * @e2e mdm-conflict-resolution-ui::persisttrustrule-creates-a-trust-configuration-object
 	 */
-	test('only the disagreeing attribute is listed, and a persistent choice writes a trust rule and refreshes', async ({ page }) => {
+	test('only the disagreeing attribute is listed, and a persistent choice writes a trust rule and refreshes', async ({
+		page,
+	}) => {
 		const seen = await stubMdm(page, {
 			sources: DISAGREEING,
-			provenance: (saved) => saved ? { legalName: { source: 'kvk', confidence: 1 } } : before,
+			provenance: (saved) =>
+				saved ? { legalName: { source: 'kvk', confidence: 1 } } : before,
 		})
 		const { panel, dialog } = await openConflicts(page)
 
@@ -131,7 +173,9 @@ test.describe('mdm-conflict-resolution-ui — resolving disagreeing sources', ()
 
 		const save = dialog.getByTestId('mdm-conflict-save')
 		await expect(save).toBeDisabled()
-		await page.getByRole('combobox', { name: 'Winning source for legalName' }).click()
+		await page
+			.getByRole('combobox', { name: 'Winning source for legalName' })
+			.click()
 		const options = page.getByRole('option')
 		await expect(options).toHaveCount(2)
 		await expect(options.filter({ hasText: 'Acme BV (crm)' })).toHaveCount(1)
@@ -141,7 +185,9 @@ test.describe('mdm-conflict-resolution-ui — resolving disagreeing sources', ()
 		await expect(save).toBeEnabled()
 
 		// Persistent is the default outcome.
-		await expect(dialog.getByRole('radio', { name: 'Persistent (trust rule)' })).toBeChecked()
+		await expect(
+			dialog.getByRole('radio', { name: 'Persistent (trust rule)' }),
+		).toBeChecked()
 		await save.click()
 		await expect(dialog).toBeHidden()
 
@@ -149,31 +195,59 @@ test.describe('mdm-conflict-resolution-ui — resolving disagreeing sources', ()
 			{
 				method: 'POST',
 				path: '/objects/trust-configuration/trustConfiguration',
-				body: { entityType: SCHEMA.id, attribute: 'legalName', sourceSystem: 'kvk', trustTier: 'gold' },
+				body: {
+					entityType: SCHEMA.id,
+					attribute: 'legalName',
+					sourceSystem: 'kvk',
+					trustTier: 'gold',
+				},
 			},
-			{ method: 'PATCH', path: `/objects/${REGISTER.id}/${SCHEMA.id}/${ID}`, body: {} },
+			{
+				method: 'PATCH',
+				path: `/objects/${REGISTER.id}/${SCHEMA.id}/${ID}`,
+				body: {},
+			},
 		])
 		// The golden record is read again and now names the kvk source.
-		await expect(panel.getByTestId('provenance-table').locator('tbody tr', { hasText: 'legalName' })).toContainText('kvk')
+		await expect(
+			panel
+				.getByTestId('provenance-table')
+				.locator('tbody tr', { hasText: 'legalName' }),
+		).toContainText('kvk')
 	})
 
 	/**
 	 * @e2e mdm-conflict-resolution-ui::one-off-choice-sets-a-per-object-override
 	 * @e2e mdm-conflict-resolution-ui::setattributeoverride-posts-to-the-override-endpoint
 	 */
-	test('a one-off choice posts an override for this record only and the golden record shows it', async ({ page }) => {
+	test('a one-off choice posts an override for this record only and the golden record shows it', async ({
+		page,
+	}) => {
 		const seen = await stubMdm(page, {
 			sources: DISAGREEING,
-			provenance: (saved) => saved
-				? { legalName: { override: true, overriddenBy: 'admin', rationale: 'Checked the KvK extract' } }
-				: before,
+			provenance: (saved) =>
+				saved
+					? {
+							legalName: {
+								override: true,
+								overriddenBy: 'admin',
+								rationale: 'Checked the KvK extract',
+							},
+						}
+					: before,
 		})
 		const { panel, dialog } = await openConflicts(page)
 
 		await pickWinner(page, 'legalName', 'Acme B.V. (kvk)')
-		await dialog.getByRole('radio', { name: 'One-off (this record only)' }).check({ force: true })
-		await expect(dialog.getByRole('radio', { name: 'One-off (this record only)' })).toBeChecked()
-		await dialog.getByRole('textbox', { name: 'Rationale (optional)' }).fill('Checked the KvK extract')
+		await dialog
+			.getByRole('radio', { name: 'One-off (this record only)' })
+			.check({ force: true })
+		await expect(
+			dialog.getByRole('radio', { name: 'One-off (this record only)' }),
+		).toBeChecked()
+		await dialog
+			.getByRole('textbox', { name: 'Rationale (optional)' })
+			.fill('Checked the KvK extract')
 		await dialog.getByTestId('mdm-conflict-save').click()
 		await expect(dialog).toBeHidden()
 
@@ -182,10 +256,16 @@ test.describe('mdm-conflict-resolution-ui — resolving disagreeing sources', ()
 			{
 				method: 'POST',
 				path: `/objects/survivorship/${ID}/override`,
-				body: { attribute: 'legalName', value: 'Acme B.V.', rationale: 'Checked the KvK extract' },
+				body: {
+					attribute: 'legalName',
+					value: 'Acme B.V.',
+					rationale: 'Checked the KvK extract',
+				},
 			},
 		])
-		const row = panel.getByTestId('provenance-table').locator('tbody tr', { hasText: 'legalName' })
+		const row = panel
+			.getByTestId('provenance-table')
+			.locator('tbody tr', { hasText: 'legalName' })
 		await expect(row).toContainText('Manual override (admin)')
 		await expect(row).toContainText('Checked the KvK extract')
 	})
@@ -193,34 +273,55 @@ test.describe('mdm-conflict-resolution-ui — resolving disagreeing sources', ()
 	/**
 	 * @e2e mdm-conflict-resolution-ui::save-failure-surfaces-an-error-and-keeps-the-modal-open
 	 */
-	test('a refused save shows the error and keeps the modal open', async ({ page }) => {
+	test('a refused save shows the error and keeps the modal open', async ({
+		page,
+	}) => {
 		const seen = await stubMdm(page, {
 			sources: DISAGREEING,
 			provenance: () => before,
-			override: { status: 403, body: { error: 'You may not override this attribute' } },
+			override: {
+				status: 403,
+				body: { error: 'You may not override this attribute' },
+			},
 		})
 		const { dialog } = await openConflicts(page)
 
 		await pickWinner(page, 'legalName', 'Acme BV (crm)')
-		await dialog.getByRole('radio', { name: 'One-off (this record only)' }).check({ force: true })
+		await dialog
+			.getByRole('radio', { name: 'One-off (this record only)' })
+			.check({ force: true })
 		await dialog.getByTestId('mdm-conflict-save').click()
 
-		await expect(dialog.getByText('You may not override this attribute')).toBeVisible()
+		await expect(
+			dialog.getByText('You may not override this attribute'),
+		).toBeVisible()
 		await expect(dialog).toBeVisible()
 		await expect(dialog.getByTestId('mdm-conflict-save')).toBeEnabled()
 		// Not saved: the golden record is not read again.
-		const goldenReads = seen.filter((s) => s.method === 'GET' && s.path === `/objects/${REGISTER.id}/${SCHEMA.id}/${ID}`)
+		const goldenReads = seen.filter(
+			(s) =>
+				s.method === 'GET'
+				&& s.path === `/objects/${REGISTER.id}/${SCHEMA.id}/${ID}`,
+		)
 		expect(goldenReads).toHaveLength(1)
 	})
 
 	/**
 	 * @e2e mdm-conflict-resolution-ui::no-conflicts-renders-an-empty-state
 	 */
-	test('sources that agree, or stand alone, give the empty state and no save', async ({ page }) => {
+	test('sources that agree, or stand alone, give the empty state and no save', async ({
+		page,
+	}) => {
 		await stubMdm(page, {
 			sources: [
-				{ sourceSystem: 'crm', values: { legalName: 'Acme BV', email: 'info@acme.test' } },
-				{ sourceSystem: 'kvk', values: { legalName: 'Acme BV', phone: '010 123 4567' } },
+				{
+					sourceSystem: 'crm',
+					values: { legalName: 'Acme BV', email: 'info@acme.test' },
+				},
+				{
+					sourceSystem: 'kvk',
+					values: { legalName: 'Acme BV', phone: '010 123 4567' },
+				},
 			],
 			provenance: () => before,
 		})

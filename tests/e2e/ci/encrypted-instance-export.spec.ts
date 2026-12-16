@@ -35,10 +35,16 @@ const TITLE = `Vertrouwelijk dossier ${RUN}`
 const PASSPHRASE = 'correct horse battery staple'
 
 /** Wait for a bulk job to end, advancing cron between polls. */
-async function finished(admin: APIRequestContext, id: number): Promise<Record<string, any>> {
+async function finished(
+	admin: APIRequestContext,
+	id: number,
+): Promise<Record<string, any>> {
 	let job: Record<string, any> = { state: 'running' }
 	const deadline = Date.now() + 120_000
-	while (!['completed', 'failed', 'cancelled'].includes(job.state) && Date.now() < deadline) {
+	while (
+		!['completed', 'failed', 'cancelled'].includes(job.state)
+		&& Date.now() < deadline
+	) {
 		await admin.get('/cron.php')
 		await new Promise((resolve) => setTimeout(resolve, 1_500))
 		job = await (await admin.get(`${API}/bulk-jobs/${id}`)).json()
@@ -47,10 +53,18 @@ async function finished(admin: APIRequestContext, id: number): Promise<Record<st
 }
 
 /** Queue a load of the backup with a passphrase. */
-async function load(admin: APIRequestContext, file: Buffer, passphrase: string): Promise<Record<string, any>> {
+async function load(
+	admin: APIRequestContext,
+	file: Buffer,
+	passphrase: string,
+): Promise<Record<string, any>> {
 	const res = await admin.post(`${API}/instance-sets/load`, {
 		multipart: {
-			file: { name: 'backup.orsetenc', mimeType: 'application/octet-stream', buffer: file },
+			file: {
+				name: 'backup.orsetenc',
+				mimeType: 'application/octet-stream',
+				buffer: file,
+			},
 			encryption: JSON.stringify({ mode: 'passphrase', passphrase }),
 		},
 	})
@@ -83,13 +97,27 @@ test.describe('an encrypted instance export', () => {
 				Authorization: `Basic ${Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64')}`,
 			},
 		})
-		const schema = await admin.post(`${API}/schemas`, { data: { title: `Encrypted move ${RUN}`, slug: SLUG, properties: { title: { type: 'string' } } } })
+		const schema = await admin.post(`${API}/schemas`, {
+			data: {
+				title: `Encrypted move ${RUN}`,
+				slug: SLUG,
+				properties: { title: { type: 'string' } },
+			},
+		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = (await schema.json()).id
-		const register = await admin.post(`${API}/registers`, { data: { title: `Encrypted move ${RUN}`, slug: SLUG, schemas: [schemaId] } })
+		const register = await admin.post(`${API}/registers`, {
+			data: {
+				title: `Encrypted move ${RUN}`,
+				slug: SLUG,
+				schemas: [schemaId],
+			},
+		})
 		expect([200, 201]).toContain(register.status())
 		registerId = (await register.json()).id
-		const object = await admin.post(`${API}/objects/${SLUG}/${SLUG}`, { data: { title: TITLE } })
+		const object = await admin.post(`${API}/objects/${SLUG}/${SLUG}`, {
+			data: { title: TITLE },
+		})
 		expect([200, 201]).toContain(object.status())
 		const body = await object.json()
 		uuid = body['@self']?.id || body.id
@@ -102,15 +130,23 @@ test.describe('an encrypted instance export', () => {
 
 	// @e2e data-import-export::an-administrator-exports-a-register-encrypted
 	// @e2e data-import-export::a-wrong-passphrase-writes-nothing
-	test('is unreadable without its passphrase and loads only with it', async ({ page }) => {
+	test('is unreadable without its passphrase and loads only with it', async ({
+		page,
+	}) => {
 		test.setTimeout(300_000)
 
 		// The chromium project carries no storage state, so dismiss the walkthrough and the
 		// first-time setup wizard the way global-setup does, before the page loads.
 		await page.addInitScript(() => {
-			window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
+			window.localStorage.setItem(
+				'cn-walkthrough-seen:openregister',
+				'999.0.0',
+			)
 			for (let v = 0; v <= 20; v++) {
-				window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+				window.localStorage.setItem(
+					`cn-setup-wizard-dismissed:openregister:${v}`,
+					'1',
+				)
 			}
 		})
 		await page.goto('/index.php/apps/openregister/configurations')
@@ -119,33 +155,64 @@ test.describe('an encrypted instance export', () => {
 		const dialog = page.getByRole('dialog', { name: 'Make an encrypted backup' })
 		await dialog.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE)
 		await dialog.getByLabel('Repeat the passphrase').fill(PASSPHRASE)
-		const start = dialog.getByRole('button', { name: 'Make an encrypted backup' })
-		await expect(start, 'the lost-key warning must be confirmed first').toBeDisabled()
-		await dialog.getByText('I understand that a lost passphrase or export key means this backup can never be opened.').click()
+		const start = dialog.getByRole('button', {
+			name: 'Make an encrypted backup',
+		})
+		await expect(
+			start,
+			'the lost-key warning must be confirmed first',
+		).toBeDisabled()
+		await dialog
+			.getByText(
+				'I understand that a lost passphrase or export key means this backup can never be opened.',
+			)
+			.click()
 		await expect(start).toBeEnabled()
 
-		const queued = page.waitForResponse((res) => /\/instance-sets(\?|$)/.test(res.url()) && res.request().method() === 'POST')
+		const queued = page.waitForResponse(
+			(res) =>
+				/\/instance-sets(\?|$)/.test(res.url())
+				&& res.request().method() === 'POST',
+		)
 		await start.click()
 		const job = await (await queued).json()
 		expect(JSON.stringify(job)).not.toContain(PASSPHRASE)
 		expect((await finished(admin, job.id)).state).toBe('completed')
 
 		const download = page.waitForEvent('download')
-		await dialog.getByRole('link', { name: 'Download' }).or(dialog.getByRole('button', { name: 'Download' })).click()
+		await dialog
+			.getByRole('link', { name: 'Download' })
+			.or(dialog.getByRole('button', { name: 'Download' }))
+			.click()
 		const file = readFileSync(await (await download).path())
 		expect(file.subarray(0, 10).toString()).toBe('ORSETENC1\n')
-		expect(file.includes(Buffer.from(TITLE)), 'no record title in the clear').toBe(false)
+		expect(
+			file.includes(Buffer.from(TITLE)),
+			'no record title in the clear',
+		).toBe(false)
 
 		// The second instance: the register is gone before the load.
 		await admin.delete(`${API}/objects/${SLUG}/${SLUG}/${uuid}`)
-		expect((await admin.delete(`${API}/registers/${registerId}`)).ok(), 'the register is removed').toBe(true)
-		expect((await admin.delete(`${API}/schemas/${schemaId}`)).ok(), 'the schema is removed').toBe(true)
-		expect((await admin.get(`${API}/registers/${SLUG}`)).status(), 'the register is gone before the load').toBe(404)
+		expect(
+			(await admin.delete(`${API}/registers/${registerId}`)).ok(),
+			'the register is removed',
+		).toBe(true)
+		expect(
+			(await admin.delete(`${API}/schemas/${schemaId}`)).ok(),
+			'the schema is removed',
+		).toBe(true)
+		expect(
+			(await admin.get(`${API}/registers/${SLUG}`)).status(),
+			'the register is gone before the load',
+		).toBe(404)
 
 		const wrong = await load(admin, file, 'not the passphrase at all')
 		expect(wrong.state).toBe('failed')
 		expect(wrong.report.error).toBe('This file was changed or the key is wrong.')
-		expect((await admin.get(`${API}/registers/${SLUG}`)).status(), 'a refused load writes nothing').toBe(404)
+		expect(
+			(await admin.get(`${API}/registers/${SLUG}`)).status(),
+			'a refused load writes nothing',
+		).toBe(404)
 
 		const right = await load(admin, file, PASSPHRASE)
 		expect(right.state, JSON.stringify(right.report)).toBe('completed')

@@ -43,6 +43,7 @@ use RuntimeException;
 /**
  * Unit tests for {@see SecondFactorReadGate}.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SecondFactorReadGate::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]

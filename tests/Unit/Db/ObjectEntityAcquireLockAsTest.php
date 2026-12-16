@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for ObjectEntity::acquireLockAs().
  */
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
 #[CoversClass(ObjectEntity::class)]
 #[UsesClass(LockTerms::class)]
 class ObjectEntityAcquireLockAsTest extends TestCase {

@@ -5,7 +5,10 @@ import { createApp, h } from 'vue'
 import Settings from './views/settings/Settings.vue'
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
 import { registerLibraryTranslations } from './services/libraryTranslations.js'
-import { moveSectionAnchorToTab, scrollToWhenDrawn } from './views/settings/adminTabFragment.js'
+import {
+	moveSectionAnchorToTab,
+	scrollToWhenDrawn,
+} from './views/settings/adminTabFragment.js'
 
 import './services/axiosDefaults.js'
 

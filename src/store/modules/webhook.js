@@ -119,7 +119,9 @@ export const useWebhookStore = defineStore('webhook', {
 				log: (error) => console.error('Error deleting webhook:', error),
 				run: async () => {
 					const response = await axios.delete(
-						generateUrl(`/apps/openregister/api/v1/webhooks/${webhookId}`),
+						generateUrl(
+							`/apps/openregister/api/v1/webhooks/${webhookId}`,
+						),
 					)
 					await this.refreshWebhookList(true)
 					this.setWebhookItem(null)
@@ -146,7 +148,9 @@ export const useWebhookStore = defineStore('webhook', {
 				log: (error) => console.error('Error toggling webhook:', error),
 				run: async () => {
 					const response = await axios.put(
-						generateUrl(`/apps/openregister/api/v1/webhooks/${webhook.id}`),
+						generateUrl(
+							`/apps/openregister/api/v1/webhooks/${webhook.id}`,
+						),
 						{ enabled: !webhook.enabled },
 					)
 					await this.refreshWebhookList(true)

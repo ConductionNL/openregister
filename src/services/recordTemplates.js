@@ -24,9 +24,12 @@ const RECORD_KEYS = ['@self', 'id', 'uuid']
 export async function fetchRecordTemplates({ register, schema }) {
 	if (!register || !schema) return []
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/v1/record-templates'), {
-			params: { register, schema },
-		})
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/record-templates'),
+			{
+				params: { register, schema },
+			},
+		)
 		const results = response?.data?.results
 		return Array.isArray(results) ? results : []
 	} catch {
@@ -43,7 +46,8 @@ export async function fetchRecordTemplates({ register, schema }) {
 export function valueType(value) {
 	if (value === null) return 'null'
 	if (Array.isArray(value)) return 'array'
-	if (typeof value === 'number') return Number.isInteger(value) ? 'integer' : 'number'
+	if (typeof value === 'number')
+		return Number.isInteger(value) ? 'integer' : 'number'
 	return typeof value
 }
 
@@ -64,7 +68,8 @@ export function fitsProperty(value, property) {
 	return types.some((type) => {
 		if (type === actual) return true
 		if (type === 'number' && actual === 'integer') return true
-		if (type === 'file') return ['integer', 'string', 'object', 'array'].includes(actual)
+		if (type === 'file')
+			return ['integer', 'string', 'object', 'array'].includes(actual)
 		return false
 	})
 }
@@ -83,7 +88,9 @@ export function applyTemplate(template, schema) {
 	const properties = schema?.properties || {}
 	const values = {}
 	const dropped = []
-	const entries = Object.entries(template?.values || {}).filter(([field]) => !RECORD_KEYS.includes(field))
+	const entries = Object.entries(template?.values || {}).filter(
+		([field]) => !RECORD_KEYS.includes(field),
+	)
 	for (const [field, value] of entries) {
 		const reason = dropReason([field, value], properties)
 		if (reason) {
@@ -181,9 +188,12 @@ function hasValue(value) {
 export function templateFieldChoices(record, schema) {
 	const properties = schema?.properties || {}
 	const declared = Object.keys(properties)
-	const fields = declared.length > 0
-		? declared
-		: Object.keys(record || {}).filter((field) => !field.startsWith('@') && !field.startsWith('_'))
+	const fields =
+		declared.length > 0
+			? declared
+			: Object.keys(record || {}).filter(
+					(field) => !field.startsWith('@') && !field.startsWith('_'),
+				)
 	return fields
 		.filter((field) => !RECORD_KEYS.includes(field) && hasValue(record?.[field]))
 		.map((field) => ({
@@ -204,7 +214,8 @@ export function templateFieldChoices(record, schema) {
 export function templateValues(record, fields) {
 	const values = {}
 	for (const field of fields) {
-		if (RECORD_KEYS.includes(field) || !Object.hasOwn(record || {}, field)) continue
+		if (RECORD_KEYS.includes(field) || !Object.hasOwn(record || {}, field))
+			continue
 		values[field] = JSON.parse(JSON.stringify(record[field]))
 	}
 	return values
@@ -221,7 +232,10 @@ export function templateValues(record, fields) {
  */
 export function templateSharing(visibility, group = '') {
 	if (visibility === 'public') return { isPublic: true, sharedWith: [] }
-	return { isPublic: false, sharedWith: visibility === 'group' ? groupShare(group) : [] }
+	return {
+		isPublic: false,
+		sharedWith: visibility === 'group' ? groupShare(group) : [],
+	}
 }
 
 /**
@@ -246,10 +260,14 @@ function groupShare(group) {
  */
 export async function saveRecordTemplate(template) {
 	try {
-		const response = await axios.post(generateUrl('/apps/openregister/api/v1/record-templates'), template)
+		const response = await axios.post(
+			generateUrl('/apps/openregister/api/v1/record-templates'),
+			template,
+		)
 		return response?.data
 	} catch (e) {
-		const message = e?.response?.data?.message || e?.response?.data?.error || e?.message
+		const message =
+			e?.response?.data?.message || e?.response?.data?.error || e?.message
 		throw new Error(message || '', { cause: e })
 	}
 }

@@ -120,7 +120,6 @@ test.describe('the provider list', () => {
 	})
 })
 
-
 /**
  * Basic-auth header, matching the other API-driven specs in this directory.
  *

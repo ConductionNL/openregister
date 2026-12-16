@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ForeignIdentifierMapper::class)]
 #[UsesClass(ForeignIdentifier::class)]
 final class ForeignIdentifierMapperGoldenTest extends TestCase {

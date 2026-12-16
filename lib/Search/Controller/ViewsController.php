@@ -207,6 +207,17 @@ class ViewsController extends Controller {
 			return null;
 		}
 
+		return self::invalidSharesResponse(findings: $findings);
+	}//end refuseInvalidShares()
+
+	/**
+	 * The 400 answer for a share list with findings, each finding's message joined into the error.
+	 *
+	 * @param array<int, array<string, mixed>> $findings The share findings.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function invalidSharesResponse(array $findings): JSONResponse {
 		return new JSONResponse(
 			data: [
 				'error' => 'The view cannot be shared this way: '.implode(' ', array_column($findings, 'message')),
@@ -214,7 +225,7 @@ class ViewsController extends Controller {
 			],
 			statusCode: 400
 		);
-	}//end refuseInvalidShares()
+	}//end invalidSharesResponse()
 
 	/**
 	 * The answer to a refused save: the alert's own status naming its field, 400 otherwise.
@@ -420,28 +431,37 @@ class ViewsController extends Controller {
 	 */
 	public function show(string $id): JSONResponse {
 		try {
-			$userId = $this->viewers->currentUid();
-
-			if (empty($userId) === true) {
-				return $this->unauthenticated();
-			}
-
-			// A view shared with the caller's group (or public) is read by
-			// them as the list already lists it; only writes stay with
-			// whoever the view reaches for writing.
-			$view = $this->requireReachableView(id: $id, userId: $userId);
-
-			return new JSONResponse(
-				data: [
-					'view' => $view->jsonSerialize(),
-				]
-			);
+			return $this->showView(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->viewNotFound();
 		} catch (\Exception $e) {
 			return $this->failed(action: 'fetching view', error: 'Failed to fetch view', e: $e, id: $id);
 		}//end try
 	}//end show()
+
+	/**
+	 * The view the caller reaches, as JSON; 401 for an anonymous caller.
+	 *
+	 * A view shared with the caller's group (or public) is read by them as the list
+	 * already lists it; only writes stay with whoever the view reaches for writing.
+	 *
+	 * @param string $id The view id.
+	 *
+	 * @return JSONResponse The view.
+	 *
+	 * @throws DoesNotExistException When the caller reaches no view with this id.
+	 * @throws \Exception            When the view cannot be read.
+	 */
+	private function showView(string $id): JSONResponse {
+		$userId = $this->viewers->currentUid();
+		if (empty($userId) === true) {
+			return $this->unauthenticated();
+		}
+
+		$view = $this->requireReachableView(id: $id, userId: $userId);
+
+		return new JSONResponse(data: ['view' => $view->jsonSerialize()]);
+	}//end showView()
 
 	/**
 	 * Create a new view
@@ -588,15 +608,28 @@ class ViewsController extends Controller {
 		$update->view = $this->requireReachableView(id: $id, userId: $userId);
 		$refusal      = $this->refuseForbiddenViewFields(write: $update, userId: $userId);
 		if ($refusal === null) {
-			// PUT writes `isPublic` false when omitted, so the recipients are judged on that body.
-			$this->viewers->assertMayNameRecipients(
-				reached: new ReachedView(view: $update->view->jsonSerialize(), reach: $this->viewers->reachOf(userId: $userId)),
-				data: ($update->data + ['isPublic' => false])
-			);
+			$this->assertUpdateRecipients(update: $update, userId: $userId);
 		}
 
 		return $refusal ?? $this->refuseInvalidWrite(write: $update) ?? $this->saveUpdate(update: $update);
 	}//end updateView()
+
+	/**
+	 * Assert the caller may name the recipients a full update leaves on the view.
+	 *
+	 * PUT writes `isPublic` false when omitted, so the recipients are judged on that body.
+	 *
+	 * @param ViewPatch $update The update, with the view as stored.
+	 * @param string    $userId The caller.
+	 *
+	 * @return void
+	 */
+	private function assertUpdateRecipients(ViewPatch $update, string $userId): void {
+		$this->viewers->assertMayNameRecipients(
+			reached: new ReachedView(view: $update->view->jsonSerialize(), reach: $this->viewers->reachOf(userId: $userId)),
+			data: ($update->data + ['isPublic' => false])
+		);
+	}//end assertUpdateRecipients()
 
 	/**
 	 * Save a full update; a write member saves the owner's view.

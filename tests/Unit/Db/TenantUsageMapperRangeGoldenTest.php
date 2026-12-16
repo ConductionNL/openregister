@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\TenantUsageMapper
  * @uses \OCA\OpenRegister\Db\TenantUsage
  * @uses \OCA\OpenRegister\Db\TenantUsage\UsageRange
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class TenantUsageMapperRangeGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -23,10 +23,10 @@ jest.mock('@nextcloud/router', () => ({
 	__esModule: true,
 	generateUrl: jest.fn((p) => p),
 }))
-jest.mock(
-	'vue-material-design-icons/Download.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => {
 	const { h } = jest.requireActual('vue')
 	return {
@@ -41,10 +41,22 @@ jest.mock('../../../components/shared/SettingsSection.vue', () => {
 })
 // @conduction/nextcloud-vue imports each Nc* from its @nextcloud/vue
 // subpath; hand those the same stand-ins as the @nextcloud/vue mock below.
-jest.mock('@nextcloud/vue/components/NcButton', () => ({ __esModule: true, default: jest.requireMock('@nextcloud/vue').NcButton }))
-jest.mock('@nextcloud/vue/components/NcDialog', () => ({ __esModule: true, default: jest.requireMock('@nextcloud/vue').NcDialog }))
-jest.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ __esModule: true, default: jest.requireMock('@nextcloud/vue').NcLoadingIcon }))
-jest.mock('@nextcloud/vue/components/NcNoteCard', () => ({ __esModule: true, default: jest.requireMock('@nextcloud/vue').NcNoteCard }))
+jest.mock('@nextcloud/vue/components/NcButton', () => ({
+	__esModule: true,
+	default: jest.requireMock('@nextcloud/vue').NcButton,
+}))
+jest.mock('@nextcloud/vue/components/NcDialog', () => ({
+	__esModule: true,
+	default: jest.requireMock('@nextcloud/vue').NcDialog,
+}))
+jest.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({
+	__esModule: true,
+	default: jest.requireMock('@nextcloud/vue').NcLoadingIcon,
+}))
+jest.mock('@nextcloud/vue/components/NcNoteCard', () => ({
+	__esModule: true,
+	default: jest.requireMock('@nextcloud/vue').NcNoteCard,
+}))
 jest.mock('@nextcloud/vue', () => {
 	const { h } = jest.requireActual('vue')
 	const stubs = {}
@@ -231,7 +243,10 @@ describe('RegisterDescriptors display helpers', () => {
 	 * @return {object} The context
 	 */
 	function helpers() {
-		const ctx = { t: (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (_, k) => vars[k]) : text) }
+		const ctx = {
+			t: (app, text, vars) =>
+				vars ? text.replace(/\{(\w+)\}/g, (_, k) => vars[k]) : text,
+		}
 		for (const [name, fn] of Object.entries(RegisterDescriptors.methods)) {
 			if (typeof fn === 'function') ctx[name] = fn.bind(ctx)
 		}
@@ -255,8 +270,18 @@ describe('RegisterDescriptors display helpers', () => {
 
 	it('summarises the installed and shipped versions', () => {
 		const ctx = helpers()
-		expect(ctx.versionLabel({ installedVersion: null, shippedVersion: '2.0' })).toBe('ships v2.0')
-		expect(ctx.versionLabel({ installedVersion: '1.0', shippedVersion: '2.0', state: 'behind' })).toBe('v1.0 → ships v2.0')
-		expect(ctx.versionLabel({ installedVersion: '2.0', state: 'current' })).toBe('v2.0')
+		expect(
+			ctx.versionLabel({ installedVersion: null, shippedVersion: '2.0' }),
+		).toBe('ships v2.0')
+		expect(
+			ctx.versionLabel({
+				installedVersion: '1.0',
+				shippedVersion: '2.0',
+				state: 'behind',
+			}),
+		).toBe('v1.0 → ships v2.0')
+		expect(ctx.versionLabel({ installedVersion: '2.0', state: 'current' })).toBe(
+			'v2.0',
+		)
 	})
 })

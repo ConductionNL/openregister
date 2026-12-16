@@ -692,17 +692,27 @@ class MetadataHydrationHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function objectName(string $uuid, string $fieldName, ?int $schemaId = null): string {
-		try {
-			$own = [];
-			if ($schemaId !== null) {
-				$own = $this->cacheHandler->preloadObjects(identifiers: [$uuid], registerId: null, schemaIds: [$schemaId]);
-			}
+		$name = null;
+		if ($schemaId !== null) {
+			$name = $this->nameInOwnSchema(uuid: $uuid, fieldName: $fieldName, schemaId: $schemaId);
+		}
 
-			foreach ($own as $object) {
-				if ($object->getUuid() === $uuid && (string)$object->getName() !== '') {
-					return (string)$object->getName();
-				}
-			}
+		return $name ?? $this->cachedName(uuid: $uuid, fieldName: $fieldName) ?? $uuid;
+	}//end objectName()
+
+	/**
+	 * The name of the object read from the schema the relation names.
+	 *
+	 * @param string $uuid      The UUID.
+	 * @param string $fieldName The relation field, for the log.
+	 * @param int    $schemaId  The schema the relation points to.
+	 *
+	 * @return string|null The name, or null when the object has none there or the read fails.
+	 */
+	private function nameInOwnSchema(string $uuid, string $fieldName, int $schemaId): ?string {
+		try {
+			$own = $this->cacheHandler->preloadObjects(identifiers: [$uuid], registerId: null, schemaIds: [$schemaId]);
+			return $this->nameAmong(objects: $own, uuid: $uuid);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MetadataHydrationHandler] Failed to read a related object in its own schema',
@@ -710,6 +720,36 @@ class MetadataHydrationHandler {
 			);
 		}
 
+		return null;
+	}//end nameInOwnSchema()
+
+	/**
+	 * The non-empty name of the object with this UUID among the given objects.
+	 *
+	 * @param array  $objects The objects read.
+	 * @param string   $uuid    The UUID.
+	 *
+	 * @return string|null
+	 */
+	private function nameAmong(array $objects, string $uuid): ?string {
+		foreach ($objects as $object) {
+			if ($object->getUuid() === $uuid && (string)$object->getName() !== '') {
+				return (string)$object->getName();
+			}
+		}
+
+		return null;
+	}//end nameAmong()
+
+	/**
+	 * The name of the object from the name cache, which looks across every magic table.
+	 *
+	 * @param string $uuid      The UUID.
+	 * @param string $fieldName The relation field, for the log.
+	 *
+	 * @return string|null The name, or null when there is none or the lookup fails.
+	 */
+	private function cachedName(string $uuid, string $fieldName): ?string {
 		try {
 			$names = $this->cacheHandler->getMultipleObjectNames([$uuid]);
 			if (empty($names[$uuid]) === false) {
@@ -722,8 +762,8 @@ class MetadataHydrationHandler {
 			);
 		}
 
-		return $uuid;
-	}//end objectName()
+		return null;
+	}//end cachedName()
 
 	/**
 	 * A value when it is a string.

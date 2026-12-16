@@ -147,7 +147,9 @@ import {
 			<!-- Objects Distribution chart widget -->
 			<template #widget-objects-chart>
 				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
-				<div v-else-if="registerData.length > 0" class="chart-widget-content">
+				<div
+					v-else-if="registerData.length > 0"
+					class="chart-widget-content">
 					<Apexchart
 						type="pie"
 						height="260"
@@ -439,9 +441,15 @@ export default {
 		 */
 		objectsSub() {
 			if (this.totalRegisters <= 0) return ''
-			return n('openregister', 'across {count} register', 'across {count} registers', this.totalRegisters, {
-				count: this.totalRegisters.toLocaleString(),
-			})
+			return n(
+				'openregister',
+				'across {count} register',
+				'across {count} registers',
+				this.totalRegisters,
+				{
+					count: this.totalRegisters.toLocaleString(),
+				},
+			)
 		},
 
 		/**

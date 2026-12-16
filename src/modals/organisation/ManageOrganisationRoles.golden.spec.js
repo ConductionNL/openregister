@@ -11,7 +11,10 @@ import axios from '@nextcloud/axios'
 import ManageOrganisationRoles from './ManageOrganisationRoles.vue'
 import { organisationStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/gen${path}` }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
@@ -59,8 +62,17 @@ describe('ManageOrganisationRoles (golden)', () => {
 	})
 
 	it.each([
-		['lists the groups', () => Promise.resolve({ data: { ocs: { data: { groups: ['admin', 'staff'] } } } })],
-		['keeps the groups on an answer without groups', () => Promise.resolve({ data: { ocs: {} } })],
+		[
+			'lists the groups',
+			() =>
+				Promise.resolve({
+					data: { ocs: { data: { groups: ['admin', 'staff'] } } },
+				}),
+		],
+		[
+			'keeps the groups on an answer without groups',
+			() => Promise.resolve({ data: { ocs: {} } }),
+		],
 		['reports a failed load', () => Promise.reject(new Error('offline'))],
 	])('%s', async (name, answer) => {
 		axios.get.mockImplementation(answer)
@@ -74,7 +86,10 @@ describe('ManageOrganisationRoles (golden)', () => {
 			loadingGroups: ctx.loadingGroups,
 			availableGroups: ctx.availableGroups,
 			error: ctx.error,
-			logged: console.error.mock.calls.map(([msg, err]) => [msg, err?.message]),
+			logged: console.error.mock.calls.map(([msg, err]) => [
+				msg,
+				err?.message,
+			]),
 		}).toMatchSnapshot()
 	})
 

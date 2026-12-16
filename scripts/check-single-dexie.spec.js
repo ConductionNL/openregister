@@ -15,7 +15,8 @@ describe('chunkVersions', () => {
 	})
 
 	it('follows a semVer identifier to its string literal (dexie 4.4.7 on)', () => {
-		const chunk = 'var Jt="4.4.7",Pe="\\uFFFF";D={semVer:Jt,version:Jt.split(".")};if(D.semVer!==x.semVer)throw 1'
+		const chunk =
+			'var Jt="4.4.7",Pe="\\uFFFF";D={semVer:Jt,version:Jt.split(".")};if(D.semVer!==x.semVer)throw 1'
 		expect([...chunkVersions(chunk)]).toEqual(['4.4.7'])
 	})
 

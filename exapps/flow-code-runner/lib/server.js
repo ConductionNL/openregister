@@ -33,7 +33,11 @@ export function isSigned(request, secret) {
 	const decoded = Buffer.from(header, 'base64').toString('utf8')
 	const given = Buffer.from(decoded.slice(decoded.indexOf(':') + 1))
 	const expected = Buffer.from(secret)
-	return decoded.includes(':') && given.length === expected.length && timingSafeEqual(given, expected)
+	return (
+		decoded.includes(':')
+		&& given.length === expected.length
+		&& timingSafeEqual(given, expected)
+	)
 }
 
 /**
@@ -46,7 +50,10 @@ const SIGNED_ROUTES = new Map([
 	['GET /health', async () => ({ status: 'ok' })],
 	['PUT /enabled', async () => ({ error: '' })],
 	['POST /init', async () => ({})],
-	['POST /run', async (request, runOptions) => runCode(await jsonBody(request), runOptions)],
+	[
+		'POST /run',
+		async (request, runOptions) => runCode(await jsonBody(request), runOptions),
+	],
 ])
 
 /**
@@ -59,7 +66,9 @@ const SIGNED_ROUTES = new Map([
  */
 export function handlerFor({ secret, runOptions = {} }) {
 	return async (request, response) => {
-		const [status, data] = await answer(request, { secret, runOptions }).catch(failure)
+		const [status, data] = await answer(request, { secret, runOptions }).catch(
+			failure,
+		)
 		send(response, status, data)
 	}
 }
@@ -131,7 +140,11 @@ async function bodyOf(request) {
 	for await (const chunk of request) {
 		size += chunk.length
 		if (size > MAX_REQUEST_BYTES) {
-			throw new RunError(`the request is larger than ${MAX_REQUEST_BYTES} bytes`, [], 413)
+			throw new RunError(
+				`the request is larger than ${MAX_REQUEST_BYTES} bytes`,
+				[],
+				413,
+			)
 		}
 		chunks.push(chunk)
 	}
@@ -154,12 +167,16 @@ function send(response, status, data) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
 	const secret = process.env.APP_SECRET ?? ''
 	if (secret === '') {
-		console.error('APP_SECRET is not set; AppAPI sets it when it deploys the ExApp.')
+		console.error(
+			'APP_SECRET is not set; AppAPI sets it when it deploys the ExApp.',
+		)
 		process.exit(1)
 	}
 	const port = Number.parseInt(process.env.APP_PORT ?? '23000', 10)
 	const host = process.env.APP_HOST ?? '0.0.0.0'
-	createServer(handlerFor({ secret, runOptions: { ceiling: ceilingFrom() } })).listen(port, host, () => {
+	createServer(
+		handlerFor({ secret, runOptions: { ceiling: ceilingFrom() } }),
+	).listen(port, host, () => {
 		console.log(`flow-code-runner listening on ${host}:${port}`)
 	})
 }

@@ -1,10 +1,6 @@
 <script setup>
 import { translate as t } from '@nextcloud/l10n'
-import {
-	objectStore,
-	registerStore,
-	schemaStore,
-} from '../../store/store.js'
+import { objectStore, registerStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
@@ -83,8 +79,10 @@ async function loadListContext(register, schema) {
  */
 function linkedObjectUrl(params) {
 	const { register, schema, id } = params
-	return `/index.php/apps/openregister/api/v1/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`
+	return (
+		`/index.php/apps/openregister/api/v1/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`
 		+ '?_extend=@self.can'
+	)
 }
 
 /**

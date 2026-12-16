@@ -50,7 +50,10 @@ jest.mock('vue-material-design-icons/Upload.vue', () => ({}))
 function context() {
 	const ctx = { ...ImportRegister.data() }
 	for (const [name, getter] of Object.entries(ImportRegister.computed)) {
-		Object.defineProperty(ctx, name, { get: getter.bind(ctx), enumerable: false })
+		Object.defineProperty(ctx, name, {
+			get: getter.bind(ctx),
+			enumerable: false,
+		})
 	}
 	for (const [name, method] of Object.entries(ImportRegister.methods)) {
 		ctx[name] = method.bind(ctx)
@@ -88,7 +91,9 @@ describe('ImportRegister file choice', () => {
 		ctx.selectedFile = file('a.json')
 		ctx.handleFileUpload({ target: { files: [file('notes.txt')] } })
 		expect(ctx.selectedFile).toBeNull()
-		expect(ctx.error).toBe('Invalid file type: notes.txt. Please select a .json, .xlsx, .xls, .csv file.')
+		expect(ctx.error).toBe(
+			'Invalid file type: notes.txt. Please select a .json, .xlsx, .xls, .csv file.',
+		)
 	})
 
 	it('clears the selection when the picker is cancelled', () => {
@@ -115,7 +120,10 @@ describe('ImportRegister import', () => {
 	})
 
 	it.each([
-		[{ responseData: { summary: { Sheet1: { created: [1] } } } }, { Sheet1: { created: [1] } }],
+		[
+			{ responseData: { summary: { Sheet1: { created: [1] } } } },
+			{ Sheet1: { created: [1] } },
+		],
 		[{ summary: { Sheet2: { updated: [1] } } }, { Sheet2: { updated: [1] } }],
 		[{}, null],
 		[undefined, null],
@@ -124,10 +132,13 @@ describe('ImportRegister import', () => {
 		const ctx = context()
 		ctx.selectedFile = file('r.json')
 		await ctx.importRegister()
-		expect(registerStore.importRegister).toHaveBeenCalledWith(ctx.selectedFile, expect.any(Function), {
-			includeObjects: ctx.includeObjects,
-			validation: ctx.validation,
-			events: ctx.events,
+		expect(registerStore.importRegister).toHaveBeenCalledWith(ctx.selectedFile, {
+			onHeartbeat: expect.any(Function),
+			options: {
+				includeObjects: ctx.includeObjects,
+				validation: ctx.validation,
+				events: ctx.events,
+			},
 		})
 		expect(ctx.importSummary).toEqual(summary)
 		expect(ctx.importResults).toEqual(summary)
@@ -137,12 +148,22 @@ describe('ImportRegister import', () => {
 	})
 
 	it('lists only the sheets of an Excel summary, not its importJobId', async () => {
-		const sheets = { personen: { found: 2, created: [1, 2] }, adressen: { found: 1, created: [3] } }
-		registerStore.importRegister.mockResolvedValue({ summary: { ...sheets, importJobId: 'f3b1c2d4-0000-4000-8000-000000000000' } })
+		const sheets = {
+			personen: { found: 2, created: [1, 2] },
+			adressen: { found: 1, created: [3] },
+		}
+		registerStore.importRegister.mockResolvedValue({
+			summary: {
+				...sheets,
+				importJobId: 'f3b1c2d4-0000-4000-8000-000000000000',
+			},
+		})
 		const ctx = context()
 		ctx.selectedFile = file('gemeente.xlsx')
 		await ctx.importRegister()
-		expect(ctx.importSummary.importJobId).toBe('f3b1c2d4-0000-4000-8000-000000000000')
+		expect(ctx.importSummary.importJobId).toBe(
+			'f3b1c2d4-0000-4000-8000-000000000000',
+		)
 		expect(ctx.importResults).toEqual(sheets)
 		expect(Object.keys(ctx.importResults)).toEqual(['personen', 'adressen'])
 	})
@@ -150,11 +171,13 @@ describe('ImportRegister import', () => {
 	it('shows the heartbeat for a large file while the import runs and passes its status on', async () => {
 		const ctx = context()
 		let during = null
-		registerStore.importRegister.mockImplementation(async (picked, onStatus) => {
-			during = ctx.isHeartbeatActive
-			onStatus({ healthy: true })
-			return {}
-		})
+		registerStore.importRegister.mockImplementation(
+			async (picked, { onHeartbeat: onStatus }) => {
+				during = ctx.isHeartbeatActive
+				onStatus({ healthy: true })
+				return {}
+			},
+		)
 		ctx.selectedFile = file('big.csv', 500 * 1024 + 1)
 		await ctx.importRegister()
 		expect(during).toBe(true)
@@ -198,13 +221,16 @@ describe('ImportRegister scope', () => {
 		['r.csv', { id: 1 }, null, false],
 		['r.csv', { id: 1 }, { id: 2 }, true],
 		['r.txt', { id: 1 }, { id: 2 }, false],
-	])('%s with register %p and schema %p is complete: %p', (name, register, schema, complete) => {
-		registerStore.registerItem = register
-		schemaStore.schemaItem = schema
-		const ctx = context()
-		ctx.selectedFile = file(name)
-		expect(ctx.checkDataCompleted()).toBe(complete)
-	})
+	])(
+		'%s with register %p and schema %p is complete: %p',
+		(name, register, schema, complete) => {
+			registerStore.registerItem = register
+			schemaStore.schemaItem = schema
+			const ctx = context()
+			ctx.selectedFile = file(name)
+			expect(ctx.checkDataCompleted()).toBe(complete)
+		},
+	)
 
 	it('is never complete without a file', () => {
 		expect(context().checkDataCompleted()).toBe(false)
@@ -214,15 +240,24 @@ describe('ImportRegister scope', () => {
 		const ctx = context()
 		expect(ctx.schemaOptions).toEqual({ options: [] })
 		registerStore.registerItem = { id: 1, schemas: [2, { id: 3 }] }
-		schemaStore.schemaList = [{ id: 1, title: 'A' }, { id: 2, title: 'B' }, { id: 3, title: 'C' }]
-		expect(ctx.schemaOptions.options.map((option) => option.value ?? option.id)).toEqual([2, 3])
+		schemaStore.schemaList = [
+			{ id: 1, title: 'A' },
+			{ id: 2, title: 'B' },
+			{ id: 3, title: 'C' },
+		]
+		expect(
+			ctx.schemaOptions.options.map((option) => option.value ?? option.id),
+		).toEqual([2, 3])
 	})
 
 	it('a chosen register clears the schema and reloads schemas only when it has some', async () => {
 		schemaStore.refreshSchemaList.mockResolvedValue()
 		const ctx = context()
 		await ctx.handleRegisterChange({ id: 1, schemas: [] })
-		expect(registerStore.setRegisterItem).toHaveBeenCalledWith({ id: 1, schemas: [] })
+		expect(registerStore.setRegisterItem).toHaveBeenCalledWith({
+			id: 1,
+			schemas: [],
+		})
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith(null)
 		expect(schemaStore.refreshSchemaList).not.toHaveBeenCalled()
 
@@ -238,7 +273,10 @@ describe('ImportRegister scope', () => {
 		schemaStore.refreshSchemaList.mockRejectedValue(new Error('down'))
 		const ctx = context()
 		await ctx.refreshSchemas()
-		expect(console.error).toHaveBeenCalledWith('Error loading schemas:', new Error('down'))
+		expect(console.error).toHaveBeenCalledWith(
+			'Error loading schemas:',
+			new Error('down'),
+		)
 		expect(ctx.schemaLoading).toBe(false)
 	})
 
@@ -313,7 +351,11 @@ describe('ImportRegister sheet summaries', () => {
 		const ctx = context()
 		const sheet = {
 			created: [1, 2],
-			errors: [{ type: 'ValidationException' }, { type: 'ValidationException' }, { type: 'Other' }],
+			errors: [
+				{ type: 'ValidationException' },
+				{ type: 'ValidationException' },
+				{ type: 'Other' },
+			],
 		}
 		expect(ctx.countOf(sheet, 'created')).toBe(2)
 		expect(ctx.countOf(sheet, 'updated')).toBe(0)

@@ -37,10 +37,17 @@ let uuid = ''
  * @param page The page.
  */
 async function clearDialogs(page: Page): Promise<void> {
-	for (const selector of ['[data-testid-modal="cn-support-dialog"]', '[data-testid-modal="cn-wizard-dialog"]']) {
+	for (const selector of [
+		'[data-testid-modal="cn-support-dialog"]',
+		'[data-testid-modal="cn-wizard-dialog"]',
+	]) {
 		const dialog = page.locator(selector)
 		if (await dialog.isVisible().catch(() => false)) {
-			await dialog.getByRole('button', { name: /Close|Cancel|Skip/ }).first().click().catch(() => page.keyboard.press('Escape'))
+			await dialog
+				.getByRole('button', { name: /Close|Cancel|Skip/ })
+				.first()
+				.click()
+				.catch(() => page.keyboard.press('Escape'))
 		}
 	}
 }
@@ -72,7 +79,9 @@ async function pick(page: Page, index: number, label: string): Promise<void> {
  * @return The total.
  */
 async function storedTotal(): Promise<number> {
-	const response = await api.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+	const response = await api.get(
+		`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+	)
 	return Number((await response.json()).total)
 }
 
@@ -96,10 +105,18 @@ test.describe('a computed value follows its source across a save', () => {
 			data: {
 				title: TITLE,
 				slug: `verdubbelaar-${RUN}`,
-				properties: { title: { type: 'string' }, price: { type: 'number' }, total: { type: 'number' } },
+				properties: {
+					title: { type: 'string' },
+					price: { type: 'number' },
+					total: { type: 'number' },
+				},
 				configuration: {
 					'x-openregister-calculations': {
-						total: { type: 'number', materialise: true, expression: { mul: [{ prop: 'price' }, 2] } },
+						total: {
+							type: 'number',
+							materialise: true,
+							expression: { mul: [{ prop: 'price' }, 2] },
+						},
 					},
 				},
 			},
@@ -108,12 +125,18 @@ test.describe('a computed value follows its source across a save', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: TITLE, slug: `verdubbelaar-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: TITLE,
+				slug: `verdubbelaar-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
-		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: 'Offerte', price: 10 } })
+		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: 'Offerte', price: 10 },
+		})
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
 		uuid = String(body['@self']?.id ?? body.id)
@@ -132,7 +155,9 @@ test.describe('a computed value follows its source across a save', () => {
 		await api.dispose()
 	})
 
-	test('saving a new price recomputes the total and the table shows it', async ({ page }) => {
+	test('saving a new price recomputes the total and the table shows it', async ({
+		page,
+	}) => {
 		expect(await storedTotal(), 'the total is derived on create').toBe(20)
 
 		await page.goto('/index.php/apps/openregister/tables')
@@ -159,7 +184,10 @@ test.describe('a computed value follows its source across a save', () => {
 			}
 			await input.fill('15')
 			await dialog.getByRole('button', { name: 'Save' }).click()
-			expect(await storedTotal(), 'the stored total follows the new price').toBe(30)
+			expect(
+				await storedTotal(),
+				'the stored total follows the new price',
+			).toBe(30)
 		}).toPass({ timeout: 30_000, intervals: [1500] })
 		await clearDialogs(page)
 		await expect(page.locator('table tbody tr').first()).toContainText('30')

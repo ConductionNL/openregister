@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
-use OCA\OpenRegister\Db\TextSignatureMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Quality\DedupScoringSources;
 use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
@@ -99,13 +99,13 @@ final class TextGroupsTest extends TestCase {
 	private array $asked = [];
 
 	/**
-	 * The service under test, with a real finder over a mocked mapper and app config.
+	 * The service under test, with a real finder over a mocked signature port and app config.
 	 *
 	 * @return DuplicateDetectionService The service.
 	 */
 	private function service(): DuplicateDetectionService {
-		/** @var TextSignatureMapper&MockObject $mapper */
-		$mapper = $this->createMock(TextSignatureMapper::class);
+		/** @var TextSignatureRowsInterface&MockObject $mapper */
+		$mapper = $this->createMock(TextSignatureRowsInterface::class);
 		$mapper->method('findByFileIds')->willReturnCallback(
 			function (array $fileIds): array {
 				$this->asked[] = $fileIds;

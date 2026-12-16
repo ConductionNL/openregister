@@ -171,7 +171,13 @@ function markerFor(row, geoProperty) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-003
  */
 function rowMarker(row, point) {
-	return { id: rowId(row), title: rowTitle(row), lon: point[0], lat: point[1], properties: row }
+	return {
+		id: rowId(row),
+		title: rowTitle(row),
+		lon: point[0],
+		lat: point[1],
+		properties: row,
+	}
 }
 
 /**
@@ -240,7 +246,12 @@ export function markerBounds(markers) {
 	if (!Array.isArray(markers) || markers.length === 0) {
 		return null
 	}
-	return markers.reduce(extendBounds, { west: Infinity, south: Infinity, east: -Infinity, north: -Infinity })
+	return markers.reduce(extendBounds, {
+		west: Infinity,
+		south: Infinity,
+		east: -Infinity,
+		north: -Infinity,
+	})
 }
 
 /**
@@ -369,12 +380,18 @@ export const GEO_TYPES = Object.freeze([
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function isGeoProperty(property) {
-	if (property === null || typeof property !== 'object' || Array.isArray(property)) {
+	if (
+		property === null
+		|| typeof property !== 'object'
+		|| Array.isArray(property)
+	) {
 		return false
 	}
-	return ['format', 'type'].some((key) => (
-		typeof property[key] === 'string' && GEO_TYPES.includes(property[key].toLowerCase())
-	))
+	return ['format', 'type'].some(
+		(key) =>
+			typeof property[key] === 'string'
+			&& GEO_TYPES.includes(property[key].toLowerCase()),
+	)
 }
 
 /**
@@ -385,11 +402,15 @@ export function isGeoProperty(property) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function geoPropertyOf(schema) {
-	const properties = schema && typeof schema === 'object' ? schema.properties : null
+	const properties =
+		schema && typeof schema === 'object' ? schema.properties : null
 	if (!properties || typeof properties !== 'object') {
 		return null
 	}
-	return Object.keys(properties).find((name) => isGeoProperty(properties[name])) ?? null
+	return (
+		Object.keys(properties).find((name) => isGeoProperty(properties[name]))
+		?? null
+	)
 }
 
 /**
@@ -437,6 +458,7 @@ export function drawnArea(layer) {
  * @return {object|null} The geometry, or null when the layer has none.
  */
 function drawnGeometry(layer) {
-	const feature = layer && typeof layer.toGeoJSON === 'function' ? layer.toGeoJSON() : null
+	const feature =
+		layer && typeof layer.toGeoJSON === 'function' ? layer.toGeoJSON() : null
 	return feature && feature.type === 'Feature' ? feature.geometry : feature
 }

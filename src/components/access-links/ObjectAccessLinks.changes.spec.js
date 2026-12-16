@@ -40,7 +40,14 @@ jest.mock('../../services/accessLinks.js', () => ({
  * @return {object} The instance
  */
 function panel(state = {}) {
-	const ctx = { busy: false, created: null, loads: [], subjectType: 'view', subjectId: 12, ...state }
+	const ctx = {
+		busy: false,
+		created: null,
+		loads: [],
+		subjectType: 'view',
+		subjectId: 12,
+		...state,
+	}
 	for (const [name, method] of Object.entries(SubjectAccessLinks.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
@@ -66,7 +73,10 @@ describe('ObjectAccessLinks link changes', () => {
 		const ctx = panel({ created: { id: 4 } })
 		await ctx.revoke({ id: 4 })
 		// Naming the subject lets a publisher revoke a link somebody else minted on it.
-		expect(revokeAccessLink).toHaveBeenCalledWith(4, { subjectType: 'view', subjectId: '12' })
+		expect(revokeAccessLink).toHaveBeenCalledWith(4, {
+			subjectType: 'view',
+			subjectId: '12',
+		})
 		expect(ctx.created).toBeNull()
 		expect(ctx.loads).toEqual([true])
 	})

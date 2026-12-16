@@ -31,6 +31,7 @@ use Psr\Container\ContainerInterface;
 /**
  * ExampleSetAccessLinks::lost() matches a link by id AND uuid.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ExampleSetAccessLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
 class ExampleSetAccessLinksTailTest extends TestCase {

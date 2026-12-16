@@ -7,23 +7,30 @@ import { newTypeOptions } from './sourceForm.js'
 
 describe('newTypeOptions', () => {
 	it('labels each registered type by its display name, else its type', () => {
-		expect(newTypeOptions([
-			{ type: 'a.one', displayName: 'One' },
-			{ type: 'a.two' },
-		], ['internal'])).toEqual([
+		expect(
+			newTypeOptions(
+				[{ type: 'a.one', displayName: 'One' }, { type: 'a.two' }],
+				['internal'],
+			),
+		).toEqual([
 			{ label: 'One', id: 'a.one' },
 			{ label: 'a.two', id: 'a.two' },
 		])
 	})
 
 	it('skips known types, repeats and entries without a type', () => {
-		expect(newTypeOptions([
-			{ type: 'internal', displayName: 'Again' },
-			{ type: 'a.one', displayName: 'One' },
-			{ type: 'a.one', displayName: 'One again' },
-			null,
-			{ displayName: 'No type' },
-		], ['internal'])).toEqual([{ label: 'One', id: 'a.one' }])
+		expect(
+			newTypeOptions(
+				[
+					{ type: 'internal', displayName: 'Again' },
+					{ type: 'a.one', displayName: 'One' },
+					{ type: 'a.one', displayName: 'One again' },
+					null,
+					{ displayName: 'No type' },
+				],
+				['internal'],
+			),
+		).toEqual([{ label: 'One', id: 'a.one' }])
 	})
 
 	it('appends nothing for an empty list', () => {

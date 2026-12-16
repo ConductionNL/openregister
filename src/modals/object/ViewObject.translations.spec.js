@@ -23,15 +23,30 @@ jest.mock('../../store/store.js', () => ({
 		refetchSearchCollection: jest.fn(),
 	},
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
-	registerStore: { registerItem: null, setRegisterItem: jest.fn(), getRegister: jest.fn() },
-	schemaStore: { schemaItem: null, schemaList: [], setSchemaItem: jest.fn(), getSchema: jest.fn() },
+	registerStore: {
+		registerItem: null,
+		setRegisterItem: jest.fn(),
+		getRegister: jest.fn(),
+	},
+	schemaStore: {
+		schemaItem: null,
+		schemaList: [],
+		setSchemaItem: jest.fn(),
+		getSchema: jest.fn(),
+	},
 	dashboardStore: {},
 	organisationStore: {},
 }))
-jest.mock('@codemirror/lang-json', () => ({ json: jest.fn(), jsonParseLinter: jest.fn() }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: jest.fn(),
+	jsonParseLinter: jest.fn(),
+}))
 jest.mock('@nextcloud/dialogs', () => ({ showWarning: jest.fn() }))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-codemirror6', () => ({}))
 jest.mock('vue-material-design-icons/Alert.vue', () => ({}))
 jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({}))
@@ -71,14 +86,23 @@ function modal(state = {}) {
 	const vm = { formData: {}, jsonData: '' }
 	for (const [name, fn] of Object.entries(computed)) {
 		if (!(name in state)) {
-			Object.defineProperty(vm, name, { get: () => fn.call(vm), configurable: true, enumerable: true })
+			Object.defineProperty(vm, name, {
+				get: () => fn.call(vm),
+				configurable: true,
+				enumerable: true,
+			})
 		}
 	}
 	for (const [name, fn] of Object.entries(methods)) {
 		if (typeof fn === 'function' && !(name in state)) vm[name] = fn.bind(vm)
 	}
 	for (const [key, value] of Object.entries(state)) {
-		Object.defineProperty(vm, key, { value, writable: true, configurable: true, enumerable: true })
+		Object.defineProperty(vm, key, {
+			value,
+			writable: true,
+			configurable: true,
+			enumerable: true,
+		})
 	}
 	return vm
 }
@@ -91,7 +115,12 @@ const SCHEMA = {
 		count: { type: 'integer' },
 	},
 }
-const RECORD = { '@self': { id: 'o-1', register: { id: 3 }, schema: 7 }, title: 'Hello', summary: 'Short', count: 2 }
+const RECORD = {
+	'@self': { id: 'o-1', register: { id: 3 }, schema: 7 },
+	title: 'Hello',
+	summary: 'Short',
+	count: 2,
+}
 
 /**
  * A fetch answer.
@@ -112,20 +141,39 @@ beforeEach(() => {
 
 describe('ViewObject loadAllTranslations', () => {
 	it('puts every language of the translatable fields in the form and the JSON', async () => {
-		global.fetch.mockResolvedValue(answer({ title: { en: 'Hello', nl: 'Hallo' }, summary: ['x'], count: { en: 1 } }))
-		const vm = modal({ currentSchema: SCHEMA, registerLanguages: ['en', 'nl'], formData: { ...RECORD } })
+		global.fetch.mockResolvedValue(
+			answer({
+				title: { en: 'Hello', nl: 'Hallo' },
+				summary: ['x'],
+				count: { en: 1 },
+			}),
+		)
+		const vm = modal({
+			currentSchema: SCHEMA,
+			registerLanguages: ['en', 'nl'],
+			formData: { ...RECORD },
+		})
 		await vm.loadAllTranslations(RECORD)
 		expect(global.fetch).toHaveBeenCalledTimes(1)
 		const [url, init] = global.fetch.mock.calls[0]
-		expect(url).toContain('/apps/openregister/api/objects/3/7/o-1?_translations=all')
+		expect(url).toContain(
+			'/apps/openregister/api/objects/3/7/o-1?_translations=all',
+		)
 		expect(init.headers.Accept).toBe('application/json')
 		expect(typeof init.headers.requesttoken).toBe('string')
-		expect(vm.formData).toEqual({ ...RECORD, title: { en: 'Hello', nl: 'Hallo' } })
+		expect(vm.formData).toEqual({
+			...RECORD,
+			title: { en: 'Hello', nl: 'Hallo' },
+		})
 		expect(JSON.parse(vm.jsonData)).toEqual(vm.formData)
 	})
 
 	it('keeps a field the user changed while the languages loaded', async () => {
-		const vm = modal({ currentSchema: SCHEMA, registerLanguages: ['en', 'nl'], formData: { ...RECORD } })
+		const vm = modal({
+			currentSchema: SCHEMA,
+			registerLanguages: ['en', 'nl'],
+			formData: { ...RECORD },
+		})
 		global.fetch.mockImplementation(async () => {
 			vm.formData.summary = 'Edited'
 			return answer({ title: { nl: 'Hallo' }, summary: { nl: 'Kort' } })
@@ -136,7 +184,11 @@ describe('ViewObject loadAllTranslations', () => {
 	})
 
 	it('leaves the form alone when the form was replaced while loading', async () => {
-		const vm = modal({ currentSchema: SCHEMA, registerLanguages: ['en', 'nl'], formData: { ...RECORD } })
+		const vm = modal({
+			currentSchema: SCHEMA,
+			registerLanguages: ['en', 'nl'],
+			formData: { ...RECORD },
+		})
 		const replaced = { title: 'Other' }
 		global.fetch.mockImplementation(async () => {
 			vm.formData = replaced
@@ -150,7 +202,11 @@ describe('ViewObject loadAllTranslations', () => {
 	it('still rewrites the form and the JSON when the answer is null', async () => {
 		global.fetch.mockResolvedValue(answer(null))
 		const form = { ...RECORD }
-		const vm = modal({ currentSchema: SCHEMA, registerLanguages: ['en', 'nl'], formData: form })
+		const vm = modal({
+			currentSchema: SCHEMA,
+			registerLanguages: ['en', 'nl'],
+			formData: form,
+		})
 		await vm.loadAllTranslations(RECORD)
 		expect(vm.formData).not.toBe(form)
 		expect(vm.formData).toEqual(RECORD)
@@ -158,12 +214,19 @@ describe('ViewObject loadAllTranslations', () => {
 	})
 
 	it.each([
-		['a refused request', () => global.fetch.mockResolvedValue(answer({}, false))],
+		[
+			'a refused request',
+			() => global.fetch.mockResolvedValue(answer({}, false)),
+		],
 		['a network error', () => global.fetch.mockRejectedValue(new Error('down'))],
 	])('keeps the record as the page holds it on %s', async (_, arrange) => {
 		arrange()
 		const form = { ...RECORD }
-		const vm = modal({ currentSchema: SCHEMA, registerLanguages: ['en', 'nl'], formData: form })
+		const vm = modal({
+			currentSchema: SCHEMA,
+			registerLanguages: ['en', 'nl'],
+			formData: form,
+		})
 		await vm.loadAllTranslations(RECORD)
 		expect(vm.formData).toBe(form)
 		expect(vm.jsonData).toBe('')
@@ -171,27 +234,44 @@ describe('ViewObject loadAllTranslations', () => {
 
 	it.each([
 		['one register language', { registerLanguages: ['en'] }, RECORD],
-		['no translatable field', { currentSchema: { properties: { count: {} } } }, RECORD],
+		[
+			'no translatable field',
+			{ currentSchema: { properties: { count: {} } } },
+			RECORD,
+		],
 		['no schema', { currentSchema: null }, RECORD],
 		['no register', {}, { '@self': { id: 'o', schema: 7 } }],
 		['no schema id', {}, { '@self': { id: 'o', register: 3 } }],
 		['no object id', {}, { '@self': { register: 3, schema: 7 } }],
 	])('fetches nothing with %s', async (_, state, item) => {
-		const vm = modal({ currentSchema: SCHEMA, registerLanguages: ['en', 'nl'], formData: {}, ...state })
+		const vm = modal({
+			currentSchema: SCHEMA,
+			registerLanguages: ['en', 'nl'],
+			formData: {},
+			...state,
+		})
 		await vm.loadAllTranslations(item)
 		expect(global.fetch).not.toHaveBeenCalled()
 	})
 
 	it('reads the top-level id when the metadata holds none', async () => {
 		global.fetch.mockResolvedValue(answer({}))
-		const vm = modal({ currentSchema: SCHEMA, registerLanguages: ['en', 'nl'], formData: {} })
-		await vm.loadAllTranslations({ '@self': { register: 3, schema: { id: 7 } }, id: 'top' })
+		const vm = modal({
+			currentSchema: SCHEMA,
+			registerLanguages: ['en', 'nl'],
+			formData: {},
+		})
+		await vm.loadAllTranslations({
+			'@self': { register: 3, schema: { id: 7 } },
+			id: 'top',
+		})
 		expect(global.fetch.mock.calls[0][0]).toContain('/objects/3/7/top?')
 	})
 })
 
 describe('ViewObject storeObject', () => {
-	const context = () => modal({ currentRegister: { id: 3 }, currentSchema: { id: 7 } })
+	const context = () =>
+		modal({ currentRegister: { id: 3 }, currentSchema: { id: 7 } })
 
 	it('registers the type, stores, selects and refreshes the lists', async () => {
 		objectStore.saveObject.mockResolvedValue({ id: 'saved' })
@@ -200,16 +280,21 @@ describe('ViewObject storeObject', () => {
 		expect(objectStore.registerObjectType).toHaveBeenCalledWith('3-7', 7, 3)
 		expect(objectStore.saveObject).toHaveBeenCalledWith('3-7', { title: 'A' })
 		expect(objectStore.setObjectItem).toHaveBeenCalledWith({ id: 'saved' })
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ register: 3, schema: 7 })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			register: 3,
+			schema: 7,
+		})
 		expect(objectStore.refetchSearchCollection).toHaveBeenCalled()
 	})
 
-	it('throws the store\'s reason for a refused save, or a generic one', async () => {
+	it("throws the store's reason for a refused save, or a generic one", async () => {
 		objectStore.saveObject.mockResolvedValue(null)
 		objectStore.errors = { '3-7': { message: 'title is required' } }
 		await expect(context().storeObject({})).rejects.toThrow('title is required')
 		objectStore.errors = {}
-		await expect(context().storeObject({})).rejects.toThrow('Failed to save object')
+		await expect(context().storeObject({})).rejects.toThrow(
+			'Failed to save object',
+		)
 		expect(objectStore.setObjectItem).not.toHaveBeenCalled()
 		expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
 	})

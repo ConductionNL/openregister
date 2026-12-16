@@ -17,8 +17,14 @@ jest.mock('@nextcloud/vue', () => ({
 	NcLoadingIcon: { template: '<i />' },
 	NcSelect: { template: '<i />' },
 }))
-jest.mock('vue-material-design-icons/ContentSave.vue', () => ({ __esModule: true, default: { template: '<i />' } }))
-jest.mock('vue-material-design-icons/Refresh.vue', () => ({ __esModule: true, default: { template: '<i />' } }))
+jest.mock('vue-material-design-icons/ContentSave.vue', () => ({
+	__esModule: true,
+	default: { template: '<i />' },
+}))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	__esModule: true,
+	default: { template: '<i />' },
+}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({
 	__esModule: true,
 	default: { template: '<section><slot /></section>' },
@@ -55,7 +61,10 @@ function section(state = {}) {
 		...state,
 	})
 	return mount(
-		{ ...RetentionConfiguration, setup: () => ({ t: (app, text) => `t:${text}` }) },
+		{
+			...RetentionConfiguration,
+			setup: () => ({ t: (app, text) => `t:${text}` }),
+		},
 		{ global: { config: { warnHandler: () => {} } } },
 	)
 }

@@ -243,9 +243,18 @@ describe('rows that share a source or a target', () => {
 
 	it('leaves the order alone for a move out of range', () => {
 		const rows = [{ uid: 'a' }, { uid: 'b' }]
-		expect(moveRow(rows, { index: 0, delta: -1 }).map((r) => r.uid)).toEqual(['a', 'b'])
-		expect(moveRow(rows, { index: 1, delta: 1 }).map((r) => r.uid)).toEqual(['a', 'b'])
-		expect(moveRow(rows, { index: 1, delta: -1 }).map((r) => r.uid)).toEqual(['b', 'a'])
+		expect(moveRow(rows, { index: 0, delta: -1 }).map((r) => r.uid)).toEqual([
+			'a',
+			'b',
+		])
+		expect(moveRow(rows, { index: 1, delta: 1 }).map((r) => r.uid)).toEqual([
+			'a',
+			'b',
+		])
+		expect(moveRow(rows, { index: 1, delta: -1 }).map((r) => r.uid)).toEqual([
+			'b',
+			'a',
+		])
 	})
 })
 
@@ -432,8 +441,18 @@ describe('checking a draft before it is saved', () => {
 	})
 
 	it('checks a fixed value as JSON, and has no checks for an unknown or inherited type name', () => {
-		expect(validateTransform({ type: 'const', valueCell: { text: '[', json: true } })).toEqual(['The fixed value is not valid JSON.'])
-		expect(validateTransform({ type: 'const', valueCell: { text: '42', json: true } })).toEqual([])
+		expect(
+			validateTransform({
+				type: 'const',
+				valueCell: { text: '[', json: true },
+			}),
+		).toEqual(['The fixed value is not valid JSON.'])
+		expect(
+			validateTransform({
+				type: 'const',
+				valueCell: { text: '42', json: true },
+			}),
+		).toEqual([])
 		expect(validateTransform({ type: 'constructor' })).toEqual([])
 		expect(validateTransform({ type: '__proto__' })).toEqual([])
 		expect(validateTransform({})).toEqual([])

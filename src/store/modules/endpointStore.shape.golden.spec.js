@@ -10,7 +10,11 @@ describe('the endpoint store', () => {
 		setActivePinia(createPinia())
 		const store = useEndpointStore()
 		expect(Object.keys(store.$state)).toMatchSnapshot('state')
-		expect(Object.keys(store).filter((key) => typeof store[key] === 'function' && !key.startsWith('$'))).toMatchSnapshot('actions')
+		expect(
+			Object.keys(store).filter(
+				(key) => typeof store[key] === 'function' && !key.startsWith('$'),
+			),
+		).toMatchSnapshot('actions')
 		expect(store.$state).toMatchSnapshot('initial state')
 	})
 
@@ -19,6 +23,11 @@ describe('the endpoint store', () => {
 		const store = useEndpointStore()
 		store.setEndpointItem({ id: 1 })
 		store.setEndpointList([{ id: 2 }])
-		expect([store.getEndpointItem(), store.getEndpointList(), store.endpointItem, store.endpointList]).toEqual([{ id: 1 }, [{ id: 2 }], { id: 1 }, [{ id: 2 }]])
+		expect([
+			store.getEndpointItem(),
+			store.getEndpointList(),
+			store.endpointItem,
+			store.endpointList,
+		]).toEqual([{ id: 1 }, [{ id: 2 }], { id: 1 }, [{ id: 2 }]])
 	})
 })

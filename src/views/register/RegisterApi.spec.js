@@ -9,7 +9,11 @@
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
-import RegisterApi, { emptyPathValues, fetchRegisterOas, responseText } from './RegisterApi.vue'
+import RegisterApi, {
+	emptyPathValues,
+	fetchRegisterOas,
+	responseText,
+} from './RegisterApi.vue'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
@@ -232,7 +236,9 @@ describe('RegisterApi helpers', () => {
 	it("reads a register's OpenAPI description from its own address", async () => {
 		axios.get.mockResolvedValueOnce({ data: { openapi: '3.1.0' } })
 		await expect(fetchRegisterOas('7')).resolves.toEqual({ openapi: '3.1.0' })
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/registers/7/oas')
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/openregister/api/registers/7/oas',
+		)
 	})
 
 	it('starts every path parameter empty', () => {

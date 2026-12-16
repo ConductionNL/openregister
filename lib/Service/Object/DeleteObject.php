@@ -1572,9 +1572,9 @@ class DeleteObject {
 	 *
 	 * @param array<string, mixed> $objectSource The schema's object-source block.
 	 *
-	 * @return \OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider|null The provider.
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface|null The provider.
 	 */
-	private function objectSourceProvider(array $objectSource): ?\OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider {
+	private function objectSourceProvider(array $objectSource): ?\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface {
 		if ($this->delegates->objectSourceRegistry === null) {
 			return null;
 		}

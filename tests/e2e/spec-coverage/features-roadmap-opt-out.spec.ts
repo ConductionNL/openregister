@@ -47,7 +47,9 @@ async function openRoute(page: Page): Promise<void> {
 	})
 	// The navigation is drawn when its always-present Dashboard entry is.
 	await expect(
-		page.locator('#app-navigation-vue').getByRole('link', { name: /^Dashboard$/ }),
+		page
+			.locator('#app-navigation-vue')
+			.getByRole('link', { name: /^Dashboard$/ }),
 	).toBeVisible({ timeout: 30_000 })
 }
 
@@ -57,7 +59,9 @@ async function openRoute(page: Page): Promise<void> {
  * @param page The page.
  */
 function roadmapEntry(page: Page) {
-	return page.locator('#app-navigation-vue').getByRole('link', { name: /Features & roadmap/i })
+	return page
+		.locator('#app-navigation-vue')
+		.getByRole('link', { name: /Features & roadmap/i })
 }
 
 test.describe('features-roadmap — the admin opt-out', () => {
@@ -74,7 +78,11 @@ test.describe('features-roadmap — the admin opt-out', () => {
 		// GET is stubbed; the POST below must reach the app's own guard.
 		await page.route(ROADMAP_API, (route) =>
 			route.request().method() === 'GET'
-				? route.fulfill({ status: 200, contentType: 'application/json', body: '{"items":[]}' })
+				? route.fulfill({
+						status: 200,
+						contentType: 'application/json',
+						body: '{"items":[]}',
+					})
 				: route.continue(),
 		)
 
@@ -82,11 +90,16 @@ test.describe('features-roadmap — the admin opt-out', () => {
 		await request.delete(FLAG_PATH, { headers: OCS })
 		await openRoute(page)
 		await expect(roadmapEntry(page)).toBeVisible()
-		await expect(page.locator('.cn-features-and-roadmap-view__panel')).toBeVisible({ timeout: 20_000 })
+		await expect(
+			page.locator('.cn-features-and-roadmap-view__panel'),
+		).toBeVisible({ timeout: 20_000 })
 		await expect(page.getByText(DISABLED_NOTICE)).toHaveCount(0)
 
 		try {
-			const set = await request.post(FLAG_PATH, { headers: OCS, form: { value: 'false' } })
+			const set = await request.post(FLAG_PATH, {
+				headers: OCS,
+				form: { value: 'false' },
+			})
 			expect(set.status(), 'could not write the app-config key').toBe(200)
 
 			await openRoute(page)
@@ -94,22 +107,38 @@ test.describe('features-roadmap — the admin opt-out', () => {
 			// THEN the navigation does not render the entry,
 			await expect(roadmapEntry(page)).toHaveCount(0)
 			// AND a direct visit shows the localized notice instead of the tabs,
-			await expect(page.getByText(DISABLED_NOTICE)).toBeVisible({ timeout: 20_000 })
-			await expect(page.locator('.cn-features-and-roadmap-view__panel')).toHaveCount(0)
-			await expect(page.getByRole('button', { name: /Show roadmap/i })).toHaveCount(0)
+			await expect(page.getByText(DISABLED_NOTICE)).toBeVisible({
+				timeout: 20_000,
+			})
+			await expect(
+				page.locator('.cn-features-and-roadmap-view__panel'),
+			).toHaveCount(0)
+			await expect(
+				page.getByRole('button', { name: /Show roadmap/i }),
+			).toHaveCount(0)
 
 			// AND the proxy refuses a direct call with feature_disabled.
-			const get = await request.get('/index.php/apps/openregister/api/github/issues')
+			const get = await request.get(
+				'/index.php/apps/openregister/api/github/issues',
+			)
 			expect(get.status()).toBe(403)
 			expect(await get.json()).toMatchObject({ error: 'feature_disabled' })
 			// The POST goes from the signed-in page with its CSRF token, so the
 			// refusal is the flag's and not the CSRF check's (412).
 			const post = await page.evaluate(async () => {
-				const res = await fetch((window as any).OC.generateUrl('/apps/openregister/api/github/issues'), {
-					method: 'POST',
-					headers: { 'Content-Type': 'application/json', requesttoken: (window as any).OC.requestToken },
-					body: JSON.stringify({ title: 'e2e', body: 'e2e' }),
-				})
+				const res = await fetch(
+					(window as any).OC.generateUrl(
+						'/apps/openregister/api/github/issues',
+					),
+					{
+						method: 'POST',
+						headers: {
+							'Content-Type': 'application/json',
+							requesttoken: (window as any).OC.requestToken,
+						},
+						body: JSON.stringify({ title: 'e2e', body: 'e2e' }),
+					},
+				)
 				return { status: res.status, body: await res.text() }
 			})
 			expect(post.status).toBe(403)

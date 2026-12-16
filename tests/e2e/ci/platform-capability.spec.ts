@@ -42,7 +42,10 @@ const API = '/index.php/apps/openregister/api'
 const CAPABILITIES = '/ocs/v2.php/cloud/capabilities?format=json'
 
 /** An API context; with no user it is an anonymous client. */
-async function contextFor(user?: string, password?: string): Promise<APIRequestContext> {
+async function contextFor(
+	user?: string,
+	password?: string,
+): Promise<APIRequestContext> {
 	const headers: Record<string, string> = {
 		'OCS-APIRequest': 'true',
 		Accept: 'application/json',
@@ -98,29 +101,49 @@ test.describe('the platform capability block', () => {
 		expect(block.version.length).toBeGreaterThan(0)
 
 		const versions = block.apiVersions as Array<Record<string, any>>
-		expect(versions.length, 'at least one API version is served').toBeGreaterThan(0)
+		expect(
+			versions.length,
+			'at least one API version is served',
+		).toBeGreaterThan(0)
 		for (const v of versions) {
 			expect(typeof v.version).toBe('string')
-			expect(typeof v.status, `version ${v.version} carries its status`).toBe('string')
+			expect(typeof v.status, `version ${v.version} carries its status`).toBe(
+				'string',
+			)
 		}
 		expect(
 			versions.map((v) => v.version),
 			'the current version is one of the served versions',
 		).toContain(block.currentVersion)
 
-		expect(block.limits.uploadBytes, 'the upload limit is published').toBeGreaterThan(0)
-		expect(block.limits.pageSize.maximum).toBeGreaterThanOrEqual(block.limits.pageSize.default)
+		expect(
+			block.limits.uploadBytes,
+			'the upload limit is published',
+		).toBeGreaterThan(0)
+		expect(block.limits.pageSize.maximum).toBeGreaterThanOrEqual(
+			block.limits.pageSize.default,
+		)
 
-		expect(Array.isArray(block.deepLinks), 'deep link patterns are a list').toBe(true)
-		for (const [name, on] of Object.entries(block.integrations as Record<string, unknown>)) {
+		expect(Array.isArray(block.deepLinks), 'deep link patterns are a list').toBe(
+			true,
+		)
+		for (const [name, on] of Object.entries(
+			block.integrations as Record<string, unknown>,
+		)) {
 			expect(typeof on, `integration ${name} is on or off`).toBe('boolean')
 		}
-		expect(block.integrations.capability, 'the capability integration reports itself on').toBe(true)
+		expect(
+			block.integrations.capability,
+			'the capability integration reports itself on',
+		).toBe(true)
 
 		expect(Array.isArray(block.apps), 'the claiming apps are a list').toBe(true)
 		for (const app of block.apps as Array<Record<string, any>>) {
 			expect(typeof app.id).toBe('string')
-			expect(typeof app.displayName, `app ${app.id} carries a display name`).toBe('string')
+			expect(
+				typeof app.displayName,
+				`app ${app.id} carries a display name`,
+			).toBe('string')
 		}
 	})
 
@@ -128,7 +151,10 @@ test.describe('the platform capability block', () => {
 		const block = await platformBlock(anonymous)
 
 		const res = await admin.get(`${API}/capabilities`)
-		expect(res.ok(), `api capabilities read failed: ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`api capabilities read failed: ${await res.text()}`,
+		).toBeTruthy()
 		const api = await res.json()
 
 		expect(block.currentVersion).toBe(api.currentVersion)
@@ -139,10 +165,12 @@ test.describe('the platform capability block', () => {
 	test('the block names no register', async () => {
 		const listed = await admin.get(`${API}/registers`)
 		expect(listed.ok()).toBeTruthy()
-		const titles = ((await listed.json()).results as Array<Record<string, any>>).map((r) =>
-			String(r.title),
+		const titles = (
+			(await listed.json()).results as Array<Record<string, any>>
+		).map((r) => String(r.title))
+		expect(titles, 'control: the register exists and is listed').toContain(
+			registerTitle,
 		)
-		expect(titles, 'control: the register exists and is listed').toContain(registerTitle)
 
 		for (const ctx of [anonymous, admin]) {
 			const text = JSON.stringify(await platformBlock(ctx))

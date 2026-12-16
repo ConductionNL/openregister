@@ -25,13 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectSource;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExternalDatabaseFailureInterface;
 use RuntimeException;
 use Throwable;
 
 /**
  * Read failure carrying a 502/503 HTTP status for the object-source dispatch.
  */
-class DbalObjectSourceException extends RuntimeException {
+class DbalObjectSourceException extends RuntimeException implements ExternalDatabaseFailureInterface {
 
 	/**
 	 * The HTTP status this failure should surface as (502 or 503).
@@ -64,4 +65,15 @@ class DbalObjectSourceException extends RuntimeException {
 	public function getStatusCode(): int {
 		return $this->statusCode;
 	}//end getStatusCode()
+
+	/**
+	 * What failed against the external database.
+	 *
+	 * @return string Always `read`.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function operation(): string {
+		return 'read';
+	}//end operation()
 }//end class

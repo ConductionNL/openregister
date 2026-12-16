@@ -163,7 +163,8 @@ export function lifecycleTransitions(schema) {
  * @return {object|null}
  */
 function declaredTransitions(schema) {
-	const annotation = schema?.['x-openregister-lifecycle']
+	const annotation =
+		schema?.['x-openregister-lifecycle']
 		?? schema?.configuration?.['x-openregister-lifecycle']
 	const declared = annotation?.transitions
 	if (!declared || typeof declared !== 'object' || Array.isArray(declared)) {
@@ -307,10 +308,12 @@ function packTierLabel(pack, tier) {
  */
 export function selectPolicyPack(packs, jurisdiction) {
 	const wanted = jurisdiction || DEFAULT_JURISDICTION
-	return packs.find((p) => p.jurisdiction === wanted)
+	return (
+		packs.find((p) => p.jurisdiction === wanted)
 		?? packs.find((p) => p.jurisdiction === DEFAULT_JURISDICTION)
 		?? packs[0]
 		?? null
+	)
 }
 
 /**
@@ -369,17 +372,38 @@ export const STATUS_VOCABULARY = Object.freeze(['concept', 'published', 'archive
  * the server's own error comes before the exception's message.
  */
 const FAILURES = {
-	fetchActivities: { fallback: 'Failed to fetch processing activities', serverFirst: false },
-	fetchActivity: { fallback: 'Failed to fetch processing activity', serverFirst: false },
-	createActivity: { fallback: 'Failed to create processing activity', serverFirst: true },
-	updateActivity: { fallback: 'Failed to update processing activity', serverFirst: true },
-	archiveActivity: { fallback: 'Failed to archive processing activity', serverFirst: true },
-	fetchAccountability: { fallback: 'Failed to fetch accountability document', serverFirst: false },
+	fetchActivities: {
+		fallback: 'Failed to fetch processing activities',
+		serverFirst: false,
+	},
+	fetchActivity: {
+		fallback: 'Failed to fetch processing activity',
+		serverFirst: false,
+	},
+	createActivity: {
+		fallback: 'Failed to create processing activity',
+		serverFirst: true,
+	},
+	updateActivity: {
+		fallback: 'Failed to update processing activity',
+		serverFirst: true,
+	},
+	archiveActivity: {
+		fallback: 'Failed to archive processing activity',
+		serverFirst: true,
+	},
+	fetchAccountability: {
+		fallback: 'Failed to fetch accountability document',
+		serverFirst: false,
+	},
 	runAccess: { fallback: 'Failed to run access', serverFirst: true },
 	runErasure: { fallback: 'Failed to run erasure', serverFirst: true },
 	runPortability: { fallback: 'Failed to run portability', serverFirst: true },
 	runRectification: { fallback: 'Failed to run rectification', serverFirst: true },
-	fetchCompliance: { fallback: 'Failed to fetch compliance report', serverFirst: true },
+	fetchCompliance: {
+		fallback: 'Failed to fetch compliance report',
+		serverFirst: true,
+	},
 	fetchCases: { fallback: 'Failed to fetch cases', serverFirst: true },
 	fetchCase: { fallback: 'Failed to fetch case', serverFirst: true },
 	updateCase: { fallback: 'Failed to update case', serverFirst: true },
@@ -389,9 +413,15 @@ const FAILURES = {
 	generateBundle: { fallback: 'Bundle generation failed', serverFirst: true },
 	downloadBundle: { fallback: 'Download failed', serverFirst: true },
 	verifyIdentity: { fallback: 'Identity verification failed', serverFirst: true },
-	escalateRegulator: { fallback: 'Regulator escalation failed', serverFirst: true },
+	escalateRegulator: {
+		fallback: 'Regulator escalation failed',
+		serverFirst: true,
+	},
 	extendDeadline: { fallback: 'Extending the deadline failed', serverFirst: true },
-	fetchActivePolicyPack: { fallback: 'Failed to fetch policy pack', serverFirst: true },
+	fetchActivePolicyPack: {
+		fallback: 'Failed to fetch policy pack',
+		serverFirst: true,
+	},
 }
 
 /**
@@ -467,7 +497,8 @@ export const useAvgStore = defineStore('avg', {
 		 *
 		 * @param {object} state
 		 */
-		getCaseTransitions: (state) => state.caseLifecycle ?? CASE_LIFECYCLE_TRANSITIONS,
+		getCaseTransitions: (state) =>
+			state.caseLifecycle ?? CASE_LIFECYCLE_TRANSITIONS,
 		/**
 		 * @param {object} state
 		 */
@@ -720,7 +751,9 @@ export const useAvgStore = defineStore('avg', {
 		async fetchCaseLifecycle() {
 			try {
 				const response = await axios.get(
-					generateUrl(`/apps/openregister/api/schemas/${encodeURIComponent(CASE_SCHEMA_SLUG)}`),
+					generateUrl(
+						`/apps/openregister/api/schemas/${encodeURIComponent(CASE_SCHEMA_SLUG)}`,
+					),
 				)
 				this.caseLifecycle = lifecycleTransitions(response.data)
 			} catch {

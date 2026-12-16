@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rbac\GrantRuleFit
  * @uses \OCA\OpenRegister\Service\Rbac\HeldRule
  * @uses   \OCA\OpenRegister\Service\Rbac\HeldRule
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GrantRuleFitTest extends TestCase {
 

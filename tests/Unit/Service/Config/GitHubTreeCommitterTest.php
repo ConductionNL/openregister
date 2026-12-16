@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 #[CoversClass(GitHubTreeCommitter::class)]
 #[CoversClass(RepoFilesPublish::class)]
 #[CoversClass(FederatedConfigService::class)]

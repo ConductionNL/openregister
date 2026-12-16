@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\CatalogueScope
  * @uses \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DateHistogramUnionIntervalTest extends TestCase {
 

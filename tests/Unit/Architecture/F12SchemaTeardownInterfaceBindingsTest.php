@@ -4,7 +4,7 @@
  * SchemaDeletionService is reached through SchemaTeardownInterface outside lib/Service.
  *
  * SchemasController and the prune-retired command type against and resolve
- * SchemaTeardownInterface, which ContractBindings aliases to SchemaDeletionService's
+ * SchemaTeardownInterface, which ComplianceServiceBindings aliases to SchemaDeletionService's
  * own shared instance. A missing alias is a runtime 500 no other unit test sees,
  * so the binding is pinned.
  *
@@ -21,9 +21,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\SchemaDeletionService;
-use OCA\OpenRegister\Service\SchemaTeardownInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -47,7 +47,7 @@ final class F12SchemaTeardownInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const BINDINGS = [
-		SchemaTeardownInterface::class => [SchemaDeletionService::class, ContractBindings::class],
+		SchemaTeardownInterface::class => [SchemaDeletionService::class, ComplianceServiceBindings::class],
 	];
 
 	/**

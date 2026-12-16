@@ -162,23 +162,50 @@ describe('reports dashboard failures golden', () => {
 
 describe('reports statistics endpoints (#1372)', () => {
 	it.each([
-		['audit-trail/statistics', '/index.php/apps/openregister/api/v1/dashboard/statistics/audit-trail'],
-		['audit-trail/action-chart-data', '/index.php/apps/openregister/api/v1/dashboard/charts/audit-trail-actions'],
-		['audit-trail/action-distribution', '/index.php/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution'],
-	])('a statistics widget naming %s reads that dashboard endpoint', async (endpoint, url) => {
-		const store = useReportsStore()
-		await store.fetchWidgetData({ dataSource: { mode: 'statistics', endpoint, register: '3', hours: 48 } })
-		expect(axios.get).toHaveBeenCalledWith(url, { params: { registerId: '3', hours: 48 } })
-		expect(Object.keys(store.widgetData)).toEqual([`stats:${endpoint}:3:`])
-	})
+		[
+			'audit-trail/statistics',
+			'/index.php/apps/openregister/api/v1/dashboard/statistics/audit-trail',
+		],
+		[
+			'audit-trail/action-chart-data',
+			'/index.php/apps/openregister/api/v1/dashboard/charts/audit-trail-actions',
+		],
+		[
+			'audit-trail/action-distribution',
+			'/index.php/apps/openregister/api/v1/dashboard/statistics/audit-trail-distribution',
+		],
+	])(
+		'a statistics widget naming %s reads that dashboard endpoint',
+		async (endpoint, url) => {
+			const store = useReportsStore()
+			await store.fetchWidgetData({
+				dataSource: {
+					mode: 'statistics',
+					endpoint,
+					register: '3',
+					hours: 48,
+				},
+			})
+			expect(axios.get).toHaveBeenCalledWith(url, {
+				params: { registerId: '3', hours: 48 },
+			})
+			expect(Object.keys(store.widgetData)).toEqual([`stats:${endpoint}:3:`])
+		},
+	)
 })
 
 describe('reports widget cache keys and statistics query', () => {
 	it.each([
-		[{ mode: 'aggregation', register: 'r', schema: 's', aggregation: 'a' }, 'agg:r:s:a'],
+		[
+			{ mode: 'aggregation', register: 'r', schema: 's', aggregation: 'a' },
+			'agg:r:s:a',
+		],
 		[{ mode: 'graphql', graphqlQuery: '{ q }' }, 'gql:{ q }'],
 		[{ mode: 'statistics', schema: 's' }, 'stats::s'],
-		[{ mode: 'statistics', register: 'r', schema: 's', endpoint: 'x' }, 'stats:x:r:s'],
+		[
+			{ mode: 'statistics', register: 'r', schema: 's', endpoint: 'x' },
+			'stats:x:r:s',
+		],
 		[{ mode: 'odd' }, 'unknown:odd'],
 	])('caches %o under %s', async (dataSource, key) => {
 		const store = useReportsStore()
@@ -188,7 +215,9 @@ describe('reports widget cache keys and statistics query', () => {
 
 	it('sends only the statistics fields a data source sets, in a fixed order', async () => {
 		const store = useReportsStore()
-		await store.fetchWidgetData({ dataSource: { mode: 'statistics', hours: 2, schema: 's', register: 'r' } })
+		await store.fetchWidgetData({
+			dataSource: { mode: 'statistics', hours: 2, schema: 's', register: 'r' },
+		})
 		expect(axios.get).toHaveBeenCalledWith(
 			'/index.php/apps/openregister/api/v1/dashboard/statistics',
 			{ params: { registerId: 'r', schemaId: 's', hours: 2 } },
@@ -197,7 +226,16 @@ describe('reports widget cache keys and statistics query', () => {
 
 	it('encodes each part of an aggregation URL', async () => {
 		const store = useReportsStore()
-		await store.fetchWidgetData({ dataSource: { mode: 'aggregation', register: 'r 1', schema: 's/2', aggregation: 'a' } })
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/objects/aggregations/r%201/s%2F2/a')
+		await store.fetchWidgetData({
+			dataSource: {
+				mode: 'aggregation',
+				register: 'r 1',
+				schema: 's/2',
+				aggregation: 'a',
+			},
+		})
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/objects/aggregations/r%201/s%2F2/a',
+		)
 	})
 })

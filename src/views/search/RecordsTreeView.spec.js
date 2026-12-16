@@ -12,10 +12,14 @@ import axios from '@nextcloud/axios'
 import RecordsTreeView from './RecordsTreeView.vue'
 import { rememberBranches } from '../../services/recordsTree.js'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({
 	__esModule: true,
-	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (m, key) => String(params[key])),
+	generateUrl: (url, params = {}) =>
+		'/index.php' + url.replace(/\{(\w+)\}/g, (m, key) => String(params[key])),
 }))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
@@ -24,10 +28,22 @@ jest.mock('@nextcloud/l10n', () => ({
 }))
 jest.mock(
 	'@nextcloud/vue',
-	() => new Proxy({ __esModule: true }, { get: (target, prop) => (prop in target ? target[prop] : { name: String(prop), render: () => null }) }),
+	() =>
+		new Proxy(
+			{ __esModule: true },
+			{
+				get: (target, prop) =>
+					prop in target
+						? target[prop]
+						: { name: String(prop), render: () => null },
+			},
+		),
 )
 
-const SCHEMA = { id: 7, configuration: { 'x-openregister-hierarchy': { parent: 'parentDepartment' } } }
+const SCHEMA = {
+	id: 7,
+	configuration: { 'x-openregister-hierarchy': { parent: 'parentDepartment' } },
+}
 
 /**
  * A plain context with the component's props, data, computed getters and methods.
@@ -36,7 +52,14 @@ const SCHEMA = { id: 7, configuration: { 'x-openregister-hierarchy': { parent: '
  * @return {object} The context.
  */
 function context(props = {}) {
-	const ctx = { register: 3, schema: SCHEMA, config: { labelField: 'name' }, viewKey: 'v1', ...props, $emit: jest.fn() }
+	const ctx = {
+		register: 3,
+		schema: SCHEMA,
+		config: { labelField: 'name' },
+		viewKey: 'v1',
+		...props,
+		$emit: jest.fn(),
+	}
 	Object.assign(ctx, RecordsTreeView.data.call(ctx))
 	for (const [name, fn] of Object.entries(RecordsTreeView.methods)) {
 		ctx[name] = fn.bind(ctx)
@@ -54,7 +77,9 @@ function context(props = {}) {
  * @return {void}
  */
 function answer(pick) {
-	axios.get.mockImplementation((url, { params }) => Promise.resolve({ data: { results: pick(params) } }))
+	axios.get.mockImplementation((url, { params }) =>
+		Promise.resolve({ data: { results: pick(params) } }),
+	)
 }
 
 const ROOTS = [{ '@self': { id: 'd1', childCount: 1 }, name: 'Gemeente' }]
@@ -73,14 +98,21 @@ describe('RecordsTreeView', () => {
 		await ctx.start()
 
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/objects/3/7', {
-			params: { _roots: true, _childCount: true, _limit: 50, _page: 1 },
-		})
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/objects/3/7',
+			{
+				params: { _roots: true, _childCount: true, _limit: 50, _page: 1 },
+			},
+		)
 		expect(ctx.nodes.map((node) => node.label)).toEqual(['Gemeente'])
 	})
 
 	it('appends a later page of roots and knows a full page may have more', async () => {
-		const page = (prefix, count) => Array.from({ length: count }, (_, i) => ({ '@self': { id: `${prefix}${i}`, childCount: 0 }, name: `${prefix}${i}` }))
+		const page = (prefix, count) =>
+			Array.from({ length: count }, (_, i) => ({
+				'@self': { id: `${prefix}${i}`, childCount: 0 },
+				name: `${prefix}${i}`,
+			}))
 		answer((params) => (params._page === 1 ? page('a', 50) : page('b', 2)))
 		const ctx = context()
 
@@ -102,10 +134,20 @@ describe('RecordsTreeView', () => {
 		await ctx.start()
 
 		await ctx.onExpandedIds(['d1'])
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/v1/objects/3/7', {
-			params: { parentDepartment: 'd1', _childCount: true, _limit: 50, _page: 1 },
-		})
-		expect(ctx.nodes[0].children.map((node) => node.label)).toEqual(['Sociaal domein'])
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/openregister/api/v1/objects/3/7',
+			{
+				params: {
+					parentDepartment: 'd1',
+					_childCount: true,
+					_limit: 50,
+					_page: 1,
+				},
+			},
+		)
+		expect(ctx.nodes[0].children.map((node) => node.label)).toEqual([
+			'Sociaal domein',
+		])
 
 		await ctx.onExpandedIds([])
 		await ctx.onExpandedIds(['d1'])
@@ -132,7 +174,9 @@ describe('RecordsTreeView', () => {
 		await back.start()
 
 		expect(back.expandedIds).toEqual(['d1'])
-		expect(back.nodes[0].children.map((node) => node.label)).toEqual(['Sociaal domein'])
+		expect(back.nodes[0].children.map((node) => node.label)).toEqual([
+			'Sociaal domein',
+		])
 	})
 
 	it('asks nothing for a schema without a hierarchy', async () => {

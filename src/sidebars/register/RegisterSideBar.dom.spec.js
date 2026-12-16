@@ -18,9 +18,17 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one, many, count) => (count === 1 ? one : many),
 }))
 jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn() }))
-jest.mock('../../services/formatBytes.js', () => ({ __esModule: true, default: (bytes) => `${bytes} B` }))
-jest.mock('../../services/registerOas.js', () => ({ downloadRegisterOas: jest.fn(), viewRegisterOas: jest.fn() }))
-jest.mock('../../views/register/activeRegister.js', () => ({ findActiveRegister: () => mockActive.register }))
+jest.mock('../../services/formatBytes.js', () => ({
+	__esModule: true,
+	default: (bytes) => `${bytes} B`,
+}))
+jest.mock('../../services/registerOas.js', () => ({
+	downloadRegisterOas: jest.fn(),
+	viewRegisterOas: jest.fn(),
+}))
+jest.mock('../../views/register/activeRegister.js', () => ({
+	findActiveRegister: () => mockActive.register,
+}))
 jest.mock('../../modals/register/EditRegisterFormDialog.vue', () => ({
 	name: 'EditRegisterFormDialog',
 	props: ['item', 'withLanguages', 'afterSave'],
@@ -35,13 +43,23 @@ jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 jest.mock('vue', () => ({ ...jest.requireActual('vue'), ...mockLibrary() }))
 jest.mock('../../store/store.js', () => ({
 	dashboardStore: { fetchRegisters: jest.fn(), calculateSizes: jest.fn() },
-	navigationStore: { sidebarState: { register: true }, setSidebarState: jest.fn(), setModal: jest.fn() },
-	registerStore: { getActiveTab: 'stats-tab', setActiveTab: jest.fn(), setSchemaItem: jest.fn() },
+	navigationStore: {
+		sidebarState: { register: true },
+		setSidebarState: jest.fn(),
+		setModal: jest.fn(),
+	},
+	registerStore: {
+		getActiveTab: 'stats-tab',
+		setActiveTab: jest.fn(),
+		setSchemaItem: jest.fn(),
+	},
 	schemaStore: { setSchemaItem: jest.fn() },
 	objectStore: {},
 }))
 
-const { dashboardStore, navigationStore, registerStore } = jest.requireMock('../../store/store.js')
+const { dashboardStore, navigationStore, registerStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * Stand-ins that render every slot, so the template's handlers are reachable.
@@ -60,29 +78,76 @@ function mockLibrary() {
 				return h('aside', slots(this))
 			},
 		},
-		NcAppSidebarTab: { name: 'NcAppSidebarTab', props: ['id', 'name', 'order'], render() { return h('div', slots(this)) } },
-		NcActions: { name: 'NcActions', props: ['primary', 'menuName'], render() { return h('div', slots(this)) } },
+		NcAppSidebarTab: {
+			name: 'NcAppSidebarTab',
+			props: ['id', 'name', 'order'],
+			render() {
+				return h('div', slots(this))
+			},
+		},
+		NcActions: {
+			name: 'NcActions',
+			props: ['primary', 'menuName'],
+			render() {
+				return h('div', slots(this))
+			},
+		},
 		NcActionButton: {
 			name: 'NcActionButton',
 			props: ['closeAfterClick'],
 			emits: ['click'],
 			render() {
-				return h('button', { class: 'action', onClick: () => this.$emit('click') }, slots(this))
+				return h(
+					'button',
+					{ class: 'action', onClick: () => this.$emit('click') },
+					slots(this),
+				)
 			},
 		},
 		NcButton: {
 			name: 'NcButton',
 			emits: ['click'],
 			render() {
-				return h('button', { class: 'plain', onClick: () => this.$emit('click') }, slots(this))
+				return h(
+					'button',
+					{ class: 'plain', onClick: () => this.$emit('click') },
+					slots(this),
+				)
 			},
 		},
-		NcEmptyContent: { name: 'NcEmptyContent', props: ['title', 'icon'], render() { return h('div', slots(this)) } },
-		CnItemCard: { name: 'CnItemCard', props: ['title', 'icon'], render() { return h('article', slots(this)) } },
-		CnKpiGrid: { name: 'CnKpiGrid', props: ['columns'], render() { return h('div', slots(this)) } },
+		NcEmptyContent: {
+			name: 'NcEmptyContent',
+			props: ['title', 'icon'],
+			render() {
+				return h('div', slots(this))
+			},
+		},
+		CnItemCard: {
+			name: 'CnItemCard',
+			props: ['title', 'icon'],
+			render() {
+				return h('article', slots(this))
+			},
+		},
+		CnKpiGrid: {
+			name: 'CnKpiGrid',
+			props: ['columns'],
+			render() {
+				return h('div', slots(this))
+			},
+		},
 		CnStatsBlock: {
 			name: 'CnStatsBlock',
-			props: ['title', 'count', 'countLabel', 'icon', 'variant', 'horizontal', 'showZeroCount', 'breakdown'],
+			props: [
+				'title',
+				'count',
+				'countLabel',
+				'icon',
+				'variant',
+				'horizontal',
+				'showZeroCount',
+				'breakdown',
+			],
 			render: () => null,
 		},
 	}
@@ -100,14 +165,23 @@ function mountFor(register) {
 		global: {
 			mocks: { $route: { params: {} } },
 			stubs: {
-				Pencil: true, Calculator: true, Download: true, ApiIcon: true,
-				ChartBar: true, FileCodeOutline: true, DotsHorizontal: true,
+				Pencil: true,
+				Calculator: true,
+				Download: true,
+				ApiIcon: true,
+				ChartBar: true,
+				FileCodeOutline: true,
+				DotsHorizontal: true,
 			},
 		},
 	})
 }
 
-const STATS = { objects: { total: 3, size: 10, invalid: 0, deleted: 0, locked: 0 }, logs: { total: 0, size: 0 }, files: { total: 0, size: 0 } }
+const STATS = {
+	objects: { total: 3, size: 10, invalid: 0, deleted: 0, locked: 0 },
+	logs: { total: 0, size: 0 },
+	files: { total: 0, size: 0 },
+}
 
 beforeEach(() => jest.clearAllMocks())
 
@@ -136,7 +210,12 @@ describe('RegisterSideBar rendered', () => {
 	})
 
 	it('opens the edit dialog from an empty schema list', async () => {
-		const wrapper = mountFor({ id: 7, title: 'Zaken', schemas: [], stats: STATS })
+		const wrapper = mountFor({
+			id: 7,
+			title: 'Zaken',
+			schemas: [],
+			stats: STATS,
+		})
 
 		await wrapper.find('button.plain').trigger('click')
 
@@ -144,14 +223,22 @@ describe('RegisterSideBar rendered', () => {
 	})
 
 	it('hands the open state to the navigation store and the tab to the register store', async () => {
-		const wrapper = mountFor({ id: 7, title: 'Zaken', schemas: [], stats: STATS })
+		const wrapper = mountFor({
+			id: 7,
+			title: 'Zaken',
+			schemas: [],
+			stats: STATS,
+		})
 		const sidebar = wrapper.findComponent({ name: 'NcAppSidebar' })
 
 		expect(sidebar.props('modelValue')).toBe('stats-tab')
 		sidebar.vm.$emit('update:open', false)
 		sidebar.vm.$emit('update:modelValue', 'schemas-tab')
 
-		expect(navigationStore.setSidebarState).toHaveBeenCalledWith('register', false)
+		expect(navigationStore.setSidebarState).toHaveBeenCalledWith(
+			'register',
+			false,
+		)
 		expect(registerStore.setActiveTab).toHaveBeenCalledWith('schemas-tab')
 	})
 
@@ -159,7 +246,14 @@ describe('RegisterSideBar rendered', () => {
 		const wrapper = mountFor({
 			id: 7,
 			title: 'Zaken',
-			schemas: [{ id: 1, title: 'Zaak', stats: { objects: { total: 4, size: 2048 } } }, { id: 2, title: 'Besluit' }],
+			schemas: [
+				{
+					id: 1,
+					title: 'Zaak',
+					stats: { objects: { total: 4, size: 2048 } },
+				},
+				{ id: 2, title: 'Besluit' },
+			],
 			stats: STATS,
 		})
 		const cards = wrapper.findAllComponents({ name: 'CnItemCard' })
@@ -167,7 +261,10 @@ describe('RegisterSideBar rendered', () => {
 		expect(cards.map((card) => card.props('title'))).toEqual(['Zaak', 'Besluit'])
 		await cards[1].find('button.action').trigger('click')
 
-		expect(registerStore.setSchemaItem).toHaveBeenCalledWith({ id: 2, title: 'Besluit' })
+		expect(registerStore.setSchemaItem).toHaveBeenCalledWith({
+			id: 2,
+			title: 'Besluit',
+		})
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editSchema')
 	})
 })

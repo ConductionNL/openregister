@@ -137,4 +137,18 @@ final class ODataQueryTranslatorTest extends TestCase {
 
 		$this->translator()->translate(params: $params);
 	}
+
+	/**
+	 * `$select` may name a property or a metadata column; a property shadows the metadata column of its name.
+	 *
+	 * @return void
+	 */
+	public function testSelectableNamesAreThePropertiesAndTheUnshadowedMetadataColumns(): void {
+		$translator = $this->translator();
+
+		$this->assertTrue($translator->isSelectable(name: 'status'));
+		$this->assertTrue($translator->isSelectable(name: 'owner'));
+		$this->assertTrue($translator->isSelectable(name: 'created'));
+		$this->assertFalse($translator->isSelectable(name: 'onbekend'));
+	}
 }//end class

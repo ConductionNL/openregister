@@ -32,7 +32,10 @@ const API = '/index.php/apps/openregister/api'
 const RUN = Math.random().toString(36).slice(2, 10)
 
 /** An API context signed in as one user, without a session cookie that would override it. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -52,35 +55,51 @@ test.describe('a read entry names its rule', () => {
 	let registerId: string
 	let schemaId: string
 	let uuid: string
-	let entry: { id: number, ruleDigest: string, ruleVersion: string }
+	let entry: { id: number; ruleDigest: string; ruleVersion: string }
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 		reader = await contextFor(READER, READER_PASS)
 
 		const schema = await admin.post(`${API}/schemas`, {
-			data: { title: `Read rule ${RUN}`, slug: `readrule${RUN}`, properties: { titel: { type: 'string' } }, authorization: { read: [GROUP] } },
+			data: {
+				title: `Read rule ${RUN}`,
+				slug: `readrule${RUN}`,
+				properties: { titel: { type: 'string' } },
+				authorization: { read: [GROUP] },
+			},
 		})
 		expect(schema.ok(), await schema.text()).toBe(true)
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Read rule ${RUN}`, slug: `readruleregister${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Read rule ${RUN}`,
+				slug: `readruleregister${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'Losliggende stoeptegel' } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: 'Losliggende stoeptegel' },
+		})
 		expect(record.status(), await record.text()).toBe(201)
 		uuid = (await record.json())['@self'].id
 
-		const read = await reader.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const read = await reader.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect(read.status(), await read.text()).toBe(200)
 
 		const entries = await admin.get(`${API}/audit-trails?action=read&_limit=100`)
 		expect(entries.ok()).toBe(true)
-		entry = ((await entries.json()).results || []).find((row: { objectUuid: string, user: string }) => row.objectUuid === uuid && row.user === READER)
-		expect(entry, 'the reader\'s read entry').toBeTruthy()
+		entry = ((await entries.json()).results || []).find(
+			(row: { objectUuid: string; user: string }) =>
+				row.objectUuid === uuid && row.user === READER,
+		)
+		expect(entry, "the reader's read entry").toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -99,14 +118,21 @@ test.describe('a read entry names its rule', () => {
 	})
 
 	test('the entry carries the digest of the matched rule and the schema version', () => {
-		expect(entry.ruleDigest).toBe(createHash('sha256').update(JSON.stringify(GROUP)).digest('hex'))
+		expect(entry.ruleDigest).toBe(
+			createHash('sha256').update(JSON.stringify(GROUP)).digest('hex'),
+		)
 		expect(entry.ruleVersion).toBeTruthy()
 	})
 
-	test('the audit trail detail shows the rule digest and version', async ({ page }) => {
+	test('the audit trail detail shows the rule digest and version', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/audit-trails')
 
-		const row = page.locator('tr', { hasText: READER }).filter({ hasText: /read/i }).first()
+		const row = page
+			.locator('tr', { hasText: READER })
+			.filter({ hasText: /read/i })
+			.first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.getByRole('button').last().click()
 		await page.getByRole('menuitem', { name: 'View details' }).click()
@@ -114,7 +140,11 @@ test.describe('a read entry names its rule', () => {
 		const dialog = page.getByRole('dialog', { name: 'Audit trail details' })
 		await expect(dialog).toBeVisible()
 		await expect(dialog).toContainText(String(entry.id))
-		await expect(dialog.locator('.detail-item', { hasText: 'Rule Digest' })).toContainText(entry.ruleDigest)
-		await expect(dialog.locator('.detail-item', { hasText: 'Rule Version' })).toContainText(entry.ruleVersion)
+		await expect(
+			dialog.locator('.detail-item', { hasText: 'Rule Digest' }),
+		).toContainText(entry.ruleDigest)
+		await expect(
+			dialog.locator('.detail-item', { hasText: 'Rule Version' }),
+		).toContainText(entry.ruleVersion)
 	})
 })

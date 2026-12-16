@@ -19,7 +19,9 @@
 function schemasByIdentifier(schemas) {
 	const byIdentifier = new Map()
 	for (const schema of schemas) {
-		for (const key of [schema?.uuid, schema?.slug, schema?.id].filter(isIdentifier)) {
+		for (const key of [schema?.uuid, schema?.slug, schema?.id].filter(
+			isIdentifier,
+		)) {
 			byIdentifier.set(String(key), schema)
 		}
 	}

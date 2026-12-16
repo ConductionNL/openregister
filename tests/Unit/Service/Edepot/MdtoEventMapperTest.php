@@ -17,6 +17,7 @@ use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\TrailQueryInterface;
 use OCA\OpenRegister\Service\Edepot\MdtoEventMapper;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -158,6 +159,15 @@ class MdtoEventMapperTest extends TestCase {
 		$this->logger->expects($this->once())->method('warning');
 
 		$this->assertSame([], $this->mapper->forObject($this->objectEntity(uuid: 'obj-1')));
+	}
+
+	/**
+	 * The event history is read through the Core trail-query port, not the audit mapper type.
+	 */
+	public function testReadsTheTrailThroughTheCorePort(): void {
+		$property = new \ReflectionProperty(MdtoEventMapper::class, 'auditTrailMapper');
+
+		$this->assertSame(TrailQueryInterface::class, (string)$property->getType());
 	}
 
 	/**

@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Enabled unless an administrator stored "false"; stored as "true" or "false".
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper\AccentFoldingSetting
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AccentFoldingSettingTest extends TestCase {
 

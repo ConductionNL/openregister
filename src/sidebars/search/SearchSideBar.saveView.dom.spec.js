@@ -11,7 +11,10 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 // OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
 beforeEach(() => {
 	showError.mockClear()
@@ -32,19 +35,24 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	},
 }))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => (vars ? text.replace('{error}', vars.error) : text),
+	translate: (app, text, vars) =>
+		vars ? text.replace('{error}', vars.error) : text,
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue-material-design-icons/CogOutline.vue', () => mockStub('CogOutline'))
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => mockStub('ContentSaveOutline'))
+jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () =>
+	mockStub('ContentSaveOutline'),
+)
 jest.mock('vue-material-design-icons/Delete.vue', () => mockStub('Delete'))
 jest.mock('vue-material-design-icons/Filter.vue', () => mockStub('Filter'))
 jest.mock('vue-material-design-icons/Magnify.vue', () => mockStub('Magnify'))
 jest.mock('vue-material-design-icons/Pencil.vue', () => mockStub('Pencil'))
 jest.mock('vue-material-design-icons/Star.vue', () => mockStub('Star'))
 jest.mock('vue-material-design-icons/StarOutline.vue', () => mockStub('StarOutline'))
-jest.mock('vue-material-design-icons/ViewDashboardOutline.vue', () => mockStub('ViewDashboardOutline'))
+jest.mock('vue-material-design-icons/ViewDashboardOutline.vue', () =>
+	mockStub('ViewDashboardOutline'),
+)
 jest.mock('../../modals/view/DeleteView.vue', () => mockStub('DeleteView'))
 jest.mock('../../modals/view/EditView.vue', () => mockStub('EditView'))
 jest.mock('../../store/store.js', () => ({}))
@@ -88,12 +96,15 @@ function mockStub(name) {
 			const attrs = {}
 			for (const [key, value] of Object.entries(this.$attrs)) {
 				if (key === 'onClick') attrs.onClick = value
-				else if (!/^on[A-Z]/.test(key) && typeof value !== 'object') attrs[key] = value
+				else if (!/^on[A-Z]/.test(key) && typeof value !== 'object')
+					attrs[key] = value
 			}
 			return h(
 				`x-${name}`,
 				attrs,
-				Object.keys(this.$slots).map((slot) => this.$slots[slot]({ title: 'Pets', description: 'All pets' })),
+				Object.keys(this.$slots).map((slot) =>
+					this.$slots[slot]({ title: 'Pets', description: 'All pets' }),
+				),
 			)
 		},
 	}
@@ -102,7 +113,7 @@ function mockStub(name) {
 /**
  * Anything at all: the store parts these tests do not read.
  */
-const anything = new Proxy(function() {}, {
+const anything = new Proxy(function () {}, {
 	get(target, key) {
 		if (key === Symbol.toPrimitive) return () => ''
 		if (key === Symbol.iterator) return [][Symbol.iterator].bind([])
@@ -129,7 +140,13 @@ function lenient(fields) {
 	})
 }
 
-const ACTIVE = { id: 7, name: 'My pets', description: 'Mine', isPublic: true, isDefault: false }
+const ACTIVE = {
+	id: 7,
+	name: 'My pets',
+	description: 'Mine',
+	isPublic: true,
+	isDefault: false,
+}
 
 /**
  * Mount the sidebar without its mount hook, watching only the active view and
@@ -141,7 +158,10 @@ const ACTIVE = { id: 7, name: 'My pets', description: 'Mine', isPublic: true, is
  * @return {Promise<object>} The wrapper
  */
 async function sidebar({ store = {}, state = {} } = {}) {
-	stores.navigationStore = lenient({ sidebarState: { search: true }, setSidebarState: jest.fn() })
+	stores.navigationStore = lenient({
+		sidebarState: { search: true },
+		setSidebarState: jest.fn(),
+	})
 	stores.objectStore = lenient({
 		searchParams: { _search: 'cats', filters: { colour: ['black'] } },
 		updateSearchParams: jest.fn(),
@@ -183,7 +203,9 @@ async function sidebar({ store = {}, state = {} } = {}) {
  * @return {object} The button
  */
 function saveButton(wrapper, text) {
-	return wrapper.findAll('.saveViewSection x-NcButton').find((node) => node.text() === text)
+	return wrapper
+		.findAll('.saveViewSection x-NcButton')
+		.find((node) => node.text() === text)
 }
 
 /**
@@ -211,15 +233,25 @@ describe('search sidebar save-view section', () => {
 	it('locks saving and explains why until a register and schema are picked', async () => {
 		const wrapper = await sidebar()
 
-		expect(saveButton(wrapper, 'Save current search as view').attributes('disabled')).toBe('true')
-		expect(wrapper.find('.saveViewHint').text()).toBe('Select registers and schemas to save a view')
+		expect(
+			saveButton(wrapper, 'Save current search as view').attributes(
+				'disabled',
+			),
+		).toBe('true')
+		expect(wrapper.find('.saveViewHint').text()).toBe(
+			'Select registers and schemas to save a view',
+		)
 	})
 
 	it('opens the form, requires a name once touched and cancels', async () => {
 		const wrapper = await sidebar({ state: SCOPE })
 
 		expect(wrapper.find('.saveViewHint').exists()).toBe(false)
-		expect(saveButton(wrapper, 'Save current search as view').attributes('disabled')).toBe('false')
+		expect(
+			saveButton(wrapper, 'Save current search as view').attributes(
+				'disabled',
+			),
+		).toBe('false')
 
 		await saveButton(wrapper, 'Save current search as view').trigger('click')
 
@@ -229,7 +261,9 @@ describe('search sidebar save-view section', () => {
 		nameField(wrapper).vm.$emit('blur')
 		await flushPromises()
 
-		expect(nameField(wrapper).attributes('helpertext')).toBe('View name is required')
+		expect(nameField(wrapper).attributes('helpertext')).toBe(
+			'View name is required',
+		)
 		expect(nameField(wrapper).attributes('error')).toBe('true')
 
 		await saveButton(wrapper, 'Cancel').trigger('click')
@@ -247,7 +281,10 @@ describe('search sidebar save-view section', () => {
 		await flushPromises()
 		expect(saveButton(wrapper, 'Save').attributes('disabled')).toBe('false')
 
-		nameField(wrapper).vm.$emit('keyup', new KeyboardEvent('keyup', { key: 'Enter' }))
+		nameField(wrapper).vm.$emit(
+			'keyup',
+			new KeyboardEvent('keyup', { key: 'Enter' }),
+		)
 		await flushPromises()
 
 		expect(wrapper.vm.viewsStore.createView).toHaveBeenCalledWith({
@@ -267,35 +304,58 @@ describe('search sidebar save-view section', () => {
 
 	it('saves the presentation chosen in the form and resets it afterwards', async () => {
 		const board = { viewType: 'kanban', kanban: { groupByField: 'status' } }
-		const wrapper = await sidebar({ state: { ...SCOPE, showSaveForm: true, viewName: 'Board' } })
+		const wrapper = await sidebar({
+			state: { ...SCOPE, showSaveForm: true, viewName: 'Board' },
+		})
 		wrapper.vm.viewsStore.createView.mockResolvedValue({ id: 10, name: 'Board' })
 
-		wrapper.findComponent({ name: 'CnViewPresentationPicker' }).vm.$emit('input', board)
+		wrapper
+			.findComponent({ name: 'CnViewPresentationPicker' })
+			.vm.$emit('input', board)
 		await flushPromises()
 		await saveButton(wrapper, 'Save').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.vm.viewsStore.createView).toHaveBeenCalledWith(expect.objectContaining({ name: 'Board', presentation: board }))
+		expect(wrapper.vm.viewsStore.createView).toHaveBeenCalledWith(
+			expect.objectContaining({ name: 'Board', presentation: board }),
+		)
 		expect(wrapper.vm.viewPresentation).toEqual({ viewType: 'table' })
 		expect(wrapper.vm.viewPresentationErrors).toEqual({})
 	})
 
 	it('keeps a refused presentation in the form, under the field it names', async () => {
-		const wrapper = await sidebar({ state: { ...SCOPE, showSaveForm: true, viewName: 'Board' } })
-		const refusal = 'presentation.kanban.groupByField: "notes" is not a choice field'
-		wrapper.vm.viewsStore.createView.mockRejectedValue(Object.assign(new Error('Bad request'), { body: { error: refusal } }))
+		const wrapper = await sidebar({
+			state: { ...SCOPE, showSaveForm: true, viewName: 'Board' },
+		})
+		const refusal =
+			'presentation.kanban.groupByField: "notes" is not a choice field'
+		wrapper.vm.viewsStore.createView.mockRejectedValue(
+			Object.assign(new Error('Bad request'), { body: { error: refusal } }),
+		)
 
-		wrapper.findComponent({ name: 'CnViewPresentationPicker' }).vm.$emit('input', { viewType: 'kanban', kanban: { groupByField: 'notes' } })
+		wrapper
+			.findComponent({ name: 'CnViewPresentationPicker' })
+			.vm.$emit('input', {
+				viewType: 'kanban',
+				kanban: { groupByField: 'notes' },
+			})
 		await flushPromises()
 		await saveButton(wrapper, 'Save').trigger('click')
 		await flushPromises()
 
 		expect(wrapper.find('.saveViewForm').exists()).toBe(true)
-		expect(wrapper.vm.viewPresentationErrors).toEqual({ 'kanban.groupByField': refusal })
-		expect(wrapper.findComponent({ name: 'CnViewPresentationPicker' }).vm.$attrs.errors).toEqual({ 'kanban.groupByField': refusal })
+		expect(wrapper.vm.viewPresentationErrors).toEqual({
+			'kanban.groupByField': refusal,
+		})
+		expect(
+			wrapper.findComponent({ name: 'CnViewPresentationPicker' }).vm.$attrs
+				.errors,
+		).toEqual({ 'kanban.groupByField': refusal })
 
 		// Choosing again clears the refusal.
-		wrapper.findComponent({ name: 'CnViewPresentationPicker' }).vm.$emit('input', { viewType: 'table' })
+		wrapper
+			.findComponent({ name: 'CnViewPresentationPicker' })
+			.vm.$emit('input', { viewType: 'table' })
 		await flushPromises()
 		expect(wrapper.vm.viewPresentationErrors).toEqual({})
 	})
@@ -304,7 +364,10 @@ describe('search sidebar save-view section', () => {
 		const wrapper = await sidebar({ state: SCOPE })
 		wrapper.vm.viewsStore.activeView = ACTIVE
 		await flushPromises()
-		wrapper.vm.viewsStore.updateView.mockResolvedValue({ ...ACTIVE, name: 'Our pets' })
+		wrapper.vm.viewsStore.updateView.mockResolvedValue({
+			...ACTIVE,
+			name: 'Our pets',
+		})
 
 		expect(nameField(wrapper).attributes('modelvalue')).toBe('My pets')
 
@@ -313,11 +376,14 @@ describe('search sidebar save-view section', () => {
 		await saveButton(wrapper, 'Save').trigger('click')
 		await flushPromises()
 
-		expect(wrapper.vm.viewsStore.updateView).toHaveBeenCalledWith(7, expect.objectContaining({
-			name: 'Our pets',
-			description: 'Mine',
-			isPublic: true,
-		}))
+		expect(wrapper.vm.viewsStore.updateView).toHaveBeenCalledWith(
+			7,
+			expect.objectContaining({
+				name: 'Our pets',
+				description: 'Mine',
+				isPublic: true,
+			}),
+		)
 		expect(showSuccess).toHaveBeenCalledWith('View updated successfully!')
 	})
 
@@ -376,21 +442,32 @@ describe('search sidebar events', () => {
 		index.vm.$emit('columnsChange', ['name', 'size'])
 		await flushPromises()
 
-		expect(stores.navigationStore.setSidebarState).toHaveBeenCalledWith('search', false)
-		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(1, { _search: '  black   cat ' })
+		expect(stores.navigationStore.setSidebarState).toHaveBeenCalledWith(
+			'search',
+			false,
+		)
+		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(1, {
+			_search: '  black   cat ',
+		})
 		expect(wrapper.vm.searchTerms).toEqual(['black', 'cat'])
 		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(2, {
 			filters: { colour: ['black'], size: ['small'] },
 		})
 		expect(wrapper.vm.facetFilters).toEqual({ size: ['small'] })
 		expect(stores.objectStore.refetchSearchCollection).toHaveBeenCalledTimes(2)
-		expect(stores.objectStore.setSearchVisibleColumns).toHaveBeenCalledWith(['name', 'size'])
+		expect(stores.objectStore.setSearchVisibleColumns).toHaveBeenCalledWith([
+			'name',
+			'size',
+		])
 	})
 
 	it('expands each schema the first time it is selected', async () => {
 		const wrapper = await sidebar()
 
-		await wrapper.setData({ selectedSchemas: [2], expandedSchemas: { 3: false } })
+		await wrapper.setData({
+			selectedSchemas: [2],
+			expandedSchemas: { 3: false },
+		})
 		await flushPromises()
 
 		expect(wrapper.vm.expandedSchemas).toEqual({ 2: true, 3: false })

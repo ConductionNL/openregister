@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
  * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FileTextControllerProfileTest extends TestCase {
 

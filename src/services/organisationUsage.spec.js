@@ -22,15 +22,24 @@ describe('organisationUsage', () => {
 
 	it('claims a share only for a limit with a measured usage', () => {
 		expect(usageShare(oostwold, 'objects')).toBeCloseTo(0.922)
-		expect(usageShare({ quota: { objects: 0 }, usage: { objects: 5 } }, 'objects')).toBeNull()
-		expect(usageShare({ quota: { objects: 10 }, usage: { objects: null } }, 'objects')).toBeNull()
+		expect(
+			usageShare({ quota: { objects: 0 }, usage: { objects: 5 } }, 'objects'),
+		).toBeNull()
+		expect(
+			usageShare(
+				{ quota: { objects: 10 }, usage: { objects: null } },
+				'objects',
+			),
+		).toBeNull()
 	})
 
 	it('reports the highest share, leaving out the hourly request count', () => {
 		expect(quotaPercent(oostwold)).toBe(92)
 		expect(quotaPercent({ quota: { users: 10 }, usage: { users: 3 } })).toBe(30)
 		expect(quotaPercent({ quota: {}, usage: { users: 3 } })).toBeNull()
-		expect(quotaPercent({ quota: { requests: 10 }, usage: { requests: 10 } })).toBeNull()
+		expect(
+			quotaPercent({ quota: { requests: 10 }, usage: { requests: 10 } }),
+		).toBeNull()
 	})
 
 	it('measures only an organisation with a record or storage quota', () => {
@@ -40,18 +49,28 @@ describe('organisationUsage', () => {
 	})
 
 	it('lists the limited quotas in panel order with the measured use', () => {
-		const lines = usageLines({ quota: { users: 50, objects: 100, storage: 0 }, usage: { users: 4, objects: null } })
+		const lines = usageLines({
+			quota: { users: 50, objects: 100, storage: 0 },
+			usage: { users: 4, objects: null },
+		})
 		expect(lines.map((line) => line.kind)).toEqual(['objects', 'users'])
 		expect(lines[0]).toMatchObject({ used: null, limit: 100, share: null })
 		expect(lines[1]).toMatchObject({ used: 4, limit: 50 })
 	})
 
 	it('reads the usage block of the single read and survives a failure', async () => {
-		const ok = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ organisation: { usage: { objects: 7 } } }) })
+		const ok = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({ organisation: { usage: { objects: 7 } } }),
+		})
 		await expect(fetchMeasuredUsage('a b', ok)).resolves.toEqual({ objects: 7 })
 		expect(ok.mock.calls[0][0]).toContain('/api/organisations/a%20b')
-		await expect(fetchMeasuredUsage('x', jest.fn().mockResolvedValue({ ok: false }))).resolves.toBeNull()
-		await expect(fetchMeasuredUsage('x', jest.fn().mockRejectedValue(new Error('down')))).resolves.toBeNull()
+		await expect(
+			fetchMeasuredUsage('x', jest.fn().mockResolvedValue({ ok: false })),
+		).resolves.toBeNull()
+		await expect(
+			fetchMeasuredUsage('x', jest.fn().mockRejectedValue(new Error('down'))),
+		).resolves.toBeNull()
 	})
 })
 

@@ -47,8 +47,8 @@ async function section(pushStatus, vapid) {
 	return wrapper
 }
 
-function CONFIGURED () {
-  return Promise.resolve({ data: { configured: true, publicKey: 'BPubKey' } })
+function CONFIGURED() {
+	return Promise.resolve({ data: { configured: true, publicKey: 'BPubKey' } })
 }
 const CONFIGURED_NO_KEY = () => Promise.resolve({ data: { configured: true } })
 const NOT_CONFIGURED = () => Promise.resolve({ data: { configured: false } })

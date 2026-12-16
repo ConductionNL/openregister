@@ -25,17 +25,18 @@ jest.mock('vue-material-design-icons/CubeOutline.vue', () => ({
 	default: {
 		name: 'CubeOutline',
 		props: ['size', 'disableMenu'],
-		template: '<i class="cube" :data-size="size" :data-disable-menu="String(disableMenu)" />',
+		template:
+			'<i class="cube" :data-size="size" :data-disable-menu="String(disableMenu)" />',
 	},
 }))
 
 describe('ObjectRelationItem', () => {
-	it.each([
-		[{ name: 'Gemeente Utrecht', subname: 'organisation' }],
-		[{}],
-	])('renders %j', (props) => {
-		const wrapper = mount(ObjectRelationItem, { props })
-		expect(wrapper.html()).toMatchSnapshot()
-		wrapper.unmount()
-	})
+	it.each([[{ name: 'Gemeente Utrecht', subname: 'organisation' }], [{}]])(
+		'renders %j',
+		(props) => {
+			const wrapper = mount(ObjectRelationItem, { props })
+			expect(wrapper.html()).toMatchSnapshot()
+			wrapper.unmount()
+		},
+	)
 })

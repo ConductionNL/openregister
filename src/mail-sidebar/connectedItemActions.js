@@ -107,7 +107,11 @@ function taskBody(form, mail) {
 	return {
 		summary: title,
 		...(reference ? { description: reference } : {}),
-		...filledFields(form, { due: 'due', assignee: 'assignee', calendarId: 'calendarId' }),
+		...filledFields(form, {
+			due: 'due',
+			assignee: 'assignee',
+			calendarId: 'calendarId',
+		}),
 	}
 }
 
@@ -157,13 +161,12 @@ const BODIES = {
  * The request that adds a note, a task or a card to a connected item.
  *
  * @param {string} kind One of ADD_KINDS.
- * @param {object} obj The connected item.
- * @param {object} form What the person filled in: text, title, due (YYYY-MM-DD), boardId, stackId; for a task
- *   also assignee (uid) and calendarId (the task list).
- * @param {{subject?: string, url?: string}} mail The open mail.
+ * @param {{obj: object, form: object, mail?: {subject?: string, url?: string}}} input The connected item; what the
+ *   person filled in (text, title, due (YYYY-MM-DD), boardId, stackId; for a task also assignee (uid) and
+ *   calendarId (the task list)); and the open mail.
  * @return {{url: string, body: object}|null} The POST to make, or null when something required is missing.
  */
-export function addRequest(kind, obj, form, mail) {
+export function addRequest(kind, { obj, form, mail }) {
 	const route = objectRoute(obj)
 	if (!route || !Object.hasOwn(BODIES, kind)) {
 		return null
@@ -173,7 +176,10 @@ export function addRequest(kind, obj, form, mail) {
 		return null
 	}
 	return {
-		url: generateUrl(`/apps/openregister/api/objects/{register}/{schema}/{id}/${ENDPOINTS[kind]}`, route),
+		url: generateUrl(
+			`/apps/openregister/api/objects/{register}/{schema}/{id}/${ENDPOINTS[kind]}`,
+			route,
+		),
 		body,
 	}
 }

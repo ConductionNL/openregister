@@ -1,4 +1,9 @@
-import type { APIRequestContext, Browser, BrowserContext, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Page,
+} from '@playwright/test'
 
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -39,7 +44,9 @@ const DISMISS = /\/api\/(v1\/)?setup\/action\/dismiss-setup$/
 async function freshBrowser(browser: Browser): Promise<BrowserContext> {
 	const context = await browser.newContext({
 		baseURL: BASE,
-		...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : { httpCredentials: { username: ADMIN, password: ADMIN_PASS } }),
+		...(fs.existsSync(STORAGE_STATE)
+			? { storageState: STORAGE_STATE }
+			: { httpCredentials: { username: ADMIN, password: ADMIN_PASS } }),
 	})
 	await context.addInitScript(() => {
 		try {
@@ -49,7 +56,10 @@ async function freshBrowser(browser: Browser): Promise<BrowserContext> {
 				}
 			}
 			// The walkthrough is a different overlay; keep it out of the way.
-			window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
+			window.localStorage.setItem(
+				'cn-walkthrough-seen:openregister',
+				'999.0.0',
+			)
 		} catch {
 			// No localStorage: nothing to remove.
 		}
@@ -64,11 +74,15 @@ async function openApp(page: Page): Promise<void> {
 		await page.goto('/index.php/login')
 		await page.locator('#user').fill(ADMIN)
 		await page.locator('#password').fill(ADMIN_PASS)
-		await page.locator('button[type="submit"], input[type="submit"]').first().click()
+		await page
+			.locator('button[type="submit"], input[type="submit"]')
+			.first()
+			.click()
 	}
 	await page.goto(APP, { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#app-navigation-vue, .app-navigation').first()).toBeVisible({ timeout: 30_000 })
-
+	await expect(
+		page.locator('#app-navigation-vue, .app-navigation').first(),
+	).toBeVisible({ timeout: 30_000 })
 }
 
 test.describe('the setup wizard remembers being closed on the server', () => {
@@ -128,14 +142,19 @@ test.describe('the setup wizard remembers being closed on the server', () => {
 		await admin.dispose()
 	})
 
-	test('closing the wizard in one browser keeps it closed in another', async ({ browser }) => {
+	test('closing the wizard in one browser keeps it closed in another', async ({
+		browser,
+	}) => {
 		await forgetTheDecision()
 
 		const first = await freshBrowser(browser)
 		const page = await first.newPage()
 		const dismissals: string[] = []
 		page.on('request', (req) => {
-			if (req.method() === 'POST' && DISMISS.test(new URL(req.url()).pathname)) {
+			if (
+				req.method() === 'POST'
+				&& DISMISS.test(new URL(req.url()).pathname)
+			) {
 				dismissals.push(req.url())
 			}
 		})
@@ -144,7 +163,9 @@ test.describe('the setup wizard remembers being closed on the server', () => {
 		const wizard = page.locator(WIZARD)
 		await expect(wizard).toBeVisible({ timeout: 30_000 })
 
-		const answered = page.waitForResponse((res) => DISMISS.test(new URL(res.url()).pathname))
+		const answered = page.waitForResponse((res) =>
+			DISMISS.test(new URL(res.url()).pathname),
+		)
 		await wizard.getByRole('button', { name: 'Close' }).first().click()
 		expect((await answered).status()).toBe(200)
 		await expect(wizard).toBeHidden()
@@ -163,9 +184,13 @@ test.describe('the setup wizard remembers being closed on the server', () => {
 		await second.close()
 	})
 
-	test('a page opened after declining the example data carries the endpoint status and no wizard', async ({ browser }) => {
+	test('a page opened after declining the example data carries the endpoint status and no wizard', async ({
+		browser,
+	}) => {
 		await forgetTheDecision()
-		const declined = await admin.post(`${API}/setup/action/skip-demo-data`, { data: {} })
+		const declined = await admin.post(`${API}/setup/action/skip-demo-data`, {
+			data: {},
+		})
 		expect(declined.status(), await declined.text()).toBe(200)
 
 		const context = await freshBrowser(browser)
@@ -174,7 +199,9 @@ test.describe('the setup wizard remembers being closed on the server', () => {
 		await page.waitForLoadState('networkidle')
 
 		const carried = await page.evaluate(() => {
-			const el = document.querySelector('#initial-state-openregister-setup_status') as HTMLInputElement | null
+			const el = document.querySelector(
+				'#initial-state-openregister-setup_status',
+			) as HTMLInputElement | null
 
 			return el ? JSON.parse(atob(el.value)) : null
 		})

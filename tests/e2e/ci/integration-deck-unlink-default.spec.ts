@@ -61,21 +61,33 @@ async function clearDialogs(page: Page): Promise<void> {
 
 /** Open a record's Integrations > Deck tab and return the tab. */
 async function openDeckTab(page: Page, uuid: string): Promise<Locator> {
-	await page.goto(`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(
+		`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	const integrations = page.getByRole('tab', { name: 'Integrations', exact: true })
-	await expect(integrations, 'no Integrations tab on the object detail page').toBeVisible({ timeout: 30_000 })
+	await expect(
+		integrations,
+		'no Integrations tab on the object detail page',
+	).toBeVisible({ timeout: 30_000 })
 	await expect(async () => {
 		await clearDialogs(page)
 		await integrations.click()
-		await expect(integrations).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 })
-		await expect(page.getByTestId('cn-integration-widget-tab-deck')).toBeVisible({ timeout: 5_000 })
+		await expect(integrations).toHaveAttribute('aria-selected', 'true', {
+			timeout: 2_000,
+		})
+		await expect(page.getByTestId('cn-integration-widget-tab-deck')).toBeVisible(
+			{ timeout: 5_000 },
+		)
 	}).toPass({ timeout: 40_000 })
 	await page.getByTestId('cn-integration-widget-tab-deck').click()
 	return page.locator('.cn-deck-tab')
 }
 
 async function deckRead(uuid: string): Promise<string> {
-	const read = await api.get(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/deck`)
+	const read = await api.get(
+		`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/deck`,
+	)
 	expect(read.ok(), `deck read: ${read.status()}`).toBeTruthy()
 	return JSON.stringify(await read.json())
 }
@@ -95,28 +107,48 @@ test.describe('unlink a Deck card, and the sticky default board and stack', () =
 			},
 		})
 
-		const apps = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
-		const enabled: string[] = apps.ok() ? (await apps.json()).ocs?.data?.apps ?? [] : []
-		expect(enabled, 'the Deck app must be enabled (tests/e2e/ci/seed.sh)').toContain('deck')
+		const apps = await api.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		)
+		const enabled: string[] = apps.ok()
+			? ((await apps.json()).ocs?.data?.apps ?? [])
+			: []
+		expect(
+			enabled,
+			'the Deck app must be enabled (tests/e2e/ci/seed.sh)',
+		).toContain('deck')
 
 		for (const title of [OTHER_BOARD, BOARD]) {
-			const board = await api.post(`${DECK}/boards`, { data: { title, color: '0082c9' } })
+			const board = await api.post(`${DECK}/boards`, {
+				data: { title, color: '0082c9' },
+			})
 			expect(board.ok(), `board create: ${board.status()}`).toBeTruthy()
 			boardIds.push((await board.json()).id)
 		}
 		boardId = boardIds[1]
-		const first = await api.post(`${DECK}/boards/${boardId}/stacks`, { data: { title: FIRST_STACK, order: 0 } })
+		const first = await api.post(`${DECK}/boards/${boardId}/stacks`, {
+			data: { title: FIRST_STACK, order: 0 },
+		})
 		expect(first.ok(), `stack create: ${first.status()}`).toBeTruthy()
 		firstStackId = (await first.json()).id
-		const stack = await api.post(`${DECK}/boards/${boardId}/stacks`, { data: { title: STACK, order: 1 } })
+		const stack = await api.post(`${DECK}/boards/${boardId}/stacks`, {
+			data: { title: STACK, order: 1 },
+		})
 		expect(stack.ok(), `stack create: ${stack.status()}`).toBeTruthy()
 		stackId = (await stack.json()).id
-		const card = await api.post(`${DECK}/boards/${boardId}/stacks/${stackId}/cards`, { data: { title: CARD, type: 'plain', order: 0 } })
+		const card = await api.post(
+			`${DECK}/boards/${boardId}/stacks/${stackId}/cards`,
+			{ data: { title: CARD, type: 'plain', order: 0 } },
+		)
 		expect(card.ok(), `card create: ${card.status()}`).toBeTruthy()
 		cardId = (await card.json()).id
 
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Melding ${RUN}`, slug: `melding-deckdef-${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				title: `Melding ${RUN}`,
+				slug: `melding-deckdef-${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), `schema create: ${schema.status()}`).toBeTruthy()
 		const schemaBody = await schema.json()
@@ -124,7 +156,11 @@ test.describe('unlink a Deck card, and the sticky default board and stack', () =
 		schemaSlug = schemaBody.slug
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Deck default ${RUN}`, slug: `deckdef-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Deck default ${RUN}`,
+				slug: `deckdef-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), `register create: ${register.status()}`).toBeTruthy()
 		const registerBody = await register.json()
@@ -132,7 +168,10 @@ test.describe('unlink a Deck card, and the sticky default board and stack', () =
 		registerSlug = registerBody.slug
 
 		for (const titel of ['Lantaarnpaal kapot', 'Stoeptegel los']) {
-			const object = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}`, { data: { titel } })
+			const object = await api.post(
+				`${API}/objects/${registerSlug}/${schemaSlug}`,
+				{ data: { titel } },
+			)
 			expect(object.ok(), `object create: ${object.status()}`).toBeTruthy()
 			const body = await object.json()
 			uuids.push(body.id ?? body['@self']?.id)
@@ -141,7 +180,9 @@ test.describe('unlink a Deck card, and the sticky default board and stack', () =
 
 	test.afterAll(async () => {
 		for (const uuid of uuids) {
-			await api.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`).catch(() => {})
+			await api
+				.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`)
+				.catch(() => {})
 		}
 		if (registerId) {
 			await api.delete(`${API}/registers/${registerId}`).catch(() => {})
@@ -158,28 +199,46 @@ test.describe('unlink a Deck card, and the sticky default board and stack', () =
 	/**
 	 * @e2e integration-deck::unlink-preserves-the-card-in-deck
 	 */
-	test('unlinking a card removes it from the record and leaves it in Deck', async ({ page }) => {
-		const linked = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}/${uuids[0]}/deck`, { data: { cardId } })
+	test('unlinking a card removes it from the record and leaves it in Deck', async ({
+		page,
+	}) => {
+		const linked = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}/${uuids[0]}/deck`,
+			{ data: { cardId } },
+		)
 		expect(linked.ok(), `link: ${linked.status()}`).toBeTruthy()
 		expect(await deckRead(uuids[0])).toContain(String(cardId))
 
 		const tab = await openDeckTab(page, uuids[0])
-		const card = tab.locator('.cn-deck-tab__card', { has: page.locator('.cn-deck-tab__card-title', { hasText: CARD }) })
+		const card = tab.locator('.cn-deck-tab__card', {
+			has: page.locator('.cn-deck-tab__card-title', { hasText: CARD }),
+		})
 		await expect(card).toBeVisible({ timeout: 20_000 })
 
 		// The card's only action, so NcActions draws it inline as an icon button.
-		const unlinked = page.waitForResponse((r) => r.request().method() === 'DELETE' && new URL(r.url()).pathname.endsWith(`/${uuids[0]}/deck/${cardId}`))
+		const unlinked = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'DELETE'
+				&& new URL(r.url()).pathname.endsWith(`/${uuids[0]}/deck/${cardId}`),
+		)
 		await card.getByRole('button', { name: 'Unlink card' }).click()
 		expect((await unlinked).ok(), 'the unlink DELETE was refused').toBeTruthy()
 
 		// Gone from the tab, and from the record's link read.
 		await expect(tab.getByText('No cards linked yet')).toBeVisible()
-		await expect(tab.locator('.cn-deck-tab__card-title', { hasText: CARD })).toHaveCount(0)
+		await expect(
+			tab.locator('.cn-deck-tab__card-title', { hasText: CARD }),
+		).toHaveCount(0)
 		expect(await deckRead(uuids[0])).not.toContain(`"cardId":${cardId}`)
 
 		// Deck still has the card as it was, on the same stack.
-		const deckCard = await api.get(`${DECK}/boards/${boardId}/stacks/${stackId}/cards/${cardId}`)
-		expect(deckCard.ok(), `Deck lost the card: ${deckCard.status()}`).toBeTruthy()
+		const deckCard = await api.get(
+			`${DECK}/boards/${boardId}/stacks/${stackId}/cards/${cardId}`,
+		)
+		expect(
+			deckCard.ok(),
+			`Deck lost the card: ${deckCard.status()}`,
+		).toBeTruthy()
 		const body = await deckCard.json()
 		expect(body.title).toBe(CARD)
 		expect(body.stackId).toBe(stackId)
@@ -190,39 +249,60 @@ test.describe('unlink a Deck card, and the sticky default board and stack', () =
 	/**
 	 * @e2e integration-deck::create-new-card-uses-sticky-default
 	 */
-	test('the create form on another record of the schema opens on the last board and stack', async ({ page }) => {
+	test('the create form on another record of the schema opens on the last board and stack', async ({
+		page,
+	}) => {
 		// GIVEN a card was created on Wijkzaken / In Progress for this schema.
-		const created = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}/${uuids[0]}/deck/new`, {
-			data: { boardId, stackId, title: `Eerste ${RUN}` },
-		})
+		const created = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}/${uuids[0]}/deck/new`,
+			{
+				data: { boardId, stackId, title: `Eerste ${RUN}` },
+			},
+		)
 		expect(created.ok(), `create on record A: ${created.status()}`).toBeTruthy()
 
 		// WHEN the user opens the create form on record B.
 		const tab = await openDeckTab(page, uuids[1])
-		await expect(tab.getByText('No cards linked yet')).toBeVisible({ timeout: 20_000 })
+		await expect(tab.getByText('No cards linked yet')).toBeVisible({
+			timeout: 20_000,
+		})
 		await tab.getByRole('button', { name: 'Create new card' }).click()
 		const dialog = page.getByTestId('cn-deck-card-create')
 		await expect(dialog).toBeVisible()
 
 		// THEN board and stack are already chosen.
 		const selects = dialog.locator('.v-select')
-		await expect(selects.nth(0).locator('.vs__selected')).toHaveText(BOARD, { timeout: 15_000 })
+		await expect(selects.nth(0).locator('.vs__selected')).toHaveText(BOARD, {
+			timeout: 15_000,
+		})
 		await expect(selects.nth(1).locator('.vs__selected')).toHaveText(STACK)
-		await expect(selects.nth(1).locator('.vs__selected')).not.toHaveText(FIRST_STACK)
+		await expect(selects.nth(1).locator('.vs__selected')).not.toHaveText(
+			FIRST_STACK,
+		)
 
 		// Creating from there puts the card on that stack without touching the selects.
 		const title = `Tweede ${RUN}`
 		await dialog.getByLabel('Title').fill(title)
-		const made = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith(`/${uuids[1]}/deck/new`))
+		const made = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& new URL(r.url()).pathname.endsWith(`/${uuids[1]}/deck/new`),
+		)
 		await page.getByRole('button', { name: 'Create card' }).click()
 		expect((await made).ok(), 'the create POST was refused').toBeTruthy()
-		const column = tab.locator('.cn-deck-tab__column', { has: page.locator('.cn-deck-tab__column-title', { hasText: STACK }) })
-		await expect(column.locator('.cn-deck-tab__card-title', { hasText: title })).toBeVisible()
+		const column = tab.locator('.cn-deck-tab__column', {
+			has: page.locator('.cn-deck-tab__column-title', { hasText: STACK }),
+		})
+		await expect(
+			column.locator('.cn-deck-tab__card-title', { hasText: title }),
+		).toBeVisible()
 
 		const cards = await api.get(`${DECK}/boards/${boardId}/stacks/${stackId}`)
 		expect(cards.ok()).toBeTruthy()
 		expect(JSON.stringify(await cards.json())).toContain(title)
-		const first = await api.get(`${DECK}/boards/${boardId}/stacks/${firstStackId}`)
+		const first = await api.get(
+			`${DECK}/boards/${boardId}/stacks/${firstStackId}`,
+		)
 		expect(JSON.stringify(await first.json())).not.toContain(title)
 	})
 })

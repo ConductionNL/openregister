@@ -85,6 +85,20 @@ final class RefusedRowNumbersTest extends TestCase {
 	}//end testIndexWinsAndUnknownAnswersNull()
 
 	/**
+	 * A claimed or unknown index falls back to matching the refused object.
+	 *
+	 * @return void
+	 */
+	public function testAClaimedOrUnknownIndexFallsBackToTheObject(): void {
+		$rows = $this->meldingen();
+
+		self::assertSame(expected: 4, actual: $rows->rowOf(refused: ['anything' => 1], index: 2));
+		self::assertSame(expected: 5, actual: $rows->rowOf(refused: ['title' => 'Volle prullenbak', 'status' => 'ongeldig'], index: 2));
+		self::assertNull(actual: $rows->rowOf(refused: ['title' => 'Kapotte lantaarnpaal', 'status' => 'afgehandeld'], index: 2));
+		self::assertSame(expected: 2, actual: $rows->rowOf(refused: ['title' => 'Losliggende stoeptegel', 'status' => 'nieuw'], index: 9));
+	}//end testAClaimedOrUnknownIndexFallsBackToTheObject()
+
+	/**
 	 * A list or object value is matched as it is, not as a string: only an identical one carries the row.
 	 *
 	 * @return void

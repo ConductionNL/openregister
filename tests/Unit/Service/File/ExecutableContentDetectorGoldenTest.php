@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\ExecutableContentDetector
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExecutableContentDetectorGoldenTest extends TestCase {
 

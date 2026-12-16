@@ -33,7 +33,9 @@ class LogServiceTest extends TestCase {
 
 		$this->service = new LogService(
 			$this->auditTrailMapper,
-			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectEntityMapper)
+			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectEntityMapper),
+			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $this->schemaMapper),
+			new \OCA\OpenRegister\Service\LogExportFormatter()
 		);
 	}
 

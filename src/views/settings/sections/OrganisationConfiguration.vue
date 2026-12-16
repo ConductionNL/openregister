@@ -350,10 +350,7 @@ export default {
 		 */
 		showOrganisationsFailure(error) {
 			console.error('Error loading organisations:', error)
-			this.saveError = this.t(
-				'openregister',
-				'Failed to load organisations',
-			)
+			this.saveError = this.t('openregister', 'Failed to load organisations')
 		},
 
 		/**
@@ -414,7 +411,9 @@ export default {
 		async loadStatistics() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/v1/organisations/statistics'),
+					generateUrl(
+						'/apps/openregister/api/v1/organisations/statistics',
+					),
 				)
 
 				if (response.data) {

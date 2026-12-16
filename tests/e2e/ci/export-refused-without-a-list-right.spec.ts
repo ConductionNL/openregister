@@ -57,7 +57,11 @@ let targets: SeededTarget[] = []
  *
  * @return The page.
  */
-async function signedIn(browser: Browser, user: string, password: string): Promise<Page> {
+async function signedIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		baseURL: BASE,
 		viewport: { width: 1600, height: 1000 },
@@ -71,7 +75,11 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
 	await context.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && (key.startsWith('cn-support-dialog-shown:') || key.startsWith('cn-setup-wizard-dismissed:'))) {
+			if (
+				typeof key === 'string'
+				&& (key.startsWith('cn-support-dialog-shown:')
+					|| key.startsWith('cn-setup-wizard-dismissed:'))
+			) {
 				return '1'
 			}
 			if (key === 'cn-walkthrough-seen:openregister') {
@@ -100,13 +108,29 @@ test.beforeAll(async () => {
 		},
 	})
 	for (const user of [EMPLOYEE, COLLEAGUE]) {
-		const added = await admin.post('/ocs/v2.php/cloud/users', { form: { userid: user, password: PASSWORD } })
+		const added = await admin.post('/ocs/v2.php/cloud/users', {
+			form: { userid: user, password: PASSWORD },
+		})
 		expect(added.ok(), await added.text()).toBeTruthy()
 	}
-	expect((await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: KEEPERS } })).ok()).toBeTruthy()
-	expect((await admin.post(`/ocs/v2.php/cloud/users/${COLLEAGUE}/groups`, { form: { groupid: KEEPERS } })).ok()).toBeTruthy()
+	expect(
+		(
+			await admin.post('/ocs/v2.php/cloud/groups', {
+				form: { groupid: KEEPERS },
+			})
+		).ok(),
+	).toBeTruthy()
+	expect(
+		(
+			await admin.post(`/ocs/v2.php/cloud/users/${COLLEAGUE}/groups`, {
+				form: { groupid: KEEPERS },
+			})
+		).ok(),
+	).toBeTruthy()
 
-	const register = await createRegister(admin, RUN, 'reg', { title: `Register ${DIGITS}` })
+	const register = await createRegister(admin, RUN, 'reg', {
+		title: `Register ${DIGITS}`,
+	})
 	const properties = {
 		title: { type: 'string', title: 'Title' },
 		userId: { type: 'string', title: 'User' },
@@ -123,10 +147,19 @@ test.beforeAll(async () => {
 		authorization: { read: [KEEPERS] },
 	})
 	await linkSchemaToRegister(admin, register, [ownRows.id, closed.id])
-	targets = [{ register, schema: ownRows }, { register, schema: closed }]
+	targets = [
+		{ register, schema: ownRows },
+		{ register, schema: closed },
+	]
 
-	await createObject(admin, register.id, ownRows.id, { title: `Eigen declaratie ${DIGITS}`, userId: EMPLOYEE })
-	await createObject(admin, register.id, closed.id, { title: `Dossier ${DIGITS}`, userId: COLLEAGUE })
+	await createObject(admin, register.id, ownRows.id, {
+		title: `Eigen declaratie ${DIGITS}`,
+		userId: EMPLOYEE,
+	})
+	await createObject(admin, register.id, closed.id, {
+		title: `Dossier ${DIGITS}`,
+		userId: COLLEAGUE,
+	})
 })
 
 test.afterAll(async () => {
@@ -148,9 +181,20 @@ test.afterAll(async () => {
  *
  * @return The answer's status and body, the dialog, and how many files were downloaded.
  */
-async function exportAsCsv(page: Page, schemaTitle: string): Promise<{ status: number, body: Record<string, unknown>, dialog: Locator, downloads: () => number }> {
+async function exportAsCsv(
+	page: Page,
+	schemaTitle: string,
+): Promise<{
+	status: number
+	body: Record<string, unknown>
+	dialog: Locator
+	downloads: () => number
+}> {
 	await page.goto(`${APP}/registers`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByText(/Showing \d+ of \d+/).first(), 'the register cards have loaded').toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.getByText(/Showing \d+ of \d+/).first(),
+		'the register cards have loaded',
+	).toBeVisible({ timeout: 60_000 })
 	const row = page.locator('tr').filter({ hasText: schemaTitle }).first()
 	for (let pageTurn = 0; pageTurn < 10 && (await row.count()) === 0; pageTurn++) {
 		const next = page.getByRole('button', { name: 'Next' }).last()
@@ -161,7 +205,9 @@ async function exportAsCsv(page: Page, schemaTitle: string): Promise<{ status: n
 		await next.click()
 		await page.waitForTimeout(1000)
 	}
-	await expect(row, 'the schema row is on the registers page').toBeVisible({ timeout: 15_000 })
+	await expect(row, 'the schema row is on the registers page').toBeVisible({
+		timeout: 15_000,
+	})
 
 	await row.getByRole('button').last().click()
 	await page.getByRole('menuitem', { name: 'Export' }).click()
@@ -184,21 +230,30 @@ async function exportAsCsv(page: Page, schemaTitle: string): Promise<{ status: n
 	return { status: response.status(), body, dialog, downloads: () => downloads }
 }
 
-test('a declared export grant that only selects the employee\'s own rows still refuses their list export', async ({ browser }) => {
+test("a declared export grant that only selects the employee's own rows still refuses their list export", async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, EMPLOYEE, PASSWORD)
-	const { status, body, dialog, downloads } = await exportAsCsv(page, OWN_ROWS_TITLE)
+	const { status, body, dialog, downloads } = await exportAsCsv(
+		page,
+		OWN_ROWS_TITLE,
+	)
 
 	// Refused with export-right-missing; the dialog stays open and says why; no file.
 	expect(status).toBe(403)
 	expect(body.rule).toBe('export-right-missing')
 	await expect(dialog).toBeVisible()
-	await expect(dialog.getByText(String(body.message))).toBeVisible({ timeout: 15_000 })
+	await expect(dialog.getByText(String(body.message))).toBeVisible({
+		timeout: 15_000,
+	})
 	expect(downloads()).toBe(0)
 
 	await page.context().close()
 })
 
-test('an employee outside every grant of the schema is refused the export', async ({ browser }) => {
+test('an employee outside every grant of the schema is refused the export', async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, EMPLOYEE, PASSWORD)
 	const { status, body, dialog, downloads } = await exportAsCsv(page, CLOSED_TITLE)
 
@@ -206,7 +261,9 @@ test('an employee outside every grant of the schema is refused the export', asyn
 	expect(status).toBe(403)
 	expect(body.rule).toBe('export-right-missing')
 	await expect(dialog).toBeVisible()
-	await expect(dialog.getByText(String(body.message))).toBeVisible({ timeout: 15_000 })
+	await expect(dialog.getByText(String(body.message))).toBeVisible({
+		timeout: 15_000,
+	})
 	expect(downloads()).toBe(0)
 
 	await page.context().close()

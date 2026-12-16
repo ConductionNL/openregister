@@ -19,8 +19,15 @@ jest.mock('@nextcloud/axios', () => ({
 		post: jest.fn(() => Promise.reject(new Error('offline'))),
 	},
 }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => path }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => path,
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	translate: (app, text) => `[${text}]`,
@@ -28,16 +35,36 @@ jest.mock('@nextcloud/l10n', () => ({
 	n: (app, one, many) => many,
 }))
 jest.mock('@nextcloud/vue', () => require('../../__mocks__/goldenDom.js').library())
-jest.mock('vue-material-design-icons/AlertCircle.vue', () => require('../../__mocks__/goldenDom.js').stubModule('AlertCircle'))
-jest.mock('vue-material-design-icons/Check.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Check'))
-jest.mock('vue-material-design-icons/DotsVertical.vue', () => require('../../__mocks__/goldenDom.js').stubModule('DotsVertical'))
-jest.mock('vue-material-design-icons/FileDocument.vue', () => require('../../__mocks__/goldenDom.js').stubModule('FileDocument'))
-jest.mock('vue-material-design-icons/Information.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Information'))
-jest.mock('vue-material-design-icons/Key.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Key'))
-jest.mock('vue-material-design-icons/Magnify.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Magnify'))
-jest.mock('vue-material-design-icons/Refresh.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Refresh'))
-jest.mock('../../../components/shared/SettingsCard.vue', () => require('../../__mocks__/goldenDom.js').stubModule('SettingsCard'))
-jest.mock('../../../components/shared/SettingsSection.vue', () => require('../../__mocks__/goldenDom.js').stubModule('SettingsSection'))
+jest.mock('vue-material-design-icons/AlertCircle.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('AlertCircle'),
+)
+jest.mock('vue-material-design-icons/Check.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Check'),
+)
+jest.mock('vue-material-design-icons/DotsVertical.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('DotsVertical'),
+)
+jest.mock('vue-material-design-icons/FileDocument.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('FileDocument'),
+)
+jest.mock('vue-material-design-icons/Information.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Information'),
+)
+jest.mock('vue-material-design-icons/Key.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Key'),
+)
+jest.mock('vue-material-design-icons/Magnify.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Magnify'),
+)
+jest.mock('vue-material-design-icons/Refresh.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Refresh'),
+)
+jest.mock('../../../components/shared/SettingsCard.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('SettingsCard'),
+)
+jest.mock('../../../components/shared/SettingsSection.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('SettingsSection'),
+)
 const mockStore = {
 	getFileSettings: jest.fn(),
 	getAnonymisationBackendState: jest.fn(),
@@ -58,7 +85,14 @@ async function mountWith(settings, state) {
 	mockStore.getFileSettings.mockResolvedValue(settings)
 	mockStore.getAnonymisationBackendState.mockReturnValue(state)
 	const wrapper = mount(FileConfiguration, {
-		global: { config: { globalProperties: { t: (app, text) => `[${text}]`, n: (app, one, many) => many } } },
+		global: {
+			config: {
+				globalProperties: {
+					t: (app, text) => `[${text}]`,
+					n: (app, one, many) => many,
+				},
+			},
+		},
 	})
 	await flushPromises()
 	return wrapper
@@ -72,15 +106,25 @@ describe('the detection method of a never-chosen install', () => {
 	it('shows the detected OpenAnonymiser ExApp, not Regex', async () => {
 		const wrapper = await mountWith(
 			{ entityRecognitionEnabled: true, entityRecognitionMethod: 'auto' },
-			Promise.resolve({ activeMethod: 'openanonymiser', effectiveMethod: 'openanonymiser', backends: { openanonymiser: { available: true } } }),
+			Promise.resolve({
+				activeMethod: 'openanonymiser',
+				effectiveMethod: 'openanonymiser',
+				backends: { openanonymiser: { available: true } },
+			}),
 		)
-		expect(wrapper.vm.fileSettings.entityRecognitionMethod.id).toBe('openanonymiser')
+		expect(wrapper.vm.fileSettings.entityRecognitionMethod.id).toBe(
+			'openanonymiser',
+		)
 	})
 
 	it('shows Regex when the state resolves to it', async () => {
 		const wrapper = await mountWith(
 			{ entityRecognitionEnabled: true, entityRecognitionMethod: 'auto' },
-			Promise.resolve({ activeMethod: 'regex', effectiveMethod: 'regex', backends: { openanonymiser: { available: true } } }),
+			Promise.resolve({
+				activeMethod: 'regex',
+				effectiveMethod: 'regex',
+				backends: { openanonymiser: { available: true } },
+			}),
 		)
 		expect(wrapper.vm.fileSettings.entityRecognitionMethod.id).toBe('regex')
 	})
@@ -88,7 +132,11 @@ describe('the detection method of a never-chosen install', () => {
 	it('keeps an explicit choice whatever the state detects', async () => {
 		const wrapper = await mountWith(
 			{ entityRecognitionEnabled: true, entityRecognitionMethod: 'presidio' },
-			Promise.resolve({ activeMethod: 'openanonymiser', effectiveMethod: 'openanonymiser', backends: { openanonymiser: { available: true } } }),
+			Promise.resolve({
+				activeMethod: 'openanonymiser',
+				effectiveMethod: 'openanonymiser',
+				backends: { openanonymiser: { available: true } },
+			}),
 		)
 		expect(wrapper.vm.fileSettings.entityRecognitionMethod.id).toBe('presidio')
 	})

@@ -1,6 +1,10 @@
 <template>
 	<CnDialog
-		:name="restore ? t('openregister', 'Restore a backup') : t('openregister', 'Make an encrypted backup')"
+		:name="
+			restore
+				? t('openregister', 'Restore a backup')
+				: t('openregister', 'Make an encrypted backup')
+		"
 		size="normal"
 		@closing="close">
 		<NcNoteCard v-if="errorMessage" type="error">
@@ -12,12 +16,14 @@
 
 		<div v-if="!job" class="instance-backup">
 			<div v-if="restore" class="instance-backup__field">
-				<label for="instance-backup-file">{{ t('openregister', 'Backup file') }}</label>
+				<label for="instance-backup-file">{{
+					t('openregister', 'Backup file')
+				}}</label>
 				<input
 					id="instance-backup-file"
 					type="file"
 					data-test="file"
-					@change="file = $event.target.files[0] || null">
+					@change="file = $event.target.files[0] || null" />
 			</div>
 
 			<NcCheckboxRadioSwitch
@@ -47,7 +53,10 @@
 					autocomplete="new-password"
 					:label="t('openregister', 'Repeat the passphrase')"
 					data-test="repeat" />
-				<p v-if="passphraseHint" class="instance-backup__hint" data-test="passphrase-hint">
+				<p
+					v-if="passphraseHint"
+					class="instance-backup__hint"
+					data-test="passphrase-hint">
 					{{ passphraseHint }}
 				</p>
 			</template>
@@ -57,13 +66,28 @@
 				:modelValue="understood"
 				data-test="understood"
 				@update:modelValue="understood = $event">
-				{{ t('openregister', 'I understand that a lost passphrase or export key means this backup can never be opened.') }}
+				{{
+					t(
+						'openregister',
+						'I understand that a lost passphrase or export key means this backup can never be opened.',
+					)
+				}}
 			</NcCheckboxRadioSwitch>
 		</div>
 
-		<p v-else-if="!finished" class="instance-backup__progress" data-test="progress">
+		<p
+			v-else-if="!finished"
+			class="instance-backup__progress"
+			data-test="progress">
 			<NcLoadingIcon :size="20" />
-			{{ restore ? t('openregister', 'The backup is being restored.') : t('openregister', 'The backup is being made. Keep this dialog open to download it.') }}
+			{{
+				restore
+					? t('openregister', 'The backup is being restored.')
+					: t(
+							'openregister',
+							'The backup is being made. Keep this dialog open to download it.',
+						)
+			}}
 		</p>
 
 		<template #actions>
@@ -83,7 +107,11 @@
 				:disabled="!canStart || busy"
 				data-test="start"
 				@click="start">
-				{{ restore ? t('openregister', 'Restore') : t('openregister', 'Make an encrypted backup') }}
+				{{
+					restore
+						? t('openregister', 'Restore')
+						: t('openregister', 'Make an encrypted backup')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -177,11 +205,17 @@ export default {
 
 	computed: {
 		keyOptions() {
-			return this.keys.map((key) => ({ id: key.id, label: key.fingerprint || key.id }))
+			return this.keys.map((key) => ({
+				id: key.id,
+				label: key.fingerprint || key.id,
+			}))
 		},
 
 		passphraseOk() {
-			return this.passphrase.length >= MIN_PASSPHRASE && (this.restore || this.passphrase === this.repeat)
+			return (
+				this.passphrase.length >= MIN_PASSPHRASE
+				&& (this.restore || this.passphrase === this.repeat)
+			)
 		},
 
 		passphraseHint() {
@@ -189,7 +223,10 @@ export default {
 				return ''
 			}
 
-			return t('openregister', 'A passphrase has at least 12 characters and both fields must match.')
+			return t(
+				'openregister',
+				'A passphrase has at least 12 characters and both fields must match.',
+			)
 		},
 
 		canStart() {
@@ -218,7 +255,9 @@ export default {
 
 	async mounted() {
 		try {
-			const response = await axios.get(generateUrl('/apps/openregister/api/export-keys'))
+			const response = await axios.get(
+				generateUrl('/apps/openregister/api/export-keys'),
+			)
 			this.keys = response.data?.results || []
 		} catch {
 			this.keys = []
@@ -278,13 +317,19 @@ export default {
 		 */
 		sendStart() {
 			if (!this.restore) {
-				return axios.post(generateUrl('/apps/openregister/api/instance-sets'), { encryption: this.encryption })
+				return axios.post(
+					generateUrl('/apps/openregister/api/instance-sets'),
+					{ encryption: this.encryption },
+				)
 			}
 
 			const form = new FormData()
 			form.append('file', this.file)
 			form.append('encryption', JSON.stringify(this.encryption))
-			return axios.post(generateUrl('/apps/openregister/api/instance-sets/load'), form)
+			return axios.post(
+				generateUrl('/apps/openregister/api/instance-sets/load'),
+				form,
+			)
 		},
 
 		/**
@@ -309,7 +354,9 @@ export default {
 		 */
 		async refreshJob() {
 			try {
-				const response = await axios.get(generateUrl(`/apps/openregister/api/bulk-jobs/${this.job.id}`))
+				const response = await axios.get(
+					generateUrl(`/apps/openregister/api/bulk-jobs/${this.job.id}`),
+				)
 				this.job = response.data
 			} catch {
 				// A missed answer is asked again on the next tick.
@@ -325,7 +372,9 @@ export default {
 		settle() {
 			if (this.job.state === 'completed') {
 				this.finished = true
-				this.doneMessage = this.restore ? t('openregister', 'The backup is restored.') : ''
+				this.doneMessage = this.restore
+					? t('openregister', 'The backup is restored.')
+					: ''
 				return true
 			}
 
@@ -339,7 +388,11 @@ export default {
 		},
 
 		fail(reason) {
-			this.errorMessage = t('openregister', 'The backup could not be made or restored: {error}', { error: reason || '' })
+			this.errorMessage = t(
+				'openregister',
+				'The backup could not be made or restored: {error}',
+				{ error: reason || '' },
+			)
 		},
 
 		close() {

@@ -206,7 +206,9 @@ describe('ActionRights', () => {
 describe('ActionRights helpers', () => {
 	it('lists the chosen group ids per right, empty when nothing is chosen', () => {
 		const actions = [{ action: 'flow.run' }, { action: 'flow.edit' }]
-		expect(chosenGroups(actions, { 'flow.run': [{ id: 'a' }, { id: EVERYONE }] })).toEqual({
+		expect(
+			chosenGroups(actions, { 'flow.run': [{ id: 'a' }, { id: EVERYONE }] }),
+		).toEqual({
 			'flow.run': ['a', EVERYONE],
 			'flow.edit': [],
 		})
@@ -214,7 +216,9 @@ describe('ActionRights helpers', () => {
 
 	it("names the server's refusal, or a general failure", () => {
 		expect(saveError({ response: { data: { error: 'No' } } })).toBe('No')
-		expect(saveError(new Error('x'))).toBe('The action rights could not be saved.')
+		expect(saveError(new Error('x'))).toBe(
+			'The action rights could not be saved.',
+		)
 	})
 
 	it('puts a right under its area', () => {

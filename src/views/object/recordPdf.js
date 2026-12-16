@@ -16,7 +16,9 @@
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 export function recordPdfUrl(address) {
-	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
+	const parts = [address.register, address.schema, address.id].map(
+		encodeURIComponent,
+	)
 	return `/index.php/apps/openregister/api/v1/objects/${parts.join('/')}/pdf`
 }
 
@@ -50,25 +52,64 @@ async function refusalMessage(response) {
  * answered with the server's message instead of a download; nothing throws.
  *
  * @param {{register: string, schema: string, id: string}} address The record's address
- * @param {Function} [fetchFn] The fetch to use
- * @param {Function} [saveFn] Saves a blob under a file name
+ * @param {{fetchFn?: Function, saveFn?: Function}} [io] The fetch to use and what saves a blob under a file name
  * @return {Promise<{ok: boolean, message: string|null}>} Whether the PDF was saved, else the server's message
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
-export async function downloadRecordPdf(address, fetchFn = globalThis.fetch, saveFn = saveBlob) {
+export async function downloadRecordPdf(
+	address,
+	{ fetchFn = globalThis.fetch, saveFn = saveBlob } = {},
+) {
 	try {
-		const response = await fetchFn(recordPdfUrl(address), {
-			headers: { requesttoken: globalThis.OC?.requestToken },
+		return await savePdfResponse(await fetchRecordPdf(address, fetchFn), {
+			id: address.id,
+			saveFn,
 		})
-		if (!response.ok) {
-			return { ok: false, message: await refusalMessage(response) }
-		}
-
-		saveFn(await response.blob(), filenameOf(response.headers?.get?.('Content-Disposition'), address.id))
-		return { ok: true, message: null }
 	} catch (error) {
-		return { ok: false, message: error?.message || String(error) }
+		return { ok: false, message: errorMessage(error) }
 	}
+}
+
+/**
+ * Request the record PDF with the user's request token.
+ *
+ * @param {{register: string, schema: string, id: string}} address The record's address
+ * @param {Function} fetchFn The fetch to use
+ * @return {Promise<Response>} The response
+ */
+function fetchRecordPdf(address, fetchFn) {
+	return fetchFn(recordPdfUrl(address), {
+		headers: { requesttoken: globalThis.OC?.requestToken },
+	})
+}
+
+/**
+ * Save an accepted response's PDF, or answer a refusal with its message.
+ *
+ * @param {Response} response The response
+ * @param {{id: string, saveFn: Function}} target The record id (the fallback file name) and what saves a blob under a file name
+ * @return {Promise<{ok: boolean, message: string|null}>} The outcome
+ */
+async function savePdfResponse(response, { id, saveFn }) {
+	if (!response.ok) {
+		return { ok: false, message: await refusalMessage(response) }
+	}
+
+	saveFn(
+		await response.blob(),
+		filenameOf(response.headers?.get?.('Content-Disposition'), id),
+	)
+	return { ok: true, message: null }
+}
+
+/**
+ * The message of a thrown error.
+ *
+ * @param {unknown} error The error
+ * @return {string} Its message
+ */
+function errorMessage(error) {
+	return error?.message || String(error)
 }
 
 /**

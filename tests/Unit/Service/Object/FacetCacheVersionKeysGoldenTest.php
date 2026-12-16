@@ -34,6 +34,7 @@ use RuntimeException;
  * The exact keys, tokens and backend calls of the facet freshness counter.
  *
  * @covers \OCA\OpenRegister\Service\Object\FacetCacheVersion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FacetCacheVersionKeysGoldenTest extends TestCase {
 	/**

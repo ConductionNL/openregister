@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * Which links apply around a page, and how the page parameter is rewritten or added.
  *
  * @covers \OCA\OpenRegister\Service\Object\PaginationLinks
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class PaginationLinksTest extends TestCase {
 

@@ -13,7 +13,6 @@ import {
 	schemaStore,
 } from '../../store/store.js'
 
-
 jest.mock('@nextcloud/axios', () => ({ post: jest.fn() }))
 jest.mock('@nextcloud/dialogs', () => ({
 	showError: jest.fn(),
@@ -45,7 +44,12 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: { setSchemaItem: jest.fn() },
 }))
 
-const EXTERNAL = { id: 9, title: 'Remote config', sourceType: 'github', schemas: [{ id: 1 }] }
+const EXTERNAL = {
+	id: 9,
+	title: 'Remote config',
+	sourceType: 'github',
+	schemas: [{ id: 1 }],
+}
 
 /**
  * A list instance with the page's methods.

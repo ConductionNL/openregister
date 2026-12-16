@@ -26,6 +26,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Db\AfterCommitQueue
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AfterCommitQueueTest extends TestCase {
 

@@ -51,7 +51,10 @@ const uuids: string[] = []
 function dueDates(): [string, string] {
 	const now = new Date()
 	const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
-	const iso = (day: number) => new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), day)).toISOString().slice(0, 10)
+	const iso = (day: number) =>
+		new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), day))
+			.toISOString()
+			.slice(0, 10)
 	return [iso(10), iso(12)]
 }
 
@@ -69,12 +72,20 @@ async function openView(page: Page): Promise<void> {
 	await page.goto('/index.php/apps/openregister/tables')
 	// A user's first visit opens the support dialog over the page.
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
-	if (await support.waitFor({ state: 'visible', timeout: 3_000 }).then(() => true, () => false)) {
+	if (
+		await support.waitFor({ state: 'visible', timeout: 3_000 }).then(
+			() => true,
+			() => false,
+		)
+	) {
 		await support.getByRole('button', { name: 'Close' }).click()
 		await support.waitFor({ state: 'hidden' })
 	}
 	await page.getByRole('tab', { name: 'Views' }).click()
-	await page.locator('.viewRow', { hasText: VIEW_NAME }).getByRole('button', { name: 'Load view' }).click()
+	await page
+		.locator('.viewRow', { hasText: VIEW_NAME })
+		.getByRole('button', { name: 'Load view' })
+		.click()
 }
 
 /** The stored view, as the API reads it. */
@@ -111,19 +122,35 @@ test.describe('a saved view shown as a board or a calendar', () => {
 			},
 		})
 
-		const schema = await api.post(`${API}/schemas`, { data: { title: SCHEMA_TITLE, slug: `presentation-${RUN}`, properties: PROPERTIES } })
+		const schema = await api.post(`${API}/schemas`, {
+			data: {
+				title: SCHEMA_TITLE,
+				slug: `presentation-${RUN}`,
+				properties: PROPERTIES,
+			},
+		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `presentation-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: REGISTER_TITLE,
+				slug: `presentation-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		const [first, second] = dueDates()
-		for (const record of [{ title: 'Alpha', status: 'open', due: first }, { title: 'Beta', status: 'done', due: second }]) {
-			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: record })
+		for (const record of [
+			{ title: 'Alpha', status: 'open', due: first },
+			{ title: 'Beta', status: 'done', due: second },
+		]) {
+			const created = await api.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: record },
+			)
 			expect(created.status(), await created.text()).toBe(201)
 			const body = await created.json()
 			uuids.push(String(body['@self']?.id ?? body.id))
@@ -146,33 +173,49 @@ test.describe('a saved view shown as a board or a calendar', () => {
 		await api.dispose()
 	})
 
-	test('a board saved through the form shows one column per status', async ({ page }) => {
+	test('a board saved through the form shows one column per status', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/tables')
 		await pick(page, 0, REGISTER_TITLE)
 		await pick(page, 1, SCHEMA_TITLE)
 		await expect(page.locator('table tbody tr')).toHaveCount(2)
 
-		await page.getByRole('button', { name: 'Save current search as view' }).click()
+		await page
+			.getByRole('button', { name: 'Save current search as view' })
+			.click()
 		const form = page.locator('.saveViewForm')
 		await form.getByText('Board', { exact: true }).click()
 		await form.getByLabel('View name').fill(VIEW_NAME)
 		await form.getByRole('button', { name: 'Save' }).click()
 		await expect(page.locator('.cn-object-kanban__column')).toHaveCount(2)
 		const listed = await api.get(`${API}/views`)
-		const views = (await listed.json()).results as Array<{ id: number, name: string }>
+		const views = (await listed.json()).results as Array<{
+			id: number
+			name: string
+		}>
 		viewId = String(views.find((view) => view.name === VIEW_NAME)?.id ?? '')
 		expect(viewId, 'the view is stored').not.toBe('')
 
 		const columns = page.locator('.cn-object-kanban__column')
 		await expect(columns).toHaveCount(2)
-		await expect(columns.nth(0).locator('.cn-object-kanban__column-title')).toHaveText('open')
+		await expect(
+			columns.nth(0).locator('.cn-object-kanban__column-title'),
+		).toHaveText('open')
 		await expect(columns.nth(0)).toContainText('Alpha')
-		await expect(columns.nth(1).locator('.cn-object-kanban__column-title')).toHaveText('done')
+		await expect(
+			columns.nth(1).locator('.cn-object-kanban__column-title'),
+		).toHaveText('done')
 		await expect(columns.nth(1)).toContainText('Beta')
-		expect((await storedView()).presentation).toMatchObject({ viewType: 'kanban', kanban: { groupByField: 'status' } })
+		expect((await storedView()).presentation).toMatchObject({
+			viewType: 'kanban',
+			kanban: { groupByField: 'status' },
+		})
 	})
 
-	test('a refused field stays in the dialog with the server\'s message', async ({ page }) => {
+	test("a refused field stays in the dialog with the server's message", async ({
+		page,
+	}) => {
 		await openView(page)
 		await expect(page.locator('.cn-object-kanban__column')).toHaveCount(2)
 		const dialog = await openSwitch(page, 'Calendar')
@@ -180,19 +223,32 @@ test.describe('a saved view shown as a board or a calendar', () => {
 		// The schema loses its date field after the picker offered it: the save is refused.
 		const { due, ...withoutDue } = PROPERTIES
 		expect(due.format).toBe('date')
-		const stripped = await api.put(`${API}/schemas/${schemaId}`, { data: { title: SCHEMA_TITLE, properties: withoutDue, acknowledgeBreaking: true } })
+		const stripped = await api.put(`${API}/schemas/${schemaId}`, {
+			data: {
+				title: SCHEMA_TITLE,
+				properties: withoutDue,
+				acknowledgeBreaking: true,
+			},
+		})
 		expect(stripped.ok(), await stripped.text()).toBeTruthy()
 
 		await page.getByTestId('view-presentation-apply').click()
 		await expect(dialog).toContainText('calendar.dateField')
 		await expect(dialog).toBeVisible()
-		expect((await storedView()).presentation.viewType, 'nothing was stored').toBe('kanban')
+		expect(
+			(await storedView()).presentation.viewType,
+			'nothing was stored',
+		).toBe('kanban')
 
-		const restored = await api.put(`${API}/schemas/${schemaId}`, { data: { title: SCHEMA_TITLE, properties: PROPERTIES } })
+		const restored = await api.put(`${API}/schemas/${schemaId}`, {
+			data: { title: SCHEMA_TITLE, properties: PROPERTIES },
+		})
 		expect(restored.ok(), await restored.text()).toBeTruthy()
 	})
 
-	test('an editor\'s switch to a calendar shows the records on their dates and is saved', async ({ page }) => {
+	test("an editor's switch to a calendar shows the records on their dates and is saved", async ({
+		page,
+	}) => {
 		await openView(page)
 		await expect(page.locator('.cn-object-kanban__column')).toHaveCount(2)
 		await openSwitch(page, 'Calendar')
@@ -201,15 +257,27 @@ test.describe('a saved view shown as a board or a calendar', () => {
 		const calendar = page.locator('.cn-object-calendar')
 		await expect(calendar).toBeVisible()
 		const [first, second] = dueDates()
-		for (const [day, title] of [[first, 'Alpha'], [second, 'Beta']]) {
-			const cell = calendar.locator('.cn-object-calendar__month-cell:not(.is-other-month)').nth(Number(day.slice(8)) - 1)
+		for (const [day, title] of [
+			[first, 'Alpha'],
+			[second, 'Beta'],
+		]) {
+			const cell = calendar
+				.locator('.cn-object-calendar__month-cell:not(.is-other-month)')
+				.nth(Number(day.slice(8)) - 1)
 			await expect(cell, `${title} on ${day}`).toContainText(title)
 		}
-		expect((await storedView()).presentation).toMatchObject({ viewType: 'calendar', calendar: { dateField: 'due' } })
+		expect((await storedView()).presentation).toMatchObject({
+			viewType: 'calendar',
+			calendar: { dateField: 'due' },
+		})
 	})
 
-	test('a reader\'s switch redraws for the session and leaves the view unchanged', async ({ browser }) => {
-		const shared = await api.patch(`${API}/views/${viewId}`, { data: { isPublic: true } })
+	test("a reader's switch redraws for the session and leaves the view unchanged", async ({
+		browser,
+	}) => {
+		const shared = await api.patch(`${API}/views/${viewId}`, {
+			data: { isPublic: true },
+		})
 		expect(shared.ok(), await shared.text()).toBeTruthy()
 
 		// The project's Authorization header is the administrator's; this context replaces it.
@@ -228,8 +296,13 @@ test.describe('a saved view shown as a board or a calendar', () => {
 			await page.getByTestId('view-presentation-apply').click()
 
 			await expect(page.locator('.cn-object-kanban__column')).toHaveCount(2)
-			await expect(page.getByTestId('view-presentation-save-as-new')).toBeVisible()
-			expect((await storedView()).presentation.viewType, 'the stored view keeps its calendar').toBe('calendar')
+			await expect(
+				page.getByTestId('view-presentation-save-as-new'),
+			).toBeVisible()
+			expect(
+				(await storedView()).presentation.viewType,
+				'the stored view keeps its calendar',
+			).toBe('calendar')
 		} finally {
 			await context.close()
 		}

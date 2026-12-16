@@ -8,7 +8,16 @@
  * the integration registry gives them. A schema may still name two of them by
  * their legacy linked-type id (`mail`, `todos`).
  */
-const GOVERNED = ['files', 'email', 'contacts', 'notes', 'tasks', 'calendar', 'talk', 'deck']
+const GOVERNED = [
+	'files',
+	'email',
+	'contacts',
+	'notes',
+	'tasks',
+	'calendar',
+	'talk',
+	'deck',
+]
 const LEGACY = { mail: 'email', todos: 'tasks' }
 
 /**
@@ -24,7 +33,9 @@ export function schemaLinkedTypes(schema) {
 	if (!Array.isArray(declared) || declared.length === 0) {
 		return null
 	}
-	return declared.filter((id) => typeof id === 'string').map((id) => LEGACY[id] ?? id)
+	return declared
+		.filter((id) => typeof id === 'string')
+		.map((id) => LEGACY[id] ?? id)
 }
 
 /**
@@ -56,5 +67,7 @@ export function integrationInclude(providers, linkedTypes) {
 	if (linkedTypes === null) {
 		return null
 	}
-	return (providers || []).map((provider) => provider.id).filter((id) => linkedTypeShown(id, linkedTypes))
+	return (providers || [])
+		.map((provider) => provider.id)
+		.filter((id) => linkedTypeShown(id, linkedTypes))
 }

@@ -43,6 +43,15 @@ jobs:
       - name: The unit ratchet (unit size, complexity and interfacing may not get worse)
         run: python3 tools/sig/unit_ratchet.py --check
 
+      # New and changed units keep the five-star unit bounds (15 lines, McCabe 5, 2 parameters).
+      # A warning for now, like gate 122 that holds the same rule; it blocks when that gate does.
+      - name: New and changed units keep the unit bounds
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: |
+          git fetch --no-tags --deepen=300 origin "+refs/heads/${{ github.base_ref }}:refs/remotes/origin/${{ github.base_ref }}"
+          python3 tools/sig/unit_ratchet.py --new-units --base-ref "origin/${{ github.base_ref }}"
+
       - name: Set up PHP for deptrac
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:

@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\AppImport
  * @uses \OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate
  * @uses \OCA\OpenRegister\Db\Configuration
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AppConfigurationRecordCreateTest extends TestCase {
 

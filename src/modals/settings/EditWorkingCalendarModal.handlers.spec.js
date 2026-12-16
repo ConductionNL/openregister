@@ -12,12 +12,24 @@ import EditWorkingCalendarModal from './EditWorkingCalendarModal.vue'
  * @copyright 2026 Conduction B.V.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn(), put: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/gen${path}` }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/Calendar.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/CloseCancelButton.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/SaveButton.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/Calendar.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/CloseCancelButton.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/SaveButton.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('./CalendarRowButton.vue', () => ({ __esModule: true, default: {} }))
 
 /**
@@ -32,9 +44,13 @@ function contextOf(state = {}) {
 		ctx[name] = method.bind(ctx)
 	}
 	for (const [name, getter] of Object.entries(EditWorkingCalendarModal.computed)) {
-		Object.defineProperty(ctx, name, { get: () => getter.call(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: () => getter.call(ctx),
+			configurable: true,
+		})
 	}
-	ctx.t = (app, text, vars) => (vars ? `t:${text}:${JSON.stringify(vars)}` : `t:${text}`)
+	ctx.t = (app, text, vars) =>
+		vars ? `t:${text}:${JSON.stringify(vars)}` : `t:${text}`
 	if (!ctx.form) {
 		ctx.form = ctx.blankForm()
 	}
@@ -47,7 +63,9 @@ beforeEach(() => {
 
 describe('EditWorkingCalendarModal computed', () => {
 	it('names a new calendar and an existing one by its slug', () => {
-		expect(contextOf({ calendar: null }).dialogName).toBe('t:New working calendar')
+		expect(contextOf({ calendar: null }).dialogName).toBe(
+			't:New working calendar',
+		)
 		expect(contextOf({ calendar: {} }).isNew).toBe(true)
 
 		const existing = contextOf({ calendar: { '@self': { id: 'c1' } } })
@@ -68,8 +86,14 @@ describe('EditWorkingCalendarModal computed', () => {
 		const ctx = contextOf()
 
 		expect(ctx.shiftWeekdayOptions).toHaveLength(8)
-		expect(ctx.shiftWeekdayOptions[0]).toEqual({ value: '', label: 't:It never moves' })
-		expect(ctx.kindOptions.map((option) => option.value)).toEqual(['fixed', 'easter'])
+		expect(ctx.shiftWeekdayOptions[0]).toEqual({
+			value: '',
+			label: 't:It never moves',
+		})
+		expect(ctx.kindOptions.map((option) => option.value)).toEqual([
+			'fixed',
+			'easter',
+		])
 		expect(ctx.weekdayOptions).toHaveLength(7)
 	})
 })
@@ -79,7 +103,7 @@ describe('EditWorkingCalendarModal time zone', () => {
 		jest.restoreAllMocks()
 	})
 
-	it('starts a new calendar in the administrator\'s zone, and in UTC when there is none', () => {
+	it("starts a new calendar in the administrator's zone, and in UTC when there is none", () => {
 		const resolved = jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions')
 
 		resolved.mockReturnValue({ timeZone: 'Europe/Amsterdam' })
@@ -92,11 +116,13 @@ describe('EditWorkingCalendarModal time zone', () => {
 	it('reads a stored zone, and UTC for a calendar stored without one', () => {
 		const ctx = contextOf()
 
-		expect(ctx.toForm({ slug: 'nl', timezone: 'America/Curacao' }).timezone).toBe('America/Curacao')
+		expect(
+			ctx.toForm({ slug: 'nl', timezone: 'America/Curacao' }).timezone,
+		).toBe('America/Curacao')
 		expect(ctx.toForm({ slug: 'old' }).timezone).toBe('UTC')
 	})
 
-	it('offers UTC with the runtime\'s zones and keeps a current zone the runtime does not list', () => {
+	it("offers UTC with the runtime's zones and keeps a current zone the runtime does not list", () => {
 		jest.spyOn(Intl, 'supportedValuesOf').mockReturnValue(['Europe/Amsterdam'])
 		const ctx = contextOf()
 
@@ -104,7 +130,11 @@ describe('EditWorkingCalendarModal time zone', () => {
 		expect(ctx.timeZoneOptions).toEqual(['UTC', 'Europe/Amsterdam'])
 
 		ctx.form.timezone = 'Etc/GMT-14'
-		expect(ctx.timeZoneOptions).toEqual(['Etc/GMT-14', 'UTC', 'Europe/Amsterdam'])
+		expect(ctx.timeZoneOptions).toEqual([
+			'Etc/GMT-14',
+			'UTC',
+			'Europe/Amsterdam',
+		])
 	})
 
 	it('sends the chosen zone with every save', async () => {
@@ -127,7 +157,10 @@ describe('EditWorkingCalendarModal opening hours', () => {
 		ctx.addWindow(1)
 		ctx.addWindow(1)
 		ctx.form.serviceHours[1][1].start = '13:00'
-		expect(ctx.windowsFor(1)).toEqual([{ start: '09:00', end: '17:00' }, { start: '13:00', end: '17:00' }])
+		expect(ctx.windowsFor(1)).toEqual([
+			{ start: '09:00', end: '17:00' },
+			{ start: '13:00', end: '17:00' },
+		])
 
 		ctx.removeWindow(1, 0)
 		expect(ctx.windowsFor(1)).toEqual([{ start: '13:00', end: '17:00' }])
@@ -137,13 +170,18 @@ describe('EditWorkingCalendarModal opening hours', () => {
 	it('reads stored windows keyed by name or ISO number and skips empty days', () => {
 		const ctx = contextOf()
 
-		expect(ctx.serviceHoursToForm({
-			monday: [{ start: '09:00', end: '12:00' }, {}],
-			2: [{ start: '10:00', end: '11:00' }],
-			3: [],
-			friday: 'closed',
-		})).toEqual({
-			1: [{ start: '09:00', end: '12:00' }, { start: '', end: '' }],
+		expect(
+			ctx.serviceHoursToForm({
+				monday: [{ start: '09:00', end: '12:00' }, {}],
+				2: [{ start: '10:00', end: '11:00' }],
+				3: [],
+				friday: 'closed',
+			}),
+		).toEqual({
+			1: [
+				{ start: '09:00', end: '12:00' },
+				{ start: '', end: '' },
+			],
 			2: [{ start: '10:00', end: '11:00' }],
 		})
 		expect(ctx.serviceHoursToForm(undefined)).toEqual({})
@@ -152,12 +190,14 @@ describe('EditWorkingCalendarModal opening hours', () => {
 	it('prefers the weekday name over the ISO number, even when the name holds no windows', () => {
 		const ctx = contextOf()
 
-		expect(ctx.serviceHoursToForm({
-			monday: [{ start: '08:00', end: '09:00' }],
-			1: [{ start: '10:00', end: '11:00' }],
-			tuesday: [],
-			2: [{ start: '12:00', end: '13:00' }],
-		})).toEqual({
+		expect(
+			ctx.serviceHoursToForm({
+				monday: [{ start: '08:00', end: '09:00' }],
+				1: [{ start: '10:00', end: '11:00' }],
+				tuesday: [],
+				2: [{ start: '12:00', end: '13:00' }],
+			}),
+		).toEqual({
 			1: [{ start: '08:00', end: '09:00' }],
 		})
 	})
@@ -167,7 +207,13 @@ describe('EditWorkingCalendarModal opening hours', () => {
 		ctx.form.serviceHours = { 1: [{ start: '09:00', end: '' }] }
 		expect(ctx.serviceHoursToDefinition()).toBeNull()
 
-		ctx.form.serviceHours = { 1: [{ start: '09:00', end: '12:00' }, { start: '', end: '17:00' }], 7: [{ start: '10:00', end: '14:00' }] }
+		ctx.form.serviceHours = {
+			1: [
+				{ start: '09:00', end: '12:00' },
+				{ start: '', end: '17:00' },
+			],
+			7: [{ start: '10:00', end: '14:00' }],
+		}
 		expect(ctx.serviceHoursToDefinition()).toEqual({
 			monday: [{ start: '09:00', end: '12:00' }],
 			sunday: [{ start: '10:00', end: '14:00' }],
@@ -219,7 +265,17 @@ describe('EditWorkingCalendarModal rows', () => {
 		const ctx = contextOf()
 
 		ctx.addRule()
-		expect(ctx.form.rules).toEqual([{ kind: 'fixed', name: '', month: '1', day: '1', offset: '0', shiftWeekday: '', shiftDays: '-1' }])
+		expect(ctx.form.rules).toEqual([
+			{
+				kind: 'fixed',
+				name: '',
+				month: '1',
+				day: '1',
+				offset: '0',
+				shiftWeekday: '',
+				shiftDays: '-1',
+			},
+		])
 
 		ctx.setRuleKind(0, { value: 'easter' })
 		ctx.setShiftWeekday(0, { value: 'saturday' })
@@ -249,8 +305,14 @@ describe('EditWorkingCalendarModal rows', () => {
 
 describe('EditWorkingCalendarModal preview', () => {
 	it('posts the unsaved definition and the year, and shows the dates', async () => {
-		axios.post.mockResolvedValue({ data: { dates: [{ date: '2026-04-27', name: 'Kingsday' }] } })
-		const ctx = contextOf({ previewYear: '2026', previewError: 'old', previewDates: ['old'] })
+		axios.post.mockResolvedValue({
+			data: { dates: [{ date: '2026-04-27', name: 'Kingsday' }] },
+		})
+		const ctx = contextOf({
+			previewYear: '2026',
+			previewError: 'old',
+			previewDates: ['old'],
+		})
 		ctx.form.slug = 'nl'
 
 		await ctx.preview()
@@ -274,7 +336,9 @@ describe('EditWorkingCalendarModal preview', () => {
 	})
 
 	it('shows the server error, or a generic one when the server gives none', async () => {
-		axios.post.mockRejectedValueOnce({ response: { data: { error: 'Month 13 does not exist' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { data: { error: 'Month 13 does not exist' } },
+		})
 		const ctx = contextOf({ previewYear: '2026' })
 
 		await ctx.preview()
@@ -310,12 +374,17 @@ describe('EditWorkingCalendarModal save', () => {
 		await contextOf({ calendar: { '@self': { id: 'c1', uuid: 'u1' } } }).save()
 		await contextOf({ calendar: { '@self': { uuid: 'u2' } } }).save()
 
-		expect(axios.put.mock.calls.map((call) => call[0])).toEqual([`${BASE}/c1`, `${BASE}/u2`])
+		expect(axios.put.mock.calls.map((call) => call[0])).toEqual([
+			`${BASE}/c1`,
+			`${BASE}/u2`,
+		])
 		expect(axios.post).not.toHaveBeenCalled()
 	})
 
 	it('keeps the validator message, or a generic one, and does not announce a save', async () => {
-		axios.put.mockRejectedValueOnce({ response: { data: { error: 'Rule 2 has no day' } } })
+		axios.put.mockRejectedValueOnce({
+			response: { data: { error: 'Rule 2 has no day' } },
+		})
 		const ctx = contextOf({ calendar: { '@self': { id: 'c1' } } })
 
 		await ctx.save()
@@ -333,7 +402,10 @@ describe('EditWorkingCalendarModal calendar watcher', () => {
 	it('reloads the form and clears errors and preview when handed another calendar', () => {
 		const ctx = contextOf({ error: 'x', previewError: 'y', previewDates: [1] })
 
-		EditWorkingCalendarModal.watch.calendar.handler.call(ctx, { slug: 'be', title: 'Belgium' })
+		EditWorkingCalendarModal.watch.calendar.handler.call(ctx, {
+			slug: 'be',
+			title: 'Belgium',
+		})
 
 		expect(ctx.form.slug).toBe('be')
 		expect(ctx.form.title).toBe('Belgium')
@@ -348,14 +420,40 @@ describe('EditWorkingCalendarModal stored calendar', () => {
 		const form = contextOf().toForm({
 			rules: [
 				{ kind: 'easter', name: 'Easter Monday', offset: 1 },
-				{ kind: 'other', month: 4, day: 27, observedShift: { whenWeekday: 'sunday', days: -1 } },
+				{
+					kind: 'other',
+					month: 4,
+					day: 27,
+					observedShift: { whenWeekday: 'sunday', days: -1 },
+				},
 			],
 		})
 
 		expect(form.rules).toEqual([
-			{ kind: 'easter', name: 'Easter Monday', month: '', day: '', offset: '1', shiftWeekday: '', shiftDays: '' },
-			{ kind: 'fixed', name: '', month: '4', day: '27', offset: '', shiftWeekday: 'sunday', shiftDays: '-1' },
+			{
+				kind: 'easter',
+				name: 'Easter Monday',
+				month: '',
+				day: '',
+				offset: '1',
+				shiftWeekday: '',
+				shiftDays: '',
+			},
+			{
+				kind: 'fixed',
+				name: '',
+				month: '4',
+				day: '27',
+				offset: '',
+				shiftWeekday: 'sunday',
+				shiftDays: '-1',
+			},
 		])
-		expect([form.slug, form.title, form.organisation, form.timezone]).toEqual(['', '', '', 'UTC'])
+		expect([form.slug, form.title, form.organisation, form.timezone]).toEqual([
+			'',
+			'',
+			'',
+			'UTC',
+		])
 	})
 })

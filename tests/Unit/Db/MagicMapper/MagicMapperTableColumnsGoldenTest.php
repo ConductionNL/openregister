@@ -46,6 +46,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses   \OCA\OpenRegister\Db\Schema\LinkedTypesRule
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperTableColumnsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/table-columns-golden.json';

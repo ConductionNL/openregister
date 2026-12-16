@@ -20,7 +20,8 @@ jest.mock('@nextcloud/dialogs', () => ({
 	showError: jest.fn(),
 }))
 jest.mock('@nextcloud/router', () => ({
-	generateUrl: (url, params = {}) => `/gen${url.replace(/\{(\w+)\}/g, (match, key) => params[key])}`,
+	generateUrl: (url, params = {}) =>
+		`/gen${url.replace(/\{(\w+)\}/g, (match, key) => params[key])}`,
 }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
@@ -35,7 +36,9 @@ const LIST_URL = '/gen/apps/openregister/api/v1/credentials/providers/declared'
  */
 function section(state = {}) {
 	const vm = { ...DeclaredCredentialProviders.data(), ...state }
-	for (const [name, method] of Object.entries(DeclaredCredentialProviders.methods)) {
+	for (const [name, method] of Object.entries(
+		DeclaredCredentialProviders.methods,
+	)) {
 		vm[name] = method.bind(vm)
 	}
 	vm.t = (app, text) => text
@@ -88,7 +91,9 @@ describe('DeclaredCredentialProviders', () => {
 		await vm.load()
 
 		expect(vm.providers).toEqual([])
-		expect(showError).toHaveBeenCalledWith('The declared providers could not be loaded.')
+		expect(showError).toHaveBeenCalledWith(
+			'The declared providers could not be loaded.',
+		)
 		expect(vm.loading).toBe(false)
 	})
 
@@ -104,7 +109,10 @@ describe('DeclaredCredentialProviders', () => {
 	it('offers only the decisions a state allows', () => {
 		const vm = section()
 
-		expect(vm.actionsFor(row({ status: 'pending' }))).toEqual(['approve', 'reject'])
+		expect(vm.actionsFor(row({ status: 'pending' }))).toEqual([
+			'approve',
+			'reject',
+		])
 		expect(vm.actionsFor(row({ status: 'rejected' }))).toEqual(['approve'])
 		expect(vm.actionsFor(row({ status: 'revoked' }))).toEqual(['approve'])
 		expect(vm.actionsFor(row({ status: 'admitted' }))).toEqual(['revoke'])
@@ -114,17 +122,25 @@ describe('DeclaredCredentialProviders', () => {
 	it('offers no decision on a declaration admitted by itself', () => {
 		const vm = section()
 
-		expect(vm.actionsFor(row({ status: 'admitted', lane: 'narrowing', autoAdmitted: true }))).toEqual([])
+		expect(
+			vm.actionsFor(
+				row({ status: 'admitted', lane: 'narrowing', autoAdmitted: true }),
+			),
+		).toEqual([])
 	})
 
 	it('posts a decision to the approval route of that identifier and reads the list again', async () => {
 		axios.post.mockResolvedValue({ data: { status: 'admitted' } })
-		axios.get.mockResolvedValue({ data: { results: [row({ status: 'admitted' })] } })
+		axios.get.mockResolvedValue({
+			data: { results: [row({ status: 'admitted' })] },
+		})
 		const vm = section({ providers: [row()] })
 
 		await vm.decide(row(), 'approve')
 
-		expect(axios.post).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/credentials/providers/alpha:codeberg/approve')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/credentials/providers/alpha:codeberg/approve',
+		)
 		expect(axios.get).toHaveBeenCalledWith(LIST_URL)
 		expect(vm.providers[0].status).toBe('admitted')
 		expect(vm.busy).toBe('')
@@ -145,9 +161,16 @@ describe('DeclaredCredentialProviders', () => {
 	it('labels every state and decision', () => {
 		const vm = section()
 
-		expect(['admitted', 'pending', 'rejected', 'revoked', 'invalid'].map(vm.statusLabel))
-			.toEqual(['Admitted', 'Pending', 'Rejected', 'Revoked', 'Invalid'])
+		expect(
+			['admitted', 'pending', 'rejected', 'revoked', 'invalid'].map(
+				vm.statusLabel,
+			),
+		).toEqual(['Admitted', 'Pending', 'Rejected', 'Revoked', 'Invalid'])
 		expect(vm.statusLabel('unknown')).toBe('unknown')
-		expect(['approve', 'reject', 'revoke'].map(vm.actionLabel)).toEqual(['Approve', 'Reject', 'Revoke'])
+		expect(['approve', 'reject', 'revoke'].map(vm.actionLabel)).toEqual([
+			'Approve',
+			'Reject',
+			'Revoke',
+		])
 	})
 })

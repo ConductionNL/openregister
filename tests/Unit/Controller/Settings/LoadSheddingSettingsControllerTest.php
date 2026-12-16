@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(LoadSheddingSettingsController::class)]
 #[UsesClass(LoadSheddingSettings::class)]
 class LoadSheddingSettingsControllerTest extends TestCase {

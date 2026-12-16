@@ -331,6 +331,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return ObjectEntity The record, re-derived when its category changed
 	 *
 	 * @throws ObjectStateWriteException When a nominated record's category changes
+	 * @throws ValidationException       When the override is not text or matches no selectielijst row
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
