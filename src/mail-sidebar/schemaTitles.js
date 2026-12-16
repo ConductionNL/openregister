@@ -26,7 +26,9 @@
  * @return {string}
  */
 function readerLanguage() {
-	return (typeof document !== 'undefined' && document.documentElement?.lang) || 'en'
+	return (
+		(typeof document !== 'undefined' && document.documentElement?.lang) || 'en'
+	)
 }
 
 /**
@@ -75,7 +77,9 @@ function titlesOf(schema) {
 function languageKeys(language) {
 	const tag = String(language || '')
 	const base = tag.split(/[-_]/)[0]
-	return [tag, tag.replace('_', '-'), tag.replace('-', '_'), base].filter((key) => key !== '')
+	return [tag, tag.replace('_', '-'), tag.replace('-', '_'), base].filter(
+		(key) => key !== '',
+	)
 }
 
 /**
@@ -113,7 +117,7 @@ export function offeredFirst(schemas, offeredFor) {
 	const offered = []
 	const rest = []
 	for (const schema of schemas) {
-		(offeredFor(schema) ? offered : rest).push(schema)
+		;(offeredFor(schema) ? offered : rest).push(schema)
 	}
 	return [...offered, ...rest]
 }

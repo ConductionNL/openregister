@@ -35,5 +35,7 @@ export function hasLoadedCharts(store) {
  * @return {boolean} True when a value is neither null nor undefined.
  */
 function holdsAnswer(group) {
-	return Object.values(group || {}).some((value) => value !== null && value !== undefined)
+	return Object.values(group || {}).some(
+		(value) => value !== null && value !== undefined,
+	)
 }

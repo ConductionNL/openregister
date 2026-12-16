@@ -9,7 +9,10 @@
  */
 import { translate as t } from '@nextcloud/l10n'
 import { NcNoteCard, NcSelect } from '@nextcloud/vue'
-import { applyTemplate, fetchRecordTemplates } from '../../services/recordTemplates.js'
+import {
+	applyTemplate,
+	fetchRecordTemplates,
+} from '../../services/recordTemplates.js'
 
 export default {
 	name: 'RecordTemplatePicker',
@@ -90,7 +93,10 @@ export default {
 		async load() {
 			this.chosen = null
 			this.dropped = []
-			this.templates = await fetchRecordTemplates({ register: this.register, schema: this.schema?.id })
+			this.templates = await fetchRecordTemplates({
+				register: this.register,
+				schema: this.schema?.id,
+			})
 		},
 
 		/**
@@ -125,7 +131,13 @@ export default {
 			:clearable="true"
 			@update:modelValue="choose" />
 		<NcNoteCard v-if="dropped.length > 0" type="warning">
-			{{ t('openregister', 'Not taken from the template, because the field no longer fits: {fields}', { fields: droppedFields }) }}
+			{{
+				t(
+					'openregister',
+					'Not taken from the template, because the field no longer fits: {fields}',
+					{ fields: droppedFields },
+				)
+			}}
 		</NcNoteCard>
 	</div>
 </template>

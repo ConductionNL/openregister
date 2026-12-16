@@ -142,9 +142,21 @@ import {
  * @type {{[status: string]: function(): string}}
  */
 const START_FAILURE_MESSAGES = {
-	409: () => t('openregister', 'This provider is not set up on this server yet. Ask your administrator to configure it.'),
-	502: () => t('openregister', "The provider's server did not accept the connection. Try again later."),
-	default: () => t('openregister', 'Could not start the connection. Check the provider and try again.'),
+	409: () =>
+		t(
+			'openregister',
+			'This provider is not set up on this server yet. Ask your administrator to configure it.',
+		),
+	502: () =>
+		t(
+			'openregister',
+			"The provider's server did not accept the connection. Try again later.",
+		),
+	default: () =>
+		t(
+			'openregister',
+			'Could not start the connection. Check the provider and try again.',
+		),
 }
 
 /**
@@ -283,9 +295,12 @@ export default {
 			this.error = ''
 			try {
 				await axios.delete(
-					generateUrl('/apps/openregister/api/v1/credentials/oauth2/{id}', {
-						id: connection.id,
-					}),
+					generateUrl(
+						'/apps/openregister/api/v1/credentials/oauth2/{id}',
+						{
+							id: connection.id,
+						},
+					),
 				)
 				await this.load()
 			} catch {
@@ -308,7 +323,9 @@ export default {
 			this.error = ''
 			try {
 				const response = await axios.post(
-					generateUrl('/apps/openregister/api/v1/credentials/oauth2/start'),
+					generateUrl(
+						'/apps/openregister/api/v1/credentials/oauth2/start',
+					),
 					{ ...payload, returnUrl: window.location.pathname },
 				)
 				this.navigateTo(response.data.authorizationUrl)
@@ -330,7 +347,8 @@ export default {
 		 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-starting-a-connection-returns-an-authorization-url-bound-to-the-caller
 		 */
 		startFailureMessage(status) {
-			const message = START_FAILURE_MESSAGES[status] ?? START_FAILURE_MESSAGES.default
+			const message =
+				START_FAILURE_MESSAGES[status] ?? START_FAILURE_MESSAGES.default
 			return message()
 		},
 

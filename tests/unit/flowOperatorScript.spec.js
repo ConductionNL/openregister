@@ -15,8 +15,14 @@ import * as fs from 'fs'
 import * as path from 'path'
 
 const ROOT = path.resolve(__dirname, '../..')
-const SOURCE = fs.readFileSync(path.join(ROOT, 'js/openregister-flow-operator.js'), 'utf8')
-const PHP_INTERFACE = fs.readFileSync(path.join(ROOT, 'lib/WorkflowEngine/RunFlowOperationInterface.php'), 'utf8')
+const SOURCE = fs.readFileSync(
+	path.join(ROOT, 'js/openregister-flow-operator.js'),
+	'utf8',
+)
+const PHP_INTERFACE = fs.readFileSync(
+	path.join(ROOT, 'lib/WorkflowEngine/RunFlowOperationInterface.php'),
+	'utf8',
+)
 
 /**
  * Run the script the way the browser does: once, against the current window.
@@ -70,7 +76,9 @@ describe('openregister-flow-operator.js', () => {
 
 		expect(registerOperator).toHaveBeenCalledTimes(1)
 		const operator = registerOperator.mock.calls[0][0]
-		expect(operator.id).toBe('OCA\\OpenRegister\\WorkflowEngine\\RunFlowOperation')
+		expect(operator.id).toBe(
+			'OCA\\OpenRegister\\WorkflowEngine\\RunFlowOperation',
+		)
 		expect(operator.operation).toBe('')
 		expect(operator.options.name).toBe('OpenRegisterRunFlowOperation')
 	})
@@ -79,7 +87,9 @@ describe('openregister-flow-operator.js', () => {
 		// OPERATION_ID = RunFlowOperation::class in the same namespace.
 		expect(PHP_INTERFACE).toMatch(/namespace OCA\\OpenRegister\\WorkflowEngine;/)
 		expect(PHP_INTERFACE).toMatch(/OPERATION_ID = RunFlowOperation::class;/)
-		expect(SOURCE).toContain("id: 'OCA\\\\OpenRegister\\\\WorkflowEngine\\\\RunFlowOperation'")
+		expect(SOURCE).toContain(
+			"id: 'OCA\\\\OpenRegister\\\\WorkflowEngine\\\\RunFlowOperation'",
+		)
 	})
 
 	it('waits for the Flow UI to load and then registers exactly once', () => {
@@ -117,8 +127,12 @@ describe('openregister-flow-operator.js', () => {
 		expect(tag).toBe('input')
 		expect(data.attrs.type).toBe('text')
 		expect(data.domProps.value).toBe('Stamp the title')
-		expect(data.attrs.placeholder).toBe('[openregister] Name of the OpenRegister flow to run')
-		expect(data.attrs['aria-label']).toBe('[openregister] OpenRegister flow name')
+		expect(data.attrs.placeholder).toBe(
+			'[openregister] Name of the OpenRegister flow to run',
+		)
+		expect(data.attrs['aria-label']).toBe(
+			'[openregister] OpenRegister flow name',
+		)
 		expect(options.props.value).toEqual({ type: String, default: '' })
 	})
 

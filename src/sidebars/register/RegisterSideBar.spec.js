@@ -11,10 +11,17 @@
 import { showError } from '@nextcloud/dialogs'
 import RegisterSideBar from './RegisterSideBar.vue'
 
-jest.mock('@conduction/nextcloud-vue', () => ({ CnItemCard: {}, CnKpiGrid: {}, CnStatsBlock: {} }))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	CnItemCard: {},
+	CnKpiGrid: {},
+	CnStatsBlock: {},
+}))
 jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn() }))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-material-design-icons/Api.vue', () => ({}))
 jest.mock('vue-material-design-icons/Calculator.vue', () => ({}))
 jest.mock('vue-material-design-icons/ChartBar.vue', () => ({}))
@@ -26,18 +33,36 @@ jest.mock('vue-material-design-icons/PackageVariantClosed.vue', () => ({}))
 jest.mock('vue-material-design-icons/Pencil.vue', () => ({}))
 jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => ({}))
 jest.mock('../../modals/register/EditRegisterFormDialog.vue', () => ({}))
-jest.mock('../../services/formatBytes.js', () => ({ __esModule: true, default: (bytes) => `${bytes} B` }))
-jest.mock('../../services/registerOas.js', () => ({ downloadRegisterOas: jest.fn(), viewRegisterOas: jest.fn() }))
-jest.mock('../../views/register/activeRegister.js', () => ({ findActiveRegister: jest.fn() }))
+jest.mock('../../services/formatBytes.js', () => ({
+	__esModule: true,
+	default: (bytes) => `${bytes} B`,
+}))
+jest.mock('../../services/registerOas.js', () => ({
+	downloadRegisterOas: jest.fn(),
+	viewRegisterOas: jest.fn(),
+}))
+jest.mock('../../views/register/activeRegister.js', () => ({
+	findActiveRegister: jest.fn(),
+}))
 jest.mock('../../store/store.js', () => ({
 	dashboardStore: { calculateSizes: jest.fn(), fetchRegisters: jest.fn() },
 	navigationStore: { setModal: jest.fn() },
-	registerStore: { getActiveTab: 'stats-tab', setActiveTab: jest.fn(), setSchemaItem: jest.fn() },
+	registerStore: {
+		getActiveTab: 'stats-tab',
+		setActiveTab: jest.fn(),
+		setSchemaItem: jest.fn(),
+	},
 }))
 
-const { dashboardStore, navigationStore, registerStore } = jest.requireMock('../../store/store.js')
-const { downloadRegisterOas, viewRegisterOas } = jest.requireMock('../../services/registerOas.js')
-const { findActiveRegister } = jest.requireMock('../../views/register/activeRegister.js')
+const { dashboardStore, navigationStore, registerStore } = jest.requireMock(
+	'../../store/store.js',
+)
+const { downloadRegisterOas, viewRegisterOas } = jest.requireMock(
+	'../../services/registerOas.js',
+)
+const { findActiveRegister } = jest.requireMock(
+	'../../views/register/activeRegister.js',
+)
 const { computed, methods } = RegisterSideBar
 
 /**
@@ -48,7 +73,9 @@ const { computed, methods } = RegisterSideBar
 function sidebar() {
 	const vm = { ...RegisterSideBar.data.call({}), $route: { params: { id: '1' } } }
 	Object.defineProperty(vm, 'register', { get: () => computed.register.call(vm) })
-	Object.defineProperty(vm, 'objectsBreakdown', { get: () => computed.objectsBreakdown.call(vm) })
+	Object.defineProperty(vm, 'objectsBreakdown', {
+		get: () => computed.objectsBreakdown.call(vm),
+	})
 	Object.defineProperty(vm, 'activeTab', {
 		get: () => computed.activeTab.get.call(vm),
 		set: (value) => {
@@ -63,7 +90,10 @@ let consoleError
 
 beforeEach(() => {
 	jest.clearAllMocks()
-	findActiveRegister.mockReturnValue({ id: 7, stats: { objects: { size: 2048, invalid: 2 } } })
+	findActiveRegister.mockReturnValue({
+		id: 7,
+		stats: { objects: { size: 2048, invalid: 2 } },
+	})
 	consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
 })
 
@@ -81,7 +111,12 @@ describe('RegisterSideBar', () => {
 	})
 
 	it('breaks the objects down with zero defaults and a size label', () => {
-		expect(sidebar().objectsBreakdown).toEqual({ size: '2048 B', invalid: 2, deleted: 0, locked: 0 })
+		expect(sidebar().objectsBreakdown).toEqual({
+			size: '2048 B',
+			invalid: 2,
+			deleted: 0,
+			locked: 0,
+		})
 	})
 
 	it('labels a size, or nothing without one', () => {
@@ -112,7 +147,9 @@ describe('RegisterSideBar', () => {
 
 		downloadRegisterOas.mockRejectedValueOnce(new Error('x'))
 		await vm.downloadOas()
-		expect(showError).toHaveBeenCalledWith('Failed to download API specification')
+		expect(showError).toHaveBeenCalledWith(
+			'Failed to download API specification',
+		)
 	})
 
 	it('does nothing without an active register', async () => {

@@ -41,12 +41,18 @@ const RUN = Math.random().toString(36).slice(2, 10)
 
 test('an anonymous source asking for more runs than the limit is refused', async () => {
 	// No credentials at all: this is the anonymous path.
-	const anonymous = await pwRequest.newContext({ baseURL: BASE, extraHTTPHeaders: { 'Content-Type': 'application/json' } })
+	const anonymous = await pwRequest.newContext({
+		baseURL: BASE,
+		extraHTTPHeaders: { 'Content-Type': 'application/json' },
+	})
 
 	try {
-		const answers: Array<{ status: number, body: string }> = []
+		const answers: Array<{ status: number; body: string }> = []
 		for (let i = 0; i <= LIMIT; i++) {
-			const response = await anonymous.post(`${RUNS}/no-such-journey-${RUN}-${i}/runs`, { data: {} })
+			const response = await anonymous.post(
+				`${RUNS}/no-such-journey-${RUN}-${i}/runs`,
+				{ data: {} },
+			)
 			answers.push({ status: response.status(), body: await response.text() })
 		}
 
@@ -55,22 +61,37 @@ test('an anonymous source asking for more runs than the limit is refused', async
 
 		// Within the limit the controller answers: an unknown journey is a 404 with its JSON body.
 		for (const [index, answer] of withinLimit.entries()) {
-			expect(answer.status, `request ${index + 1} was not answered by the controller: ${answer.body}`).toBe(404)
-			expect(() => JSON.parse(answer.body), `request ${index + 1} has no JSON body`).not.toThrow()
+			expect(
+				answer.status,
+				`request ${index + 1} was not answered by the controller: ${answer.body}`,
+			).toBe(404)
+			expect(
+				() => JSON.parse(answer.body),
+				`request ${index + 1} has no JSON body`,
+			).not.toThrow()
 		}
 
 		// Discriminator 1: the same request over the limit is refused.
-		expect(overLimit.status, `request ${LIMIT + 1} was not refused: ${overLimit.body}`).toBe(429)
+		expect(
+			overLimit.status,
+			`request ${LIMIT + 1} was not refused: ${overLimit.body}`,
+		).toBe(429)
 
 		// Discriminator 2: the refusal is not the controller's answer.
-		expect(overLimit.body, 'the 429 carries the controller\'s body, so the controller ran').not.toBe(withinLimit[0].body)
+		expect(
+			overLimit.body,
+			"the 429 carries the controller's body, so the controller ran",
+		).not.toBe(withinLimit[0].body)
 		let parsed: unknown = null
 		try {
 			parsed = JSON.parse(overLimit.body)
 		} catch {
 			parsed = null
 		}
-		expect((parsed as Record<string, unknown> | null)?.error, 'the 429 names a controller error').toBeUndefined()
+		expect(
+			(parsed as Record<string, unknown> | null)?.error,
+			'the 429 names a controller error',
+		).toBeUndefined()
 	} finally {
 		await anonymous.dispose()
 	}

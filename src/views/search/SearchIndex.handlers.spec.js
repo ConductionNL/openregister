@@ -18,7 +18,10 @@ import {
 	viewsStore as mockViewsStore,
 } from '../../store/store.js'
 
-jest.mock('@nextcloud/dialogs', () => ({ showSuccess: jest.fn(), showError: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showSuccess: jest.fn(),
+	showError: jest.fn(),
+}))
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn(), modal: null },
@@ -49,31 +52,31 @@ jest.mock(
 			},
 		),
 )
-jest.mock(
-	'vue-material-design-icons/Pencil.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ContentCopy.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/TrashCanOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
 
-jest.mock(
-	'vue-material-design-icons/CheckCircle.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/DatabaseExport.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Merge.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
+jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/DatabaseExport.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Merge.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
 
 const { registerStore, schemaStore } = jest.requireMock('../../store/store.js')
 const computedCall = (key, ctx) => SearchIndex.computed[key].call(ctx)
@@ -109,16 +112,33 @@ describe('SearchIndex scope and title', () => {
 	})
 
 	it('titles the page by register and schema, preferring labels', () => {
-		expect(computedCall('pageTitle', { hasSelectedRegisters: false })).toBe('No register selected')
+		expect(computedCall('pageTitle', { hasSelectedRegisters: false })).toBe(
+			'No register selected',
+		)
 
 		registerStore.registerList = [{ id: 1, title: 'Reg', label: 'Register One' }]
 		schemaStore.schemaList = [{ id: 2, title: 'Persons' }]
 		mockObjectStore.searchParams = { register: 1, schema: 2 }
-		expect(computedCall('pageTitle', { hasSelectedRegisters: true, hasSelectedSchemas: false })).toBe('Register One / No schema selected')
-		expect(computedCall('pageTitle', { hasSelectedRegisters: true, hasSelectedSchemas: true })).toBe('Register One / Persons')
+		expect(
+			computedCall('pageTitle', {
+				hasSelectedRegisters: true,
+				hasSelectedSchemas: false,
+			}),
+		).toBe('Register One / No schema selected')
+		expect(
+			computedCall('pageTitle', {
+				hasSelectedRegisters: true,
+				hasSelectedSchemas: true,
+			}),
+		).toBe('Register One / Persons')
 
 		mockObjectStore.searchParams = { register: 8, schema: 9 }
-		expect(computedCall('pageTitle', { hasSelectedRegisters: true, hasSelectedSchemas: true })).toBe('Register / Schema')
+		expect(
+			computedCall('pageTitle', {
+				hasSelectedRegisters: true,
+				hasSelectedSchemas: true,
+			}),
+		).toBe('Register / Schema')
 	})
 
 	it('starts with the board, calendar and map empty and closed', () => {
@@ -160,8 +180,21 @@ describe('SearchIndex scope and title', () => {
 	})
 
 	it('merges inherited properties and makes the order a number', () => {
-		schemaStore.schemaList = [{ id: 1, uuid: 'p', properties: { a: { title: 'parent' }, b: { title: 'b', order: '2' } } }]
-		mockObjectStore.searchSchema = { id: 5, allOf: ['p'], properties: { a: { title: 'own', order: '1' } } }
+		schemaStore.schemaList = [
+			{
+				id: 1,
+				uuid: 'p',
+				properties: {
+					a: { title: 'parent' },
+					b: { title: 'b', order: '2' },
+				},
+			},
+		]
+		mockObjectStore.searchSchema = {
+			id: 5,
+			allOf: ['p'],
+			properties: { a: { title: 'own', order: '1' } },
+		}
 		expect(computedCall('normalizedSchema', {}).properties).toEqual({
 			a: { title: 'own', order: 1 },
 			b: { title: 'b', order: 2 },
@@ -172,10 +205,21 @@ describe('SearchIndex scope and title', () => {
 
 	it('reads the kanban and calendar settings of the view, empty without one', () => {
 		expect(computedCall('kanbanConfig', { activeView: null })).toEqual({})
-		expect(computedCall('calendarConfig', { activeView: { presentation: {} } })).toEqual({})
-		const view = { presentation: { kanban: { groupBy: 'status' }, calendar: { dateField: 'due' } } }
-		expect(computedCall('kanbanConfig', { activeView: view })).toEqual({ groupBy: 'status' })
-		expect(computedCall('calendarConfig', { activeView: view })).toEqual({ dateField: 'due' })
+		expect(
+			computedCall('calendarConfig', { activeView: { presentation: {} } }),
+		).toEqual({})
+		const view = {
+			presentation: {
+				kanban: { groupBy: 'status' },
+				calendar: { dateField: 'due' },
+			},
+		}
+		expect(computedCall('kanbanConfig', { activeView: view })).toEqual({
+			groupBy: 'status',
+		})
+		expect(computedCall('calendarConfig', { activeView: view })).toEqual({
+			dateField: 'due',
+		})
 	})
 })
 
@@ -210,19 +254,40 @@ describe('SearchIndex list handlers', () => {
 	})
 
 	it('applies a column-header filter beside the filters already set, and clears it again', () => {
-		mockObjectStore.searchParams = { register: 1, schema: 2, filters: { wijk: ['centrum'] } }
+		mockObjectStore.searchParams = {
+			register: 1,
+			schema: 2,
+			filters: { wijk: ['centrum'] },
+		}
 		methodCall('handleColumnFilter', {}, { key: 'status', values: ['open'] })
-		expect(mockObjectStore.updateSearchParams).toHaveBeenLastCalledWith({ filters: { wijk: ['centrum'], status: ['open'] } })
+		expect(mockObjectStore.updateSearchParams).toHaveBeenLastCalledWith({
+			filters: { wijk: ['centrum'], status: ['open'] },
+		})
 
-		mockObjectStore.searchParams = { register: 1, schema: 2, filters: { wijk: ['centrum'], status: ['open'] } }
+		mockObjectStore.searchParams = {
+			register: 1,
+			schema: 2,
+			filters: { wijk: ['centrum'], status: ['open'] },
+		}
 		methodCall('handleColumnFilter', {}, { key: 'status', values: [] })
-		expect(mockObjectStore.updateSearchParams).toHaveBeenLastCalledWith({ filters: { wijk: ['centrum'] } })
+		expect(mockObjectStore.updateSearchParams).toHaveBeenLastCalledWith({
+			filters: { wijk: ['centrum'] },
+		})
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(2)
 	})
 
 	it('applies a personal lens to the search from the first page', () => {
-		methodCall('handleLensChange', { personalLenses: ['watching', 'recent', 'unread'] }, 1)
-		expect(mockObjectStore.updateSearchParams).toHaveBeenCalledWith({ _page: 1, _watching: true, _recent: null, _unread: null })
+		methodCall(
+			'handleLensChange',
+			{ personalLenses: ['watching', 'recent', 'unread'] },
+			1,
+		)
+		expect(mockObjectStore.updateSearchParams).toHaveBeenCalledWith({
+			_page: 1,
+			_watching: true,
+			_recent: null,
+			_unread: null,
+		})
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(1)
 	})
 
@@ -236,18 +301,44 @@ describe('SearchIndex list handlers', () => {
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(2)
 	})
 
-	it('shows a reader\'s switch for this page only, over the view\'s own presentation', () => {
+	it("shows a reader's switch for this page only, over the view's own presentation", () => {
 		const view = { presentation: { viewType: 'table' } }
 		const board = { viewType: 'kanban', kanban: { groupByField: 'status' } }
-		expect(computedCall('presentationType', { activeView: view, sessionPresentation: board })).toBe('kanban')
-		expect(computedCall('kanbanConfig', { activeView: view, sessionPresentation: board })).toEqual({ groupByField: 'status' })
-		expect(computedCall('presentationType', { activeView: view, sessionPresentation: null })).toBe('table')
+		expect(
+			computedCall('presentationType', {
+				activeView: view,
+				sessionPresentation: board,
+			}),
+		).toBe('kanban')
+		expect(
+			computedCall('kanbanConfig', {
+				activeView: view,
+				sessionPresentation: board,
+			}),
+		).toEqual({ groupByField: 'status' })
+		expect(
+			computedCall('presentationType', {
+				activeView: view,
+				sessionPresentation: null,
+			}),
+		).toBe('table')
 	})
 
 	it('redraws the board after a session switch, and clears it after a save', () => {
-		const ctx = { sessionPresentation: null, activeView: {}, kanbanBoard: {}, calendarObjects: [1], fetchKanbanBoard: jest.fn() }
-		Object.defineProperty(ctx, 'presentationType', { get: () => computedCall('presentationType', ctx) })
-		methodCall('handleSessionPresentation', ctx, { viewType: 'kanban', kanban: { groupByField: 'status' } })
+		const ctx = {
+			sessionPresentation: null,
+			activeView: {},
+			kanbanBoard: {},
+			calendarObjects: [1],
+			fetchKanbanBoard: jest.fn(),
+		}
+		Object.defineProperty(ctx, 'presentationType', {
+			get: () => computedCall('presentationType', ctx),
+		})
+		methodCall('handleSessionPresentation', ctx, {
+			viewType: 'kanban',
+			kanban: { groupByField: 'status' },
+		})
 		expect(ctx.kanbanBoard).toBeNull()
 		expect(ctx.calendarObjects).toEqual([])
 		expect(ctx.fetchKanbanBoard).toHaveBeenCalledTimes(1)
@@ -257,7 +348,11 @@ describe('SearchIndex list handlers', () => {
 	})
 
 	it('offers Following, Recent and Unread on the Tables page', () => {
-		expect(SearchIndex.data.call({}).personalLenses).toEqual(['watching', 'recent', 'unread'])
+		expect(SearchIndex.data.call({}).personalLenses).toEqual([
+			'watching',
+			'recent',
+			'unread',
+		])
 	})
 
 	it('opens the record, copy and delete dialogs for a row', () => {
@@ -276,11 +371,20 @@ describe('SearchIndex list handlers', () => {
 		expect(mockObjectStore.setSelectedObjects).toHaveBeenCalledWith(['1'])
 
 		const indexPage = { showMassDeleteDialog: true }
-		const ctx = { normalizedObjects: [{ id: 1, '@self': { id: 'u-1' } }, { id: 2 }], $refs: { indexPage } }
-		ctx.stageSelection = (ids) => SearchIndex.methods.stageSelection.call(ctx, ids)
+		const ctx = {
+			normalizedObjects: [{ id: 1, '@self': { id: 'u-1' } }, { id: 2 }],
+			$refs: { indexPage },
+		}
+		ctx.stageSelection = (ids) =>
+			SearchIndex.methods.stageSelection.call(ctx, ids)
 		methodCall('handleMassDelete', ctx, ['1', '2'])
-		expect(mockObjectStore.setSelectedObjects).toHaveBeenLastCalledWith(['u-1', 2])
-		expect(mockNavigationStore.setDialog).toHaveBeenCalledWith('massDeleteObject')
+		expect(mockObjectStore.setSelectedObjects).toHaveBeenLastCalledWith([
+			'u-1',
+			2,
+		])
+		expect(mockNavigationStore.setDialog).toHaveBeenCalledWith(
+			'massDeleteObject',
+		)
 		// The list's own selection dialog is closed once it has handed over.
 		expect(indexPage.showMassDeleteDialog).toBe(false)
 	})
@@ -290,7 +394,9 @@ describe('SearchIndex list handlers', () => {
 		methodCall('handleKanbanMoveRejected', {}, { reason: 'locked' })
 		expect(mockShowError).toHaveBeenCalledWith('locked')
 		methodCall('handleKanbanMoveRejected', {}, {})
-		expect(mockShowError).toHaveBeenLastCalledWith('The move was rejected by the server.')
+		expect(mockShowError).toHaveBeenLastCalledWith(
+			'The move was rejected by the server.',
+		)
 	})
 
 	it('ends adding a record when the record modal closes', () => {
@@ -302,11 +408,21 @@ describe('SearchIndex list handlers', () => {
 	})
 
 	it('asks for update rights and fetches a kanban board on mount', () => {
-		const ctx = { activeViewId: 'v', presentationType: 'kanban', requestUpdateRights: jest.fn(), fetchKanbanBoard: jest.fn() }
+		const ctx = {
+			activeViewId: 'v',
+			presentationType: 'kanban',
+			requestUpdateRights: jest.fn(),
+			fetchKanbanBoard: jest.fn(),
+		}
 		SearchIndex.mounted.call(ctx)
 		expect(ctx.requestUpdateRights).toHaveBeenCalled()
 		expect(ctx.fetchKanbanBoard).toHaveBeenCalled()
-		const table = { activeViewId: 'v', presentationType: 'table', requestUpdateRights: jest.fn(), fetchKanbanBoard: jest.fn() }
+		const table = {
+			activeViewId: 'v',
+			presentationType: 'table',
+			requestUpdateRights: jest.fn(),
+			fetchKanbanBoard: jest.fn(),
+		}
 		SearchIndex.mounted.call(table)
 		expect(table.fetchKanbanBoard).not.toHaveBeenCalled()
 	})

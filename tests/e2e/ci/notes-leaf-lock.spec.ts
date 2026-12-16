@@ -33,7 +33,10 @@ const API = '/index.php/apps/openregister/api'
 const RUN = Math.random().toString(36).slice(2, 10)
 
 /** An API context signed in as one user, without the browser's session cookie. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -54,7 +57,8 @@ test.describe('a note can be locked from the notes tab', () => {
 	let uuid: string
 	let noteId: string
 
-	const notesOf = (): string => `${API}/objects/${registerId}/${schemaId}/${uuid}/notes`
+	const notesOf = (): string =>
+		`${API}/objects/${registerId}/${schemaId}/${uuid}/notes`
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
@@ -70,17 +74,25 @@ test.describe('a note can be locked from the notes tab', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Note lock ${RUN}`, slug: `notelockregister${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Note lock ${RUN}`,
+				slug: `notelockregister${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'Bezwaar parkeervergunning' } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: 'Bezwaar parkeervergunning' },
+		})
 		expect(record.status(), await record.text()).toBe(201)
 		uuid = (await record.json())['@self'].id
 
 		const note = await admin.post(notesOf(), {
-			data: { message: `# Besluit ${RUN}\n\nHet bezwaar is **gegrond** verklaard.` },
+			data: {
+				message: `# Besluit ${RUN}\n\nHet bezwaar is **gegrond** verklaard.`,
+			},
 		})
 		expect(note.ok(), await note.text()).toBe(true)
 		noteId = String((await note.json()).id)
@@ -100,37 +112,65 @@ test.describe('a note can be locked from the notes tab', () => {
 		await admin.dispose()
 	})
 
-	test('the author locks a note with a heading and its edit control is gone', async ({ page }) => {
-		await page.goto(`/index.php/apps/openregister/integrations/${registerId}/${schemaId}/${uuid}`)
+	test('the author locks a note with a heading and its edit control is gone', async ({
+		page,
+	}) => {
+		await page.goto(
+			`/index.php/apps/openregister/integrations/${registerId}/${schemaId}/${uuid}`,
+		)
 
 		const notesTab = page.getByRole('tab', { name: /^(Notes|Notities)/ }).first()
 		await expect(notesTab).toBeVisible({ timeout: 30_000 })
 		await notesTab.click()
 
 		const heading = page.getByRole('heading', { name: `Besluit ${RUN}` })
-		await expect(heading, 'the Markdown heading renders as a heading').toBeVisible({ timeout: 15_000 })
+		await expect(
+			heading,
+			'the Markdown heading renders as a heading',
+		).toBeVisible({ timeout: 15_000 })
 
 		const row = page.locator('li').filter({ has: heading }).first()
-		await row.getByRole('button', { name: /actions|acties/i }).first().click()
-		await expect(page.getByTestId('cn-note-edit-action'), 'an open note offers edit').toBeVisible()
+		await row
+			.getByRole('button', { name: /actions|acties/i })
+			.first()
+			.click()
+		await expect(
+			page.getByTestId('cn-note-edit-action'),
+			'an open note offers edit',
+		).toBeVisible()
 		await page.getByTestId('cn-note-lock-action').click()
 
-		await expect(row.getByTestId('cn-note-locked'), 'the lock line shows on the note').toBeVisible()
-		await expect(row.getByTestId('cn-note-locked')).toContainText(/Locked|Vergrendeld/)
+		await expect(
+			row.getByTestId('cn-note-locked'),
+			'the lock line shows on the note',
+		).toBeVisible()
+		await expect(row.getByTestId('cn-note-locked')).toContainText(
+			/Locked|Vergrendeld/,
+		)
 
 		const stored = await admin.get(notesOf())
 		expect(stored.ok(), await stored.text()).toBe(true)
-		const locked = ((await stored.json()).results as Array<Record<string, unknown>>)
-			.find((entry) => String(entry.id) === noteId)
+		const locked = (
+			(await stored.json()).results as Array<Record<string, unknown>>
+		).find((entry) => String(entry.id) === noteId)
 		expect(locked?.locked, 'the API reads the note as locked').toBe(true)
 
 		await page.keyboard.press('Escape')
 		const menu = row.getByRole('button', { name: /actions|acties/i })
-		if (await menu.count() > 0) {
+		if ((await menu.count()) > 0) {
 			await menu.first().click()
 		}
-		await expect(page.getByTestId('cn-note-edit-action'), 'a locked note offers no edit').toHaveCount(0)
-		await expect(page.getByTestId('cn-note-delete-action'), 'a locked note offers no delete').toHaveCount(0)
-		await expect(page.getByTestId('cn-note-lock-action'), 'a locked note offers no second lock').toHaveCount(0)
+		await expect(
+			page.getByTestId('cn-note-edit-action'),
+			'a locked note offers no edit',
+		).toHaveCount(0)
+		await expect(
+			page.getByTestId('cn-note-delete-action'),
+			'a locked note offers no delete',
+		).toHaveCount(0)
+		await expect(
+			page.getByTestId('cn-note-lock-action'),
+			'a locked note offers no second lock',
+		).toHaveCount(0)
 	})
 })

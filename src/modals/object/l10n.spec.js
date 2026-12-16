@@ -8,15 +8,25 @@ import { n, t } from './l10n.js'
 
 describe('object dialog l10n', () => {
 	it('fills in a value with a quote and an ampersand unescaped', () => {
-		expect(t('openregister', 'You merge {source} into {target}.', {
-			source: '\'s-Hertogenbosch & Co',
-			target: 'Tilburg',
-		})).toBe('You merge \'s-Hertogenbosch & Co into Tilburg.')
+		expect(
+			t('openregister', 'You merge {source} into {target}.', {
+				source: "'s-Hertogenbosch & Co",
+				target: 'Tilburg',
+			}),
+		).toBe("You merge 's-Hertogenbosch & Co into Tilburg.")
 	})
 
 	it('fills in a plural value unescaped', () => {
-		expect(n('openregister', 'Migrate {count} object', 'Migrate {count} objects', 2, {
-			count: '2 \'s-Hertogenbosch & Co',
-		})).toBe('Migrate 2 \'s-Hertogenbosch & Co objects')
+		expect(
+			n(
+				'openregister',
+				'Migrate {count} object',
+				'Migrate {count} objects',
+				2,
+				{
+					count: "2 's-Hertogenbosch & Co",
+				},
+			),
+		).toBe("Migrate 2 's-Hertogenbosch & Co objects")
 	})
 })

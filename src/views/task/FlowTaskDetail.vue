@@ -130,8 +130,15 @@
 					class="taskChecklist"
 					data-testid="task-checklist">
 					<h2>{{ t('openregister', 'Checklist') }}</h2>
-					<p v-if="task.requireChecklist === true" class="taskChecklistHint">
-						{{ t('openregister', 'Check every item before you complete the task.') }}
+					<p
+						v-if="task.requireChecklist === true"
+						class="taskChecklistHint">
+						{{
+							t(
+								'openregister',
+								'Check every item before you complete the task.',
+							)
+						}}
 					</p>
 					<NcCheckboxRadioSwitch
 						v-for="item in checklist"
@@ -183,9 +190,13 @@
 						<thead>
 							<tr>
 								<th scope="col">{{ t('openregister', 'Date') }}</th>
-								<th scope="col">{{ t('openregister', 'Action') }}</th>
+								<th scope="col">
+									{{ t('openregister', 'Action') }}
+								</th>
 								<th scope="col">{{ t('openregister', 'User') }}</th>
-								<th scope="col">{{ t('openregister', 'Reason') }}</th>
+								<th scope="col">
+									{{ t('openregister', 'Reason') }}
+								</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -257,7 +268,9 @@ const OUTCOME_WORDS = {
  * @return {string} The key as a sentence-case phrase.
  */
 function humanizeOutcomeKey(key) {
-	const words = String(key ?? '').replace(/[_-]+/g, ' ').trim()
+	const words = String(key ?? '')
+		.replace(/[_-]+/g, ' ')
+		.trim()
 	return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
@@ -286,7 +299,9 @@ function outcomeIdOf(outcome) {
 	if (!outcome || typeof outcome !== 'object') {
 		return String(outcome ?? '')
 	}
-	const field = OUTCOME_ID_FIELDS.find((name) => outcome[name] !== undefined && outcome[name] !== null)
+	const field = OUTCOME_ID_FIELDS.find(
+		(name) => outcome[name] !== undefined && outcome[name] !== null,
+	)
 	return field === undefined ? '' : String(outcome[field])
 }
 
@@ -343,7 +358,9 @@ export default {
 		 */
 		checklist() {
 			const items = this.task?.checklist
-			return Array.isArray(items) ? items.filter((item) => item && item.id !== undefined) : []
+			return Array.isArray(items)
+				? items.filter((item) => item && item.id !== undefined)
+				: []
 		},
 
 		/**
@@ -520,7 +537,10 @@ export default {
 			if (this.canComplete === false) {
 				return []
 			}
-			for (const outcomes of [this.task?.outcomes, this.task?.metadata?.outcomes]) {
+			for (const outcomes of [
+				this.task?.outcomes,
+				this.task?.metadata?.outcomes,
+			]) {
 				if (Array.isArray(outcomes) && outcomes.length > 0) {
 					return outcomes
 				}
@@ -536,9 +556,14 @@ export default {
 		 * @return {string} The hint, or ''.
 		 */
 		commentHint() {
-			const rejecting = this.completeOutcomes.some((outcome) => this.isRejecting(outcome))
+			const rejecting = this.completeOutcomes.some((outcome) =>
+				this.isRejecting(outcome),
+			)
 			return rejecting
-				? this.t('openregister', 'A comment is required to reject or return the task.')
+				? this.t(
+						'openregister',
+						'A comment is required to reject or return the task.',
+					)
 				: ''
 		},
 	},
@@ -572,7 +597,13 @@ export default {
 		overdueLabel(task) {
 			const days = Number(task.daysOverdue)
 			if (Number.isFinite(days) && days > 0) {
-				return this.n('openregister', 'Overdue by {days} day', 'Overdue by {days} days', days, { days })
+				return this.n(
+					'openregister',
+					'Overdue by {days} day',
+					'Overdue by {days} days',
+					days,
+					{ days },
+				)
 			}
 			return this.t('openregister', 'Overdue')
 		},
@@ -595,7 +626,13 @@ export default {
 			}
 			return until === 1
 				? this.t('openregister', 'Due tomorrow')
-				: this.n('openregister', 'Due in {days} day', 'Due in {days} days', until, { days: until })
+				: this.n(
+						'openregister',
+						'Due in {days} day',
+						'Due in {days} days',
+						until,
+						{ days: until },
+					)
 		},
 
 		/**
@@ -768,7 +805,9 @@ export default {
 			const message = typeof data?.error === 'string' ? data.error : ''
 			const fields = Array.isArray(data?.fields) ? data.fields.map(String) : []
 			this.formRefusal = message
-			this.formErrors = Object.fromEntries(fields.map((field) => [field, message]))
+			this.formErrors = Object.fromEntries(
+				fields.map((field) => [field, message]),
+			)
 		},
 
 		/**
@@ -783,7 +822,9 @@ export default {
 		async checkItem(item, checked) {
 			await this.actOnTask(async (uuid) => {
 				const response = await axios.patch(
-					flowTaskUrl(`${uuid}/checklist/${encodeURIComponent(String(item.id))}`),
+					flowTaskUrl(
+						`${uuid}/checklist/${encodeURIComponent(String(item.id))}`,
+					),
 					{ checked: checked === true },
 				)
 				if (Array.isArray(response.data?.checklist)) {
@@ -849,7 +890,9 @@ export default {
 		 * @return {boolean} True for a rejecting outcome.
 		 */
 		isRejecting(outcome) {
-			return REJECTING_OUTCOMES.includes(this.outcomeId(outcome).trim().toLowerCase())
+			return REJECTING_OUTCOMES.includes(
+				this.outcomeId(outcome).trim().toLowerCase(),
+			)
 		},
 
 		/**
@@ -875,12 +918,15 @@ export default {
 		 */
 		async postVerb(verb, body) {
 			const completing = verb === 'complete'
-			const acted = await this.actOnTask(async (uuid) => {
-				await axios.post(flowTaskUrl(`${uuid}/${verb}`), body)
-				if (completing) {
-					this.resetForm()
-				}
-			}, completing ? (error) => this.flagRefusedFields(error) : null)
+			const acted = await this.actOnTask(
+				async (uuid) => {
+					await axios.post(flowTaskUrl(`${uuid}/${verb}`), body)
+					if (completing) {
+						this.resetForm()
+					}
+				},
+				completing ? (error) => this.flagRefusedFields(error) : null,
+			)
 			if (acted) {
 				await this.load()
 			}
@@ -907,7 +953,9 @@ export default {
 		 */
 		completeLabel(outcome) {
 			if (outcome && typeof outcome === 'object' && outcome.label) {
-				return this.t('openregister', 'Complete: {outcome}', { outcome: String(outcome.label) })
+				return this.t('openregister', 'Complete: {outcome}', {
+					outcome: String(outcome.label),
+				})
 			}
 			const id = this.outcomeId(outcome)
 			const actions = {
@@ -917,8 +965,12 @@ export default {
 				advise: this.t('openregister', 'Give advice'),
 				complete: this.t('openregister', 'Complete'),
 			}
-			return actions[OUTCOME_WORDS[id]]
-				?? this.t('openregister', 'Complete: {outcome}', { outcome: humanizeOutcomeKey(id) })
+			return (
+				actions[OUTCOME_WORDS[id]]
+				?? this.t('openregister', 'Complete: {outcome}', {
+					outcome: humanizeOutcomeKey(id),
+				})
+			)
 		},
 
 		/**

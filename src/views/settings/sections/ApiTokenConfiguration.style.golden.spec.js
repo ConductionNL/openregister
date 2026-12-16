@@ -26,24 +26,41 @@ const { pathToFileURL } = require('url')
 function compiledRules(file) {
 	const source = fs.readFileSync(path.join(__dirname, file), 'utf8')
 	const scss = source.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1]
-	const { css } = sass.compileString(scss, { url: pathToFileURL(path.join(__dirname, file)) })
+	const { css } = sass.compileString(scss, {
+		url: pathToFileURL(path.join(__dirname, file)),
+	})
 	const rules = {}
 	for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-		for (const selector of selectors.split(',').map((one) => one.trim().replace(/\s+/g, ' '))) {
+		for (const selector of selectors
+			.split(',')
+			.map((one) => one.trim().replace(/\s+/g, ' '))) {
 			rules[selector] = rules[selector] || {}
 			for (const declaration of body.split(';')) {
 				const at = declaration.indexOf(':')
 				if (at > 0) {
-					rules[selector][declaration.slice(0, at).trim()] = declaration.slice(at + 1).trim().replace(/\s+/g, ' ')
+					rules[selector][declaration.slice(0, at).trim()] = declaration
+						.slice(at + 1)
+						.trim()
+						.replace(/\s+/g, ' ')
 				}
 			}
 		}
 	}
-	return Object.fromEntries(Object.keys(rules).sort().map((selector) => [selector, Object.fromEntries(Object.entries(rules[selector]).sort())]))
+	return Object.fromEntries(
+		Object.keys(rules)
+			.sort()
+			.map((selector) => [
+				selector,
+				Object.fromEntries(Object.entries(rules[selector]).sort()),
+			]),
+	)
 }
 
 describe('API token section styles', () => {
-	it.each(['ApiTokenConfiguration.vue'])('%s compiles to the same rules', (file) => {
-		expect(compiledRules(file)).toMatchSnapshot()
-	})
+	it.each(['ApiTokenConfiguration.vue'])(
+		'%s compiles to the same rules',
+		(file) => {
+			expect(compiledRules(file)).toMatchSnapshot()
+		},
+	)
 })

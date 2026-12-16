@@ -211,12 +211,17 @@ describe('the derivations', () => {
 	})
 
 	it('counts a clean End as completed and a stop from a check as stopped', () => {
-		const runs = [{ status: 'stopped', outcome: 'completed' }, { status: 'stopped', outcome: 'stopped' }]
+		const runs = [
+			{ status: 'stopped', outcome: 'completed' },
+			{ status: 'stopped', outcome: 'stopped' },
+		]
 		expect(runCounts(runs)).toMatchObject({ completed: 1, stopped: 1 })
 	})
 
 	it('shows the outcome of a run, else its status', () => {
-		expect(shownStatus({ status: 'stopped', outcome: 'completed' })).toBe('completed')
+		expect(shownStatus({ status: 'stopped', outcome: 'completed' })).toBe(
+			'completed',
+		)
 		expect(shownStatus({ status: 'stopped' })).toBe('stopped')
 	})
 
@@ -251,7 +256,10 @@ describe('the derivations', () => {
 	})
 
 	it('reads an End step as completed and a stop from a check as stopped', () => {
-		const nodes = [{ id: 'end', type: 'openregister.end' }, { id: 'gate', type: 'x' }]
+		const nodes = [
+			{ id: 'end', type: 'openregister.end' },
+			{ id: 'gate', type: 'x' },
+		]
 		const log = [
 			{ transition: 'end', status: 'stopped', checkId: null },
 			{ transition: 'gate', status: 'stopped', checkId: 'budget' },

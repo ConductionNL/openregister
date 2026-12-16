@@ -44,7 +44,11 @@ export const relationTab = {
 		 * @return {{register: string|number, schema: string|number, id: string}} The object
 		 */
 		relationObject() {
-			return { register: this.register, schema: this.schema, id: this.objectId }
+			return {
+				register: this.register,
+				schema: this.schema,
+				id: this.objectId,
+			}
 		},
 	},
 

@@ -15,19 +15,29 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one, many, count) => (count === 1 ? one : many),
 }))
-jest.mock('../../services/formatBytes.js', () => ({ __esModule: true, default: (bytes) => `${bytes} B` }))
+jest.mock('../../services/formatBytes.js', () => ({
+	__esModule: true,
+	default: (bytes) => `${bytes} B`,
+}))
 // The compiled component binds the libraries and `vue` to one variable, so the
 // stand-ins have to be reachable through `vue` as well.
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 jest.mock('vue', () => ({ ...jest.requireActual('vue'), ...mockLibrary() }))
-jest.mock('../StatisticsScopeFilter.vue', () => ({ name: 'StatisticsScopeFilter', render: () => null }))
+jest.mock('../StatisticsScopeFilter.vue', () => ({
+	name: 'StatisticsScopeFilter',
+	render: () => null,
+}))
 jest.mock('../SidebarStatsSection.vue', () => ({
 	name: 'SidebarStatsSection',
 	props: ['title', 'loading'],
 	render() {
 		const { h } = jest.requireActual('vue')
-		return h('section', { 'data-title': this.title }, this.loading ? 'loading' : this.$slots.default?.())
+		return h(
+			'section',
+			{ 'data-title': this.title },
+			this.loading ? 'loading' : this.$slots.default?.(),
+		)
 	},
 }))
 jest.mock('../../store/store.js', () => ({
@@ -40,13 +50,18 @@ jest.mock('../../store/store.js', () => ({
 		preloadRegisters: jest.fn(),
 		setDateRange: jest.fn(),
 	},
-	navigationStore: { sidebarState: { registers: true }, setSidebarState: jest.fn() },
+	navigationStore: {
+		sidebarState: { registers: true },
+		setSidebarState: jest.fn(),
+	},
 	objectStore: {},
 	registerStore: { registerList: [] },
 	schemaStore: {},
 }))
 
-const { dashboardStore, navigationStore, registerStore } = jest.requireMock('../../store/store.js')
+const { dashboardStore, navigationStore, registerStore } = jest.requireMock(
+	'../../store/store.js',
+)
 // What the sidebar module asked for when it was imported (before beforeEach clears the mocks).
 const loadedAtImport = {
 	preloadRegisters: dashboardStore.preloadRegisters.mock.calls.length,
@@ -78,7 +93,16 @@ function mockLibrary() {
 		},
 		CnStatsBlock: {
 			name: 'CnStatsBlock',
-			props: ['title', 'count', 'countLabel', 'icon', 'variant', 'horizontal', 'showZeroCount', 'breakdown'],
+			props: [
+				'title',
+				'count',
+				'countLabel',
+				'icon',
+				'variant',
+				'horizontal',
+				'showZeroCount',
+				'breakdown',
+			],
 			render: () => null,
 		},
 	}
@@ -132,7 +156,13 @@ describe('RegistersSideBar sections', () => {
 		]
 		dashboardStore.getSystemTotals = {
 			stats: {
-				objects: { total: 12, size: 4096, invalid: 2, deleted: 0, locked: 1 },
+				objects: {
+					total: 12,
+					size: 4096,
+					invalid: 2,
+					deleted: 0,
+					locked: 1,
+				},
 				logs: { total: 1, size: 100 },
 				files: { total: 0, size: 0 },
 			},
@@ -140,11 +170,41 @@ describe('RegistersSideBar sections', () => {
 		const wrapper = await mountSidebar()
 
 		expect(blocks(wrapper, 'Register totals')).toEqual([
-			{ title: 'Registers', count: 2, countLabel: 'registers', variant: 'primary', breakdown: undefined },
-			{ title: 'Schemas', count: 2, countLabel: 'schemas', variant: 'primary', breakdown: undefined },
-			{ title: 'Objects', count: 12, countLabel: 'objects', variant: 'primary', breakdown: { size: '4096 B', invalid: 2, locked: 1 } },
-			{ title: 'Logs', count: 1, countLabel: 'log', variant: undefined, breakdown: { size: '100 B' } },
-			{ title: 'Files', count: 0, countLabel: 'files', variant: undefined, breakdown: null },
+			{
+				title: 'Registers',
+				count: 2,
+				countLabel: 'registers',
+				variant: 'primary',
+				breakdown: undefined,
+			},
+			{
+				title: 'Schemas',
+				count: 2,
+				countLabel: 'schemas',
+				variant: 'primary',
+				breakdown: undefined,
+			},
+			{
+				title: 'Objects',
+				count: 12,
+				countLabel: 'objects',
+				variant: 'primary',
+				breakdown: { size: '4096 B', invalid: 2, locked: 1 },
+			},
+			{
+				title: 'Logs',
+				count: 1,
+				countLabel: 'log',
+				variant: undefined,
+				breakdown: { size: '100 B' },
+			},
+			{
+				title: 'Files',
+				count: 0,
+				countLabel: 'files',
+				variant: undefined,
+				breakdown: null,
+			},
 		])
 	})
 
@@ -158,7 +218,11 @@ describe('RegistersSideBar sections', () => {
 		dashboardStore.getSystemTotals = { stats: { objects: { total: 5 } } }
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register totals').slice(0, 3).map(({ title, count }) => [title, count])).toEqual([
+		expect(
+			blocks(wrapper, 'Register totals')
+				.slice(0, 3)
+				.map(({ title, count }) => [title, count]),
+		).toEqual([
 			['Registers', 3],
 			['Schemas', 4],
 			['Objects', 5],
@@ -166,24 +230,53 @@ describe('RegistersSideBar sections', () => {
 	})
 
 	it('prefers the dashboard register entries over the register list when they are loaded', async () => {
-		dashboardStore.registers = [{ title: 'Persons', schemas: [{ id: 1 }] }, { title: 'System Totals' }]
+		dashboardStore.registers = [
+			{ title: 'Persons', schemas: [{ id: 1 }] },
+			{ title: 'System Totals' },
+		]
 		registerStore.registerList = [{ title: 'A' }, { title: 'B' }, { title: 'C' }]
 		dashboardStore.getSystemTotals = { stats: {} }
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register totals').slice(0, 2).map(({ count }) => count)).toEqual([1, 1])
+		expect(
+			blocks(wrapper, 'Register totals')
+				.slice(0, 2)
+				.map(({ count }) => count),
+		).toEqual([1, 1])
 	})
 
 	it('renders the orphaned items as warnings', async () => {
 		dashboardStore.getOrphanedItems = {
-			stats: { objects: { total: 1, deleted: 3 }, logs: { total: 4 }, files: { total: 2, size: 50 } },
+			stats: {
+				objects: { total: 1, deleted: 3 },
+				logs: { total: 4 },
+				files: { total: 2, size: 50 },
+			},
 		}
 		const wrapper = await mountSidebar()
 
 		expect(blocks(wrapper, 'Orphaned items')).toEqual([
-			{ title: 'Objects', count: 1, countLabel: 'object', variant: 'warning', breakdown: { deleted: 3 } },
-			{ title: 'Logs', count: 4, countLabel: 'logs', variant: 'warning', breakdown: null },
-			{ title: 'Files', count: 2, countLabel: 'files', variant: 'warning', breakdown: { size: '50 B' } },
+			{
+				title: 'Objects',
+				count: 1,
+				countLabel: 'object',
+				variant: 'warning',
+				breakdown: { deleted: 3 },
+			},
+			{
+				title: 'Logs',
+				count: 4,
+				countLabel: 'logs',
+				variant: 'warning',
+				breakdown: null,
+			},
+			{
+				title: 'Files',
+				count: 2,
+				countLabel: 'files',
+				variant: 'warning',
+				breakdown: { size: '50 B' },
+			},
 		])
 	})
 
@@ -192,8 +285,12 @@ describe('RegistersSideBar sections', () => {
 		dashboardStore.getOrphanedItems = {}
 		const wrapper = await mountSidebar()
 
-		expect(blocks(wrapper, 'Register totals').map((block) => block.count)).toEqual([0, 0, 0, 0, 0])
-		expect(blocks(wrapper, 'Orphaned items').map((block) => block.count)).toEqual([0, 0, 0])
+		expect(
+			blocks(wrapper, 'Register totals').map((block) => block.count),
+		).toEqual([0, 0, 0, 0, 0])
+		expect(
+			blocks(wrapper, 'Orphaned items').map((block) => block.count),
+		).toEqual([0, 0, 0])
 		expect(blocks(wrapper, 'Orphaned items')[0].breakdown).toBe(null)
 	})
 
@@ -208,7 +305,10 @@ describe('RegistersSideBar sections', () => {
 		dashboardStore.getSystemTotals = { stats: {} }
 		const wrapper = await mountSidebar()
 
-		expect(wrapper.findAll('section').map((section) => section.text())).toEqual(['loading', 'loading'])
+		expect(wrapper.findAll('section').map((section) => section.text())).toEqual([
+			'loading',
+			'loading',
+		])
 		expect(wrapper.findAllComponents({ name: 'CnStatsBlock' })).toHaveLength(0)
 	})
 })
@@ -236,7 +336,10 @@ describe('RegistersSideBar state', () => {
 		expect(sidebar.props('name')).toBe('Registers')
 		sidebar.vm.$emit('update:open', true)
 
-		expect(navigationStore.setSidebarState).toHaveBeenCalledWith('registers', true)
+		expect(navigationStore.setSidebarState).toHaveBeenCalledWith(
+			'registers',
+			true,
+		)
 	})
 
 	it('hands the selected date range to the dashboard store', () => {
@@ -244,7 +347,10 @@ describe('RegistersSideBar state', () => {
 
 		RegistersSideBar.methods.onDateRangeChange.call(vm)
 
-		expect(dashboardStore.setDateRange).toHaveBeenCalledWith('2026-01-01', '2026-02-01')
+		expect(dashboardStore.setDateRange).toHaveBeenCalledWith(
+			'2026-01-01',
+			'2026-02-01',
+		)
 	})
 })
 
@@ -257,11 +363,27 @@ describe('RegistersSideBar breakdowns', () => {
 	})
 
 	it('has no object breakdown when every count is zero', () => {
-		expect(objectsBreakdown({ stats: { objects: { size: 0, invalid: 0, deleted: 0, locked: 0 } } })).toBe(null)
+		expect(
+			objectsBreakdown({
+				stats: { objects: { size: 0, invalid: 0, deleted: 0, locked: 0 } },
+			}),
+		).toBe(null)
 	})
 
 	it('lists the size and every non-zero count', () => {
-		expect(objectsBreakdown({ stats: { objects: { size: 10, invalid: 1, deleted: 2, locked: 3, total: 9 } } })).toEqual({
+		expect(
+			objectsBreakdown({
+				stats: {
+					objects: {
+						size: 10,
+						invalid: 1,
+						deleted: 2,
+						locked: 3,
+						total: 9,
+					},
+				},
+			}),
+		).toEqual({
 			size: '10 B',
 			invalid: 1,
 			deleted: 2,

@@ -11,11 +11,11 @@ import { flushPromises, mount } from '@vue/test-utils'
 import PermissionMatrix from './PermissionMatrix.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => 't:' + text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)),
+	translate: (app, text, vars) =>
+		't:'
+		+ text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)),
 }))
-jest.mock('@nextcloud/vue', () =>
-	require('../../__mocks__/goldenDom.js').library(),
-)
+jest.mock('@nextcloud/vue', () => require('../../__mocks__/goldenDom.js').library())
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({
 	__esModule: true,
 	default: { template: '<section><slot /></section>' },
@@ -31,7 +31,8 @@ jest.mock('../../../store/modules/schema.js', () => {
 	return { useSchemaStore }
 })
 jest.mock('pinia', () => ({
-	mapStores: (...stores) => Object.fromEntries(stores.map((s) => [s.$id + 'Store', s])),
+	mapStores: (...stores) =>
+		Object.fromEntries(stores.map((s) => [s.$id + 'Store', s])),
 }))
 
 /**
@@ -46,7 +47,9 @@ function registers() {
 			title: 'Reg One',
 			schemas: [10, '11', 12],
 			authorization: { read: ['staff'], update: ['editors'] },
-			configuration: { roles: [{ name: 'viewer', actions: ['read'] }, { name: 'owner' }] },
+			configuration: {
+				roles: [{ name: 'viewer', actions: ['read'] }, { name: 'owner' }],
+			},
 		},
 	]
 }
@@ -86,9 +89,12 @@ async function section(overrides = {}) {
 	}
 	const { translate: t } = jest.requireMock('@nextcloud/l10n')
 	const bindings = { ...PermissionMatrix.components, t }
-	const wrapper = mount({ ...PermissionMatrix, setup: () => bindings }, {
-		global: { config: { warnHandler: () => {} } },
-	})
+	const wrapper = mount(
+		{ ...PermissionMatrix, setup: () => bindings },
+		{
+			global: { config: { warnHandler: () => {} } },
+		},
+	)
 	await flushPromises()
 	return wrapper
 }
@@ -106,18 +112,35 @@ afterEach(() => {
 describe('PermissionMatrix loading', () => {
 	it('falls back to the store lists when a refresh answers without data', async () => {
 		const wrapper = await section({
-			register: { refreshRegisterList: jest.fn(async () => undefined), registerList: [{ id: 5, title: 'Listed', schemas: [] }] },
-			schema: { refreshSchemaList: jest.fn(async () => ({})), schemaList: [{ id: 6 }] },
+			register: {
+				refreshRegisterList: jest.fn(async () => undefined),
+				registerList: [{ id: 5, title: 'Listed', schemas: [] }],
+			},
+			schema: {
+				refreshSchemaList: jest.fn(async () => ({})),
+				schemaList: [{ id: 6 }],
+			},
 		})
-		expect(wrapper.vm.registers).toEqual([{ id: 5, title: 'Listed', schemas: [] }])
+		expect(wrapper.vm.registers).toEqual([
+			{ id: 5, title: 'Listed', schemas: [] },
+		])
 		expect(wrapper.vm.schemas).toEqual([{ id: 6 }])
 		expect(wrapper.vm.loading).toBe(false)
 	})
 
 	it('logs a failed load, stops loading and shows the empty state', async () => {
 		const failure = new Error('down')
-		const wrapper = await section({ register: { refreshRegisterList: jest.fn(async () => { throw failure }) } })
-		expect(consoleError).toHaveBeenCalledWith('Failed to load permission matrix data:', failure)
+		const wrapper = await section({
+			register: {
+				refreshRegisterList: jest.fn(async () => {
+					throw failure
+				}),
+			},
+		})
+		expect(consoleError).toHaveBeenCalledWith(
+			'Failed to load permission matrix data:',
+			failure,
+		)
 		expect(wrapper.vm.loading).toBe(false)
 		expect(wrapper.find('.empty-state').exists()).toBe(true)
 		expect(wrapper.find('.permission-matrix').exists()).toBe(false)
@@ -127,7 +150,9 @@ describe('PermissionMatrix loading', () => {
 		const wrapper = await section()
 		wrapper.vm.isAdminUser = false
 		await flushPromises()
-		expect(wrapper.find('.access-denied').text()).toContain('Admin access is required.')
+		expect(wrapper.find('.access-denied').text()).toContain(
+			'Admin access is required.',
+		)
 		expect(wrapper.find('.permission-matrix').exists()).toBe(false)
 	})
 })
@@ -157,7 +182,9 @@ describe('PermissionMatrix group labels', () => {
 
 	it('lists only the schemas of a register, matching string ids too', async () => {
 		const { vm } = await section()
-		expect(vm.getRegisterSchemas(vm.registers[0]).map((s) => s.id)).toEqual([10, 11, 12])
+		expect(vm.getRegisterSchemas(vm.registers[0]).map((s) => s.id)).toEqual([
+			10, 11, 12,
+		])
 		expect(vm.getRegisterSchemas({ id: 3 })).toEqual([])
 	})
 
@@ -165,16 +192,28 @@ describe('PermissionMatrix group labels', () => {
 	// so a register lists its schemas as objects; the matrix showed none of them.
 	it('lists the schemas of a register that lists them as objects', async () => {
 		const { vm } = await section()
-		const register = { id: 1, schemas: [{ id: 12, title: 'C' }, { id: '10', title: 'A' }] }
+		const register = {
+			id: 1,
+			schemas: [
+				{ id: 12, title: 'C' },
+				{ id: '10', title: 'A' },
+			],
+		}
 		expect(vm.getRegisterSchemas(register).map((s) => s.id)).toEqual([10, 12])
-		expect(vm.getRegisterSchemas({ id: 4, schemas: [{ id: 98 }, null] })).toEqual([])
+		expect(
+			vm.getRegisterSchemas({ id: 4, schemas: [{ id: 98 }, null] }),
+		).toEqual([])
 	})
 
 	it('uses the schema authorization when it has one, else the register one', async () => {
 		const { vm } = await section()
 		const [register] = vm.registers
-		expect(vm.getEffectiveAuth(vm.schemas[0], register)).toBe(vm.schemas[0].authorization)
-		expect(vm.getEffectiveAuth(vm.schemas[2], register)).toBe(register.authorization)
+		expect(vm.getEffectiveAuth(vm.schemas[0], register)).toBe(
+			vm.schemas[0].authorization,
+		)
+		expect(vm.getEffectiveAuth(vm.schemas[2], register)).toBe(
+			register.authorization,
+		)
 		expect(vm.getEffectiveAuth(vm.schemas[1], { id: 2 })).toEqual({})
 	})
 })
@@ -183,37 +222,73 @@ describe('PermissionMatrix register public access', () => {
 	it('adds public read access once, saves the register and reloads', async () => {
 		const wrapper = await section()
 		const [register] = wrapper.vm.registers
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 		await flushPromises()
 		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenCalledWith({
 			...register,
 			authorization: { read: ['staff', 'public'], update: ['editors'] },
 		})
-		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(2)
-		await wrapper.vm.togglePublicAccess({ id: 4, authorization: { read: ['public'] } }, true)
-		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenLastCalledWith({ id: 4, authorization: { read: ['public'] } })
+		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(
+			2,
+		)
+		await wrapper.vm.togglePublicAccess(
+			{ id: 4, authorization: { read: ['public'] } },
+			true,
+		)
+		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenLastCalledWith({
+			id: 4,
+			authorization: { read: ['public'] },
+		})
 	})
 
 	it('creates the read list for a register without one', async () => {
 		const { vm } = await section()
 		await vm.togglePublicAccess({ id: 4 }, true)
-		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenCalledWith({ id: 4, authorization: { read: ['public'] } })
+		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenCalledWith({
+			id: 4,
+			authorization: { read: ['public'] },
+		})
 	})
 
 	it('removes public read access and keeps the other groups', async () => {
 		const { vm } = await section()
-		await vm.togglePublicAccess({ id: 4, authorization: { read: ['staff', 'public'] } }, false)
-		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenCalledWith({ id: 4, authorization: { read: ['staff'] } })
-		await vm.togglePublicAccess({ id: 5, authorization: { update: ['x'] } }, false)
-		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenLastCalledWith({ id: 5, authorization: { update: ['x'] } })
+		await vm.togglePublicAccess(
+			{ id: 4, authorization: { read: ['staff', 'public'] } },
+			false,
+		)
+		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenCalledWith({
+			id: 4,
+			authorization: { read: ['staff'] },
+		})
+		await vm.togglePublicAccess(
+			{ id: 5, authorization: { update: ['x'] } },
+			false,
+		)
+		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenLastCalledWith({
+			id: 5,
+			authorization: { update: ['x'] },
+		})
 	})
 
 	it('logs a failed save without reloading', async () => {
 		const failure = new Error('refused')
-		const { vm } = await section({ register: { saveRegister: jest.fn(async () => { throw failure }) } })
+		const { vm } = await section({
+			register: {
+				saveRegister: jest.fn(async () => {
+					throw failure
+				}),
+			},
+		})
 		await vm.togglePublicAccess({ id: 4 }, true)
-		expect(consoleError).toHaveBeenCalledWith('Failed to toggle public access:', failure)
-		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(1)
+		expect(consoleError).toHaveBeenCalledWith(
+			'Failed to toggle public access:',
+			failure,
+		)
+		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(
+			1,
+		)
 	})
 })
 
@@ -227,13 +302,19 @@ describe('PermissionMatrix schema public access', () => {
 		const wrapper = await section()
 		await wrapper.find('button.expand-toggle').trigger('click')
 		await flushPromises()
-		const switches = wrapper.findAll('tr.schema-row').map((row) => row.findComponent({ name: 'NcCheckboxRadioSwitch' }))
+		const switches = wrapper
+			.findAll('tr.schema-row')
+			.map((row) => row.findComponent({ name: 'NcCheckboxRadioSwitch' }))
 		return { wrapper, switches }
 	}
 
 	it('shows the effective public access of each schema', async () => {
 		const { switches } = await expanded()
-		expect(switches.map((item) => item.vm.$attrs.modelValue)).toEqual([true, false, false])
+		expect(switches.map((item) => item.vm.$attrs.modelValue)).toEqual([
+			true,
+			false,
+			false,
+		])
 	})
 
 	it('removes public access from a schema with its own authorization', async () => {
@@ -241,8 +322,13 @@ describe('PermissionMatrix schema public access', () => {
 		const schema = wrapper.vm.schemas[0]
 		switches[0].vm.$emit('update:modelValue', false)
 		await flushPromises()
-		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenCalledWith({ ...schema, authorization: { read: ['readers'] } })
-		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(2)
+		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenCalledWith({
+			...schema,
+			authorization: { read: ['readers'] },
+		})
+		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(
+			2,
+		)
 	})
 
 	it('copies the register authorization into an inheriting schema it makes public', async () => {
@@ -259,19 +345,47 @@ describe('PermissionMatrix schema public access', () => {
 	it('creates the read list and does not repeat public', async () => {
 		const { vm } = await section()
 		await vm.toggleSchemaPublicAccess({ id: 20 }, { id: 4 }, true)
-		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenLastCalledWith({ id: 20, authorization: { read: ['public'] } })
-		await vm.toggleSchemaPublicAccess({ id: 21, authorization: { read: ['public'] } }, { id: 4 }, true)
-		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenLastCalledWith({ id: 21, authorization: { read: ['public'] } })
-		await vm.toggleSchemaPublicAccess({ id: 22, authorization: { update: ['x'] } }, { id: 4 }, false)
-		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenLastCalledWith({ id: 22, authorization: { update: ['x'] } })
+		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenLastCalledWith({
+			id: 20,
+			authorization: { read: ['public'] },
+		})
+		await vm.toggleSchemaPublicAccess(
+			{ id: 21, authorization: { read: ['public'] } },
+			{ id: 4 },
+			true,
+		)
+		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenLastCalledWith({
+			id: 21,
+			authorization: { read: ['public'] },
+		})
+		await vm.toggleSchemaPublicAccess(
+			{ id: 22, authorization: { update: ['x'] } },
+			{ id: 4 },
+			false,
+		)
+		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenLastCalledWith({
+			id: 22,
+			authorization: { update: ['x'] },
+		})
 	})
 
 	it('logs a failed save without reloading', async () => {
 		const failure = new Error('refused')
-		const { vm } = await section({ schema: { saveSchema: jest.fn(async () => { throw failure }) } })
+		const { vm } = await section({
+			schema: {
+				saveSchema: jest.fn(async () => {
+					throw failure
+				}),
+			},
+		})
 		await vm.toggleSchemaPublicAccess({ id: 20 }, { id: 4 }, true)
-		expect(consoleError).toHaveBeenCalledWith('Failed to toggle schema public access:', failure)
-		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(1)
+		expect(consoleError).toHaveBeenCalledWith(
+			'Failed to toggle schema public access:',
+			failure,
+		)
+		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(
+			1,
+		)
 	})
 })
 
@@ -294,13 +408,23 @@ describe('PermissionMatrix bulk role assignment', () => {
 		expect(wrapper.find('.bulk-actions').exists()).toBe(false)
 		wrapper.vm.toggleRegister(1)
 		await flushPromises()
-		expect(wrapper.find('.bulk-actions h4').text()).toBe('t:Bulk role assignment: Reg One')
-		const [roles, groups] = wrapper.find('.bulk-actions').findAllComponents({ name: 'NcSelect' })
+		expect(wrapper.find('.bulk-actions h4').text()).toBe(
+			't:Bulk role assignment: Reg One',
+		)
+		const [roles, groups] = wrapper
+			.find('.bulk-actions')
+			.findAllComponents({ name: 'NcSelect' })
 		expect(roles.vm.$attrs.options).toEqual([
 			{ label: 'viewer (read)', value: 'viewer' },
 			{ label: 'owner ()', value: 'owner' },
 		])
-		expect(groups.vm.$attrs.options.map((o) => o.value)).toEqual(['admin', 'editors', 'public', 'readers', 'staff'])
+		expect(groups.vm.$attrs.options.map((o) => o.value)).toEqual([
+			'admin',
+			'editors',
+			'public',
+			'readers',
+			'staff',
+		])
 		wrapper.vm.toggleRegister(1)
 		await flushPromises()
 		expect(wrapper.find('.bulk-actions').exists()).toBe(false)
@@ -308,9 +432,13 @@ describe('PermissionMatrix bulk role assignment', () => {
 
 	it('keeps Apply disabled until both a role and a group are picked', async () => {
 		const wrapper = await expanded()
-		const apply = () => wrapper.find('.bulk-actions').findComponent({ name: 'NcButton' }).vm.$attrs.disabled
+		const apply = () =>
+			wrapper.find('.bulk-actions').findComponent({ name: 'NcButton' }).vm
+				.$attrs.disabled
 		expect(apply()).toBe(true)
-		const [roles, groups] = wrapper.find('.bulk-actions').findAllComponents({ name: 'NcSelect' })
+		const [roles, groups] = wrapper
+			.find('.bulk-actions')
+			.findAllComponents({ name: 'NcSelect' })
 		roles.vm.$emit('update:modelValue', { value: 'viewer' })
 		await flushPromises()
 		expect(apply()).toBe(true)
@@ -325,13 +453,18 @@ describe('PermissionMatrix bulk role assignment', () => {
 		wrapper.vm.bulkRole[1] = { value: 'viewer' }
 		wrapper.vm.bulkGroup[1] = { value: 'staff' }
 		await flushPromises()
-		wrapper.find('.bulk-actions').findComponent({ name: 'NcButton' }).vm.$emit('click')
+		wrapper
+			.find('.bulk-actions')
+			.findComponent({ name: 'NcButton' })
+			.vm.$emit('click')
 		await flushPromises()
 		expect(globalThis.pmSchemaStore.saveSchema.mock.calls).toEqual([
 			[{ ...inheriting, authorization: { roles: { viewer: ['staff'] } } }],
 			[{ ...empty, authorization: { roles: { viewer: ['staff'] } } }],
 		])
-		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(2)
+		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(
+			2,
+		)
 	})
 
 	it('does nothing without both a role and a group', async () => {
@@ -343,23 +476,38 @@ describe('PermissionMatrix bulk role assignment', () => {
 
 	it('logs each failed schema and reloads only when one succeeded', async () => {
 		const failure = new Error('refused')
-		const saveSchema = jest.fn()
+		const saveSchema = jest
+			.fn()
 			.mockRejectedValueOnce(failure)
 			.mockResolvedValueOnce(undefined)
 		const wrapper = await expanded({ schema: { saveSchema } })
 		wrapper.vm.bulkRole[1] = { value: 'viewer' }
 		wrapper.vm.bulkGroup[1] = { value: 'staff' }
 		await wrapper.vm.applyBulkRole(wrapper.vm.registers[0])
-		expect(consoleError).toHaveBeenCalledWith('Failed to apply role to schema:', 11, failure)
-		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(2)
+		expect(consoleError).toHaveBeenCalledWith(
+			'Failed to apply role to schema:',
+			11,
+			failure,
+		)
+		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(
+			2,
+		)
 	})
 
 	it('does not reload when every schema failed', async () => {
-		const wrapper = await expanded({ schema: { saveSchema: jest.fn(async () => { throw new Error('no') }) } })
+		const wrapper = await expanded({
+			schema: {
+				saveSchema: jest.fn(async () => {
+					throw new Error('no')
+				}),
+			},
+		})
 		wrapper.vm.bulkRole[1] = { value: 'viewer' }
 		wrapper.vm.bulkGroup[1] = { value: 'staff' }
 		await wrapper.vm.applyBulkRole(wrapper.vm.registers[0])
 		expect(consoleError).toHaveBeenCalledTimes(2)
-		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(1)
+		expect(globalThis.pmRegisterStore.refreshRegisterList).toHaveBeenCalledTimes(
+			1,
+		)
 	})
 })

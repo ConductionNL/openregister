@@ -194,9 +194,30 @@ function cacheChangeKind(oldSize, newSize) {
  * The sentence per direction of cacheChangeKind(), each taking (oldSize, newSize).
  */
 const CACHE_CHANGE_TEXT = {
-	grew: (old, size) => n('openregister', 'Cache grew from {old} to {new} entry.', 'Cache grew from {old} to {new} entries.', size, { old, new: size }),
-	shrunk: (old, size) => n('openregister', 'Cache shrunk from {old} to {new} entry.', 'Cache shrunk from {old} to {new} entries.', size, { old, new: size }),
-	same: (old, size) => n('openregister', 'Cache stayed the same at {size} entry.', 'Cache stayed the same at {size} entries.', size, { size }),
+	grew: (old, size) =>
+		n(
+			'openregister',
+			'Cache grew from {old} to {new} entry.',
+			'Cache grew from {old} to {new} entries.',
+			size,
+			{ old, new: size },
+		),
+	shrunk: (old, size) =>
+		n(
+			'openregister',
+			'Cache shrunk from {old} to {new} entry.',
+			'Cache shrunk from {old} to {new} entries.',
+			size,
+			{ old, new: size },
+		),
+	same: (old, size) =>
+		n(
+			'openregister',
+			'Cache stayed the same at {size} entry.',
+			'Cache stayed the same at {size} entries.',
+			size,
+			{ size },
+		),
 }
 
 /**
@@ -274,7 +295,11 @@ function postNamesWarmup() {
  * @return {string} The reason
  */
 function failureText(error) {
-	return error.response?.data?.message || error.message || t('openregister', 'Unknown error')
+	return (
+		error.response?.data?.message
+		|| error.message
+		|| t('openregister', 'Unknown error')
+	)
 }
 
 /**
@@ -316,9 +341,21 @@ function readOnlyDateField(title) {
  * label, icon and the page method that runs against the register.
  */
 const API_ACTIONS = [
-	{ label: () => t('openregister', 'View API documentation'), icon: ApiIcon, method: 'viewOasDoc' },
-	{ label: () => t('openregister', 'Download API specification'), icon: Download, method: 'downloadOas' },
-	{ label: () => t('openregister', 'Check Dutch API design rules'), icon: ClipboardCheckOutline, method: 'openConformance' },
+	{
+		label: () => t('openregister', 'View API documentation'),
+		icon: ApiIcon,
+		method: 'viewOasDoc',
+	},
+	{
+		label: () => t('openregister', 'Download API specification'),
+		icon: Download,
+		method: 'downloadOas',
+	},
+	{
+		label: () => t('openregister', 'Check Dutch API design rules'),
+		icon: ClipboardCheckOutline,
+		method: 'openConformance',
+	},
 ]
 
 export default {

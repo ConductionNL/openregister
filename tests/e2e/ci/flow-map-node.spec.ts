@@ -42,7 +42,10 @@ async function mapFlow(admin: APIRequestContext, mapping: string): Promise<strin
 				{ id: 'map', type: 'openregister.map', config: { mapping } },
 				{ id: 'end', type: 'openregister.end', config: {} },
 			],
-			edges: [{ id: 'e1', from: 'start', to: 'map' }, { id: 'e2', from: 'map', to: 'end' }],
+			edges: [
+				{ id: 'e1', from: 'start', to: 'map' },
+				{ id: 'e2', from: 'map', to: 'end' },
+			],
 		},
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
@@ -66,7 +69,11 @@ test.describe('flow-parity-mapping-and-webhooks: the map step over HTTP', () => 
 			},
 		})
 		const res = await admin.post(`${API}/mappings`, {
-			data: { name: `e2e map ${RUN}`, slug: SLUG, mapping: { reference: '{{ order }}', total: '{{ amount }}' } },
+			data: {
+				name: `e2e map ${RUN}`,
+				slug: SLUG,
+				mapping: { reference: '{{ order }}', total: '{{ amount }}' },
+			},
 		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		mappingId = String((await res.json()).id)
@@ -86,12 +93,19 @@ test.describe('flow-parity-mapping-and-webhooks: the map step over HTTP', () => 
 		const flow = await mapFlow(admin, SLUG)
 		flows.push(flow)
 
-		const res = await admin.post(`${API}/flows/${flow}/run`, { data: { sync: true, context: { payload: { order: `A-${RUN}`, amount: 12 } } } })
+		const res = await admin.post(`${API}/flows/${flow}/run`, {
+			data: {
+				sync: true,
+				context: { payload: { order: `A-${RUN}`, amount: 12 } },
+			},
+		})
 		expect(res.status(), await res.text()).toBe(201)
 		const run = await res.json()
 
 		expect(['completed', 'stopped']).toContain(run.status)
-		expect(run.items.map((item: { json: object }) => item.json)).toEqual([{ reference: `A-${RUN}`, total: '12' }])
+		expect(run.items.map((item: { json: object }) => item.json)).toEqual([
+			{ reference: `A-${RUN}`, total: '12' },
+		])
 	})
 
 	test('a mapping that does not exist fails the run, naming it, and the items do not pass through', async () => {
@@ -99,7 +113,9 @@ test.describe('flow-parity-mapping-and-webhooks: the map step over HTTP', () => 
 		const flow = await mapFlow(admin, missing)
 		flows.push(flow)
 
-		const res = await admin.post(`${API}/flows/${flow}/run`, { data: { sync: true, context: { payload: { order: `A-${RUN}` } } } })
+		const res = await admin.post(`${API}/flows/${flow}/run`, {
+			data: { sync: true, context: { payload: { order: `A-${RUN}` } } },
+		})
 		const run = await res.json()
 
 		expect(run.status).toBe('failed')
@@ -108,13 +124,27 @@ test.describe('flow-parity-mapping-and-webhooks: the map step over HTTP', () => 
 	})
 
 	test('a write-file step saves the item as a file on the object, or fails without a malware scanner', async () => {
-		const schema = await admin.post(`${API}/schemas`, { data: { title: `e2e wf ${RUN}`, slug: `e2e-wf-${RUN}`, properties: { title: { type: 'string' } } } })
+		const schema = await admin.post(`${API}/schemas`, {
+			data: {
+				title: `e2e wf ${RUN}`,
+				slug: `e2e-wf-${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
+		})
 		expect(schema.status(), await schema.text()).toBeLessThan(300)
 		const schemaId = (await schema.json()).id
-		const register = await admin.post(`${API}/registers`, { data: { title: `e2e wf ${RUN}`, slug: `e2e-wf-${RUN}`, schemas: [schemaId] } })
+		const register = await admin.post(`${API}/registers`, {
+			data: {
+				title: `e2e wf ${RUN}`,
+				slug: `e2e-wf-${RUN}`,
+				schemas: [schemaId],
+			},
+		})
 		expect(register.status(), await register.text()).toBeLessThan(300)
 		const registerId = (await register.json()).id
-		const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Order A-${RUN}` } })
+		const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: `Order A-${RUN}` },
+		})
 		expect(object.status(), await object.text()).toBeLessThan(300)
 		const objectId = (await object.json()).id
 
@@ -124,20 +154,46 @@ test.describe('flow-parity-mapping-and-webhooks: the map step over HTTP', () => 
 					name: `e2e write-file ${RUN}`,
 					enabled: true,
 					nodes: [
-						{ id: 'start', type: 'openregister.trigger-manual', config: {} },
-						{ id: 'write', type: 'openregister.write-file', config: { fileName: 'receipt-{{ order }}.txt', content: 'Paid {{ amount }}', uuid: objectId } },
+						{
+							id: 'start',
+							type: 'openregister.trigger-manual',
+							config: {},
+						},
+						{
+							id: 'write',
+							type: 'openregister.write-file',
+							config: {
+								fileName: 'receipt-{{ order }}.txt',
+								content: 'Paid {{ amount }}',
+								uuid: objectId,
+							},
+						},
 						{ id: 'end', type: 'openregister.end', config: {} },
 					],
-					edges: [{ id: 'e1', from: 'start', to: 'write' }, { id: 'e2', from: 'write', to: 'end' }],
+					edges: [
+						{ id: 'e1', from: 'start', to: 'write' },
+						{ id: 'e2', from: 'write', to: 'end' },
+					],
 				},
 			})
 			expect(created.status(), await created.text()).toBeLessThan(300)
 			const flow = (await created.json()).uuid
 			flows.push(flow)
 
-			const res = await admin.post(`${API}/flows/${flow}/run`, { data: { sync: true, context: { payload: { order: `A-${RUN}`, amount: 125 } } } })
+			const res = await admin.post(`${API}/flows/${flow}/run`, {
+				data: {
+					sync: true,
+					context: { payload: { order: `A-${RUN}`, amount: 125 } },
+				},
+			})
 			const run = await res.json()
-			const files = JSON.stringify(await (await admin.get(`${API}/objects/${registerId}/${schemaId}/${objectId}/files`)).json())
+			const files = JSON.stringify(
+				await (
+					await admin.get(
+						`${API}/objects/${registerId}/${schemaId}/${objectId}/files`,
+					)
+				).json(),
+			)
 
 			// With a working scanner the file is written; without one the step
 			// fails naming files_antivirus. Never a finished run without the file.
@@ -146,11 +202,15 @@ test.describe('flow-parity-mapping-and-webhooks: the map step over HTTP', () => 
 				expect(files).not.toContain(`receipt-A-${RUN}.txt`)
 			} else {
 				expect(['completed', 'stopped']).toContain(run.status)
-				expect(run.items[0].json.writtenFile.name).toBe(`receipt-A-${RUN}.txt`)
+				expect(run.items[0].json.writtenFile.name).toBe(
+					`receipt-A-${RUN}.txt`,
+				)
 				expect(files).toContain(`receipt-A-${RUN}.txt`)
 			}
 		} finally {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			)
 			await admin.delete(`${API}/schemas/${schemaId}`)
 			await admin.delete(`${API}/registers/${registerId}`)
 		}

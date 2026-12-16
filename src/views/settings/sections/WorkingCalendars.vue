@@ -163,7 +163,9 @@ import { readDeepLink } from '../../../services/termDiagnosticLink.js'
  */
 function fetchCalendars() {
 	return axios.get(
-		generateUrl('/apps/openregister/api/v1/objects/flow-timers/working-calendar'),
+		generateUrl(
+			'/apps/openregister/api/v1/objects/flow-timers/working-calendar',
+		),
 		{ params: { _limit: 100 } },
 	)
 }

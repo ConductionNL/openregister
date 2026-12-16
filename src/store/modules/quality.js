@@ -359,7 +359,10 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to fetch registers',
 				tag: '[quality.fetchRegisters]',
-				send: () => axios.get(`${API_BASE}/registers`, { params: { '_extend[]': 'schemas' } }),
+				send: () =>
+					axios.get(`${API_BASE}/registers`, {
+						params: { '_extend[]': 'schemas' },
+					}),
 				keep: (data) => {
 					this.registers = selectorList(data)
 					return this.registers
@@ -381,7 +384,10 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to fetch schemas',
 				tag: '[quality.fetchSchemasForRegister]',
-				send: () => axios.get(`${API_BASE}/registers/${refPath(registerId)}/schemas`),
+				send: () =>
+					axios.get(
+						`${API_BASE}/registers/${refPath(registerId)}/schemas`,
+					),
 				keep: (data) => {
 					this.schemas = selectorList(data)
 					return this.schemas
@@ -402,7 +408,10 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to fetch quality statistics',
 				tag: '[quality.fetchQualityStats]',
-				send: () => axios.get(`${API_BASE}/objects/quality/${refPath(register, schema)}/stats`),
+				send: () =>
+					axios.get(
+						`${API_BASE}/objects/quality/${refPath(register, schema)}/stats`,
+					),
 				keep: (data) => {
 					this.qualityStats = data ?? null
 					return this.qualityStats
@@ -419,7 +428,12 @@ export const useQualityStore = defineStore('quality', {
 		 */
 		async fetchLowQualityObjects({ register, schema }, params = {}) {
 			if (!register || !schema) return { items: [], total: 0 }
-			return readScopedPage(this, { ...LOW_QUALITY_LISTING, register, schema, params })
+			return readScopedPage(this, {
+				...LOW_QUALITY_LISTING,
+				register,
+				schema,
+				params,
+			})
 		},
 
 		/**
@@ -431,7 +445,12 @@ export const useQualityStore = defineStore('quality', {
 		 */
 		async fetchDuplicates({ register, schema }, params = {}) {
 			if (!register || !schema) return { items: [], total: 0 }
-			return readScopedPage(this, { ...DUPLICATES_LISTING, register, schema, params })
+			return readScopedPage(this, {
+				...DUPLICATES_LISTING,
+				register,
+				schema,
+				params,
+			})
 		},
 
 		/**
@@ -476,7 +495,10 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to fetch golden record',
 				tag: '[quality.fetchGoldenRecord]',
-				send: () => axios.get(`${API_BASE}/objects/${refPath(register, schema, id)}`),
+				send: () =>
+					axios.get(
+						`${API_BASE}/objects/${refPath(register, schema, id)}`,
+					),
 				keep: (data) => {
 					this.goldenRecord = data ?? null
 					return this.goldenRecord
@@ -521,7 +543,8 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to preview merge',
 				tag: '[quality.previewMerge]',
-				send: () => axios.post(`${API_BASE}/objects/merge/preview`, { from, into }),
+				send: () =>
+					axios.post(`${API_BASE}/objects/merge/preview`, { from, into }),
 			})
 		},
 
@@ -539,7 +562,12 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to execute merge',
 				tag: '[quality.executeMerge]',
-				send: () => axios.post(`${API_BASE}/objects/merge/execute`, { from, into, reason }),
+				send: () =>
+					axios.post(`${API_BASE}/objects/merge/execute`, {
+						from,
+						into,
+						reason,
+					}),
 			})
 		},
 
@@ -586,7 +614,8 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to reverse merge',
 				tag: '[quality.reverseMerge]',
-				send: () => axios.post(`${API_BASE}/objects/merge/${refPath(id)}/reverse`),
+				send: () =>
+					axios.post(`${API_BASE}/objects/merge/${refPath(id)}/reverse`),
 			})
 		},
 
@@ -606,7 +635,11 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to set the attribute override',
 				tag: '[quality.setAttributeOverride]',
-				send: () => axios.post(`${API_BASE}/objects/survivorship/${refPath(id)}/override`, { attribute, value, rationale }),
+				send: () =>
+					axios.post(
+						`${API_BASE}/objects/survivorship/${refPath(id)}/override`,
+						{ attribute, value, rationale },
+					),
 			})
 		},
 
@@ -622,7 +655,11 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to clear the attribute override',
 				tag: '[quality.clearAttributeOverride]',
-				send: () => axios.post(`${API_BASE}/objects/survivorship/${refPath(id)}/override`, { attribute, clear: true }),
+				send: () =>
+					axios.post(
+						`${API_BASE}/objects/survivorship/${refPath(id)}/override`,
+						{ attribute, clear: true },
+					),
 			})
 		},
 
@@ -649,10 +686,17 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to persist the trust rule',
 				tag: '[quality.persistTrustRule]',
-				send: () => axios.post(
-					`${API_BASE}/objects/trust-configuration/trustConfiguration`,
-					{ entityType, attribute, sourceSystem, trustTier, rationale },
-				),
+				send: () =>
+					axios.post(
+						`${API_BASE}/objects/trust-configuration/trustConfiguration`,
+						{
+							entityType,
+							attribute,
+							sourceSystem,
+							trustTier,
+							rationale,
+						},
+					),
 			})
 		},
 
@@ -672,7 +716,11 @@ export const useQualityStore = defineStore('quality', {
 			return sendRequest(this, {
 				failure: 'Failed to recompute the master object',
 				tag: '[quality.touchObject]',
-				send: () => axios.patch(`${API_BASE}/objects/${refPath(register, schema, id)}`, {}),
+				send: () =>
+					axios.patch(
+						`${API_BASE}/objects/${refPath(register, schema, id)}`,
+						{},
+					),
 			})
 		},
 

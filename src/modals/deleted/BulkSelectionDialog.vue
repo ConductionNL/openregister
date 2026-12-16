@@ -26,7 +26,13 @@
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="success === null ? t('openregister', 'Cancel') : t('openregister', 'Close')" @click="$emit('close')" />
+			<CloseCancelButton
+				:label="
+					success === null
+						? t('openregister', 'Cancel')
+						: t('openregister', 'Close')
+				"
+				@click="$emit('close')" />
 			<NcButton
 				v-if="success === null"
 				:disabled="loading || objects.length === 0"

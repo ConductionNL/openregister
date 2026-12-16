@@ -37,7 +37,10 @@ const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const API = '/index.php/apps/openregister/api'
 const RUN = `${Date.now().toString(36)}${process.pid.toString(36)}`
 
-test.use({ ...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}), viewport: { width: 1600, height: 1000 } })
+test.use({
+	...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}),
+	viewport: { width: 1600, height: 1000 },
+})
 test.describe.configure({ mode: 'serial', timeout: 420_000 })
 
 let admin: APIRequestContext
@@ -52,7 +55,10 @@ async function quietDialogs(page: Page): Promise<void> {
 	await page.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -73,7 +79,11 @@ async function endedRun(runUuid: string): Promise<Record<string, any>> {
 		const answer = await admin.get(`${API}/flow-runs/${runUuid}`)
 		expect(answer.ok(), await answer.text()).toBeTruthy()
 		run = await answer.json()
-		if (['completed', 'stopped', 'failed', 'dead_letter'].includes(String(run.status))) {
+		if (
+			['completed', 'stopped', 'failed', 'dead_letter'].includes(
+				String(run.status),
+			)
+		) {
 			return run
 		}
 		await new Promise((resolve) => setTimeout(resolve, 3_000))
@@ -105,7 +115,9 @@ test.beforeAll(async () => {
 	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	flowUuid = String((await created.json()).id)
-	const published = await admin.post(`${API}/flows/${flowUuid}/publish`, { data: {} })
+	const published = await admin.post(`${API}/flows/${flowUuid}/publish`, {
+		data: {},
+	})
 	expect(published.status(), await published.text()).toBe(200)
 })
 
@@ -116,16 +128,26 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('a run that reached its End step is stopped by status and completed by outcome, and the Runs tab says completed', async ({ page }) => {
+test('a run that reached its End step is stopped by status and completed by outcome, and the Runs tab says completed', async ({
+	page,
+}) => {
 	await quietDialogs(page)
-	await page.goto(`/index.php/apps/openregister/flows/${flowUuid}`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByText('This flow has never run.')).toBeVisible({ timeout: 30_000 })
+	await page.goto(`/index.php/apps/openregister/flows/${flowUuid}`, {
+		waitUntil: 'domcontentloaded',
+	})
+	await expect(page.getByText('This flow has never run.')).toBeVisible({
+		timeout: 30_000,
+	})
 
 	// The administrator presses Run.
-	const run = page.getByRole('toolbar', { name: 'Flow editor' }).getByRole('button', { name: 'Run', exact: true })
+	const run = page
+		.getByRole('toolbar', { name: 'Flow editor' })
+		.getByRole('button', { name: 'Run', exact: true })
 	await expect(run).toBeEnabled({ timeout: 30_000 })
 	const answered = page.waitForResponse(
-		(response) => response.request().method() === 'POST' && new URL(response.url()).pathname.endsWith(`/flows/${flowUuid}/run`),
+		(response) =>
+			response.request().method() === 'POST'
+			&& new URL(response.url()).pathname.endsWith(`/flows/${flowUuid}/run`),
 		{ timeout: 30_000 },
 	)
 	await run.dispatchEvent('click')
@@ -144,7 +166,9 @@ test('a run that reached its End step is stopped by status and completed by outc
 
 	// WHEN it is read THEN outcome is completed and status is stopped.
 	expect(stored.outcome).toBe('completed')
-	const summary = await (await admin.get(`${API}/flow-runs/summary?flowIds=${flowUuid}`)).json()
+	const summary = await (
+		await admin.get(`${API}/flow-runs/summary?flowIds=${flowUuid}`)
+	).json()
 	const lastRun = summary.results?.[flowUuid]?.lastRun
 	expect(lastRun?.uuid, JSON.stringify(summary)).toBe(runUuid)
 	expect(lastRun.status).toBe('stopped')

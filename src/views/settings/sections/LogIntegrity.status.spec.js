@@ -11,14 +11,35 @@ import LogIntegrity from './LogIntegrity.vue'
  * @copyright 2026 Conduction B.V.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/gen${path}` }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/gen${path}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/AlertOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ShieldAlert.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ShieldCheck.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ShieldSearch.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../../components/shared/SettingsSection.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/AlertOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ShieldAlert.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ShieldCheck.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ShieldSearch.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../../components/shared/SettingsSection.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 
 /**
  * A section context with its data, methods and a recording `t`.
@@ -30,8 +51,12 @@ function section(state = {}) {
 	const ctx = {
 		...LogIntegrity.data.call({}),
 		...state,
-		t: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
-		n: (app, one, many, count, vars = {}) => (count === 1 ? one : many).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+		t: (app, text, vars = {}) =>
+			text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+		n: (app, one, many, count, vars = {}) =>
+			(count === 1 ? one : many).replace(/\{(\w+)\}/g, (m, k) =>
+				k in vars ? vars[k] : m,
+			),
 	}
 	for (const [name, method] of Object.entries(LogIntegrity.methods)) {
 		ctx[name] = method.bind(ctx)
@@ -57,7 +82,9 @@ describe('LogIntegrity seal coverage', () => {
 		const ctx = section()
 		await LogIntegrity.created.call(ctx)
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/audit-trails/integrity')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/audit-trails/integrity',
+		)
 		expect(ctx.status).toBe(status)
 		expect(ctx.error).toBe('')
 	})
@@ -68,16 +95,37 @@ describe('LogIntegrity seal coverage', () => {
 		const ctx = section()
 		await ctx.loadStatus()
 		expect(ctx.status).toBeNull()
-		expect(ctx.error).toBe('Could not read the seal coverage of the audit trail.')
-		expect(logged).toHaveBeenCalledWith('Failed to load audit integrity status:', failure)
+		expect(ctx.error).toBe(
+			'Could not read the seal coverage of the audit trail.',
+		)
+		expect(logged).toHaveBeenCalledWith(
+			'Failed to load audit integrity status:',
+			failure,
+		)
 	})
 
 	it.each([
 		['no status yet', null, 'integrity__bar-fill--success'],
-		['nothing unsealed', { unsealed: 0, coverage: 0 }, 'integrity__bar-fill--success'],
-		['94.9% coverage', { unsealed: 51, coverage: 94.9 }, 'integrity__bar-fill--error'],
-		['exactly 95% coverage', { unsealed: 5, coverage: 95 }, 'integrity__bar-fill--warning'],
-		['99% coverage', { unsealed: 1, coverage: 99 }, 'integrity__bar-fill--warning'],
+		[
+			'nothing unsealed',
+			{ unsealed: 0, coverage: 0 },
+			'integrity__bar-fill--success',
+		],
+		[
+			'94.9% coverage',
+			{ unsealed: 51, coverage: 94.9 },
+			'integrity__bar-fill--error',
+		],
+		[
+			'exactly 95% coverage',
+			{ unsealed: 5, coverage: 95 },
+			'integrity__bar-fill--warning',
+		],
+		[
+			'99% coverage',
+			{ unsealed: 1, coverage: 99 },
+			'integrity__bar-fill--warning',
+		],
 	])('colours the bar for %s', (label, status, expected) => {
 		expect(barClass(status)).toBe(expected)
 	})

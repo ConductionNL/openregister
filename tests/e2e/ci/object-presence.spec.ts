@@ -34,7 +34,11 @@ test.describe.configure({ mode: 'serial' })
  * @param user The user id.
  * @param password The password.
  */
-async function personIn(browser: Browser, user: string, password: string): Promise<BrowserContext> {
+async function personIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<BrowserContext> {
 	return browser.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -73,7 +77,9 @@ test.describe('two people on one object', () => {
 			},
 		})
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e presence register ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e presence register ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		const registerId = String((await reg.json()).id)
 
@@ -81,15 +87,24 @@ test.describe('two people on one object', () => {
 			data: {
 				title: `e2e presence schema ${RUN}`,
 				description: 'e2e',
-				properties: { title: { type: 'string', title: 'Title', maxLength: 255 } },
+				properties: {
+					title: { type: 'string', title: 'Title', maxLength: 255 },
+				},
 				// Both people may read it, so presence is theirs to see.
-				authorization: { read: ['authenticated'], create: ['admin'], update: ['admin'], delete: ['admin'] },
+				authorization: {
+					read: ['authenticated'],
+					create: ['admin'],
+					update: ['admin'],
+					delete: ['admin'],
+				},
 			},
 		})
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		const schemaId = String((await sch.json()).id)
 
-		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Aanvraag ${RUN}` } })
+		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: `Aanvraag ${RUN}` },
+		})
 		expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
 		const body = await obj.json()
 		path = `${API}/objects/${registerId}/${schemaId}/${String(body['@self']?.id ?? body.id)}/presence`
@@ -106,11 +121,20 @@ test.describe('two people on one object', () => {
 
 	test('each sees the other, never themselves', async () => {
 		const arrived = await first.request.put(path)
-		expect(arrived.ok(), `first beat failed: ${await arrived.text()}`).toBeTruthy()
-		expect((await arrived.json()).beatSeconds, 'the server names its beat pace').toBeGreaterThan(0)
+		expect(
+			arrived.ok(),
+			`first beat failed: ${await arrived.text()}`,
+		).toBeTruthy()
+		expect(
+			(await arrived.json()).beatSeconds,
+			'the server names its beat pace',
+		).toBeGreaterThan(0)
 
 		const second1 = await second.request.put(path)
-		expect(second1.ok(), `second beat failed: ${await second1.text()}`).toBeTruthy()
+		expect(
+			second1.ok(),
+			`second beat failed: ${await second1.text()}`,
+		).toBeTruthy()
 		expect(users(await second1.json())).toEqual([ADMIN])
 
 		const first2 = await first.request.put(path)

@@ -9,12 +9,31 @@
  */
 import MachineCredentials from './MachineCredentials.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (url) => '/index.php' + url }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, t: (_app, text) => text, translate: (_app, text) => text }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (url) => '/index.php' + url,
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	t: (_app, text) => text,
+	translate: (_app, text) => text,
+}))
 jest.mock(
 	'@nextcloud/vue',
-	() => new Proxy({ __esModule: true }, { get: (target, prop) => (prop in target ? target[prop] : { name: String(prop), render: () => null }) }),
+	() =>
+		new Proxy(
+			{ __esModule: true },
+			{
+				get: (target, prop) =>
+					prop in target
+						? target[prop]
+						: { name: String(prop), render: () => null },
+			},
+		),
 )
 
 /**
@@ -30,7 +49,15 @@ function payloadFor(changes) {
 
 describe('MachineCredentials payload', () => {
 	it('sends only the verbs when the form names no schemas and no expiry', () => {
-		expect(payloadFor({ name: 'Zaaksysteem', ownerGroup: 'ict', contactName: 'Jan', contactEmail: 'jan@example.org', purpose: 'Sync' })).toEqual({
+		expect(
+			payloadFor({
+				name: 'Zaaksysteem',
+				ownerGroup: 'ict',
+				contactName: 'Jan',
+				contactEmail: 'jan@example.org',
+				purpose: 'Sync',
+			}),
+		).toEqual({
 			name: 'Zaaksysteem',
 			ownerGroup: 'ict',
 			contactName: 'Jan',
@@ -41,7 +68,9 @@ describe('MachineCredentials payload', () => {
 	})
 
 	it('trims the named schemas and drops empty ones', () => {
-		expect(payloadFor({ schemas: ' a, ,b ', verbs: ['read', 'create'] }).grant).toEqual({ verbs: ['read', 'create'], schemas: ['a', 'b'] })
+		expect(
+			payloadFor({ schemas: ' a, ,b ', verbs: ['read', 'create'] }).grant,
+		).toEqual({ verbs: ['read', 'create'], schemas: ['a', 'b'] })
 	})
 
 	it('expires at the end of the chosen day', () => {

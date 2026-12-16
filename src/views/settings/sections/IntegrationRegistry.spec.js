@@ -11,7 +11,10 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import IntegrationRegistry from './IntegrationRegistry.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/gen${url}` }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -20,7 +23,15 @@ jest.mock('@nextcloud/vue', () => ({
 		props: ['href', 'variant'],
 		render() {
 			const { h } = require('vue')
-			return h('a', { class: 'stub-button', href: this.href, 'data-variant': this.variant }, this.$slots.default?.())
+			return h(
+				'a',
+				{
+					class: 'stub-button',
+					href: this.href,
+					'data-variant': this.variant,
+				},
+				this.$slots.default?.(),
+			)
 		},
 	},
 }))
@@ -46,7 +57,8 @@ const EXTERNAL = {
 	authStatus: 'expired',
 	openConnectorSource: 'xwiki-source',
 	configureUrl: 'http://nc/apps/integriq/sources/xwiki-source',
-	testConnectionUrl: 'http://nc/ocs/v2.php/apps/openregister/api/integrations/xwiki',
+	testConnectionUrl:
+		'http://nc/ocs/v2.php/apps/openregister/api/integrations/xwiki',
 }
 const NATIVE = {
 	id: 'files',
@@ -69,7 +81,9 @@ const NATIVE = {
  */
 async function mountOver(answer) {
 	axios.get.mockReturnValue(answer)
-	const wrapper = mount(IntegrationRegistry, { global: { mocks: { t: (app, text) => text } } })
+	const wrapper = mount(IntegrationRegistry, {
+		global: { mocks: { t: (app, text) => text } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -80,14 +94,26 @@ beforeEach(() => {
 
 describe('IntegrationRegistry', () => {
 	it('reads the admin registry route and draws one row per provider', async () => {
-		const wrapper = await mountOver(Promise.resolve({ data: { rows: [EXTERNAL, NATIVE] } }))
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/settings/integrations')
-		expect(wrapper.findAll('tbody tr').map((row) => row.attributes('data-integration'))).toEqual(['xwiki', 'files'])
-		expect(wrapper.findComponent({ name: 'SettingsSection' }).props('name')).toBe('Registered integrations')
+		const wrapper = await mountOver(
+			Promise.resolve({ data: { rows: [EXTERNAL, NATIVE] } }),
+		)
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/settings/integrations',
+		)
+		expect(
+			wrapper
+				.findAll('tbody tr')
+				.map((row) => row.attributes('data-integration')),
+		).toEqual(['xwiki', 'files'])
+		expect(
+			wrapper.findComponent({ name: 'SettingsSection' }).props('name'),
+		).toBe('Registered integrations')
 	})
 
 	it('links an external provider to Configure and Test connection and badges its states', async () => {
-		const wrapper = await mountOver(Promise.resolve({ data: { rows: [EXTERNAL] } }))
+		const wrapper = await mountOver(
+			Promise.resolve({ data: { rows: [EXTERNAL] } }),
+		)
 		const row = wrapper.find('tr[data-integration="xwiki"]')
 		const links = row.findAll('.stub-button')
 		expect(links.map((link) => [link.text(), link.attributes('href')])).toEqual([
@@ -96,12 +122,16 @@ describe('IntegrationRegistry', () => {
 		])
 		expect(row.text()).toContain('xwiki-source')
 		expect(row.text()).toContain('Not installed')
-		expect(row.find('.integration-registry__badge--degraded').text()).toBe('degraded')
+		expect(row.find('.integration-registry__badge--degraded').text()).toBe(
+			'degraded',
+		)
 		expect(row.findAll('.integration-registry__badge--degraded')).toHaveLength(2)
 	})
 
 	it('offers no links for a native provider and says it needs no app', async () => {
-		const wrapper = await mountOver(Promise.resolve({ data: { rows: [NATIVE] } }))
+		const wrapper = await mountOver(
+			Promise.resolve({ data: { rows: [NATIVE] } }),
+		)
 		const row = wrapper.find('tr[data-integration="files"]')
 		expect(row.findAll('.stub-button')).toHaveLength(0)
 		expect(row.text()).toContain('None')
@@ -125,6 +155,8 @@ describe('IntegrationRegistry', () => {
 		const vm = { ...IntegrationRegistry.methods }
 		expect(vm.statusClass('weird')).toBe('')
 		expect(vm.authClass('constructor')).toBe('')
-		expect(vm.authClass('missing')).toBe('integration-registry__badge--unavailable')
+		expect(vm.authClass('missing')).toBe(
+			'integration-registry__badge--unavailable',
+		)
 	})
 })

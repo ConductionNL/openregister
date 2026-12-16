@@ -175,7 +175,10 @@ test.describe('parties on an object over HTTP', () => {
 		const linked = await admin.patch(`${API}/registers/${registerId}`, {
 			data: { schemas: [Number(partySchemaId), Number(caseSchemaId)] },
 		})
-		expect(linked.ok(), `linking the schemas failed: ${await linked.text()}`).toBeTruthy()
+		expect(
+			linked.ok(),
+			`linking the schemas failed: ${await linked.text()}`,
+		).toBeTruthy()
 
 		const a = await admin.post(`${API}/objects/${registerId}/${partySchemaId}`, {
 			data: {

@@ -53,7 +53,10 @@ describe('EditSchemaProperty field access', () => {
 	})
 
 	it('drops the key when the editor names nothing', () => {
-		const ctx = context({ type: 'string', authorization: { read: [{ group: 'hr' }] } })
+		const ctx = context({
+			type: 'string',
+			authorization: { read: [{ group: 'hr' }] },
+		})
 		setPropertyAuthorization.call(ctx, null)
 		expect('authorization' in ctx.properties).toBe(false)
 	})

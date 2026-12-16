@@ -4,7 +4,10 @@ import { objectName } from './objectName.js'
 
 describe('objectName', () => {
 	it.each([
-		[{ '@self': { name: 'Self name', title: 'T' }, name: 'Own', id: 'i' }, 'Self name'],
+		[
+			{ '@self': { name: 'Self name', title: 'T' }, name: 'Own', id: 'i' },
+			'Self name',
+		],
 		[{ '@self': { title: 'T' }, name: 'Own', id: 'i' }, 'Own'],
 		[{ '@self': { title: 'T' }, id: 'i' }, 'T'],
 		[{ id: 'i' }, 'i'],

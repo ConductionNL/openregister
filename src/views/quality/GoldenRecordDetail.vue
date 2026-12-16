@@ -144,11 +144,7 @@ function overrideEntry(attribute, value) {
 function recordedEntry(attribute, value) {
 	return {
 		attribute,
-		source:
-			value.source
-			?? value.winningSource
-			?? value.sourceSystem
-			?? '—',
+		source: value.source ?? value.winningSource ?? value.sourceSystem ?? '—',
 		confidence: value.confidence,
 		timestamp: value.timestamp ?? value.at,
 	}
@@ -229,9 +225,21 @@ export default {
 		 */
 		provenanceColumns() {
 			return [
-				{ key: 'attribute', label: t('openregister', 'Attribute'), cellClass: 'cn-cell--wrap' },
-				{ key: 'source', label: t('openregister', 'Winning source'), cellClass: 'cn-cell--wrap' },
-				{ key: 'confidence', label: t('openregister', 'Confidence'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'attribute',
+					label: t('openregister', 'Attribute'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'source',
+					label: t('openregister', 'Winning source'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'confidence',
+					label: t('openregister', 'Confidence'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'timestamp', label: t('openregister', 'Timestamp') },
 			]
 		},

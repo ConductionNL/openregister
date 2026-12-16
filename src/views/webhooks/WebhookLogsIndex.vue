@@ -74,10 +74,15 @@
 						{{ getWebhookName(row.webhook ?? row.webhookId) }}
 					</template>
 					<template #column-eventClass="{ row }">
-						<span class="event-class">{{ truncateEventClass(row.eventClass) }}</span>
+						<span class="event-class">{{
+							truncateEventClass(row.eventClass)
+						}}</span>
 					</template>
 					<template #column-success="{ row }">
-						<span :class="row.success ? 'status-success' : 'status-failed'">
+						<span
+							:class="
+								row.success ? 'status-success' : 'status-failed'
+							">
 							{{
 								row.success
 									? t('openregister', 'Success')
@@ -108,7 +113,9 @@
 					</template>
 					<template #row-actions="{ row }">
 						<NcActions>
-							<NcActionButton closeAfterClick @click="viewLogDetails(row)">
+							<NcActionButton
+								closeAfterClick
+								@click="viewLogDetails(row)">
 								<template #icon>
 									<Eye :size="20" />
 								</template>
@@ -194,13 +201,21 @@ export default {
 		 */
 		logColumns() {
 			return [
-				{ key: 'webhookId', label: t('openregister', 'Webhook'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'webhookId',
+					label: t('openregister', 'Webhook'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'eventClass', label: t('openregister', 'Event') },
 				{ key: 'success', label: t('openregister', 'Status') },
 				{ key: 'statusCode', label: t('openregister', 'Status code') },
 				{ key: 'attempt', label: t('openregister', 'Attempt') },
 				{ key: 'created', label: t('openregister', 'Created') },
-				{ key: 'errorMessage', label: t('openregister', 'Error'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'errorMessage',
+					label: t('openregister', 'Error'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 

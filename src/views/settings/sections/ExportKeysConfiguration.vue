@@ -18,7 +18,9 @@
 				}}
 			</p>
 			<p class="recovery">
-				<span class="recovery-label">{{ t('openregister', 'Recovery string') }}</span>
+				<span class="recovery-label">{{
+					t('openregister', 'Recovery string')
+				}}</span>
 				<code data-test="recovery">{{ recovery.recovery }}</code>
 			</p>
 			<NcButton @click="dismissRecovery">
@@ -46,13 +48,20 @@
 			</thead>
 			<tbody>
 				<tr v-for="key in keys" :key="key.id">
-					<td><code>{{ key.fingerprint || t('openregister', 'Unknown') }}</code></td>
+					<td>
+						<code>{{
+							key.fingerprint || t('openregister', 'Unknown')
+						}}</code>
+					</td>
 					<td>{{ formatDate(key.createdAt) }}</td>
 					<td class="actions">
 						<NcButton :disabled="busy" @click="rotate(key)">
 							{{ t('openregister', 'Rotate') }}
 						</NcButton>
-						<NcButton variant="error" :disabled="busy" @click="remove(key)">
+						<NcButton
+							variant="error"
+							:disabled="busy"
+							@click="remove(key)">
 							{{ t('openregister', 'Delete') }}
 						</NcButton>
 					</td>
@@ -60,10 +69,7 @@
 			</tbody>
 		</table>
 
-		<NcButton
-			variant="primary"
-			:disabled="loading || busy"
-			@click="create">
+		<NcButton variant="primary" :disabled="loading || busy" @click="create">
 			<template #icon>
 				<NcLoadingIcon v-if="busy" :size="20" />
 				<KeyPlus v-else :size="20" />
@@ -165,7 +171,13 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async rotate(key) {
-			await this.act(() => axios.post(this.url('/' + encodeURIComponent(key.id) + '/rotate')), true)
+			await this.act(
+				() =>
+					axios.post(
+						this.url('/' + encodeURIComponent(key.id) + '/rotate'),
+					),
+				true,
+			)
 		},
 
 		/**
@@ -176,11 +188,17 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async remove(key) {
-			const question = this.t('openregister', 'Delete this export key? A set encrypted with it can no longer be opened here.')
+			const question = this.t(
+				'openregister',
+				'Delete this export key? A set encrypted with it can no longer be opened here.',
+			)
 			if (window.confirm(question) !== true) {
 				return
 			}
-			await this.act(() => axios.delete(this.url('/' + encodeURIComponent(key.id))), false)
+			await this.act(
+				() => axios.delete(this.url('/' + encodeURIComponent(key.id))),
+				false,
+			)
 		},
 
 		/**

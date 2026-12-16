@@ -91,7 +91,10 @@ export default {
 				},
 			})
 			if (failure) {
-				console.error('[RegisterObjectsTab] Failed to fetch objects:', failure)
+				console.error(
+					'[RegisterObjectsTab] Failed to fetch objects:',
+					failure,
+				)
 			}
 		},
 

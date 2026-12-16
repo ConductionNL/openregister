@@ -11,9 +11,18 @@ import { useAvgStore } from './avg.js'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
-	default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+	default: {
+		get: jest.fn(),
+		post: jest.fn(),
+		put: jest.fn(),
+		patch: jest.fn(),
+		delete: jest.fn(),
+	},
 }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: jest.fn((path) => `/index.php${path}`) }))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: jest.fn((path) => `/index.php${path}`),
+}))
 
 const ACTIONS = {
 	fetchActivities: (store) => store.fetchActivities({ status: 'active' }),
@@ -22,8 +31,10 @@ const ACTIONS = {
 	updateActivity: (store) => store.updateActivity('PA-1', { name: 'N' }),
 	archiveActivity: (store) => store.archiveActivity('PA-1'),
 	fetchAccountability: (store) => store.fetchAccountability(),
-	runAccess: (store) => store.runAccess({ subject: 's', type: 'bsn', mode: 'full' }),
-	runErasure: (store) => store.runErasure({ subject: 's', type: 'bsn', dryRun: true }),
+	runAccess: (store) =>
+		store.runAccess({ subject: 's', type: 'bsn', mode: 'full' }),
+	runErasure: (store) =>
+		store.runErasure({ subject: 's', type: 'bsn', dryRun: true }),
 	runPortability: (store) => store.runPortability({ subject: 's', type: 'bsn' }),
 	runRectification: (store) => store.runRectification({ subject: 's' }),
 	fetchCompliance: (store) => store.fetchCompliance(),
@@ -37,11 +48,15 @@ const ACTIONS = {
 	downloadBundle: (store) => store.downloadBundle('c1', 'tok'),
 	verifyIdentity: (store) => store.verifyIdentity('c1'),
 	escalateRegulator: (store) => store.escalateRegulator('c1'),
-	fetchActivePolicyPack: (store) => store.fetchActivePolicyPack({ jurisdiction: 'nl' }),
+	fetchActivePolicyPack: (store) =>
+		store.fetchActivePolicyPack({ jurisdiction: 'nl' }),
 }
 
 const REFUSALS = {
-	serverError: { response: { data: { error: 'Server says no' } }, message: 'Exception text' },
+	serverError: {
+		response: { data: { error: 'Server says no' } },
+		message: 'Exception text',
+	},
 	messageOnly: { message: 'Exception text' },
 	bare: {},
 }
@@ -81,7 +96,10 @@ describe.each(Object.keys(ACTIONS))('avg.%s', (action) => {
 			thrown: thrown === REFUSALS[refusal],
 			loading: store.loading,
 			error: store.error,
-			logged: logged.mock.calls.map(([tag, e]) => [tag, e === REFUSALS[refusal]]),
+			logged: logged.mock.calls.map(([tag, e]) => [
+				tag,
+				e === REFUSALS[refusal],
+			]),
 		}).toMatchSnapshot()
 	})
 
@@ -90,7 +108,9 @@ describe.each(Object.keys(ACTIONS))('avg.%s', (action) => {
 		for (const verb of ['get', 'post', 'put', 'patch', 'delete']) {
 			axios[verb].mockImplementation(() => {
 				seen.push([verb, store.loading, store.error])
-				return Promise.resolve({ data: { results: [], packs: [], jurisdiction: 'nl' } })
+				return Promise.resolve({
+					data: { results: [], packs: [], jurisdiction: 'nl' },
+				})
 			})
 		}
 		try {

@@ -50,15 +50,25 @@ async function clearDialogs(page: Page): Promise<void> {
 
 /** Open the record and its Integrations tab; resolve once the widget's tab strip is drawn. */
 async function openIntegrations(page: Page): Promise<void> {
-	await page.goto(`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(
+		`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	const integrations = page.getByRole('tab', { name: 'Integrations', exact: true })
-	await expect(integrations, 'no Integrations tab on the object detail page').toBeVisible({ timeout: 30_000 })
+	await expect(
+		integrations,
+		'no Integrations tab on the object detail page',
+	).toBeVisible({ timeout: 30_000 })
 	await expect(async () => {
 		await clearDialogs(page)
 		await integrations.click()
-		await expect(integrations).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 })
+		await expect(integrations).toHaveAttribute('aria-selected', 'true', {
+			timeout: 2_000,
+		})
 		// Calendar and Contacts stay enabled, so the strip is drawn either way.
-		await expect(page.locator('[data-testid^="cn-integration-widget-tab-"]').first()).toBeVisible({ timeout: 5_000 })
+		await expect(
+			page.locator('[data-testid^="cn-integration-widget-tab-"]').first(),
+		).toBeVisible({ timeout: 5_000 })
 	}).toPass({ timeout: 40_000 })
 }
 
@@ -66,13 +76,19 @@ async function openIntegrations(page: Page): Promise<void> {
 async function registryIds(): Promise<string[]> {
 	const response = await api.get(`${API}/integrations`)
 	expect(response.ok(), `integration registry: ${response.status()}`).toBeTruthy()
-	const rows: Array<{ id?: string, enabled?: boolean }> = (await response.json()).integrations ?? []
+	const rows: Array<{ id?: string; enabled?: boolean }> =
+		(await response.json()).integrations ?? []
 	return rows.filter((row) => row.enabled === true).map((row) => String(row.id))
 }
 
 async function setDeck(enabled: boolean): Promise<void> {
-	const response = enabled ? await api.post(`${APPS}/deck`) : await api.delete(`${APPS}/deck`)
-	expect(response.ok(), `${enabled ? 'enable' : 'disable'} deck: ${response.status()}`).toBeTruthy()
+	const response = enabled
+		? await api.post(`${APPS}/deck`)
+		: await api.delete(`${APPS}/deck`)
+	expect(
+		response.ok(),
+		`${enabled ? 'enable' : 'disable'} deck: ${response.status()}`,
+	).toBeTruthy()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -91,11 +107,20 @@ test.describe('the Deck leaf follows the Deck app', () => {
 		})
 
 		const apps = await api.get(`${APPS}?filter=enabled&format=json`)
-		const enabled: string[] = apps.ok() ? (await apps.json()).ocs?.data?.apps ?? [] : []
-		expect(enabled, 'the Deck app must be enabled (tests/e2e/ci/seed.sh)').toContain('deck')
+		const enabled: string[] = apps.ok()
+			? ((await apps.json()).ocs?.data?.apps ?? [])
+			: []
+		expect(
+			enabled,
+			'the Deck app must be enabled (tests/e2e/ci/seed.sh)',
+		).toContain('deck')
 
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Melding ${RUN}`, slug: `melding-deckapp-${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				title: `Melding ${RUN}`,
+				slug: `melding-deckapp-${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), `schema create: ${schema.status()}`).toBeTruthy()
 		const schemaBody = await schema.json()
@@ -103,14 +128,21 @@ test.describe('the Deck leaf follows the Deck app', () => {
 		schemaSlug = schemaBody.slug
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Deck app ${RUN}`, slug: `deckapp-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Deck app ${RUN}`,
+				slug: `deckapp-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), `register create: ${register.status()}`).toBeTruthy()
 		const registerBody = await register.json()
 		registerId = String(registerBody.id)
 		registerSlug = registerBody.slug
 
-		const object = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}`, { data: { titel: 'Bankje beklad' } })
+		const object = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}`,
+			{ data: { titel: 'Bankje beklad' } },
+		)
 		expect(object.ok(), `object create: ${object.status()}`).toBeTruthy()
 		const body = await object.json()
 		uuid = body.id ?? body['@self']?.id
@@ -119,7 +151,9 @@ test.describe('the Deck leaf follows the Deck app', () => {
 	test.afterAll(async () => {
 		await api.post(`${APPS}/deck`).catch(() => {})
 		if (uuid) {
-			await api.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`).catch(() => {})
+			await api
+				.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}`)
+				.catch(() => {})
 		}
 		if (registerId) {
 			await api.delete(`${API}/registers/${registerId}`).catch(() => {})
@@ -133,20 +167,26 @@ test.describe('the Deck leaf follows the Deck app', () => {
 	/**
 	 * @e2e integration-deck::present-when-deck-installed
 	 */
-	test('with Deck enabled the record shows the Deck leaf and the registry reports deck enabled', async ({ page }) => {
+	test('with Deck enabled the record shows the Deck leaf and the registry reports deck enabled', async ({
+		page,
+	}) => {
 		expect(await registryIds()).toContain('deck')
 		await openIntegrations(page)
 		await page.getByTestId('cn-integration-widget-tab-deck').click()
 		const panel = page.locator('.cn-integration-widget__panel')
 		await expect(panel.locator('.cn-deck-tab')).toBeVisible({ timeout: 15_000 })
-		await expect(panel.getByRole('button', { name: 'Link existing card' })).toBeVisible()
+		await expect(
+			panel.getByRole('button', { name: 'Link existing card' }),
+		).toBeVisible()
 		await expect(panel.getByText(/not available/)).toHaveCount(0)
 	})
 
 	/**
 	 * @e2e integration-deck::hidden-when-deck-missing
 	 */
-	test('with Deck disabled the registry reports deck off and the tab shows it is not available', async ({ page }) => {
+	test('with Deck disabled the registry reports deck off and the tab shows it is not available', async ({
+		page,
+	}) => {
 		await setDeck(false)
 		try {
 			expect(await registryIds()).not.toContain('deck')
@@ -155,9 +195,13 @@ test.describe('the Deck leaf follows the Deck app', () => {
 			await openIntegrations(page)
 			await page.getByTestId('cn-integration-widget-tab-deck').click()
 			const panel = page.locator('.cn-integration-widget__panel')
-			await expect(panel.getByText(/not available/).first()).toBeVisible({ timeout: 15_000 })
+			await expect(panel.getByText(/not available/).first()).toBeVisible({
+				timeout: 15_000,
+			})
 			await expect(panel.locator('.cn-deck-tab')).toHaveCount(0)
-			await expect(panel.getByRole('button', { name: 'Link existing card' })).toHaveCount(0)
+			await expect(
+				panel.getByRole('button', { name: 'Link existing card' }),
+			).toHaveCount(0)
 		} finally {
 			await setDeck(true)
 		}
@@ -165,6 +209,8 @@ test.describe('the Deck leaf follows the Deck app', () => {
 		expect(await registryIds()).toContain('deck')
 		await openIntegrations(page)
 		await page.getByTestId('cn-integration-widget-tab-deck').click()
-		await expect(page.locator('.cn-integration-widget__panel .cn-deck-tab')).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.locator('.cn-integration-widget__panel .cn-deck-tab'),
+		).toBeVisible({ timeout: 15_000 })
 	})
 })

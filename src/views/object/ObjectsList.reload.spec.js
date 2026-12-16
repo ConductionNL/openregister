@@ -16,7 +16,9 @@ jest.mock('../../store/store.js', () => ({
 	registerStore: {},
 	schemaStore: {},
 }))
-jest.mock('../../composables/openAddObject.js', () => ({ openAddObjectModal: jest.fn() }))
+jest.mock('../../composables/openAddObject.js', () => ({
+	openAddObjectModal: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@conduction/nextcloud-vue', () => ({}))
@@ -53,7 +55,9 @@ function context(state = {}) {
  */
 function deferred() {
 	let release
-	const promise = new Promise((resolve) => { release = resolve })
+	const promise = new Promise((resolve) => {
+		release = resolve
+	})
 	return { promise, release }
 }
 
@@ -71,7 +75,11 @@ describe('ObjectsList loading', () => {
 		objectStore.refreshObjectList = jest.fn(() => pending.promise)
 		const ctx = context({ limit: 50 })
 		ctx.reloadList(3, 'abc')
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 50, page: 3, search: 'abc' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 50,
+			page: 3,
+			search: 'abc',
+		})
 		expect(ctx.loading).toBe(true)
 		pending.release()
 		await pending.promise
@@ -83,7 +91,11 @@ describe('ObjectsList loading', () => {
 		const ctx = context({ search: 'x' })
 		ObjectsList.mounted.call(ctx)
 		expect(ctx.syncLiveSubscription).toHaveBeenCalledTimes(1)
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 200, page: 1, search: 'x' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 200,
+			page: 1,
+			search: 'x',
+		})
 	})
 
 	it.each([
@@ -92,19 +104,26 @@ describe('ObjectsList loading', () => {
 		[{ register: '', schema: 2 }],
 		[{}],
 		[undefined],
-	])('does not load on mount with filters %p, but still syncs the subscription', (filters) => {
-		objectStore.filters = filters
-		const ctx = context({ loading: true })
-		ObjectsList.mounted.call(ctx)
-		expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
-		expect(ctx.syncLiveSubscription).toHaveBeenCalledTimes(1)
-		expect(ctx.loading).toBe(false)
-	})
+	])(
+		'does not load on mount with filters %p, but still syncs the subscription',
+		(filters) => {
+			objectStore.filters = filters
+			const ctx = context({ loading: true })
+			ObjectsList.mounted.call(ctx)
+			expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
+			expect(ctx.syncLiveSubscription).toHaveBeenCalledTimes(1)
+			expect(ctx.loading).toBe(false)
+		},
+	)
 
 	it('reloads the new page when the page changes', () => {
 		const ctx = context({ search: 'q', limit: 20 })
 		ObjectsList.watch.currentPage.call(ctx, 4)
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 20, page: 4, search: 'q' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 20,
+			page: 4,
+			search: 'q',
+		})
 	})
 
 	it('debounces search reloads by 700ms and keeps only the last term', () => {
@@ -117,7 +136,11 @@ describe('ObjectsList loading', () => {
 		expect(objectStore.refreshObjectList).not.toHaveBeenCalled()
 		jest.advanceTimersByTime(1)
 		expect(objectStore.refreshObjectList).toHaveBeenCalledTimes(1)
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 200, page: 2, search: 'ab' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 200,
+			page: 2,
+			search: 'ab',
+		})
 	})
 
 	it('refetches page 1 directly when the page size changes on page 1', () => {
@@ -125,7 +148,11 @@ describe('ObjectsList loading', () => {
 		ctx.onPageSizeChanged(25)
 		expect(ctx.limit).toBe(25)
 		expect(objectStore.refreshObjectList).toHaveBeenCalledTimes(1)
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ limit: 25, page: 1, search: 's' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			limit: 25,
+			page: 1,
+			search: 's',
+		})
 	})
 
 	it('only resets to page 1 on another page, leaving the refetch to the page watcher', () => {

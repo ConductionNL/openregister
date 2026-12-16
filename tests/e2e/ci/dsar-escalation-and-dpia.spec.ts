@@ -42,23 +42,37 @@ function inDays(days: number): string {
 
 /** Start a background job by hand and wait for its run to end. */
 async function runJob(admin: APIRequestContext, name: string): Promise<void> {
-	const res = await admin.post(`${API}/operations/run-now`, { data: { job: `OCA\\OpenRegister\\BackgroundJob\\${name}` } })
+	const res = await admin.post(`${API}/operations/run-now`, {
+		data: { job: `OCA\\OpenRegister\\BackgroundJob\\${name}` },
+	})
 	expect(res.status(), await res.text()).toBe(202)
 	const body = await res.json()
 	expect(body.run?.outcome, JSON.stringify(body)).toBe('completed')
 }
 
 /** Create one request. */
-async function createCase(admin: APIRequestContext, data: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function createCase(
+	admin: APIRequestContext,
+	data: Record<string, unknown>,
+): Promise<Record<string, unknown>> {
 	const res = await admin.post(CASES, {
-		data: { status: 'received', handler: ADMIN, receivedAt: inDays(-3), dueAt: inDays(27), ...data },
+		data: {
+			status: 'received',
+			handler: ADMIN,
+			receivedAt: inDays(-3),
+			dueAt: inDays(27),
+			...data,
+		},
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	return res.json()
 }
 
 /** Read one request. */
-async function readCase(admin: APIRequestContext, id: string): Promise<Record<string, unknown>> {
+async function readCase(
+	admin: APIRequestContext,
+	id: string,
+): Promise<Record<string, unknown>> {
 	const res = await admin.get(`${CASES}/${id}`)
 	expect(res.status(), await res.text()).toBe(200)
 	return res.json()
@@ -91,7 +105,11 @@ test.describe('dsar-escalation-and-dpia over HTTP', () => {
 	test('eleven requests of one kind in the window are flagged for a DPIA, once', async () => {
 		const ids: string[] = []
 		for (let i = 0; i < 11; i++) {
-			const one = await createCase(admin, { subjectId: `e2e-dpia-${RUN}-${i}`, type: 'objection', dpiaRequired: false })
+			const one = await createCase(admin, {
+				subjectId: `e2e-dpia-${RUN}-${i}`,
+				type: 'objection',
+				dpiaRequired: false,
+			})
 			ids.push(String(one.id))
 		}
 		created.push(...ids)
@@ -100,18 +118,28 @@ test.describe('dsar-escalation-and-dpia over HTTP', () => {
 
 		const first = await Promise.all(ids.map((id) => readCase(admin, id)))
 		expect(first.map((c) => c.dpiaRequired)).toEqual(Array(11).fill(true))
-		const updated = first.map((c) => (c['@self'] as Record<string, unknown>)?.updated)
+		const updated = first.map(
+			(c) => (c['@self'] as Record<string, unknown>)?.updated,
+		)
 
 		await runJob(admin, 'DsarDpiaDetectionJob')
 
 		const second = await Promise.all(ids.map((id) => readCase(admin, id)))
-		expect(second.map((c) => (c['@self'] as Record<string, unknown>)?.updated), 'a flagged request is not written again').toEqual(updated)
+		expect(
+			second.map((c) => (c['@self'] as Record<string, unknown>)?.updated),
+			'a flagged request is not written again',
+		).toEqual(updated)
 	})
 
 	test('under a pack without DPIA detection, the same eleven stay unflagged', async () => {
 		const ids: string[] = []
 		for (let i = 0; i < 11; i++) {
-			const one = await createCase(admin, { subjectId: `e2e-dpia-nl-${RUN}-${i}`, type: 'objection', jurisdiction: 'nl-example', dpiaRequired: false })
+			const one = await createCase(admin, {
+				subjectId: `e2e-dpia-nl-${RUN}-${i}`,
+				type: 'objection',
+				jurisdiction: 'nl-example',
+				dpiaRequired: false,
+			})
 			ids.push(String(one.id))
 		}
 		created.push(...ids)
@@ -123,13 +151,20 @@ test.describe('dsar-escalation-and-dpia over HTTP', () => {
 	})
 
 	test('a request past its deadline is breached, and its breach stamp is written once', async () => {
-		const breached = await createCase(admin, { subjectId: `e2e-breach-${RUN}`, type: 'access', receivedAt: inDays(-40), dueAt: inDays(-2) })
+		const breached = await createCase(admin, {
+			subjectId: `e2e-breach-${RUN}`,
+			type: 'access',
+			receivedAt: inDays(-40),
+			dueAt: inDays(-2),
+		})
 		created.push(String(breached.id))
 		expect(breached.escalationTier).toBe('breached')
 		expect(typeof breached.breachedAt).toBe('string')
 
 		await runJob(admin, 'TemporalCalculationSweepJob')
-		const patched = await admin.patch(`${CASES}/${breached.id}`, { data: { notes: 'Called the requester.' } })
+		const patched = await admin.patch(`${CASES}/${breached.id}`, {
+			data: { notes: 'Called the requester.' },
+		})
 		expect(patched.status(), await patched.text()).toBeLessThan(300)
 
 		const after = await readCase(admin, String(breached.id))
@@ -138,7 +173,10 @@ test.describe('dsar-escalation-and-dpia over HTTP', () => {
 	})
 
 	test('a request well before its deadline stays on track through a sweep', async () => {
-		const onTrack = await createCase(admin, { subjectId: `e2e-ontrack-${RUN}`, type: 'access' })
+		const onTrack = await createCase(admin, {
+			subjectId: `e2e-ontrack-${RUN}`,
+			type: 'access',
+		})
 		created.push(String(onTrack.id))
 
 		await runJob(admin, 'TemporalCalculationSweepJob')

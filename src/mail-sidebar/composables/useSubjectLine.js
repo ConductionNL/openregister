@@ -26,7 +26,8 @@ const LINE_CLASS = 'or-mail-subject-line'
  */
 export function subjectLineText({ messages, mailbox, connected }) {
 	const parts = []
-	if (messages > 0) parts.push(n('openregister', '%n message', '%n messages', messages))
+	if (messages > 0)
+		parts.push(n('openregister', '%n message', '%n messages', messages))
 	if (mailbox) parts.push(mailbox)
 	const first = (connected || [])[0]
 	if (first) parts.push(connectionText(first))
@@ -56,7 +57,12 @@ export function renderSubjectLine(connected) {
 	const fields = document.getElementById('mail-thread-header-fields')
 	if (!fields) return
 	const messages = document.querySelectorAll('#mail-message .envelope').length
-	const mailbox = document.querySelector('#app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name')?.textContent.trim() || ''
+	const mailbox =
+		document
+			.querySelector(
+				'#app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name',
+			)
+			?.textContent.trim() || ''
 	const text = subjectLineText({ messages, mailbox, connected })
 	let line = fields.querySelector(`:scope > .${LINE_CLASS}`)
 	if (!line) {
@@ -80,7 +86,13 @@ export function useSubjectLine(connected) {
 	onMounted(() => {
 		render()
 		observer = new MutationObserver((mutations) => {
-			if (mutations.some((m) => !(m.target instanceof Element) || !m.target.closest?.(`.${LINE_CLASS}`))) {
+			if (
+				mutations.some(
+					(m) =>
+						!(m.target instanceof Element)
+						|| !m.target.closest?.(`.${LINE_CLASS}`),
+				)
+			) {
 				render()
 			}
 		})

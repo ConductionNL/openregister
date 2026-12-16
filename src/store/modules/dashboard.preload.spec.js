@@ -19,8 +19,17 @@ jest.mock('@nextcloud/router', () => ({
 	__esModule: true,
 	generateUrl: jest.fn((path) => path),
 }))
-jest.mock('./register.js', () => ({ __esModule: true, useRegisterStore: jest.fn(() => ({})) }))
-jest.mock('./schema.js', () => ({ __esModule: true, useSchemaStore: jest.fn(() => ({ schemaList: [], refreshSchemaList: async () => ({ data: [] }) })) }))
+jest.mock('./register.js', () => ({
+	__esModule: true,
+	useRegisterStore: jest.fn(() => ({})),
+}))
+jest.mock('./schema.js', () => ({
+	__esModule: true,
+	useSchemaStore: jest.fn(() => ({
+		schemaList: [],
+		refreshSchemaList: async () => ({ data: [] }),
+	})),
+}))
 
 /**
  * Count the requests per path.
@@ -36,12 +45,21 @@ function requestCounts() {
 	return counts
 }
 
-const TOTALS = { id: 'totals', title: 'System Totals', stats: { objects: { total: 3 } } }
+const TOTALS = {
+	id: 'totals',
+	title: 'System Totals',
+	stats: { objects: { total: 3 } },
+}
 const ORPHANS = { id: 'orphaned', title: 'Orphaned Items', stats: {} }
 
 const PANEL_KEYS = [
-	'auditTrailActions', 'objectsByRegister', 'objectsBySchema', 'objectsBySize',
-	'auditTrailStats', 'actionDistribution', 'mostActiveObjects',
+	'auditTrailActions',
+	'objectsByRegister',
+	'objectsBySchema',
+	'objectsBySize',
+	'auditTrailStats',
+	'actionDistribution',
+	'mostActiveObjects',
 ]
 
 describe('dashboard preloads', () => {
@@ -51,12 +69,27 @@ describe('dashboard preloads', () => {
 		axios.get.mockImplementation(async (url, { params } = {}) => {
 			await new Promise((resolve) => setTimeout(resolve, 5))
 			if (url.endsWith('/panels')) {
-				return { data: Object.fromEntries(PANEL_KEYS.map((key) => [key, { status: 200, data: { key } }])) }
+				return {
+					data: Object.fromEntries(
+						PANEL_KEYS.map((key) => [
+							key,
+							{ status: 200, data: { key } },
+						]),
+					),
+				}
 			}
 			if (url.endsWith('/dashboard') && params?._totals === 1) {
 				return { data: { registers: [TOTALS, ORPHANS] } }
 			}
-			return { data: { registers: [{ ...TOTALS, stats: { full: true } }, { id: 1, title: 'Parks' }, ORPHANS] } }
+			return {
+				data: {
+					registers: [
+						{ ...TOTALS, stats: { full: true } },
+						{ id: 1, title: 'Parks' },
+						ORPHANS,
+					],
+				},
+			}
 		})
 	})
 
@@ -101,7 +134,9 @@ describe('dashboard preloads', () => {
 		expect(requestCounts()).toEqual({ '/': 2, '/panels': 1 })
 		expect(store.getSystemTotals.stats).toEqual({ full: true })
 		expect(store.chartData.objectsBySchema).toEqual({ key: 'objectsBySchema' })
-		expect(store.statisticsData.mostActiveObjects).toEqual({ key: 'mostActiveObjects' })
+		expect(store.statisticsData.mostActiveObjects).toEqual({
+			key: 'mostActiveObjects',
+		})
 		expect(store.isInitialized).toBe(true)
 	})
 
@@ -109,7 +144,14 @@ describe('dashboard preloads', () => {
 		const store = useDashboardStore()
 		const done = store.preload()
 		expect(axios.get).toHaveBeenCalledTimes(2)
-		expect(axios.get.mock.calls[1][1].params).toEqual({ from: null, till: null, registerId: undefined, schemaId: undefined, hours: 24, limit: 10 })
+		expect(axios.get.mock.calls[1][1].params).toEqual({
+			from: null,
+			till: null,
+			registerId: undefined,
+			schemaId: undefined,
+			hours: 24,
+			limit: 10,
+		})
 		await done
 	})
 
@@ -133,13 +175,20 @@ describe('dashboard preloads', () => {
 		}))
 		const store = useDashboardStore()
 
-		await expect(store.fetchAllPanels()).rejects.toThrow('The dashboard did not answer panel objectsByRegister')
+		await expect(store.fetchAllPanels()).rejects.toThrow(
+			'The dashboard did not answer panel objectsByRegister',
+		)
 
 		expect(store.chartData.auditTrailActions).toEqual({ ok: 1 })
 		expect(store.chartData.objectsBySchema).toBeNull()
-		expect(error).toHaveBeenCalledWith('Error fetching objects by schema chart:', new Error('Chart error'))
+		expect(error).toHaveBeenCalledWith(
+			'Error fetching objects by schema chart:',
+			new Error('Chart error'),
+		)
 		expect(error).toHaveBeenCalledTimes(6)
-		expect(Object.values(store.chartLoading).every((busy) => busy === false)).toBe(true)
+		expect(
+			Object.values(store.chartLoading).every((busy) => busy === false),
+		).toBe(true)
 		error.mockRestore()
 	})
 
@@ -150,15 +199,22 @@ describe('dashboard preloads', () => {
 
 		await expect(store.fetchAllPanels()).rejects.toThrow('down')
 
-		expect(Object.values(store.statisticsLoading).every((busy) => busy === false)).toBe(true)
-		expect(error).toHaveBeenCalledWith('Error fetching dashboard panels:', expect.any(Error))
+		expect(
+			Object.values(store.statisticsLoading).every((busy) => busy === false),
+		).toBe(true)
+		expect(error).toHaveBeenCalledWith(
+			'Error fetching dashboard panels:',
+			expect.any(Error),
+		)
 		error.mockRestore()
 	})
 
 	it('two concurrent preloads share one set of requests', async () => {
 		const store = useDashboardStore()
 		const [a, b] = await Promise.all([store.preload(), store.preload()])
-		expect(Object.values(requestCounts()).every((count) => count === 1)).toBe(true)
+		expect(Object.values(requestCounts()).every((count) => count === 1)).toBe(
+			true,
+		)
 		expect(a).toBe(b)
 		expect(store.isInitialized).toBe(true)
 	})

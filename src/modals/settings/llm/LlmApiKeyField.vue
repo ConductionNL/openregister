@@ -15,8 +15,9 @@
 			type="password"
 			:placeholder="placeholder"
 			class="input-field" />
-		<small>{{ hint }}
-			<a :href="href" target="_blank">{{ linkText }}</a></small>
+		<small
+			>{{ hint }} <a :href="href" target="_blank">{{ linkText }}</a></small
+		>
 	</div>
 </template>
 

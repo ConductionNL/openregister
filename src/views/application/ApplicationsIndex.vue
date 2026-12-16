@@ -140,10 +140,7 @@ import ActionMenu from '../../components/shared/ActionMenu.vue'
 import IndexRowDescription from '../IndexRowDescription.vue'
 import ActiveStatus from './ActiveStatus.vue'
 import { deleteAction, editAction } from '../../services/menuActions.js'
-import {
-	BUILTIN_ACTIONS_OFF,
-	rowOpeners,
-} from '../indexPageOptions.js'
+import { BUILTIN_ACTIONS_OFF, rowOpeners } from '../indexPageOptions.js'
 
 /**
  * One column of the applications table.

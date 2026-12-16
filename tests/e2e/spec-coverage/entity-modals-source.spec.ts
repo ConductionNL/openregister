@@ -28,7 +28,10 @@ const RUN_ID = `e2e-src-${Date.now().toString(36)}`
  * @param request The API context (Basic auth from the config).
  * @param title The source title.
  */
-async function seedSource(request: APIRequestContext, title: string): Promise<number> {
+async function seedSource(
+	request: APIRequestContext,
+	title: string,
+): Promise<number> {
 	const response = await request.post(API, {
 		headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
 		data: { title, description: 'e2e fixture source', type: 'internal' },
@@ -51,8 +54,8 @@ async function sourceCard(page: Page, title: string): Promise<Locator> {
 	})
 	const next = page.getByRole('button', { name: /^Next$/ }).first()
 	await expect(page.locator('.card').first()).toBeVisible({ timeout: 30_000 })
-	for (let step = 0; step < 20 && await card.count() === 0; step++) {
-		if (await next.count() === 0 || !(await next.isEnabled())) {
+	for (let step = 0; step < 20 && (await card.count()) === 0; step++) {
+		if ((await next.count()) === 0 || !(await next.isEnabled())) {
 			break
 		}
 		await next.click()
@@ -89,7 +92,10 @@ test.describe('entity management modals — a source', () => {
 	 * @e2e entity-management-modals::open-edit-modal-hydrates-from-store
 	 * @e2e entity-management-modals::save-success-closes-the-dialog
 	 */
-	test('the edit modal opens filled from the source, and a successful save reports it and closes', async ({ page, request }) => {
+	test('the edit modal opens filled from the source, and a successful save reports it and closes', async ({
+		page,
+		request,
+	}) => {
 		const title = `E2E edit ${RUN_ID}`
 		created.push(await seedSource(request, title))
 		const card = await sourceCard(page, title)
@@ -100,7 +106,9 @@ test.describe('entity management modals — a source', () => {
 		// Hydrated from the selected source, not an empty "Add" form.
 		const titleField = dialog.getByLabel('Title *')
 		await expect(titleField).toHaveValue(title)
-		await expect(dialog.getByLabel('Description')).toHaveValue('e2e fixture source')
+		await expect(dialog.getByLabel('Description')).toHaveValue(
+			'e2e fixture source',
+		)
 
 		const renamed = `${title} renamed`
 		await titleField.fill(renamed)
@@ -117,7 +125,10 @@ test.describe('entity management modals — a source', () => {
 	/**
 	 * @e2e entity-management-modals::save-failure-keeps-the-dialog-open
 	 */
-	test('a save the server refuses keeps the modal open and shows the error', async ({ page, request }) => {
+	test('a save the server refuses keeps the modal open and shows the error', async ({
+		page,
+		request,
+	}) => {
 		const title = `E2E refused ${RUN_ID}`
 		const id = await seedSource(request, title)
 		created.push(id)
@@ -125,17 +136,23 @@ test.describe('entity management modals — a source', () => {
 
 		// The store saves through /api/v1/sources/{id}; the unversioned path
 		// is matched too.
-		await page.route(new RegExp(`/api/(v1/)?sources/${id}(\\?|$)`), async (route) => {
-			if (route.request().method() === 'PUT' || route.request().method() === 'PATCH') {
-				await route.fulfill({
-					status: 500,
-					contentType: 'application/json',
-					body: JSON.stringify({ error: 'E2E refused save' }),
-				})
-				return
-			}
-			await route.continue()
-		})
+		await page.route(
+			new RegExp(`/api/(v1/)?sources/${id}(\\?|$)`),
+			async (route) => {
+				if (
+					route.request().method() === 'PUT'
+					|| route.request().method() === 'PATCH'
+				) {
+					await route.fulfill({
+						status: 500,
+						contentType: 'application/json',
+						body: JSON.stringify({ error: 'E2E refused save' }),
+					})
+					return
+				}
+				await route.continue()
+			},
+		)
 
 		await cardAction(page, card, /^Edit/)
 		const dialog = page.getByRole('dialog', { name: 'Edit source' })
@@ -149,7 +166,9 @@ test.describe('entity management modals — a source', () => {
 		// a success would have used.
 		await page.waitForTimeout(2_500)
 		await expect(dialog).toBeVisible()
-		await expect(dialog.getByLabel('Title *')).toHaveValue(`${title} never stored`)
+		await expect(dialog.getByLabel('Title *')).toHaveValue(
+			`${title} never stored`,
+		)
 		const stored = await (await request.get(`${API}/${id}`)).json()
 		expect(stored.title).toBe(title)
 	})
@@ -157,7 +176,10 @@ test.describe('entity management modals — a source', () => {
 	/**
 	 * @e2e entity-management-modals::confirm-delete-on-a-single-source
 	 */
-	test('confirming delete removes the source and closes the dialog', async ({ page, request }) => {
+	test('confirming delete removes the source and closes the dialog', async ({
+		page,
+		request,
+	}) => {
 		const title = `E2E delete ${RUN_ID}`
 		const id = await seedSource(request, title)
 		created.push(id)
@@ -170,7 +192,9 @@ test.describe('entity management modals — a source', () => {
 
 		await expect(dialog.getByText('Source successfully deleted')).toBeVisible()
 		await expect(dialog).toBeHidden({ timeout: 10_000 })
-		await expect(page.locator('.cardHeader h2', { hasText: title })).toHaveCount(0)
+		await expect(page.locator('.cardHeader h2', { hasText: title })).toHaveCount(
+			0,
+		)
 		expect((await request.get(`${API}/${id}`)).status()).toBe(404)
 	})
 })

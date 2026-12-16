@@ -15,23 +15,45 @@ import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `t:${text}` }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => `/index.php${path}`,
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
-jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js',
+	() => mockModule('CnTasksTab'),
+)
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, default: {} }))
 jest.mock('../../components/tabs/AppTab.vue', () => mockModule('AppTab'))
 jest.mock('../../components/tabs/AppTabs.vue', () => mockModule('AppTabs'))
-jest.mock('../../components/access-links/ObjectAccessLinks.vue', () => mockModule('ObjectAccessLinks'))
-jest.mock('../../components/object-relations/ContactsTab.vue', () => mockModule('ContactsTab'))
-jest.mock('../../components/object-relations/DeckTab.vue', () => mockModule('DeckTab'))
-jest.mock('../../components/object-relations/EmailsTab.vue', () => mockModule('EmailsTab'))
-jest.mock('../../components/object-relations/EventsTab.vue', () => mockModule('EventsTab'))
-jest.mock('../../components/object-relations/ReferencedByTab.vue', () => mockModule('ReferencedByTab'))
-jest.mock('../../components/object-relations/RelationsTab.vue', () => mockModule('RelationsTab'))
+jest.mock('../../components/access-links/ObjectAccessLinks.vue', () =>
+	mockModule('ObjectAccessLinks'),
+)
+jest.mock('../../components/object-relations/ContactsTab.vue', () =>
+	mockModule('ContactsTab'),
+)
+jest.mock('../../components/object-relations/DeckTab.vue', () =>
+	mockModule('DeckTab'),
+)
+jest.mock('../../components/object-relations/EmailsTab.vue', () =>
+	mockModule('EmailsTab'),
+)
+jest.mock('../../components/object-relations/EventsTab.vue', () =>
+	mockModule('EventsTab'),
+)
+jest.mock('../../components/object-relations/ReferencedByTab.vue', () =>
+	mockModule('ReferencedByTab'),
+)
+jest.mock('../../components/object-relations/RelationsTab.vue', () =>
+	mockModule('RelationsTab'),
+)
 jest.mock('../../store/store.js', () => ({
 	navigationStore: {},
 	objectStore: {},
@@ -96,7 +118,10 @@ function mockStub(name) {
 
 /** The library's own body builder, so the props this page passes are checked against what is sent. */
 const { buildFlowTaskBody } = jest.requireActual(
-	require('path').resolve(__dirname, '../../../node_modules/@conduction/nextcloud-vue/src/composables/useTaskInboxStore.js'),
+	require('path').resolve(
+		__dirname,
+		'../../../node_modules/@conduction/nextcloud-vue/src/composables/useTaskInboxStore.js',
+	),
 )
 
 /**
@@ -139,31 +164,71 @@ describe('ObjectDetails Tasks tab', () => {
 		const tab = render(RECORD).find('x-AppTab[data-testid="record-tasks-tab"]')
 		const tasks = tab.find('x-CnTasksTab')
 
-		expect(tasks.attributes()).toMatchObject({ source: 'flow-tasks', objectid: 'abc-123', register: '4', schema: '11' })
+		expect(tasks.attributes()).toMatchObject({
+			source: 'flow-tasks',
+			objectid: 'abc-123',
+			register: '4',
+			schema: '11',
+		})
 		expect(tab.find('slot-title').text()).toBe('t:Tasks')
 	})
 
 	it('is not offered before the record is known', () => {
-		expect(render({ id: 'new' }).find('[data-testid="record-tasks-tab"]').exists()).toBe(false)
+		expect(
+			render({ id: 'new' }).find('[data-testid="record-tasks-tab"]').exists(),
+		).toBe(false)
 	})
 
 	it('creates with the flat keys of design D-2, never a requester or a state', () => {
 		const tasks = render(RECORD).find('x-CnTasksTab').attributes()
-		const anchor = { objectUuid: tasks.objectid, registerId: tasks.register, schemaId: tasks.schema }
+		const anchor = {
+			objectUuid: tasks.objectid,
+			registerId: tasks.register,
+			schemaId: tasks.schema,
+		}
 
-		expect(buildFlowTaskBody({ title: 'Bel aanvrager terug', dueAt: '2026-11-20T00:00:00.000Z', anchor, assignee: { kind: 'user', id: 'jan' } }))
-			.toEqual({ title: 'Bel aanvrager terug', dueAt: '2026-11-20T00:00:00.000Z', objectUuid: 'abc-123', registerId: '4', schemaId: '11', assignee: 'jan' })
-		expect(buildFlowTaskBody({ title: 'Pool', anchor, assignee: { kind: 'group', id: 'backoffice' } }))
-			.toEqual({ title: 'Pool', objectUuid: 'abc-123', registerId: '4', schemaId: '11', performerType: 'group', candidateGroups: ['backoffice'] })
+		expect(
+			buildFlowTaskBody({
+				title: 'Bel aanvrager terug',
+				dueAt: '2026-11-20T00:00:00.000Z',
+				anchor,
+				assignee: { kind: 'user', id: 'jan' },
+			}),
+		).toEqual({
+			title: 'Bel aanvrager terug',
+			dueAt: '2026-11-20T00:00:00.000Z',
+			objectUuid: 'abc-123',
+			registerId: '4',
+			schemaId: '11',
+			assignee: 'jan',
+		})
+		expect(
+			buildFlowTaskBody({
+				title: 'Pool',
+				anchor,
+				assignee: { kind: 'group', id: 'backoffice' },
+			}),
+		).toEqual({
+			title: 'Pool',
+			objectUuid: 'abc-123',
+			registerId: '4',
+			schemaId: '11',
+			performerType: 'group',
+			candidateGroups: ['backoffice'],
+		})
 	})
 
 	it('shows the open count as the badge, and no badge for none', async () => {
 		const wrapper = render(RECORD, { openTaskCount: 3 })
-		expect(wrapper.find('[data-testid="record-tasks-count"]').attributes('count')).toBe('3')
+		expect(
+			wrapper.find('[data-testid="record-tasks-count"]').attributes('count'),
+		).toBe('3')
 
 		wrapper.vm.onTaskCount(0)
 		await flushPromises()
-		expect(wrapper.find('[data-testid="record-tasks-count"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="record-tasks-count"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('counts open tasks on the record with the server, the audience the tab lists', async () => {
@@ -172,9 +237,17 @@ describe('ObjectDetails Tasks tab', () => {
 
 		await wrapper.vm.countOpenTasks()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/flow-tasks', {
-			params: { objectUuid: 'abc-123', scope: 'all', isTerminal: 'false', limit: 1 },
-		})
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/flow-tasks',
+			{
+				params: {
+					objectUuid: 'abc-123',
+					scope: 'all',
+					isTerminal: 'false',
+					limit: 1,
+				},
+			},
+		)
 		expect(wrapper.vm.openTaskCount).toBe(5)
 	})
 

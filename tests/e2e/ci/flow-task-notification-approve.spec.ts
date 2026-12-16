@@ -54,8 +54,17 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
-	const me = await page.evaluate(() => (window as unknown as { OC?: { getCurrentUser?: () => { uid: string } } }).OC?.getCurrentUser?.().uid)
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
+	const me = await page.evaluate(
+		() =>
+			(
+				window as unknown as {
+					OC?: { getCurrentUser?: () => { uid: string } }
+				}
+			).OC?.getCurrentUser?.().uid,
+	)
 	expect(me).toBe(user)
 	return page
 }
@@ -74,7 +83,9 @@ test.describe('a decision from the notification', () => {
 				Accept: 'application/json',
 			},
 		})
-		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: NOOR, password: PASS } })
+		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+			data: { userid: NOOR, password: PASS },
+		})
 		expect(made.ok(), await made.text()).toBeTruthy()
 		const created = await admin.post(`${API}/flow-tasks`, {
 			data: {
@@ -92,24 +103,39 @@ test.describe('a decision from the notification', () => {
 
 	test.afterAll(async () => {
 		if (taskUuid !== '') {
-			await admin.post(`${API}/flow-tasks/${taskUuid}/cancel`, { data: { reason: `e2e ${RUN} cleanup` } }).catch(() => undefined)
+			await admin
+				.post(`${API}/flow-tasks/${taskUuid}/cancel`, {
+					data: { reason: `e2e ${RUN} cleanup` },
+				})
+				.catch(() => undefined)
 		}
-		await admin.delete(`/ocs/v2.php/cloud/users/${NOOR}?format=json`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${NOOR}?format=json`)
+			.catch(() => undefined)
 		await admin.dispose()
 	})
 
-	test('the assignee presses Approve in the notification and the task is completed by her', async ({ browser }) => {
+	test('the assignee presses Approve in the notification and the task is completed by her', async ({
+		browser,
+	}) => {
 		const noor = await signedIn(browser, NOOR)
 
 		// The bell in the header opens the notification list.
-		await noor.locator('#notifications button, header [aria-label="Notifications"]').first().click()
+		await noor
+			.locator('#notifications button, header [aria-label="Notifications"]')
+			.first()
+			.click()
 		const notification = noor.locator('.notification').filter({ hasText: TITLE })
 		await expect(notification).toBeVisible({ timeout: 30_000 })
 		const approve = notification.getByRole('button', { name: 'Approve' })
 		await expect(approve).toBeVisible()
 		await expect(notification.getByText('Reject')).toBeVisible()
 
-		const answered = noor.waitForResponse((response) => response.url().includes(`/flow-tasks/${taskUuid}/complete`) && response.request().method() === 'POST')
+		const answered = noor.waitForResponse(
+			(response) =>
+				response.url().includes(`/flow-tasks/${taskUuid}/complete`)
+				&& response.request().method() === 'POST',
+		)
 		await approve.click()
 		expect((await answered).status()).toBe(200)
 		// Still on the page she was on: the decision did not navigate.
@@ -121,9 +147,15 @@ test.describe('a decision from the notification', () => {
 		expect(task.outcome).toBe('approved')
 		expect(task.completedBy).toBe(NOOR)
 
-		const audit = await (await admin.get(`${API}/flow-tasks/${taskUuid}/audit`)).json()
-		const rows: Array<Record<string, unknown>> = Array.isArray(audit) ? audit : (audit.results ?? [])
-		const completion = rows.find((row) => String(row.action).startsWith('complet'))
+		const audit = await (
+			await admin.get(`${API}/flow-tasks/${taskUuid}/audit`)
+		).json()
+		const rows: Array<Record<string, unknown>> = Array.isArray(audit)
+			? audit
+			: (audit.results ?? [])
+		const completion = rows.find((row) =>
+			String(row.action).startsWith('complet'),
+		)
 		expect(completion, JSON.stringify(rows)).toBeTruthy()
 		expect(JSON.stringify(completion)).toContain(NOOR)
 	})

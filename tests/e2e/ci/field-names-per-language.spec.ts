@@ -38,8 +38,13 @@ test.describe('modelling-field-names-per-language: a reader gets the field name 
 	let schemaId = 0
 
 	/** Property `contractEnd` as one read answers it. */
-	async function contractEnd(query = '', headers: Record<string, string> = {}): Promise<Record<string, any>> {
-		const res = await admin.get(`${API}/schemas/${schemaId}${query}`, { headers })
+	async function contractEnd(
+		query = '',
+		headers: Record<string, string> = {},
+	): Promise<Record<string, any>> {
+		const res = await admin.get(`${API}/schemas/${schemaId}${query}`, {
+			headers,
+		})
 		expect(res.status(), await res.text()).toBe(200)
 		return (await res.json()).properties.contractEnd
 	}
@@ -58,7 +63,14 @@ test.describe('modelling-field-names-per-language: a reader gets the field name 
 			data: {
 				slug: SLUG,
 				title: `E2E klant ${RUN}`,
-				properties: { contractEnd: { type: 'string', format: 'date', title: STORED, titles: TITLES } },
+				properties: {
+					contractEnd: {
+						type: 'string',
+						format: 'date',
+						title: STORED,
+						titles: TITLES,
+					},
+				},
 			},
 		})
 		expect(created.status(), await created.text()).toBeLessThanOrEqual(201)
@@ -82,8 +94,13 @@ test.describe('modelling-field-names-per-language: a reader gets the field name 
 	test('each language reads its own name, and an unnamed language keeps the stored title', async () => {
 		expect((await contractEnd('?_lang=en')).title).toBe(TITLES.en)
 		expect((await contractEnd('?_lang=nl')).title).toBe(TITLES.nl)
-		expect((await contractEnd('?_lang=nl-BE')).title, 'nl-BE falls back to its base language').toBe(TITLES.nl)
-		expect((await contractEnd('', { 'Accept-Language': 'nl-NL,nl;q=0.9' })).title).toBe(TITLES.nl)
+		expect(
+			(await contractEnd('?_lang=nl-BE')).title,
+			'nl-BE falls back to its base language',
+		).toBe(TITLES.nl)
+		expect(
+			(await contractEnd('', { 'Accept-Language': 'nl-NL,nl;q=0.9' })).title,
+		).toBe(TITLES.nl)
 		expect((await contractEnd('?_lang=de')).title).toBe(STORED)
 	})
 
@@ -92,7 +109,13 @@ test.describe('modelling-field-names-per-language: a reader gets the field name 
 			data: {
 				slug: SLUG,
 				title: `E2E klant ${RUN}`,
-				properties: { contractEnd: { type: 'string', title: STORED, titles: { 'dutch language': 'Einddatum' } } },
+				properties: {
+					contractEnd: {
+						type: 'string',
+						title: STORED,
+						titles: { 'dutch language': 'Einddatum' },
+					},
+				},
 			},
 		})
 		expect(res.status()).toBe(422)
@@ -100,6 +123,9 @@ test.describe('modelling-field-names-per-language: a reader gets the field name 
 		expect(body).toContain('contractEnd')
 		expect(body).toContain('dutch language')
 
-		expect((await contractEnd()).titles, 'the refused save changed nothing').toEqual(TITLES)
+		expect(
+			(await contractEnd()).titles,
+			'the refused save changed nothing',
+		).toEqual(TITLES)
 	})
 })

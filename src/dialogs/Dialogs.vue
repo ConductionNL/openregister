@@ -37,7 +37,9 @@ defineOptions({ name: 'Dialogs' })
  */
 const bulkTranslate = computed(() => {
 	const data = navigationStore.transferData
-	return data && typeof data.uuid === 'string' && Array.isArray(data.languages) ? data : null
+	return data && typeof data.uuid === 'string' && Array.isArray(data.languages)
+		? data
+		: null
 })
 
 /**

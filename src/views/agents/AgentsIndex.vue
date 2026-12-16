@@ -44,7 +44,9 @@
 					{{ labels(agent.views, viewOptions) }}
 				</template>
 				<template #actions-header>
-					<span class="hidden-visually">{{ t('openregister', 'Actions') }}</span>
+					<span class="hidden-visually">{{
+						t('openregister', 'Actions')
+					}}</span>
 				</template>
 				<template #row-actions="{ row: agent }">
 					<NcButton
@@ -57,9 +59,7 @@
 						@click="editing = agent">
 						{{ t('openregister', 'Edit limits') }}
 					</NcButton>
-					<span
-						v-else-if="!isListGrant(agent)"
-						class="agents__readonly">
+					<span v-else-if="!isListGrant(agent)" class="agents__readonly">
 						{{
 							t(
 								'openregister',
@@ -184,9 +184,21 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
-				{ key: 'tools', label: t('openregister', 'Tools'), cellClass: 'cn-cell--wrap' },
-				{ key: 'views', label: t('openregister', 'Views'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Name'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'tools',
+					label: t('openregister', 'Tools'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'views',
+					label: t('openregister', 'Views'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 	},

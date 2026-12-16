@@ -224,7 +224,10 @@ function undeliveredMessage(data) {
 export function withRequestBody(log) {
 	const item = { ...log }
 	if (!item.requestBody && item.payload) {
-		item.requestBody = typeof item.payload === 'string' ? item.payload : JSON.stringify(item.payload)
+		item.requestBody =
+			typeof item.payload === 'string'
+				? item.payload
+				: JSON.stringify(item.payload)
 	}
 	return item
 }

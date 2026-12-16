@@ -1,6 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import DashboardSideBar from './DashboardSideBar.vue'
-import { dashboardStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
+import {
+	dashboardStore,
+	objectStore,
+	registerStore,
+	schemaStore,
+} from '../../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
@@ -12,7 +17,10 @@ jest.mock('@nextcloud/l10n', () => ({
 // exposed on both modules.
 jest.mock('@nextcloud/vue', () => ({ __esModule: true, ...mockLibrary() }))
 jest.mock('vue', () => ({ ...jest.requireActual('vue'), ...mockLibrary() }))
-jest.mock('vue-material-design-icons/Magnify.vue', () => ({ __esModule: true, default: { template: '<i />' } }))
+jest.mock('vue-material-design-icons/Magnify.vue', () => ({
+	__esModule: true,
+	default: { template: '<i />' },
+}))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = jest.requireActual('vue')
 	return {
@@ -24,8 +32,16 @@ jest.mock('../../store/store.js', () => {
 			refreshObjectList: jest.fn(),
 			setFilters: jest.fn(),
 		}),
-		registerStore: reactive({ registerList: [{ id: 1, schemas: [] }], registerItem: null, refreshRegisterList: jest.fn() }),
-		schemaStore: reactive({ schemaList: [{ id: 2 }], schemaItem: null, refreshSchemaList: jest.fn() }),
+		registerStore: reactive({
+			registerList: [{ id: 1, schemas: [] }],
+			registerItem: null,
+			refreshRegisterList: jest.fn(),
+		}),
+		schemaStore: reactive({
+			schemaList: [{ id: 2 }],
+			schemaItem: null,
+			refreshSchemaList: jest.fn(),
+		}),
 		navigationStore: reactive({}),
 	}
 })
@@ -47,7 +63,11 @@ function mockLibrary() {
 
 // The scope filter and stats tables are separate components with their own
 // specs; they are stubbed so this spec only drives the sidebar's own logic.
-const STUBS = { StatisticsScopeFilter: true, SidebarStatsSection: true, StatisticsTotalsTable: true }
+const STUBS = {
+	StatisticsScopeFilter: true,
+	SidebarStatsSection: true,
+	StatisticsTotalsTable: true,
+}
 
 /**
  * Mount the sidebar with its child sections stubbed.
@@ -105,7 +125,10 @@ describe('DashboardSideBar — search and object reload', () => {
 		jest.advanceTimersByTime(1)
 		expect(objectStore.setFilters).toHaveBeenCalledTimes(1)
 		expect(objectStore.setFilters).toHaveBeenCalledWith({ _search: 'jansen' })
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ register: 1, schema: 2 })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			register: 1,
+			schema: 2,
+		})
 	})
 
 	it('a cleared search writes an empty filter and skips the reload without a selection', async () => {
@@ -132,6 +155,10 @@ describe('DashboardSideBar — search and object reload', () => {
 		registerStore.registerItem = { id: 1 }
 		schemaStore.schemaItem = { id: 2 }
 		wrapper.vm.handleSearch()
-		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({ register: 1, schema: 2, search: 'q' })
+		expect(objectStore.refreshObjectList).toHaveBeenCalledWith({
+			register: 1,
+			schema: 2,
+			search: 'q',
+		})
 	})
 })

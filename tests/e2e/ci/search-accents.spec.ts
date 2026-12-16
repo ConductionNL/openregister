@@ -47,19 +47,27 @@ async function found(term: string, extra = ''): Promise<string[]> {
 	)
 	expect(response.status(), await response.text()).toBe(200)
 	const body = await response.json()
-	return (body.results ?? []).map((row: Record<string, unknown>) => String(row.title ?? ''))
+	return (body.results ?? []).map((row: Record<string, unknown>) =>
+		String(row.title ?? ''),
+	)
 }
 
 /** Close the support dialog and the first-time setup wizard when either opens over the page. */
 async function clearDialogs(page: Page): Promise<void> {
 	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
 	if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
-		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await wizard
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 		await support.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 }
@@ -82,7 +90,9 @@ test.describe('accent-insensitive search', () => {
 			const body = await setting.json()
 			const accents = body.accentInsensitive ?? body.accents ?? {}
 			folding = accents.available !== false && accents.enabled !== false
-			foldingReason = String(accents.reason ?? 'accent folding is not available on this instance')
+			foldingReason = String(
+				accents.reason ?? 'accent folding is not available on this instance',
+			)
 		}
 
 		const schema = await api.post(`${API}/schemas`, {
@@ -96,13 +106,20 @@ test.describe('accent-insensitive search', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `accents-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: REGISTER_TITLE,
+				slug: `accents-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		for (const title of TITLES) {
-			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title } })
+			const created = await api.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { title } },
+			)
 			expect(created.status(), await created.text()).toBe(201)
 			const body = await created.json()
 			uuids.push(String(body['@self']?.id ?? body.id))
@@ -137,16 +154,22 @@ test.describe('accent-insensitive search', () => {
 		expect(await found('Café', '&_accents=exact')).toEqual(['Café de Flore'])
 	})
 
-	test('the index page finds the accented record with an unaccented word', async ({ page }) => {
+	test('the index page finds the accented record with an unaccented word', async ({
+		page,
+	}) => {
 		test.skip(!folding, foldingReason)
 
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}&q=cafe`)
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}&q=cafe`,
+		)
 		await clearDialogs(page)
 		const rows = page.locator('table tbody tr')
 		await expect(rows).toHaveCount(1)
 		await expect(rows.first()).toContainText('Café de Flore')
 
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}&q=reunie`)
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}&q=reunie`,
+		)
 		await clearDialogs(page)
 		await expect(rows).toHaveCount(1)
 		await expect(rows.first()).toContainText('reünie')

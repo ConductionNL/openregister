@@ -41,11 +41,18 @@ const API = '/index.php/apps/openregister/api'
 const RUN_ID = `e2e${Date.now()}`
 const ACTOR = `auditor${Date.now()}`
 const ACTOR_PASSWORD = `Audit-${RUN_ID}-pw!`
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
+const JSON_HEADERS = {
+	Accept: 'application/json',
+	'Content-Type': 'application/json',
+}
 const OCS_HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 
 /** Create one entity over the API and return its id. */
-async function create(request: APIRequestContext, url: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	request: APIRequestContext,
+	url: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const resp = await request.post(url, { headers: JSON_HEADERS, data })
 	expect(resp.status(), `POST ${url} is accepted`).toBeLessThan(300)
 	const body = await resp.json()
@@ -63,7 +70,10 @@ function occ(args: string): string | null {
 	if (prefix === null) {
 		return null
 	}
-	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return execSync(`${prefix} ${args}`, {
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
+	})
 }
 
 /**
@@ -72,7 +82,9 @@ function occ(args: string): string | null {
  * @return Whether the job ran
  */
 function sealTrail(): boolean {
-	const listing = occ("background-job:list --class='OCA\\OpenRegister\\BackgroundJob\\AuditSealJob' --output=json")
+	const listing = occ(
+		"background-job:list --class='OCA\\OpenRegister\\BackgroundJob\\AuditSealJob' --output=json",
+	)
 	if (listing === null) {
 		return false
 	}
@@ -144,14 +156,21 @@ test.describe('audit-log-page', () => {
 	}
 
 	/** Walk the cursor list to its end and return every row. */
-	async function walk(request: APIRequestContext, extra: Record<string, string>): Promise<Array<Record<string, unknown>>> {
+	async function walk(
+		request: APIRequestContext,
+		extra: Record<string, string>,
+	): Promise<Array<Record<string, unknown>>> {
 		const rows: Array<Record<string, unknown>> = []
 		let query = listQuery(extra)
 		for (let page = 0; page < 20; page++) {
-			const resp = await request.get(`${API}/audit-trails?${query}`, { headers: { Accept: 'application/json' } })
+			const resp = await request.get(`${API}/audit-trails?${query}`, {
+				headers: { Accept: 'application/json' },
+			})
 			expect(resp.status(), 'the cursor list answers').toBe(200)
 			const body = await resp.json()
-			expect(body, 'a cursor page never counts the table').not.toHaveProperty('total')
+			expect(body, 'a cursor page never counts the table').not.toHaveProperty(
+				'total',
+			)
 			rows.push(...body.results)
 			if (body.nextCursor === null || body.nextCursor === undefined) {
 				return rows
@@ -169,7 +188,10 @@ test.describe('audit-log-page', () => {
 			form: { userid: ACTOR, password: ACTOR_PASSWORD },
 		})
 		expect(added.status(), 'the second actor is created').toBe(200)
-		const grouped = await request.post(`/ocs/v2.php/cloud/users/${ACTOR}/groups`, { headers: OCS_HEADERS, form: { groupid: 'admin' } })
+		const grouped = await request.post(
+			`/ocs/v2.php/cloud/users/${ACTOR}/groups`,
+			{ headers: OCS_HEADERS, form: { groupid: 'admin' } },
+		)
 		expect(grouped.status(), 'the second actor may write the fixture').toBe(200)
 
 		schemaId = await create(request, `${API}/schemas`, {
@@ -195,16 +217,29 @@ test.describe('audit-log-page', () => {
 			},
 		})
 
-		const writers: Array<[APIRequestContext, number]> = [[request, 1], [actorRequest, 2]]
+		const writers: Array<[APIRequestContext, number]> = [
+			[request, 1],
+			[actorRequest, 2],
+		]
 		for (const [writer, count] of writers) {
 			for (let i = 0; i < count; i++) {
-				const id = await create(writer, `${API}/objects/${registerId}/${schemaId}`, { status: 'nieuw' })
+				const id = await create(
+					writer,
+					`${API}/objects/${registerId}/${schemaId}`,
+					{ status: 'nieuw' },
+				)
 				objects.push(id)
-				const updated = await writer.put(`${API}/objects/${registerId}/${schemaId}/${id}`, {
-					headers: JSON_HEADERS,
-					data: { status: 'in behandeling' },
-				})
-				expect(updated.status(), 'the fixture update is accepted').toBeLessThan(300)
+				const updated = await writer.put(
+					`${API}/objects/${registerId}/${schemaId}/${id}`,
+					{
+						headers: JSON_HEADERS,
+						data: { status: 'in behandeling' },
+					},
+				)
+				expect(
+					updated.status(),
+					'the fixture update is accepted',
+				).toBeLessThan(300)
 			}
 		}
 	})
@@ -219,42 +254,70 @@ test.describe('audit-log-page', () => {
 		if (schemaId) {
 			await request.delete(`${API}/schemas/${schemaId}`)
 		}
-		await request.delete(`/ocs/v2.php/cloud/users/${ACTOR}`, { headers: OCS_HEADERS })
+		await request.delete(`/ocs/v2.php/cloud/users/${ACTOR}`, {
+			headers: OCS_HEADERS,
+		})
 		await actorRequest?.dispose()
 	})
 
 	// @e2e audit-trail-immutable::an-admin-filters-by-actor-and-period
-	test('an actor and a period narrow the list to that actor, newest first, across cursor pages', async ({ request }) => {
-		const rows = await walk(request, { actor: ACTOR, schema: schemaId, limit: '3' })
-		expect(rows, 'two creates and two updates by the second actor').toHaveLength(4)
+	test('an actor and a period narrow the list to that actor, newest first, across cursor pages', async ({
+		request,
+	}) => {
+		const rows = await walk(request, {
+			actor: ACTOR,
+			schema: schemaId,
+			limit: '3',
+		})
+		expect(rows, 'two creates and two updates by the second actor').toHaveLength(
+			4,
+		)
 		for (const row of rows) {
 			expect(row.user, 'only the asked actor').toBe(ACTOR)
 		}
 		const ids = rows.map((row) => Number(row.id))
 		expect(ids, 'newest first').toEqual([...ids].sort((a, b) => b - a))
-		expect(new Set(ids).size, 'the cursor walk returns every entry once').toBe(ids.length)
+		expect(new Set(ids).size, 'the cursor walk returns every entry once').toBe(
+			ids.length,
+		)
 
 		const admin = await walk(request, { actor: 'admin', schema: schemaId })
-		expect(admin, 'the admin\'s own create and update').toHaveLength(2)
+		expect(admin, "the admin's own create and update").toHaveLength(2)
 
 		const future = new URLSearchParams({
 			cursor: '',
 			actor: ACTOR,
 			from: new Date(Date.now() + 86_400_000).toISOString(),
 		})
-		const later = await request.get(`${API}/audit-trails?${future.toString()}`, { headers: { Accept: 'application/json' } })
-		expect((await later.json()).results, 'a period after the entries holds none').toHaveLength(0)
+		const later = await request.get(`${API}/audit-trails?${future.toString()}`, {
+			headers: { Accept: 'application/json' },
+		})
+		expect(
+			(await later.json()).results,
+			'a period after the entries holds none',
+		).toHaveLength(0)
 
-		const bad = await request.get(`${API}/audit-trails?cursor=&from=not-a-date`, { headers: { Accept: 'application/json' } })
+		const bad = await request.get(
+			`${API}/audit-trails?cursor=&from=not-a-date`,
+			{ headers: { Accept: 'application/json' } },
+		)
 		expect(bad.status(), 'a bad date is refused').toBe(400)
 	})
 
 	// @e2e audit-trail-immutable::an-export-carries-the-chain-fields
-	test('the export of the filtered list carries hash and previousHash on every row', async ({ request }) => {
-		test.skip(!sealTrail(), 'occ not reachable to run AuditSealJob (set OR_OCC or NC_CONTAINER)')
+	test('the export of the filtered list carries hash and previousHash on every row', async ({
+		request,
+	}) => {
+		test.skip(
+			!sealTrail(),
+			'occ not reachable to run AuditSealJob (set OR_OCC or NC_CONTAINER)',
+		)
 		const listed = await walk(request, { actor: ACTOR, schema: schemaId })
 
-		const csv = await request.get(`${API}/audit-trails/export?${listQuery({ actor: ACTOR, schema: schemaId, format: 'csv' })}`, { headers: { Accept: 'application/json' } })
+		const csv = await request.get(
+			`${API}/audit-trails/export?${listQuery({ actor: ACTOR, schema: schemaId, format: 'csv' })}`,
+			{ headers: { Accept: 'application/json' } },
+		)
 		expect(csv.status(), 'a small export is answered inline').toBe(200)
 		const file = (await csv.json()).data
 		expect(file.filename).toMatch(/\.csv$/)
@@ -262,18 +325,30 @@ test.describe('audit-log-page', () => {
 		const hash = header.indexOf('hash')
 		const previousHash = header.indexOf('previousHash')
 		expect(hash, 'the file has a hash column').toBeGreaterThanOrEqual(0)
-		expect(previousHash, 'the file has a previousHash column').toBeGreaterThanOrEqual(0)
-		expect(lines, 'the file holds exactly the listed entries').toHaveLength(listed.length)
+		expect(
+			previousHash,
+			'the file has a previousHash column',
+		).toBeGreaterThanOrEqual(0)
+		expect(lines, 'the file holds exactly the listed entries').toHaveLength(
+			listed.length,
+		)
 		for (const line of lines) {
 			expect(line[hash], 'hash is filled').toMatch(/^[0-9a-f]{64}$/)
 			expect(line[previousHash], 'previousHash is filled').not.toBe('')
 		}
 
-		const json = await request.get(`${API}/audit-trails/export?${listQuery({ actor: ACTOR, schema: schemaId, format: 'json' })}`, { headers: { Accept: 'application/json' } })
+		const json = await request.get(
+			`${API}/audit-trails/export?${listQuery({ actor: ACTOR, schema: schemaId, format: 'json' })}`,
+			{ headers: { Accept: 'application/json' } },
+		)
 		expect(json.status()).toBe(200)
 		const entries = JSON.parse((await json.json()).data.content)
-		const list = Array.isArray(entries) ? entries : (entries.results ?? entries.data ?? entries.logs)
-		expect(list, 'the JSON export holds the same entries').toHaveLength(listed.length)
+		const list = Array.isArray(entries)
+			? entries
+			: (entries.results ?? entries.data ?? entries.logs)
+		expect(list, 'the JSON export holds the same entries').toHaveLength(
+			listed.length,
+		)
 		for (const entry of list) {
 			expect(entry.hash).toMatch(/^[0-9a-f]{64}$/)
 			expect(entry.previousHash).toBeTruthy()

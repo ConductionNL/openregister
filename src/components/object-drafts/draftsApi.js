@@ -17,11 +17,19 @@ import { generateUrl } from '@nextcloud/router'
  * @return {string} The URL.
  */
 export function versionsUrl(target, { key = '', action = '' } = {}) {
-	const params = { register: target.register, schema: target.schema, id: target.id }
+	const params = {
+		register: target.register,
+		schema: target.schema,
+		id: target.id,
+	}
 	if (key) {
 		params.key = key
 	}
-	return generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{id}/versions' + draftPath(key, action), params)
+	return generateUrl(
+		'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/versions'
+			+ draftPath(key, action),
+		params,
+	)
 }
 
 /**
@@ -73,7 +81,11 @@ export async function readDraft(target, key) {
  * @return {Promise<object>} The created draft's summary.
  */
 export async function createDraft(target, draft) {
-	const response = await axios.post(versionsUrl(target), { key: draft.key, name: draft.name, object: draft.changes })
+	const response = await axios.post(versionsUrl(target), {
+		key: draft.key,
+		name: draft.name,
+		object: draft.changes,
+	})
 	return response.data
 }
 
@@ -86,7 +98,9 @@ export async function createDraft(target, draft) {
  * @return {Promise<object>} The saved draft's summary.
  */
 export async function updateDraft(target, draft) {
-	const response = await axios.put(versionsUrl(target, { key: draft.key }), { object: draft.changes })
+	const response = await axios.put(versionsUrl(target, { key: draft.key }), {
+		object: draft.changes,
+	})
 	return response.data
 }
 
@@ -113,7 +127,10 @@ export async function discardDraft(target, key) {
  * @return {Promise<object>} The published object.
  */
 export async function promoteDraft(target, { key, force = false }) {
-	const response = await axios.post(versionsUrl(target, { key, action: 'promote' }), force ? { force: true } : {})
+	const response = await axios.post(
+		versionsUrl(target, { key, action: 'promote' }),
+		force ? { force: true } : {},
+	)
 	return response.data
 }
 
@@ -126,7 +143,10 @@ export async function promoteDraft(target, { key, force = false }) {
  * @return {Promise<object>} The link.
  */
 export async function previewDraft(target, key) {
-	const response = await axios.post(versionsUrl(target, { key, action: 'preview' }), {})
+	const response = await axios.post(
+		versionsUrl(target, { key, action: 'preview' }),
+		{},
+	)
 	return response.data || {}
 }
 
@@ -139,7 +159,9 @@ export async function previewDraft(target, key) {
  */
 export async function schemaPreviewUrl(schema) {
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/v1/schemas/{schema}', { schema }))
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/schemas/{schema}', { schema }),
+		)
 		const template = response.data?.configuration?.previewUrl
 		return typeof template === 'string' && template !== '' ? template : null
 	} catch {
@@ -188,7 +210,9 @@ export function displayValue(value) {
 export function parseChanges(text) {
 	try {
 		const value = JSON.parse(text)
-		return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : null
+		return value !== null && typeof value === 'object' && !Array.isArray(value)
+			? value
+			: null
 	} catch {
 		return null
 	}

@@ -9,9 +9,16 @@
 import axios from '@nextcloud/axios'
 import { clearDisplayNames, displayNameOf } from './displayNames.js'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ generateOcsUrl: (path) => '/ocs/v2.php/' + path }))
-jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'me', displayName: 'Myself' }) }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	generateOcsUrl: (path) => '/ocs/v2.php/' + path,
+}))
+jest.mock('@nextcloud/auth', () => ({
+	getCurrentUser: () => ({ uid: 'me', displayName: 'Myself' }),
+}))
 
 beforeEach(() => {
 	clearDisplayNames()
@@ -25,11 +32,23 @@ describe('displayNameOf', () => {
 	})
 
 	it('reads a user once and returns the exact match', async () => {
-		axios.get.mockResolvedValue({ data: { ocs: { data: [{ id: 'pieter2', label: 'Pieter Two' }, { id: 'pieter', label: 'Pieter Jansen' }] } } })
+		axios.get.mockResolvedValue({
+			data: {
+				ocs: {
+					data: [
+						{ id: 'pieter2', label: 'Pieter Two' },
+						{ id: 'pieter', label: 'Pieter Jansen' },
+					],
+				},
+			},
+		})
 		expect(await displayNameOf('pieter')).toBe('Pieter Jansen')
 		expect(await displayNameOf('pieter')).toBe('Pieter Jansen')
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get.mock.calls[0][1].params).toMatchObject({ search: 'pieter', 'shareTypes[]': 0 })
+		expect(axios.get.mock.calls[0][1].params).toMatchObject({
+			search: 'pieter',
+			'shareTypes[]': 0,
+		})
 	})
 
 	it('keeps the id when the user is not found or the read fails, and asks nothing for no id', async () => {
