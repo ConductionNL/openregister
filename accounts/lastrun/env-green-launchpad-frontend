@@ -1,1 +1,1 @@
-2026-12-16T11:13:11Z jc-8 rechecked launchpad#4436: CI queued, reds pre-existing (symfony/cache, gates 51/70); still waiting
+2026-12-16T13:22:37Z ag-7 frontend green on main locally (format/lint/vitest 5610); #4436 run queued, waiting
