@@ -804,3 +804,4 @@
 2026-12-16T09:57:38Z ag-6 end main-green-stackiq PRs stackiq#2797 #2798
 2026-12-16T09:59:49Z ag-5 idle after env-sweep-shared-r1; main-green-dossiq/thematiq only cancelled runs
 2026-12-16T10:02:17Z ag-7 start
+2026-12-16T10:03:15Z ag-7 end coordinator queue handled, no new decisions besides planninq#1662
