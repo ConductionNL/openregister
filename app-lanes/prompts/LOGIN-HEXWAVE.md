@@ -1,3 +1,5 @@
+**BRANCHES (coordinator, 16 Dec 2026): every branch you push, in design-system and thematiq alike, is named `feature/<name>` (never `design/*`, `fix/*` or `chore/*`); the main rulesets refuse any other head. Three of this lane's PRs (design-system#1542, #1553, #1559) had to be redone for this.**
+
 # Lane LOGIN-HEXWAVE: an animated hex grid with waves on the login page (Ruben, 16 Dec 2026)
 
 Ruben, 16 Dec 2026: "can we for the background of our login page do an hex grid with waves going through it? animated".
