@@ -1,1 +1,1 @@
-2026-12-16T06:31:31Z waits on nextcloud-vue#3595 release + .github#1080 merge (gate-70 marker), launchpad#4378 #4395 #4397 merges, and a completed main code-quality run; gate-7 computePath unclaimed (ag-7)
+2026-12-16T06:32:29Z waits on launchpad#4433 #4378 #4395 #4397 merges, nextcloud-vue#3595 release + .github#1080 (then the gate-70 marker on launchpad's admin tour), and a completed main code-quality run (ag-7)
