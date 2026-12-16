@@ -1624,3 +1624,4 @@
 2026-12-16T02:05:05Z cb-8 end thin-kernel-interfaces merged #16302 MigrationPackServiceInterface (11 role splits this run), 72 left
 2026-12-16T02:06:57Z cb-6 start
 2026-12-16T02:07:26Z cb-6 end main-green-decidiq waiting on PR merges
+2026-12-16T02:08:05Z cb-6 end main-green-launchpad waiting on PR 4417 merge / queued main run
