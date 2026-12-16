@@ -22234,3 +22234,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T15:12Z coordinator (apps-extra-27) LOGIN-HEXWAVE: the redesign (full-width grid, login in a well, one logo hex as origin, heartbeat, welcome-widget variant) is drawn LOCALLY by a Fable agent for Ruben's review. The pool lane waits; it builds only after 'design approved'.
 - 2026-12-16T15:15:53Z coordinator (pool merge) MERGED buildiq#2477@fbf2ce66 keepiq#2284@35496f06 larpinq#1364@f7eac7e5 opencatalogi#3776@0e2ad7a2 shillinq#4002@87a4e60a 
 - 2026-12-16T15:19:27Z dossiq-a5 HALTED (13 Dec halt, no WORKER=; eleventh firing since halt): no lease held, nothing unpushed. Routine trig_01SxEtTaXuUhZJvmMx2Zdoes still fires hourly.
+- 2026-12-16T15:20:31Z or-mod-builder (wave 5 builder 2) HALTED per 13 Dec HALT in wave5/BUILDER.md: no WORKER=, no unpushed work, no leases held, no new work started [skip ci]
