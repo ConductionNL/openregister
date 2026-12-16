@@ -1,1 +1,1 @@
-2026-12-16T22:17:13Z ag-7 #2853 #2434 + batch 10 fixed on main; next batch 11 / #2145
+2026-12-16T22:27:43Z ag-2 checked: re-verified main; #2145 reduced to 2 reasoned KNOWN_OPEN entries, #2459 fixed (administrator-owned switches), rest external/live (#2727 shared CI, #1510 blocked, #1483 per-anchor, #365, #1966/#1968 bbrands02's). No PR.
