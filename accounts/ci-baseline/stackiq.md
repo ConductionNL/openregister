@@ -37,3 +37,8 @@
 
 ## 2026-12-16T06:59:38Z jc-6
 - PHPUnit (all 8 legs of dispatch 49707818239): only NoBundledGuzzleTest fails (2 of 5404). Cause: the robo 5 lock (d927f65) pulled guzzlehttp/guzzle, promises, psr7 into packages-dev via edgedesign/phpqa -> robo -> self-update. stackiq#2788 drops phpqa (unused in CI), keeps symfony/console 7.4.26. Left: phpmd structural (CouplingBetweenObjects etc., needs refactor lane), Hydra Gates, Newman, Playwright.
+
+## 2026-12-16T09:57:38Z ag-6
+- Main 265506bf: Frontend Check (format) is clean now (prettier --check passes locally). Reds left from run 49732888263: phpmd (#2790-#2796 open), Hydra Gates: 8 gates.
+- stackiq#2797 clears gate-16 (13 methods missing @spec, docblock-only; checker run locally with base origin/development, 13 -> 0). stackiq#2798 clears gate-61 (UsageClassificationSubscriber, @listener-placement inline correctness; 2 -> 0). Both non-draft, no new red expected.
+- Still red in Hydra: gate-25 (3 endpoints without a contract test), gate-26 (3 pages without a visual baseline), gate-101 (19 schemas without demo data), gate-106 (slug 'environment' also integriq's), gate-122 (61 units over the ratchet, mostly clones in Environment listeners and jobs), gate-123 (javascript unit_complexity 21.0% > 20.7%). Gates judge the diff against origin/development, so they count the whole promotion.
