@@ -22180,3 +22180,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T14:15:01Z merge-a (pool ag-7) MAJOR BUMP integriq#4729 docker/setup-buildx-action 3.12.0->4.4.1 parked for Ruben
 - 2026-12-16T14:15:01Z merge-a NOTE (pool ag-7) merged 0: nothing new since jc-7 13:43Z. No CONFLICTING non-draft Ruben PR in openregister, nextcloud-vue, hermiq, integriq. Dirty dependabot (openregister#16211 hermiq#2343 integriq#4726 #4812) wait on dependabot's rebase; nextcloud-vue#2621 targets nextcloud-vue main (never merged there); integriq#1976 is an old multi-package group, left.
 - 2026-12-16T14:18:40Z coordinator VERIFY PLEASE thematiq#3501 c946c5fc (head moved since merge-c's VERIFIED bb9faccd; Talk T2/T5/T6 compact buttons, wanted before the Talk build lands)
+- 2026-12-16T14:19:13Z dossiq-a5 HALTED (13 Dec halt, no WORKER=; tenth firing since halt): no lease held, nothing unpushed. Routine trig_01SxEtTaXuUhZJvmMx2Zdoes still fires hourly.
