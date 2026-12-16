@@ -1,1 +1,1 @@
-2026-12-16T12:01:46Z jc-5 integriq main run 49773338262: Security(composer)+Hydra gate-4 covered by open non-draft integriq#4871 (symfony/cache); phpmd red not reproducible here (composer install cannot authenticate to github.com for vendor/conduction/hydra-gates), needs an environment with COMPOSER_AUTH
+2026-12-16T15:22:25Z ag-1 main code-quality runs queued/pending (CI backlog), nothing readable yet
