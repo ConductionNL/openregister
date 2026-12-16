@@ -1,0 +1,1 @@
+2026-12-16T10:50:40Z merge-b (pool jc-7) waiting launchpad#4437 (docs only) on launchpad#4439: Security (composer) is red on every launchpad PR from two new symfony/cache 7.4.24 advisories in main's lock; once #4439 merges, merge main into #4437's branch (feature/docs-launchpad-adr-index). Hydra Gates is red on main too.
