@@ -1,2 +1,1 @@
-2026-12-15T23:43:40Z cc-8 PR 16241 merged to feature/refactoring: MagicMapper getSimpleFacets/findAcross/primeTableExistence/findThroughObjectIndex and ODataService entitySet/nextLink/entityType/entity split; php complexity >10 0.04% -> 0.00%
-2026-12-15T23:43:43Z cb-7 PR 16240 merged to feature/refactoring: ReferrersRecipientValidator, OasExtendedTypes, ErrorMessagesDeclaration 31 -> 0 lines above McCabe 5 each (php complexity>5 3.02% -> 3.00%)
+2026-12-16T00:31:21Z cb-8 PR 16250 merged to feature/refactoring: ExportValueRenderer stored/enumLabel, VeventSearchShape instant/firstUnquoted, RenderObject registryRowUuids -> McCabe <=5 (php complexity>5 2.95% -> 2.93%); RenderObject::renderEntity McCabe 8 is only nullable param types
