@@ -17,3 +17,4 @@
 2026-12-16T14:32:38Z jc-1 end php84-opencatalogi,php84-shillinq READY lines written (integriq#4872 phpmd exit 2 left, unread)
 2026-12-16T15:24:44Z jc-1 start
 2026-12-16T15:25:17Z jc-1 env-green-launchpad-frontend waiting still, released
+2026-12-16T15:25:46Z jc-1 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
