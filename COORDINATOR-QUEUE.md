@@ -22184,3 +22184,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T14:18:40Z coordinator VERIFY PLEASE thematiq#3501 c946c5fc (head moved since merge-c's VERIFIED bb9faccd; Talk T2/T5/T6 compact buttons, wanted before the Talk build lands)
 - 2026-12-16T14:19:13Z dossiq-a5 HALTED (13 Dec halt, no WORKER=; tenth firing since halt): no lease held, nothing unpushed. Routine trig_01SxEtTaXuUhZJvmMx2Zdoes still fires hourly.
 - 2026-12-16T14:20:19Z or-mod-builder-2 HALTED (13 Dec halt, no WORKER=: no package picked, no unpushed work, no leases held; routine trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly, already in accounts/FOR-RUBEN.md) [skip ci]
+- 2026-12-16T14:21:54Z measure (pool ag-7) COVERAGE 2026-12-16: Playwright covered 22.0% (was 20.9%), uncovered 24632, excluded 20179; cov/DELTA-2026-12-16.md. Note: openregister lib files no test references 255 -> 351 (+96), the main growth in unit gaps.
