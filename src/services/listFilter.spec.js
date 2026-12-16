@@ -20,9 +20,9 @@ describe('header filters on OpenRegister list pages', () => {
 	it('narrows on contains, case-insensitive, and clears again', () => {
 		let active = applyFilterChange({}, { key: 'title[like]', values: ['case'] })
 		expect(active).toEqual({ 'title[like]': ['case'] })
-		expect(filterRows(schemas, { filters: active }).map((s) => s.title)).toEqual([
-			'Case Type',
-		])
+		expect(filterRows(schemas, { filters: active }).map((s) => s.title)).toEqual(
+			['Case Type'],
+		)
 
 		active = applyFilterChange(active, { key: 'title[like]', values: [] })
 		expect(active).toEqual({})
@@ -38,34 +38,39 @@ describe('header filters on OpenRegister list pages', () => {
 			key: 'created[lte]',
 			values: ['2026-05-31T23:59:59'],
 		})
-		expect(filterRows(schemas, { filters: active }).map((s) => s.id)).toEqual([2])
+		expect(filterRows(schemas, { filters: active }).map((s) => s.id)).toEqual([
+			2,
+		])
 	})
 
 	it('combines filters with AND', () => {
 		const active = { 'title[like]': ['c'], 'created[gte]': ['2026-02-01'] }
-		expect(filterRows(schemas, { filters: active }).map((s) => s.id)).toEqual([2, 3])
+		expect(filterRows(schemas, { filters: active }).map((s) => s.id)).toEqual([
+			2, 3,
+		])
 	})
 
 	it('matches an exact value against any chosen value', () => {
-		expect(filterRows(schemas, { filters: { id: ['1', '3'] } }).map((s) => s.id)).toEqual([
-			1, 3,
-		])
+		expect(
+			filterRows(schemas, { filters: { id: ['1', '3'] } }).map((s) => s.id),
+		).toEqual([1, 3])
 	})
 
 	it('reads a field through a custom reader', () => {
 		const count = (row, field) =>
 			field === 'properties' ? Object.keys(row.properties).length : row[field]
 		expect(
-			filterRows(schemas, { filters: { 'properties[gte]': ['1'] }, read: count }).map(
-				(s) => s.id,
-			),
+			filterRows(schemas, {
+				filters: { 'properties[gte]': ['1'] },
+				read: count,
+			}).map((s) => s.id),
 		).toEqual([1])
 	})
 
 	it('drops a row without a value from a range', () => {
-		expect(filterRows([{ id: 9 }], { filters: { 'created[gte]': ['2026-01-01'] } })).toEqual(
-			[],
-		)
+		expect(
+			filterRows([{ id: 9 }], { filters: { 'created[gte]': ['2026-01-01'] } }),
+		).toEqual([])
 	})
 
 	it('ignores a payload without a key and keeps the input untouched', () => {

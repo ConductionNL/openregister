@@ -1293,7 +1293,10 @@ export default {
 						this.saveProblem = this.conflictProblem()
 					} else {
 						this.saveProblem = explainError(error, {
-							fallback: t('openregister', 'Could not save the migration pack.'),
+							fallback: t(
+								'openregister',
+								'Could not save the migration pack.',
+							),
 						})
 					}
 				},
@@ -1381,7 +1384,10 @@ export default {
 				},
 				(error) => {
 					this.saveProblem = explainError(error, {
-						fallback: t('openregister', 'Could not save the migration pack.'),
+						fallback: t(
+							'openregister',
+							'Could not save the migration pack.',
+						),
 					})
 				},
 			)

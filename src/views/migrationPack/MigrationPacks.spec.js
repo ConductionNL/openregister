@@ -1610,7 +1610,10 @@ describe('the API helpers', () => {
 
 	it('read the slug, never the wording, of an error', () => {
 		const explain = (status, data, texts) =>
-			explainError({ response: { status, data } }, { fallback: 'Fallback', texts })
+			explainError(
+				{ response: { status, data } },
+				{ fallback: 'Fallback', texts },
+			)
 		expect(explain(404, { message: 'x', error: 'pack-not-found' }).message).toBe(
 			'This migration pack does not exist.',
 		)

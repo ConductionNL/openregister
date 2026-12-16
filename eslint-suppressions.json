@@ -185,11 +185,6 @@
       "count": 2
     }
   },
-  "src/files-sidebar.js": {
-    "@nextcloud/no-removed-globals": {
-      "count": 4
-    }
-  },
   "src/integrations/builtin/bookmarks.js": {
     "no-console": {
       "count": 1
@@ -812,7 +807,7 @@
   },
   "src/store/modules/translations.js": {
     "no-console": {
-      "count": 3
+      "count": 1
     }
   },
   "src/store/modules/views.js": {
@@ -1015,7 +1010,7 @@
   },
   "src/views/search/SearchIndex.vue": {
     "no-console": {
-      "count": 4
+      "count": 3
     }
   },
   "src/views/settings/Settings.vue": {

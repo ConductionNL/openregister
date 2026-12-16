@@ -187,7 +187,11 @@ describe('Translations Store', () => {
 	describe('setStatus', () => {
 		it('rejects invalid statuses without calling the API', async () => {
 			await expect(
-				store.setStatus('uuid', { property: 'title', language: 'nl', status: 'bogus' }),
+				store.setStatus('uuid', {
+					property: 'title',
+					language: 'nl',
+					status: 'bogus',
+				}),
 			).rejects.toThrow(/Invalid translation status/)
 			expect(axios.post).not.toHaveBeenCalled()
 		})
@@ -251,7 +255,11 @@ describe('Translations Store', () => {
 				},
 			})
 
-			const result = await store.bulkTranslate('uuid', { from: 'nl', to: 'en', properties: ['title'] })
+			const result = await store.bulkTranslate('uuid', {
+				from: 'nl',
+				to: 'en',
+				properties: ['title'],
+			})
 
 			expect(axios.post).toHaveBeenCalledWith(
 				expect.stringContaining('/object/uuid/bulk-translate'),
@@ -264,9 +272,9 @@ describe('Translations Store', () => {
 		it('records errors and rethrows', async () => {
 			axios.post.mockRejectedValueOnce(new Error('provider down'))
 
-			await expect(store.bulkTranslate('uuid', { from: 'nl', to: 'en' })).rejects.toThrow(
-				'provider down',
-			)
+			await expect(
+				store.bulkTranslate('uuid', { from: 'nl', to: 'en' }),
+			).rejects.toThrow('provider down')
 			expect(store.error).toBe('provider down')
 		})
 	})

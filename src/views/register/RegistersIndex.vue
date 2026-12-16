@@ -430,7 +430,10 @@ export default {
 				{ filters: this.activeFilters },
 			)
 			return this.sortKey
-				? sortSchemas(registers, { key: this.sortKey, order: this.sortOrder })
+				? sortSchemas(registers, {
+						key: this.sortKey,
+						order: this.sortOrder,
+					})
 				: registers
 		},
 
