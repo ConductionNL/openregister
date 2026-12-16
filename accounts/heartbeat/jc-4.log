@@ -12,3 +12,5 @@
 2026-12-16T11:21:08Z jc-4 end php84-filinq already covered by filinq#2913; run ends
 2026-12-16T11:44:11Z jc-4 start
 2026-12-16T11:54:23Z jc-4 end main-green-filinq filinq#2914 phpmd 78->61
+2026-12-16T12:01:24Z jc-4 end php84-keepiq keepiq#2287 draft
+2026-12-16T12:01:24Z jc-4 budget/time: ~25 min used, ending after 2 lanes (main-green-filinq, php84-keepiq)
