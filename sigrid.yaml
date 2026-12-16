@@ -555,6 +555,8 @@ components:
       - ".*/lib/Db/MagicMapper/MagicTableLifecycleInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableLocatorInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableMaintenanceInterface[.]php"
+      - ".*/lib/Db/MagicMapper/MagicTableMappingInterface[.]php"
+      - ".*/lib/Db/MagicMapper/MagicTablePresenceInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableRowWriterInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableSql[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableTarget[.]php"

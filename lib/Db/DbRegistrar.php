@@ -51,6 +51,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableLocatorInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableMappingInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePresenceInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableMaintenanceInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnRepairInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicQueryAccessInterface;
@@ -135,6 +137,8 @@ final class DbRegistrar {
 		MagicStatisticsInterface::class => MagicMapper::class,
 		MagicTableHandlerInterface::class => MagicTableHandler::class,
 		MagicTableLocatorInterface::class => MagicMapper::class,
+		MagicTablePresenceInterface::class => MagicMapper::class,
+		MagicTableMappingInterface::class => MagicMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface::class => MagicMapper::class,
 		MagicTableMaintenanceInterface::class => MagicMapper::class,
 		MagicMetadataColumnRepairInterface::class => MagicMapper::class,
