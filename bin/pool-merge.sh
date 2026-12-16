@@ -13,7 +13,11 @@ queued() { grep -E "^- 2026-12-1[3-9]T.*(MERGE PLEASE|VERIFIED)" COORDINATOR-QUE
 # minute for the whole account (every worker shares it); when it refuses, check every queued ref one by one.
 # Never merged by the round: refs in coord/hold.txt (superseded, parked, held) and refs a lane WITHDREW in the queue.
 held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "WITHDRAWN ([A-Za-z]+/)?[a-z-]+#[0-9]+" COORDINATOR-QUEUE.md | grep -oE "[a-z-]+#[0-9]+$"; } | sort -u; }
-src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then comm -12 <(queued) <(echo "$open") | comm -23 - <(held); else queued | comm -23 - <(held) | tail -300; fi; }
+# Every non-draft PR of Ruben's from feature/* or hotfix/* to main is ready under the branch model (Ruben, 16 Dec
+# 2026: lanes often report a PR only in their own logs), plus what the queue names.
+ready() { gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL base:main head:feature/' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null
+  gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL base:main head:hotfix/' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null; }
+src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then { comm -12 <(queued) <(echo "$open"); ready; } | sort -u | comm -23 - <(held); else queued | comm -23 - <(held) | tail -300; fi; }
 check() { ref=$1; log=$2; max=$3
   repo=${ref%#*}; num=${ref#*#}
   case "$repo" in zaakafhandelapp|softwarecatalogus|Softwarecatalogus) return;; esac
