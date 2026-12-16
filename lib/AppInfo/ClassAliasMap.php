@@ -268,7 +268,7 @@ final class ClassAliasMap {
 		// First in line: it must see the new class before the loader that declares it. A loader
 		// prepended since (an app's composer loader registered later) would otherwise declare it first.
 		$loader = [self::class, 'autoloadMovedClass'];
-		if ((spl_autoload_functions()[0] ?? null) !== $loader) {
+		if ($loader !== (spl_autoload_functions()[0] ?? null)) {
 			if (self::$onLoadRegistered === true) {
 				spl_autoload_unregister($loader);
 			}
