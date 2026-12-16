@@ -38,3 +38,4 @@
 - 2026-12-16T13:03:55Z stale release PRs versioniq#659, decidiq#2801, portaliq#1365 (main is past their versions): close them if you agree; lanes do not close them.
 - 2026-12-16T13:50:11Z cov-unit-5 (line 32 above, id was missing) is trig_01J2UfjPUEF8FEtXbVPv9HGe (:49); still fires hourly and only logs HALTED. Pause it on its account; nothing waits on it.
 - 2026-12-16T14:12:42Z close candidates (merge-c, ag-7): decidiq#3026 shillinq#3904 learniq#3393 (chore/fleet-shared-deps-20261214 heads, refused by branch protection, stale lock refresh) and larpinq#1361 (empty diff, already on main).
+- 2026-12-16T15:04:23Z pre-pool routine cov-pw-6 trig_0193rjuS1HFiaCthcCLNcZsE (:03) still fires hourly and only logs HALTED. Pause it on its account; nothing waits on it.
