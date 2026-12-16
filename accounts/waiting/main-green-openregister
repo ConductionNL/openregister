@@ -1,1 +1,1 @@
-2026-12-16T11:55:56Z openregister#16373 CI plus main code-quality runs (queued/cancelled by concurrency, none completed)
+2026-12-16T14:48:17Z openregister#16373 CI (b01ae9aa: lint/format + 14 PHPUnit classes) and then main's next full code-quality run
