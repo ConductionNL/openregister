@@ -1,1 +1,2 @@
+2026-12-16T20:30:24Z dossiq#10017 now also carries the phpmd fix (cb58f933, the two CouplingBetweenObjects on listener registrars: phpmd on lib is clean locally); awaits CI/merge; main code-quality 49888247249 still queued
 2026-12-16T17:59:30Z open PRs #10022 #10017 #10008 #10007 await merge; main code-quality runs 49794092138/49843232247 still queued (CI backlog), nothing new to read

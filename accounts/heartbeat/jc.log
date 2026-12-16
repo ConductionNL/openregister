@@ -526,3 +526,4 @@
 2026-12-16T20:13:25Z jc-8 start
 2026-12-16T20:18:15Z jc-8 end main-green-pipelinq opened pipelinq#5328 (risky tests -> PHPUnit leg)
 2026-12-16T20:24:46Z jc-8 end main-green-integriq integriq#4877 phpmd 72->68
+2026-12-16T20:30:24Z jc-8 end main-green-dossiq phpmd fix onto dossiq#10017
