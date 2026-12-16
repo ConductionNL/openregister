@@ -1,1 +1,1 @@
-2026-12-16T13:22:37Z ag-7 frontend green on main locally (format/lint/vitest 5610); #4436 run queued, waiting
+2026-12-16T17:31:43Z jc-2 root cause of red E2E/Newman on launchpad#4436 is integriq PHP 8.4 vs CI php 8.3 (#4440), nothing of this lane to fix

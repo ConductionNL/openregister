@@ -1,1 +1,1 @@
-2026-12-16T15:25:17Z launchpad#4436 (bd2660c8) E2E/PHPUnit/Newman still queued on runners since 12:33Z (checked jc-1 15:27Z); nothing else to fix in frontend focus
+2026-12-16T17:31:43Z launchpad#4436 E2E (8 shards) + Newman fail in Install Nextcloud: integriq main needs PHP 8.4, launchpad CI runs 8.3; fixed by draft #4440 (php84, ag-7 waits on Dockerfile template); #4436 cannot be judged until #4440 lands (jc-2)

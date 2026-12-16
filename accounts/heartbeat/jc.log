@@ -473,3 +473,4 @@
 2026-12-16T17:12:48Z jc-8 start
 2026-12-16T17:30:09Z jc-2 start
 2026-12-16T17:29:52Z jc-8 end merge-c merged 12 dependabot, VERIFIED design-system#1557
+2026-12-16T17:31:43Z jc-2 end env-green-launchpad-frontend cause of red E2E/Newman = integriq needs PHP 8.4, launchpad CI 8.3 (#4440 draft); waiting
