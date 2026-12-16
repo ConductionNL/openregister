@@ -14,5 +14,5 @@ The session then does (it MUST be interactive: creating a routine asks Ruben for
 
 ## Before the setup: the account's cloud environment (Ruben, at claude.ai/code)
 - Network access: Full.
-- Setup script: paste `accounts/ENV-INSTALL.sh` (PHP 8.3, MariaDB/Postgres, nginx, Redis, Nextcloud 34 at /opt/nextcloud-34, Playwright Chromium, gitleaks). Without it workers cannot run a Nextcloud or browser tests.
+- Setup script: paste `accounts/ENV-INSTALL.sh` (PHP 8.3, MariaDB/Postgres, nginx, Redis, Nextcloud 35 at /opt/nextcloud-35, Playwright Chromium, gitleaks). Without it workers cannot run a Nextcloud or browser tests.
 - Optional: `COMPOSER_AUTH` with a read-only GitHub token (see WORKER.md, composer section).

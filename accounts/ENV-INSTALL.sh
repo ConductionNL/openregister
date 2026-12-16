@@ -1,7 +1,7 @@
 #!/bin/bash
 # Setup script for the Conduction cloud environment (paste into the environment's setup script).
 # Gives every lane what LIVE-LANE.md needs, once and cached: PHP modules, MariaDB, nginx, Redis,
-# a Nextcloud 34 tarball unpacked at /opt/nextcloud-34, Playwright's Chromium and gitleaks.
+# a Nextcloud 35 tarball unpacked at /opt/nextcloud-35 (production runs 35.0.x; /opt/nextcloud-34 stays as a symlink for old lane files), Playwright's Chromium and gitleaks.
 # Each block is independent: one that fails does not stop the others.
 
 export DEBIAN_FRONTEND=noninteractive
@@ -27,17 +27,19 @@ echo "apc.enable_cli=1" > /etc/php/$PHPV/cli/conf.d/99-apcu-cli.ini 2>/dev/null
 grep -q "text/javascript mjs" /etc/nginx/nginx.conf 2>/dev/null ||
 	sed -i 's#include /etc/nginx/mime.types;#include /etc/nginx/mime.types;\n\ttypes { text/javascript mjs; }#' /etc/nginx/nginx.conf
 
-# 3. Nextcloud 34, unpacked once; lanes copy it: cp -a /opt/nextcloud-34 ~/nextcloud
-if [ ! -f /opt/nextcloud-34/occ ]; then
-	mkdir -p /opt && curl -sL https://download.nextcloud.com/server/releases/latest-34.tar.bz2 | tar xj -C /opt &&
-		mv /opt/nextcloud /opt/nextcloud-34 || rm -rf /opt/nextcloud
+# 3. Nextcloud 35, unpacked once; lanes copy it: cp -a /opt/nextcloud-35 ~/nextcloud
+if [ ! -f /opt/nextcloud-35/occ ]; then
+	mkdir -p /opt && curl -sL https://download.nextcloud.com/server/releases/latest-35.tar.bz2 | tar xj -C /opt &&
+		mv /opt/nextcloud /opt/nextcloud-35 || rm -rf /opt/nextcloud
 fi
 # Without Full network, download.nextcloud.com is unreachable but GitHub is not: the server repo commits its built
 # dist/, so a tag plus the 3rdparty submodule is a working Nextcloud.
-if [ ! -f /opt/nextcloud-34/occ ]; then
-	git clone -q --depth 1 --branch v34.0.6 --recurse-submodules --shallow-submodules https://github.com/nextcloud/server /opt/nextcloud-34 ||
+if [ ! -f /opt/nextcloud-35/occ ]; then
+	git clone -q --depth 1 --branch v35.0.4 --recurse-submodules --shallow-submodules https://github.com/nextcloud/server /opt/nextcloud-35 ||
 		echo "setup: Nextcloud download and GitHub clone both failed"
 fi
+
+[ -f /opt/nextcloud-35/occ ] && [ ! -e /opt/nextcloud-34 ] && ln -s /opt/nextcloud-35 /opt/nextcloud-34
 
 # 4. Playwright's Chromium with its system libraries (e2e and perf specs).
 npx -y playwright@1 install --with-deps chromium >/dev/null 2>&1 || echo "setup: playwright install failed"
@@ -48,4 +50,4 @@ if ! command -v gitleaks >/dev/null; then
 		{ command -v go >/dev/null && GOBIN=/usr/local/bin go install github.com/zricethezav/gitleaks/v8@v8.30.0 >/dev/null 2>&1; } || echo "setup: gitleaks install failed"
 fi
 
-echo "setup: php $(php -r 'echo PHP_VERSION;'), $(ls -d /opt/nextcloud-34 2>/dev/null || echo 'no nextcloud'), gitleaks $(command -v gitleaks || echo missing)"
+echo "setup: php $(php -r 'echo PHP_VERSION;'), $(ls -d /opt/nextcloud-35 2>/dev/null || echo 'no nextcloud'), gitleaks $(command -v gitleaks || echo missing)"
