@@ -276,3 +276,24 @@ thematiq-css-consolidation	1	app-lanes/prompts/thematiq-css-consolidation.md	LAN
 port-stale-or-prs	10	app-lanes/prompts/port-stale-or-prs.md	LANE=port-stale-or-prs	opus
 ci-pr-light	1	app-lanes/prompts/ci-pr-light.md	LANE=ci-pr-light	any
 merge-action	2	app-lanes/prompts/merge-action.md	LANE=merge-action	opus
+php84-openregister	8	app-lanes/prompts/php84.md	LANE=php84-openregister REPO=openregister	any
+php84-opencatalogi	8	app-lanes/prompts/php84.md	LANE=php84-opencatalogi REPO=opencatalogi	any
+php84-integriq	8	app-lanes/prompts/php84.md	LANE=php84-integriq REPO=integriq	any
+php84-filinq	8	app-lanes/prompts/php84.md	LANE=php84-filinq REPO=filinq	any
+php84-thematiq	8	app-lanes/prompts/php84.md	LANE=php84-thematiq REPO=thematiq	any
+php84-launchpad	8	app-lanes/prompts/php84.md	LANE=php84-launchpad REPO=launchpad	any
+php84-stackiq	8	app-lanes/prompts/php84.md	LANE=php84-stackiq REPO=stackiq	any
+php84-larpinq	8	app-lanes/prompts/php84.md	LANE=php84-larpinq REPO=larpinq	any
+php84-dossiq	8	app-lanes/prompts/php84.md	LANE=php84-dossiq REPO=dossiq	any
+php84-pipelinq	8	app-lanes/prompts/php84.md	LANE=php84-pipelinq REPO=pipelinq	any
+php84-shillinq	8	app-lanes/prompts/php84.md	LANE=php84-shillinq REPO=shillinq	any
+php84-learniq	8	app-lanes/prompts/php84.md	LANE=php84-learniq REPO=learniq	any
+php84-portaliq	8	app-lanes/prompts/php84.md	LANE=php84-portaliq REPO=portaliq	any
+php84-decidiq	8	app-lanes/prompts/php84.md	LANE=php84-decidiq REPO=decidiq	any
+php84-buildiq	8	app-lanes/prompts/php84.md	LANE=php84-buildiq REPO=buildiq	any
+php84-keepiq	8	app-lanes/prompts/php84.md	LANE=php84-keepiq REPO=keepiq	any
+php84-hermiq	8	app-lanes/prompts/php84.md	LANE=php84-hermiq REPO=hermiq	any
+php84-humaniq	8	app-lanes/prompts/php84.md	LANE=php84-humaniq REPO=humaniq	any
+php84-versioniq	8	app-lanes/prompts/php84.md	LANE=php84-versioniq REPO=versioniq	any
+php84-planninq	8	app-lanes/prompts/php84.md	LANE=php84-planninq REPO=planninq	any
+php84-ci	8	app-lanes/prompts/php84-ci.md	LANE=php84-ci	opus
