@@ -1,1 +1,1 @@
-2026-12-16T00:38:53Z waiting on opencatalogi#3769 (Newman OOAPI-003 course id, MERGE PLEASE) and #3757/#3680; main run 49667114433 still red on Hydra maintainability-floor unit_complexity 4.90 -> 4.87 and gate-123 php component_independence 86.4%
+2026-12-16T01:57:49Z cb-8 opencatalogi#3769 withdrawn (fix ineffective: placeholder id still 780 ms); next: profile OOAPI single-course route
