@@ -21868,3 +21868,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T08:48Z or-mod-builder HALTED (builder 4, trig_01RSzAUmzGmXPN7rjmYfbmP1): routine has no WORKER=, per wave5/BUILDER.md HALT (13 Dec); no package picked, no leases held, nothing unpushed [skip ci]
 - 2026-12-16T08:50:11Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: routine trig_01J2UfjPUEF8FEtXbVPv9HGe still fires hourly at :49; no work started, no unpushed work, no leases held)
 - 2026-12-16T08:52:43Z coordinator (pool merge) MERGED decidiq#3046@32dd8a90 decidiq#3056@bd8d659a decidiq#3054@96d3a682 decidiq#3055@ee99c60d decidiq#3052@15ac7e14 decidiq#3048@d81b28c4 decidiq#3050@bae505e8 decidiq#3051@6ab02121 decidiq#3057@2c9acd31 
+- 2026-12-16T08:51:21Z cov-pw-5 HALTED (13 Dec halt still in force, no WORKER=: no work started, no unpushed work, no leases held; routine trig_015EEjqnSUME5zE7hs3snTgt still fires hourly, can be paused)
