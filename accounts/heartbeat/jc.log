@@ -162,3 +162,4 @@
 2026-12-16T00:17:52Z jc-6 end cov-pw-opencatalogi 6 scenarios anchored in opencatalogi#3768, mutation-checked, merge refused by auto mode (MERGE PLEASE)
 2026-12-16T00:22:03Z jc-8 end env-portal-pages-r3 pipelinq#5303 portaliq#4634 MERGE PLEASE
 2026-12-16T00:22:51Z jc-1 start
+2026-12-16T00:22:49Z jc-8 end env-portal-pages-r3 waiting on sources

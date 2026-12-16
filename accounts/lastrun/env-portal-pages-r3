@@ -1,1 +1,1 @@
-2026-12-16T00:22:03Z jc-8 pipelinq#5303 + portaliq#4634 (cg PtInvoices Factuuradres) MERGE PLEASE; left: PtTeam (needs pipelinq clientOrganisation members), PtUsers 90-day card, PtDocuments table
+2026-12-16T00:22:49Z jc-8 no code (2nd pass): remaining PtUsers/PtTeam/PtDocuments-table need data sources; waiting file written
