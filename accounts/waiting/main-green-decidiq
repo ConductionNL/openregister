@@ -1,1 +1,1 @@
-2026-12-16T19:48:58Z main-green run 49878017027 queued since 18:56Z (CI queue backed up, earlier main runs cancelled); nothing to fix until it completes
+2026-12-16T23:37:20Z ag-3 PHP lanes need ENV-INSTALL; hosts download.nextcloud.com + api.launchpad.net refused by this env's network policy

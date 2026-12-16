@@ -1214,3 +1214,4 @@
 2026-12-16T23:34:51Z ag-3 start
 2026-12-16T23:35:29Z ag-3 end php84-hermiq done, PR merged
 2026-12-16T23:36:29Z ag-3 end main-green-buildiq no new fix possible
+2026-12-16T23:37:20Z ag-3 end main-green-decidiq blocked: env network (ENV-INSTALL fails), ag-3 stopping
