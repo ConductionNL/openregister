@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\IdentifierMatch;
 use OCA\OpenRegister\Contract\IdentifierMatchInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 

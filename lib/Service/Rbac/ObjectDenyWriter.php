@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCP\IUserManager;
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
 
 /**
  * The one write path of an object's `deny` key.

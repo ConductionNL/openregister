@@ -30,9 +30,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\Rbac\DenyResolverInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 
 /**

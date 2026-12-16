@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\IdentifierMatch;
 
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealInterface;
 
 /**
  * The collaborators an identifier match works without: a missing one means no

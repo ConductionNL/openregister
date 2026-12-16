@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;

@@ -62,6 +62,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCP\IGroupManager;
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
 
 /**
  * Resolves the effective object scope and emits the matching SQL predicate.

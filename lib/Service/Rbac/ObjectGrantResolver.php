@@ -55,6 +55,7 @@ use OCP\Share\IShare;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\ObjectGrantResolverInterface;
 
 /**
  * Resolves the object UUIDs a caller has been granted, from core's shares.

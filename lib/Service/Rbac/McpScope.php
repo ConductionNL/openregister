@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
+
 /**
  * Static, pure helpers for the `mcp` scope.
  *

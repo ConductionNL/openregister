@@ -48,6 +48,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
 
 /**
  * Refuses an authorization block whose deny contradicts its grants.

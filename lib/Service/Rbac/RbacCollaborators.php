@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectGrantResolverInterface;
 
 /**
  * Builds or looks up the RBAC helpers callers outside lib/Service use.

@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
+
 /**
  * The authorization collaborators of ObjectSharingService, wired by DI autowiring.
  *

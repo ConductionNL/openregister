@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCP\IDBConnection;
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
 
 /**
  * Names the rules of a stored or saved block that {@see RecordMetadataConditions} refuses.

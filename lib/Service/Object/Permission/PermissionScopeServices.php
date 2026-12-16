@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Object\Permission;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\WriteElevationInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
 
 /**
  * Permission handler scope services: object scope, per-object grants and write elevation.

@@ -46,6 +46,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Support\OrderParameter;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealInterface;
 
 /**
  * The request's reveal grants, and the pure rules of explicit reveal.

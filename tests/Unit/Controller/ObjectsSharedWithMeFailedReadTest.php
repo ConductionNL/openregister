@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectsSharedWithMeController;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectGrantResolverInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;

@@ -20,8 +20,8 @@ namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
 use OCA\OpenRegister\Service\Rbac\PermissionVocabularyInterface;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
 

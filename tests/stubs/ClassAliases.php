@@ -51,6 +51,31 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Rbac {
+	interface DenyEnforcementModeInterface extends \OCA\OpenRegister\Kernel\Contracts\DenyEnforcementModeInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Rbac {
+	interface DenyResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Rbac {
+	interface ExplicitRevealInterface extends \OCA\OpenRegister\Kernel\Contracts\ExplicitRevealInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Rbac {
+	interface ObjectGrantResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\ObjectGrantResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Rbac {
+	interface ObjectScopeResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\TextExtraction\PatternSet {
 	interface JurisdictionPatternSet extends \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSet {
 	}

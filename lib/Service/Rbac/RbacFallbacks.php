@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\DenyEnforcementModeInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
 
 /**
  * Builds the stateless access-control collaborators a caller falls back to.

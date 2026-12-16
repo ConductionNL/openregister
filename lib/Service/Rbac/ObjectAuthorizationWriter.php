@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
 
 /**
  * Writes `_authorization` on one row, and nothing else.

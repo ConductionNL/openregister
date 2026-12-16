@@ -18,7 +18,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Rbac;
+namespace OCA\OpenRegister\Kernel\Contracts;
+
+use OCA\OpenRegister\Service\Rbac\DenyQuestion;
+use OCA\OpenRegister\Service\Rbac\DenyRowTest;
 
 /**
  * The narrow contract of DenyResolver, bound in ContractBindings.

@@ -46,6 +46,8 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
 
 /**
  * Drops the entries of a block that have expired or belong to another area.

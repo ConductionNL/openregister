@@ -18,7 +18,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Rbac;
+namespace OCA\OpenRegister\Kernel\Contracts;
+
+use OCA\OpenRegister\Service\Rbac\AuthorizationColumn;
+use OCA\OpenRegister\Service\Rbac\GrantedRows;
 
 /**
  * The narrow contract of ObjectScopeResolver, bound in ContractBindings.

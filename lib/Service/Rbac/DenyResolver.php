@@ -67,6 +67,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
+
 /**
  * Resolves the denied verbs of an authorization block and emits the matching SQL.
  */

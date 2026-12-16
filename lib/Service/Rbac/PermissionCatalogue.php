@@ -53,6 +53,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 use OCA\OpenRegister\Event\PermissionsDeclaringEvent;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
 
 /**
  * Publishes the grantable permission set, and refuses a verb that is not in it.

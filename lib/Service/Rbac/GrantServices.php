@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectGrantResolverInterface;
+
 /**
  * The ownership, sharing, grant, definition-rights and catalogue services, in one bag
  * so the facade's constructor stays at two parameters.

@@ -63,6 +63,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\DenyEnforcementModeInterface;
 
 /**
  * Reads the deny enforcement mode, and records what a staged deny would refuse.

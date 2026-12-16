@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
+
 /**
  * Matches deny entries against a caller's principals and records the matches.
  */

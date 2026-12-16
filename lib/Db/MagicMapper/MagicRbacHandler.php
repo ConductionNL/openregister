@@ -54,9 +54,9 @@ use OCA\OpenRegister\Service\Rbac\ClassificationCaller;
 use OCA\OpenRegister\Service\Rbac\ClassificationListTerm;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCA\OpenRegister\Service\Rbac\ClearanceResolver;
-use OCA\OpenRegister\Service\Rbac\DenyResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DenyResolverInterface;
 use OCA\OpenRegister\Service\Rbac\GrantedRows;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectGrantResolverInterface;
 use OCA\OpenRegister\Service\Rbac\RbacCollaborators;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -65,8 +65,8 @@ use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\DenyEnforcementModeInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\DenyEnforcementModeInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface;
 use OCA\OpenRegister\Service\Rbac\RbacFallbacks;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
@@ -3138,7 +3138,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * The caller's group ids, quoted as SQL literals.
 	 *
 	 * Quoted here, beside the quoter, so the predicate builder on
-	 * {@see \OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface} never handles an
+	 * {@see \OCA\OpenRegister\Kernel\Contracts\ObjectScopeResolverInterface} never handles an
 	 * unquoted value — the same contract `quotedGrantedUuids()` already honours.
 	 *
 	 * @return string[] Quoted group ids, empty when the caller is anonymous.
