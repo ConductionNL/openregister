@@ -238,3 +238,4 @@
 2026-12-16T03:22:41Z jc-1 start
 2026-12-16T03:29:35Z jc-2 start
 2026-12-16T03:30:05Z jc-2 idle (thematiq phpunit, filinq, openregister main-green all waiting on queued CI; no free lane for sonnet in higher bands)
+2026-12-16T03:32:43Z jc-8 end or-n1 openregister#16326 MERGE PLEASE (13 file property save refusals, Refs #1904)
