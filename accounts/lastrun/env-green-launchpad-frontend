@@ -1,1 +1,1 @@
-2026-12-16T17:31:43Z jc-2 root cause of red E2E/Newman on launchpad#4436 is integriq PHP 8.4 vs CI php 8.3 (#4440), nothing of this lane to fix
+2026-12-16T17:31:48Z jc-8 opened launchpad#4447: integration jobs on PHP 8.4 (integriq needs it), waiting on its CI
