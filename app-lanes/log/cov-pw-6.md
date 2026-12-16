@@ -64,3 +64,4 @@ REPURPOSED coverage playwright (cov-pw-6)
 - 2026-12-16T10:04:00Z HALTED cov-pw-6: HALT 13 Dec in force; nothing unpushed, no leases held.
 - 2026-12-16T11:04:06Z HALTED cov-pw-6: HALT 13 Dec in force; nothing unpushed, no leases held.
 - 2026-12-16T14:04:18Z HALTED cov-pw-6: HALT 13 Dec in force; nothing unpushed, no leases held.
+- 2026-12-16T17:04:51Z HALTED cov-pw-6: HALT 13 Dec in force; nothing unpushed, no leases held.
