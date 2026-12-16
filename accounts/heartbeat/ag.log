@@ -536,10 +536,16 @@
 2026-12-16T00:30:46Z ag-1 end cov-pw-pipelinq-3 stale exclude removed, merged; rest blocked by app drift
 2026-12-16T00:27:45Z ag-5 end cov-pw-pipelinq pipelinq#5302 and #5304 merged, 10 scenarios appointment-booking
 2026-12-16T00:27:01Z ag-2 start
+2026-12-16T00:51:32Z ag-2 end cov-pw-learniq 2 peer-review scenarios merged (learniq#3456 #3457)
 2026-12-16T00:30:52Z ag-7 end env-sweep-shared-r1 thematiq#3486 + ncvue e92313eb
 2026-12-16T00:31:22Z ag-7 end merge-b nothing new, launchpad#4370 CI queued
 2026-12-16T00:35:18Z ag-3 start
+2026-12-16T01:06:18Z ag-3 end cov-pw-versioniq 14 scenarios covered, gate-19 52.0 -> 57.3%
 2026-12-16T00:39:59Z ag-8 lost merge-c lease to cb-8; run ends (env-sweep-apps-r1 done for this run)
 2026-12-16T00:40:19Z ag-4 start
 2026-12-16T00:47:32Z ag-5 start
 2026-12-16T00:48:03Z ag-5 end or-n1 nothing free
+2026-12-16T01:08:07Z ag-5 end cov-newman-6 portaliq guardian threads+activities seeded
+2026-12-16T00:55:39Z ag-6 start
+2026-12-16T01:01:28Z ag-7 start
+2026-12-16T01:08:48Z ag-8 start
