@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicUuidReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicEntityDeletionInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLockInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicEntityLockInterface;
@@ -123,6 +125,8 @@ final class DbRegistrar {
 		MagicUuidReaderInterface::class => MagicMapper::class,
 		MagicMapperInterface::class => MagicMapper::class,
 		MagicObjectDeletionInterface::class => MagicMapper::class,
+		MagicEntityDeletionInterface::class => MagicMapper::class,
+		MagicBulkDeletionInterface::class => MagicMapper::class,
 		MagicObjectFinderInterface::class => MagicMapper::class,
 		MagicObjectLockInterface::class => MagicMapper::class,
 		MagicEntityLockInterface::class => MagicMapper::class,

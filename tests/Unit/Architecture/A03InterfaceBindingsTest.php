@@ -31,7 +31,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicUuidReaderInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectDeletionInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicEntityDeletionInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkDeletionInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicEntityLockInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicLockClaimInterface;
@@ -88,7 +89,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 		MagicTrashListingInterface::class,
 		MagicTrashPageInterface::class,
 		MagicUuidReaderInterface::class,
-		MagicObjectDeletionInterface::class,
+		MagicEntityDeletionInterface::class,
+		MagicBulkDeletionInterface::class,
 		MagicObjectFinderInterface::class,
 		MagicEntityLockInterface::class,
 		MagicLockClaimInterface::class,
