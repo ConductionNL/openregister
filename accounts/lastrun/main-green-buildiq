@@ -1,1 +1,1 @@
-2026-12-16T13:33:07Z ag-8 #2476 verified in-tree (5180 OK, control reproduces CI's 11), READY queued; Hydra/Newman reds remain
+2026-12-16T13:38:39Z jc-3 checked: all PRs 2449,2455-2459,2473,2475 merged; only #2476 draft waits on queued CI; nothing to build

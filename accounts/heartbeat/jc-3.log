@@ -18,3 +18,5 @@
 2026-12-16T12:53:44Z jc-3 end red-pr-c fixed 0, closed 2, withdrawn 0
 2026-12-16T12:55:26Z jc-3 end session: NC 35.0.4 env install verified (occ maintenance:install sqlite OK); no free build lane left, coverage stack not started
 2026-12-16T13:37:29Z jc-3 start
+2026-12-16T13:38:39Z jc-3 end main-green-buildiq waiting on #2476 CI
+2026-12-16T13:39:21Z jc-3 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing red of the PRs' own)

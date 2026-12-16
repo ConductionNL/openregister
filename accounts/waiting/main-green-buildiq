@@ -1,1 +1,1 @@
-2026-12-16T11:09:55Z #2476 CI (PHPUnit legs) and #2475 merge; then Newman budget decision
+2026-12-16T13:38:39Z buildiq#2476 CI queued on runners (draft; then READY queue line); main has no fresh code-quality run since the 4 merges (2455-2459, 2473, 2475); then Newman budget decision (jc-3)
