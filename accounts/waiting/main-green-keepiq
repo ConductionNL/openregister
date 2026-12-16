@@ -1,1 +1,1 @@
-2026-12-16T09:17:16Z main CQ run 49751754258 queued since 08:17Z; keepiq#2283 (format) and #2243 (cross-spawn, refreshed) to merge
+2026-12-16T12:50:23Z main full run 49788919835 queued since 11:45Z (runner backlog); fixes #2283 (format) #2284 (gate-4) #2286 (e2e) pending merge
