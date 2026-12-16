@@ -1,1 +1,1 @@
-2026-12-16T12:06:16Z integriq#4872 draft, waits on CI (no PHPUnit locally); Dockerfile base image needs template change
+2026-12-16T14:50:23Z jc-3 integriq#4872 READY queued (no-new-red passes), waits on laptop to mark ready
