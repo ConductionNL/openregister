@@ -1,1 +1,1 @@
-2026-12-16T09:59:35Z nextcloud-vue#3597 (support dialog) to merge, then pin bumps in pipelinq dossiq stackiq portaliq launchpad; items 2 and 5 do not reproduce in the e2e harness (CnIndexPage beside CnAppNav, nav open/closed, 1440/390, both looks; quick-filter toolbar with 11 chips 1440-390): need the real app data (stackiq Omgevingen config)
+2026-12-16T10:42:21Z nextcloud-vue#3597 MERGED into development: waiting is over, next: pin bumps (pipelinq dossiq stackiq portaliq launchpad) to a development build carrying it; items 2,5 need real app data; item 7 untouched
