@@ -1,1 +1,1 @@
-2026-12-16T06:50:54Z ag-8 opened shillinq#3993 (golden) and #3994 (listener schema check); unit suite green with both
+2026-12-16T07:26:14Z ag-7 VERIFIED shillinq#3993 #3994 (unit suite 15632 OK); waits on their CI/merge
