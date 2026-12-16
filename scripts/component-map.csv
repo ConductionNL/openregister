@@ -2185,6 +2185,10 @@ Service/Capability/ToolReachResolver.php,64,Service,Configuration,Configuration/
 Service/CardDraft.php,49,Service,Integrations,Integrations/Service/CardDraft.php,0,,Integrations
 Service/Case/Interchange/CmmnExport.php,,Service,,,,,Processes
 Service/Case/Interchange/CmmnPlanWriter.php,,Service,,,,,Processes
+Service/Case/CasePlanEventsInterface.php,,Service,,,,,Processes
+Service/Case/CasePlanItemActionsInterface.php,,Service,,,,,Processes
+Service/Case/CasePlanLifecycleInterface.php,,Service,,,,,Processes
+Service/Case/CasePlanReaderInterface.php,,Service,,,,,Processes
 Service/Case/CaseAnchorReader.php,53,Service,Work,Work/Service/Case/CaseAnchorReader.php,0,,Processes
 Service/Case/CaseBusinessStateWriter.php,56,Service,Work,Work/Service/Case/CaseBusinessStateWriter.php,0,,Processes
 Service/Case/CasePlanAuthorizationService.php,117,Service,Work,Work/Service/Case/CasePlanAuthorizationService.php,0,,Processes
