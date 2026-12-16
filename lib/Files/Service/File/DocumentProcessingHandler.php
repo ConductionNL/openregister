@@ -795,15 +795,9 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * RedactionVerdictStore is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function verifyWrittenCopy(File $output, array $replacements): void {
-		try {
-			$bytes = (string)$output->getContent();
-		} catch (Throwable $ignored) {
-			$bytes = '';
-		}
-
 		$verifier = new RedactionIrreversibilityVerifier();
 		$result   = $verifier->verify(
-			bytes: $bytes,
+			bytes: self::writtenBytes(output: $output),
 			redactedValues: array_map('strval', array_keys($replacements)),
 			outputMode: RedactionOutputMode::forFileName(fileName: (string)$output->getName())
 		);
@@ -813,6 +807,21 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$this->lastVerification = RedactionVerdictStore::publicForm(verification: $result);
 		$this->redaction->records->verdicts?->record(fileId: (int)$output->getId(), verification: $result);
 	}//end verifyWrittenCopy()
+
+	/**
+	 * The bytes of a written copy, or an empty string when they cannot be read.
+	 *
+	 * @param File $output The written copy.
+	 *
+	 * @return string The copy's bytes.
+	 */
+	private static function writtenBytes(File $output): string {
+		try {
+			return (string)$output->getContent();
+		} catch (Throwable $ignored) {
+			return '';
+		}
+	}//end writtenBytes()
 
 	/**
 	 * Anonymise a standalone image: burn its decided regions into the pixels.
@@ -1417,19 +1426,34 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return PlaceholderIdTranslator::perDocument();
 		}
 
+		return $this->dossierTranslator(
+			fileIds: $fileIds,
+			logContext: ['dossier_key' => $fileKey, 'folder_id' => $folder->getId()]
+		);
+	}//end recomputeFileTranslator()
+
+	/**
+	 * The dossier translator seeded with every listed file's entity map, logged without PII.
+	 *
+	 * @param array<int>           $fileIds    The dossier's file ids (not empty).
+	 * @param array<string, mixed> $logContext The dossier key and folder id for the log line.
+	 *
+	 * @return PlaceholderIdTranslator Seeded with the dossier map.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderIdTranslator is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function dossierTranslator(array $fileIds, array $logContext): PlaceholderIdTranslator {
 		$rows = $this->redaction->entityRelationMapper->findEntityIdsByValueForFiles(fileIds: $fileIds);
 
 		$this->logDossierNumbering(
-			counts: [
-				'dossier_key' => $fileKey,
-				'folder_id' => $folder->getId(),
+			counts: $logContext + [
 				'file_count' => count($fileIds),
 				'row_count' => count($rows),
 			]
 		);
 
 		return PlaceholderIdTranslator::forDossier(rows: $rows);
-	}//end recomputeDossierTranslator()
+	}//end dossierTranslator()
 
 	/**
 	 * Log a per-dossier renumbering. PII-free diagnostic (ADR-005): ids/counts only, never value → number.
@@ -1705,13 +1729,26 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$entity->setDetector($detector);
 		}
 
-		if ($this->lastSanitization !== null) {
-			$encoded = json_encode($this->lastSanitization->jsonSerialize());
-			if (is_string($encoded) === true) {
-				$entity->setSanitization($encoded);
-			}
-		}
+		$this->setSanitizationDiagnostics(entity: $entity);
 	}//end setRunDiagnostics()
+
+	/**
+	 * Record the last sanitization report on the log row, when there is one.
+	 *
+	 * @param AnonymisationLog $entity The row.
+	 *
+	 * @return void
+	 */
+	private function setSanitizationDiagnostics(AnonymisationLog $entity): void {
+		if ($this->lastSanitization === null) {
+			return;
+		}
+
+		$encoded = json_encode($this->lastSanitization->jsonSerialize());
+		if (is_string($encoded) === true) {
+			$entity->setSanitization($encoded);
+		}
+	}//end setSanitizationDiagnostics()
 
 	/**
 	 * The version record of the detection backend in effect, as JSON, with the
@@ -2103,7 +2140,20 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		// Nextcloud closes the stream once the file is written.
 		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: fopen($tempFile, 'r'));
+		$this->logWordCopyWritten(job: $job, newFile: $newFile);
 
+		return $newFile;
+	}//end replaceInWordCopy()
+
+	/**
+	 * Log that a Word copy was written with its words replaced.
+	 *
+	 * @param DocumentReplacement $job     The replacement job.
+	 * @param File                $newFile The written copy.
+	 *
+	 * @return void
+	 */
+	private function logWordCopyWritten(DocumentReplacement $job, File $newFile): void {
 		$this->logger->debug(
 			message: '[DocumentProcessingHandler] Words replaced in Word document',
 			context: [
@@ -2114,9 +2164,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 				'replacements' => count($job->replacements),
 			]
 		);
-
-		return $newFile;
-	}//end replaceInWordCopy()
+	}//end logWordCopyWritten()
 
 	/**
 	 * Fill a local copy with the run's source: the sanitised copy when there is one, else the node itself.
@@ -2362,13 +2410,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return void
 	 */
 	private function assertPdfTextLayer(string $content): void {
-		if (preg_match('/\/Encrypt\s+\d+\s+\d+\s+R/', $content) === 1) {
-			throw new PdfAnonymisationException(
-				reason: PdfAnonymisationException::REASON_ENCRYPTED_PDF,
-				message: 'PDF is encrypted; decryption is out of scope (v1)',
-				diagnostic: ['stage' => 'input.encryption_probe']
-			);
-		}
+		self::assertPdfNotEncrypted(content: $content);
 
 		if (trim($this->extractPdfText(content: $content)) === '') {
 			throw new PdfAnonymisationException(
@@ -2378,6 +2420,25 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			);
 		}
 	}//end assertPdfTextLayer()
+
+	/**
+	 * Refuse an encrypted PDF: decryption is out of scope.
+	 *
+	 * @param string $content The PDF bytes.
+	 *
+	 * @throws PdfAnonymisationException When the PDF is encrypted.
+	 *
+	 * @return void
+	 */
+	private static function assertPdfNotEncrypted(string $content): void {
+		if (preg_match('/\/Encrypt\s+\d+\s+\d+\s+R/', $content) === 1) {
+			throw new PdfAnonymisationException(
+				reason: PdfAnonymisationException::REASON_ENCRYPTED_PDF,
+				message: 'PDF is encrypted; decryption is out of scope (v1)',
+				diagnostic: ['stage' => 'input.encryption_probe']
+			);
+		}
+	}//end assertPdfNotEncrypted()
 
 	/**
 	 * Extract the text layer of a PDF for the pre-dispatch probe.
