@@ -102,6 +102,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 class ImportHandler {
 
 	/**
+	 * The debug message that closes each schema phase, by phase.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SCHEMA_PHASE_DONE = [
+		'imported' => '[ImportHandler] Schema import process completed (TWO-PASS)',
+		'created'  => '[ImportHandler] Pass 1 completed - all schemas created',
+	];
+
+	/**
 	 * The result of an import that wrote nothing: every key present, every count zero.
 	 *
 	 * @var array<string, mixed>
@@ -3004,26 +3014,48 @@ class ImportHandler {
 		$run->slugsAndIdsMap = $this->schemaMapper->getSlugToIdMap();
 		$this->logger->debug(
 			message: '[ImportHandler] Starting TWO-PASS schema import process',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'totalSchemas' => count($run->data['components']['schemas']),
-				'schemaKeys' => array_keys($run->data['components']['schemas']),
-			]
+			context: $this->schemaComponentsContext(run: $run)
 		);
 
 		$this->importSchemasInTwoPasses(run: $run);
+		$this->logSchemaPhaseDone(run: $run, phase: 'imported');
+	}//end importSchemaComponents()
 
+	/**
+	 * The log context naming how many schema components the file carries, and their keys.
+	 *
+	 * @param ImportRun $run The import run.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function schemaComponentsContext(ImportRun $run): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'totalSchemas' => count($run->data['components']['schemas']),
+			'schemaKeys' => array_keys($run->data['components']['schemas']),
+		];
+	}//end schemaComponentsContext()
+
+	/**
+	 * Log the end of a schema phase with the count and slugs of the schemas the run holds.
+	 *
+	 * @param ImportRun $run   The import run.
+	 * @param string    $phase The phase, a key of SCHEMA_PHASE_DONE and the context key prefix.
+	 *
+	 * @return void
+	 */
+	private function logSchemaPhaseDone(ImportRun $run, string $phase): void {
 		$this->logger->debug(
-			message: '[ImportHandler] Schema import process completed (TWO-PASS)',
+			message: self::SCHEMA_PHASE_DONE[$phase],
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'importedCount' => count($run->result['schemas']),
-				'importedSchemas' => $this->schemaSlugs(schemas: $run->result['schemas']),
+				$phase.'Count' => count($run->result['schemas']),
+				$phase.'Schemas' => $this->schemaSlugs(schemas: $run->result['schemas']),
 			]
 		);
-	}//end importSchemaComponents()
+	}//end logSchemaPhaseDone()
 
 	/**
 	 * Create every schema without its references, then resolve the references in a second pass.
@@ -3070,6 +3102,21 @@ class ImportHandler {
 			message: '[ImportHandler] PASS 1: Creating all schemas without cross-reference resolution',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
+		$schemasToResolve = $this->createEverySchemaWithoutReferences(run: $run);
+		$this->rejectedSchemas->warn(run: $run);
+		$this->logSchemaPhaseDone(run: $run, phase: 'created');
+
+		return $schemasToResolve;
+	}//end createSchemasWithoutReferences()
+
+	/**
+	 * Create each schema component without references, keyed data of those still to resolve.
+	 *
+	 * @param ImportRun $run The import run.
+	 *
+	 * @return array<int|string, array> The schema data to resolve in pass 2, by component key.
+	 */
+	private function createEverySchemaWithoutReferences(ImportRun $run): array {
 		$schemasToResolve = [];
 		foreach ($run->data['components']['schemas'] as $key => $schemaData) {
 			$component = $this->schemaComponent(key: $key, schemaData: $schemaData);
@@ -3078,19 +3125,8 @@ class ImportHandler {
 			}
 		}
 
-		$this->rejectedSchemas->warn(run: $run);
-		$this->logger->debug(
-			message: '[ImportHandler] Pass 1 completed - all schemas created',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'createdCount' => count($run->result['schemas']),
-				'createdSchemas' => $this->schemaSlugs(schemas: $run->result['schemas']),
-			]
-		);
-
 		return $schemasToResolve;
-	}//end createSchemasWithoutReferences()
+	}//end createEverySchemaWithoutReferences()
 
 	/**
 	 * A schema component with its title and slug defaulted to its key.
@@ -3271,26 +3307,12 @@ class ImportHandler {
 	 */
 	private function resolveSchemaComponentReferences(ImportRun $run, ImportComponent $component): void {
 		$schemaSlug = $component->data['slug'] ?? $component->key;
-		if (($this->schemasMap[$schemaSlug] ?? null) === null) {
-			$this->logger->debug(
-				message: '[ImportHandler] Schema not found in map for Pass 2 - skipping cross-reference resolution',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaSlug' => $schemaSlug]
-			);
+		if ($this->isMissingFromSchemasMap(schemaSlug: $schemaSlug) === true) {
 			return;
 		}
 
 		try {
-			$this->logger->debug(
-				message: '[ImportHandler] Resolving cross-references for schema (Pass 2)',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaSlug' => $schemaSlug]
-			);
-			$schema = $this->reimportSchemaComponent(run: $run, component: $component);
-			// Update in map with resolved version.
-			$this->schemasMap[$schema->getSlug()] = $schema;
-			$this->logger->debug(
-				message: '[ImportHandler] Cross-references resolved for schema (Pass 2)',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'schemaSlug' => $schemaSlug, 'schemaId' => $schema->getId()]
-			);
+			$this->resolveMappedSchemaReferences(run: $run, component: $component);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[ImportHandler] Failed to resolve cross-references for schema (Pass 2)',
@@ -3298,6 +3320,48 @@ class ImportHandler {
 			);
 		}
 	}//end resolveSchemaComponentReferences()
+
+	/**
+	 * Re-import a schema pass 1 created, now with its references, and put it back in the map.
+	 *
+	 * @param ImportRun       $run       The import run.
+	 * @param ImportComponent $component The schema component.
+	 *
+	 * @return void
+	 */
+	private function resolveMappedSchemaReferences(ImportRun $run, ImportComponent $component): void {
+		$schemaSlug = $component->data['slug'] ?? $component->key;
+		$this->logger->debug(
+			message: '[ImportHandler] Resolving cross-references for schema (Pass 2)',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schemaSlug' => $schemaSlug]
+		);
+		$schema = $this->reimportSchemaComponent(run: $run, component: $component);
+		// Update in map with resolved version.
+		$this->schemasMap[$schema->getSlug()] = $schema;
+		$this->logger->debug(
+			message: '[ImportHandler] Cross-references resolved for schema (Pass 2)',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schemaSlug' => $schemaSlug, 'schemaId' => $schema->getId()]
+		);
+	}//end resolveMappedSchemaReferences()
+
+	/**
+	 * Whether pass 1 left no schema under this slug, logged as a skipped pass-2 resolution.
+	 *
+	 * @param string $schemaSlug The schema component's slug.
+	 *
+	 * @return bool True when the schemas map holds nothing for the slug.
+	 */
+	private function isMissingFromSchemasMap(string $schemaSlug): bool {
+		if (($this->schemasMap[$schemaSlug] ?? null) !== null) {
+			return false;
+		}
+
+		$this->logger->debug(
+			message: '[ImportHandler] Schema not found in map for Pass 2 - skipping cross-reference resolution',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'schemaSlug' => $schemaSlug]
+		);
+		return true;
+	}//end isMissingFromSchemasMap()
 
 	/**
 	 * Re-import one schema forced, resolving back to the EXACT schema pass 1 created.
@@ -3740,28 +3804,59 @@ class ImportHandler {
 		$run->actingUser = $this->resolveActingUser();
 		$retry = [];
 		foreach ($this->listedSeedObjects(data: $run->data) as $objectData) {
-			if (empty($objectData['@self']['slug'] ?? null) === true) {
-				$run->result['skipped']['objects']++;
-				$this->logger->warning(
-					message: '[ImportHandler] Listed object skipped: it has no @self.slug to find it by',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'app' => $run->appId, 'uuid' => ($objectData['@self']['id'] ?? null)]
-				);
+			if ($this->skipSluglessListedObject(run: $run, objectData: $objectData) === true) {
 				continue;
 			}
 
-			try {
-				$this->importListedObject(run: $run, objectData: $objectData);
-			} catch (\Throwable $e) {
-				$this->logger->debug(
-					message: '[ImportHandler] Object failed on the first pass, retried after the rest',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'objectSlug' => $objectData['@self']['slug'], 'error' => $e->getMessage()]
-				);
+			if ($this->importListedObjectFirstPass(run: $run, objectData: $objectData) === false) {
 				$retry[] = $objectData;
 			}
 		}
 
 		$this->retryListedObjects(run: $run, retry: $retry);
 	}//end importListedObjects()
+
+	/**
+	 * Skip and count a listed object without `@self.slug`: there is nothing to find it by.
+	 *
+	 * @param ImportRun            $run        The import run.
+	 * @param array<string, mixed> $objectData The listed object.
+	 *
+	 * @return bool True when the object was skipped.
+	 */
+	private function skipSluglessListedObject(ImportRun $run, array $objectData): bool {
+		if (empty($objectData['@self']['slug'] ?? null) === false) {
+			return false;
+		}
+
+		$run->result['skipped']['objects']++;
+		$this->logger->warning(
+			message: '[ImportHandler] Listed object skipped: it has no @self.slug to find it by',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'app' => $run->appId, 'uuid' => ($objectData['@self']['id'] ?? null)]
+		);
+		return true;
+	}//end skipSluglessListedObject()
+
+	/**
+	 * Import a listed object on the first pass; a failure is logged and left for the retry.
+	 *
+	 * @param ImportRun            $run        The import run.
+	 * @param array<string, mixed> $objectData The listed object.
+	 *
+	 * @return bool False when the object failed and must be retried after the rest.
+	 */
+	private function importListedObjectFirstPass(ImportRun $run, array $objectData): bool {
+		try {
+			$this->importListedObject(run: $run, objectData: $objectData);
+			return true;
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				message: '[ImportHandler] Object failed on the first pass, retried after the rest',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'objectSlug' => $objectData['@self']['slug'], 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end importListedObjectFirstPass()
 
 	/**
 	 * Import the listed objects that failed on the first pass, recording a second failure.
@@ -4241,6 +4336,22 @@ class ImportHandler {
 	private function existingListedObject(ListedSeed $seed): mixed {
 		$search = $this->listedObjectSearch(seed: $seed);
 		$results = $this->objectService->searchObjects(query: $search, _rbac: false, _multitenancy: false);
+		if ($this->loggedResultCount(results: $results) > 0) {
+			return $results[0];
+		}
+
+		$this->logNoExistingListedObject(seed: $seed);
+		return null;
+	}//end existingListedObject()
+
+	/**
+	 * How many objects a listed-object search found, logged.
+	 *
+	 * @param mixed $results The search answer: a list of objects, or anything else for none.
+	 *
+	 * @return int The number of objects found.
+	 */
+	private function loggedResultCount(mixed $results): int {
 		$resultCount = 0;
 		if (is_array($results) === true) {
 			$resultCount = count($results);
@@ -4250,13 +4361,21 @@ class ImportHandler {
 			message: "[ImportHandler] Found $resultCount results",
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
-		if ($resultCount > 0) {
-			return $results[0];
-		}
+		return $resultCount;
+	}//end loggedResultCount()
 
-		// Debug: fires once PER OBJECT during an import, and says only that
-		// the normal path was taken. The import's per-phase summaries are the
-		// info-level story.
+	/**
+	 * Log that a listed object has no stored counterpart yet, so it will be created.
+	 *
+	 * Debug: fires once PER OBJECT during an import, and says only that the
+	 * normal path was taken. The import's per-phase summaries are the
+	 * info-level story.
+	 *
+	 * @param ListedSeed $seed The listed object's target.
+	 *
+	 * @return void
+	 */
+	private function logNoExistingListedObject(ListedSeed $seed): void {
 		$this->logger->debug(
 			message: '[ImportHandler] No existing object found - will create new object',
 			context: [
@@ -4267,9 +4386,7 @@ class ImportHandler {
 				'slug' => $seed->slug,
 			]
 		);
-
-		return null;
-	}//end existingListedObject()
+	}//end logNoExistingListedObject()
 
 	/**
 	 * The search for the stored object with a listed object's register, schema and slug.

@@ -555,24 +555,49 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return $this->applyToSubject(run: $run);
 		}
 
-		$uuid = (string)$subject['object']->getUuid();
+		return $this->applyAsSystemFor(run: $run, app: $asSystemFor);
+	}//end applyTransition()
+
+	/**
+	 * Apply a transition as the system on behalf of an app, logged.
+	 *
+	 * OpenRegister's own read and update checks are skipped; the transition's guard still runs.
+	 *
+	 * @param TransitionRun $run The transition, its subject resolved as the system.
+	 * @param string        $app The app the transition runs on behalf of.
+	 *
+	 * @return ObjectEntity The transitioned object.
+	 */
+	private function applyAsSystemFor(TransitionRun $run, string $app): ObjectEntity {
 		$this->logger->info(
 			'[TransitionEngine] Transition run as the system on behalf of an app; '
 			. 'OpenRegister\'s own read and update checks were skipped, the transition\'s guard still runs.',
-			[
-				'app' => 'openregister',
-				'onBehalfOfApp' => $asSystemFor,
-				'caller' => $this->userSession->getUser()?->getUID(),
-				'uuid' => $uuid,
-				'action' => $action,
-			]
+			$this->systemRunContext(run: $run, app: $app)
 		);
 
 		return $this->writeBoundary->runningAsSystem(
-			approval: new SystemApproval(app: $asSystemFor, uuid: $uuid),
+			approval: new SystemApproval(app: $app, uuid: (string)$run->request->object->getUuid()),
 			write: fn (): ObjectEntity => $this->applyToSubject(run: $run)
 		);
-	}//end applyTransition()
+	}//end applyAsSystemFor()
+
+	/**
+	 * The log context of a transition run as the system on behalf of an app.
+	 *
+	 * @param TransitionRun $run The transition.
+	 * @param string        $app The app the transition runs on behalf of.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function systemRunContext(TransitionRun $run, string $app): array {
+		return [
+			'app' => 'openregister',
+			'onBehalfOfApp' => $app,
+			'caller' => $this->userSession->getUser()?->getUID(),
+			'uuid' => (string)$run->request->object->getUuid(),
+			'action' => $run->request->action,
+		];
+	}//end systemRunContext()
 
 	/**
 	 * The object data with the string-typed values the read decoded put back as text.
@@ -1490,39 +1515,39 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function graphCandidates(ObjectEntity $object, LifecycleGraphBlock $graph): array {
-		$field = $graph->field;
-		$graph = $graph->block;
-		$data  = $object->getObject();
-		$siblings = $this->graphSiblings(object: $object, graph: $graph);
+		$at = ['graph' => $graph->block, 'field' => $graph->field];
+		$data = $object->getObject();
+		$siblings = $this->graphSiblings(object: $object, graph: $at['graph']);
 		if ($siblings === []) {
 			return [];
 		}
 
-		$currentUuid = (string)($data[$field] ?? '');
+		$currentUuid = (string)($data[$at['field']] ?? '');
 		$currentIndex = self::siblingIndex(siblings: $siblings, uuid: $currentUuid);
 
 		// Orphaned / unset current value → recover-to-start: offer the first
 		// sibling only (design decision, Ruben 2026-07-08).
 		if ($currentIndex === null) {
-			return [$this->graphMoveCandidate(at: ['graph' => $graph, 'field' => $field], sibling: $siblings[0])];
+			return [$this->graphMoveCandidate(at: $at, sibling: $siblings[0])];
 		}
 
-		$currentData = $siblings[$currentIndex]->getObject() ?? [];
-
-		return $this->candidatesAt(
-			object: $object,
-			at: [
-				'graph' => $graph,
-				'field' => $field,
-				'siblings' => $siblings,
-				'index' => $currentIndex,
-				'uuid' => $currentUuid,
-				'data' => $data,
-				'final' => (bool)($currentData[(string)($graph['finalField'] ?? '')] ?? false),
-				'allowed' => (string)($graph['allowedMoves'] ?? ''),
-			]
-		);
+		$at += ['siblings' => $siblings, 'index' => $currentIndex, 'uuid' => $currentUuid, 'data' => $data];
+		return $this->candidatesAt(object: $object, at: self::withCurrentSiblingFlags(at: $at));
 	}//end graphCandidates()
+
+	/**
+	 * The graph position with the current sibling's final flag and allowed moves added.
+	 *
+	 * @param array<string, mixed> $at The position: graph, field, siblings, index, uuid and data.
+	 *
+	 * @return array<string, mixed> The position with `final` and `allowed`.
+	 */
+	private static function withCurrentSiblingFlags(array $at): array {
+		$currentData = $at['siblings'][$at['index']]->getObject() ?? [];
+		$at['final'] = (bool)($currentData[(string)($at['graph']['finalField'] ?? '')] ?? false);
+		$at['allowed'] = (string)($at['graph']['allowedMoves'] ?? '');
+		return $at;
+	}//end withCurrentSiblingFlags()
 
 	/**
 	 * The ordered siblings under the object's parent, or none when it has no parent reference.
