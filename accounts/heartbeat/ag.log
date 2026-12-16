@@ -751,5 +751,6 @@
 2026-12-16T07:40:34Z ag-4 start
 2026-12-16T08:01:34Z ag-4 end env-core-apps-conformance T1-T4 Talk fixes pushed to thematiq#3493
 2026-12-16T07:47:33Z ag-5 start
+2026-12-16T08:01:45Z ag-5 end cov-pw-portaliq no new test (mutation not red); stack recipe verified
 2026-12-16T07:54:47Z ag-6 start
 2026-12-16T07:55:18Z ag-6 end main-green-thematiq run still queued, waiting refreshed; build lanes learniq/portaliq/keepiq blocked or held by jc-4; no stack lane started
