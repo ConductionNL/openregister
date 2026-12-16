@@ -793,7 +793,13 @@
 2026-12-16T09:35:10Z ag-3 start
 2026-12-16T09:37:31Z ag-7 end main-green-planninq planninq#1661 READY: maintainability floor back to PASS (refactor); Newman budget reds remain
 2026-12-16T09:41:05Z ag-4 start
+2026-12-16T09:56:43Z ag-4 end env-core-apps-conformance guest error pages fixed 16->4 failures locally, pushed to feature/core-apps-fixes
 2026-12-16T09:45:13Z ag-7 end merge-c VERIFIED shillinq#3947 thematiq#3480 (promotion lint/format fixed)
 2026-12-16T09:45:53Z ag-8 end thematiq-css-consolidation #3494 goldens fixed, no new red at 1440 light
 2026-12-16T09:46:38Z ag-8 released merge-c unworked (ag-7 ran it 09:45Z; only holds dirty); run ends
 2026-12-16T09:48:02Z ag-5 start
+2026-12-16T09:54:04Z ag-5 end env-sweep-shared-r1 nextcloud-vue#3597 support dialog fix; items 2,5,7 open
+2026-12-16T09:54:59Z ag-6 start
+2026-12-16T09:59:35Z ag-5 end env-sweep-shared-r1 nextcloud-vue#3597; items 2,5 not reproducible in harness
+2026-12-16T09:57:38Z ag-6 end main-green-stackiq PRs stackiq#2797 #2798
+2026-12-16T09:59:49Z ag-5 idle after env-sweep-shared-r1; main-green-dossiq/thematiq only cancelled runs
