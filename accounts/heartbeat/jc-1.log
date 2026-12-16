@@ -5,3 +5,4 @@
 2026-12-16T06:39:21Z jc-1 end cov-pw-stackiq 2 scenarios, stackiq#2787 open (merge refused)
 2026-12-16T08:23:02Z jc-1 start
 2026-12-16T08:40:24Z jc-1 end env-core-apps-conformance verified #3493 conduction-new on own stack, only upstream image-alt red
+2026-12-16T08:41:07Z jc-1 end integriq-n1 nothing free (waits on or-mod ports); idle
