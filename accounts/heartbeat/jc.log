@@ -478,3 +478,9 @@
 2026-12-16T17:32:19Z jc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-16T17:37:06Z jc-7 end LOGIN-HEXWAVE nextcloud-vue#3600 (CnHexWaveBackground + mountHexWave, READY/MERGE PLEASE) and thematiq#3518 (draft: hex wave behind conduction-new sign-in, board well/brand column, proof in kvk-demo/state log/LOGIN-HEXWAVE/build); next: reset link + narrow origin, then pin bump after nc-vue release, launchpad banner
 2026-12-16T17:41:33Z jc-7 end LOGIN-HEXWAVE thematiq#3518 draft now has the board's brand column, card kicker, heading and the 390 origin (narrow origin pair); nextcloud-vue#3600 READY/MERGE PLEASE; open: reset link beside the password label, nc-vue pin bump after release, launchpad banner, workspace-demo pin
+2026-12-16T17:42:42Z jc-8 end main-green-keepiq keepiq#2283 vitest+format fix
+2026-12-16T17:43:53Z jc-8 end main-green-opencatalogi no PR (Newman budget-only red noted)
+2026-12-16T17:45:43Z jc-8 end merge-a ncv#2679 superseded, noted
+2026-12-16T17:46:36Z jc-8 end main-green-pipelinq nothing new (runs cancelled, PRs open)
+2026-12-16T17:47:12Z jc-8 end main-green-integriq nothing readable
+2026-12-16T17:47:12Z jc-8 run end: merge-c 12 dependabot merged + design-system#1557 conflicts resolved; launchpad#4447 (integration jobs on PHP 8.4); keepiq#2283 vitest draft-condition fix; notes on opencatalogi budget reds and ncv#2679
