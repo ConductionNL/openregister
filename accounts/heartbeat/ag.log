@@ -1194,3 +1194,5 @@
 2026-12-16T22:54:45Z ag-5 end red-pr-c fixed 2, closed 1, withdrawn 0
 2026-12-16T22:55:21Z ag-5 end red-pr-a fixed 0 (holds already cleared)
 2026-12-16T22:59:47Z ag-6 end thematiq-css-consolidation item7 gate thematiq#3526
+2026-12-16T22:56:02Z ag-5 end main-green-planninq no fix, gate-122 noted
+2026-12-16T22:56:29Z ag-5 end main-green-filinq no fix, infra reds only
