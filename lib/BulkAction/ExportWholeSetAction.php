@@ -46,6 +46,9 @@ use OCP\Files\Folder;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Service\Export\ProfileProjection;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 /**
  * The built-in whole-set export.
@@ -295,13 +298,9 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return BulkActionResult The refusal, by its rule.
 	 */
 	private function refuse(WholeSetExportRun $run, ExportRefusedException $refusal): BulkActionResult {
-		$this->writes->recorder->recordRefused(
-			profile: ($run->profile->getName() ?? ''),
-			rule: $refusal->getRule(),
-			reason: $refusal->getMessage(),
-			register: $run->registerId,
-			schema: $run->schemaId,
-			actorId: $run->actor->getUID()
+		$this->writes->recorder->recordRefusal(
+			refusal: new ExportRefusal(profile: ($run->profile->getName() ?? ''), rule: $refusal->getRule(), reason: $refusal->getMessage()),
+			scope: new ExportScope(register: $run->registerId, schema: $run->schemaId, actorId: $run->actor->getUID())
 		);
 
 		return BulkActionResult::refused($refusal->getRule());
@@ -335,14 +334,14 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return void
 	 */
 	private function recordCompleted(WholeSetExportRun $run): void {
-		$this->writes->recorder->recordCompleted(
-			profile: ($run->profile->getName() ?? ''),
-			rowCount: 1,
-			format: 'csv',
-			valueMode: ($run->profile->getValueMode() ?? ExportProfile::MODE_STORED),
-			register: $run->registerId,
-			schema: $run->schemaId,
-			actorId: $run->actor->getUID()
+		$this->writes->recorder->recordCompletion(
+			completion: new ExportCompletion(
+				profile: ($run->profile->getName() ?? ''),
+				rowCount: 1,
+				format: 'csv',
+				valueMode: ($run->profile->getValueMode() ?? ExportProfile::MODE_STORED)
+			),
+			scope: new ExportScope(register: $run->registerId, schema: $run->schemaId, actorId: $run->actor->getUID())
 		);
 	}//end recordCompleted()
 
