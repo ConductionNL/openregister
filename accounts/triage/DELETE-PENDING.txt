@@ -213,3 +213,7 @@ openregister cloud/r11-tenant-records superseded: tenant jobs already take lib/B
 openregister cloud/r11-wip-integration superseded: TenantRecords, JobRuntime and ConfiguredJobRuntime already on feature/refactoring; rest was WIP (branch-triage-or cc-7)
 openregister cloud/m08-chunk-batch superseded: the approved component map puts ChunkVectorizationBatch in lib/Files/BackgroundJob, where it already is (branch moved it to lib/Search) (branch-triage-or cc-7)
 openregister cloud/q39-concept-repository-catalog superseded: ConceptRepository already takes SchemaCatalogInterface on feature/refactoring (branch-triage-or cc-7)
+openregister cloud/k34-followup-fixes superseded: relation DOM golden renders functions as '[function]' and registerSchemaLists carries @spec exclude on feature/refactoring (branch-triage-or cc-7)
+openregister cloud/k34-schema-relation-golden-fix superseded: same fix as k34-followup-fixes, already on feature/refactoring (branch-triage-or cc-7)
+openregister cloud/k35-object-details-format superseded: prettier churn plus inlining CountListItem; main keeps ObjectRelationItem as the CountListItem wrapper (branch-triage-or cc-7)
+openregister cloud/pipelinq-1-nc-note-source superseded: CommentNoteObjectSourceProvider serves the nc-note schema from the acting user's own notes on main (branch-triage-or cc-7)
