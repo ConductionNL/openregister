@@ -1617,3 +1617,7 @@
 2026-12-16T01:46:00Z cb-3 start
 2026-12-16T01:46:57Z cb-3 end cov-pw-planninq spec fix pushed to branch, no stack built
 2026-12-16T01:52:48Z cb-4 start
+2026-12-16T01:59:46Z cb-5 start
+2026-12-16T01:59:38Z cb-4 end cov-pw-larpinq no test landed, mutation-vacuous candidate dropped
+2026-12-16T02:00:38Z cb-5 end cov-pw-integriq no code, stack not built; prior notes show remaining scenarios blocked by missing drivers
+2026-12-16T02:02:07Z cb-8 end thin-kernel-interfaces merged 10 role splits #16285-#16301 into feature/refactoring, 73 left
