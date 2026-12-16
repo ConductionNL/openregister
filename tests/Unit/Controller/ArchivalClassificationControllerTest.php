@@ -32,6 +32,7 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
+use OCA\OpenRegister\Service\Archival\RecordCategoryStores;
 use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Service\RecordUpdate;
@@ -165,8 +166,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 		return new ArchivalClassificationController(
 			request: $request,
 			categories: new RecordCategoryWrite(
-				objectReader: $this->reader,
-				objectStore: $this->objects,
+				objects: new RecordCategoryStores(reader: $this->reader, store: $this->objects),
 				schemaMapper: $schemas,
 				retention: $this->retention,
 				auditMapper: $this->audit,
