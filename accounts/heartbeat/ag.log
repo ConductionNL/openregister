@@ -730,5 +730,22 @@
 2026-12-16T07:17:36Z ag-8 end main-green-planninq waiting on main run 49738230676 (npm + phpunit reds already fixed on main)
 2026-12-16T07:20:16Z ag-8 end main-green-humaniq gates 22/53 cleared upstream, E2E left (needs stack)
 2026-12-16T07:19:51Z ag-1 start
+2026-12-16T07:22:58Z ag-7 end thematiq-inheritance gate+vitest verified, control test fixed, #3495 stays draft
 2026-12-16T07:21:40Z ag-1 end main-green-opencatalogi triaged, #3771 covers floor; no code
 2026-12-16T07:21:37Z ag-8 end main-green-portaliq no-new-red window fix; PRs wait on main E2E baseline
+2026-12-16T07:26:14Z ag-7 end main-green-shillinq VERIFIED #3993 #3994
+2026-12-16T07:24:37Z ag-8 end main-green-integriq READY integriq#4868, psl NEEDS RUBEN
+2026-12-16T07:27:02Z ag-7 end ci-consolidate plan for 2b written, lane free
+2026-12-16T07:27:02Z ag-8 end ci-consolidate pilot dossiq#10012 draft, waits on its CI
+2026-12-16T07:27:02Z ag-2 start
+2026-12-16T07:29:12Z ag-2 end or-n1 nothing free; installed Nextcloud 34 env (ENV-INSTALL ok); coverage lane cov-pw-portaliq not started (stack build exceeds remaining budget)
+2026-12-16T07:28:37Z ag-7 end ci-consolidate draft .github#1082 2b part 1
+2026-12-16T07:29:45Z ag-7 end ci-consolidate .github#1082 four legs
+2026-12-16T07:30:35Z ag-7 end ci-consolidate .github#1082 issue-triage leg
+2026-12-16T07:30:57Z ag-7 end run: coordinator, merge-c, thematiq-inheritance, main-green-shillinq, ci-consolidate
+2026-12-16T07:35:12Z ag-3 start
+2026-12-16T07:35:42Z ag-3 end env-green-thematiq-phpunit main Code Quality still pending, nothing to fix
+2026-12-16T07:36:01Z ag-3 end or-n1 nothing free
+2026-12-16T07:37:41Z ag-3 end build-keepiq keepiq#2279 opened
+2026-12-16T07:40:34Z ag-4 start
+2026-12-16T07:47:33Z ag-5 start
