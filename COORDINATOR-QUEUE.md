@@ -22132,3 +22132,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T13:25:22Z merge-a (pool jc-7) MAJOR BUMP openregister#16217 node 22->26 (exapps/flow-code-runner image) parked for Ruben
 - 2026-12-16T13:25:22Z merge-a (pool jc-7) MAJOR BUMP openregister#16215 nvidia/cuda 13.5.0->13.5.1 (docker/dolphin; patch tag, but GPU base image, not buildable here) parked for Ruben
 - 2026-12-16T13:28:17Z integriq-a5 HALTED (no unpushed work, no leases held)
+- 2026-12-16T13:32:20Z live-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
