@@ -948,3 +948,4 @@
 2026-12-16T14:29:30Z ag-7 end main-green-dossiq dossiq#10022 READY
 2026-12-16T14:27:00Z ag-2 start
 2026-12-16T14:28:48Z ag-2 end main-green-portaliq portaliq#4651 format fix
+2026-12-16T14:41:56Z ag-7 end port-stale-or-prs #16370 merged up, Architecture compare unfinished
