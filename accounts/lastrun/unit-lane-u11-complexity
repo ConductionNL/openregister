@@ -1,1 +1,1 @@
-2026-12-16T01:28:01Z ag-7 PR 16275 merged to feature/refactoring: RefusedRowNumbers::rowOf, PinnedStepOutput::itemsOf, TokenCeiling::refuses McCabe 10 -> <=6 (picker's baseline is stale vs feature/refactoring: scan units directly)
+2026-12-16T03:57:12Z cc-7 no PR: complexity picks are MagicMapper/ObjectsController/MagicSearchHandler (perf read path) or ConfigurationFlowTransfer::importFlow whose CCN 7 is nullable-type '?' tokens counted by lizard; nothing honest to cut
