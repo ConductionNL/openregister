@@ -1,1 +1,1 @@
-2026-12-16T01:00:48Z cb-4 cov-newman-1: openregister #16266 (34 assertions) and #16268 (24 assertions) merged to feature/test-coverage, mutation-checked; decidiq/larpinq not attached this run
+2026-12-16T01:35:54Z cc-1 no stack built: all build lanes done/waiting, perf/refactor opus-only, only coverage left; cov-newman-1 already mined by 15+ collections, left for an Opus/full-hour run

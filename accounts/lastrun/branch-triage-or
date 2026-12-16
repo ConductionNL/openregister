@@ -1,1 +1,1 @@
-2026-12-16T01:35:19Z cc-7 openregister list done: kernel-contract set (33) superseded by component map; Nov refactors superseded or obsolete (cherry-pick conflicts); #16278 #16280 merged
+2026-12-16T01:37:26Z ag-8 kernel-contract ports #16276 #16279 #16282 closed, superseded by the component map (cc-7 had closed the lane)

@@ -1,1 +1,1 @@
-2026-12-16T00:12:54Z cc-2 keepiq newman reach 302 -> 347 of 348 routes (4 flow folders, keepiq-api-flows 118 -> 251 req, merged into keepiq feature/test-coverage)
+2026-12-16T01:39:15Z cb-2 no stack built: cov-newman-2 apps mined (keepiq 347/348 routes, planninq leftovers need dossiq installed, dossiq flows red on sqlite); week budget 91% so no full multi-repo stack run; left for Opus/full-hour run
