@@ -810,10 +810,7 @@ class ObjectsController extends Controller implements
 		$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
 		$pairs       = $this->crossTablePairs(targets: $targets, magicMapper: $magicMapper);
 		if (empty($pairs) === true) {
-			return new JSONResponse(
-				data: ['message' => 'No valid magic-mapped register+schema combinations found', 'results' => [], 'total' => 0],
-				statusCode: 404
-			);
+			return $this->noCrossTablePairsResponse();
 		}
 
 		// DOELBINDING, BEFORE ANY ROW IS FETCHED.
@@ -833,19 +830,60 @@ class ObjectsController extends Controller implements
 			return $refusal;
 		}
 
-		$query   = $this->crossTableQuery(objectService: $objectService);
-		$results = $magicMapper->searchAcrossMultipleTables(query: $query, registerSchemaPairs: $pairs);
-		$rows    = $this->crossTableRows(results: $results, query: $query);
+		$found = $this->crossTableFound(pairs: $pairs, objectService: $objectService);
+
+		return new JSONResponse(data: $this->crossTableResponseData(found: $found, targets: $targets));
+	}//end crossTableSearch()
+
+	/**
+	 * The 404 for a cross-table search none of whose register+schema pairs is magic-mapped.
+	 *
+	 * @return JSONResponse The empty result with its message.
+	 */
+	private function noCrossTablePairsResponse(): JSONResponse {
+		return new JSONResponse(
+			data: ['message' => 'No valid magic-mapped register+schema combinations found', 'results' => [], 'total' => 0],
+			statusCode: 404
+		);
+	}//end noCrossTablePairsResponse()
+
+	/**
+	 * Run the cross-table search over the pairs and read its page and total.
+	 *
+	 * @param array<int, array{register: mixed, schema: mixed}> $pairs         The admitted register+schema pairs.
+	 * @param ObjectOperationsInterface                          $objectService Object service for resolution.
+	 *
+	 * @return array{query: array<string, mixed>, rows: array<int, mixed>, total: int|null, tableCount: int} What was found.
+	 */
+	private function crossTableFound(array $pairs, ObjectOperationsInterface $objectService): array {
+		$magicMapper = $this->container->get(MagicMapperInterface::class);
+		$query       = $this->crossTableQuery(objectService: $objectService);
+		$results     = $magicMapper->searchAcrossMultipleTables(query: $query, registerSchemaPairs: $pairs);
 
 		// PERF-10: allow callers to skip the total when not needed. The total is
 		// every match across the tables, counted by the mapper on the search's
 		// own path, never the size of this page (a pager would show one page).
-		$total = $this->crossTableTotal(magicMapper: $magicMapper, query: $query, pairs: $pairs);
+		return [
+			'query'      => $query,
+			'rows'       => $this->crossTableRows(results: $results, query: $query),
+			'total'      => $this->crossTableTotal(magicMapper: $magicMapper, query: $query, pairs: $pairs),
+			'tableCount' => count($pairs),
+		];
+	}//end crossTableFound()
 
-		$responseData = ['results' => $rows] + $this->crossTablePagination(query: $query, total: $total) + [
+	/**
+	 * The cross-table response body: the rows, the pager and the source report.
+	 *
+	 * @param array{query: array<string, mixed>, rows: array<int, mixed>, total: int|null, tableCount: int} $found What the search found.
+	 * @param CrossTableTargets $targets The register and schema ids/slugs searched.
+	 *
+	 * @return array<string, mixed> The response data.
+	 */
+	private function crossTableResponseData(array $found, CrossTableTargets $targets): array {
+		$responseData = ['results' => $found['rows']] + $this->crossTablePagination(query: $found['query'], total: $found['total']) + [
 			'@self' => [
 				'source'         => 'cross_table_magic_mapper',
-				'table_count'    => count($pairs),
+				'table_count'    => $found['tableCount'],
 				'register_count' => count($targets->registers),
 				'schema_count'   => count($targets->schemas),
 			],
@@ -853,12 +891,12 @@ class ObjectsController extends Controller implements
 
 		// The `_recent` lens report, as on the single-schema list
 		// (`recently-opened-means-opened`). Present only when asked.
-		if (is_array($query['_recentLens'] ?? null) === true) {
-			$responseData['@self']['lenses']['recent'] = $query['_recentLens'];
+		if (is_array($found['query']['_recentLens'] ?? null) === true) {
+			$responseData['@self']['lenses']['recent'] = $found['query']['_recentLens'];
 		}
 
-		return new JSONResponse(data: $responseData);
-	}//end crossTableSearch()
+		return $responseData;
+	}//end crossTableResponseData()
 
 	/**
 	 * The first purpose refusal among the cross-table pairs, if any.
@@ -3566,18 +3604,30 @@ class ObjectsController extends Controller implements
 	 */
 	private function idByKey(array $path, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): string|JSONResponse {
 		try {
-			$resolved = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $path[0], schema: $path[1]), objectService: $objectService);
+			$target = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $path[0], schema: $path[1]), objectService: $objectService);
 		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
 			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$identity = $keys->identityOf(schema: $resolved['schemaEntity']);
-		if ($identity === null) {
+		$target['identity'] = $keys->identityOf(schema: $target['schemaEntity']);
+		if ($target['identity'] === null) {
 			return new JSONResponse(data: ['message' => 'This schema declares no identity, so its objects have no key.'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$values = $this->keyQuery();
-		$missing = $keys->missing(identity: $identity, values: $values);
+		return $this->idForIdentity(target: $target, keys: $keys);
+	}//end idByKey()
+
+	/**
+	 * The uuid the query string's identity values point at in a resolved register and schema.
+	 *
+	 * @param array{registerEntity: mixed, schemaEntity: mixed, identity: mixed} $target The resolved register, schema and identity.
+	 * @param ObjectKeyResolver                                                   $keys   Resolves the identity values.
+	 *
+	 * @return string|JSONResponse The uuid, or the refusal (400 missing value, 404 no match, 409 several).
+	 */
+	private function idForIdentity(array $target, ObjectKeyResolver $keys): string|JSONResponse {
+		$values  = $this->keyQuery();
+		$missing = $keys->missing(identity: $target['identity'], values: $values);
 		if ($missing !== []) {
 			return new JSONResponse(
 				data: ['message' => 'The key needs a value for: ' . implode(', ', $missing) . '.', 'missing' => $missing],
@@ -3585,8 +3635,19 @@ class ObjectsController extends Controller implements
 			);
 		}
 
-		$uuids = $keys->resolve(register: $resolved['registerEntity'], schema: $resolved['schemaEntity'], values: $values);
+		return $this->keyMatchAnswer(
+			uuids: $keys->resolve(register: $target['registerEntity'], schema: $target['schemaEntity'], values: $values)
+		);
+	}//end idForIdentity()
 
+	/**
+	 * The answer for the uuids a key matched: the one uuid, or 404 for none and 409 for several.
+	 *
+	 * @param array<int, string> $uuids The matching uuids.
+	 *
+	 * @return string|JSONResponse The uuid, or the refusal.
+	 */
+	private function keyMatchAnswer(array $uuids): string|JSONResponse {
 		return match (count($uuids)) {
 			0 => new JSONResponse(data: ['message' => 'No object has this key.'], statusCode: Http::STATUS_NOT_FOUND),
 			1 => $uuids[0],
@@ -3595,7 +3656,7 @@ class ObjectsController extends Controller implements
 				statusCode: Http::STATUS_CONFLICT
 			),
 		};
-	}//end idByKey()
+	}//end keyMatchAnswer()
 
 	/**
 	 * The request's query-string parameters.
@@ -8049,32 +8110,56 @@ class ObjectsController extends Controller implements
 		string $schema,
 		ObjectOperationsInterface $objectService,
 	): JSONResponse {
-		$purposeRefusal = $this->purposeRefusalForRoute(table: new RegisterSchemaRef(register: $register, schema: $schema), objectService: $objectService);
-		if ($purposeRefusal !== null) {
-			return $purposeRefusal;
-		}
-
-		$rbac = ($this->isCurrentUserAdmin() === false);
-		$objectEntity = $this->readableObject(
+		$objectEntity = $this->referencedByHinge(
 			ref: new ObjectRef(register: $register, schema: $schema, id: $id),
-			objectService: $objectService,
-			rbac: $rbac
+			objectService: $objectService
 		);
 		if ($objectEntity instanceof JSONResponse) {
 			return $objectEntity;
 		}
 
+		return new JSONResponse(data: $this->referencingGroups(object: $objectEntity));
+	}//end referencedBy()
+
+	/**
+	 * The hinge object for the referenced-by view, or the refusal: the schema's
+	 * purpose binding first, then the object read under the caller's access.
+	 *
+	 * @param ObjectRef                 $ref           The register, schema and id from the route.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return ObjectEntity|JSONResponse The hinge object, or the refusal.
+	 */
+	private function referencedByHinge(ObjectRef $ref, ObjectOperationsInterface $objectService): ObjectEntity|JSONResponse {
+		$table          = new RegisterSchemaRef(register: $ref->register, schema: $ref->schema);
+		$purposeRefusal = $this->purposeRefusalForRoute(table: $table, objectService: $objectService);
+		if ($purposeRefusal !== null) {
+			return $purposeRefusal;
+		}
+
+		return $this->readableObject(ref: $ref, objectService: $objectService, rbac: ($this->isCurrentUserAdmin() === false));
+	}//end referencedByHinge()
+
+	/**
+	 * The referencing groups for a hinge object, read with the request's own query.
+	 *
+	 * The caller's access is applied inside the query unless the caller is an admin.
+	 *
+	 * @param ObjectEntity $object The hinge object, already read under the caller's access.
+	 *
+	 * @return array<string, mixed> The grouped reverse view.
+	 */
+	private function referencingGroups(ObjectEntity $object): array {
+		$rbac  = ($this->isCurrentUserAdmin() === false);
 		$query = $this->request->getParams();
 		unset($query['id'], $query['register'], $query['schema'], $query['_route']);
 
-		return new JSONResponse(
-			data: $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
-				object: $objectEntity,
-				query: $query,
-				_rbac: $rbac
-			)
+		return $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
+			object: $object,
+			query: $query,
+			_rbac: $rbac
 		);
-	}//end referencedBy()
+	}//end referencingGroups()
 
 	/**
 	 * Read this object's map features, its own and the ones it inherits.
