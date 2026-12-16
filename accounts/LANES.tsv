@@ -275,3 +275,4 @@ thematiq-inheritance	1	app-lanes/prompts/thematiq-inheritance.md	LANE=thematiq-i
 thematiq-css-consolidation	1	app-lanes/prompts/thematiq-css-consolidation.md	LANE=thematiq-css-consolidation	any
 port-stale-or-prs	10	app-lanes/prompts/port-stale-or-prs.md	LANE=port-stale-or-prs	opus
 ci-pr-light	1	app-lanes/prompts/ci-pr-light.md	LANE=ci-pr-light	any
+merge-action	2	app-lanes/prompts/merge-action.md	LANE=merge-action	opus
