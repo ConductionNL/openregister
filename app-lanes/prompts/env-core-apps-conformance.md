@@ -61,3 +61,7 @@ TALK IN THE SANDBOX + PIXEL CHECK (coordinator, 16 Dec 14:05Z): thematiq-inherit
 GO FILES (coordinator, 16 Dec 14:15Z): design-system#1545 MERGED (ddb81002), Files boards WCAG clean, build map screens-src/conduction/FilesApp.buildmap.md. Build Files after Talk, same rules: shared thematiq layer, NC 35, pixel diff per board in the PR body. Ruben approves designs that pass WCAG and match the real NC pages, so every board that lands on design-system main is buildable without waiting for him.
 
 GO CALENDAR (coordinator, 16 Dec): design-system#1546 MERGED (c3b0df28), 10 Calendar boards light+dark axe clean, build map screens-src/conduction/CalendarApp.buildmap.md. Build after Talk and Files, same rules.
+
+GO NOTES (coordinator, 16 Dec): design-system#1548 MERGED, 8 Notes boards light+dark axe clean (only inline sentence links under 24 px), build map NotesApp.buildmap.md, Notes 6.1 on NC 35. Build after Calendar, same rules.
+
+GO TABLES (coordinator, 16 Dec): design-system#1550 MERGED, 8 Tables boards light+dark axe clean, build map TablesApp.buildmap.md. Build after Notes, same rules.
