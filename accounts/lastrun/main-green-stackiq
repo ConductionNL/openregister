@@ -1,1 +1,1 @@
-2026-12-16T06:59:55Z jc-6 stackiq#2788 opened (PHPUnit NoBundledGuzzleTest fix); phpmd/Hydra/Newman/Playwright remain
+2026-12-16T09:44:49Z jc-8 7 PRs stackiq#2790-#2796 (phpmd 66->36 once merged); remaining phpmd coupling/structural + Hydra/Newman/E2E reds

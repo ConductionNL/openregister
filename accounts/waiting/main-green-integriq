@@ -1,1 +1,1 @@
-2026-12-16T07:24:37Z integriq#4868 merge and main run 49733372213; Security (composer) psl needs Ruben (PHP 8.4 minimum)
+2026-12-16T09:48:24Z integriq#4870 (format, non-draft) merge, then main run; phpmd/composer psl(PHP 8.4)/Newman/E2E reds remain
