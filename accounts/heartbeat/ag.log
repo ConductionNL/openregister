@@ -1089,3 +1089,16 @@
 2026-12-16T19:33:39Z ag-7 end build-core-a released untouched (no time for a stack), next steps in lastrun
 2026-12-16T19:34:49Z ag-3 start
 2026-12-16T20:06:18Z ag-3 end build-core-a Files tabs fixed (#3513 draft), Calendar first increment (#3522 draft)
+2026-12-16T19:40:15Z ag-4 start
+2026-12-16T19:40:40Z ag-4 end main-green-launchpad no new work, PRs pending, run queued
+2026-12-16T19:40:50Z ag-4 end main-green-humaniq no new work, PR 1587 open, run queued
+2026-12-16T19:40:59Z ag-4 idle (main-green lanes wait on queued CI, build-keepiq nothing buildable)
+2026-12-16T19:48:03Z ag-5 start
+2026-12-16T19:48:58Z ag-5 end main-green-decidiq waiting on queued main run
+2026-12-16T19:50:06Z ag-8 end port-stale-or-prs #16370/#16381 READY, merge push blocked by auto mode
+2026-12-16T19:55:09Z ag-6 start
+2026-12-16T19:55:51Z ag-6 end main-green-keepiq waiting on keepiq#2283 CI
+2026-12-16T19:56:36Z ag-6 end main-green-larpinq triage only
+2026-12-16T19:57:42Z ag-6 end php84-launchpad READY queued launchpad#4440
+2026-12-16T20:02:15Z ag-7 start
+2026-12-16T20:02:53Z ag-7 end coordinator decided 1 QUESTION, accounts unchanged

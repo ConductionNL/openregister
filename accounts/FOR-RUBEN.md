@@ -42,3 +42,5 @@
 - 2026-12-16T15:34:44Z pre-pool routine ovf-a5 trig_01A35rncQb4gLgXMMySY65uv (acct5, :33) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it.
 - 2026-12-16T16:28:39Z pre-pool routine integriq-a5 trig_01CMWxEvf9yk7AT86c98dw1H (acct5, :27) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it.
 - 2026-12-16T19:28:46Z DONE: integriq-a5 routine trig_01CMWxEvf9yk7AT86c98dw1H paused by its own halted run (answers the 16:28:39Z line above).
+- 2026-12-16T19:51:55Z DONE: cov-pw-5 routine trig_015EEjqnSUME5zE7hs3snTgt paused by its own halted run (answers the 06:03:23Z line 32 above).
+- 2026-12-16T20:02:53Z integriq: issues #2106 #2107 #2110 (rjzondervan) are fixed in code on main but still open; close them if you agree (coordinator 20:0xZ, integriq-n1).

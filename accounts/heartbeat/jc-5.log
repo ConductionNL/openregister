@@ -15,3 +15,8 @@
 2026-12-16T17:54:33Z jc-5 start
 2026-12-16T18:45:37Z jc-5 end build-core-b Deck thematiq#3520 draft, vitest+stylelint green, per-board pixel table open
 2026-12-16T18:54:52Z jc-5 start
+2026-12-16T19:33:16Z jc-5 end build-core-b Deck#3520 + Tables#3517 pixel tables and fixes pushed, both still draft
+2026-12-16T19:35:17Z jc-5 end build-core-b Deck#3520 + Tables#3517 pixel tables and fixes pushed, both still draft
+2026-12-16T19:54:26Z jc-5 start
+2026-12-16T19:55:14Z jc-5 end main-green-learniq waiting on queued main CI
+2026-12-16T19:56:29Z jc-5 end main-green-larpinq Newman budget exceptions on larpinq#1366, waits on CI
