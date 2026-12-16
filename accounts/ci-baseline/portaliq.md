@@ -7,3 +7,4 @@
 - Not yet looked at: Hydra Gates list, Frontend Check (format) file list, PHPUnit leg cause, Newman functional failure.
 - Local setup that worked: composer-local route from accounts/WORKER.md; vendor/bin/phpmd, phpcs, phpunit (`-c phpunit-unit.xml --no-coverage`) all run.
 - 2026-12-16 ag-2: Frontend format now only 5 files; fixed in portaliq#4651. Still red/unread: phpmd (83 left), Hydra Gates, PHPUnit, Newman.
+- 2026-12-16T18:28:58Z ag-1: main code-quality PHPUnit is green in the last completed run; red = phpmd, format (fixed in #4651), Hydra Gates (14), Newman. Local hydra-gates --full: gate 60 = ViewGridOutline missing in src/icons.js, fixed on #4651 (cb f. commit). Gate 40's 3 inputs (MarkdownField textarea, 2 checkboxes in IntakeFormBlock/SchemaField) are labelled by their parent form via id; checker cannot see it, not changed. Left: 7/16/26/46/49/51/101/119/122/123, Newman, phpmd.
