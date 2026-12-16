@@ -1,1 +1,1 @@
-2026-12-16T11:20:25Z jc-6 PR filinq#2913 (non-draft), PHP 8.4 + symfony/cache 8.1.15
+filinq#2913 (PHP 8.4, opened 11:20Z by another run) covers it; jc-4 local work duplicate, not pushed. Missing there: README 8.3+ lines (106, 204)
