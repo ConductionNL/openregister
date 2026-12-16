@@ -709,3 +709,4 @@
 2026-12-16T06:40:13Z ag-7 end boards-conduction-header PR design-system#1530
 2026-12-16T06:40:13Z ag-8 end merge-a VERIFIED ncvue#3595
 2026-12-16T06:40:48Z ag-7 run ends: coordinator, merge-c, merge-b x2, merge-a, env-green-thematiq-quality, env-portal-overview-r4, main-green-launchpad, main-green-shillinq, boards-conduction-header (done); or-phpunit-failures rechecked (waiting)
+2026-12-16T06:50:40Z ag-4 end cov-pw-integriq stack up; scenarios found stale (retired index page), no PR
