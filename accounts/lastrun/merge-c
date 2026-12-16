@@ -1,1 +1,1 @@
-2026-12-16T11:52:28Z jc-8 fixed own Security(composer) red on shillinq#3999 buildiq#2472 thematiq#3500 opencatalogi#3775 (remaining symfony advisories); no conflicting PRs to fix
+2026-12-16T12:30:41Z ag-8 3 thematiq conflicts resolved and VERIFIED (#3497 #3501 #3502); stale release PRs and #3504 noted
