@@ -33,3 +33,4 @@
 - 2026-12-16T07:32:33Z pre-pool routine live-a5 trig_016FUvMuXCSA2jgLYeZok2uf (acct5, :31) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it.
 - 2026-12-16T08:49:03Z or-mod-builder-4 (line above, id was missing) is trig_01RSzAUmzGmXPN7rjmYfbmP1; still fires hourly and only logs HALTED. Pause it on its account; nothing waits on it. [skip ci]
 - 2026-12-16T09:20:19Z pre-pool routine or-mod-builder-2 trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly and only logs HALTED. Pause it on its account; nothing waits on it. [skip ci]
+- 2026-12-16T10:26:29Z needed for the merge Action (lane merge-action): a secret POOL_MERGE_TOKEN in ConductionNL/.github. Either a fine-grained token of your account (org admin, so it can bypass the main rulesets) with Contents + Pull requests read/write on all ConductionNL repos, or a small GitHub App you add as a bypass actor on the main rulesets. Until then merging runs from the laptop round.

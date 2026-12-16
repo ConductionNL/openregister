@@ -338,6 +338,7 @@
 2026-12-16T09:23:58Z jc-1 start
 2026-12-16T09:24:33Z jc-1 end main-green-humaniq main run 49751849606 all green but E2E in progress; waiting
 2026-12-16T09:31:51Z jc-2 start
+2026-12-16T10:00:26Z jc-2 end cov-pw-opencatalogi opencatalogi#3774 merged, 2 UI scenarios + dialog covered; integriq-3 released (no UI scenarios left)
 2026-12-16T09:35:32Z jc-7 end merge-b verified 5 after merging main in, 1 superseded closed, launchpad#4185 -> #4437
 2026-12-16T09:42:25Z jc-1 end cov-pw-pipelinq 4 thin e2e scenarios made real, merged to feature/test-coverage; Refresh button spinner/disabled gap noted
 2026-12-16T09:44:49Z jc-8 end main-green-stackiq 7 phpmd PRs stackiq#2790-#2796 (66->36 when merged)
@@ -346,3 +347,13 @@
 2026-12-16T09:51:42Z jc-8 end merge-a VERIFIED openregister#16366
 2026-12-16T09:54:10Z jc-5 start
 2026-12-16T09:56:06Z jc-1 end cov-pw-pipelinq-2 3 lead-line scenarios covered, merged; gaps logged
+2026-12-16T10:08:51Z jc-7 start
+2026-12-16T10:14:44Z jc-7 end merge-c verified larpinq#1360, closed learniq#3423, re-ran 2 promotions
+2026-12-16T10:14:09Z jc-8 start
+2026-12-16T10:37:38Z jc-8 end ci-pr-light opened .github#1084
+2026-12-16T10:28:57Z jc-7 end main-green-filinq READY #2909 #2910 #2911, gate-106 QUESTION
+2026-12-16T10:23:05Z jc-1 start
+2026-12-16T10:31:06Z jc-7 end merge-action .github#1083 opened (MERGE PLEASE Ruben)
+2026-12-16T10:37:54Z jc-7 end main-green-versioniq READY #1115
+2026-12-16T10:34:15Z jc-5 end thematiq-css-consolidation item 1 #3494 verified (core-apps no diff vs main), READY queued
+2026-12-16T10:38:18Z jc-8 start

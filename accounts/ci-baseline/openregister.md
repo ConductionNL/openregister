@@ -71,3 +71,6 @@ Reproduced locally on main 59f11a30 (composer-local route, PHP 8.3.37):
 - 2026-12-16T03:28:07Z cb-8 (PR watch): openregister#15982 #15983 #15984 #15985 #15986 all MERGED 03:27Z. Still open on main: RouteTableIsUniqueTest + RecordCategoryWrite Compliance->Core edges (archival classification route owner, QUESTION queued), modularity_check baseline (3 Kernel contracts newly exposed), PHPUnit shard 3 hits the job time limit on every branch (~29 min, rebalance shards or raise timeout), Newman double-load fatal (ObjectsControllerRequestParamsGoldenTest declared twice in /tmp/ortest), stale live-NC tests/Db and tests/Service integration tests.
 
 - 2026-12-16T03:28:14Z cc-2: openregister#16002 MERGED (url ceiling test memory fix). Lane main-green-openregister can resume; the other fix PRs and the stale tests/Service and Api Tests reds are still open.
+
+# main-green-openregister (ag-1, 2026-12-16T10:20:44Z)
+- openregister#16367 (non-draft, ready): Modularity ratchet red on main = stale tools/sig/deptrac/areas.yaml; regenerated, --check rc 0, deptrac tool tests pass.
