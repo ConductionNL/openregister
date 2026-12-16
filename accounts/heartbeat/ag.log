@@ -861,3 +861,4 @@
 2026-12-16T11:55:23Z ag-6 start
 2026-12-16T11:55:56Z ag-6 end main-green-openregister waiting on #16373, main runs cancelled/queued
 2026-12-16T12:00:54Z ag-6 end main-green-humaniq no fix, needs stack for 12 E2E reds, see lastrun
+2026-12-16T12:12:46Z ag-5 end php84-versioniq versioniq#1122
