@@ -1,1 +1,1 @@
-2026-12-14T14:03:40Z cc-5 no stack built; reviewed log, remaining scenarios unreachable in UI (no mounted manifest page); marked waiting, no PR
+2026-12-16T02:00:38Z cb-5 no work done: read the last three integriq passes, whose notes say every remaining UI scenario lacks a driver or hits an app defect, and stopped before building a stack (cb week 92%). Needs a decision on those excludes or defects

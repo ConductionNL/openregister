@@ -1,0 +1,1 @@
+2026-12-16T00:19:00Z .github#1063 (ShellCheck fix, green, MERGE PLEASE) still open; #1068 #1069 red only on ShellCheck+mirror until it merges, then merge main into both (cc-7)

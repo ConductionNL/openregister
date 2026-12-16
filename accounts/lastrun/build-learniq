@@ -1,1 +1,1 @@
-2026-12-14T15:56:42Z cc-4 rechecked: only open change publish-and-sign-as-object-actions, still blocked on external
+2026-12-15T23:38:27Z cc-7 recheck: only 5.2 (publish-and-sign-as-object-actions, remove deprecated routes one release later) left; latest release still pre-release v0.4.0-dev.20261215183103; nothing buildable

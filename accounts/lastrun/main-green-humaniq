@@ -1,1 +1,1 @@
-2026-12-14T23:51:42Z cc-8 humaniq#1558 gate-58 networkidle; left gate-7/16/22/53/122 + Newman/Playwright
+2026-12-16T00:38:56Z cc-8 opened humaniq#1576 (PHPUnit risky: @uses ShellRegistrations) and #1577 (gate-122 ctor 6->5, gate-16 @spec) MERGE PLEASE; #1572 still open; gate-22/53 and Playwright left

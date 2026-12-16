@@ -8,3 +8,15 @@ Main run 49374920347 (783fb87, after #1555): psalm, phpstan, phpmd, all PHPUnit 
 
 ## cc-2 2026-12-14T21:49:41Z
 humaniq#1557 (MERGE PLEASE): gate-46 (stub @spec -> exclude form), gate-51 (LeaveRequest.decisions[] descriptions), gate-60 (7 icons registered in src/icons.js); verified locally with run-hydra-gates.sh --full. Still open: gate-7 (AttendanceClockController::close, ThirdPartyReportController::statements need a per-object ownership check, not a 401 preamble), gate-16, gate-22/53 (need ajv, vendored schema behind), gate-122, Playwright specs.
+
+## 2026-12-15T02:26:38Z cb-7
+- gate-7: humaniq#1559 fixes ThirdPartyReportController::statements (real gap: no administration check). AttendanceClockController::close left: the record is read asCaller and the sluiten transition keeps OR's update check; making the gate see it needs either a gate-side recognition of RecordStore asCaller reads or a real controller-level rule (only own day or editor), which is a product call on who may close a day.
+
+## 2026-12-15T13:28:55Z cb-7
+- Main run 49517323793 (08089788): red eslint, phpmd, check:l10n, check:schema-l10n (all in humaniq#1565), PHPUnit NC32/33 pgsql (one test, fixed in humaniq#1566), Hydra Gates, Newman, Playwright (stack-bound, as before).
+
+## 2026-12-16T00:38:56Z cc-8
+- Main run 49631819757 (3c3f31f) read. Red: eslint (humaniq#1572, open), PHPUnit NC32/33 pgsql, Hydra Gates 16/22/53/122, Playwright.
+- PHPUnit pgsql legs: 5483 tests pass; red only on 2 risky tests under failOnRisky (ConnectionReporterTest, FleetAppIdResolutionTest): their class_exists() misses run the OpenRegister class loader an earlier test's ShellRegistrations::register() installed. humaniq#1576 adds @uses ShellRegistrations. MERGE PLEASE.
+- gate-122: AttendanceTodayService::__construct 6 params (IL10N from #1514); gate-16: RosterAssignmentProjectionService::projectShift no @spec. humaniq#1577 fixes both, verified with the .github hydra-gates helpers against origin/development (0 findings, count=0). MERGE PLEASE.
+- Left: gate-22/53 (manifest vs vendored schema), Playwright (stack-bound).

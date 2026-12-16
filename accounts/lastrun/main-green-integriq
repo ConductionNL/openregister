@@ -1,1 +1,1 @@
-2026-12-15T00:47:04Z cb-3 integriq#4847/#4853/#4854 still open, CI running; no new fix possible without cloning big repo, lane waits
+2026-12-16T00:57:11Z cc-4 main-green-integriq: 6 fix PRs waiting on merge; composer psl advisory cannot be cleared by lock update (abandoned pkg); no code

@@ -69,3 +69,8 @@
 - 2026-12-14T14:21:12Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held. [skip ci]
 - 2026-12-14T15:21:14Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held.
 - 2026-12-14T16:21:06Z HALTED (dossiq-d1, dany): APP-LANE-START HALT still in force. No unpushed work, no leases held.
+- 2026-12-15T09:34:26Z dossiq-d1 (pool cb-1): own scope empty, inputs unchanged since 08:46Z. Waiting file written.
+- 2026-12-15T16:48:57Z dossiq-d1 (pool ag-5): product gaps 1 and 2 already fixed on main; 3-5 need a live Nextcloud stack to verify. Waiting file written.
+- 2026-12-15T20:53:28Z dossiq-d1 (pool cb-4): own scope empty, inputs unchanged since 16:48Z; gaps 3-5 need a live stack. Waiting refreshed.
+- 2026-12-15T20:53:28Z dossiq-d1 (pool cb-4): own scope empty, inputs unchanged since 16:48Z; gaps 3-5 need a live stack. Waiting refreshed.
+- 2026-12-16T01:20:01Z dossiq-d1 (pool cc-7): product gaps 3-5 verified on main d6648f65 by code, no code needed: 3 CaseLifecycleMenuDialog missingNote names the missing result; 4 case-stages blueprint?case= fills reachedAt and CnStagesWidget draws dateField; 5 case-status-quick cell widget (REQ-CM-05). Gaps 1-2 fixed earlier. Own scope empty. No PR.

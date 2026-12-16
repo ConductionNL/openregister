@@ -1,1 +1,1 @@
-2026-12-14T23:44:51Z cc-1 main-green-learniq: blocked on composer auth, no code change
+2026-12-16T02:18:01Z jc-5 learniq#3460 phpmd ShortVariable 8->0; #3459 VERIFIED; rest of phpmd (StaticAccess 125, Coupling 51, ExcessiveClassComplexity 19) is design work

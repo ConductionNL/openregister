@@ -1,1 +1,1 @@
-2026-12-14T13:20:16Z cb-6 learniq#3409 course-package-share-blockers.spec.ts (3 course-management scenarios, merged into feature/test-coverage; red under 2 gate mutations)
+2026-12-16T00:51:32Z ag-2 learniq#3456 (drafts-are-neither-reviewed-nor-reviewers) and #3457 (a-reviewer-completes-an-assigned-peerreview) merged into feature/test-coverage, both red under mutation; stack ~15 min; finding: a pupil reviewer's marking page shows no rubric card (admin does); sqlite 'database is locked' on allocate with 8 php -S workers, 2 workers fine

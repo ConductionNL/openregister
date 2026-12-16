@@ -2,3 +2,8 @@
 - Read main run 49313137324 (latest completed with jobs; 18:16Z runs cancelled). Red: eslint, phpcs, phpmd, psalm, phpstan, Hydra Gates, check:schema-l10n (dossiq#9962), format (dossiq#9964 merged), check:debt-ratchet, Quality Report.
 - phpcs: 3 line-length errors -> dossiq#9965. eslint: 2 errors -> dossiq#9966.
 - Next: psalm (exit 255 per COMMON.md), phpstan, phpmd, check:debt-ratchet (+2 eslint disables, +5 phpmd, +3 phpunit skips, +3 psalm per cb-5), Hydra gates (24 after gate-4). vendor cached at ~/w/vendor-dossiq-88f52488a87e only in this sandbox.
+
+## 2026-12-15T07:32:10Z cb-8
+- Read run 49364475615 PHPUnit (stable35/8.3): 16 failures. Opened dossiq#9985 (MERGE PLEASE) for 3 of them. GenericDashboardController stub: OR main constructor takes 5 args. RoleActsTest: the regex did not match prettier-wrapped t() calls. ApplicationTest: boot now subscribes AddContentSecurityPolicyEvent instead of calling addDefaultPolicy. Not run locally: composer did not finish through the proxy.
+- Left: CaseTypeRightsEnforcedAccessTest x13. It needs vendor/doctrine/dbal in the sibling openregister checkout; CI clones openregister without composer install, so this needs a shared-workflow change or a test that loads dbal another way. Also left: phpmd structural, Hydra gates, e2e.
+- 2026-12-15T07:32:53Z cb-8 lost the lease race to cb-1. Untried idea for CaseTypeRightsEnforcedAccessTest: in CI the app is at server/apps/dossiq, and Nextcloud's server/3rdparty/doctrine/dbal/src is the DBAL that OpenRegister actually runs on. The test (or SiblingOpenRegister) could fall back to that path when the sibling vendor/ is missing. Not built.

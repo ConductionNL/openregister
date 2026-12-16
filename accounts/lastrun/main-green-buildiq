@@ -1,1 +1,1 @@
-2026-12-15T00:26:38Z cb-7 buildiq#2437-#2441 held by stale PR-only checks; main merged in, re-VERIFIED; main lint and exporter-e2e green
+2026-12-15T19:41:53Z cb-8 main 4e763bda failures all covered by open PRs; all blocked by the PR-skipped quality job until #2442 is bypass-merged (queued NOTE)

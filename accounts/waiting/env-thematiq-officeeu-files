@@ -1,1 +1,0 @@
-2026-12-14T15:13:34Z thematiq#3408 open (CSS part built). Remaining EuResidencyNote, ProductChip and Sharing/Versions detail need new markup in the Files sidebar (a Files-app JS extension), which CSS-only thematiq cannot add and a cloud worker cannot render to verify. Needs coordinator: merge #3408, then decide where the extension lives

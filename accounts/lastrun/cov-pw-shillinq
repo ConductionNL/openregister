@@ -1,1 +1,1 @@
-2026-12-14T11:10:45Z cb-4 shillinq#3918 merged into feature/test-coverage: 5 scenarios (period-close index, CoA index+detail, customers list, draft invoice send); gate-19 2285->2280 uncovered; mutation-checked
+2026-12-16T00:15:09Z jc-5 cov-pw-shillinq: shillinq#3985 + #3986 merged to feature/test-coverage (3 scenarios, mutation-checked); findings logged

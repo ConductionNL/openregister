@@ -1,1 +1,1 @@
-2026-12-14T12:58:31Z cb-3 pipelinq#5217 merged: validate-name-maximum-length (1 scenario; stack setup consumed the run)
+2026-12-16T00:30:46Z ag-1 pipelinq stack built and verified; dropped stale search-contactmomenten exclude (merged to feature/test-coverage 5afe930). Remaining client-management scenarios are app drift or need an empty system (empty-client-list, export-filtered: dialog count vs file), no safe new test

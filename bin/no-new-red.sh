@@ -1,0 +1,24 @@
+#!/bin/bash
+# no-new-red.sh <owner/repo> <pr>: exit 0 when every check on the PR head finished and each failing check also fails on
+# main (latest completed code-quality run, plus main's own check runs) (Ruben, 14 Dec 2026: merge when nothing gets
+# worse, until main is green). REST only: cloud sessions have no GraphQL. Prints the reason when it says no.
+# The Codeberg mirror and CodeQL Analyze are not counted.
+R=$1; n=$2
+norm() { sed 's#^.*/ ##; s# (pull_request)$##; s# (push)$##' | sort -u; }
+# Latest check run per name on a commit, as "name<TAB>status<TAB>conclusion".
+runs() { gh api --paginate "repos/$R/commits/$1/check-runs?per_page=100" --jq '.check_runs[]|[.id,.name,.status,(.conclusion//"")]|@tsv' 2>/dev/null \
+  | sort -t$'\t' -k2,2 -k1,1nr | awk -F'\t' '!seen[$2]++{print $2"\t"$3"\t"$4}'; }
+head=$(gh api repos/$R/pulls/$n --jq .head.sha) || { echo "pr not readable"; exit 2; }
+c=$(runs $head)
+[ -z "$(echo "$c" | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
+fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|cancelled|action_required|startup_failure)$/{print $1}' | grep -vE "Codeberg|Analyze \(" | norm | sed '/^$/d')
+[ -z "$fails" ] && exit 0
+cache=${TMPDIR:-/tmp}/no-new-red/${R//\//_}; mkdir -p ${cache%/*}
+if [ -n "$(find $cache -mmin -10 2>/dev/null)" ]; then mainfails=$(cat $cache); else
+rid=$(gh api "repos/$R/actions/workflows/code-quality.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0].id' 2>/dev/null)
+sha=$(gh api repos/$R/commits/main --jq .sha)
+mainfails=$( { [ -n "$rid" ] && gh api --paginate "repos/$R/actions/runs/$rid/jobs?per_page=100" --jq '.jobs[]|select(.conclusion=="failure")|.name' 2>/dev/null; runs $sha | awk -F'\t' '$3=="failure"{print $1}'; } | norm | sed '/^$/d')
+echo "$mainfails" > $cache.$$ && mv $cache.$$ $cache; fi
+new=$(comm -23 <(echo "$fails") <(echo "$mainfails") | sed '/^$/d')
+[ -z "$new" ] && exit 0
+echo "new red: $(echo $new | tr '\n' ';')"; exit 1

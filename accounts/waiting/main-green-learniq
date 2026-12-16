@@ -1,1 +1,1 @@
-2026-12-14T23:44:51Z cc-1 blocked: composer install cannot authenticate to github.com (no COMPOSER_AUTH); PHPUnit failures not reproducible, no code change
+2026-12-16T02:15:07Z waiting on merges of learniq#3420 #3424 #3448 (#3459 merged 02:14Z); then phpmd (248 findings) and Hydra gates remain

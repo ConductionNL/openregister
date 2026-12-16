@@ -1,1 +1,1 @@
-2026-12-14T09:39:23Z waiting on a learniq main change touching listeners/boot/middleware (cc-8: main e8e9806, tests only since 1a63d72)
+2026-12-16T00:19:29Z recheck cc-7: learniq main 7f671e7c, no lib/ change since 7dadb4a3; waits on a lib/Listener|Middleware|AppInfo change

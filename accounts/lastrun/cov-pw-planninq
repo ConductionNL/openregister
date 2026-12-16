@@ -1,1 +1,1 @@
-2026-12-14T16:19:23Z cb-3 planninq: +6 scenarios in 4 PRs merged to feature/test-coverage (#1630 backlog sort, #1631 due-soonest, #1632 capacity by project x3, #1633 dependency move/delete x2); gate-19 74.3%->~75% est, all mutation-checked
+2026-12-16T01:46:57Z cb-3 spec fix only: project-display filter-chip scenario now says six chips (planninq branch feature/cov-planninq-cb3-chip-spec, not merged, no stack built, no test); planninq UI-coverable scenarios otherwise exhausted per jc-2/ag-2

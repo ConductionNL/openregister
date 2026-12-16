@@ -1,1 +1,1 @@
-2026-12-14T16:35:53Z session cc-1 only has access to openregister (git proxy 403 for other repos incl. decidiq); branch-triage-rest cannot run here
+2026-12-16T01:20:29Z kept launchpad/dossiq branches wait on a perf lane re-measuring on feature/performance (and dossiq#9998 merge)

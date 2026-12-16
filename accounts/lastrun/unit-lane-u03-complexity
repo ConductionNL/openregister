@@ -1,1 +1,1 @@
-2026-12-14T08:04:14Z cc-8 PR 15883 ExportService::collectUuids McCabe 11 -> 4
+2026-12-16T00:58:06Z cc-8 PR 16265 merged to feature/refactoring: MagicMapper::loadTableColumnCache 46/10 -> 12/3 (php complexity>5 2.94% -> 2.93%); next measured: MagicMapper crossTableHitIsReadable, findByUuidsIn, runUnionBatch, readableUuidsIn

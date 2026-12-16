@@ -1,0 +1,1 @@
+2026-12-16T02:19:40Z cc-5 thematiq feature/core-apps-check merged with main, PR thematiq#3491 opened: PHPUnit same 16 failures as main (none added), vitest 3687 ok, eslint/psalm/lint clean; phpstan, restricted sets, mail not run. MERGE PLEASE thematiq#3491

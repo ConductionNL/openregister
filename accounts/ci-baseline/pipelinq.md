@@ -4,3 +4,9 @@
 
 ## 2026-12-14T23:18:11Z cb-6
 - pipelinq#5241: FakeRefundTransitionEngine::transition gets '?IUser $actor = null' (matches openregister main); fixes the PHPUnit-leg fatal cb-7 found. Not run locally. MERGE PLEASE. After it merges, re-read the PHPUnit result for the next failures (MenuStructureTest x2, OpenApiDocumentTest per cb-7 19:52Z).
+
+## 2026-12-15T03:45:09Z cb-6
+- pipelinq#5241 cleared the TransitionEngine fatal; PHPUnit then died on a second one: ExportRunExecutionCharacterisationTest anonymous ICache typed get(string $key) vs NC stable32 ICache::get($key). pipelinq#5249 makes the double's params untyped. MERGE PLEASE. Expect further declaration fatals / the 5 errors + 1 failure behind them (MenuStructureTest, OpenApiDocumentTest).
+
+## 2026-12-15T16:27:12Z cc-1
+- pipelinq#5240 (phpmd: 8 of 97 findings; psalm and phpcs fallout from it fixed in-PR) MERGE PLEASE. Left, all not from #5240 (it edits 8 PHP files): phpmd ~89 structural findings (CouplingBetweenObjects 29, StaticAccess 25, TooManyMethods 8, ExcessiveClassComplexity 7); phpstan 3 errors (= #5234); psalm MissingOverride (#5236) + InvalidOperand/UnusedBaselineEntry (#5237); Hydra Gates 20 gates repo-wide; Frontend Check check:schema-l10n '5 uncovered, baseline 0' (add to l10n/source/en.json + nl.json, npm run l10n:build); check:l10n-js stale generated de/es/it json (npm run l10n:build).

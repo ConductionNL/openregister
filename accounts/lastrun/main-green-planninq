@@ -1,1 +1,1 @@
-2026-12-14T23:54:08Z cc-8 planninq#1642 gates 32+58; reds mapped to open PRs; left gate-16/51/122 + Newman
+2026-12-15T23:41:27Z ag-4 main-green-planninq: no code change; #1652 waits on merge, remaining reds are Newman [budget]-only on OR/NC-core routes and E2E timeout

@@ -1,1 +1,1 @@
-2026-12-14T09:39:23Z waiting on a stackiq main change on the objects API path (cc-8: main 010965b, release bump/ci/tests only since 62edd59)
+2026-12-16T00:48:57Z stackiq main to change lib/ or appinfo/ past eff35fd (cc-7 recheck: none since 408b82a7)

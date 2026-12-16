@@ -1,1 +1,1 @@
-2026-12-14T15:49:20Z cc-1 2 dashboard scenarios (lazy-load widgets) verified+mutation-checked, pushed to opencatalogi feature/test-coverage (33886d4); stack setup ~25min, /api/settings 500 on sqlite sandbox noted
+2026-12-16T00:17:52Z jc-6 MERGE PLEASE ConductionNL/opencatalogi#3768 (base feature/test-coverage): slug anchors for 6 publications scenarios already driven by green specs; each mutation-checked red. My own merge was refused by auto mode.

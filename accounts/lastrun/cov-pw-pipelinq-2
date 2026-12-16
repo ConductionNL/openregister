@@ -1,1 +1,1 @@
-2026-12-14T15:06:58Z cb-2 cov-pw-pipelinq-2: 11 product-catalog scenarios, pipelinq#5224-5227 merged into feature/test-coverage; next spec client-management etc.
+2026-12-16T01:54:44Z jc-4 no code change: request-list-filters.spec red locally (sidebar is selects, spec expects checklist facets); gate-19 no-assertion flags are helper-only asserts

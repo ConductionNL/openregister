@@ -1,1 +1,1 @@
-2026-12-14T16:04:38Z cc-4 learniq#3413 + #3414 (OwnTimetableCohorts, ReviewPanelGate, CompletedXapiStatement tests) merged into feature/test-coverage, mutation-checked; left: ParticipantSitePages, SigningKeyChange, SignUpWrite, EdciCredentialSource, EnrolmentForecastRun
+2026-12-15T20:31:37Z jc-1 learniq phpunit at ceiling (99.3%): PR learniq#3443 merged into feature/test-coverage (PupilNotes, PreWriteListenerRouter); the rest is pcov multi-line artefacts, empty const loops (ApiPathAliases), absent lib/Settings register, unreachable method_exists guards

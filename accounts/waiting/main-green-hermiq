@@ -1,1 +1,1 @@
-2026-12-15T00:54:47Z cc-2 waits on merge of hermiq#2402 and earlier PRs; open: gate-7/23/26/49, Newman, Playwright
+2026-12-16T01:36:32Z fix PRs #2386-#2428 open, waiting on coordinator merges; remaining items need product decisions (gate-7 intake, gate-23) or a stack (Playwright)
