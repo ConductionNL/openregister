@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Service\File\UrlFileFetcher;
 use OCA\OpenRegister\Service\File\UrlFileSource;
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
@@ -51,6 +52,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\SecurityService
  * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
  * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class UrlFileSourceTest extends TestCase {
 
@@ -211,5 +213,27 @@ class UrlFileSourceTest extends TestCase {
 
 		$this->assertSame($expected, UrlFileSource::ceilingBytes());
 		$this->assertGreaterThan(0, UrlFileSource::ceilingBytes());
+	}
+	public function testWithoutAPhpUploadLimitTheCeilingIsTheDefault(): void {
+		FunctionShadow::override('ini_get', static fn (array $args, callable $real): mixed => '');
+
+		try {
+			$this->assertSame(UrlFileSource::DEFAULT_CEILING_BYTES, UrlFileSource::ceilingBytes());
+		} finally {
+			FunctionShadow::reset();
+		}
+	}
+
+	public function testTheCeilingIsTheLowerOfThePhpLimits(): void {
+		FunctionShadow::override(
+			'ini_get',
+			static fn (array $args, callable $real): mixed => ['upload_max_filesize' => '8M', 'post_max_size' => '2M'][$args[0]] ?? $real(...$args)
+		);
+
+		try {
+			$this->assertSame(2097152, UrlFileSource::ceilingBytes());
+		} finally {
+			FunctionShadow::reset();
+		}
 	}
 }

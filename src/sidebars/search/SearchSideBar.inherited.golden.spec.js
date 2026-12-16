@@ -9,7 +9,10 @@ import { schemaStore } from '../../store/store.js'
  * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
  */
 
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -33,16 +36,29 @@ jest.mock('../../store/store.js', () => ({
 	viewsStore: {},
 }))
 
-
 const PARENTS = [
-	{ id: 1, uuid: 'u-1', properties: { name: { type: 'string', order: '2' }, shared: { from: 'parent-1' } } },
+	{
+		id: 1,
+		uuid: 'u-1',
+		properties: {
+			name: { type: 'string', order: '2' },
+			shared: { from: 'parent-1' },
+		},
+	},
 	{ id: 2, uuid: 'u-2', properties: { age: { type: 'integer' } } },
 	{ id: 3, uuid: 'u-3' },
-	{ id: 4, uuid: 'u-4', properties: { shared: { from: 'parent-4' }, city: { order: 1 } } },
+	{
+		id: 4,
+		uuid: 'u-4',
+		properties: { shared: { from: 'parent-4' }, city: { order: 1 } },
+	},
 ]
 
 const SCHEMAS = {
-	byEveryReference: { allOf: [{ id: 1 }, 'u-2', 3, '4'], properties: { shared: { from: 'own', order: '0' }, own: { order: 5 } } },
+	byEveryReference: {
+		allOf: [{ id: 1 }, 'u-2', 3, '4'],
+		properties: { shared: { from: 'own', order: '0' }, own: { order: 5 } },
+	},
 	unknownParent: { allOf: ['nope'], properties: { own: {} } },
 	noAllOf: { properties: { own: { order: '7' } } },
 	noProperties: { allOf: [1] },
@@ -55,7 +71,10 @@ beforeEach(() => {
 
 describe.each(Object.keys(SCHEMAS))('the sidebar schema with %s', (key) => {
 	it('merges the properties', () => {
-		const merged = SearchSideBar.methods.resolveInheritedProperties.call({}, SCHEMAS[key])
+		const merged = SearchSideBar.methods.resolveInheritedProperties.call(
+			{},
+			SCHEMAS[key],
+		)
 		expect({ merged, order: Object.keys(merged) }).toMatchSnapshot()
 	})
 })

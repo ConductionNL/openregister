@@ -93,6 +93,7 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	 *
 	 * @return string One of the OUTCOME_* constants.
 	 */
+	#[\Override]
 	public function getOutcome(): string {
 		return $this->outcome;
 	}//end getOutcome()
@@ -102,6 +103,7 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	 *
 	 * @return string|null The reason, or null when the outcome needs none.
 	 */
+	#[\Override]
 	public function getReason(): ?string {
 		return $this->reason;
 	}//end getReason()
@@ -111,6 +113,7 @@ final class BulkActionResult implements BulkActionOutcomeInterface {
 	 *
 	 * @return bool True when the action applied.
 	 */
+	#[\Override]
 	public function isApplied(): bool {
 		return $this->outcome === self::OUTCOME_APPLIED;
 	}//end isApplied()

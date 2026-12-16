@@ -1,0 +1,1838 @@
+{
+	"info": {
+		"_postman_id": "or-api-export-runs-instance-sets-depth-2026-12-15",
+		"name": "OpenRegister export runs and instance sets depth",
+		"description": "The export run ledger (filters echoed, dates validated, unknown run 404, anonymous 401) and the admin-only instance-set jobs (serialise 202, bad encryption 400, load without file 400, download 409, non-admin 403). Creates and removes one non-admin user.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "base_url",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "ei_user",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "ei_pass",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "ei_job",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "00 - Setup",
+			"item": [
+				{
+					"name": "setup: random names",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"health"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('ei_user', 'eidepth' + Date.now());",
+									"pm.collectionVariables.set('ei_pass', 'Ei-' + Date.now() + '-Xy9!');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "setup: create a non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{ei_user}}\", \"password\": \"{{ei_pass}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 - Anonymous",
+			"item": [
+				{
+					"name": "exports: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "export download: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports/none/download",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports",
+								"none",
+								"download"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "instance set serialise: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "instance set load: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets/load",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets",
+								"load"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "instance set download: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets",
+								"1"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 - Export run ledger",
+			"item": [
+				{
+					"name": "exports: admin page with the defaults",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"page shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.results).to.be.an('array');",
+									"    pm.expect(b.limit).to.eql(50);",
+									"    pm.expect(b.offset).to.eql(0);",
+									"    pm.expect(b.filters).to.be.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "exports: a non-admin gets their own (empty) page",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ei_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ei_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"page shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.results).to.be.an('array');",
+									"    pm.expect(b.results).to.be.empty;",
+									"    pm.expect(b.limit).to.eql(50);",
+									"    pm.expect(b.filters).to.be.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "exports: every filter is echoed back",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports?register=r1&schema=s1&profile=p1&source=ui&status=done&format=csv&actor=admin&from=2026-01-01&until=2026-12-31&limit=7&offset=3",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports"
+							],
+							"query": [
+								{
+									"key": "register",
+									"value": "r1"
+								},
+								{
+									"key": "schema",
+									"value": "s1"
+								},
+								{
+									"key": "profile",
+									"value": "p1"
+								},
+								{
+									"key": "source",
+									"value": "ui"
+								},
+								{
+									"key": "status",
+									"value": "done"
+								},
+								{
+									"key": "format",
+									"value": "csv"
+								},
+								{
+									"key": "actor",
+									"value": "admin"
+								},
+								{
+									"key": "from",
+									"value": "2026-01-01"
+								},
+								{
+									"key": "until",
+									"value": "2026-12-31"
+								},
+								{
+									"key": "limit",
+									"value": "7"
+								},
+								{
+									"key": "offset",
+									"value": "3"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"page shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.results).to.be.an('array');",
+									"    pm.expect(b.limit).to.eql(7);",
+									"    pm.expect(b.offset).to.eql(3);",
+									"    pm.expect(b.filters).to.eql({register: 'r1', schema: 's1', profile: 'p1', source: 'ui', status: 'done', format: 'csv', actor: 'admin', from: '2026-01-01', until: '2026-12-31'});",
+									"    pm.expect(b.results).to.be.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "exports: an unknown filter key is not echoed",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports?colour=red&status=done",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports"
+							],
+							"query": [
+								{
+									"key": "colour",
+									"value": "red"
+								},
+								{
+									"key": "status",
+									"value": "done"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"page shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.results).to.be.an('array');",
+									"    pm.expect(b.filters).to.eql({status: 'done'});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "exports: from is not a date -> 400 names key and value",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports?from=notadate",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports"
+							],
+							"query": [
+								{
+									"key": "from",
+									"value": "notadate"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('The from date \"notadate\" is not a date.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "exports: until is not a date -> 400 names key and value",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports?until=2020-13-45",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports"
+							],
+							"query": [
+								{
+									"key": "until",
+									"value": "2020-13-45"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('The until date \"2020-13-45\" is not a date.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "exports: a bad date is refused for a non-admin too",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports?from=zzz",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports"
+							],
+							"query": [
+								{
+									"key": "from",
+									"value": "zzz"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ei_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ei_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('The from date \"zzz\" is not a date.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "export download of an unknown run -> 404 (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports/no-such-run-zz/download",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports",
+								"no-such-run-zz",
+								"download"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('No export with this id.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "export download of an unknown run -> 404 (a non-admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/exports/00000000-0000-0000-0000-000000000000/download",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"exports",
+								"00000000-0000-0000-0000-000000000000",
+								"download"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ei_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ei_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('No export with this id.');",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 - Instance sets",
+			"item": [
+				{
+					"name": "serialise: a non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ei_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ei_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"admin only\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Logged in account must be an admin');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "load: a non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets/load",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets",
+								"load"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ei_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ei_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"admin only\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Logged in account must be an admin');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "download: a non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets",
+								"1"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ei_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ei_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test(\"admin only\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Logged in account must be an admin');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "serialise: a bad encryption block -> 400 names the modes",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"encryption\": \"{\\\"bad\\\":1}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('An encryption block names mode passphrase or key.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "load: no file -> 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets/load",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets",
+								"load"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('No file uploaded');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "download: a job id that wrote no set -> 409",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets/999999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets",
+								"999999"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    pm.expect(pm.response.json().error).to.eql('This job has not written an instance set.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "download: a non-numeric id is no route -> 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets/abc",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets",
+								"abc"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "serialise: queues a job (202)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 202\", function () {",
+									"    pm.response.to.have.status(202);",
+									"});",
+									"pm.test(\"job\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.id).to.be.a('number');",
+									"    pm.collectionVariables.set('ei_job', b.id);",
+									"    pm.expect(b.uuid).to.match(/^[0-9a-f-]{36}$/);",
+									"    pm.expect(b.action).to.eql('instance.serialise');",
+									"    pm.expect(b.selection).to.eql({instance: true});",
+									"    pm.expect(b.startedBy).to.eql(pm.collectionVariables.get('username'));",
+									"    pm.expect(b.failed).to.eql(0);",
+									"    pm.expect(b.state).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "download: the fresh job is 409 until a cron wrote the set, the JSON file after",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/instance-sets/{{ei_job}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"instance-sets",
+								"{{ei_job}}"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 409\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 409]);",
+									"});",
+									"pm.test(\"either\", function () {",
+									"    if (pm.response.code === 409) {",
+									"        pm.expect(pm.response.json().error).to.eql('This job has not written an instance set.');",
+									"    } else {",
+									"        pm.expect(pm.response.headers.get('Content-Disposition')).to.include('instance-set-' + pm.collectionVariables.get('ei_job') + '.json');",
+									"    }",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "04 - Cleanup",
+			"item": [
+				{
+					"name": "teardown: delete the user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/users/{{ei_user}}?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users",
+								"{{ei_user}}"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

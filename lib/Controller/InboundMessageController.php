@@ -25,6 +25,8 @@ use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http\DataDisplayResponse;
+use OCP\AppFramework\Http\EmptyContentSecurityPolicy;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
@@ -33,7 +35,8 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * `GET /api/files/{fileId}/message` and `POST /api/files/{fileId}/message/remote-content`.
+ * `GET /api/files/{fileId}/message`, `GET /api/files/{fileId}/message/frame` and
+ * `POST /api/files/{fileId}/message/remote-content`.
  *
  * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
@@ -98,6 +101,83 @@ class InboundMessageController extends Controller {
 	public function allowRemote(int $fileId): JSONResponse {
 		return $this->answer(fileId: $fileId, allow: true);
 	}//end allowRemote()
+
+	/**
+	 * The message body as the document of the tab's sandboxed frame, behind its own content security policy.
+	 *
+	 * A `srcdoc` frame inherits the Files page's policy, which allows no remote
+	 * image, so a message whose reader allowed remote content still showed none
+	 * (cov-pw-9). Served from its own route, the frame gets a policy of its own:
+	 * nothing but data/cid images and inline styles while remote references are
+	 * held, and http(s) images, styles and fonts once the reader allowed them for
+	 * this message. Never scripts, forms, frames or connections; framable only
+	 * by this instance.
+	 *
+	 * @param int $fileId The `.eml` file.
+	 *
+	 * @return DataDisplayResponse|JSONResponse
+	 *
+	 * @NoAdminRequired
+	 * @NoCSRFRequired
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 */
+	public function frame(int $fileId): DataDisplayResponse|JSONResponse {
+		$answer = $this->answer(fileId: $fileId, allow: false);
+		if ($answer->getStatus() !== 200) {
+			return $answer;
+		}
+
+		$message  = $answer->getData();
+		$response = new DataDisplayResponse(
+			data: $this->frameDocument(html: (string) ($message['html'] ?? '')),
+			headers: ['Content-Type' => 'text/html; charset=utf-8', 'Referrer-Policy' => 'no-referrer']
+		);
+		$response->setContentSecurityPolicy($this->framePolicy(remoteAllowed: ($message['remoteAllowed'] ?? false) === true));
+
+		return $response;
+	}//end frame()
+
+	/**
+	 * The frame's policy: remote images, styles and fonts only when the reader allowed them.
+	 *
+	 * @param bool $remoteAllowed Whether the reader allowed remote references for this message.
+	 *
+	 * @return EmptyContentSecurityPolicy
+	 */
+	private function framePolicy(bool $remoteAllowed): EmptyContentSecurityPolicy {
+		$policy = new EmptyContentSecurityPolicy();
+		$policy->allowInlineStyle(true);
+		$policy->addAllowedFrameAncestorDomain("'self'");
+		$sources = ['data:', 'cid:'];
+		if ($remoteAllowed === true) {
+			$sources = ['data:', 'cid:', 'https:', 'http:'];
+			$policy->addAllowedStyleDomain('https:');
+			$policy->addAllowedStyleDomain('http:');
+		}
+
+		foreach ($sources as $source) {
+			$policy->addAllowedImageDomain($source);
+			if ($source !== 'cid:') {
+				$policy->addAllowedFontDomain($source);
+			}
+		}
+
+		return $policy;
+	}//end framePolicy()
+
+	/**
+	 * The frame's document around the cleaned body.
+	 *
+	 * @param string $html The cleaned body markup.
+	 *
+	 * @return string
+	 */
+	private function frameDocument(string $html): string {
+		return '<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">'
+			.'<style>body{font-family:sans-serif;margin:8px;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style>'
+			.'</head><body>'.$html.'</body></html>';
+	}//end frameDocument()
 
 	/**
 	 * Check access, then show or allow.

@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Repair;
 use OCA\OpenRegister\Migration\TargetedSchemaChange;
 use OCA\OpenRegister\Migration\Version1Date20261024120000;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -88,6 +89,7 @@ class EnsureTaskKeyUniqueIndex implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-key-is-unique
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Make the task key unique once no two tasks share one';
 	}//end getName()
@@ -101,43 +103,88 @@ class EnsureTaskKeyUniqueIndex implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-key-is-unique
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
-		if ($this->appConfig->getValueBool('openregister', self::DONE_KEY, false) === true
-			|| $this->db->tableExists(Version1Date20261024120000::TABLE) === false
-		) {
+		if ($this->alreadySettled() === true) {
 			return;
 		}
 
 		try {
-			$shared = $this->sharedKeys();
-			if ($shared > 0) {
-				$output->warning(
-					$shared . ' task keys are shared by more than one task, so task_key is not unique yet. '
-					. 'Give those tasks distinct keys, then run occ maintenance:repair to add the index.'
-				);
-				return;
-			}
-
-			$table = $this->schema()->getTable(Version1Date20261024120000::TABLE);
-			if ($table->hasColumn('task_key') === false) {
-				return;
-			}
-
-			if ($table->hasIndex(Version1Date20261024120000::INDEX) === false) {
-				$table->addUniqueIndex(['task_key'], Version1Date20261024120000::INDEX);
-				$this->apply();
-				$output->info('task_key is now unique (' . Version1Date20261024120000::INDEX . ')');
-			}
-
-			$this->appConfig->setValueBool('openregister', self::DONE_KEY, true);
+			$this->addIndexWhenKeysAreDistinct(output: $output);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[EnsureTaskKeyUniqueIndex] the task key index could not be added',
 				context: ['exception' => $e->getMessage()]
 			);
 			$output->warning('task_key unique index not added: ' . $e->getMessage());
-		}//end try
+		}
 	}//end run()
+
+	/**
+	 * Whether there is nothing to do: the step is marked done, or the task table does not exist yet.
+	 *
+	 * @return bool
+	 */
+	private function alreadySettled(): bool {
+		return $this->appConfig->getValueBool('openregister', self::DONE_KEY, false) === true
+			|| $this->db->tableExists(Version1Date20261024120000::TABLE) === false;
+	}//end alreadySettled()
+
+	/**
+	 * Add the index and mark the step done, unless a key is shared (warn) or the column is missing.
+	 *
+	 * @param IOutput $output Repair output.
+	 *
+	 * @return void
+	 */
+	private function addIndexWhenKeysAreDistinct(IOutput $output): void {
+		$shared = $this->sharedKeys();
+		if ($shared > 0) {
+			$this->warnSharedKeys(output: $output, shared: $shared);
+			return;
+		}
+
+		$table = $this->schema()->getTable(Version1Date20261024120000::TABLE);
+		if ($table->hasColumn('task_key') === false) {
+			return;
+		}
+
+		$this->addIndexWhenAbsent(table: $table, output: $output);
+		$this->appConfig->setValueBool('openregister', self::DONE_KEY, true);
+	}//end addIndexWhenKeysAreDistinct()
+
+	/**
+	 * Tell the admin the index waits until no two tasks share a key.
+	 *
+	 * @param IOutput $output Repair output.
+	 * @param int     $shared The number of keys shared by more than one task.
+	 *
+	 * @return void
+	 */
+	private function warnSharedKeys(IOutput $output, int $shared): void {
+		$output->warning(
+			$shared . ' task keys are shared by more than one task, so task_key is not unique yet. '
+			. 'Give those tasks distinct keys, then run occ maintenance:repair to add the index.'
+		);
+	}//end warnSharedKeys()
+
+	/**
+	 * Add the unique task_key index when the table does not carry it yet.
+	 *
+	 * @param ITable  $table  The task table, from schema().
+	 * @param IOutput $output Repair output.
+	 *
+	 * @return void
+	 */
+	private function addIndexWhenAbsent(ITable $table, IOutput $output): void {
+		if ($table->hasIndex(Version1Date20261024120000::INDEX) === true) {
+			return;
+		}
+
+		$table->addUniqueIndex(['task_key'], Version1Date20261024120000::INDEX);
+		$this->apply();
+		$output->info('task_key is now unique (' . Version1Date20261024120000::INDEX . ')');
+	}//end addIndexWhenAbsent()
 
 	/**
 	 * The number of non-null keys carried by more than one task, counted as the migration counts them.

@@ -31,8 +31,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use Exception;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface;
 use OCA\OpenRegister\Service\Oas\ProblemDescription;
-use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilderInterface;
 use OCA\OpenRegister\Service\Oas\ProblemStatement;
 use OCA\OpenRegister\Service\Resilience\DatabasePressureMeter;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
@@ -68,14 +68,14 @@ class LoadSheddingMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param ProblemDetailsBuilderInterface $problems The RFC 7807 response shape builder.
-	 * @param LoggerInterface                $logger   The app logger.
-	 * @param DatabasePressureMeter|null     $pressure The database-pressure meter; null sheds nothing.
+	 * @param ProblemDetailsInterface    $problems The RFC 7807 response shape builder.
+	 * @param LoggerInterface            $logger   The app logger.
+	 * @param DatabasePressureMeter|null $pressure The database-pressure meter; null sheds nothing.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ProblemDetailsBuilderInterface $problems,
+		private readonly ProblemDetailsInterface $problems,
 		private readonly LoggerInterface $logger,
 		private readonly ?DatabasePressureMeter $pressure = null,
 	) {
@@ -93,6 +93,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		$this->startedAt = null;
 		if ($this->pressure === null) {
@@ -118,6 +119,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterController().
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		$this->recordRequest(error: null);
 		return $response;
@@ -155,6 +157,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		$this->recordRequest(error: $exception);
 
@@ -195,7 +198,7 @@ class LoadSheddingMiddleware extends Middleware {
 
 		$response = new JSONResponse(data: $problem, statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		$response->addHeader('Retry-After', (string) $retryAfter);
-		$response->addHeader('Content-Type', ProblemDetailsBuilderInterface::CONTENT_TYPE);
+		$response->addHeader('Content-Type', ProblemDetailsInterface::CONTENT_TYPE);
 		return $response;
 	}//end refusal()
 

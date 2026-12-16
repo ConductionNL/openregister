@@ -46,6 +46,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
  * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RegistryLensTest extends TestCase {
 
@@ -205,4 +206,16 @@ class RegistryLensTest extends TestCase {
 			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 	}//end handler()
+
+	public function testAStateListIsTrimmedAndDeduplicated(): void {
+		$this->assertSame(
+			['states' => ['none', 'active'], 'updatedBefore' => '2026-10-24 00:00:00'],
+			(new RegistryLens())->parse(['_registry' => ['state' => [' None ', 'none', 'ACTIVE'], 'updatedBefore' => ' 2026-10-24 ']])
+		);
+	}//end testAStateListIsTrimmedAndDeduplicated()
+
+	public function testAMomentOfOnlyWhitespaceIsRefused(): void {
+		$this->expectException(RegistryLensException::class);
+		(new RegistryLens())->parse(['_registry' => ['updatedBefore' => '   ']]);
+	}//end testAMomentOfOnlyWhitespaceIsRefused()
 }//end class

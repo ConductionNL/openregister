@@ -1780,7 +1780,10 @@ class ControllersIntegrationTest extends TestCase {
 	}
 
 	/**
-	 * Test SearchTrailController::destroyMultiple
+	 * Test SearchTrailController::destroyMultiple without ids
+	 *
+	 * A mass delete names the trails it deletes; a call without `ids` is
+	 * refused with 400 rather than deleting nothing (or everything).
 	 *
 	 * @return void
 	 */
@@ -1789,9 +1792,9 @@ class ControllersIntegrationTest extends TestCase {
 		$response = $this->searchTrailController->destroyMultiple();
 
 		$this->assertInstanceOf(JSONResponse::class, $response);
-		$this->assertEquals(200, $response->getStatus());
+		$this->assertEquals(400, $response->getStatus());
 		$data = $response->getData();
-		$this->assertTrue($data['success']);
+		$this->assertSame('Name the search trails to delete in ids', $data['error']);
 	}
 
 	/**

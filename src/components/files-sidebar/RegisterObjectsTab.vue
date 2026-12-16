@@ -84,15 +84,17 @@ export default {
 		 */
 		async fetchObjects() {
 			this.objects = []
-			const failure = await fetchFileTab(
-				this,
-				'/apps/openregister/api/v1/files/{fileId}/objects',
-				(data) => {
+			const failure = await fetchFileTab(this, {
+				endpoint: '/apps/openregister/api/v1/files/{fileId}/objects',
+				keep: (data) => {
 					this.objects = data || []
 				},
-			)
+			})
 			if (failure) {
-				console.error('[RegisterObjectsTab] Failed to fetch objects:', failure)
+				console.error(
+					'[RegisterObjectsTab] Failed to fetch objects:',
+					failure,
+				)
 			}
 		},
 

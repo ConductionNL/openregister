@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemaLinkedTypesCleanupTest extends TestCase {
 

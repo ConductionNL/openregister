@@ -33,5 +33,7 @@ export function sentenceName(title) {
  */
 export function itemName(schema, offered = null) {
 	const name = schema?.configuration?.mailObjectName
-	return typeof name === 'string' && name.trim() !== '' ? name.trim() : sentenceName(schemaTitle(schema, offered))
+	return typeof name === 'string' && name.trim() !== ''
+		? name.trim()
+		: sentenceName(schemaTitle(schema, offered))
 }

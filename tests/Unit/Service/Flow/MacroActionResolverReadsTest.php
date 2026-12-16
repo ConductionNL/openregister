@@ -39,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MacroActionResolverReadsTest extends TestCase {
 

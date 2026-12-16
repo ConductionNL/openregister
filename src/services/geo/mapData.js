@@ -158,9 +158,19 @@ function markerFor(row, geoProperty) {
 		return null
 	}
 	const point = representativePoint(locateGeometry(row, geoProperty))
-	if (point === null) {
-		return null
-	}
+	return point === null ? null : rowMarker(row, point)
+}
+
+/**
+ * The marker of an object row placed at a point.
+ *
+ * @param {object}        row   The object row.
+ * @param {Array<number>} point The `[lon, lat]` point.
+ * @return {object} The marker.
+ *
+ * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-003
+ */
+function rowMarker(row, point) {
 	return {
 		id: rowId(row),
 		title: rowTitle(row),
@@ -183,7 +193,10 @@ function rowId(row) {
 }
 
 /**
- * The marker title of an object row: title, name or id, as text.
+ * The marker title of an object row, as text: the record's metadata name
+ * (`@self.name`, which OpenRegister fills from the schema's objectNameField),
+ * else its own title, name or id. A metadata name that only repeats the id
+ * is no name, so the row's own fields win over it.
  *
  * @param {object} row The object row.
  * @return {string} The title.
@@ -191,7 +204,36 @@ function rowId(row) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-003
  */
 function rowTitle(row) {
-	return String(row.title ?? row.name ?? row.id ?? '')
+	return metadataName(row) ?? String(row.title ?? row.name ?? row.id ?? '')
+}
+
+/**
+ * The metadata name of an object row (`@self.name`), or null when it is empty
+ * or only repeats the row's id or uuid.
+ *
+ * @param {object} row The object row.
+ * @return {string|null} The name.
+ *
+ * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-003
+ */
+function metadataName(row) {
+	const self = rowSelf(row)
+	const name = self.name
+	if (typeof name !== 'string' || name === '') {
+		return null
+	}
+	return [String(rowId(row)), String(self.uuid ?? '')].includes(name) ? null : name
+}
+
+/**
+ * The `@self` metadata of an object row, or an empty object when it has none.
+ *
+ * @param {object} row The object row.
+ * @return {object} The metadata.
+ */
+function rowSelf(row) {
+	const self = row['@self']
+	return self && typeof self === 'object' ? self : {}
 }
 
 /**
@@ -204,17 +246,28 @@ export function markerBounds(markers) {
 	if (!Array.isArray(markers) || markers.length === 0) {
 		return null
 	}
-	let west = Infinity
-	let south = Infinity
-	let east = -Infinity
-	let north = -Infinity
-	for (const marker of markers) {
-		west = Math.min(west, marker.lon)
-		east = Math.max(east, marker.lon)
-		south = Math.min(south, marker.lat)
-		north = Math.max(north, marker.lat)
+	return markers.reduce(extendBounds, {
+		west: Infinity,
+		south: Infinity,
+		east: -Infinity,
+		north: -Infinity,
+	})
+}
+
+/**
+ * A bounding box grown to contain one more marker.
+ *
+ * @param {object} box    `{ west, south, east, north }`.
+ * @param {object} marker A marker with `lon` and `lat`.
+ * @return {object} The grown box.
+ */
+function extendBounds(box, marker) {
+	return {
+		west: Math.min(box.west, marker.lon),
+		south: Math.min(box.south, marker.lat),
+		east: Math.max(box.east, marker.lon),
+		north: Math.max(box.north, marker.lat),
 	}
-	return { west, south, east, north }
 }
 
 /**
@@ -327,12 +380,18 @@ export const GEO_TYPES = Object.freeze([
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function isGeoProperty(property) {
-	if (property === null || typeof property !== 'object' || Array.isArray(property)) {
+	if (
+		property === null
+		|| typeof property !== 'object'
+		|| Array.isArray(property)
+	) {
 		return false
 	}
-	return ['format', 'type'].some((key) => (
-		typeof property[key] === 'string' && GEO_TYPES.includes(property[key].toLowerCase())
-	))
+	return ['format', 'type'].some(
+		(key) =>
+			typeof property[key] === 'string'
+			&& GEO_TYPES.includes(property[key].toLowerCase()),
+	)
 }
 
 /**
@@ -343,11 +402,15 @@ export function isGeoProperty(property) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function geoPropertyOf(schema) {
-	const properties = schema && typeof schema === 'object' ? schema.properties : null
+	const properties =
+		schema && typeof schema === 'object' ? schema.properties : null
 	if (!properties || typeof properties !== 'object') {
 		return null
 	}
-	return Object.keys(properties).find((name) => isGeoProperty(properties[name])) ?? null
+	return (
+		Object.keys(properties).find((name) => isGeoProperty(properties[name]))
+		?? null
+	)
 }
 
 /**
@@ -370,6 +433,9 @@ export function tileUrl(layer) {
 	return layer.url
 }
 
+/** The geometry types a drawn area may have. */
+const AREA_TYPES = ['Polygon', 'MultiPolygon']
+
 /**
  * The polygon a Leaflet draw layer describes, as a GeoJSON geometry.
  *
@@ -378,10 +444,21 @@ export function tileUrl(layer) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
  */
 export function drawnArea(layer) {
-	const feature = layer && typeof layer.toGeoJSON === 'function' ? layer.toGeoJSON() : null
-	const geometry = feature && feature.type === 'Feature' ? feature.geometry : feature
-	if (!geometry || (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon')) {
+	const geometry = drawnGeometry(layer)
+	if (!geometry || !AREA_TYPES.includes(geometry.type)) {
 		return null
 	}
 	return { type: geometry.type, coordinates: geometry.coordinates }
+}
+
+/**
+ * The GeoJSON geometry of a Leaflet draw layer, unwrapped from its Feature.
+ *
+ * @param {object} layer A drawn Leaflet layer (with `toGeoJSON()`).
+ * @return {object|null} The geometry, or null when the layer has none.
+ */
+function drawnGeometry(layer) {
+	const feature =
+		layer && typeof layer.toGeoJSON === 'function' ? layer.toGeoJSON() : null
+	return feature && feature.type === 'Feature' ? feature.geometry : feature
 }

@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-performance-baseline-metrics
+ * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
  */
 
 declare(strict_types=1);
@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\NameLookupRun
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Object\NameVisibilityRun
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CacheHandlerLookupMetricsTest extends TestCase {
 

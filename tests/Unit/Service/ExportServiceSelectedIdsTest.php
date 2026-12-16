@@ -26,12 +26,15 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceOutput;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
@@ -59,11 +62,16 @@ class ExportServiceSelectedIdsTest extends TestCase {
 		);
 
 		$service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IGroupManager::class),
-			$objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class));
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class)
+			)
+		);
 
 		$register = new Register();
 		$register->setId(3);
@@ -120,13 +128,19 @@ class ExportServiceSelectedIdsTest extends TestCase {
 		);
 
 		$service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IGroupManager::class),
-			$objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class),
-			null,
-			$audit
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class)
+			),
+			new ExportServiceOutput(
+				null,
+				$audit
+			)
 		);
 		$schema = new Schema();
 		$schema->setId(9);

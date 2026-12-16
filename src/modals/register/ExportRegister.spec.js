@@ -30,11 +30,14 @@ jest.mock('vue-material-design-icons/Export.vue', () => ({}))
  */
 function fileName(format, headers = {}) {
 	const ctx = { ...ExportRegister.data.call({}), exportFormat: format }
-	return ExportRegister.methods.exportFileName.call(ctx, { headers }, ['burgerzaken', 'persoon'])
+	return ExportRegister.methods.exportFileName.call(ctx, { headers }, [
+		'burgerzaken',
+		'persoon',
+	])
 }
 
 describe('ExportRegister formats', () => {
-	it('offers CSV, TSV, JSON, XML and Excel, each by its own name', () => {
+	it('offers CSV, TSV, JSON, XML, PDF and Excel, each by its own name', () => {
 		const formats = ExportRegister.data.call({}).exportFormats
 
 		expect(formats).toEqual([
@@ -43,6 +46,7 @@ describe('ExportRegister formats', () => {
 			{ label: 'TSV', value: 'tsv' },
 			{ label: 'JSON', value: 'json' },
 			{ label: 'XML', value: 'xml' },
+			{ label: 'PDF', value: 'pdf' },
 		])
 	})
 
@@ -57,7 +61,11 @@ describe('ExportRegister formats', () => {
 	})
 
 	it('keeps the file name the server gives', () => {
-		expect(fileName('xml', { 'content-disposition': 'attachment; filename="persoon-2026.xml"' })).toBe('persoon-2026.xml')
+		expect(
+			fileName('xml', {
+				'content-disposition': 'attachment; filename="persoon-2026.xml"',
+			}),
+		).toBe('persoon-2026.xml')
 	})
 
 	it('uses Excel for a format it does not know, as the server does', () => {

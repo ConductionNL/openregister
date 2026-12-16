@@ -31,7 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
-use OCA\OpenRegister\Db\MappingMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingRunnerInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
@@ -39,7 +40,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Service\MappingService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -56,14 +56,14 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @param IL10N $l10n Translations.
 	 * @param IURLGenerator $urls For the palette icon.
-	 * @param MappingService $mappings Evaluates the mapping.
-	 * @param MappingMapperInterface $mapper Resolves the mapping by id, uuid or slug.
+	 * @param MappingRunnerInterface $mappings Evaluates the mapping.
+	 * @param MappingLookupInterface $mapper Resolves the mapping by id, uuid or slug.
 	 */
 	public function __construct(
 		IL10N $l10n,
 		IURLGenerator $urls,
-		private readonly MappingService $mappings,
-		private readonly MappingMapperInterface $mapper,
+		private readonly MappingRunnerInterface $mappings,
+		private readonly MappingLookupInterface $mapper,
 	) {
 		parent::__construct(l10n: $l10n, urls: $urls);
 	}//end __construct()
@@ -75,6 +75,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.map';
 	}//end getId()
@@ -86,6 +87,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Map');
 	}//end getDisplayName()
@@ -97,6 +99,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Reshape each item through a stored mapping.');
 	}//end getDescription()
@@ -108,6 +111,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/rename.svg');
 	}//end getIcon()
@@ -119,6 +123,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['mapping'];
 	}//end configKeys()
@@ -131,6 +136,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -161,6 +167,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$mapping = trim((string)($config['mapping'] ?? ''));
 		if ($mapping === '') {
@@ -218,7 +225,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 		$mapped = [];
 		foreach ($items as $index => $item) {
 			try {
-				$result = $this->mappings->executeMapping(mapping: $mapping, input: (array)($item[FlowItems::JSON] ?? []));
+				$result = $this->mappings->runMapping(mapping: $mapping, input: (array)($item[FlowItems::JSON] ?? []));
 			} catch (Throwable $e) {
 				throw new RuntimeException(sprintf('Mapping "%s" failed on item %d: %s', $reference, $index, $e->getMessage()), 0, $e);
 			}
@@ -239,7 +246,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @param string $reference The mapping identifier.
 	 *
-	 * @return \OCA\OpenRegister\Db\Mapping The resolved mapping.
+	 * @return object The resolved mapping.
 	 *
 	 * @throws RuntimeException When no mapping matches.
 	 *
@@ -270,7 +277,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @param string $reference The mapping id, all digits.
 	 *
-	 * @return \OCA\OpenRegister\Db\Mapping The mapping.
+	 * @return object The mapping.
 	 *
 	 * @throws RuntimeException When no mapping has that id.
 	 *
@@ -294,7 +301,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @param string $reference The mapping reference.
 	 *
-	 * @return \OCA\OpenRegister\Db\Mapping The mapping.
+	 * @return object The mapping.
 	 *
 	 * @throws RuntimeException When no mapping matches.
 	 *
@@ -324,6 +331,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

@@ -98,6 +98,7 @@ class ImportMergeOperationRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister merge-operation register (merge audit + reversal snapshots)';
 	}//end getName()

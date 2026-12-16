@@ -17,11 +17,21 @@ import { translate as t } from '@nextcloud/l10n'
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				{{ t('openregister', 'API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.') }}
+				{{
+					t(
+						'openregister',
+						'API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.',
+					)
+				}}
 			</p>
 			<p class="main-description info-note">
 				<strong>🔐 {{ t('openregister', 'Note:') }}</strong>
-				{{ t('openregister', 'Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.') }}
+				{{
+					t(
+						'openregister',
+						'Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.',
+					)
+				}}
 			</p>
 		</div>
 
@@ -37,20 +47,53 @@ import { translate as t } from '@nextcloud/l10n'
 						<Github :size="20" />
 						<strong>{{ t('openregister', 'GitHub token') }}</strong>
 					</div>
-					<p><strong>{{ t('openregister', 'Required scope:') }}</strong> <code>{{ scopeNames.repo }}</code></p>
+					<p>
+						<strong>{{ t('openregister', 'Required scope:') }}</strong>
+						<code>{{ scopeNames.repo }}</code>
+					</p>
 					<p class="scope-description">
-						<strong>✅ {{ t('openregister', 'Discover and import:') }}</strong> {{ t('openregister', 'Searching and reading configuration files in repositories') }}<br />
-						<strong>✅ {{ t('openregister', 'Publish and export:') }}</strong> {{ t('openregister', 'Writing and updating configuration files in repositories') }}
+						<strong
+							>✅
+							{{ t('openregister', 'Discover and import:') }}</strong
+						>
+						{{
+							t(
+								'openregister',
+								'Searching and reading configuration files in repositories',
+							)
+						}}<br />
+						<strong
+							>✅
+							{{ t('openregister', 'Publish and export:') }}</strong
+						>
+						{{
+							t(
+								'openregister',
+								'Writing and updating configuration files in repositories',
+							)
+						}}
 					</p>
 					<p class="scope-note">
-						{{ t('openregister', 'The {scope} scope gives full repository access (read and write), for both discovery and publishing.', { scope: 'repo' }) }}
+						{{
+							t(
+								'openregister',
+								'The {scope} scope gives full repository access (read and write), for both discovery and publishing.',
+								{ scope: 'repo' },
+							)
+						}}
 					</p>
 					<a
 						href="https://github.com/settings/tokens/new"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="external-link">
-						{{ t('openregister', 'Create a GitHub personal access token') }} →
+						{{
+							t(
+								'openregister',
+								'Create a GitHub personal access token',
+							)
+						}}
+						→
 					</a>
 				</div>
 
@@ -59,24 +102,50 @@ import { translate as t } from '@nextcloud/l10n'
 						<Gitlab :size="20" />
 						<strong>{{ t('openregister', 'GitLab token') }}</strong>
 					</div>
-					<p><strong>{{ t('openregister', 'Required scopes:') }}</strong></p>
+					<p>
+						<strong>{{ t('openregister', 'Required scopes:') }}</strong>
+					</p>
 					<ul class="scope-list">
 						<li>
-							<code>{{ scopeNames.readApi }}</code> - {{ t('openregister', 'For discovery only (read-only access)') }}
+							<code>{{ scopeNames.readApi }}</code> -
+							{{
+								t(
+									'openregister',
+									'For discovery only (read-only access)',
+								)
+							}}
 						</li>
 						<li>
-							<code>{{ scopeNames.api }}</code> - {{ t('openregister', 'For discovery and publishing (full read and write access)') }}
+							<code>{{ scopeNames.api }}</code> -
+							{{
+								t(
+									'openregister',
+									'For discovery and publishing (full read and write access)',
+								)
+							}}
 						</li>
 					</ul>
 					<p class="scope-note">
-						{{ t('openregister', 'Publishing back to GitLab needs a token with the {scope} scope.', { scope: 'api' }) }}
+						{{
+							t(
+								'openregister',
+								'Publishing back to GitLab needs a token with the {scope} scope.',
+								{ scope: 'api' },
+							)
+						}}
 					</p>
 					<a
 						href="https://gitlab.com/-/user_settings/personal_access_tokens"
 						target="_blank"
 						rel="noopener noreferrer"
 						class="external-link">
-						{{ t('openregister', 'Create a GitLab personal access token') }} →
+						{{
+							t(
+								'openregister',
+								'Create a GitLab personal access token',
+							)
+						}}
+						→
 					</a>
 				</div>
 
@@ -86,7 +155,12 @@ import { translate as t } from '@nextcloud/l10n'
 						href="https://docs.openregister.nl/user-guide/configuration/api-tokens"
 						target="_blank"
 						rel="noopener noreferrer">
-						{{ t('openregister', 'Full documentation on getting and configuring API tokens') }}
+						{{
+							t(
+								'openregister',
+								'Full documentation on getting and configuring API tokens',
+							)
+						}}
 					</a>
 				</div>
 			</div>
@@ -158,7 +232,8 @@ import { translate as t } from '@nextcloud/l10n'
 									&& !token.result
 								"
 								class="saved-indicator">
-								<CheckCircle :size="20" /> {{ t('openregister', 'Token saved') }}
+								<CheckCircle :size="20" />
+								{{ t('openregister', 'Token saved') }}
 							</span>
 							<span
 								v-if="token.result && token.result.success"
@@ -176,18 +251,36 @@ import { translate as t } from '@nextcloud/l10n'
 					</div>
 
 					<p v-if="token.key === 'github'" class="field-hint">
-						<LockOutline :size="16" /> {{ t('openregister', 'Optional. Needed to discover and publish configurations on GitHub.') }}
+						<LockOutline :size="16" />
+						{{
+							t(
+								'openregister',
+								'Optional. Needed to discover and publish configurations on GitHub.',
+							)
+						}}
 					</p>
 					<p v-else class="field-hint">
-						<LockOutline :size="16" /> {{ t('openregister', 'Optional. {readScope} is enough for discovery; {fullScope} adds publishing.', { readScope: 'read_api', fullScope: 'api' }) }}
+						<LockOutline :size="16" />
+						{{
+							t(
+								'openregister',
+								'Optional. {readScope} is enough for discovery; {fullScope} adds publishing.',
+								{ readScope: 'read_api', fullScope: 'api' },
+							)
+						}}
 					</p>
 				</div>
 
 				<!-- GitLab Instance URL -->
 				<div v-if="token.key === 'gitlab'" class="gitlab-url-section">
-					<h5>🌐 {{ t('openregister', 'Custom GitLab instance (optional)') }}</h5>
+					<h5>
+						🌐
+						{{ t('openregister', 'Custom GitLab instance (optional)') }}
+					</h5>
 					<div class="token-field-group">
-						<label for="gitlab-url">{{ t('openregister', 'GitLab API base URL') }}</label>
+						<label for="gitlab-url">{{
+							t('openregister', 'GitLab API base URL')
+						}}</label>
 						<NcTextField
 							id="gitlab-url"
 							v-model="gitlabUrl"
@@ -198,7 +291,13 @@ import { translate as t } from '@nextcloud/l10n'
 							</template>
 						</NcTextField>
 						<p class="field-hint">
-							<InformationOutline :size="16" /> {{ t('openregister', 'Empty uses GitLab.com. A self-hosted GitLab instance needs its API URL here.') }}
+							<InformationOutline :size="16" />
+							{{
+								t(
+									'openregister',
+									'Empty uses GitLab.com. A self-hosted GitLab instance needs its API URL here.',
+								)
+							}}
 						</p>
 					</div>
 
@@ -217,7 +316,8 @@ import { translate as t } from '@nextcloud/l10n'
 						<span
 							v-if="gitlabUrl && gitlabUrl === originalGitlabUrl"
 							class="saved-indicator">
-							<CheckCircle :size="20" /> {{ t('openregister', 'URL saved') }}
+							<CheckCircle :size="20" />
+							{{ t('openregister', 'URL saved') }}
 						</span>
 					</div>
 				</div>
@@ -283,7 +383,9 @@ function postTokenSettings(body) {
  */
 async function postTokenTest(provider, body) {
 	const response = await axios.post(
-		generateUrl(`/apps/openregister/api/v1/settings/api-tokens/test/${provider}`),
+		generateUrl(
+			`/apps/openregister/api/v1/settings/api-tokens/test/${provider}`,
+		),
 		body,
 	)
 	return response.data
@@ -296,7 +398,64 @@ async function postTokenTest(provider, body) {
  * @return {string} The reason
  */
 function failureMessage(error) {
-	return error.response?.data?.message || error.message || t('openregister', 'Unknown error')
+	return (
+		error.response?.data?.message
+		|| error.message
+		|| t('openregister', 'Unknown error')
+	)
+}
+
+/**
+ * The fixed parts of the two token cards: the provider's field prefix,
+ * display name, icon and an example token as input placeholder.
+ */
+const TOKEN_PROVIDERS = [
+	{
+		key: 'github',
+		name: 'GitHub',
+		icon: Github,
+		placeholder: 'ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+	},
+	{
+		key: 'gitlab',
+		name: 'GitLab',
+		icon: Gitlab,
+		placeholder: 'glpat-xxxxxxxxxxxxxxxxxxxx',
+	},
+]
+
+/**
+ * The tokens being edited and their stored values, all empty until loaded.
+ *
+ * @return {object} The token fields
+ */
+function tokenFields() {
+	return {
+		githubToken: '',
+		gitlabToken: '',
+		gitlabUrl: '',
+		originalGithubToken: '',
+		originalGitlabToken: '',
+		originalGitlabUrl: '',
+	}
+}
+
+/**
+ * The loading, saving and test state before anything ran.
+ *
+ * @return {object} The request state
+ */
+function requestState() {
+	return {
+		loading: false,
+		saving: false,
+		testingGithub: false,
+		testingGitlab: false,
+		saveMessage: '',
+		saveMessageType: 'success',
+		githubTestResult: null,
+		gitlabTestResult: null,
+	}
 }
 
 /**
@@ -334,20 +493,8 @@ export default {
 		return {
 			// Token scope identifiers as GitHub and GitLab name them; shown verbatim.
 			scopeNames: { repo: 'repo', readApi: 'read_api', api: 'api' },
-			loading: false,
-			saving: false,
-			testingGithub: false,
-			testingGitlab: false,
-			githubToken: '',
-			gitlabToken: '',
-			gitlabUrl: '',
-			originalGithubToken: '',
-			originalGitlabToken: '',
-			originalGitlabUrl: '',
-			saveMessage: '',
-			saveMessageType: 'success',
-			githubTestResult: null,
-			gitlabTestResult: null,
+			...requestState(),
+			...tokenFields(),
 		}
 	},
 
@@ -360,26 +507,14 @@ export default {
 		 * @return {Array<object>}
 		 */
 		tokenCards() {
-			return [
-				{
-					key: 'github',
-					id: 'github-token',
-					label: this.t('openregister', 'GitHub token'),
-					title: this.t('openregister', 'GitHub personal access token'),
-					icon: Github,
-					placeholder: 'ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
-					...this.tokenState('github', 'GitHub'),
-				},
-				{
-					key: 'gitlab',
-					id: 'gitlab-token',
-					label: this.t('openregister', 'GitLab token'),
-					title: this.t('openregister', 'GitLab personal access token'),
-					icon: Gitlab,
-					placeholder: 'glpat-xxxxxxxxxxxxxxxxxxxx',
-					...this.tokenState('gitlab', 'GitLab'),
-				},
-			]
+			return TOKEN_PROVIDERS.map(({ key, name, icon, placeholder }) => ({
+				key,
+				id: `${key}-token`,
+				...this.cardTexts(key),
+				icon,
+				placeholder,
+				...this.tokenState(key, name),
+			}))
 		},
 	},
 
@@ -389,6 +524,29 @@ export default {
 
 	methods: {
 		...saveMessageMethods,
+
+		/**
+		 * The label and title of a provider's token card.
+		 *
+		 * @spec exclude UI plumbing — the translated texts of a token card.
+		 * @param {string} key The provider, `github` or `gitlab`
+		 * @return {{label: string, title: string}} The texts
+		 */
+		cardTexts(key) {
+			const texts = {
+				github: [
+					this.t('openregister', 'GitHub token'),
+					this.t('openregister', 'GitHub personal access token'),
+				],
+
+				gitlab: [
+					this.t('openregister', 'GitLab token'),
+					this.t('openregister', 'GitLab personal access token'),
+				],
+			}
+			const [label, title] = texts[key]
+			return { label, title }
+		},
 
 		/**
 		 * The current and stored token, test state and handlers of a provider.
@@ -581,7 +739,9 @@ export default {
 			this.githubTestResult = null
 			try {
 				// Send the current token value for testing
-				const data = await postTokenTest('github', { token: this.githubToken })
+				const data = await postTokenTest('github', {
+					token: this.githubToken,
+				})
 				this.githubTokenPassed(data)
 			} catch (error) {
 				this.githubTokenFailed(failureMessage(error))
@@ -605,9 +765,13 @@ export default {
 				scopes: data.scopes,
 			}
 			showSuccess(
-				this.t('openregister', 'GitHub token is valid! Username: {username}', {
-					username: data.username,
-				}),
+				this.t(
+					'openregister',
+					'GitHub token is valid! Username: {username}',
+					{
+						username: data.username,
+					},
+				),
 			)
 		},
 
@@ -668,9 +832,13 @@ export default {
 				instance: data.instance,
 			}
 			showSuccess(
-				this.t('openregister', 'GitLab token is valid! Username: {username}', {
-					username: data.username,
-				}),
+				this.t(
+					'openregister',
+					'GitLab token is valid! Username: {username}',
+					{
+						username: data.username,
+					},
+				),
 			)
 		},
 

@@ -17,16 +17,25 @@ import {
 		:loading="loading"
 		:showConfirm="!success"
 		:confirmDisabled="!canDelete"
-		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:closeLabel="
+			success ? t('openregister', 'Close') : t('openregister', 'Cancel')
+		"
 		:confirmLabel="t('openregister', 'Delete')"
 		@cancel="closeDialog"
 		@confirm="deleteSchema()">
 		<p v-if="!success && canDelete">
 			{{ t('openregister', 'Are you sure you want to permanently delete') }}
-			<b>{{ schemaStore.schemaItem?.title }}</b>? {{ t('openregister', 'This action cannot be undone.') }}
+			<b>{{ schemaStore.schemaItem?.title }}</b>?
+			{{ t('openregister', 'This action cannot be undone.') }}
 		</p>
 		<p v-if="!success && !canDelete">
-			{{ t('openregister', 'This schema cannot be deleted while register {register} still holds its objects. Delete those objects first.', { register: registerName }) }}
+			{{
+				t(
+					'openregister',
+					'This schema cannot be deleted while register {register} still holds its objects. Delete those objects first.',
+					{ register: registerName },
+				)
+			}}
 			{{ t('openregister', 'Objects: {count}', { count: objects.length }) }}
 		</p>
 	</ConfirmDialogFrame>

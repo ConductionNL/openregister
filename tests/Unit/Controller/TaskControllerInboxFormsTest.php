@@ -65,6 +65,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxPage
  *
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class TaskControllerInboxFormsTest extends TestCase {
 

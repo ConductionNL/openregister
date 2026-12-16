@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\RedactionReviewMark;
@@ -53,6 +54,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses   \OCA\OpenRegister\Db\RedactionReviewMark
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ReviewGateTest extends TestCase {
 
@@ -96,7 +98,7 @@ class ReviewGateTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new RedactionReviewGate(settings: new FileSettingsHandler($appConfig), relations: $relations, marks: $marks, userSession: $session);
+		return new RedactionReviewGate(settings: new FileSettingsHandler($appConfig, rules: new FileSettingRules()), relations: $relations, marks: $marks, userSession: $session);
 	}//end gate()
 
 	/**

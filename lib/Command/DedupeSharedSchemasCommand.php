@@ -89,6 +89,7 @@ class DedupeSharedSchemasCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:registers:dedupe-shared-schemas')
 			->setDescription(
@@ -113,6 +114,7 @@ class DedupeSharedSchemasCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$plan = $this->planFor(input: $input, output: $output);
 		if ($plan === null) {

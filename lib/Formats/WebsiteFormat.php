@@ -56,6 +56,7 @@ final class WebsiteFormat implements Format {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		if (is_string($data) === false || trim($data) === '') {
 			return false;

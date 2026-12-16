@@ -85,6 +85,12 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCreated(?DateTime $created)
  * @method DateTime|null getUpdated()
  * @method void setUpdated(?DateTime $updated)
+ * @method bool|null getSpecialCategories()
+ * @method void setSpecialCategories(?bool $specialCategories)
+ * @method string|null getSpecialCategoriesBasis()
+ * @method void setSpecialCategoriesBasis(?string $specialCategoriesBasis)
+ * @method string|null getLegitimateInterestAssessment()
+ * @method void setLegitimateInterestAssessment(?string $legitimateInterestAssessment)
  *
  * @SuppressWarnings(PHPMD.TooManyFields)
  * @SuppressWarnings(PHPMD.LongVariable)
@@ -233,6 +239,27 @@ class Verwerkingsactiviteit extends Entity implements JsonSerializable, Retainin
 	 * @var string|null
 	 */
 	protected ?string $status = 'concept';
+
+	/**
+	 * Whether the activity processes special categories of personal data (AVG Art 9).
+	 *
+	 * @var boolean|null
+	 */
+	protected ?bool $specialCategories = false;
+
+	/**
+	 * The Art 9(2) ground for processing special categories; required when `specialCategories` is set.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $specialCategoriesBasis = null;
+
+	/**
+	 * The balancing test behind a legitimate-interest basis; required when `legalBasis` is legitimate_interest.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $legitimateInterestAssessment = null;
 
 	/**
 	 * Creation timestamp.

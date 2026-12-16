@@ -42,7 +42,11 @@ function context(overrides = {}) {
 	return ctx
 }
 
-const SETTERS = ['updateSendCloudEvent', 'updateWaitForResponse', 'updateAllowPrivateTargets']
+const SETTERS = [
+	'updateSendCloudEvent',
+	'updateWaitForResponse',
+	'updateAllowPrivateTargets',
+]
 const STARTS = [
 	{ webhookItem: null },
 	{ webhookItem: {} },
@@ -57,7 +61,13 @@ describe('EditWebhook configuration flags (golden)', () => {
 				for (const value of [true, false]) {
 					const ctx = context(JSON.parse(JSON.stringify(start)))
 					ctx[setter](value)
-					out.push({ setter, start, value, configuration: ctx.configuration, webhookItem: ctx.webhookItem })
+					out.push({
+						setter,
+						start,
+						value,
+						configuration: ctx.configuration,
+						webhookItem: ctx.webhookItem,
+					})
 				}
 			}
 		}

@@ -32,6 +32,7 @@ use RuntimeException;
  * The statements of ObjectIndexMapper no other unit test ran (pcov, 13 of 207).
  *
  * @covers \OCA\OpenRegister\Db\ObjectIndexMapper
+ * @uses \OCA\OpenRegister\Db\ObjectIndexProbe
  */
 final class ObjectIndexMapperEdgesTest extends TestCase {
 	use RecordingQueryBuilderTrait;

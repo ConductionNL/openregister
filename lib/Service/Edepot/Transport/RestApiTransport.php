@@ -89,6 +89,7 @@ class RestApiTransport extends HttpSipTransport implements RestApiTransportInter
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
+	#[\Override]
 	public function send(string $sipFilePath, array $config): TransportResult {
 		$this->logger->info(
 			message: '[RestApiTransport] Starting REST API transfer',
@@ -113,6 +114,7 @@ class RestApiTransport extends HttpSipTransport implements RestApiTransportInter
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
 	 */
+	#[\Override]
 	public function testConnection(array $config): bool {
 		try {
 			$this->validateConfig(config: $config);
@@ -261,6 +263,7 @@ class RestApiTransport extends HttpSipTransport implements RestApiTransportInter
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'rest_api';
 	}//end getName()

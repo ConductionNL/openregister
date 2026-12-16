@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader
  * @covers \OCA\OpenRegister\Service\Import\RecordImport\RowRangeFilter
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RecordFileReaderTest extends TestCase {
 

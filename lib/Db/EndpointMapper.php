@@ -56,10 +56,7 @@ use Symfony\Component\Uid\Uuid;
  * @method Endpoint insert(Entity $entity)
  * @method Endpoint update(Entity $entity)
  * @method Endpoint insertOrUpdate(Entity $entity)
- * @method Endpoint delete(Entity $entity)
- * @method Endpoint find(int $id)
  * @method Endpoint findEntity(IQueryBuilder $query)
- * @method Endpoint[] findAll(int|null $limit=null, int|null $offset=null)
  * @method list<Endpoint> findEntities(IQueryBuilder $query)
  *
  * @template-extends QBMapper<Endpoint>
@@ -137,6 +134,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Endpoint>
 	 */
+	#[\Override]
 	public function findAll(?int $limit = null, ?int $offset = null): array {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -176,6 +174,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 * @throws DoesNotExistException If endpoint not found or not accessible
 	 * @throws MultipleObjectsReturnedException If multiple endpoints found (should not happen)
 	 */
+	#[\Override]
 	public function find($id): Endpoint {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -201,6 +200,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 * @return Endpoint
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Endpoint {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'create', entityType: 'endpoint');
@@ -238,6 +238,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Endpoint {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'update', entityType: 'endpoint');
@@ -271,6 +272,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Endpoint {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'endpoint');

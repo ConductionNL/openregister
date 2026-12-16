@@ -591,7 +591,7 @@ final class MassValidationRun {
 	 */
 	private function objectService(): ObjectOperationsInterface {
 		if ($this->objectService === null) {
-			$this->objectService = $this->container->get(ObjectService::class);
+			$this->objectService = $this->container->get(ObjectOperationsInterface::class);
 		}
 
 		return $this->objectService;

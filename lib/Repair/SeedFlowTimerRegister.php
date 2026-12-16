@@ -66,6 +66,7 @@ class SeedFlowTimerRegister implements IRepairStep, FlowTimerRegisterPathInterfa
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the flow-timers register (working calendars + escalation ladders)';
 	}//end getName()
@@ -79,6 +80,7 @@ class SeedFlowTimerRegister implements IRepairStep, FlowTimerRegisterPathInterfa
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$descriptor = new AppRegisterDescriptor(descriptors: $this->descriptors, label: 'Flow-timers');

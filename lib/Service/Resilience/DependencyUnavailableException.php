@@ -75,6 +75,7 @@ class DependencyUnavailableException extends RuntimeException implements Depende
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function dependency(): string {
 		return self::classOf(key: $this->key);
 	}//end dependency()
@@ -86,6 +87,7 @@ class DependencyUnavailableException extends RuntimeException implements Depende
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function retryAfter(): int {
 		return max(1, $this->retryAfter);
 	}//end retryAfter()

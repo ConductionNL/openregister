@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Survey\SurveyPlace
  * @covers \OCA\OpenRegister\Service\Survey\SurveyRecords
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class SurveyPlaceTest extends TestCase {
 

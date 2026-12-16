@@ -47,5 +47,6 @@ interface DecisionInterface extends JsonSerializable {
 	 *
 	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 }//end interface

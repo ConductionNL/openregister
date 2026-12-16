@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -53,15 +53,15 @@ class PurposeGuard implements PurposeGuardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param PurposeRegistry  $registry The administered purpose list.
-	 * @param PurposeContext   $context  The purpose this request declared.
-	 * @param AuditTrailMapperInterface $audit    Records the refusal.
-	 * @param LoggerInterface  $logger   PSR-3 logger.
+	 * @param PurposeRegistry        $registry The administered purpose list.
+	 * @param PurposeContext         $context  The purpose this request declared.
+	 * @param AuditRecorderInterface $audit    Records the refusal.
+	 * @param LoggerInterface        $logger   PSR-3 logger.
 	 */
 	public function __construct(
 		private readonly PurposeRegistry $registry,
 		private readonly PurposeContext $context,
-		private readonly AuditTrailMapperInterface $audit,
+		private readonly AuditRecorderInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -133,6 +133,7 @@ class PurposeGuard implements PurposeGuardInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function enforce(?Register $register, ?Schema $schema): ?string {
 		if ($this->isRequired(register: $register, schema: $schema) === false) {
 			return null;
@@ -159,6 +160,7 @@ class PurposeGuard implements PurposeGuardInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function allows(?Register $register, ?Schema $schema): bool {
 		if ($this->isRequired(register: $register, schema: $schema) === false) {
 			return true;

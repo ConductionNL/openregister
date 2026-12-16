@@ -63,6 +63,7 @@ class FlowStateMapper extends QBMapper implements FlowStateMapperInterface {
 	 *
 	 * @return FlowState|null The stored state, or null.
 	 */
+	#[\Override]
 	public function findByFlow(string $flowId): ?FlowState {
 		if (trim($flowId) === '') {
 			return null;
@@ -116,6 +117,7 @@ class FlowStateMapper extends QBMapper implements FlowStateMapperInterface {
 	 * @throws DbException When the write fails for any reason other than a
 	 *                     concurrent insert of the same flow.
 	 */
+	#[\Override]
 	public function put(string $flowId, array $state): FlowState {
 		$entity = new FlowState();
 		$entity->setFlowId($flowId);
@@ -173,6 +175,7 @@ class FlowStateMapper extends QBMapper implements FlowStateMapperInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function deleteByFlow(string $flowId): void {
 		$existing = $this->findByFlow(flowId: $flowId);
 		if ($existing === null) {

@@ -82,6 +82,8 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
@@ -96,6 +98,12 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 

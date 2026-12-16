@@ -45,6 +45,9 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 class ObjectExportControllerRecordingGoldenTest extends TestCase {
 
@@ -98,14 +101,14 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 		$rights->method('refusalForFilteredList')->willReturn($refusal);
 
 		$audit = $this->createMock(ExportAuditRecorderInterface::class);
-		$audit->method('recordCompleted')->willReturnCallback(
-			function (...$args): void {
-				$this->recorded[] = array_merge(['completed'], array_values($args));
+		$audit->method('recordCompletion')->willReturnCallback(
+			function (ExportCompletion $completion, ExportScope $scope): void {
+				$this->recorded[] = ['completed', $completion->profile, $completion->rowCount, $completion->format, $completion->valueMode, $scope->register, $scope->schema, $scope->actorId];
 			}
 		);
-		$audit->method('recordRefused')->willReturnCallback(
-			function (...$args): void {
-				$this->recorded[] = array_merge(['refused'], array_values($args));
+		$audit->method('recordRefusal')->willReturnCallback(
+			function (ExportRefusal $refusal, ExportScope $scope): void {
+				$this->recorded[] = ['refused', $refusal->profile, $refusal->rule, $refusal->reason, $scope->register, $scope->schema, $scope->actorId];
 			}
 		);
 

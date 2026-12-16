@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTime;
 use Exception;
+use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCP\App\IAppManager;
 use OCP\Files\File;
 use OCP\IUser;
@@ -31,6 +32,7 @@ use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 
 /**
  * Handles file versioning operations.
@@ -103,9 +105,9 @@ class FileVersioningHandler {
 	 */
 	private function documentRoot(): string {
 		try {
-			return $this->container->get(DocumentStore::class)->root();
+			return $this->container->get(DocumentStoreInterface::class)->root();
 		} catch (\Throwable $e) {
-			return DocumentStore::DEFAULT_ROOT;
+			return DocumentStoreInterface::DEFAULT_ROOT;
 		}
 	}//end documentRoot()
 
@@ -158,7 +160,7 @@ class FileVersioningHandler {
 	 */
 	public function restoreVersion(File $file, string $versionId): bool {
 		if ($this->isVersioningEnabled() === false) {
-			throw new Exception('File versioning is not enabled on this instance');
+			throw new FileActionRefusedException(message: 'File versioning is not enabled on this instance');
 		}
 
 		$timestamp = $this->versionTimestamp(versionId: $versionId);
@@ -349,7 +351,7 @@ class FileVersioningHandler {
 	private function versionTimestamp(string $versionId): int {
 		$timestamp = (int)str_replace('v-', '', $versionId);
 		if ($timestamp <= 0) {
-			throw new Exception('Invalid version ID format');
+			throw new FileActionRefusedException(message: 'Invalid version ID format');
 		}
 
 		return $timestamp;
@@ -369,7 +371,7 @@ class FileVersioningHandler {
 		$backend = $this->backendVersions(file: $file);
 		$version = $this->versionAt(versions: ($backend['versions'] ?? []), timestamp: $timestamp);
 		if ($backend === null || $version === null) {
-			throw new Exception('Version not found');
+			throw new FileActionRefusedException(message: 'Version not found', httpStatus: FileActionRefusedException::NOT_FOUND);
 		}
 
 		$backend['manager']->rollback($version);
@@ -439,7 +441,7 @@ class FileVersioningHandler {
 		// An object's file is owned by the openregister account and sits in
 		// its home, where the caller has no mount. The caller has already
 		// passed the object rule, so the versions are read as that account.
-		if (preg_match('#^/' . DocumentStore::ACCOUNT . '/files/' . preg_quote($this->documentRoot(), '#') . '/#', $path) === 1) {
+		if (preg_match('#^/' . DocumentStoreInterface::ACCOUNT . '/files/' . preg_quote($this->documentRoot(), '#') . '/#', $path) === 1) {
 			try {
 				return $this->container->get(FileAccountInterface::class)->getUser();
 			} catch (\Throwable $e) {

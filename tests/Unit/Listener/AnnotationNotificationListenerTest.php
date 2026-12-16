@@ -15,7 +15,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -28,13 +28,13 @@ use PHPUnit\Framework\TestCase;
  * `updated` entries; the kill switch restores the inline dispatch pair.
  */
 class AnnotationNotificationListenerTest extends TestCase {
-	private AnnotationNotificationDispatcher&MockObject $dispatcher;
+	private NotificationRulesInterface&MockObject $dispatcher;
 	private SchemaMapper&MockObject $schemaMapper;
 	private ListenerDeferralService&MockObject $deferral;
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dispatcher = $this->createMock(AnnotationNotificationDispatcher::class);
+		$this->dispatcher = $this->createMock(NotificationRulesInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->deferral = $this->createMock(ListenerDeferralService::class);
 	}
@@ -85,10 +85,12 @@ class AnnotationNotificationListenerTest extends TestCase {
 					$this->assertSame(AnnotationNotificationDispatchJob::class, $jobClass);
 					$this->assertSame('obj-1', $entry['uuid']);
 					$this->assertSame('created', $entry['trigger']);
+					// The data as the create left it, so a later update cannot change the recipients.
+					$this->assertSame(['id' => 'obj-1', 'assignee' => null], $entry['data']);
 				}
 			);
 
-		$this->makeListener()->handle(new ObjectCreatedEvent($this->fixtureObject()));
+		$this->makeListener()->handle(new ObjectCreatedEvent($this->fixtureObject(['assignee' => null])));
 	}
 
 	public function testUpdatedEventCapturesThePreUpdateSnapshot(): void {
@@ -190,7 +192,7 @@ class AnnotationNotificationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testDeletedEventDispatchesInlineWithTheSoftFlag(): void {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
@@ -209,7 +211,7 @@ class AnnotationNotificationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testAPermanentDeleteDispatchesNotSoft(): void {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithNotifications());
@@ -227,7 +229,7 @@ class AnnotationNotificationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testADeleteOnASchemaWithoutRulesFiresNothing(): void {
 		$plain = new Schema();

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Federation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,7 +42,7 @@ use Throwable;
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
-class CreatorPropertyFilter {
+class CreatorPropertyFilter implements SharedObjectPropertiesInterface {
 
 	/**
 	 * Constructor.
@@ -72,6 +73,7 @@ class CreatorPropertyFilter {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitRevealMasks' rules are pure functions.
 	 */
+	#[\Override]
 	public function readable(FederatedShareInterface $share, ObjectEntity $object, array $rendered): array {
 		$bare = $this->withoutProperties(rendered: $rendered);
 

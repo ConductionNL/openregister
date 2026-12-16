@@ -68,6 +68,7 @@ class RetentionDryRunCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
 			->setDescription(
@@ -92,6 +93,7 @@ class RetentionDryRunCommand extends Command {
 	 *
 	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$result = $this->container->get(DestructionDryRun::class)->run();
 

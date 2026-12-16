@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\Service\Settings;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
-use OCA\OpenRegister\Service\Party\PartySearchService;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
 use RuntimeException;
 use InvalidArgumentException;
@@ -102,8 +102,8 @@ class ConfigurationSettingsHandler {
 	 * Constructor for ConfigurationSettingsHandler
 	 *
 	 * @param IAppConfig                   $appConfig Configuration service.
-	 * @param SettingsDirectory            $directory The group manager, user manager and organisation mapper.
-	 * @param ConfigurationSettingsSupport $support   The logger, app manager, announcer and change recorder.
+	 * @param SettingsDirectory            $directory The group manager, user manager and tenancy port.
+	 * @param ConfigurationSettingsSupport $support   The logger, app manager, audit settings and change recorder.
 	 *
 	 * @return void
 	 */
@@ -206,8 +206,6 @@ class ConfigurationSettingsHandler {
 	 * before it is refused: a refusal, never a truncation.
 	 *
 	 * @return array<string, mixed>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReadEventVisibility is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function operationalSettings(): array {
 		return [
@@ -217,14 +215,14 @@ class ConfigurationSettingsHandler {
 			'party' => [
 				'queryCap' => $this->appConfig->getValueInt(
 					AppIdentity::APP_ID,
-					PartySearchService::CAP_KEY,
-					PartySearchService::DEFAULT_CAP
+					ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY,
+					ProcessSettingKeysInterface::PARTY_SEARCH_DEFAULT_CAP
 				),
 			],
 			'audit' => [
-				'readEventsVisibleTo' => ReadEventVisibility::groupsFrom(
-					raw: $this->appConfig->getValueString(AppIdentity::APP_ID, ReadEventVisibility::CONFIG_KEY, '[]')
-				),
+				'readEventsVisibleTo' => $this->support->auditSettings?->readEventGroups(
+					raw: $this->appConfig->getValueString(AppIdentity::APP_ID, AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY, '[]')
+				) ?? [],
 				// REQ-HSA-011: how long administrative audit rows are kept.
 				'administrativeRetention' => (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period(),
 			],
@@ -323,14 +321,7 @@ class ConfigurationSettingsHandler {
 	 */
 	private function getAvailableOrganisations(): array {
 		try {
-			$organisations = $this->directory->organisationMapper->findAllWithUserCount();
-			$tenants = [];
-
-			foreach ($organisations as $organisation) {
-				$tenants[$organisation->getUuid()] = $organisation->getName();
-			}
-
-			return $tenants;
+			return $this->directory->tenancy->organisationNames();
 		} catch (Exception $e) {
 			// Return empty array if organisations are not available.
 			return [];
@@ -408,7 +399,7 @@ class ConfigurationSettingsHandler {
 		// request would announce changes nobody made and miss the ones they
 		// did. Cheap by construction: the registry reads only the marked keys,
 		// never getSettings(), which also lists every group and user.
-		$beforeSecurity = $this->support->announcer?->snapshot();
+		$beforeSecurity = $this->support->auditSettings?->snapshot();
 		$beforeChange = $this->support->changeRecorder?->snapshot(keys: OwnSettingsChangeRecorder::FULL_SAVE_KEYS);
 
 		try {
@@ -423,8 +414,8 @@ class ConfigurationSettingsHandler {
 			// the announcer still tells a person on its own.
 			if ($beforeChange !== null) {
 				$this->support->changeRecorder?->record(before: $beforeChange, keys: OwnSettingsChangeRecorder::FULL_SAVE_KEYS);
-			} elseif ($this->support->announcer !== null && $beforeSecurity !== null) {
-				$this->support->announcer->announce($beforeSecurity, $this->support->announcer->snapshot());
+			} elseif ($this->support->auditSettings !== null && $beforeSecurity !== null) {
+				$this->support->auditSettings->announce($beforeSecurity, $this->support->auditSettings->snapshot());
 			}
 
 			return $this->getSettings();
@@ -478,7 +469,7 @@ class ConfigurationSettingsHandler {
 
 		$cap = (int)($party['queryCap'] ?? 0);
 		if ($cap > 0) {
-			$this->appConfig->setValueInt(AppIdentity::APP_ID, PartySearchService::CAP_KEY, $cap);
+			$this->appConfig->setValueInt(AppIdentity::APP_ID, ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY, $cap);
 		}
 	}//end storePartyCap()
 
@@ -566,7 +557,7 @@ class ConfigurationSettingsHandler {
 
 		$this->appConfig->setValueString(
 			AppIdentity::APP_ID,
-			ReadEventVisibility::CONFIG_KEY,
+			AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY,
 			(string)json_encode(array_values(array_unique($groups)))
 		);
 	}//end storeAuditSettings()

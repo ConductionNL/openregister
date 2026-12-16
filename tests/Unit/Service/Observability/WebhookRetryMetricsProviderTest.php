@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider
  * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class WebhookRetryMetricsProviderTest extends TestCase {
 

@@ -56,7 +56,8 @@ interface IImageRegionDetector {
 	 * @param string   $imageBytes The image.
 	 * @param int|null $page       The page it is, null for a standalone image.
 	 *
-	 * @return array{regions: list<array<string, mixed>>, detector: array{name: string, version: string}} The regions and who found them.
+	 * @return array{regions: list<array<string, mixed>>, detector: array{name: string, version: string, classes?: list<string>}} Regions, finder.
+	 *   `classes`, when given, are the classes it looked for.
 	 *
 	 * @throws \RuntimeException When the detector failed or answered malformed.
 	 *

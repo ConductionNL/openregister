@@ -61,6 +61,7 @@ class NotesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Stable provider identifier.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'notes';
 	}//end getId()
@@ -70,6 +71,7 @@ class NotesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Translated, human-readable provider label.
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Notes');
 	}//end getLabel()
@@ -79,6 +81,7 @@ class NotesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string MDI icon name for the provider.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'CommentTextOutline';
 	}//end getIcon()
@@ -88,6 +91,7 @@ class NotesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Storage strategy hint for the registry.
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'link-table';
 	}//end getStorageStrategy()

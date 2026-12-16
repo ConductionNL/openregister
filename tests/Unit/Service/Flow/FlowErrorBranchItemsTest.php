@@ -93,4 +93,13 @@ class FlowErrorBranchItemsTest extends TestCase {
 		self::assertSame(0, FlowStepAttempts::failed(state: $stored, step: 'call'));
 		self::assertTrue($stored->isEmpty());
 	}//end testTheCounterLivesInItsOwnSlotAndSurvivesARoundTrip()
+
+	public function testAMemberWhoseJsonIsAScalarCarriesItUnderValue(): void {
+		$result = self::branch()->itemsAfter(itemsIn: [[FlowItems::JSON => 'raw-line']], error: new RuntimeException('down'));
+
+		self::assertSame(1, $result['failed']);
+		self::assertSame('raw-line', $result['items'][0]['json']['value']);
+		self::assertSame('down', $result['items'][0]['json']['error']['message']);
+		self::assertSame('error', $result['items'][0][FlowItems::OUTPUT]);
+	}//end testAMemberWhoseJsonIsAScalarCarriesItUnderValue()
 }//end class

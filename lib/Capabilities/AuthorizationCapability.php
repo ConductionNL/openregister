@@ -51,6 +51,7 @@ class AuthorizationCapability implements ICapability {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-the-capabilities-document-states-the-enforced-scope-kinds
 	 */
+	#[\Override]
 	public function getCapabilities(): array {
 		return [
 			'openregister' => [

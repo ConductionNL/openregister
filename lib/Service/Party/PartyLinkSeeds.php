@@ -54,6 +54,7 @@ class PartyLinkSeeds implements PartyLinkSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function link(ObjectEntity $object, array $payload, string $linkedBy): string {
 		return (string) $this->roles->importParty(object: $object, payload: $payload, linkedBy: $linkedBy)->getId();
 	}//end link()
@@ -68,6 +69,7 @@ class PartyLinkSeeds implements PartyLinkSeedInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function unlink(string $objectUuid, array $holding): int {
 		$role = $holding['role'] ?? null;
 		if ($role !== null) {

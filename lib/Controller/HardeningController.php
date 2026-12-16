@@ -122,7 +122,7 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The hardening report.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
@@ -145,7 +145,7 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The floors.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
@@ -182,11 +182,14 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The controls now in force, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateControls(): JSONResponse {
 		$body = $this->request->getParams();
@@ -288,11 +291,14 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The floors now in force, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function updateFloors(): JSONResponse {
 		$body = $this->request->getParams();
@@ -351,11 +357,14 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The period now running, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	#[BruteForceProtection(action: ThrottledSurfacesInterface::ELEVATION)]
 	public function elevate(): JSONResponse {

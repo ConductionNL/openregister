@@ -46,6 +46,7 @@ class EmailType extends FormattedStringType {
 	 *
 	 * @return string The noun.
 	 */
+	#[\Override]
 	protected function formatNoun(): string {
 		return 'email';
 	}//end formatNoun()
@@ -57,6 +58,7 @@ class EmailType extends FormattedStringType {
 	 *
 	 * @return bool True when it is.
 	 */
+	#[\Override]
 	protected function isWellFormed(string $value): bool {
 		return filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
 	}//end isWellFormed()

@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\LockTerms
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationHandlerBatchFailureTest extends TestCase {
 

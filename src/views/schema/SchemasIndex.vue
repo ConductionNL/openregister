@@ -12,6 +12,7 @@ import {
 	<NcAppContent>
 		<CnIndexPage
 			ref="indexPage"
+			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Schemas')"
 			:description="
 				t('openregister', 'Manage your data schemas and their properties')
@@ -117,7 +118,10 @@ import {
 import { filterRows } from '../../services/listFilter.js'
 import { sortSchemas } from '../../services/listSort.js'
 import { deleteAction, editAction } from '../../services/menuActions.js'
-import { classificationColumn, classificationLabel } from '../../services/schemaCatalogue.js'
+import {
+	classificationColumn,
+	classificationLabel,
+} from '../../services/schemaCatalogue.js'
 import { timestampColumns } from '../indexPageOptions.js'
 
 /**
@@ -143,6 +147,17 @@ export default {
 		CnIndexPage,
 		ManagedBadge,
 		RegisterSchemaCard,
+	},
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {
@@ -214,13 +229,11 @@ export default {
 		 */
 		orderedSchemas() {
 			return sortSchemas(
-				filterRows(
-					schemaStore.schemaList,
-					this.activeFilters,
-					schemaFilterValue,
-				),
-				this.sortKey,
-				this.sortOrder,
+				filterRows(schemaStore.schemaList, {
+					filters: this.activeFilters,
+					read: schemaFilterValue,
+				}),
+				{ key: this.sortKey, order: this.sortOrder },
 			)
 		},
 

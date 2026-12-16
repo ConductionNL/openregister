@@ -60,6 +60,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
  * @uses \OCA\OpenRegister\Exception\ActingHumanRefusedException
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerActingHumanRefusalTest extends TestCase {
 

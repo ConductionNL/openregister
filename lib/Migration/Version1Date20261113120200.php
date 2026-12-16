@@ -50,6 +50,7 @@ class Version1Date20261113120200 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();

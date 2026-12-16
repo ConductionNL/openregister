@@ -109,6 +109,7 @@ class AuditSealJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->sealAndReport();

@@ -76,6 +76,7 @@ class ImportTranslationGlossaryRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister translation-glossary register (glossary terms and style guides for AI translation)';
 	}//end getName()

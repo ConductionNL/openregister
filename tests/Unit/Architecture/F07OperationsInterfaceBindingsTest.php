@@ -23,10 +23,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\AppHost\AppHostRegistrar;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Flow\FlowRegistrar;
 use OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface;
 use OCA\OpenRegister\Service\Operations\MaintenanceModeService;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,7 +53,16 @@ final class F07OperationsInterfaceBindingsTest extends TestCase {
 	 */
 	private const CLASSES = [
 		MaintenanceModeService::class => [MaintenanceModeHoldInterface::class, ContractBindings::class, 'Service/'],
-		ScheduleRefusals::class => [ScheduleRefusalReportInterface::class, AppHostRegistrar::class, 'AppHost/'],
+		ScheduleRefusals::class => [ScheduleRefusalReportInterface::class, FlowRegistrar::class, 'AppHost/'],
+	];
+
+	/**
+	 * The map that binds a class from another directory: the only file outside the class's directory that may name it.
+	 *
+	 * @var array<class-string, string>
+	 */
+	private const BINDING_MAPS = [
+		ScheduleRefusals::class => 'Service/Flow/FlowWiring.php',
 	];
 
 	/**
@@ -103,6 +112,7 @@ final class F07OperationsInterfaceBindingsTest extends TestCase {
 		$naming = [];
 		foreach ($this->libFiles() as $relative => $path) {
 			if (str_starts_with($relative, $component) === false
+				&& $relative !== (self::BINDING_MAPS[$class] ?? null)
 				&& $this->namesClass(source: (string) file_get_contents($path), class: $class) === true
 			) {
 				$naming[] = $relative;

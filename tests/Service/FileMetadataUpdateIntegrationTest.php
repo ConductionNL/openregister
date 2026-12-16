@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Service;
 
 use OCA\OpenRegister\Files\Db\FileMapper;
+use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
@@ -71,12 +72,12 @@ class FileMetadataUpdateIntegrationTest extends TestCase {
 		$fileId = $this->randomFileId();
 		$this->createdFileIds[] = $fileId;
 
-		$entity = $this->updateHandler->updateFileMetadata(
+		$entity = $this->updateHandler->updateFileMetadata(new FileMetadataChange(
 			fileId: $fileId,
 			description: 'Q3 board minutes',
 			category: 'governance',
 			labels: ['confidential', 'board', 'q3-2025']
-		);
+		));
 
 		$this->assertSame('Q3 board minutes', $entity->getDescription());
 		$this->assertSame('governance', $entity->getCategory());
@@ -87,18 +88,18 @@ class FileMetadataUpdateIntegrationTest extends TestCase {
 		$fileId = $this->randomFileId();
 		$this->createdFileIds[] = $fileId;
 
-		$this->updateHandler->updateFileMetadata(
+		$this->updateHandler->updateFileMetadata(new FileMetadataChange(
 			fileId: $fileId,
 			description: 'Initial description',
 			category: 'initial-cat',
 			labels: ['initial']
-		);
+		));
 
 		// Touch only the description; category + labels MUST stay.
-		$entity = $this->updateHandler->updateFileMetadata(
+		$entity = $this->updateHandler->updateFileMetadata(new FileMetadataChange(
 			fileId: $fileId,
 			description: 'Updated description'
-		);
+		));
 
 		$this->assertSame('Updated description', $entity->getDescription());
 		$this->assertSame('initial-cat', $entity->getCategory(), 'category MUST NOT be cleared by an unrelated update');
@@ -109,20 +110,20 @@ class FileMetadataUpdateIntegrationTest extends TestCase {
 		$fileId = $this->randomFileId();
 		$this->createdFileIds[] = $fileId;
 
-		$this->updateHandler->updateFileMetadata(
+		$this->updateHandler->updateFileMetadata(new FileMetadataChange(
 			fileId: $fileId,
 			description: 'Old description',
 			category: 'old-cat',
 			labels: ['old', 'tags']
-		);
+		));
 
 		// Explicit empty values clear, distinct from "leave untouched".
-		$entity = $this->updateHandler->updateFileMetadata(
+		$entity = $this->updateHandler->updateFileMetadata(new FileMetadataChange(
 			fileId: $fileId,
 			description: '',
 			category: '',
 			labels: []
-		);
+		));
 
 		$this->assertSame('', $entity->getDescription());
 		$this->assertSame('', $entity->getCategory());

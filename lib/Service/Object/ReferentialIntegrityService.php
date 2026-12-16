@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -67,6 +68,11 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.TooManyMethods) One integrity algorithm: relation index, graph walk, uuid and key lookups, actions.
  */
 class ReferentialIntegrityService {
+
+	/**
+	 * The row condition that leaves drafts out of the deletion walk (#4709).
+	 */
+	private const NOT_DRAFT = " AND (_status IS NULL OR _status <> '" . ObjectEntity::STATUS_DRAFT . "')";
 
 	/**
 	 * Audit action of a batch-deleted cascade target.
@@ -870,7 +876,7 @@ class ReferentialIntegrityService {
 	 */
 	private function registersById(): array {
 		$registers = [];
-		foreach ($this->index->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->index->registerMapper->findAll(_multitenancy: false) as $register) {
 			$registers[(string)$register->getId()] = $register;
 		}
 
@@ -907,7 +913,7 @@ class ReferentialIntegrityService {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function indexRelationsForSchema(\OCA\OpenRegister\Db\Schema $schema, array $allSchemas): void {
-		foreach (($schema->getProperties() ?? []) as $propertyName => $property) {
+		foreach ($schema->getProperties() as $propertyName => $property) {
 			$this->indexRelation(
 				relation: new DeclaredRelation(
 					sourceSchemaId: (string)$schema->getId(),
@@ -1175,14 +1181,18 @@ class ReferentialIntegrityService {
 	}//end unverifiableBlocker()
 
 	/**
-	 * The objects that are not soft-deleted.
+	 * The objects that are not soft-deleted and not drafts.
+	 *
+	 * Drafts take no part in RESTRICT, CASCADE or SET_NULL (#4709).
 	 *
 	 * @param ObjectEntity[] $objects The objects.
 	 *
 	 * @return list<ObjectEntity>
 	 */
 	private static function liveObjects(array $objects): array {
-		return array_values(array_filter($objects, fn (ObjectEntity $object): bool => empty($object->getDeleted()) === true));
+		return array_values(
+			array_filter($objects, fn (ObjectEntity $object): bool => empty($object->getDeleted()) === true && $object->isDraft() === false)
+		);
 	}//end liveObjects()
 
 	/**
@@ -1427,7 +1437,7 @@ class ReferentialIntegrityService {
 	 * @return bool|float|int|string|null The value as stored, or null when it has nothing to be cited by.
 	 */
 	private static function citedKeyValue(ObjectEntity $object, string $key): bool|float|int|string|null {
-		$value = (($object->getObject() ?? [])[$key] ?? null);
+		$value = ($object->getObject()[$key] ?? null);
 		if (is_scalar($value) === false || trim((string)$value) === '') {
 			return null;
 		}
@@ -1596,7 +1606,7 @@ class ReferentialIntegrityService {
 			return false;
 		}
 
-		$propertyValue = ($candidate->getObject() ?? [])[$reference['property']] ?? null;
+		$propertyValue = $candidate->getObject()[$reference['property']] ?? null;
 		if ($propertyValue === null) {
 			return false;
 		}
@@ -1630,9 +1640,7 @@ class ReferentialIntegrityService {
 		// Raw SQL: QueryBuilder cannot express the platform-specific JSON-array
 		// containment operators required here — `JSON_CONTAINS(... JSON_QUOTE(?))`
 		// for MariaDB and `column::jsonb @> to_jsonb(?::text)` for PostgreSQL.
-		$stmt = $this->storage->db->prepare($this->referenceSql(dep: $dep));
-		$stmt->execute([$targetUuid]);
-		$rows = $stmt->fetchAll();
+		$rows = $this->referenceRows(dep: $dep, value: $targetUuid);
 
 		$results = [];
 		foreach ($rows as $row) {
@@ -1643,15 +1651,51 @@ class ReferentialIntegrityService {
 	}//end findReferencingInMagicTable()
 
 	/**
+	 * The live, non-draft rows that hold a value (#4709).
+	 *
+	 * Drafts take no part in RESTRICT, CASCADE or SET_NULL: another user's
+	 * hidden draft must not block a delete, and a delete must not reach into
+	 * it (Ruben, 8 Dec 2026). A table that lacks the `_status` column (one the
+	 * healer could not give it, REQ-MTH-002) holds no drafts, so its rows are
+	 * read without the draft condition.
+	 *
+	 * @param array<string, mixed> $dep   The relation index entry, with a register known for its schema.
+	 * @param string               $value The cited value.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function referenceRows(array $dep, string $value): array {
+		try {
+			$stmt = $this->storage->db->prepare($this->referenceSql(dep: $dep, statusCondition: self::NOT_DRAFT));
+			$stmt->execute([$value]);
+
+			return $stmt->fetchAll();
+		} catch (\Exception $e) {
+			$this->logger->debug(
+				message: '[ReferentialIntegrity] Draft condition not applicable to this table; reading without it',
+				context: ['sourceSchemaId' => $dep['sourceSchemaId'] ?? null, 'error' => $e->getMessage()]
+			);
+		}
+
+		$stmt = $this->storage->db->prepare($this->referenceSql(dep: $dep, statusCondition: ''));
+		$stmt->execute([$value]);
+
+		return $stmt->fetchAll();
+	}//end referenceRows()
+
+	/**
 	 * The SQL that finds the live rows of the citing schema's table whose property column holds a value.
 	 *
-	 * @param array<string, mixed> $dep The relation index entry, with a register known for its schema.
+	 * @param array<string, mixed> $dep             The relation index entry, with a register known for its schema.
+	 * @param string               $statusCondition {@see self::NOT_DRAFT}, or empty for a table without `_status`.
 	 *
 	 * @return string The SQL, with one placeholder for the value.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function referenceSql(array $dep): string {
+	private function referenceSql(array $dep, string $statusCondition = self::NOT_DRAFT): string {
 		$register = $this->schemaRegisterMap[$dep['sourceSchemaId']];
 		$schema = $this->schemaCache[$dep['sourceSchemaId']];
 		$platform = $this->storage->db->getDatabasePlatform();
@@ -1680,7 +1724,8 @@ class ReferentialIntegrityService {
 			$holdsValue = self::jsonArrayHolds(column: $quotedCol, isPostgres: $isPostgres);
 		}
 
-		$liveRow = self::liveRowCondition(isPostgres: $isPostgres);
+		$liveRow = self::liveRowCondition(isPostgres: $isPostgres) . $statusCondition;
+
 		return "SELECT _uuid, _register, _schema, _deleted, {$quotedCol} AS _prop FROM {$quotedTable} WHERE {$liveRow} AND {$holdsValue} LIMIT 100";
 	}//end referenceSql()
 
@@ -2233,7 +2278,12 @@ class ReferentialIntegrityService {
 	private function cascadeAuditRow(ObjectEntity $entity, array $cascadeContext): mixed {
 		try {
 			return $this->controls->auditTrailMapper->buildEntry(
-				change: new AuditedChange(old: $entity, new: null, action: self::CASCADE_DELETE, cascadeContext: $cascadeContext)
+				change: new AuditedChange(
+					old: $entity,
+					new: null,
+					action: self::CASCADE_DELETE,
+					details: new AuditedChangeDetails(cascadeContext: $cascadeContext)
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

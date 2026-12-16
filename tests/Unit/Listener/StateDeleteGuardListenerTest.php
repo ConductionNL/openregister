@@ -53,6 +53,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Listener\Support\EventSchemaLookup
  *
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-lifecycle-state-may-refuse-delete
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
 final class StateDeleteGuardListenerTest extends TestCase {
 

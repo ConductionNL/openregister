@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IL10N;
 use OCP\Search\SearchResultEntry;
 use OCP\Teams\TeamResource;
@@ -62,6 +63,14 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Db\MagicMapper
+ * @uses \OCA\OpenRegister\Reference\TeamResourceQuery
+ * @uses \OCA\OpenRegister\Reference\TeamResourceSlice
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 final class ObjectTeamResourceProviderTest extends TestCase {
 
@@ -225,6 +234,47 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	}//end ids()
 
 	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
+	 * An icon file that is not readable gives no icon, and is not opened.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableIconGivesNoIcon(): void {
+		$opened = false;
+		FunctionShadow::override('is_readable', static fn (array $args, callable $real): bool => false);
+		FunctionShadow::override(
+			'file_get_contents',
+			static function (array $args, callable $real) use (&$opened): string|false {
+				$opened = true;
+				return $real(...$args);
+			}
+		);
+
+		$this->assertSame('', $this->provider->getIconSvg());
+		$this->assertFalse($opened);
+	}//end testAnUnreadableIconGivesNoIcon()
+
+	/**
+	 * An icon file that fails to read gives no icon rather than false.
+	 *
+	 * @return void
+	 */
+	public function testAnIconThatFailsToReadGivesNoIcon(): void {
+		FunctionShadow::override('file_get_contents', static fn (array $args, callable $real): false => false);
+
+		$this->assertSame('', $this->provider->getIconSvg());
+	}//end testAnIconThatFailsToReadGivesNoIcon()
+
+	/**
 	 * The provider names itself and carries the app icon.
 	 *
 	 * @return void
@@ -265,6 +315,38 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 			)
 		);
 	}//end testTheCursorResumesAndCrossesIntoTheNextSchema()
+
+	/**
+	 * A cursor naming a schema that is no longer declared resumes at the start of the next declared schema.
+	 *
+	 * @return void
+	 */
+	public function testACursorOnAnUndeclaredSchemaStartsTheNextSchemaAtItsBeginning(): void {
+		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '5:2', limit: 2);
+
+		$this->assertSame(['d'], self::ids($page->resources));
+		$this->assertNull($page->nextCursor);
+		$this->assertSame(
+			[[9, 0, 2]],
+			array_map(
+				static fn (array $sent): array => [$sent['query']['@self']['schema'][0], $sent['query']['_offset'], $sent['query']['_limit']],
+				$this->queries
+			)
+		);
+	}//end testACursorOnAnUndeclaredSchemaStartsTheNextSchemaAtItsBeginning()
+
+	/**
+	 * A cursor past every declared schema lists nothing and ends the walk.
+	 *
+	 * @return void
+	 */
+	public function testACursorPastEverySchemaListsNothing(): void {
+		$page = $this->provider->listPage(teamId: 'wijkteam', cursor: '10:4');
+
+		$this->assertSame([], $page->resources);
+		$this->assertNull($page->nextCursor);
+		$this->assertSame([], $this->queries);
+	}//end testACursorPastEverySchemaListsNothing()
 
 	/**
 	 * A page ending exactly at a schema's last object points the cursor at the next schema.

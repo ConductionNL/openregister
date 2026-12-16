@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\HydrateBySettersTrait
  * @uses   \OCA\OpenRegister\Db\TypedFieldsJsonTrait
  * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectRelationMapperBehaviourTest extends TestCase {
 	use RecordingQueryBuilderTrait;

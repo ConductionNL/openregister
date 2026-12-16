@@ -52,6 +52,7 @@ class Version1Date20251201120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -105,6 +106,7 @@ class Version1Date20251201120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info('✅ Views multi-tenancy migration complete');
 		$output->info('   Views can now be filtered by organisation');

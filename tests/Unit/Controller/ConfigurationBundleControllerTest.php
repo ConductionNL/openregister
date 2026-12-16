@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy;
 use OCA\OpenRegister\Controller\ConfigurationBundleController;
 use OCA\OpenRegister\Db\ConfigurationBinding;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationBundleService;
@@ -37,7 +38,9 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Controller\ConfigurationBundleController
  * @uses   \OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException
  * @uses \OCA\OpenRegister\Db\ConfigurationBinding
+ * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ConfigurationBundleControllerTest extends TestCase {
 
@@ -156,7 +159,7 @@ final class ConfigurationBundleControllerTest extends TestCase {
 
 	public function testACopyPassesItsAddressAndAnswersADraft(): void {
 		$this->bundles->expects($this->once())->method('copyMatrix')
-			->with('set-1', 'mail.', 'gemeente-a', 'gemeente-b', null)
+			->with('set-1', $this->equalTo(new ConfigurationMatrixCopy('mail.', 'gemeente-a', 'gemeente-b')))
 			->willReturn([['key' => 'mail.from'], ['key' => 'mail.reply']]);
 
 		$response = $this->controller(params: ['prefix' => 'mail.', 'from' => 'gemeente-a', 'to' => 'gemeente-b'])->copy(id: 'set-1');
@@ -174,7 +177,7 @@ final class ConfigurationBundleControllerTest extends TestCase {
 	}//end testACopyPassesItsAddressAndAnswersADraft()
 
 	public function testACopyNamesItsLayer(): void {
-		$this->bundles->expects($this->once())->method('copyMatrix')->with('set-1', '', '', '', 'organisation')->willReturn([]);
+		$this->bundles->expects($this->once())->method('copyMatrix')->with('set-1', $this->equalTo(new ConfigurationMatrixCopy('', '', '', 'organisation')))->willReturn([]);
 
 		$this->controller(params: ['layer' => 'organisation'])->copy(id: 'set-1');
 	}//end testACopyNamesItsLayer()

@@ -52,6 +52,7 @@ class ObjectTextExtractionJob extends AbstractTextExtractionJob {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	protected function isEnabled(): bool {
 		$objMgmtValue = $this->config->getValueString(app: 'openregister', key: 'objectManagement', default: '{}');
 		$objectSettings = json_decode($objMgmtValue, true);
@@ -67,6 +68,7 @@ class ObjectTextExtractionJob extends AbstractTextExtractionJob {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	protected function extract(int $id): void {
 		$this->textExtractor->extractObject(objectId: $id, forceReExtract: false);
 	}//end extract()

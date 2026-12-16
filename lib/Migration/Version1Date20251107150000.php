@@ -38,6 +38,7 @@ class Version1Date20251107150000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Database migration requires many column definitions
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

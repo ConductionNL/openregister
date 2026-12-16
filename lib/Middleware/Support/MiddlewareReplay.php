@@ -52,12 +52,15 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 */
 	public const MIDDLEWARE_ORDER = [
 		\OCA\OpenRegister\Middleware\ProblemDetailsMiddleware::class,
+		\OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware::class,
 		\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class,
+		\OCA\OpenRegister\Middleware\ConsumerCredentialMiddleware::class,
 		\OCA\OpenRegister\Middleware\PrincipalBarMiddleware::class,
 		\OCA\OpenRegister\Middleware\LanguageMiddleware::class,
 		\OCA\OpenRegister\Middleware\TenantQuotaMiddleware::class,
 		\OCA\OpenRegister\Middleware\RevealAuditMiddleware::class,
 		\OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware::class,
+		\OCA\OpenRegister\Middleware\ParameterRangeMiddleware::class,
 		\OCA\OpenRegister\Middleware\RateLimitMiddleware::class,
 		\OCA\OpenRegister\Middleware\PublicApiCorsMiddleware::class,
 		\OCA\OpenRegister\Middleware\ChatCompatMiddleware::class,
@@ -69,6 +72,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 		\OCA\OpenRegister\Middleware\UnknownMetadataFieldMiddleware::class,
 		\OCA\OpenRegister\Middleware\RelatedRowFilterMiddleware::class,
 		\OCA\OpenRegister\Middleware\MaintenanceModeMiddleware::class,
+		\OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware::class,
 		\OCA\OpenRegister\Middleware\ApiVersionMiddleware::class,
 		\OCA\OpenRegister\Middleware\UnversionedPathDeprecationMiddleware::class,
 		\OCA\OpenRegister\Middleware\ApiCallerMiddleware::class,
@@ -131,6 +135,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): ?Response {
 		foreach (array_reverse(self::replayed()) as $class) {
 			try {
@@ -154,6 +159,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		foreach (array_reverse(self::replayed()) as $class) {
 			$response = $this->middleware(class: $class)->afterController($controller, $methodName, $response);
@@ -171,6 +177,7 @@ final class MiddlewareReplay implements ControllerMiddlewareReplayInterface {
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-read-the-batch-cannot-answer-like-its-get-is-sent-as-its-get
 	 */
+	#[\Override]
 	public function refusesInnerActions(IRequest $request): ?string {
 		if (trim($request->getHeader(PortalPropertyMiddleware::HEADER)) !== '') {
 			return PortalPropertyMiddleware::HEADER;

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
-use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
 use OCA\OpenRegister\Db\BulkJobMember;
@@ -54,6 +54,14 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobExecutorStores
  * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobExecutorServices
  * @uses   \OCA\OpenRegister\Db\BulkJob
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class BulkJobLimitsAndCountsDirectTest extends TestCase {
 
@@ -153,7 +161,7 @@ class BulkJobLimitsAndCountsDirectTest extends TestCase {
 				$this->createMock(BulkJobMapper::class),
 				$members,
 				$this->createMock(SchemaMapper::class),
-				$this->createMock(AuditTrailMapper::class)
+				$this->createMock(ObjectAuditRecorderInterface::class)
 			),
 			services: new BulkJobExecutorServices(
 				$this->createMock(BulkSelectionResolver::class),

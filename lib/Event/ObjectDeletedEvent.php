@@ -46,7 +46,7 @@ class ObjectDeletedEvent extends AbstractObjectEntityEvent {
 	 *
 	 * @return static A copy of this event that says it is soft.
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function asSoft(): static {
 		$soft       = clone $this;
@@ -60,7 +60,7 @@ class ObjectDeletedEvent extends AbstractObjectEntityEvent {
 	 *
 	 * @return bool True for a soft delete, false for a permanent one.
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function isSoft(): bool {
 		return $this->soft;

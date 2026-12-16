@@ -67,6 +67,7 @@ class ReindexSelectionJob extends RecordedQueuedJob {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		$runKey = null;
 		$actor  = null;

@@ -46,6 +46,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Notifications\Service\EmailLinkedSchemas
  * @uses \OCA\OpenRegister\Notifications\Service\EmailMailAppReader
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ForeignTablePrefixTest extends TestCase {
 	/** @var string[] The statements prepared. */

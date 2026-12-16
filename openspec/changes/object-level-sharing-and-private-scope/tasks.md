@@ -420,6 +420,8 @@
       owner, a read + `use` grant per list entry (`Service/Sharing/CredentialShareGrantMigration`); the grant
       listing now returns the share's `note`. Unit: CredentialShareGrantMigrationTest (12),
       CredentialSharesToGrantsCommandTest (4). Running it on an instance is LOCALHOST (dry-run count first).
+      8 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, main 9491864d): dry run 3
+      credentials, 0 share entries, 0 failed; `--apply` the same (nothing to move on this instance).
       FLOWS stay: a flow is a row of `openregister_flows` (Db\Flow), not an object with a folder, so the
       object-grant primitive cannot address it; moving flows onto it means flows become objects first
       (the `flow` schema in flow_register.json exists but the runner reads the entity). doriath dashboards

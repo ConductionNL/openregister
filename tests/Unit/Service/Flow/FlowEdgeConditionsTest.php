@@ -24,6 +24,8 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
+ * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
+ * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
  */
 class FlowEdgeConditionsTest extends TestCase {
 

@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\WebhookLogStatisticsInterface;
 
 /**
@@ -36,14 +36,14 @@ final class DashboardMappers {
 	 * Bundle the services.
 	 *
 	 * @param SchemaCatalogInterface        $catalog          Magic table mapper for object statistics, register mapper for register lookups.
-	 * @param AuditTrailMapperInterface     $auditTrailMapper Audit trail mapper for log statistics.
+	 * @param AuditReaderInterface          $auditTrailMapper The audit trail read roles for log statistics (Core port).
 	 * @param WebhookLogStatisticsInterface $webhookLogMapper Webhook log mapper for webhook statistics.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
 	 */
 	public function __construct(
 		public readonly SchemaCatalogInterface $catalog,
-		public readonly AuditTrailMapperInterface $auditTrailMapper,
+		public readonly AuditReaderInterface $auditTrailMapper,
 		public readonly WebhookLogStatisticsInterface $webhookLogMapper,
 	) {
 	}//end __construct()

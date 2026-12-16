@@ -31,8 +31,8 @@ use OCA\OpenRegister\Controller\TaskEventsController;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
-use OCA\OpenRegister\Service\CalendarEventKey;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\TaskEventsControllerFactory;
@@ -43,7 +43,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\OpenRegister\Service\LinkTarget;
 
 /**
  * Pins allowed and refused outcomes of TaskEventsController.
@@ -222,9 +221,9 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	public function testCreate(): void {
 		$this->givenReadable();
 		$link = new CalendarLink();
-		$this->links->expects($this->once())->method('createLinkedEvent')
-			->with((new LinkTarget(objectUuid: 'real-uuid', registerId: 4))->inSchema(schemaId: 9), ['summary' => 'Meet', 'objectTitle' => 'real-uuid'])
-			->willReturn($link);
+		$this->links->expects($this->once())->method('createLinkedEventOn')
+			->with(new ObjectRef(register: 4, schema: 9, id: 'real-uuid'), ['summary' => 'Meet', 'objectTitle' => 'real-uuid'])
+			->willReturn($link->jsonSerialize());
 
 		$blank = $this->controller(params: ['summary' => '  '])->create('t-1');
 		$ok = $this->controller(params: ['summary' => 'Meet'])->create('t-1');
@@ -240,7 +239,7 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	 */
 	public function testCreateFailure(): void {
 		$this->givenReadable();
-		$this->links->method('createLinkedEvent')->willThrowException(new Exception('nope'));
+		$this->links->method('createLinkedEventOn')->willThrowException(new Exception('nope'));
 
 		$response = $this->controller(params: ['summary' => 'Meet'])->create('t-1');
 
@@ -255,9 +254,9 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	public function testLink(): void {
 		$this->givenReadable();
 		$link = new CalendarLink();
-		$this->links->method('linkLocatedEvent')
-			->with((new LinkTarget(objectUuid: 'real-uuid', registerId: 4))->inSchema(schemaId: 9), new CalendarEventKey(calendarUri: 'cal', eventUid: 'uid-1'))
-			->willReturnOnConsecutiveCalls($link, $this->throwException(new Exception('dup')));
+		$this->links->method('linkLocatedEventOn')
+			->with(new ObjectRef(register: 4, schema: 9, id: 'real-uuid'), 'cal', 'uid-1')
+			->willReturnOnConsecutiveCalls($link->jsonSerialize(), $this->throwException(new Exception('dup')));
 
 		$missing = $this->controller(params: ['calendarUri' => 'cal', 'eventUid' => ' '])->link('t-1');
 		$ok = $this->controller(params: ['calendarUri' => ' cal ', 'eventUid' => 'uid-1'])->link('t-1');

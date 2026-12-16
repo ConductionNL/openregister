@@ -82,7 +82,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 *
 	 * @var array<int, string>
 	 */
-	private const ALLOWED_RETENTION_KEYS = ['default', 'rules', 'dateProperty'];
+	private const ALLOWED_RETENTION_KEYS = ['default', 'rules', 'dateProperty', 'countFrom'];
 
 
 
@@ -102,7 +102,9 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 		'archival-not-object' => 'x-openregister-archival must be an object.',
 		'archival-retention-missing' => 'x-openregister-archival.retention is required and must be an object.',
 		'archival-retention-default-missing' => 'x-openregister-archival.retention.default is required (ISO-8601 duration, e.g. "P30D").',
-		'archival-retention-date-property-malformed' => 'x-openregister-archival.retention.dateProperty must name a property of the object (a non-empty string).',
+		'archival-retention-date-property-malformed' => 'x-openregister-archival.retention.dateProperty must name a property of the object '
+			.'(a non-empty string).',
+		'archival-retention-count-from-unknown' => 'x-openregister-archival.retention.countFrom must be one of: created, monthEnd, quarterEnd, yearEnd.',
 		'archival-rules-not-array' => 'x-openregister-archival.retention.rules must be an array of rule objects.',
 	];
 
@@ -146,6 +148,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	public static function partition(array $findings): array {
 		$errors = [];
 		$warnings = [];
@@ -180,6 +183,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 *
 	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-archival']) === false) {
 			return [];
@@ -234,6 +238,12 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 		$dateFindings = [];
 		if ($dateProperty !== null && (is_string($dateProperty) === false || trim($dateProperty) === '')) {
 			$dateFindings[] = $this->annotationFinding(code: 'archival-retention-date-property-malformed');
+		}
+
+		// `countFrom` (#3552 item 3): where the term starts counting.
+		$countFrom = ($retention['countFrom'] ?? null);
+		if ($countFrom !== null && in_array($countFrom, RetentionEvaluator::COUNT_FROM, true) === false) {
+			$dateFindings[] = $this->annotationFinding(code: 'archival-retention-count-from-unknown');
 		}
 
 		return array_merge(

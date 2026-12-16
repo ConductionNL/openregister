@@ -58,6 +58,9 @@ use OCP\AppFramework\Db\Entity;
  * @method DateTime|null getUpdated()
  * @method void setUpdated(?DateTime $updated)
  *
+ * Counts to Kernel (scripts/component-map.csv): a plain entity that depends on
+ * nothing beyond OCP, and Kernel/Contracts/Core/ObjectDraftsInterface names it.
+ *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
@@ -165,6 +168,7 @@ class DraftVersion extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$delta = ($this->delta ?? []);
 

@@ -201,7 +201,7 @@ class DraftDecisionsGoldenTest extends TestCase {
 			[['_drafts' => 'false'], $unlisted, 'none'],
 			[['_drafts' => ['any']], null, 'exclude'],
 			[['_drafts' => null], null, 'exclude'],
-			[['_drafts' => 'only'], null, 'exclude'],
+			[['_drafts' => 'only'], null, 'only'],
 		];
 		foreach ($modes as $i => [$query, $schema, $expected]) {
 			$this->assertSame($expected, $lens->modeFor(query: $query, schema: $schema), "mode case $i");

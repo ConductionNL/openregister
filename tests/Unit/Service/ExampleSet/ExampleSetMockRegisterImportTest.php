@@ -163,6 +163,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class ExampleSetMockRegisterImportTest extends ExampleSetTestCase {
 	/** @var array<string, string> Registers on the fake instance, slug to version. */

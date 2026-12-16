@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\CapacitySuggester
  * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PersonCapacityAndAccessCallTest extends TestCase {
 

@@ -60,6 +60,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
  * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class GithubShopRulesTest extends TestCase {
 	private const PLACEHOLDER_TOKEN = 'YOUR_API_KEY_HERE';

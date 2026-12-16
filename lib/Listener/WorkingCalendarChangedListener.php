@@ -81,6 +81,7 @@ class WorkingCalendarChangedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false
 			|| $this->isWorkingCalendar(object: $event->getNewObject()) === false
@@ -204,7 +205,7 @@ class WorkingCalendarChangedListener implements IEventListener {
 	 * @return string The slug, or an empty string.
 	 */
 	private function slugOf(ObjectEntity $object): string {
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 
 		return trim((string)($data['slug'] ?? ''));
 	}//end slugOf()

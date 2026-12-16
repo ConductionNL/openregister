@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\CalendarEvent\UserCalendarSelector
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class UserCalendarSelectorBehaviourTest extends TestCase
 {

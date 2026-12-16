@@ -69,6 +69,7 @@ class VocabularyDeclarationResolver implements VocabularyDeclarationResolverInte
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function resolveDeclaration(DeclarationLookup $lookup): ?CodedPropertyDeclaration {
 		if ($lookup->schemaRef === '' || $lookup->property === '') {
 			return $this->unsavedDeclaration(schemeUri: $lookup->schemeUri);
@@ -106,7 +107,7 @@ class VocabularyDeclarationResolver implements VocabularyDeclarationResolverInte
 	 * @return CodedPropertyDeclaration|null The declaration.
 	 */
 	private function savedDeclaration(Schema $schema, string $property): ?CodedPropertyDeclaration {
-		$properties = ($schema->getProperties() ?? []);
+		$properties = $schema->getProperties();
 
 		return $this->tables->declarations->fromProperty(property: ($properties[$property] ?? null));
 	}//end savedDeclaration()

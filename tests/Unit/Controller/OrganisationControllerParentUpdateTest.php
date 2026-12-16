@@ -41,9 +41,11 @@ use ReflectionMethod;
 
 /**
  * Pins the parent step of an organisation update: no `parent` key leaves the
- * parent alone, an empty or null parent clears it, a valid parent is set, and a
- * parent the mapper refuses (a cycle, another tenant) is logged, left unset and
- * answered with 400.
+ * parent alone, an empty or null parent clears it, a valid parent is set, a
+ * parent the caller holds no right on is refused with 403, an unchanged
+ * parent needs no right on it (the edit forms send the stored parent), and a parent the
+ * mapper refuses (a cycle, another tenant) is logged, left unset and answered
+ * with 400.
  */
 class OrganisationControllerParentUpdateTest extends TestCase {
 
@@ -51,16 +53,25 @@ class OrganisationControllerParentUpdateTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;
 
+	private OrganisationService&MockObject $service;
+
+	/**
+	 * Whether the caller administers the organisation named as new parent.
+	 */
+	private bool $administersParent = true;
+
 	private OrganisationController $controller;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->mapper = $this->createMock(OrganisationMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->service = $this->createMock(OrganisationService::class);
+		$this->service->method('isOrganisationAdmin')->willReturnCallback(fn (): bool => $this->administersParent);
 		$this->controller = OrganisationControllerFactory::create(
 			'openregister',
 			$this->createMock(IRequest::class),
-			$this->createMock(OrganisationService::class),
+			$this->service,
 			$this->mapper,
 			$this->logger,
 			$this->createMock(TenantLifecycleService::class),
@@ -109,6 +120,43 @@ class OrganisationControllerParentUpdateTest extends TestCase {
 
 		$this->assertNull($this->handle($organisation, ['parent' => 'new-parent']));
 		$this->assertSame('new-parent', $organisation->getParent());
+	}
+
+	public function testTheRightIsCheckedOnTheNewParent(): void {
+		$organisation = $this->organisation();
+		$this->service->expects($this->once())->method('isOrganisationAdmin')->with('new-parent');
+
+		$this->assertNull($this->handle($organisation, ['parent' => 'new-parent']));
+	}
+
+	public function testAParentTheCallerHoldsNoRightOnIsRefusedWith403(): void {
+		$this->administersParent = false;
+		$organisation = $this->organisation();
+		$this->mapper->expects($this->never())->method('validateParentAssignment');
+
+		$response = $this->handle($organisation, ['parent' => 'other-tenant']);
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame('old-parent', $organisation->getParent());
+	}
+
+	public function testAnUnchangedParentNeedsNoRightOnIt(): void {
+		$this->administersParent = false;
+		$organisation = $this->organisation();
+		$this->service->expects($this->never())->method('isOrganisationAdmin');
+		$this->mapper->expects($this->never())->method('validateParentAssignment');
+
+		$this->assertNull($this->handle($organisation, ['name' => 'Renamed', 'parent' => 'old-parent']));
+		$this->assertSame('old-parent', $organisation->getParent());
+	}
+
+	public function testClearingTheParentNeedsNoRightOnAParent(): void {
+		$this->administersParent = false;
+		$organisation = $this->organisation();
+		$this->service->expects($this->never())->method('isOrganisationAdmin');
+
+		$this->assertNull($this->handle($organisation, ['parent' => null]));
+		$this->assertNull($organisation->getParent());
 	}
 
 	public function testARefusedParentIsLoggedLeftUnsetAndAnswered400(): void {

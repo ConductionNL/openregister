@@ -43,6 +43,7 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface, Base
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
+	#[\Override]
 	public function patternsVersion(): string {
 		return NlPatternSet::VERSION;
 	}//end patternsVersion()
@@ -54,6 +55,7 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface, Base
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
 	 */
+	#[\Override]
 	public function patternsChangedAt(): string {
 		return NlPatternSet::CHANGED_AT;
 	}//end patternsChangedAt()
@@ -65,6 +67,7 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface, Base
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
 	 */
+	#[\Override]
 	public function basePatternSet(): array {
 		return [
 			'name'        => 'NlPatternSet',

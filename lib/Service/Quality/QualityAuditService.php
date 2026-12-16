@@ -116,6 +116,25 @@ class QualityAuditService {
 		}
 
 		$audit = ($existing ?? new QualityAudit());
+		$this->applyDeclaration(audit: $audit, input: $input);
+		if ($existing === null) {
+			$audit->setCreatedBy($actor);
+		}
+
+		return $this->stores->audits->persist(audit: $audit);
+	}//end save()
+
+	/**
+	 * Copy a fault-free declaration onto an audit.
+	 *
+	 * @param QualityAudit         $audit The audit.
+	 * @param array<string, mixed> $input The declaration.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 */
+	private function applyDeclaration(QualityAudit $audit, array $input): void {
 		$population = (array)$input['population'];
 		$audit->setName(trim((string)$input['name']));
 		$audit->setRegisterRef((string)$population['register']);
@@ -124,12 +143,7 @@ class QualityAuditService {
 		$audit->setRules(array_values((array)$input['rules']));
 		$audit->setTolerance((float)$input['tolerance']);
 		$audit->setSchedule($this->scheduleOf(input: $input));
-		if ($existing === null) {
-			$audit->setCreatedBy($actor);
-		}
-
-		return $this->stores->audits->persist(audit: $audit);
-	}//end save()
+	}//end applyDeclaration()
 
 	/**
 	 * Run an audit now and keep the run.
@@ -146,35 +160,76 @@ class QualityAuditService {
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
 	public function run(QualityAudit $audit, string $startedBy, DateTimeImmutable $now): QualityAuditRun {
-		$run = new QualityAuditRun();
-		$run->setAuditId((int)$audit->getId());
+		$run = self::newRun(audit: $audit, startedBy: $startedBy);
 		$run->setStartedAt(DateTime::createFromImmutable($now));
-		$run->setStartedBy($startedBy);
-		$run->setTolerance((float)$audit->getTolerance());
 		$run = $this->stores->runs->persist(run: $run);
 
 		try {
 			$result = $this->evaluated(audit: $audit, run: $run, now: $now);
 		} catch (Throwable $e) {
-			// A run that could not finish says so, rather than sitting in the
-			// trend as a run with no verdict that reads as still going.
-			$run->setVerdict(self::VERDICT_ERROR);
-			$this->stores->runs->persist(run: $run);
-
+			$this->markFailed(run: $run);
 			throw $e;
 		}
 
-		$run->setEvaluated($result['evaluated']);
-		$run->setScore($result['score']);
-		$run->setVerdict($result['verdict']);
-		$run->setFailed($result['failed']);
-		$run = $this->stores->runs->persist(run: $run);
-
+		$run = $this->finished(run: $run, result: $result);
 		$audit->setLastRunAt(DateTime::createFromImmutable($now));
 		$this->stores->audits->persist(audit: $audit);
 
 		return $run;
 	}//end run()
+
+	/**
+	 * Mark a run that could not finish, so it says so rather than sitting in the
+	 * trend as a run with no verdict that reads as still going.
+	 *
+	 * @param QualityAuditRun $run The stored run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 */
+	private function markFailed(QualityAuditRun $run): void {
+		$run->setVerdict(self::VERDICT_ERROR);
+		$this->stores->runs->persist(run: $run);
+	}//end markFailed()
+
+	/**
+	 * A new run of an audit, judged against the audit's tolerance as it is now.
+	 *
+	 * @param QualityAudit $audit     The audit.
+	 * @param string       $startedBy The user id, or `schedule`.
+	 *
+	 * @return QualityAuditRun The run, not yet stored and without its start time.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 */
+	private static function newRun(QualityAudit $audit, string $startedBy): QualityAuditRun {
+		$run = new QualityAuditRun();
+		$run->setAuditId((int)$audit->getId());
+		$run->setStartedBy($startedBy);
+		$run->setTolerance((float)$audit->getTolerance());
+
+		return $run;
+	}//end newRun()
+
+	/**
+	 * Store a run's outcome.
+	 *
+	 * @param QualityAuditRun                                                   $run    The stored run.
+	 * @param array{evaluated: int, score: float, verdict: string, failed: int} $result The outcome.
+	 *
+	 * @return QualityAuditRun The kept run.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 */
+	private function finished(QualityAuditRun $run, array $result): QualityAuditRun {
+		$run->setEvaluated($result['evaluated']);
+		$run->setScore($result['score']);
+		$run->setVerdict($result['verdict']);
+		$run->setFailed($result['failed']);
+
+		return $this->stores->runs->persist(run: $run);
+	}//end finished()
 
 	/**
 	 * Evaluate the population into a stored run, writing its failures in batches.
@@ -186,27 +241,41 @@ class QualityAuditService {
 	 * @return array{evaluated: int, score: float, verdict: string, failed: int} The outcome.
 	 */
 	private function evaluated(QualityAudit $audit, QualityAuditRun $run, DateTimeImmutable $now): array {
-		$runId = (int)$run->getId();
+		$runId  = (int)$run->getId();
 		$buffer = [];
-		$result = $this->evaluator->evaluate(
+		$pass   = new QualityAuditPass(
 			audit: $audit->definition(),
-			population: $this->population(audit: $audit),
 			now: $now,
 			startedBy: (string)$run->getStartedBy(),
-			onFailure: function (array $failure) use (&$buffer, $runId): void {
-				$buffer[] = $failure;
-				if (count($buffer) >= self::FAILURE_BATCH) {
-					$this->stores->runs->addFailures(runId: $runId, failures: $buffer);
-					$buffer = [];
-				}
-			}
+			onFailure: $this->failureSink(runId: $runId, buffer: $buffer)
 		);
+		$result = $this->evaluator->evaluate(pass: $pass, population: $this->population(audit: $audit));
 		if ($buffer !== []) {
 			$this->stores->runs->addFailures(runId: $runId, failures: $buffer);
 		}
 
 		return $result;
 	}//end evaluated()
+
+	/**
+	 * The failure callback of a pass: it buffers failing records and writes them a batch at a time.
+	 *
+	 * @param int                           $runId  The stored run's id.
+	 * @param array<int, array<mixed>>      $buffer The buffer, shared with the caller, which writes what is left.
+	 *
+	 * @return callable(array): void The callback.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 */
+	private function failureSink(int $runId, array &$buffer): callable {
+		return function (array $failure) use (&$buffer, $runId): void {
+			$buffer[] = $failure;
+			if (count($buffer) >= self::FAILURE_BATCH) {
+				$this->stores->runs->addFailures(runId: $runId, failures: $buffer);
+				$buffer = [];
+			}
+		};
+	}//end failureSink()
 
 	/**
 	 * Run every scheduled audit that is due. One audit failing does not stop the rest.
@@ -220,23 +289,38 @@ class QualityAuditService {
 	public function runDue(DateTimeImmutable $now): int {
 		$ran = 0;
 		foreach ($this->stores->audits->findScheduled() as $audit) {
-			if ($audit->isDue(now: DateTime::createFromImmutable($now)) === false) {
-				continue;
-			}
-
-			try {
-				$this->run(audit: $audit, startedBy: self::STARTED_BY_SCHEDULE, now: $now);
+			if ($audit->isDue(now: DateTime::createFromImmutable($now)) === true
+				&& $this->runScheduled(audit: $audit, now: $now) === true
+			) {
 				$ran++;
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					'[QualityAudit] Scheduled run of audit '.(string)$audit->getUuid().' failed: '.$e->getMessage(),
-					['file' => __FILE__, 'line' => __LINE__]
-				);
 			}
 		}
 
 		return $ran;
 	}//end runDue()
+
+	/**
+	 * Run one due audit on schedule; a failure is logged, never thrown.
+	 *
+	 * @param QualityAudit      $audit The audit.
+	 * @param DateTimeImmutable $now   The moment of the pass.
+	 *
+	 * @return bool True when the run finished.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
+	 */
+	private function runScheduled(QualityAudit $audit, DateTimeImmutable $now): bool {
+		try {
+			$this->run(audit: $audit, startedBy: self::STARTED_BY_SCHEDULE, now: $now);
+			return true;
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[QualityAudit] Scheduled run of audit '.(string)$audit->getUuid().' failed: '.$e->getMessage(),
+				['file' => __FILE__, 'line' => __LINE__]
+			);
+			return false;
+		}
+	}//end runScheduled()
 
 	/**
 	 * An audit's runs in sequence, oldest first: the trend.
@@ -270,6 +354,28 @@ class QualityAuditService {
 		}
 
 		fputcsv($handle, ['record', 'rules'], ',', '"', '');
+		$this->writeFailures(handle: $handle, run: $run);
+
+		rewind($handle);
+		$csv = (string)stream_get_contents($handle);
+		fclose($handle);
+
+		return $csv;
+	}//end failuresCsv()
+
+	/**
+	 * Write a run's failing records as CSV rows, reading them a page at a time.
+	 *
+	 * @param resource        $handle The CSV stream.
+	 * @param QualityAuditRun $run    The run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
+	 */
+	private function writeFailures($handle, QualityAuditRun $run): void {
 		$offset = 0;
 		do {
 			$page = $this->stores->runs->findFailures(runId: (int)$run->getId(), query: new ListQuery(limit: self::PAGE, offset: $offset));
@@ -279,13 +385,7 @@ class QualityAuditService {
 
 			$offset += self::PAGE;
 		} while (count($page) === self::PAGE);
-
-		rewind($handle);
-		$csv = (string)stream_get_contents($handle);
-		fclose($handle);
-
-		return $csv;
-	}//end failuresCsv()
+	}//end writeFailures()
 
 	/**
 	 * Remove an audit with its runs and their failing records.
@@ -381,12 +481,8 @@ class QualityAuditService {
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function population(QualityAudit $audit): Generator {
-		$filters = array_merge(
-			($audit->getFilters() ?? []),
-			['register' => $audit->getRegisterRef(), 'schema' => $audit->getSchemaRef()]
-		);
-
-		$offset = 0;
+		$filters = self::populationFilters(audit: $audit);
+		$offset  = 0;
 		do {
 			$page = $this->objects->findAll(
 				config: ['filters' => $filters, 'limit' => self::PAGE, 'offset' => $offset],
@@ -400,4 +496,18 @@ class QualityAuditService {
 			$offset += self::PAGE;
 		} while (count($page) === self::PAGE);
 	}//end population()
+
+	/**
+	 * The filters that select an audit's population: its own filters, narrowed to its register and schema.
+	 *
+	 * @param QualityAudit $audit The audit.
+	 *
+	 * @return array<string, mixed> The filters.
+	 */
+	private static function populationFilters(QualityAudit $audit): array {
+		return array_merge(
+			($audit->getFilters() ?? []),
+			['register' => $audit->getRegisterRef(), 'schema' => $audit->getSchemaRef()]
+		);
+	}//end populationFilters()
 }//end class

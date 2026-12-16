@@ -63,6 +63,7 @@ class Version1Date20261114100100 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -101,6 +102,7 @@ class Version1Date20261114100100 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		if ($this->connection->tableExists(self::TABLE) === false) {
 			return;

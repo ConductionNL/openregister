@@ -121,6 +121,7 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Register OpenRegister as a Doriath application (credential-broker Doriath custody leaf)';
 	}//end getName()
@@ -134,6 +135,7 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->nothingToDo(output: $output) === true) {

@@ -60,6 +60,7 @@ final class ToolInvocationRecorder implements ToolInvocationRecorderInterface {
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function record(string $toolId, array $arguments, array $result): void {
 		// The tool already answered: the call hands its result back, and the
 		// writer records the digest, the summary and the result's id, logging

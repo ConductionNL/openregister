@@ -60,6 +60,7 @@ abstract class FormattedStringType extends ScalarType {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
+	#[\Override]
 	public function serialize(mixed $value): string {
 		return $this->requireString(value: $value);
 	}//end serialize()
@@ -75,6 +76,7 @@ abstract class FormattedStringType extends ScalarType {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
+	#[\Override]
 	public function parseValue(mixed $value): string {
 		$string = $this->requireString(value: $value);
 		if ($this->isWellFormed(value: $string) === false) {
@@ -99,6 +101,7 @@ abstract class FormattedStringType extends ScalarType {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by graphql-php ScalarType::parseLiteral().
 	 */
+	#[\Override]
 	public function parseLiteral(\GraphQL\Language\AST\Node $valueNode, ?array $variables = null): string {
 		if ($valueNode instanceof StringValueNode === false) {
 			throw new Error($this->name . ' cannot represent non-string value', $valueNode);

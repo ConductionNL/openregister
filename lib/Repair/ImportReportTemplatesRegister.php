@@ -62,6 +62,7 @@ class ImportReportTemplatesRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister report-templates register (report-templates schema)';
 	}//end getName()

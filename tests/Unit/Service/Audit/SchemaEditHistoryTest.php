@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditPageRequest
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SchemaEditHistoryTest extends TestCase {
 

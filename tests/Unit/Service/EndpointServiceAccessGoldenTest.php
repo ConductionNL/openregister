@@ -49,12 +49,12 @@ final class EndpointServiceAccessGoldenTest extends TestCase {
 	 */
 	public static function callers(): array {
 		return [
-			'anonymous, open endpoint runs'          => [null, [], 200],
+			'anonymous, open endpoint runs'          => [null, [], 501],
 			'anonymous, group endpoint is refused'   => [null, ['editors'], 403],
-			'admin runs a group endpoint'            => [['admin'], ['editors'], 200],
-			'member of the group runs it'            => [['staff', 'editors'], ['editors'], 200],
+			'admin runs a group endpoint'            => [['admin'], ['editors'], 501],
+			'member of the group runs it'            => [['staff', 'editors'], ['editors'], 501],
 			'member of another group is refused'     => [['staff'], ['editors'], 403],
-			'user without groups, open endpoint runs' => [[], [], 200],
+			'user without groups, open endpoint runs' => [[], [], 501],
 			'user without groups is refused'         => [[], ['editors'], 403],
 		];
 	}//end callers()
@@ -73,7 +73,7 @@ final class EndpointServiceAccessGoldenTest extends TestCase {
 		$result = $this->service(userGroups: $userGroups)->testEndpoint($this->endpoint(groups: $groups));
 
 		$this->assertSame($expected, $result['statusCode']);
-		$this->assertSame($expected === 200, $result['success']);
+		$this->assertFalse($result['success']);
 	}//end testStatusCodeForCaller()
 
 	/**
@@ -101,7 +101,7 @@ final class EndpointServiceAccessGoldenTest extends TestCase {
 
 		$result = $this->service(userGroups: ['editors'], mapper: $mapper)->testEndpoint($this->endpoint(groups: ['editors']));
 
-		$this->assertSame(200, $result['statusCode']);
+		$this->assertSame(501, $result['statusCode']);
 	}//end testAllowedCallerIsLogged()
 
 	/**

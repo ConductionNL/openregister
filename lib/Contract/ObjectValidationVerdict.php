@@ -73,6 +73,7 @@ class ObjectValidationVerdict implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return ['valid' => $this->isValid(), 'errors' => $this->errors];
 	}//end jsonSerialize()

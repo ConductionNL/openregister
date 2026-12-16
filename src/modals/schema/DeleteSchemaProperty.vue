@@ -15,7 +15,11 @@ import {
 		size="small"
 		:loading="loading"
 		:cancelDisabled="loading"
-		:closeLabel="success !== null ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:closeLabel="
+			success !== null
+				? t('openregister', 'Close')
+				: t('openregister', 'Cancel')
+		"
 		:confirmLabel="t('openregister', 'Delete')"
 		:showConfirm="success === null"
 		:confirmDisabled="!canDelete"
@@ -23,11 +27,18 @@ import {
 		@confirm="deleteProperty()">
 		<div v-if="success !== null || error">
 			<NcNoteCard v-if="success" type="success">
-				<p>{{ t('openregister', 'Schema property successfully deleted') }}</p>
+				<p>
+					{{ t('openregister', 'Schema property successfully deleted') }}
+				</p>
 			</NcNoteCard>
 			<NcNoteCard v-if="!success" type="error">
 				<p>
-					{{ t('openregister', 'An error occurred while deleting the schema property') }}
+					{{
+						t(
+							'openregister',
+							'An error occurred while deleting the schema property',
+						)
+					}}
 				</p>
 			</NcNoteCard>
 			<NcNoteCard v-if="error" type="error">
@@ -44,7 +55,12 @@ import {
 		</p>
 		<NcNoteCard v-if="!canDelete" type="warning">
 			<p>
-				{{ t('openregister', 'Several objects will become unavailable because they use this property.') }}
+				{{
+					t(
+						'openregister',
+						'Several objects will become unavailable because they use this property.',
+					)
+				}}
 			</p>
 		</NcNoteCard>
 		<template #confirmIcon>

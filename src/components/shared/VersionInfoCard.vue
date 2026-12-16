@@ -85,7 +85,7 @@ import SettingsSection from './SettingsSection.vue'
 
 /**
  * Reusable version information card component for displaying application information
- * across all Conduction Nextcloud apps (OpenRegister, OpenConnector, OpenCatalogi, SoftwareCatalog).
+ * across all Conduction Nextcloud apps (OpenRegister, OpenConnector, OpenCatalogi).
  *
  * Features:
  * - Displays app name, version, and status

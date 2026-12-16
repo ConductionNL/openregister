@@ -73,6 +73,7 @@ class ExampleSetCatalogue implements ExampleSetCatalogueInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-list-the-sets-req-exs-008
 	 */
+	#[\Override]
 	public function sets(): array {
 		$sets = [];
 		foreach ($this->enabledApps() as $app) {
@@ -123,6 +124,7 @@ class ExampleSetCatalogue implements ExampleSetCatalogueInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-is-gathered-from-every-enabled-app-in-a-declared-order-req-exs-001
 	 */
+	#[\Override]
 	public function gather(string $set): array {
 		$this->refuseSetId(set: $set);
 		$enabled   = $this->enabledApps();

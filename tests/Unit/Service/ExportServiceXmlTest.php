@@ -42,6 +42,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\XmlObjectWriter;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -53,6 +55,13 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ExportService::class)]
 #[CoversClass(XmlObjectWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
 class ExportServiceXmlTest extends TestCase {
 
 	private ExportService $service;
@@ -63,11 +72,15 @@ class ExportServiceXmlTest extends TestCase {
 		$this->objectService = $this->createMock(ObjectService::class);
 
 		$this->service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IGroupManager::class),
-			$this->objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class),
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$this->objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class)
+			)
 		);
 	}//end setUp()
 

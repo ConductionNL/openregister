@@ -48,6 +48,14 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
+ * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
 final class SchemaMapperConfigurationCheckTest extends TestCase {
 	use RecordingQueryBuilderTrait;

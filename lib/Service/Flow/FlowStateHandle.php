@@ -204,6 +204,7 @@ class FlowStateHandle implements JsonSerializable {
 	 *
 	 * @return array The values.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return $this->values;
 	}//end jsonSerialize()

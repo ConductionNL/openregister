@@ -80,6 +80,7 @@ class WebPushDispatchJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$uid = ($argument['uid'] ?? null);
 		if (is_string($uid) === false || $uid === '') {

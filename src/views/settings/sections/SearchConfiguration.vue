@@ -13,7 +13,12 @@
 	<SettingsSection
 		id="search-configuration"
 		:name="t('openregister', 'Search configuration')"
-		:description="t('openregister', 'A search for cafe also finds Café, and reunie finds reünie.')">
+		:description="
+			t(
+				'openregister',
+				'A search for cafe also finds Café, and reunie finds reünie.',
+			)
+		">
 		<NcLoadingIcon v-if="loading" :size="20" />
 		<template v-else>
 			<NcCheckboxRadioSwitch
@@ -24,9 +29,8 @@
 				{{ t('openregister', 'Ignore accents when searching') }}
 			</NcCheckboxRadioSwitch>
 			<NcNoteCard v-if="!state.available" type="warning">
-				{{ t('openregister', 'Unavailable') }}<template v-if="state.reason">
-					: {{ state.reason }}
-				</template>
+				{{ t('openregister', 'Unavailable')
+				}}<template v-if="state.reason"> : {{ state.reason }} </template>
 			</NcNoteCard>
 		</template>
 	</SettingsSection>
@@ -64,7 +68,11 @@ export default {
 			const response = await axios.get(generateUrl(ENDPOINT))
 			this.apply(response.data)
 		} catch (error) {
-			showError(this.t('openregister', 'Failed to load settings: {error}', { error: error?.message ?? '' }))
+			showError(
+				this.t('openregister', 'Failed to load settings: {error}', {
+					error: error?.message ?? '',
+				}),
+			)
 		} finally {
 			this.loading = false
 		}
@@ -97,11 +105,16 @@ export default {
 		async save(enabled) {
 			this.saving = true
 			try {
-				const response = await axios.patch(generateUrl(ENDPOINT), { accentInsensitive: enabled === true })
+				const response = await axios.patch(generateUrl(ENDPOINT), {
+					accentInsensitive: enabled === true,
+				})
 				this.apply(response.data)
 				showSuccess(this.t('openregister', 'Configuration saved'))
 			} catch (error) {
-				showError(error?.response?.data?.error || this.t('openregister', 'Failed to save configuration.'))
+				showError(
+					error?.response?.data?.error
+						|| this.t('openregister', 'Failed to save configuration.'),
+				)
 			} finally {
 				this.saving = false
 			}

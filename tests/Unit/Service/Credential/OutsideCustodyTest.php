@@ -68,6 +68,11 @@ use RuntimeException;
 #[UsesClass(SavePolicy::class)]
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 final class OutsideCustodyTest extends TestCase {
 
 	private const REF = ['connection' => 'conn-1', 'path' => 'apps/zs', 'key' => 'password'];

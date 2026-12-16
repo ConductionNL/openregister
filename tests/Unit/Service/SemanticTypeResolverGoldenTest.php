@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
  * @uses \OCA\OpenRegister\Service\SemanticTypeQuery
+ * @uses \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
  */
 class SemanticTypeResolverGoldenTest extends TestCase {
 

@@ -43,6 +43,7 @@ use JsonSerializable;
  * @method string|null getOrg()
  * @method string|null getAvatarUrl()
  * @method string|null getRole()
+ * @method string|null getPartyUuid()
  * @method string|null getMetadata()
  * @method string getLinkedBy()
  * @method DateTime getLinkedAt()

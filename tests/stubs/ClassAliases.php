@@ -96,6 +96,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FileSidebarController', 'OCA\\OpenRegister\\Controller\\FileSidebarController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FileTextController', 'OCA\\OpenRegister\\Controller\\FileTextController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\FilesController', 'OCA\\OpenRegister\\Controller\\FilesController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\GeoController', 'OCA\\OpenRegister\\Controller\\GeoController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\GraphQLController', 'OCA\\OpenRegister\\Controller\\GraphQLController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\GraphQLSubscriptionController', 'OCA\\OpenRegister\\Controller\\GraphQLSubscriptionController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\HeartbeatController', 'OCA\\OpenRegister\\Controller\\HeartbeatController');

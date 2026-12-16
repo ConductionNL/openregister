@@ -50,7 +50,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -77,7 +77,7 @@ class AnnotationNotificationListener implements IEventListener {
 	/**
 	 * Wire the notification dispatcher and the deferral contract.
 	 *
-	 * @param NotificationRuleDispatcherInterface $dispatcher Dispatcher used to fire notifications.
+	 * @param NotificationRulesInterface          $dispatcher Dispatcher used to fire notifications.
 	 * @param SchemaMapperInterface $schemaMapper Schema lookup (request-cached) for the enqueue gate.
 	 * @param ListenerDeferralInterface $deferral Actor-forwarding deferral service.
 	 * @param DeferredEntryObjectResolverInterface|null $objects Finds the object a note was added to; without it `noteAdded` fires nothing.
@@ -85,7 +85,7 @@ class AnnotationNotificationListener implements IEventListener {
 	 * @return void
 	 */
 	public function __construct(
-		private readonly NotificationRuleDispatcherInterface $dispatcher,
+		private readonly NotificationRulesInterface $dispatcher,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly ListenerDeferralInterface $deferral,
 		private readonly ?DeferredEntryObjectResolverInterface $objects = null,
@@ -101,6 +101,7 @@ class AnnotationNotificationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent) {
 			$this->handleTransitioned(event: $event);
@@ -182,15 +183,29 @@ class AnnotationNotificationListener implements IEventListener {
 	/**
 	 * Dispatch or defer the `created` trigger for a created object.
 	 *
+	 * A deferred entry carries the data as the create left it: an update
+	 * queued before the job runs must not decide who hears of the create
+	 * (a task created unassigned and then assigned told the new assignee
+	 * "assigned on create", live 12 Dec 2026).
+	 *
 	 * @param ObjectCreatedEvent $event The created event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
 	 */
 	private function handleCreated(ObjectCreatedEvent $event): void {
 		$object = $this->extractObject(event: $event);
-		if ($object !== null && $this->schemaDeclaresNotifications(object: $object) === true) {
-			$this->dispatchOrDefer(object: $object, trigger: new NotificationTrigger(name: 'created'));
+		if ($object === null || $this->schemaDeclaresNotifications(object: $object) === false) {
+			return;
 		}
+
+		if ($this->deferral->isDeferralEnabled() === false) {
+			$this->dispatcher->dispatch(object: $object, trigger: 'created', context: []);
+			return;
+		}
+
+		$this->deferEntry(object: $object, extra: ['trigger' => 'created', 'data' => $object->getObject()]);
 	}//end handleCreated()
 
 	/**
@@ -274,7 +289,7 @@ class AnnotationNotificationListener implements IEventListener {
 		return [
 			'trigger' => 'updated',
 			'oldData' => $oldData,
-			'changes' => UpdatedDataChanges::between(oldData: $oldData, newData: ($newObject->getObject() ?? [])),
+			'changes' => UpdatedDataChanges::between(oldData: $oldData, newData: $newObject->getObject()),
 		];
 	}//end updatedEntry()
 
@@ -290,7 +305,7 @@ class AnnotationNotificationListener implements IEventListener {
 			return null;
 		}
 
-		return ($object->getObject() ?? []);
+		return ($object->getObject());
 	}//end dataOf()
 
 	/**
@@ -310,7 +325,7 @@ class AnnotationNotificationListener implements IEventListener {
 	private function dispatchUpdatedInline(ObjectEntity $newObject, ?ObjectEntity $oldObject): void {
 		$change = [];
 		if ($oldObject !== null) {
-			$change = ['_newData' => ($newObject->getObject() ?? []), '_oldData' => ($oldObject->getObject() ?? [])];
+			$change = ['_newData' => ($newObject->getObject()), '_oldData' => ($oldObject->getObject())];
 		}
 
 		$this->dispatcher->dispatch(object: $newObject, trigger: 'updated', context: $change);

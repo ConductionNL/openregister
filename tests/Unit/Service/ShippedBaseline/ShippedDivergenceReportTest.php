@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -134,7 +134,7 @@ final class ShippedDivergenceReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#scenario-an-administrator-sees-the-local-configuration-in-one-place
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-administrator-sees-the-local-configuration-in-one-place
 	 */
 	public function testTwoLocallyEditedPropertiesAreListed(): void {
 		$live = self::SHIPPED['properties'];
@@ -161,7 +161,7 @@ final class ShippedDivergenceReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#scenario-an-untouched-instance-reports-nothing
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-untouched-instance-reports-nothing
 	 */
 	public function testAnUntouchedSchemaReportsNothing(): void {
 		$report = $this->report(baseline: $this->baseline(), schema: $this->schema(properties: self::SHIPPED['properties']))
@@ -176,7 +176,7 @@ final class ShippedDivergenceReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function testNoBaselineGoneSchemaAndOtherSubjects(): void {
 		$none = $this->report(baseline: null, schema: $this->schema(properties: []))->forSubject(subject: 'schema:learner-profile');
@@ -198,7 +198,7 @@ final class ShippedDivergenceReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#scenario-an-administrator-sees-the-local-configuration-in-one-place
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-administrator-sees-the-local-configuration-in-one-place
 	 */
 	public function testLocallyEditedPropertiesNameWhoAndWhen(): void {
 		$live = self::SHIPPED['properties'];

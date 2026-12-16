@@ -66,6 +66,13 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\BulkJob
  * @uses   \OCA\OpenRegister\Db\OutcomeFilter
  * @uses   \OCA\OpenRegister\Db\QueryPage
+ * @uses \OCA\OpenRegister\Db\BulkJobMember
+ * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobGuards
+ * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobPass
+ * @uses \OCA\OpenRegister\Service\BulkJob\RehearsedJob
+ * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobStall
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class BulkJobServiceQuietEdgesTest extends TestCase {
 

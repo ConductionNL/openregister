@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Quality;
 use DateTime;
 use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
 use OCA\OpenRegister\Db\TextSignatureMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -40,7 +41,7 @@ use Throwable;
  * is indexed all the same and the file is reported as not extracted in any
  * grouping until its next extraction.
  */
-final class TextSignatureStore {
+final class TextSignatureStore implements TextSignatureStoreInterface {
 
 	/**
 	 * Constructor.
@@ -71,6 +72,7 @@ final class TextSignatureStore {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSignature::fromRecord is the entity's named constructor.
 	 */
+	#[\Override]
 	public function store(int $fileId, string $text): bool {
 		try {
 			$record = $this->signer->sign(text: $text);
@@ -95,6 +97,7 @@ final class TextSignatureStore {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
+	#[\Override]
 	public function forget(int $fileId): bool {
 		try {
 			$this->mapper->deleteByFileId(fileId: $fileId);

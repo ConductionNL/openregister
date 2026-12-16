@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Service\FileService;
@@ -56,6 +57,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
+ * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
@@ -73,6 +76,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
@@ -82,6 +87,7 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
  * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymiseSpreadsheetTest extends TestCase {
 
@@ -242,7 +248,9 @@ class AnonymiseSpreadsheetTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: new OfficeDocumentSanitizer(rootFolder: $rootFolder, tempManager: $tempManager, logger: $this->createMock(LoggerInterface::class)),
-				anonymisationLogs: $logMapper
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Search index, webhook delivery and database latency checks.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class OpenRegisterHealthChecks implements IHealthCheckProvider {
 
@@ -81,8 +81,9 @@ final class OpenRegisterHealthChecks implements IHealthCheckProvider {
 	 *
 	 * @return array<string, array{ok: bool, severity: string, message: string}>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function check(): array {
 		return [
 			'search_backend' => self::result(passed: $this->searchBackendAnswers(), message: 'unreachable'),

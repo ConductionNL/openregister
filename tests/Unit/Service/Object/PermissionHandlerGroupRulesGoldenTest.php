@@ -42,7 +42,10 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  */
 class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 
@@ -157,7 +160,10 @@ class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 		);
 
 		$appConfig = $this->createStub(IAppConfig::class);
-		$appConfig->method('getValueBool')->willReturnCallback(fn (): bool => $this->defaultClosed);
+		// The recording covers the write flag; the read flag (#2432) keeps its default.
+		$appConfig->method('getValueBool')->willReturnCallback(
+			fn (string $app, string $key, bool $default = false): bool => ($key === PermissionHandler::CONFIG_ENFORCE_DEFAULT_CLOSED) ? $this->defaultClosed : $default
+		);
 
 		$logger = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(

@@ -25,6 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObjectCascadeInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectDefaultsInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectRunStateInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectStreamingInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectRelatedUpdateGuardInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectUpdaterInterface;
@@ -73,6 +77,10 @@ final class A05InterfaceBindingsTest extends TestCase {
 			'relation scanner' => [SaveObjectRelationScannerInterface::class],
 			'related update guard' => [SaveObjectRelatedUpdateGuardInterface::class],
 			'updater'          => [SaveObjectUpdaterInterface::class],
+			'run state'        => [SaveObjectRunStateInterface::class],
+			'defaults'         => [SaveObjectDefaultsInterface::class],
+			'cascade'          => [SaveObjectCascadeInterface::class],
+			'streaming'        => [SaveObjectStreamingInterface::class],
 		];
 	}//end roles()
 

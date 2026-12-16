@@ -75,6 +75,7 @@ class HierarchyAnnotationValidator implements HierarchyAnnotationValidatorInterf
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$annotation = ($schema[HierarchyGrantExpander::ANNOTATION] ?? null);
 		if ($annotation === null) {
@@ -432,6 +433,7 @@ class HierarchyAnnotationValidator implements HierarchyAnnotationValidatorInterf
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public static function partition(array $findings): array {
 		$errors = [];
 		$warnings = [];

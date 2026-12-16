@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+<!--
+  An app that declares one of its own events for OpenRegister's webhooks, for
+  the e2e suite only (app-declared-webhook-events.spec.ts). Its boot() calls
+  AppWebhookEvents::declare() for ParcelDeliveredEvent, exactly as a leaf app
+  does, and one admin route dispatches that event. seed.sh copies it into
+  apps/ and leaves it DISABLED; the spec enables it for its own tests and
+  disables it again.
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>e2ewebhookevents</id>
+	<name>Webhook event declaration (e2e stand-in)</name>
+	<summary>Test stand-in: declares one app event for OpenRegister's webhooks.</summary>
+	<description>Test stand-in that declares one app event for OpenRegister's webhooks and can dispatch it.</description>
+	<version>0.0.1</version>
+	<licence>agpl</licence>
+	<author>Conduction</author>
+	<namespace>E2eWebhookEvents</namespace>
+	<category>tools</category>
+	<bugs>https://github.com/ConductionNL/openregister/issues</bugs>
+	<dependencies>
+		<nextcloud min-version="30" max-version="40"/>
+	</dependencies>
+</info>

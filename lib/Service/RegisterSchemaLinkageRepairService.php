@@ -111,6 +111,7 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function inspect(?int $registerId=null): array {
 		$pairs = $this->physicalPairs();
 		if ($pairs === []) {
@@ -156,7 +157,7 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 	 * @return array{registerId:int, registerSlug:string|null, currentIds:int[], recoverable:array<int,int>}|null
 	 */
 	private function reportEntry(Register $register, array $candidates): ?array {
-		$currentIds = $this->normaliseIds(candidates: ($register->getSchemas() ?? []));
+		$currentIds = $this->normaliseIds(candidates: $register->getSchemas());
 
 		$recoverable = $this->unlinked(candidates: $candidates, currentIds: $currentIds);
 		if ($recoverable === []) {
@@ -206,9 +207,10 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function apply(int $registerId, array $schemaIds): array {
 		$register = $this->registerMapper->find($registerId);
-		$current  = $this->normaliseIds(candidates: ($register->getSchemas() ?? []));
+		$current  = $this->normaliseIds(candidates: $register->getSchemas());
 
 		$merged = $this->mergeIds(current: $current, additions: $this->normaliseIds(candidates: $schemaIds));
 		$register->setSchemas($merged);

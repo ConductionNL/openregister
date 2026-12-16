@@ -50,6 +50,7 @@ final class FlowBuiltInToolProviders implements BuiltInToolProvidersInterface {
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md
 	 */
+	#[\Override]
 	public function providers(): array {
 		return [$this->flowTools];
 	}//end providers()

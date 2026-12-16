@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * Minimal concrete subclass — the only configuration surface a consuming
  * app has: two slug methods, nothing else.
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TestLeadReferenceProvider extends AbstractSchemaReferenceProvider {
 	public function getRegisterSlug(): string {
 		return 'pipelinq';
@@ -79,7 +80,17 @@ final class TestLeadReferenceProvider extends AbstractSchemaReferenceProvider {
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AbstractSchemaReferenceProviderTest extends TestCase {
 
 	/**

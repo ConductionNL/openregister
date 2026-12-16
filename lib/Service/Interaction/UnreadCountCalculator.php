@@ -32,9 +32,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Interaction;
 
 use DateTime;
-use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectReadState;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UnreadCountsInterface;
 use Psr\Log\LoggerInterface;
 
@@ -47,12 +47,12 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 * Constructor.
 	 *
 	 * @param SubstantiveChangeEvaluator $evaluator Declares an object's sub-resources.
-	 * @param FileMapperInterface $fileMapper Counts an object's files for the files badge.
+	 * @param ObjectFileRecordsInterface $fileMapper Counts an object's files for the files badge.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		private readonly SubstantiveChangeEvaluator $evaluator,
-		private readonly FileMapperInterface $fileMapper,
+		private readonly ObjectFileRecordsInterface $fileMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -72,6 +72,7 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
+	#[\Override]
 	public function countsFor(ObjectEntity $object, ?ObjectReadState $state): array {
 		$counts = [];
 		foreach ($this->evaluator->subResources(object: $object) as $name => $descriptor) {
@@ -138,9 +139,6 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	 */
 	private function entriesOf(ObjectEntity $object, SubResourceWindow $window): array {
 		$body = $object->getObject();
-		if (is_array($body) === false) {
-			return [];
-		}
 
 		$entries = ($body[$window->descriptor['property'] ?? ''] ?? null);
 		if (is_array($entries) === false) {

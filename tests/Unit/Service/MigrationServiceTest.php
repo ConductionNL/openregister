@@ -11,6 +11,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\MigrationService;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +33,8 @@ class MigrationServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new MigrationService(
-			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper)
+			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper),
+			new RegisterScopedSchemaResolver($this->registerMapper, $this->schemaMapper)
 		);
 	}
 

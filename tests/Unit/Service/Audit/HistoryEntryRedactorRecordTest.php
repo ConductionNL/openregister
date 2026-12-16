@@ -35,6 +35,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class HistoryEntryRedactorRecordTest extends TestCase {
 
@@ -63,7 +64,7 @@ class HistoryEntryRedactorRecordTest extends TestCase {
 		$object->setObject(['title' => 't', 'secret' => 's', '@self' => ['organisation' => 'org-a', 'schema' => '1']]);
 
 		$method = new ReflectionMethod(HistoryEntryRedactor::class, 'hiddenProperties');
-		$hidden = $method->invoke(new HistoryEntryRedactor($properties), new ReadableObject($object, new Schema()), []);
+		$hidden = $method->invoke(new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()), new ReadableObject($object, new Schema()), []);
 
 		$this->assertSame(['secret'], $hidden);
 		$this->assertSame('org-b', $seen['@self']['organisation']);

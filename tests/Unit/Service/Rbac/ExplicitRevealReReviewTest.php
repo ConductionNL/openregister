@@ -77,6 +77,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Rbac\RevealMaskRun
  * @uses   \OCA\OpenRegister\Service\Rbac\RevealRecording
  * @uses   \OCA\OpenRegister\Service\SchemaProperty
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExplicitRevealReReviewTest extends TestCase {
 

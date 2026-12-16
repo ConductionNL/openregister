@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskIntake
  * @uses \OCA\OpenRegister\Service\Task\TaskLifecycleServices
  * @uses \OCA\OpenRegister\Service\Task\TaskTables
+ * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
 class TaskBlockedByCreateTest extends TestCase {
 

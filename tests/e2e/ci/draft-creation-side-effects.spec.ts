@@ -46,14 +46,17 @@ test.describe('draft-creation-side-effects: a created-flow and a draft', () => {
 	async function runsAbout(uuid: string): Promise<number> {
 		const res = await admin.get(`${API}/flow-runs?limit=200`)
 		expect(res.status(), await res.text()).toBe(200)
-		return ((await res.json()).results as Array<Record<string, any>>)
-			.filter((run) => run.flowId === flowId && run.subjectUuid === uuid)
-			.length
+		return ((await res.json()).results as Array<Record<string, any>>).filter(
+			(run) => run.flowId === flowId && run.subjectUuid === uuid,
+		).length
 	}
 
 	/** Patch the draft as an autosave would. */
 	async function autosave(fields: Record<string, string>): Promise<void> {
-		const res = await admin.patch(`${API}/objects/${registerId}/${schemaId}/${draft}`, { data: fields })
+		const res = await admin.patch(
+			`${API}/objects/${registerId}/${schemaId}/${draft}`,
+			{ data: fields },
+		)
 		expect(res.status(), await res.text()).toBe(200)
 	}
 
@@ -67,7 +70,9 @@ test.describe('draft-creation-side-effects: a created-flow and a draft', () => {
 			},
 		})
 
-		const register = await admin.post(`${API}/registers`, { data: { slug: `e2e-draft-${RUN}`, title: `E2E draft ${RUN}` } })
+		const register = await admin.post(`${API}/registers`, {
+			data: { slug: `e2e-draft-${RUN}`, title: `E2E draft ${RUN}` },
+		})
 		expect(register.status(), await register.text()).toBeLessThanOrEqual(201)
 		registerId = (await register.json()).id
 
@@ -75,7 +80,10 @@ test.describe('draft-creation-side-effects: a created-flow and a draft', () => {
 			data: {
 				slug: `e2e-melding-${RUN}`,
 				title: `E2E melding ${RUN}`,
-				properties: { titel: { type: 'string' }, omschrijving: { type: 'string' } },
+				properties: {
+					titel: { type: 'string' },
+					omschrijving: { type: 'string' },
+				},
 				required: ['titel', 'omschrijving'],
 			},
 		})
@@ -83,7 +91,11 @@ test.describe('draft-creation-side-effects: a created-flow and a draft', () => {
 		schemaId = (await schema.json()).id
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { slug: `e2e-draft-${RUN}`, title: `E2E draft ${RUN}`, schemas: [schemaId] },
+			data: {
+				slug: `e2e-draft-${RUN}`,
+				title: `E2E draft ${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(linked.status(), await linked.text()).toBe(200)
 
@@ -94,7 +106,15 @@ test.describe('draft-creation-side-effects: a created-flow and a draft', () => {
 				enabled: true,
 				executionMode: 'sync',
 				nodes: [
-					{ id: 'created', type: 'openregister.trigger-object', config: { event: 'object.created', register: String(registerId), schema: String(schemaId) } },
+					{
+						id: 'created',
+						type: 'openregister.trigger-object',
+						config: {
+							event: 'object.created',
+							register: String(registerId),
+							schema: String(schemaId),
+						},
+					},
 					{ id: 'end', type: 'openregister.end', config: {} },
 				],
 				edges: [{ id: 'a', from: 'created', to: 'end' }],
@@ -103,7 +123,9 @@ test.describe('draft-creation-side-effects: a created-flow and a draft', () => {
 		expect(created.status(), await created.text()).toBe(201)
 		flowId = String((await created.json()).id)
 
-		const published = await admin.post(`${API}/flows/${flowId}/publish`, { data: {} })
+		const published = await admin.post(`${API}/flows/${flowId}/publish`, {
+			data: {},
+		})
 		expect(published.status(), await published.text()).toBe(200)
 	})
 
@@ -124,10 +146,16 @@ test.describe('draft-creation-side-effects: a created-flow and a draft', () => {
 	})
 
 	test('a draft and its autosaves start nothing', async () => {
-		const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: `Concept ${RUN}`, '@self': { status: 'draft' } } })
+		const created = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{ data: { titel: `Concept ${RUN}`, '@self': { status: 'draft' } } },
+		)
 		expect(created.status(), await created.text()).toBeLessThanOrEqual(201)
 		const body = await created.json()
-		expect(body['@self'].status, 'the object is saved as a draft, its required omschrijving still empty').toBe('draft')
+		expect(
+			body['@self'].status,
+			'the object is saved as a draft, its required omschrijving still empty',
+		).toBe('draft')
 		draft = String(body['@self'].id)
 
 		await autosave({ titel: `Concept ${RUN}, bijgewerkt` })
@@ -137,18 +165,27 @@ test.describe('draft-creation-side-effects: a created-flow and a draft', () => {
 	})
 
 	test('activating the draft runs the flow once, and a later update adds no run', async () => {
-		const activated = await admin.post(`${API}/objects/${registerId}/${schemaId}/${draft}/activate`, { data: {} })
+		const activated = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}/${draft}/activate`,
+			{ data: {} },
+		)
 		expect(activated.status(), await activated.text()).toBe(200)
 		expect((await activated.json())['@self'].status).toBe('active')
 		expect(await runsAbout(draft)).toBe(1)
 
-		const updated = await admin.patch(`${API}/objects/${registerId}/${schemaId}/${draft}`, { data: { omschrijving: 'Na activatie' } })
+		const updated = await admin.patch(
+			`${API}/objects/${registerId}/${schemaId}/${draft}`,
+			{ data: { omschrijving: 'Na activatie' } },
+		)
 		expect(updated.status(), await updated.text()).toBe(200)
 		expect(await runsAbout(draft), 'an update is not a creation').toBe(1)
 	})
 
 	test('an object created as active runs the flow once', async () => {
-		const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: `Direct ${RUN}`, omschrijving: 'Meteen' } })
+		const created = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{ data: { titel: `Direct ${RUN}`, omschrijving: 'Meteen' } },
+		)
 		expect(created.status(), await created.text()).toBeLessThanOrEqual(201)
 		direct = String((await created.json())['@self'].id)
 

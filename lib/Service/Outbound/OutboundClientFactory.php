@@ -86,6 +86,7 @@ class OutboundClientFactory implements IClientService {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function newClient(?callable $handler = null): IClient {
 		unset($handler);
 		return new OutboundHttpClient(

@@ -113,6 +113,8 @@ class IntegrationsController extends Controller {
 	 * @return JSONResponse JSON list of integration descriptors.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-11
+	 *
+	 * @no-admin-idor-exempt No object body: lists the registered integration providers (app metadata); admin-only fields are left out by describe().
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -171,6 +173,8 @@ class IntegrationsController extends Controller {
 	 * @return JSONResponse Single descriptor or 404.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-11
+	 *
+	 * @no-admin-idor-exempt No object body: one registered integration provider's metadata; admin-only fields depend on currentUserIsAdmin().
 	 */
 	#[NoAdminRequired]
 	public function show(string $id): JSONResponse {

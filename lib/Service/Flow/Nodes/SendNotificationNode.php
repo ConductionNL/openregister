@@ -71,6 +71,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -80,6 +81,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Send a notification');
 	}//end getDisplayName()
@@ -89,6 +91,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Send an in-app notification to people, at this point in the flow.');
 	}//end getDescription()
@@ -98,6 +101,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/sound.svg');
 	}//end getIcon()
@@ -109,6 +113,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-can-say-what-it-would-do
 	 */
+	#[\Override]
 	protected function channel(): string {
 		return 'notification';
 	}//end channel()
@@ -120,6 +125,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['recipients', 'title', 'message'];
 	}//end configKeys()
@@ -135,6 +141,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['message'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('A notification needs a message.'));
@@ -150,6 +157,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			$this->requiredField(field: new NodeFormField(key: 'recipients', label: $this->l10n->t('Who to tell'), type: 'text', help: $this->l10n->t(
@@ -177,6 +185,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	protected function send(MessageSend $step): void {
 		$this->messaging->notify(request: $step);
 	}//end send()
@@ -193,6 +202,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::requiredRight() declares the config;
 	 *     the right this node needs does not depend on it.
 	 */
+	#[\Override]
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
 	}//end requiredRight()
@@ -204,6 +214,7 @@ class SendNotificationNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that sends Nextcloud notifications in a flow.'];
 	}//end declaredRights()

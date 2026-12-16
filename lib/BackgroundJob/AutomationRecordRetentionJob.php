@@ -96,6 +96,7 @@ class AutomationRecordRetentionJob extends TimedJob {
 	 * @spec openspec/changes/automation-run-records/design.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP TimedJob::run(); this job takes no argument.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$days   = $this->retentionDays();
 		$cutoff = new DateTime('@' . ($this->time->getTime() - ($days * 86400)));

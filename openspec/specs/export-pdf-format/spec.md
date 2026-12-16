@@ -27,6 +27,7 @@ TBD - created by archiving change export-pdf-format. Update Purpose after archiv
 - **GIVEN** register `zaken-register` has schemas `zaak` and `besluit`
 - **WHEN** the user exports the register to PDF without specifying a schema
 - **THEN** the PDF contains one table section per schema (mirroring `exportToExcel()`'s one-sheet-per-schema behaviour), each starting on a fresh page with its own title/count header
+- @e2e exclude the export dialog always names a schema, so no screen asks for a register-level PDF, and rendering needs an office server; PHPUnit ExportServicePdfTest::testExportToPdfWithRegisterRendersOneSectionPerSchema
 
 ### Requirement: PDF export enforces a row-count cap to bound memory use
 A PDF is laid out by the office server from one document holding every row, unlike the streaming CSV writer, so its cost grows with the row count. `ExportService::MAX_PDF_EXPORT_ROWS` SHALL be a public class constant set to `5000`. When the fetched object count (summed across all schema sections for a register-level export) exceeds this cap, `exportToPdf()` SHALL throw `OCA\OpenRegister\Exception\ExportTooLargeException` before any document is built or sent for conversion. Controllers exposing PDF export SHALL catch this exception specifically and return HTTP 400 with a structured JSON body identifying the actual row count and the limit — never a 500, and never a silently truncated PDF.
@@ -46,6 +47,7 @@ A PDF is laid out by the office server from one document holding every row, unli
 - **GIVEN** a register-level PDF export (no schema specified) whose schemas' object counts sum to more than 5,000
 - **WHEN** the user requests `format=pdf`
 - **THEN** the export is rejected with the same `ExportTooLargeException` → HTTP 400 mapping, using the combined count across all schema sections
+- @e2e exclude a register-level PDF export has no screen (the dialog always names a schema) and needs over 5,000 objects; PHPUnit ExportServicePdfTest::testExportToPdfThrowsWhenCombinedMultiSchemaRowCountExceedsCap
 
 ### Requirement: PDF output is converted by an office server
 openregister SHALL NOT render PDFs itself. It SHALL write the export (and a dashboard report) as an A4 ODT, with the first heading as document title and a "Page n / N" footer, and SHALL convert that ODT to PDF through Nextcloud's file conversion API (`OCP\Files\Conversion\IConversionManager`), which an office server provides: Collabora through richdocuments, or Euro-Office. `ExportService::isPdfAvailable()` SHALL report whether a registered provider converts ODT to PDF. When none does, PDF export and PDF reports SHALL throw `OCA\OpenRegister\Exception\OfficeServerRequiredException` before reading any objects, and controllers SHALL return HTTP 501 with `error: office_server_required` and a message naming the missing office server. The UI SHALL show that message; a PDF request SHALL never fail silently. PDF/A cannot be requested through the conversion API, so the PDF is plain PDF.
@@ -55,6 +57,7 @@ openregister SHALL NOT render PDFs itself. It SHALL write the export (and a dash
 - **WHEN** the user requests `GET /api/objects/{register}/{schema}/export?format=pdf`
 - **THEN** the controller returns HTTP 501 with `error` `office_server_required` and a message naming Collabora and Euro-Office
 - **AND** no objects are read
+- @e2e tests/e2e/ci/export-pdf-dialog.spec.ts
 
 #### Scenario: PDF export with an office server
 - **GIVEN** richdocuments or Euro-Office registers a provider for ODT to PDF
@@ -67,18 +70,22 @@ openregister SHALL NOT render PDFs itself. It SHALL write the export (and a dash
 #### Scenario: Objects export accepts format=pdf
 - **WHEN** the user calls `GET /api/objects/{register}/{schema}/export?format=pdf`
 - **THEN** the response is a `DataDownloadResponse` with `Content-Type: application/pdf`, a filename ending in `.pdf`, and a body starting with `%PDF`
+- @e2e exclude an HTTP contract (Content-Type, file name) of GET /api/objects/{register}/{schema}/export that needs an office server to answer 200; an API check is Newman's job; PHPUnit ObjectExportControllerTest::testExportReturnsPdfDownloadResponse
 
 #### Scenario: Register export accepts format=pdf with a schema
 - **WHEN** the user calls `GET /api/registers/{id}/export?format=pdf&schema={schemaId}`
 - **THEN** the response is a `DataDownloadResponse` with `Content-Type: application/pdf` and a `.pdf` filename
+- @e2e exclude an HTTP contract of GET /api/registers/{id}/export that no screen calls with format=pdf and that needs an office server; PHPUnit RegistersControllerTest::testExportPdfWithSchemaSuccess
 
 #### Scenario: Register export rejects format=pdf without a schema
 - **WHEN** the user calls `GET /api/registers/{id}/export?format=pdf` with no `schema` parameter
 - **THEN** the controller returns HTTP 400 with an error message stating that PDF export requires a specific schema, mirroring the existing `csv` case's behaviour
+- @e2e exclude an API refusal no screen can provoke (no screen calls the register export with format=pdf); an API check is Newman's job; PHPUnit RegistersControllerTest::testExportPdfMissingSchemaReturns400
 
 #### Scenario: Import template endpoint does not offer PDF
 - **WHEN** the user calls `GET /api/registers/{id}/schemas/{schema}/import-template?format=pdf`
 - **THEN** the controller returns its existing "Unsupported template format" 400 response (the allow-list stays `['xlsx', 'csv']`)
+- @e2e exclude an API refusal of the import-template endpoint, which no screen asks for a PDF; PHPUnit RegistersControllerTest::testImportTemplateRejectsAnUnsupportedFormat
 
 ### Requirement: A PDF export carries the organisation's house style
 
@@ -102,7 +109,6 @@ NOT fail the export.
 - **GIVEN** an instance without thematiq
 - **WHEN** the same export runs
 - **THEN** the file has the current layout and the export succeeds
-- @e2e exclude {specified only; covered by the unchanged-output test in task 2.3}
 
 ### Requirement: A single record exports as a PDF
 
@@ -115,10 +121,8 @@ export does.
 - **GIVEN** a case `Z-2026-0042` with the fields `omschrijving`, `status` and `startdatum`
 - **WHEN** a caseworker chooses "Export as PDF" on the record page
 - **THEN** the browser saves a PDF that shows the three fields with their labels and values
-- @e2e exclude {specified only; task 2.4 adds the record export test}
 
 #### Scenario: A hidden field stays out of the PDF
 - **GIVEN** a case whose `bsn` field the caseworker may not read
 - **WHEN** the caseworker exports the case as a PDF
 - **THEN** the PDF does not contain the `bsn` field or its value
-- @e2e exclude {specified only; task 2.4 adds the record export test}

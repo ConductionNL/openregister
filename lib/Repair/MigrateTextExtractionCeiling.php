@@ -67,6 +67,7 @@ class MigrateTextExtractionCeiling implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'State the text extraction ceiling in bytes (textExtraction.maxBytes)';
 	}//end getName()
@@ -82,6 +83,7 @@ class MigrateTextExtractionCeiling implements IRepairStep {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FileSettingsHandler::withCeiling() is the pure settings rewrite the handler itself uses.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$stored = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);

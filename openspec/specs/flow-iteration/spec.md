@@ -75,31 +75,40 @@ truncated result that reports success is indistinguishable from a complete one.
 #### Scenario: Overrun fails by default
 - **WHEN** a source never runs out and the loop declares a limit of five
 - **THEN** the run fails with a message naming the limit, rather than ending quietly.
+- @e2e tests/e2e/ci/flow-repeat-step-checks.spec.ts
 
 #### Scenario: Stopping is available but must be chosen
 - **WHEN** a loop declares that it stops on limit
 - **THEN** it returns the items gathered so far and the run continues.
+- @e2e tests/e2e/ci/flow-repeat-step-checks.spec.ts
 
 ### Requirement: An unusable loop is refused at save time
 
 A loop with no source, an empty body, a body step without a type, or a
-non-positive limit SHALL be refused when the flow is saved.
+non-positive limit SHALL be refused before it can run. A flow stored as a
+register object is refused when it is saved. A flow in the native flow table
+keeps a half-done draft (an author may save unfinished work), so there the
+editor's Check names what the step is missing and publishing the draft is
+refused (`FlowLifecycleGuard::refusePublishOnBlockingFindings`).
 
-Save-time refusal is required rather than run-time detection because a loop that
+Refusal before the run is required rather than run-time detection because a loop that
 cannot terminate pays its cost in side effects: by the time execution notices,
 the body has already written whatever it writes, as many times as it managed.
 
 #### Scenario: A sourceless loop is refused
-- **WHEN** a flow is saved with an iterate step that declares no source
-- **THEN** the save is refused with a message naming what is missing.
+- **WHEN** a flow with an iterate step that declares no source is checked or published
+- **THEN** the check names what is missing and the publish is refused.
+- @e2e tests/e2e/ci/flow-repeat-step-checks.spec.ts
 
 #### Scenario: An empty body is refused
 - **WHEN** an iterate step declares no steps to repeat
-- **THEN** the save is refused.
+- **THEN** the check names it and the publish is refused.
+- @e2e tests/e2e/ci/flow-repeat-step-checks.spec.ts
 
 #### Scenario: A non-positive limit is refused
 - **WHEN** an iterate step declares a limit of zero
-- **THEN** the save is refused.
+- **THEN** the check names it and the publish is refused.
+- @e2e tests/e2e/ci/flow-repeat-step-checks.spec.ts
 
 ### Requirement: A corrected node id migrates its stored references
 
@@ -115,6 +124,7 @@ carrying the old id is observable rather than assumed to be zero.
 #### Scenario: Stored definitions are rewritten
 - **WHEN** the instance upgrades past the rename
 - **THEN** every stored flow referencing the old id references the new one, and the count of updated definitions is reported.
+- @e2e exclude {a repair step run once on upgrade, with no user action; PHPUnit MigrateRenamedFlowNodeTypesTest::testAnAliasedTypeIsRewritten, ::testEveryPairInTheMapIsRewritten and ::testASecondRunIsANoop}
 
 #### Scenario: An old export still imports
 - **WHEN** a flow exported before the rename is imported after it

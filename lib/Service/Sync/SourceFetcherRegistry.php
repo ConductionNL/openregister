@@ -133,6 +133,7 @@ class SourceFetcherRegistry implements SourceFetcherLookupInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function get(string $type): ?SourceFetcherInterface {
 		$this->load();
 		if (isset($this->byType[$type]) === true) {
@@ -155,6 +156,7 @@ class SourceFetcherRegistry implements SourceFetcherLookupInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function types(): array {
 		$this->load();
 		$types = [];

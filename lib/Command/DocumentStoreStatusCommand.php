@@ -57,6 +57,7 @@ class DocumentStoreStatusCommand extends Command {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:document-store:status')
 			->setDescription(description: 'Show where OpenRegister keeps its documents and on which storage.');
@@ -73,6 +74,7 @@ class DocumentStoreStatusCommand extends Command {
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by Symfony Command::execute(); the command reads no input.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$store = $this->documentStore->describe();

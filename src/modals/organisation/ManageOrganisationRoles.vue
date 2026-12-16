@@ -105,12 +105,7 @@ import { translate as t } from '@nextcloud/l10n'
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import AccountGroup from 'vue-material-design-icons/AccountGroup.vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import ContentSaveOutline from 'vue-material-design-icons/ContentSaveOutline.vue'
@@ -273,7 +268,9 @@ export default {
 
 				// v1 API returns groups as a simple array of group IDs
 				if (response.data?.ocs?.data?.groups) {
-					this.availableGroups = groupOptions(response.data.ocs.data.groups)
+					this.availableGroups = groupOptions(
+						response.data.ocs.data.groups,
+					)
 				}
 			} catch (error) {
 				this.showGroupsFailure(error)
@@ -290,10 +287,7 @@ export default {
 		 */
 		showGroupsFailure(error) {
 			console.error('Error loading Nextcloud groups:', error)
-			this.error = this.t(
-				'openregister',
-				'Failed to load Nextcloud groups',
-			)
+			this.error = this.t('openregister', 'Failed to load Nextcloud groups')
 		},
 
 		/**

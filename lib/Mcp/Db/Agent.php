@@ -30,9 +30,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Kernel\Contracts\AgentInterface;
 use OCP\AppFramework\Db\Entity;
-use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationInterface;
-use OCA\OpenRegister\Db\Organisation;
 
 /**
  * Agent entity class
@@ -359,6 +357,7 @@ class Agent extends Entity implements JsonSerializable, AgentInterface {
 	 *
 	 * @return bool True if user is invited
 	 */
+	#[\Override]
 	public function hasInvitedUser(string $userId): bool {
 		if ($this->invitedUsers === null) {
 			return false;
@@ -374,6 +373,7 @@ class Agent extends Entity implements JsonSerializable, AgentInterface {
 	 *
 	 * @return static The hydrated entity
 	 */
+	#[\Override]
 	public function hydrate(array $object): static {
 		// NOTE: Entity setters use __call which does not support named arguments,
 		// so we use dynamic $this->$method($value) calls via the mapping approach.
@@ -409,6 +409,7 @@ class Agent extends Entity implements JsonSerializable, AgentInterface {
 	 *     managedByConfiguration: array{id: int, uuid: null|string,
 	 *     title: null|string}|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge(
 			$this->definitionFields(),

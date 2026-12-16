@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -53,10 +53,7 @@ use OCP\IUserSession;
  *
  * @link https://OpenRegister.app
  *
- * @method Application insert(Entity $entity)
- * @method Application update(Entity $entity)
  * @method Application insertOrUpdate(Entity $entity)
- * @method Application delete(Entity $entity)
  * @method Application findEntity(IQueryBuilder $query)
  * @method list<Application> findEntities(IQueryBuilder $query)
  *
@@ -105,9 +102,9 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * Announces when applications are created, updated, or deleted.
 	 *
-	 * @var EntityEventsInterface Entity events publisher
+	 * @var AppEntityEventsInterface Entity events publisher
 	 */
-	private readonly EntityEventsInterface $entityEvents;
+	private readonly AppEntityEventsInterface $entityEvents;
 
 	/**
 	 * Constructor
@@ -117,7 +114,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @param IDBConnection $db Database connection for queries
 	 * @param TenancyServices $tenancy Organisation mapper, session and groups for multi-tenancy and RBAC
-	 * @param EntityEventsInterface $entityEvents Announces application events
+	 * @param AppEntityEventsInterface $entityEvents Announces application events
 	 *
 	 * @return void
 	 */
@@ -125,7 +122,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 		IDBConnection $db,
 		// REMOVED: Services should not be in mappers.
 		TenancyServices $tenancy,
-		EntityEventsInterface $entityEvents,
+		AppEntityEventsInterface $entityEvents,
 	) {
 		// Initialize parent mapper with table name and entity class.
 		parent::__construct(db: $db, tableName: 'openregister_applications', entityClass: Application::class);
@@ -154,6 +151,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function find(int $id): Application {
 		// Verify RBAC permission to read applications.
 		$this->verifyRbacPermission(action: 'read', entityType: 'application');
@@ -184,6 +182,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): Application {
 		// Verify RBAC permission to read applications.
 		$this->verifyRbacPermission(action: 'read', entityType: 'application');
@@ -244,6 +243,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Application>
 	 */
+	#[\Override]
 	public function findAll(
 		int|null $limit = null,
 		int|null $offset = null,
@@ -268,6 +268,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Application>
 	 */
+	#[\Override]
 	public function findAllBy(ListQuery $query): array {
 		// Verify RBAC permission to read applications.
 		$this->verifyRbacPermission(action: 'read', entityType: 'application');
@@ -321,6 +322,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		// Verify RBAC permission to create applications.
 		$this->verifyRbacPermission(action: 'create', entityType: 'application');
@@ -364,6 +366,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		// Verify RBAC permission to update applications.
 		$this->verifyRbacPermission(action: 'update', entityType: 'application');
@@ -404,6 +407,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 * @psalm-return   Application
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete applications.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'application');
@@ -432,6 +436,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Application {
 		// Create new application entity.
 		$application = new Application();
@@ -458,6 +463,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return Application
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Application {
 		// Find existing application (throws exception if not found).
 		$application = $this->find(id: $id);
@@ -516,6 +522,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 *
 	 * @psalm-return int
 	 */
+	#[\Override]
 	public function countAll(): int {
 		// Verify RBAC permission to read applications.
 		$this->verifyRbacPermission(action: 'read', entityType: 'application');

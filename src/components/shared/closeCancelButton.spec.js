@@ -53,7 +53,9 @@ function html(wrapper) {
 describe('CloseCancelButton', () => {
 	it('reads Cancel, and Close after a success', () => {
 		expect(mount(CloseCancelButton).text()).toBe('t:Cancel')
-		expect(mount(CloseCancelButton, { props: { success: true } }).text()).toBe('t:Close')
+		expect(mount(CloseCancelButton, { props: { success: true } }).text()).toBe(
+			't:Close',
+		)
 	})
 
 	it('renders a given label as the inline button did', () => {

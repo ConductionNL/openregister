@@ -290,4 +290,21 @@ final class OcmShareSenderTest extends TestCase {
 		self::assertFalse($sender->notify(share: $this->share(['direction' => 'incoming', 'remoteInstanceUrl' => 'https://sender.example']), status: 'accepted'));
 		self::assertFalse($sender->notify(share: $this->share([]), status: 'revoked'));
 	}//end testNotifiesOnlyWhenThereIsSomebodyToTell()
+
+	/**
+	 * A notification the far side answers outside 2xx was not delivered.
+	 *
+	 * @return void
+	 */
+	public function testANotificationRefusedByTheFarSideIsNotDelivered(): void {
+		$notification = $this->createMock(ICloudFederationNotification::class);
+		$this->factory->method('getCloudFederationNotification')->willReturn($notification);
+		$notification->expects(self::once())->method('setMessage')
+			->with('SHARE_UNSHARED', 'openregister', '7', ['sharedSecret' => 'tok-123', 'message' => 'The share was revoked.']);
+		$this->providerManager->expects(self::once())->method('sendCloudNotification')
+			->with('https://there.example', $notification)
+			->willReturn($this->response(500));
+
+		self::assertFalse($this->sender()->notify(share: $this->share([]), status: 'revoked'));
+	}//end testANotificationRefusedByTheFarSideIsNotDelivered()
 }//end class

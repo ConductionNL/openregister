@@ -43,6 +43,7 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
 final class OtherProductBaseReadersTest extends TestCase {
 
 	private const FIXTURES = __DIR__.'/../../../Fixtures/import/';

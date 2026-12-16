@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Names the actor and the moment of each local change in a divergence report.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 class LocalEditAttribution {
 
@@ -67,7 +67,7 @@ class LocalEditAttribution {
 	 *
 	 * @return array<int, array<string, mixed>> The same entries, attributed where an edit touched the path.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function attribute(int $schemaId, array $divergences): array {
 		if ($divergences === []) {

@@ -53,7 +53,7 @@ final class M13InterfaceBindingsTest extends TestCase {
 				FilesRegistrar::BINDINGS,
 				FileAuditHandlerInterface::class,
 				FileAuditHandler::class,
-				['Service/FileService.php', 'Service/FileServiceInterface.php', 'Service/File/FileHistoryHandlers.php'],
+				['Service/FileService.php', 'Service/FileHandlerAccessInterface.php', 'Service/File/FileHistoryHandlers.php'],
 			],
 		];
 	}//end bindings()

@@ -32,8 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTime;
-use OCA\OpenRegister\Db\DeckLink;
-use OCA\OpenRegister\Db\DeckLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
@@ -79,6 +78,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'deckCards';
 	}//end part()
@@ -90,6 +90,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'deck card';
 	}//end noun()
@@ -115,6 +116,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -143,6 +145,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$store = $this->store();
@@ -187,6 +190,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->store()->cardExists(card: (int) $entry['card']) === false;
@@ -204,6 +208,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$this->deleteCard(store: $this->store(), entry: $entry);
@@ -224,7 +229,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 * @return void
 	 */
 	private function deleteCard(ExampleSetDeckStore $store, array $entry): void {
-		$this->container->get(DeckLinkMapperInterface::class)->deleteByObjectAndCard(objectUuid: (string) $entry['object'], cardId: (int) $entry['card']);
+		$this->container->get(ObjectLinkSeedsInterface::class)->unseed(kind: 'deck', linkId: (string) $entry['object'].'/'.(int) $entry['card']);
 		$store->deleteCard(card: (int) $entry['card']);
 		foreach ((array) ($entry['createdLabels'] ?? []) as $label) {
 			$store->deleteLabel(label: (int) $label);
@@ -333,38 +338,38 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 * @param ExampleSetRow $row    The row: its app, recorded as the linker, and its filled card fields.
 	 * @param ObjectEntity  $object The object.
 	 *
-	 * @return DeckLink
+	 * @return array<string, mixed> The link's fields.
 	 */
-	private function linkOn(ExampleSetRow $row, ObjectEntity $object): DeckLink {
+	private function linkOn(ExampleSetRow $row, ObjectEntity $object): array {
 		$data = $row->data;
-		$link = new DeckLink();
-		$link->setObjectUuid((string) $data['object']);
-		$link->setRegisterId((int) $object->getRegister());
-		$link->setSchemaId((int) $object->getSchema());
-		$link->setCardTitle((string) $data['title']);
-		$link->setDueDate($this->dateOrNull(value: ($data['due'] ?? null)));
-		$link->setAssignees((string) json_encode($this->assignees(data: $data)));
-		$link->setLinkedBy($row->app);
-		$link->setLinkedAt(new DateTime());
 
-		return $link;
+		return [
+			'objectUuid' => (string) $data['object'],
+			'registerId' => (int) $object->getRegister(),
+			'schemaId' => (int) $object->getSchema(),
+			'cardTitle' => (string) $data['title'],
+			'dueDate' => $this->dateOrNull(value: ($data['due'] ?? null)),
+			'assignees' => (string) json_encode($this->assignees(data: $data)),
+			'linkedBy' => $row->app,
+			'linkedAt' => new DateTime(),
+		];
 	}//end linkOn()
 
 	/**
 	 * Put the written card, its board, list and labels, on the link and store it as a linked card.
 	 *
-	 * @param DeckLink             $link  The link from linkOn().
+	 * @param array<string, mixed> $link  The link's fields from linkOn().
 	 * @param array<string, mixed> $entry The written card (board, stack, card, labels).
 	 *
 	 * @return int The link id.
 	 */
-	private function link(DeckLink $link, array $entry): int {
-		$link->setBoardId((int) $entry['board']);
-		$link->setStackId((int) $entry['stack']);
-		$link->setCardId((int) $entry['card']);
-		$link->setLabels((string) json_encode($entry['labels']));
+	private function link(array $link, array $entry): int {
+		$link['boardId'] = (int) $entry['board'];
+		$link['stackId'] = (int) $entry['stack'];
+		$link['cardId']  = (int) $entry['card'];
+		$link['labels']  = (string) json_encode($entry['labels']);
 
-		return (int) $this->container->get(DeckLinkMapperInterface::class)->insert($link)->getId();
+		return (int) $this->container->get(ObjectLinkSeedsInterface::class)->seed(kind: 'deck', fields: $link);
 	}//end link()
 
 	/**

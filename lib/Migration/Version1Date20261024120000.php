@@ -82,6 +82,7 @@ class Version1Date20261024120000 extends TargetedMigrationStep {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	protected function beforeTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		if ($schemaClosure()->hasTable(self::TABLE) === false) {
 			return;
@@ -108,6 +109,7 @@ class Version1Date20261024120000 extends TargetedMigrationStep {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

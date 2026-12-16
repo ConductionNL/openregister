@@ -7,16 +7,28 @@ import { objectName } from './objectName.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.dialog === 'copyObject'"
-		:name="t('openregister', 'Copy {name}', { name: objectName(objectStore.objectItem) || t('openregister', 'Object') })"
+		:name="
+			t('openregister', 'Copy {name}', {
+				name:
+					objectName(objectStore.objectItem)
+					|| t('openregister', 'Object'),
+			})
+		"
 		size="normal"
 		noClose>
 		<div v-if="success === null">
 			<p>
-				{{ t('openregister', 'Create a copy of {name}', { name: objectName(objectStore.objectItem) }) }}
+				{{
+					t('openregister', 'Create a copy of {name}', {
+						name: objectName(objectStore.objectItem),
+					})
+				}}
 			</p>
 
 			<div class="form-group">
-				<label for="copyName">{{ t('openregister', 'Name for the copy:') }}</label>
+				<label for="copyName">{{
+					t('openregister', 'Name for the copy:')
+				}}</label>
 				<NcTextField
 					id="copyName"
 					v-model="copyName"
@@ -27,7 +39,13 @@ import { objectName } from './objectName.js'
 		</div>
 
 		<NcNoteCard v-if="success" type="success">
-			<p>{{ t('openregister', 'Object successfully copied as "{name}"', { name: copyName }) }}</p>
+			<p>
+				{{
+					t('openregister', 'Object successfully copied as "{name}"', {
+						name: copyName,
+					})
+				}}
+			</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
@@ -52,12 +70,7 @@ import { objectName } from './objectName.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import {
@@ -207,7 +220,8 @@ export default {
 		showCopyFailure(error) {
 			this.success = false
 			this.error =
-				error.message || t('openregister', 'An error occurred while copying the object')
+				error.message
+				|| t('openregister', 'An error occurred while copying the object')
 		},
 
 		/**

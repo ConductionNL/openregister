@@ -40,7 +40,7 @@ interface SchemaEditHistoryInterface {
 	 *
 	 * @throws \OCP\DB\Exception When the trail cannot be read.
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recentEdits(int $schemaId, int $limit): array;
 }//end interface

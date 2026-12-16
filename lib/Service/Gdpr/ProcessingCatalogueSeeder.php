@@ -77,17 +77,12 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
 	 */
+	#[\Override]
 	public function seed(array $data): array {
 		$counts = ['created' => [], 'kept' => [], 'failed' => []];
 		foreach ($this->entries(data: $data) as $code => $entry) {
 			try {
-				if ($this->mapper->findByCode(code: $code) !== null) {
-					$counts['kept'][] = $code;
-					continue;
-				}
-
-				$this->mapper->insert(entity: $this->activityFor(code: $code, entry: $entry));
-				$counts['created'][] = $code;
+				$counts[$this->seedOne(code: $code, entry: $entry)][] = $code;
 			} catch (Throwable $e) {
 				$counts['failed'][$code] = $e->getMessage();
 				$this->logger->warning(
@@ -101,6 +96,26 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 	}//end seed()
 
 	/**
+	 * Keep the activity the record already holds under this code, or write a draft for the entry.
+	 *
+	 * @param string               $code  The activity's code.
+	 * @param array<string, mixed> $entry The declared entry.
+	 *
+	 * @return string `kept` or `created`.
+	 *
+	 * @throws Throwable When the record cannot be read or written.
+	 */
+	private function seedOne(string $code, array $entry): string {
+		if ($this->mapper->findByCode(code: $code) !== null) {
+			return 'kept';
+		}
+
+		$this->mapper->insert(entity: $this->activityFor(code: $code, entry: $entry));
+
+		return 'created';
+	}//end seedOne()
+
+	/**
 	 * The declared catalogue entries by code; the first entry of a code wins.
 	 *
 	 * @param array<string, mixed> $data The configuration.
@@ -111,24 +126,36 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 	 */
 	public function entries(array $data): array {
 		$entries = [];
-		foreach (['registers', 'schemas'] as $kind) {
-			$components = ($data['components'][$kind] ?? []);
-			if (is_array($components) === false) {
-				continue;
-			}
-
-			foreach ($components as $component) {
-				foreach ($this->declaredBy(component: $component) as $entry) {
-					$code = trim((string)$entry['code']);
-					if (isset($entries[$code]) === false) {
-						$entries[$code] = $entry;
-					}
+		foreach (self::components(data: $data) as $component) {
+			foreach ($this->declaredBy(component: $component) as $entry) {
+				$code = trim((string)$entry['code']);
+				if (isset($entries[$code]) === false) {
+					$entries[$code] = $entry;
 				}
 			}
 		}
 
 		return $entries;
 	}//end entries()
+
+	/**
+	 * The configuration's registers, then its schemas.
+	 *
+	 * @param array<string, mixed> $data The configuration.
+	 *
+	 * @return list<mixed> The components, unchecked.
+	 */
+	private static function components(array $data): array {
+		$components = [];
+		foreach (['registers', 'schemas'] as $kind) {
+			$ofKind = ($data['components'][$kind] ?? []);
+			if (is_array($ofKind) === true) {
+				array_push($components, ...array_values($ofKind));
+			}
+		}
+
+		return $components;
+	}//end components()
 
 	/**
 	 * The entries one register or schema declares, at its top level or under `configuration`.
@@ -171,13 +198,19 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 
 		$candidates[] = $block;
 
-		return array_values(
-			array_filter(
-				$candidates,
-				static fn (mixed $entry): bool => is_array($entry) === true && is_string($entry['code'] ?? null) === true && trim($entry['code']) !== ''
-			)
-		);
+		return array_values(array_filter($candidates, self::isCoded(...)));
 	}//end entriesOf()
+
+	/**
+	 * Whether a candidate is an entry: an array with a non-blank string code.
+	 *
+	 * @param mixed $entry The candidate.
+	 *
+	 * @return bool
+	 */
+	private static function isCoded(mixed $entry): bool {
+		return is_array($entry) === true && is_string($entry['code'] ?? null) === true && trim($entry['code']) !== '';
+	}//end isCoded()
 
 	/**
 	 * A draft activity for one declared entry; the Dutch and the English field names are both read.
@@ -191,15 +224,7 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 		$activity = new Verwerkingsactiviteit();
 		$activity->setCode($code);
 		$activity->setName(($this->text(entry: $entry, keys: ['naam', 'name']) ?? $code));
-		$description = $this->text(entry: $entry, keys: ['beschrijving', 'description']);
-		$retention   = $this->text(entry: $entry, keys: ['bewaartermijn', 'retentionPeriod', 'retentionReference']);
-		if ($retention !== null && mb_strlen($retention) > self::RETENTION_LENGTH) {
-			// A retention that is a sentence, not a period, does not fit the
-			// column: it is kept in the description instead of being cut off.
-			$description = trim(($description ?? '')."\n\nRetention: ".$retention);
-			$retention   = null;
-		}
-
+		[$description, $retention] = $this->descriptionAndRetention(entry: $entry);
 		$activity->setDescription($description);
 		$activity->setPurpose($this->text(entry: $entry, keys: ['doelbinding', 'purpose']));
 		$activity->setLegalBasis($this->legalBasis(value: $this->text(entry: $entry, keys: ['rechtsgrond', 'legalBasis'])));
@@ -211,6 +236,26 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 
 		return $activity;
 	}//end activityFor()
+
+	/**
+	 * The entry's description and retention period; a retention too long for its column is
+	 * moved into the description.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 *
+	 * @return array{0: string|null, 1: string|null} The description, then the retention.
+	 */
+	private function descriptionAndRetention(array $entry): array {
+		$description = $this->text(entry: $entry, keys: ['beschrijving', 'description']);
+		$retention   = $this->text(entry: $entry, keys: ['bewaartermijn', 'retentionPeriod', 'retentionReference']);
+		if ($retention !== null && mb_strlen($retention) > self::RETENTION_LENGTH) {
+			// A retention that is a sentence, not a period, does not fit the
+			// column: it is kept in the description instead of being cut off.
+			return [trim(($description ?? '')."\n\nRetention: ".$retention), null];
+		}
+
+		return [$description, $retention];
+	}//end descriptionAndRetention()
 
 	/**
 	 * The first non-empty string among the keys, or null.

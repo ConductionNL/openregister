@@ -26,9 +26,15 @@ use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Import\ImportFailedRowsCsv;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 
 final class ImportFailedRowsCsvTest extends TestCase {
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
 
 	private function row(int $sourceRow, string $reason, array $source): ImportPreviewRow {
 		$row = new ImportPreviewRow();
@@ -78,6 +84,17 @@ final class ImportFailedRowsCsvTest extends TestCase {
 		$this->assertCount(3, $lines);
 	}
 
+	public function testATrueCellIsWrittenAsTrue(): void {
+		$rows = $this->createMock(ImportPreviewRowMapperInterface::class);
+		$rows->method('findFailed')->willReturnCallback(
+			fn (int $runId, ListQuery $query): array => ($query->offset === 0 ? [$this->row(3, 'refused', ['actief' => true])] : [])
+		);
+
+		$lines = $this->lines((new ImportFailedRowsCsv($rows))->render($this->aRun()));
+
+		$this->assertSame(['3', 'refused', 'true'], $lines[1]);
+	}
+
 	public function testTheRowsAreReadAPageAtATime(): void {
 		$offsets = [];
 		$rows = $this->createMock(ImportPreviewRowMapperInterface::class);
@@ -112,5 +129,13 @@ final class ImportFailedRowsCsvTest extends TestCase {
 		// A corrected file loads without removing them: `_` columns are not data.
 		$this->assertStringStartsWith('_', ImportFailedRowsCsv::ROW_COLUMN);
 		$this->assertStringStartsWith('_', ImportFailedRowsCsv::REASON_COLUMN);
+	}
+
+	public function testNoBufferForTheCsvGivesAnEmptyFile(): void {
+		$rows = $this->createMock(ImportPreviewRowMapperInterface::class);
+		$rows->method('findFailed')->willReturn([$this->row(2, 'invalid', ['naam' => 'Jansen'])]);
+		FunctionShadow::override('fopen', static fn (array $args, callable $real): false => false);
+
+		$this->assertSame('', (new ImportFailedRowsCsv($rows))->render($this->aRun()));
 	}
 }

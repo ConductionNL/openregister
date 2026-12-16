@@ -17,7 +17,10 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,
 }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/AccountCircle.vue', () => ({}))
 jest.mock('vue-material-design-icons/AccountMinus.vue', () => ({}))
@@ -52,17 +55,26 @@ describe('EditOrganisation — removing a member', () => {
 
 		removeUser.call(ctx, 'anna')
 
-		expect(ctx).toMatchObject({ userToRemove: 'anna', showRemoveUserDialog: true })
+		expect(ctx).toMatchObject({
+			userToRemove: 'anna',
+			showRemoveUserDialog: true,
+		})
 	})
 
 	it('asks nothing for an unsaved organisation or without a member', () => {
 		const unsaved = modal({})
 		removeUser.call(unsaved, 'anna')
-		expect(unsaved).toMatchObject({ userToRemove: null, showRemoveUserDialog: false })
+		expect(unsaved).toMatchObject({
+			userToRemove: null,
+			showRemoveUserDialog: false,
+		})
 
 		const noMember = modal()
 		removeUser.call(noMember, '')
-		expect(noMember).toMatchObject({ userToRemove: null, showRemoveUserDialog: false })
+		expect(noMember).toMatchObject({
+			userToRemove: null,
+			showRemoveUserDialog: false,
+		})
 	})
 
 	it('cancelling closes the confirmation and forgets the member', () => {
@@ -71,6 +83,9 @@ describe('EditOrganisation — removing a member', () => {
 
 		cancelRemoveUser.call(ctx)
 
-		expect(ctx).toMatchObject({ userToRemove: null, showRemoveUserDialog: false })
+		expect(ctx).toMatchObject({
+			userToRemove: null,
+			showRemoveUserDialog: false,
+		})
 	})
 })

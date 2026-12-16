@@ -42,6 +42,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 	 *
 	 * @return array<string, mixed> The drafts keyed by version.
 	 */
+	#[\Override]
 	protected function getDrafts(?Vocabulary $extraVocabulary): array {
 		return [
 			'06' => new class($extraVocabulary) extends Draft06 {
@@ -50,6 +51,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 *
 				 * @return array<int, mixed> The keyword parsers.
 				 */
+				#[\Override]
 				protected function getKeywordParsers(): array {
 					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
@@ -60,6 +62,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 *
 				 * @return array<int, mixed> The keyword parsers.
 				 */
+				#[\Override]
 				protected function getKeywordParsers(): array {
 					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
@@ -70,6 +73,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 *
 				 * @return array<int, mixed> The keyword parsers.
 				 */
+				#[\Override]
 				protected function getKeywordParsers(): array {
 					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
@@ -80,6 +84,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 *
 				 * @return array<int, mixed> The keyword parsers.
 				 */
+				#[\Override]
 				protected function getKeywordParsers(): array {
 					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}

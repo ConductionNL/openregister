@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -794,6 +794,29 @@ class SchemaDerivedToolProviderTest extends TestCase {
 		$provider->invokeTool('pipelinq.lead.search', []);
 
 	}//end testSearchWithoutARegisterAnchorsTheSchemaOnly()
+
+	/**
+	 * A schema without properties derives a `create` tool whose input schema
+	 * still serialises `properties` as a JSON object (#4479).
+	 */
+	public function testACreateToolForASchemaWithoutPropertiesSerialisesAnObject(): void {
+		$schema = $this->mockSchema(
+			id: 1,
+			slug: 'empty',
+			mcpBlock: [
+				'enabled' => true,
+				'tools' => ['create' => []],
+			],
+			properties: [],
+			required: []
+		);
+		$provider = $this->provider([['schema' => $schema, 'register' => null]]);
+
+		$json = json_encode($provider->getTools()[0]['inputSchema']);
+
+		$this->assertStringContainsString('"properties":{}', $json);
+		$this->assertStringNotContainsString('"properties":[]', $json);
+	}
 
 	/**
 	 * A `filters` declaration that is not a list (a bare property name)

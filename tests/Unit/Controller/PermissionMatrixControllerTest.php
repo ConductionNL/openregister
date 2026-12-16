@@ -62,6 +62,7 @@ use ReflectionMethod;
 /**
  * The matrix route as an administrator, a non-administrator and an auditor see it.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PermissionsAuditController::class)]
 #[CoversClass(StreamedTextResponse::class)]
 #[CoversClass(PermissionMatrixSubjects::class)]
@@ -88,6 +89,8 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionReportScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ScopeAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv::class)]
+#[UsesClass(DenyEntryMatcher::class)]
 class PermissionMatrixControllerTest extends TestCase {
 
 	/**

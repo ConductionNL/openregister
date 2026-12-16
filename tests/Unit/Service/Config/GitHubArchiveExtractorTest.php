@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Config\GitHubArchiveExtractor;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\ITempManager;
 use PharData;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ final class GitHubArchiveExtractorTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		$entries = new \RecursiveIteratorIterator(
 			new \RecursiveDirectoryIterator($this->scratch, \FilesystemIterator::SKIP_DOTS),
 			\RecursiveIteratorIterator::CHILD_FIRST
@@ -100,6 +102,56 @@ final class GitHubArchiveExtractorTest extends TestCase {
 		$this->assertDirectoryDoesNotExist($folder);
 	}
 
+	public function testWithoutNextcloudAFailingTempnamExtractsNothingAndRemovesTheFolder(): void {
+		$folders = [];
+		FunctionShadow::override('tempnam', static fn (array $args, callable $real): mixed => false);
+		FunctionShadow::override(
+			'mkdir',
+			static function (array $args, callable $real) use (&$folders): mixed {
+				$folders[] = $args[0];
+				return $real(...$args);
+			}
+		);
+
+		$this->assertNull((new GitHubArchiveExtractor())->extract($this->tarball(['a.json' => '{}']), static fn (): bool => true, 1048576));
+		$this->assertCount(1, $folders);
+		$this->assertDirectoryDoesNotExist($folders[0]);
+	}
+
+	public function testWithoutNextcloudAFolderThatCannotBeMadeExtractsNothingAndRemovesNoFile(): void {
+		$bases = [];
+		FunctionShadow::override(
+			'tempnam',
+			static function (array $args, callable $real) use (&$bases): mixed {
+				$base    = $real(...$args);
+				$bases[] = $base;
+				return $base;
+			}
+		);
+		FunctionShadow::override('mkdir', static fn (array $args, callable $real): mixed => false);
+
+		$this->assertNull((new GitHubArchiveExtractor())->extract($this->tarball(['a.json' => '{}']), static fn (): bool => true, 1048576));
+		$this->assertCount(1, $bases);
+		$this->assertStringStartsWith(sys_get_temp_dir() . '/or-archive-', $bases[0]);
+		$this->assertFileDoesNotExist($bases[0]);
+		$this->assertFileDoesNotExist($bases[0] . '.tar.gz');
+	}
+
+	public function testAWantedFileThatCannotBeReadRefusesTheWholeArchive(): void {
+		$file   = $this->scratch . '/archive.tar.gz';
+		$folder = $this->scratch . '/extract/';
+		mkdir($folder, 0700);
+		FunctionShadow::override(
+			'file_get_contents',
+			static fn (array $args, callable $real): mixed => str_ends_with((string)$args[0], '/b.json') ? false : $real(...$args)
+		);
+		$extractor = new GitHubArchiveExtractor($this->tempManager($file, $folder));
+
+		$this->assertNull($extractor->extract($this->tarball(['a.json' => '{}', 'b.json' => '{}']), static fn (): bool => true, 1048576));
+		$this->assertFileDoesNotExist($file);
+		$this->assertDirectoryDoesNotExist($folder);
+	}
+
 	public function testNoTemporaryFileMeansNothingIsExtractedAndTheFolderIsRemoved(): void {
 		$folder = $this->scratch . '/extract';
 		mkdir($folder, 0700);
@@ -123,5 +175,45 @@ final class GitHubArchiveExtractorTest extends TestCase {
 
 		$this->assertNull((new GitHubArchiveExtractor())->extract($body, static fn (): bool => true, 20000));
 		$this->assertSame(['big.json' => str_repeat('0', 200000)], (new GitHubArchiveExtractor())->extract($body, static fn (): bool => true, 300000));
+	}
+
+	public function testAnEmptyOrOversizedBodyIsRefusedBeforeAnyTemporaryPathIsAskedFor(): void {
+		$manager = $this->createMock(ITempManager::class);
+		$manager->expects($this->never())->method('getTemporaryFile');
+		$manager->expects($this->never())->method('getTemporaryFolder');
+		$extractor = new GitHubArchiveExtractor($manager);
+
+		$this->assertNull($extractor->extract('', static fn (string $path): bool => true, 1048576));
+		$this->assertNull($extractor->extract(str_repeat('x', 11), static fn (string $path): bool => true, 10));
+	}
+
+	public function testATarballWithoutASingleRootFolderExtractsNothing(): void {
+		$tar  = $this->scratch . '/two-roots.tar';
+		$phar = new PharData($tar);
+		$phar->addFromString('one/a.json', '{}');
+		$phar->addFromString('two/b.json', '{}');
+		unset($phar);
+		$bytes = (string) file_get_contents($tar);
+		unlink($tar);
+
+		$file   = $this->scratch . '/archive.tar.gz';
+		$folder = $this->scratch . '/extract';
+		mkdir($folder, 0700);
+		$extractor = new GitHubArchiveExtractor($this->tempManager($file, $folder));
+
+		$this->assertNull($extractor->extract($bytes, static fn (string $path): bool => true, 1048576));
+		$this->assertFileDoesNotExist($file);
+		$this->assertDirectoryDoesNotExist($folder);
+	}
+
+	public function testAnUnreadableTarballExtractsNothingAndLeavesNoPaths(): void {
+		$file   = $this->scratch . '/archive.tar.gz';
+		$folder = $this->scratch . '/extract';
+		mkdir($folder, 0700);
+		$extractor = new GitHubArchiveExtractor($this->tempManager($file, $folder));
+
+		$this->assertNull($extractor->extract('not a tarball', static fn (string $path): bool => true, 1048576));
+		$this->assertFileDoesNotExist($file);
+		$this->assertDirectoryDoesNotExist($folder);
 	}
 }

@@ -81,6 +81,7 @@ class WorkingCalendarWriteGuard implements WorkingCalendarWriteGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 	 */
+	#[\Override]
 	public function isWorkingCalendar(ObjectEntity $object): bool {
 		$reference = $object->getSchema();
 		if ($reference === null || $reference === '') {
@@ -112,6 +113,7 @@ class WorkingCalendarWriteGuard implements WorkingCalendarWriteGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 	 */
+	#[\Override]
 	public function assertValid(array $definition, ?string $fallbackSlug = null): void {
 		if (trim((string)($definition['slug'] ?? '')) === '' && $fallbackSlug !== null) {
 			$definition['slug'] = $fallbackSlug;
@@ -130,6 +132,7 @@ class WorkingCalendarWriteGuard implements WorkingCalendarWriteGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
+	#[\Override]
 	public function deletionBlockers(string $calendarSlug): array {
 		$count = $this->timers->countOpenByCalendarSlug(calendarSlug: $calendarSlug);
 		if ($count === 0) {
@@ -154,6 +157,7 @@ class WorkingCalendarWriteGuard implements WorkingCalendarWriteGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
+	#[\Override]
 	public function blockedMessage(string $calendarSlug, array $blockers): string {
 		return sprintf(
 			"Working calendar '%s' is measured against by %d open timer(s) and cannot be deleted: %s.",

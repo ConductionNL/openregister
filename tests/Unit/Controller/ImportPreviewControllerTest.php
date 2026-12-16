@@ -252,6 +252,52 @@ final class ImportPreviewControllerTest extends TestCase {
 		$this->assertSame(7, $response->getData()['id']);
 	}
 
+	public function testARetryNamesItsCauseRunAndAFirstLoadNamesNone(): void {
+		$this->signIn('root', true);
+		$this->upload = ['tmp_name' => '/dev/null', 'name' => 'personen.csv'];
+		$this->params = ['register' => 'migratie', 'retryOf' => '3'];
+		$this->registerMapper->method('find')->willReturn($this->lockedRegister());
+
+		$original = new ImportPreview();
+		$original->setId(3);
+		$original->setUuid('run-3');
+		$original->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($original);
+
+		$preview = new ImportPreview();
+		$preview->setId(8);
+		$preview->setState(ImportPreview::STATE_PREVIEWED);
+		$asked = [];
+		$this->service->method('preview')->willReturnCallback(
+			function (array $params) use (&$asked, $preview): ImportPreview {
+				$asked[] = $params;
+				return $preview;
+			}
+		);
+
+		$this->controller()->create();
+		$this->params = ['register' => 'migratie'];
+		$this->controller()->create();
+
+		$this->assertSame(
+			['register', 'schema', 'filePath', 'sourceName', 'format', 'policy', 'matchKey', 'packSlug', 'causeRun'],
+			array_keys($asked[0])
+		);
+		$this->assertSame('run-3', $asked[0]['causeRun']);
+		$this->assertSame('/dev/null', $asked[0]['filePath']);
+		$this->assertArrayNotHasKey('causeRun', $asked[1]);
+	}
+
+	public function testARetryNamingNoRunIdIsRefused(): void {
+		$this->signIn('root', true);
+		$this->upload = ['tmp_name' => '/dev/null', 'name' => 'personen.csv'];
+		$this->params = ['register' => 'migratie', 'retryOf' => 'run-3'];
+		$this->registerMapper->method('find')->willReturn($this->lockedRegister());
+		$this->service->expects($this->never())->method('preview');
+
+		$this->assertSame(400, $this->controller()->create()->getStatus());
+	}
+
 	public function testSomeoneElsesPreviewReadsAsMissingRatherThanForbidden(): void {
 		$this->signIn('alice');
 
@@ -409,5 +455,80 @@ final class ImportPreviewControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame('committed', $response->getData()['state']);
 		$this->assertSame(3, $response->getData()['applied']);
+	}
+
+	public function testCreatingAPreviewNeedsASession(): void {
+		$this->signIn(null);
+		$this->service->expects($this->never())->method($this->anything());
+
+		$this->assertSame(401, $this->controller()->create()->getStatus());
+	}
+
+	public function testTheRowsAndTheCommitOfSomeoneElsesPreviewAreNotFound(): void {
+		$this->signIn('bob');
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+		$this->rowMapper->expects($this->never())->method($this->anything());
+		$this->service->expects($this->never())->method($this->anything());
+
+		$this->assertSame(404, $this->controller()->rows(7)->getStatus());
+		$this->assertSame(['error' => 'Import preview not found'], $this->controller()->commit(7)->getData());
+	}
+
+	public function testConfirmingABaseWithoutTheBaseImportIs503(): void {
+		$this->signIn('root', admin: true);
+
+		$response = $this->controller()->confirmBase();
+
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame(['error' => 'Importing a whole base is not available'], $response->getData());
+	}
+
+	public function testTheFailedRowsOfAPrunedRunAreGoneRatherThanAnEmptyFile(): void {
+		$this->signIn('alice');
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$preview->setRowsPrunedAt(new \DateTime('2026-01-01'));
+		$this->previewMapper->method('find')->willReturn($preview);
+
+		$response = $this->controller()->failed(7);
+
+		$this->assertSame(410, $response->getStatus());
+		$this->assertSame(
+			['error' => 'The row detail of this import run was pruned by the retention pass', 'pruned' => true],
+			$response->getData()
+		);
+	}
+
+	public function testTheFailedRowsDownloadAsACsvNamedAfterTheRun(): void {
+		$this->signIn('alice');
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setUuid('run-7');
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+		$this->rowMapper->method('findFailed')->willReturn([]);
+
+		$response = $this->controller()->failed(7);
+
+		$this->assertInstanceOf(\OCP\AppFramework\Http\DataDownloadResponse::class, $response);
+		$this->assertStringContainsString('import-run-7-failed.csv', (string)$response->getHeaders()['Content-Disposition']);
+		$this->assertSame('text/csv', $response->getHeaders()['Content-Type']);
+	}
+
+	public function testTheFailedRowsOfSomeoneElsesRunAreNotFound(): void {
+		$this->signIn('bob');
+
+		$preview = new ImportPreview();
+		$preview->setId(7);
+		$preview->setCreatedBy('alice');
+		$this->previewMapper->method('find')->willReturn($preview);
+
+		$this->assertSame(404, $this->controller()->failed(7)->getStatus());
 	}
 }

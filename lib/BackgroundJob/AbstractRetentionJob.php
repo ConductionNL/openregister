@@ -137,6 +137,7 @@ abstract class AbstractRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	final protected function run($argument): void {
 		if ($this->flag(key: static::CONFIG_KEY_ENABLED, default: 'true') === false) {
 			$this->logger->info(message: static::LOG_DISABLED, context: ['file' => __FILE__, 'line' => __LINE__]);

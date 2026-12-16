@@ -38,6 +38,7 @@ use RuntimeException;
 /**
  * The port asks the permission check for `update` on the schema in the register.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SchemaWriteRights::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(Schema::class)]

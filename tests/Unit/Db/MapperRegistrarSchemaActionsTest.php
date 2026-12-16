@@ -89,6 +89,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener
  * @uses \OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener
  * @uses \OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MapperRegistrarSchemaActionsTest extends TestCase {
 

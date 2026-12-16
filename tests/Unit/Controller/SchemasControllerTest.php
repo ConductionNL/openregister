@@ -189,7 +189,7 @@ class SchemasControllerTest extends TestCase {
 					return $groupManager;
 				}
 
-				if ($id === \OCA\OpenRegister\Service\SchemaTeardownInterface::class) {
+				if ($id === \OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface::class) {
 					return $schemaDeletionService;
 				}
 
@@ -304,6 +304,34 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame('{"results":[]}', $response->render());
 		$this->assertArrayNotHasKey('Content-Encoding', $response->getHeaders());
 		$this->assertSame(['list:k2'], array_keys($stored));
+	}
+
+	/**
+	 * A gzip-accepting client still gets the list, uncompressed, when the
+	 * compression fails; the failed gzip answer is not kept.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexSendsTheListUncompressedWhenGzipFails(): void {
+		$stored = [];
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getHeader')->willReturnCallback(fn (string $name) => $name === 'Accept-Encoding' ? 'gzip' : '');
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->willReturn('list:k3');
+		$this->schemaMapper->method('findAll')->willReturn([]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+		\OCA\OpenRegister\Tests\Support\FunctionShadow::override('gzencode', static fn (array $args, callable $real): bool => false);
+
+		try {
+			$response = $this->controller->index();
+		} finally {
+			\OCA\OpenRegister\Tests\Support\FunctionShadow::reset();
+		}
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('{"results":[]}', $response->render());
+		$this->assertArrayNotHasKey('Content-Encoding', $response->getHeaders());
+		$this->assertSame(['list:k3'], array_keys($stored));
 	}
 
 	/**
@@ -1399,6 +1427,20 @@ class SchemasControllerTest extends TestCase {
 		$this->assertArrayHasKey('logs', $data);
 	}//end testStatsReturnsSchemaStatistics()
 
+	public function testStatsDefaultsTheObjectKeysAMapperLeavesOut(): void {
+		$this->schemaMapper->method('find')->willReturn($this->createRealSchema(1, 'Stats Schema'));
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 7]);
+		$this->schemaMapper->method('getRegisterCountPerSchema')->willReturn([]);
+
+		$data = $this->controller->stats(1)->getData();
+
+		$this->assertSame(7, $data['objectCount']);
+		$this->assertSame(7, $data['objects_count']);
+		$this->assertSame(['total' => 7, 'invalid' => 0, 'deleted' => 0, 'locked' => 0, 'size' => 0], $data['objects']);
+		$this->assertSame(['total' => 0, 'size' => 0], $data['files']);
+		$this->assertSame(0, $data['registers']);
+	}//end testStatsDefaultsTheObjectKeysAMapperLeavesOut()
+
 	public function testStatsReturns404WhenSchemaNotFound(): void {
 		$this->schemaMapper->method('find')
 			->willThrowException(new DoesNotExistException('Not found'));
@@ -1448,12 +1490,14 @@ class SchemasControllerTest extends TestCase {
 
 		$updatedSchema = $this->createRealSchema(1, 'Updated');
 		$this->schemaService->method('updateSchemaFromExploration')->willReturn($updatedSchema);
-		// clearSchemaCache() returns void, no need to mock return value
+		$this->schemaCacheService->expects($this->once())->method('clearSchemaCache')->with(1);
 		$result = $this->controller->updateFromExploration(1);
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
+		$this->assertSame('Schema updated successfully with 1 properties', $data['message']);
+		$this->assertSame($updatedSchema->jsonSerialize(), $data['schema']);
 	}//end testUpdateFromExplorationSuccess()
 
 	public function testUpdateFromExplorationReturns500OnException(): void {

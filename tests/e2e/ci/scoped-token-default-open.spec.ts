@@ -37,7 +37,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const API = '/index.php/apps/openregister/api'
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -77,37 +80,74 @@ test.describe('a token scoped to read', () => {
 		const schemaIds: string[] = []
 		for (const name of ['levering', 'contract']) {
 			const sch = await admin.post(`${API}/schemas`, {
-				data: { title: `e2e ${name} ${RUN}`, slug: `e2e-${name}-${RUN}`, properties: { title: { type: 'string' } } },
+				data: {
+					title: `e2e ${name} ${RUN}`,
+					slug: `e2e-${name}-${RUN}`,
+					properties: { title: { type: 'string' } },
+				},
 			})
-			expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
+			expect(
+				sch.ok(),
+				`schema create failed: ${await sch.text()}`,
+			).toBeTruthy()
 			schemaIds.push(String((await sch.json()).id))
 		}
 		;[inScope, outOfScope] = schemaIds
 
 		const reg = await admin.post(`${API}/registers`, {
-			data: { title: `e2e scoped token ${RUN}`, slug: `e2e-scoped-token-${RUN}`, schemas: schemaIds.map(Number) },
+			data: {
+				title: `e2e scoped token ${RUN}`,
+				slug: `e2e-scoped-token-${RUN}`,
+				schemas: schemaIds.map(Number),
+			},
 		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
 		for (const title of ['eerste levering', 'tweede levering']) {
-			const obj = await admin.post(`${API}/objects/${registerId}/${inScope}`, { data: { title } })
-			expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
+			const obj = await admin.post(`${API}/objects/${registerId}/${inScope}`, {
+				data: { title },
+			})
+			expect(
+				obj.ok(),
+				`object create failed: ${await obj.text()}`,
+			).toBeTruthy()
 			adminRecords.push(String((await obj.json()).id))
 		}
-		const own = await holder.post(`${API}/objects/${registerId}/${inScope}`, { data: { title: 'eigen levering' } })
-		expect(own.ok(), `${HOLDER} could not create a record: ${await own.text()}`).toBeTruthy()
+		const own = await holder.post(`${API}/objects/${registerId}/${inScope}`, {
+			data: { title: 'eigen levering' },
+		})
+		expect(
+			own.ok(),
+			`${HOLDER} could not create a record: ${await own.text()}`,
+		).toBeTruthy()
 		ownRecord = String((await own.json()).id)
-		const other = await admin.post(`${API}/objects/${registerId}/${outOfScope}`, { data: { title: 'een contract' } })
-		expect(other.ok(), `object create failed: ${await other.text()}`).toBeTruthy()
+		const other = await admin.post(
+			`${API}/objects/${registerId}/${outOfScope}`,
+			{ data: { title: 'een contract' } },
+		)
+		expect(
+			other.ok(),
+			`object create failed: ${await other.text()}`,
+		).toBeTruthy()
 
 		// The app password: Nextcloud trades the login password for one.
-		const issued = await holder.get('/ocs/v2.php/core/getapppassword?format=json')
-		expect(issued.ok(), `app password not issued: ${await issued.text()}`).toBeTruthy()
+		const issued = await holder.get(
+			'/ocs/v2.php/core/getapppassword?format=json',
+		)
+		expect(
+			issued.ok(),
+			`app password not issued: ${await issued.text()}`,
+		).toBeTruthy()
 		appPassword = String((await issued.json()).ocs.data.apppassword)
 
-		const resolved = await holder.post(`${API}/tokens/grants/resolve`, { data: { password: appPassword } })
-		expect(resolved.ok(), `token not resolved: ${await resolved.text()}`).toBeTruthy()
+		const resolved = await holder.post(`${API}/tokens/grants/resolve`, {
+			data: { password: appPassword },
+		})
+		expect(
+			resolved.ok(),
+			`token not resolved: ${await resolved.text()}`,
+		).toBeTruthy()
 		tokenId = String((await resolved.json()).tokenId)
 
 		await grant(['read'])
@@ -117,7 +157,9 @@ test.describe('a token scoped to read', () => {
 
 	/** Put a grant of these verbs on the token, on the in-scope schema, for thirty days. */
 	async function grant(verbs: string[]): Promise<void> {
-		const expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')
+		const expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000)
+			.toISOString()
+			.replace(/\.\d{3}Z$/, 'Z')
 		const granted = await holder.put(`${API}/tokens/${tokenId}/grant`, {
 			data: { grant: { verbs, schemas: [`e2e-levering-${RUN}`], expiresAt } },
 		})
@@ -132,30 +174,48 @@ test.describe('a token scoped to read', () => {
 		await admin?.delete(`${API}/schemas/${outOfScope}`)
 	})
 
-	test('lists every record its holder can read, the administrator\'s included', async () => {
-		const withPassword = await totalOf(holder, `${API}/objects/${registerId}/${inScope}`)
+	test("lists every record its holder can read, the administrator's included", async () => {
+		const withPassword = await totalOf(
+			holder,
+			`${API}/objects/${registerId}/${inScope}`,
+		)
 		expect(withPassword).toBe(3)
-		expect(await totalOf(token, `${API}/objects/${registerId}/${inScope}`)).toBe(withPassword)
+		expect(await totalOf(token, `${API}/objects/${registerId}/${inScope}`)).toBe(
+			withPassword,
+		)
 
-		const single = await token.get(`${API}/objects/${registerId}/${inScope}/${adminRecords[0]}`)
+		const single = await token.get(
+			`${API}/objects/${registerId}/${inScope}/${adminRecords[0]}`,
+		)
 		expect(single.status(), await single.text()).toBe(200)
 	})
 
 	test('is refused every write', async () => {
-		const create = await token.post(`${API}/objects/${registerId}/${inScope}`, { data: { title: 'nieuwe levering' } })
+		const create = await token.post(`${API}/objects/${registerId}/${inScope}`, {
+			data: { title: 'nieuwe levering' },
+		})
 		expect(create.status(), await create.text()).toBe(403)
 
-		const update = await token.put(`${API}/objects/${registerId}/${inScope}/${adminRecords[0]}`, { data: { title: 'gewijzigd' } })
+		const update = await token.put(
+			`${API}/objects/${registerId}/${inScope}/${adminRecords[0]}`,
+			{ data: { title: 'gewijzigd' } },
+		)
 		expect(update.status(), await update.text()).toBe(403)
 
-		const remove = await token.delete(`${API}/objects/${registerId}/${inScope}/${adminRecords[1]}`)
+		const remove = await token.delete(
+			`${API}/objects/${registerId}/${inScope}/${adminRecords[1]}`,
+		)
 		expect(remove.status(), await remove.text()).toBe(403)
 
-		expect(await totalOf(holder, `${API}/objects/${registerId}/${inScope}`)).toBe(3)
+		expect(
+			await totalOf(holder, `${API}/objects/${registerId}/${inScope}`),
+		).toBe(3)
 	})
 
 	test('reaches nothing on a schema outside its grant', async () => {
-		expect(await totalOf(holder, `${API}/objects/${registerId}/${outOfScope}`)).toBe(1)
+		expect(
+			await totalOf(holder, `${API}/objects/${registerId}/${outOfScope}`),
+		).toBe(1)
 
 		const listed = await token.get(`${API}/objects/${registerId}/${outOfScope}`)
 		if (listed.status() === 200) {
@@ -172,13 +232,20 @@ test.describe('a token scoped to read', () => {
 		const actorVia = String((await whoami.json()).actorVia)
 		expect(actorVia).not.toBe('')
 
-		const update = await token.put(`${API}/objects/${registerId}/${inScope}/${ownRecord}`, { data: { title: 'via de token' } })
+		const update = await token.put(
+			`${API}/objects/${registerId}/${inScope}/${ownRecord}`,
+			{ data: { title: 'via de token' } },
+		)
 		expect(update.status(), await update.text()).toBe(200)
 
-		const trail = await holder.get(`${API}/objects/${registerId}/${inScope}/${ownRecord}/audit-trails`)
+		const trail = await holder.get(
+			`${API}/objects/${registerId}/${inScope}/${ownRecord}/audit-trails`,
+		)
 		expect(trail.status(), await trail.text()).toBe(200)
 		const body = await trail.json()
-		const rows = (Array.isArray(body) ? body : (body.results ?? [])) as Array<Record<string, any>>
+		const rows = (Array.isArray(body) ? body : (body.results ?? [])) as Array<
+			Record<string, any>
+		>
 		const updates = rows.filter((row) => row.action === 'update')
 		expect(updates.length).toBeGreaterThan(0)
 		expect(updates[0].user).toBe(HOLDER)

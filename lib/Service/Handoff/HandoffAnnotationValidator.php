@@ -90,6 +90,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-handoff']) === false) {
 			return [];
@@ -142,6 +143,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 			$this->triggerErrors(entry: $entry),
 			$this->mappingChecksFor(entry: $entry)->errors(entry: $entry),
 			$this->whenUnavailableErrors(entry: $entry),
+			$this->unattendedErrors(entry: $entry),
 			$this->onSuccessChecks->errors(entry: $entry)
 		);
 	}//end entryErrors()
@@ -303,6 +305,32 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 		$message = sprintf('`whenUnavailable` must be one of [%s].', implode(', ', self::UNAVAILABLE_MODES));
 		return [$entry->fault(code: 'handoff-bad-when-unavailable', message: $message)];
 	}//end whenUnavailableErrors()
+
+	/**
+	 * Validate `unattended` when present: an object naming one valid app id.
+	 *
+	 * @param HandoffAnnotationEntry $entry The entry.
+	 *
+	 * @return array<int, array{code: string, message: string}> The unattended errors.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext::isValidAppId is a pure check.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
+	 */
+	private function unattendedErrors(HandoffAnnotationEntry $entry): array {
+		$unattended = $entry->field(key: 'unattended');
+		if ($unattended === null) {
+			return [];
+		}
+
+		if (is_array($unattended) === true && is_string($unattended['app'] ?? null) === true
+			&& \OCA\OpenRegister\Service\AppPrincipalContext::isValidAppId(appId: $unattended['app']) === true
+		) {
+			return [];
+		}
+
+		return [$entry->fault(code: 'handoff-bad-unattended', message: '`unattended` must be an object naming one app: {"app": "<app id>"}.')];
+	}//end unattendedErrors()
 
 	/**
 	 * The mapping rules bound to the contract of the entry's target kind.

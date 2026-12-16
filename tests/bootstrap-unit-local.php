@@ -29,6 +29,12 @@ define('PHPUNIT_RUN', 1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// The namespaced function shadows (tests/Support/FunctionShadow.php), as in
+// bootstrap-unit.php. Loaded before any lib class runs: PHP caches where an
+// unqualified call resolves on its first run.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\OpenRegister\Tests\Support\FunctionShadow::loadShadows();
+
 // Register OCP + NCU stub namespaces from nextcloud/ocp. The stub package
 // ships PHP files but no PSR-4 in its own composer.json — outside the NC
 // runtime nothing registers them. Add the path manually so PHPUnit's mock
@@ -57,6 +63,12 @@ require_once __DIR__ . '/stubs/NextcloudInternalStubs.php';
 // DoriathCredentialStoreTest / CredentialStoreResolverTest resolve their fixtures.
 require_once __DIR__ . '/stubs/DoriathStubs.php';
 
+// Integriq's events, sent by class-name string (ConnectionReporter, OptOutAuthority);
+// the same class_exists-guarded stubs as tests/bootstrap-unit.php. Without them the
+// opt-out question is never asked here and every external-recipient test reads integriq
+// as absent (FlowMessagingServiceExternalRecipientsTest, OptOutAuthorityTest).
+require_once __DIR__ . '/stubs/IntegriqStubs.php';
+
 // Minimal in-process Doctrine\DBAL\* stubs.
 // OCP\DB\QueryBuilder\IQueryBuilder references ParameterType::*, Types::*,
 // ArrayParameterType::*, and Connection::* class constants at parse time
@@ -64,7 +76,7 @@ require_once __DIR__ . '/stubs/DoriathStubs.php';
 // vendor/ for runtime, so the autoloader can't find these. Defining the
 // classes here is sufficient: only the constants are read; behaviour is
 // never invoked from tests.
-if (class_exists('Doctrine\\DBAL\\ParameterType', false) === false) {
+if (class_exists('Doctrine\\DBAL\\ParameterType') === false) {
 	eval(
 		'namespace Doctrine\\DBAL {
             class ParameterType {
@@ -90,7 +102,7 @@ if (class_exists('Doctrine\\DBAL\\ParameterType', false) === false) {
 	);
 }
 
-if (class_exists('Doctrine\\DBAL\\Types\\Types', false) === false) {
+if (class_exists('Doctrine\\DBAL\\Types\\Types') === false) {
 	eval(
 		'namespace Doctrine\\DBAL\\Types {
             class Types {
@@ -126,7 +138,7 @@ if (class_exists('Doctrine\\DBAL\\Types\\Types', false) === false) {
 
 // OCP\DB\QueryBuilder\IExpressionBuilder uses constant references from Doctrine's ExpressionBuilder.
 // Without this stub, PHPUnit cannot create mocks of IExpressionBuilder in local tests.
-if (class_exists('Doctrine\\DBAL\\Query\\Expression\\ExpressionBuilder', false) === false) {
+if (class_exists('Doctrine\\DBAL\\Query\\Expression\\ExpressionBuilder') === false) {
 	eval(
 		'namespace Doctrine\\DBAL\\Query\\Expression {
             class ExpressionBuilder {

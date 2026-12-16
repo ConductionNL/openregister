@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Deferral;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -186,6 +187,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function isDeferralEnabled(): bool {
 		try {
 			$mode = $this->queue->appConfig->getValueString(self::APP_ID, self::CONFIG_KEY, self::MODE_BACKGROUND);
@@ -217,6 +219,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function defer(
 		string $jobClass,
 		array $entry,
@@ -240,6 +243,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function deferEntry(DeferredEntry $deferred, DeferralOptions $options = new DeferralOptions()): void {
 		$jobClass = $deferred->jobClass;
 		try {
@@ -250,18 +254,30 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 				return;
 			}
 
-			$this->buffers[$jobClass]['entries'][] = $deferred->entry;
-			// The cause is read NOW, while the frame that caused the write is on
-			// the stack: the buffer is flushed at shutdown, after every frame of
-			// the request has been popped (REQ-RCN-002).
-			$this->buffers[$jobClass]['causes'][] = self::causeNow();
-
+			$this->buffer(jobClass: $jobClass, entry: $deferred->entry);
 			$this->hookShutdown();
 			$this->flushWhenFull(jobClass: $jobClass);
 		} catch (\Throwable $e) {
 			$this->logBufferFailure(jobClass: $jobClass, error: $e);
 		}//end try
 	}//end deferEntry()
+
+	/**
+	 * Append one entry and its cause to a job class's buffer.
+	 *
+	 * The cause is read NOW, while the frame that caused the write is on
+	 * the stack: the buffer is flushed at shutdown, after every frame of
+	 * the request has been popped (REQ-RCN-002).
+	 *
+	 * @param string               $jobClass FQCN of the job the entry is for.
+	 * @param array<string, mixed> $entry    The entry.
+	 *
+	 * @return void
+	 */
+	private function buffer(string $jobClass, array $entry): void {
+		$this->buffers[$jobClass]['entries'][] = $entry;
+		$this->buffers[$jobClass]['causes'][]  = self::causeNow();
+	}//end buffer()
 
 	/**
 	 * Log an entry that could not be buffered; deferring never throws into the listener.
@@ -346,6 +362,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function flushAll(): void {
 		foreach (array_keys($this->buffers) as $jobClass) {
 			$this->flushBuffer(jobClass: $jobClass);
@@ -365,8 +382,10 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * that alone exceeds it goes without its `oldData`, which keeps the entry
 	 * but means the conditioned `updated` rules and the `calculatedChange`
 	 * rules, which fail closed without the previous data, are skipped for that
-	 * object (the log names it); only an entry that is still too large after
-	 * that is dropped, and it is named in the log.
+	 * object (the log names it). An entry that is still too large after that
+	 * is stored aside whole and the job carries a reference to it
+	 * (openregister#4707); only when storing fails is it dropped, and it is
+	 * named in the log.
 	 *
 	 * @param string $jobClass FQCN of the job to enqueue.
 	 *
@@ -486,8 +505,9 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	}//end chunksUnderLimit()
 
 	/**
-	 * An entry with its encoded length, reduced if it must be, or null when it
-	 * cannot fit a job at all (logged as an error; the entry is not enqueued).
+	 * An entry with its encoded length, reduced or stored aside if it must be,
+	 * or null when it cannot fit a job and cannot be stored aside (logged as an
+	 * error; the entry is not enqueued).
 	 *
 	 * @param array<string, mixed> $entry  The entry.
 	 * @param JobArgumentBudget    $budget The job class (for the log) and the room an entry may take in a job.
@@ -500,9 +520,74 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 			return $fitted;
 		}
 
+		$aside = $this->storedAside(entry: $entry, budget: $budget);
+		if ($aside !== null) {
+			return $aside;
+		}
+
 		$this->logOversizedEntry(fitted: $fitted, budget: $budget);
 		return null;
 	}//end fitEntry()
+
+	/**
+	 * The stub of an entry stored aside whole, or null when there is no store or it fails.
+	 *
+	 * The whole entry is kept, previous data included, so the job runs it
+	 * exactly as it would have run a small one (openregister#4707).
+	 *
+	 * @param array<string, mixed> $entry  The entry as it was deferred.
+	 * @param JobArgumentBudget    $budget The job class (for the log) and the room an entry may take in a job.
+	 *
+	 * @return array{entry: array<string, mixed>, length: int}|null
+	 */
+	private function storedAside(array $entry, JobArgumentBudget $budget): ?array {
+		if ($this->queue->aside === null) {
+			return null;
+		}
+
+		try {
+			$stub = $this->queue->aside->put(entry: $entry);
+		} catch (\Throwable $e) {
+			$this->logAsideFailure(about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')], error: $e);
+			return null;
+		}
+
+		$this->logStoredAside(
+			about: ['jobClass' => $budget->jobClass, 'uuid' => $stub['uuid'], 'length' => $this->jobArgumentLength(entry: $entry)]
+		);
+
+		return ['entry' => $stub, 'length' => $this->jobArgumentLength(entry: $stub)];
+	}//end storedAside()
+
+	/**
+	 * Log that an entry too large for a job could not be stored aside.
+	 *
+	 * @param array<string, mixed> $about The job class and the entry's uuid.
+	 * @param \Throwable           $error What the store threw.
+	 *
+	 * @return void
+	 */
+	private function logAsideFailure(array $about, \Throwable $error): void {
+		$this->queue->logger->error(
+			message: '[ListenerDeferralService] A deferred listener entry too large for a background job could not be stored aside',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$about, 'error' => $error->getMessage()]
+		);
+	}//end logAsideFailure()
+
+	/**
+	 * Log that an entry too large for a job was stored aside.
+	 *
+	 * @param array<string, mixed> $about The job class, the stub's uuid and the entry's length.
+	 *
+	 * @return void
+	 */
+	private function logStoredAside(array $about): void {
+		$this->queue->logger->info(
+			message: '[ListenerDeferralService] A deferred listener entry was too large for a background job; '
+				. 'it was stored aside and the job carries a reference',
+			context: ['file' => __FILE__, 'line' => __LINE__, ...$about]
+		);
+	}//end logStoredAside()
 
 	/**
 	 * Log an entry that does not fit a background job's arguments even without its old data.
@@ -605,13 +690,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * @return void
 	 */
 	private function enqueue(string $jobClass, array $entries, ?CauseFrame $cause = null): void {
-		$context = new DeferredListenerContext(
-			userId: $this->capturedUserId,
-			orgUuid: $this->capturedOrgUuid,
-			entries: $entries,
-			cause: $cause
-		);
-
+		$context = $this->contextFor(entries: $entries, cause: $cause);
 		try {
 			$this->queue->jobList->add($jobClass, $context->toJobArguments());
 		} catch (\Throwable $e) {
@@ -621,6 +700,23 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 			);
 		}
 	}//end enqueue()
+
+	/**
+	 * The job arguments' context: the captured actor, the chunk's entries and its cause.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The chunk's entries.
+	 * @param CauseFrame|null                  $cause   The cause the job carries, null for a person's.
+	 *
+	 * @return DeferredListenerContext
+	 */
+	private function contextFor(array $entries, ?CauseFrame $cause): DeferredListenerContext {
+		return new DeferredListenerContext(
+			userId: $this->capturedUserId,
+			orgUuid: $this->capturedOrgUuid,
+			entries: $entries,
+			cause: $cause
+		);
+	}//end contextFor()
 
 	/**
 	 * The log context of one enqueue attempt: the job class and how many entries it carried.

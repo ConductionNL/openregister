@@ -78,6 +78,7 @@ class FavouriteService implements FavouriteServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-star-an-object-without-changing-it
 	 */
+	#[\Override]
 	public function star(AddressedObject $target): Watcher {
 		return $this->watchers->followQuietlyAt(target: $target);
 
@@ -94,6 +95,7 @@ class FavouriteService implements FavouriteServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-star-an-object-without-changing-it
 	 */
+	#[\Override]
 	public function unstar(ObjectEntity $object): bool {
 		return $this->watchers->unwatch(object: $object);
 

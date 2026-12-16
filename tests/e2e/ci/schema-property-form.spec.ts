@@ -37,11 +37,19 @@ const API = '/index.php/apps/openregister/api'
 const RUN_ID = `e2e${Date.now()}`
 const REGISTER_SLUG = `${RUN_ID}-meldingen`
 const SCHEMA_SLUG = `${RUN_ID}-melding`
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
+const JSON_HEADERS = {
+	Accept: 'application/json',
+	'Content-Type': 'application/json',
+}
 
 /** The stored schema, read over the API. */
-async function readSchema(request: APIRequestContext, id: string): Promise<Record<string, any>> {
-	const resp = await request.get(`${API}/schemas/${id}`, { headers: { Accept: 'application/json' } })
+async function readSchema(
+	request: APIRequestContext,
+	id: string,
+): Promise<Record<string, any>> {
+	const resp = await request.get(`${API}/schemas/${id}`, {
+		headers: { Accept: 'application/json' },
+	})
 	expect(resp.status(), 'the schema is readable').toBe(200)
 	return resp.json()
 }
@@ -71,15 +79,23 @@ test.describe('schema-property-form', () => {
 
 		const register = await request.post(`${API}/registers`, {
 			headers: JSON_HEADERS,
-			data: { title: `Meldingen ${RUN_ID}`, slug: REGISTER_SLUG, schemas: [Number(schemaId)] },
+			data: {
+				title: `Meldingen ${RUN_ID}`,
+				slug: REGISTER_SLUG,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(register.status(), 'the fixture register is accepted').toBeLessThan(300)
+		expect(register.status(), 'the fixture register is accepted').toBeLessThan(
+			300,
+		)
 		registerId = String((await register.json()).id)
 	})
 
 	test.afterAll(async ({ request }) => {
 		if (objectId !== null && registerId !== null && schemaId !== null) {
-			await request.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+			await request.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			)
 		}
 		if (registerId !== null) {
 			await request.delete(`${API}/registers/${registerId}`)
@@ -91,14 +107,22 @@ test.describe('schema-property-form', () => {
 
 	/** Open the schema page and the add-property form on it. */
 	async function openAddPropertyForm(page): Promise<void> {
-		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const add = page.locator('[data-testid="add-schema-property"]').first()
 		if (!(await add.isVisible().catch(() => false))) {
 			// The action sits in the page's actions menu on narrow layouts.
-			await page.getByRole('button', { name: /actions/i }).first().click()
+			await page
+				.getByRole('button', { name: /actions/i })
+				.first()
+				.click()
 		}
 		await add.click()
-		await expect(page.locator('[data-testid="property-titles"]'), 'the property form opens').toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.locator('[data-testid="property-titles"]'),
+			'the property form opens',
+		).toBeVisible({ timeout: 30_000 })
 	}
 
 	/** The dialog the property form renders in. */
@@ -109,13 +133,20 @@ test.describe('schema-property-form', () => {
 	/** Pick a type in the form's type select. */
 	async function pickType(page, type: string): Promise<void> {
 		const dialog = propertyDialog(page)
-		const select = dialog.locator('.ASP-selectContainer').first().locator('.v-select').first()
+		const select = dialog
+			.locator('.ASP-selectContainer')
+			.first()
+			.locator('.v-select')
+			.first()
 		await select.click()
 		await page.getByRole('option', { name: type, exact: true }).click()
 	}
 
 	// @e2e entity-management-modals::a-field-is-added-in-the-form
-	test('a property added in the form is stored and usable on the next create', async ({ page, request }) => {
+	test('a property added in the form is stored and usable on the next create', async ({
+		page,
+		request,
+	}) => {
 		await openAddPropertyForm(page)
 		const dialog = propertyDialog(page)
 
@@ -125,24 +156,45 @@ test.describe('schema-property-form', () => {
 		const add = dialog.getByRole('button', { name: 'Add', exact: true })
 		await expect(add, 'a named, typed property can be saved').toBeEnabled()
 		await add.click()
-		await expect(dialog.getByText('Property successfully added'), 'the form reports the save').toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByText('Property successfully added'),
+			'the form reports the save',
+		).toBeVisible({ timeout: 30_000 })
 
 		const stored = await readSchema(request, String(schemaId))
-		expect(Object.keys(stored.properties ?? {}), 'the schema lists prioriteit').toContain('prioriteit')
+		expect(
+			Object.keys(stored.properties ?? {}),
+			'the schema lists prioriteit',
+		).toContain('prioriteit')
 		expect(stored.properties.prioriteit.type).toBe('string')
-		expect(Object.keys(stored.properties), 'the existing property is kept').toContain('omschrijving')
+		expect(
+			Object.keys(stored.properties),
+			'the existing property is kept',
+		).toContain('omschrijving')
 
-		const created = await request.post(`${API}/objects/${registerId}/${schemaId}`, {
-			headers: JSON_HEADERS,
-			data: { omschrijving: 'Lantaarnpaal kapot', prioriteit: 'hoog' },
-		})
-		expect(created.status(), 'a melding with prioriteit is accepted').toBeLessThan(300)
+		const created = await request.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{
+				headers: JSON_HEADERS,
+				data: { omschrijving: 'Lantaarnpaal kapot', prioriteit: 'hoog' },
+			},
+		)
+		expect(
+			created.status(),
+			'a melding with prioriteit is accepted',
+		).toBeLessThan(300)
 		const body = await created.json()
 		objectId = String(body.id ?? body['@self']?.id)
 
-		const read = await request.get(`${API}/objects/${registerId}/${schemaId}/${objectId}`, { headers: { Accept: 'application/json' } })
+		const read = await request.get(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			{ headers: { Accept: 'application/json' } },
+		)
 		expect(read.status()).toBe(200)
-		expect((await read.json()).prioriteit, 'the new property is stored on the object').toBe('hoog')
+		expect(
+			(await read.json()).prioriteit,
+			'the new property is stored on the object',
+		).toBe('hoog')
 	})
 
 	// @e2e entity-management-modals::an-invalid-property-is-not-saved
@@ -153,14 +205,23 @@ test.describe('schema-property-form', () => {
 		const dialog = propertyDialog(page)
 		await pickType(page, 'string')
 
-		await expect(dialog.getByLabel('Title*'), 'the form marks the name as required').toBeVisible()
+		await expect(
+			dialog.getByLabel('Title*'),
+			'the form marks the name as required',
+		).toBeVisible()
 		await expect(dialog.getByLabel('Title*')).toHaveValue('')
-		await expect(dialog.getByRole('button', { name: 'Add', exact: true }), 'an unnamed property cannot be saved').toBeDisabled()
+		await expect(
+			dialog.getByRole('button', { name: 'Add', exact: true }),
+			'an unnamed property cannot be saved',
+		).toBeDisabled()
 
 		await dialog.getByRole('button', { name: 'Cancel' }).click()
 		await expect(dialog).toBeHidden()
 
 		const after = await readSchema(request, String(schemaId))
-		expect(Object.keys(after.properties ?? {}).sort(), 'the schema is not saved').toEqual(Object.keys(before.properties ?? {}).sort())
+		expect(
+			Object.keys(after.properties ?? {}).sort(),
+			'the schema is not saved',
+		).toEqual(Object.keys(before.properties ?? {}).sort())
 	})
 })

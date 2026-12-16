@@ -156,6 +156,30 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<NcTextField
 								:disabled="loading"
+								:label="t('openregister', 'Record quota')"
+								type="number"
+								:placeholder="t('openregister', '0 = unlimited')"
+								:modelValue="organisationItem.quota?.objects || 0"
+								data-testid="organisation-object-quota"
+								@update:modelValue="updateObjectQuota" />
+
+							<NcTextField
+								:disabled="loading"
+								:label="
+									t(
+										'openregister',
+										'Schema the record quota counts',
+									)
+								"
+								:placeholder="t('openregister', 'All schemas')"
+								:modelValue="
+									organisationItem.quota?.objectsSchema || ''
+								"
+								data-testid="organisation-object-quota-schema"
+								@update:modelValue="updateObjectQuotaSchema" />
+
+							<NcTextField
+								:disabled="loading"
 								:label="t('openregister', 'Group quota')"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
@@ -213,6 +237,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 										:title="t('openregister', 'Special rights')">
 										<SpecialRightsTable
 											:selected="selectedSpecialRights"
+											:readonly="!canChangeSpecialRights"
 											:narrowed="narrowedSpecialRights"
 											:groups="filteredAvailableGroups"
 											@update="updateSpecialRight" />
@@ -266,6 +291,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { getCurrentUser } from '@nextcloud/auth'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcButton,
@@ -360,11 +386,14 @@ const NEXT_FORM = {
  * @return {Promise<Response>} The response
  */
 function postLeave(uuid, userId) {
-	return fetch(`/index.php/apps/openregister/api/v1/organisations/${uuid}/leave`, withRequestToken({
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ userId }),
-	}))
+	return fetch(
+		`/index.php/apps/openregister/api/v1/organisations/${uuid}/leave`,
+		withRequestToken({
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ userId }),
+		}),
+	)
 }
 
 export default {
@@ -403,6 +432,25 @@ export default {
 	computed: {
 		// A <script setup> binding is not on `this`, and a watch path reads `this`.
 		organisationStore: () => organisationStore,
+
+		/**
+		 * Whether this caller may change who holds a special right: an
+		 * administrator, the organisation's owner, or the creator of a new one.
+		 *
+		 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
+		 * @return {boolean} True when the Special rights tab is editable.
+		 */
+		canChangeSpecialRights() {
+			const user = getCurrentUser()
+			if (
+				!this.organisationStore.organisationItem?.uuid
+				|| user?.isAdmin === true
+			) {
+				return true
+			}
+			const owner = this.organisationStore.organisationItem?.owner
+			return Boolean(user?.uid) && owner === user.uid
+		},
 
 		/**
 		 * @spec exclude Names the form item for the quota fields; UI plumbing.
@@ -922,7 +970,10 @@ export default {
 
 			// Update the authorization, keeping the entries narrowed to a register
 			// or schemas that the picker does not edit.
-			this.organisationItem.authorization[right] = mergeEntries(this.narrowedSpecialRights[right], groupIds)
+			this.organisationItem.authorization[right] = mergeEntries(
+				this.narrowedSpecialRights[right],
+				groupIds,
+			)
 
 			// Update the selected special rights for UI binding
 			this.selectedSpecialRights[right] = groups

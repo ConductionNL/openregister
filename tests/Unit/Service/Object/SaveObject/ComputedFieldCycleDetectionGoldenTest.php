@@ -34,6 +34,7 @@ use Twig\Environment;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ComputedFieldCycleDetectionGoldenTest extends TestCase {
 

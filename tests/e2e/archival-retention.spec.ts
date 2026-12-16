@@ -131,7 +131,9 @@ interface StateCase {
  * @return {StateCase[]} Every alias of every state.
  */
 function recordStateCases(): StateCase[] {
-	const source = RECORD_STATE_SOURCES.map((file) => fs.readFileSync(file, 'utf8')).join('\n')
+	const source = RECORD_STATE_SOURCES.map((file) =>
+		fs.readFileSync(file, 'utf8'),
+	).join('\n')
 	const lists: Array<[string, string, boolean]> = [
 		['ACTIVE_ALIASES', 'active', false],
 		['SEMI_STATIC_ALIASES', 'semi_static', false],

@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * The port is bound to the Core class, and it fails closed without collaborators.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\MandateEvidence
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MandateEvidenceTest extends TestCase {
 

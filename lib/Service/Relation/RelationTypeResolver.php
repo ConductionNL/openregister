@@ -100,6 +100,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function descriptors(?Schema $schema, string $language = 'nl'): array {
 		if ($schema === null) {
 			return [];
@@ -155,10 +156,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 * @return array<int|string, mixed> The reference properties; none when the schema's properties are unreadable.
 	 */
 	private static function referencePropertiesOf(Schema $schema): array {
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false) {
-			return [];
-		}
+		$properties = $schema->getProperties();
 
 		return array_filter(
 			$properties,

@@ -74,11 +74,7 @@ final class RelativeTimeCalendarCheck {
 			return;
 		}
 
-		$time = $this->time;
-		if ($time instanceof Closure) {
-			$time = $time();
-		}
-
+		$time = $this->evaluation();
 		foreach ($nodes as $where => $node) {
 			$refusal = $this->firstRefusal(time: $time, node: $node);
 			if ($refusal !== null) {
@@ -89,6 +85,19 @@ final class RelativeTimeCalendarCheck {
 	}//end check()
 
 	/**
+	 * The `$age` evaluation, built on first use when it was deferred.
+	 *
+	 * @return RelativeTimeEvaluation
+	 */
+	private function evaluation(): RelativeTimeEvaluation {
+		if ($this->time instanceof Closure) {
+			return ($this->time)();
+		}
+
+		return $this->time;
+	}//end evaluation()
+
+	/**
 	 * The conditions a schema declares, by the rule or named condition they belong to.
 	 *
 	 * @param Schema $schema The schema.
@@ -97,9 +106,6 @@ final class RelativeTimeCalendarCheck {
 	 */
 	private static function nodesOf(Schema $schema): array {
 		$configuration = ($schema->getConfiguration() ?? []);
-		if (is_array($configuration) === false) {
-			return [];
-		}
 
 		$nodes = (new NamedConditionCheck())->conditionNodes(schema: $schema, configuration: $configuration);
 		foreach (NamedConditionScope::libraryFrom(configuration: $configuration) as $name => $entry) {
@@ -126,7 +132,19 @@ final class RelativeTimeCalendarCheck {
 			return $time->refusalAtSave(node: $node);
 		}
 
-		foreach ($node as $child) {
+		return $this->firstChildRefusal(time: $time, children: $node);
+	}//end firstRefusal()
+
+	/**
+	 * The first refusal among a node's children, in order.
+	 *
+	 * @param RelativeTimeEvaluation $time     The `$age` evaluation.
+	 * @param array<mixed>           $children The node's children.
+	 *
+	 * @return string|null The reason.
+	 */
+	private function firstChildRefusal(RelativeTimeEvaluation $time, array $children): ?string {
+		foreach ($children as $child) {
 			$refusal = $this->firstRefusal(time: $time, node: $child);
 			if ($refusal !== null) {
 				return $refusal;
@@ -134,5 +152,5 @@ final class RelativeTimeCalendarCheck {
 		}
 
 		return null;
-	}//end firstRefusal()
+	}//end firstChildRefusal()
 }//end class

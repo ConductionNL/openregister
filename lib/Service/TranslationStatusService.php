@@ -74,6 +74,7 @@ class TranslationStatusService implements
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function setStatus(TranslationSlot $slot, string $status): Translation {
 		$this->assertKnownStatus(status: $status);
 		$existing = $this->requireSlot(slot: $slot);
@@ -149,6 +150,7 @@ class TranslationStatusService implements
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function completenessForObject(string $objectUuid, Schema $schema): array {
 		$translatableProps = $this->translationHandler->getTranslatableProperties($schema);
 		$total = count($translatableProps);
@@ -174,6 +176,7 @@ class TranslationStatusService implements
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function completenessForObjects(array $objectUuids, Schema $schema): array {
 		$out = array_fill_keys($objectUuids, []);
 		$total = count($this->translationHandler->getTranslatableProperties($schema));
@@ -213,6 +216,7 @@ class TranslationStatusService implements
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
+	#[\Override]
 	public function search(TranslationSearch $search): array {
 		return array_map(fn (Translation $t) => $t->jsonSerialize(), $this->findRows(search: $search));
 	}//end search()
@@ -230,6 +234,7 @@ class TranslationStatusService implements
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
+	#[\Override]
 	public function searchWithSourceValues(TranslationSearch $search): array {
 		return $this->withSourceValues(rows: $this->findRows(search: $search));
 	}//end searchWithSourceValues()
@@ -307,6 +312,7 @@ class TranslationStatusService implements
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function markDerivedTranslationsOutdated(TranslationSlot $source): int {
 		if ($source->objectUuid === '' || $source->property === '' || $source->language === '') {
 			return 0;

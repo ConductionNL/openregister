@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
  */
 final class DeclarationShapeHelpersTest extends TestCase {
 

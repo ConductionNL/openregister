@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp;
 
 use OCA\OpenRegister\Mcp\ToolDocblock;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -28,6 +29,16 @@ use PHPUnit\Framework\TestCase;
  * Pins ToolDocblock::lines(), summary(), params() and cleanLine().
  */
 class ToolDocblockTest extends TestCase {
+
+	/**
+	 * Drop the function overrides.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
 
 	/**
 	 * A docblock is cut into clean lines, inner blanks kept, trailing blanks dropped.
@@ -155,4 +166,15 @@ class ToolDocblockTest extends TestCase {
 		$this->assertSame('Count objects.', ToolDocblock::summary($lines));
 		$this->assertSame(['schema' => 'The schema.'], ToolDocblock::params($lines));
 	}//end testEndToEnd()
+
+	/**
+	 * A docblock the line splitter refuses has no lines, rather than one unsplit line.
+	 *
+	 * @return void
+	 */
+	public function testADocblockThatCannotBeSplitHasNoLines(): void {
+		FunctionShadow::override('preg_split', static fn (array $args, callable $real): false => false);
+
+		$this->assertSame([], ToolDocblock::lines("/**\n * List the objects.\n */"));
+	}//end testADocblockThatCannotBeSplitHasNoLines()
 }//end class

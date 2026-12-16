@@ -55,17 +55,12 @@ use OCP\AppFramework\Db\Entity;
  * @method void setName(?string $name)
  * @method string|null getDescription()
  * @method void setDescription(?string $description)
- * @method array|null getMapping()
  * @method void setMapping(?array $mapping)
- * @method array|null getUnset()
  * @method void setUnset(?array $unset)
- * @method array|null getCast()
  * @method void setCast(?array $cast)
  * @method bool|null getPassThrough()
  * @method void setPassThrough(?bool $passThrough)
- * @method array|null getConfigurations()
  * @method void setConfigurations(?array $configurations)
- * @method string|null getSlug()
  * @method void setSlug(?string $slug)
  * @method string|null getOrganisation()
  * @method void setOrganisation(?string $organisation)
@@ -259,6 +254,7 @@ class Mapping extends Entity implements JsonSerializable {
 	 *
 	 * @phpstan-return array<string,mixed>
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$json = (new TypedFieldsJson())->pick(values: get_object_vars($this), names: self::JSON_ORDER);
 

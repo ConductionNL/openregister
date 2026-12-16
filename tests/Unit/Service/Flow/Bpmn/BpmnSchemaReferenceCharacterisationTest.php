@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class BpmnSchemaReferenceCharacterisationTest extends TestCase {
 

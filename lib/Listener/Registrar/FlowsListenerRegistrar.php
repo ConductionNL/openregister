@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Registrar;
 
-use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
 use OCA\OpenRegister\Event\BulkActionRegistrationEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
@@ -29,7 +28,6 @@ use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
 use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
 use OCA\OpenRegister\Event\ViewAlertCrossedEvent;
-use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Listener\ApprovalChainAdvanceListener;
 use OCA\OpenRegister\Listener\ChangeGateListener;
 use OCA\OpenRegister\Listener\BulkActionRegistrationListener;
@@ -42,7 +40,6 @@ use OCA\OpenRegister\Listener\FlowOversightRegistrationListener;
 use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Listener\FrozenNodeWriteListener;
 use OCA\OpenRegister\Listener\IntegrationGlobalScriptListener;
-use OCA\OpenRegister\Listener\LeafScriptListener;
 use OCA\OpenRegister\Listener\MailAppScriptListener;
 use OCA\OpenRegister\Listener\NativeFlowTriggerListener;
 use OCA\OpenRegister\Listener\OcmResourceTypeListener;
@@ -52,7 +49,6 @@ use OCA\OpenRegister\Listener\PushClientScriptListener;
 use OCA\OpenRegister\Listener\TablesTableDeletedListener;
 use OCA\OpenRegister\Listener\TalkAppScriptListener;
 use OCA\OpenRegister\Listener\ViewAlertCrossedListener;
-use OCA\OpenRegister\Listener\WebhookEventListener;
 use OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Comments\CommentsEntityEvent;
@@ -84,25 +80,7 @@ final class FlowsListenerRegistrar {
 		self::registerFileAndDiscoveryListeners(context: $context);
 		self::registerTriggerListeners(context: $context);
 		self::registerPageScriptListeners(context: $context);
-		self::bindAppEventWebhookListener(context: $context);
 	}//end register()
-
-	/**
-	 * Bind the Kernel webhook-delivery port to the webhook listener.
-	 *
-	 * AppWebhookEvents::declare() subscribes the port by its service name to
-	 * each app-declared event; this alias makes that resolve to
-	 * WebhookEventListener. It registers no listener, so the order is unchanged.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/app-declared-webhook-events/spec.md
-	 */
-	private static function bindAppEventWebhookListener(IRegistrationContext $context): void {
-		$context->registerServiceAlias(AppEventWebhookListenerInterface::class, WebhookEventListener::class);
-	}//end bindAppEventWebhookListener()
 
 	/**
 	 * Register the file, discovery and platform listeners.
@@ -160,10 +138,6 @@ final class FlowsListenerRegistrar {
 
 		// Advertise the `openregister` OCM resource type in /ocm-provider discovery.
 		$context->registerEventListener(\OCP\OCM\Events\ResourceTypeRegisterEvent::class, OcmResourceTypeListener::class);
-
-		// Register OpenRegister as a Context Chat (OCP\ContextChat) content
-		// provider; the ContextChat component names its own listener.
-		ContextChatRegistrar::registerListeners(context: $context);
 	}//end registerFileAndDiscoveryListeners()
 
 	/**
@@ -224,11 +198,9 @@ final class FlowsListenerRegistrar {
 		$context->registerEventListener(BulkActionRegistrationEvent::class, BulkActionRegistrationListener::class);
 
 		// Tables schema-lifecycle listener — retire the managed virtual schema of
-		// a deleted Tables table. Guarded by class_exists so boot never fatals on
-		// an instance without the (soft-dependency) Tables app installed.
-		if (class_exists('OCA\\Tables\\Event\\TableDeletedEvent') === true) {
-			$context->registerEventListener('OCA\\Tables\\Event\\TableDeletedEvent', TablesTableDeletedListener::class);
-		}
+		// a deleted Tables table. Registered by name: without the (soft-dependency)
+		// Tables app the event is never dispatched, and no request loads its class.
+		$context->registerEventListener('OCA\\Tables\\Event\\TableDeletedEvent', TablesTableDeletedListener::class);
 
 		// A completed task sequence advances the approval chain it belongs to.
 		$context->registerEventListener(TaskSequenceCompletedEvent::class, ApprovalChainAdvanceListener::class);
@@ -256,20 +228,17 @@ final class FlowsListenerRegistrar {
 	}//end registerAppIntegrationListeners()
 
 	/**
-	 * Webhook delivery on lock, unlock and revert.
+	 * Webhook delivery on lock, unlock and revert (Integrations, through its Kernel contract).
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
 	 * @return void
 	 */
 	private static function registerObjectStateWebhookListeners(IRegistrationContext $context): void {
-		// WebhookEventListener for webhook delivery.
 		// OPS-2: register for EVERY event the listener's extractPayload() handles,
 		// not just create — otherwise update/delete/lock/revert/register/schema
 		// webhooks silently never deliver.
-		$context->registerEventListener(ObjectLockedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(ObjectUnlockedEvent::class, WebhookEventListener::class);
-		$context->registerEventListener(ObjectRevertedEvent::class, WebhookEventListener::class);
+		IntegrationsListenerRegistrar::objectStateWebhooks(context: $context);
 	}//end registerObjectStateWebhookListeners()
 
 	/**
@@ -298,24 +267,9 @@ final class FlowsListenerRegistrar {
 		// that app bootstrapping the registry itself (universal-shared-integration-registry).
 		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, IntegrationGlobalScriptListener::class);
 
-		// LeafScriptListener is the OTHER half of that, and without it the
-		// listener above delivers an empty promise for cross-app leaves. It
-		// installs and populates the registry with OpenRegister's OWN built-ins
-		// — it cannot contain a sibling app's Vue components, because those
-		// live in that app's bundle and Nextcloud serves only the current app's
-		// scripts.
-		//
-		// Measured 2026-09-04: no code path anywhere enqueued a providing app's
-		// bundle on a consuming page. Every addScript() here names
-		// 'openregister', nc-vue injects no scripts, and the providing apps
-		// register no template listener. So an ADR-066 leaf reached OCS
-		// discovery, satisfied gate-24 on both halves, and rendered NOTHING —
-		// `humaniq-hours` has been dark on dossiq case pages for as long as it
-		// has shipped.
-		//
-		// This enqueues each providing app's dedicated `leaves` entry, scoped
-		// to pages of apps that ship a register descriptor of their own.
-		$context->registerEventListener(\OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent::class, LeafScriptListener::class);
+		// The leaf script is the OTHER half of that: it enqueues each providing
+		// app's `leaves` bundle (Integrations registers it in this slot).
+		IntegrationsListenerRegistrar::leafScript(context: $context);
 
 		// PushClientScriptListener loads the always-on, opt-in Web Push
 		// subscribe client on EVERY full-page render (openregister-web-push-engine).

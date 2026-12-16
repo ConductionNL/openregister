@@ -87,14 +87,14 @@ class TransitionEngineInputsTest extends TestCase {
 				}
 			);
 
-		$this->engine = new TransitionEngine(
+		$this->engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary(
 				new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext()
 			), $this->createMock(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry::class)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->userSession, $this->appConfig, $this->logger),
 			$this->permission
-		);
+		));
 	}//end setUp()
 
 	/**
@@ -115,6 +115,29 @@ class TransitionEngineInputsTest extends TestCase {
 		$this->assertSame('Hand in', $byAction['submit']['label']);
 		$this->assertArrayNotHasKey('label', $byAction['withdraw']);
 	}//end testAvailableActionsPublishTheDeclaredLabel()
+
+	/**
+	 * A static action without a label publishes exactly its key, target, guard
+	 * tag, description and inputs; one leaving another state is not offered.
+	 *
+	 * @return void
+	 */
+	public function testAvailableActionsPublishTheStaticItemShape(): void {
+		$annotation = $this->annotation();
+		$annotation['transitions'] = [
+			'withdraw' => ['from' => ['draft'], 'to' => 'withdrawn', 'requires' => 'guard.tag'],
+			'reopen'   => ['from' => ['withdrawn'], 'to' => 'draft'],
+			'broken'   => 'not-an-array',
+		];
+		$this->wire(object: $this->timesheet(), annotation: $annotation);
+
+		$actions = $this->engine->availableActions(objectId: self::OBJ);
+
+		$this->assertSame(
+			[['action' => 'withdraw', 'to' => 'withdrawn', 'requires' => 'guard.tag', 'description' => null, 'inputs' => []]],
+			$actions
+		);
+	}//end testAvailableActionsPublishTheStaticItemShape()
 
 	/**
 	 * Build the timesheet object in `draft` state.
@@ -533,14 +556,14 @@ class TransitionEngineInputsTest extends TestCase {
 		$this->wire($this->timesheet(), $this->annotation([['field' => 'secretReason', 'required' => true]]));
 		$permission = $this->createMock(PermissionHandler::class);
 		$permission->method('hasPermission')->willReturn(false);
-		$engine = new TransitionEngine(
+		$engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($this->objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->dispatcher, new \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary(
 				new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext()
 			), $this->createMock(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry::class)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->userSession, $this->appConfig, $this->logger),
 			$permission
-		);
+		));
 
 		try {
 			$engine->availableActions(self::OBJ);

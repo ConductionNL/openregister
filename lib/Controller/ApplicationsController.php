@@ -125,7 +125,7 @@ class ApplicationsController extends Controller {
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to retrieve applications',
 	 *     results?: array<\OCA\OpenRegister\Db\Application>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
@@ -164,8 +164,8 @@ class ApplicationsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Application,
-	 *     array<never, never>>|JSONResponse<404,
-	 *     array{error: 'Application not found'}, array<never, never>>
+	 *     array{}>|JSONResponse<404,
+	 *     array{error: 'Application not found'}, array{}>
 	 *
 	 * @spec exclude Thin read endpoint for the applications resource route; delegates to
 	 *     ApplicationService (domain layer), not a raw ObjectService duplication. gate-17's
@@ -272,8 +272,8 @@ class ApplicationsController extends Controller {
 	 * @return JSONResponse JSON response containing patched application
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Application,
-	 *     array<never, never>>|JSONResponse<400, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
@@ -299,7 +299,7 @@ class ApplicationsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400,
 	 *     array{error?: 'Failed to delete application',
-	 *     message?: 'Application deleted successfully'}, array<never, never>>
+	 *     message?: 'Application deleted successfully'}, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *

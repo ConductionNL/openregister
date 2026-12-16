@@ -69,6 +69,7 @@ class FlowCalendarWorker extends TimedJob {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP TimedJob::run(); this job takes no argument.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$queued = $this->calendar->fireDue(now: $this->time->getDateTime());

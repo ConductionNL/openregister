@@ -108,6 +108,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isBookmarksAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isBookmarksAvailable()
@@ -127,6 +128,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function linkBookmark(LinkTarget $target, int $bookmarkId): BookmarkLink {
 		$user = $this->requireUser();
 		$this->assertBookmarkLinkable(target: $target, bookmarkId: $bookmarkId);
@@ -193,6 +195,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function unlinkBookmark(string $objectUuid, int $bookmarkId): void {
 		$deleted = $this->bookmarkLinkMapper->deleteByObjectAndBookmark($objectUuid, $bookmarkId);
 		if ($deleted === 0) {
@@ -213,6 +216,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getLinkedBookmarks(string $objectUuid): array {
 		$links = $this->bookmarkLinkMapper->findByObjectUuid($objectUuid);
 		if ($links === []) {
@@ -258,6 +262,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailableBookmarks(?string $search = null, ?array $tags = null): array {
 		$user = $this->pickerUser();
 		if ($user === null) {
@@ -304,6 +309,7 @@ class BookmarkLinkService implements BookmarkLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function createAndLinkBookmark(LinkTarget $target, BookmarkDraft $draft): BookmarkLink {
 		$user = $this->requireUser();
 		$mapper = $this->requireCreatableMapper(draft: $draft);

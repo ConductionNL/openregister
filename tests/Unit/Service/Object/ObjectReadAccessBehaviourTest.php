@@ -45,6 +45,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectReadAccessBehaviourTest extends TestCase {
 

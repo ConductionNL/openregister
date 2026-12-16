@@ -176,12 +176,12 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 		$this->assertSame(['update openregister_table_1_2', 'set _locked', 'where eq:_uuid', "andWhere (_locked IS NULL OR _locked IN ('null', '[]', '{}'))", 'update 1/2 locked=true', 'event ObjectLockedEvent'], $this->trace);
 	}//end testALockIsWrittenAndAnnounced()
 
-	public function testALockWithoutAProcessIsTaggedByTheMapper(): void {
+	public function testALockWithoutAProcessStoresNone(): void {
 		[$register, $schema] = $this->table();
 		$locked = $this->mapper(user: 'anna')->lockObjectEntity(new ObjectEntity(), $register, $schema);
 
-		$this->assertSame('MagicMapper lock', $locked->getLocked()['process']);
-	}//end testALockWithoutAProcessIsTaggedByTheMapper()
+		$this->assertNull($locked->getLocked()['process']);
+	}//end testALockWithoutAProcessStoresNone()
 
 	public function testALockWithoutAUserIsRefusedBeforeAnyWrite(): void {
 		[$register, $schema] = $this->table();

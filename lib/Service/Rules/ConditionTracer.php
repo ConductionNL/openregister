@@ -92,6 +92,7 @@ final class ConditionTracer implements ConditionTracerInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function trace(ConditionJudgement $judgement): RuleTrace {
 		$trace = new RuleTrace(verdict: $judgement->verdict, message: $judgement->message);
 		if ($this->wantsOperand(condition: $judgement->condition, verdict: $judgement->verdict) === false) {

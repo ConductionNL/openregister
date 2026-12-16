@@ -242,6 +242,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function searchConfigurations(string $search, RepositorySearchPage $page): array {
 		try {
 			// One Code Search call per request: search directly for the
@@ -590,6 +591,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function enrichConfigurationDetails(GitHubFileLocation $location): ?array {
 		try {
 			$data = $this->getRawConfiguration(location: $location);
@@ -672,6 +674,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getBranches(string $owner, string $repo): array {
 		$where = ['owner' => $owner, 'repo' => $repo];
 		try {
@@ -711,6 +714,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getFileContent(GitHubFileLocation $location): array {
 		$where = ['owner' => $location->owner, 'repo' => $location->repo, 'path' => $location->path, 'branch' => $location->branch];
 		try {
@@ -770,6 +774,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function listConfigurationFiles(GitHubFileLocation $directory): array {
 		$where = ['owner' => $directory->owner, 'repo' => $directory->repo, 'branch' => $directory->branch];
 		try {
@@ -892,6 +897,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getRepositories(int $page = 1, int $perPage = 100): array {
 		$token = $this->appConfig->getValueString('openregister', 'github_api_token', '');
 		if (empty($token) === true) {
@@ -1004,6 +1010,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getRepositoryInfo(string $owner, string $repo): array {
 		try {
 			$repoData = $this->getJson(url: self::API_BASE."/repos/{$owner}/{$repo}");
@@ -1041,6 +1048,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function publishConfiguration(GitHubFileLocation $location, GitHubFileWrite $write): array {
 		$payload = ['message' => $write->commitMessage, 'content' => base64_encode($write->content), 'branch' => $location->branch];
 		$payload += self::shaField(fileSha: $write->fileSha);
@@ -1222,6 +1230,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getFileSha(GitHubFileLocation $location): ?string {
 		try {
 			// The path is URL-encoded per segment (it may contain slashes, spaces, etc.).
@@ -1267,6 +1276,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function getUserToken(string $userId): ?string {
 		$token = $this->config->getUserValue($userId, 'openregister', 'github_token', '');
 		if ($token !== '') {
@@ -1286,6 +1296,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function setUserToken(?string $token, string $userId): void {
 		if ($token === null) {
 			$this->config->deleteUserValue($userId, 'openregister', 'github_token');
@@ -1304,6 +1315,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
+	#[\Override]
 	public function validateToken(?string $userId = null): bool {
 		try {
 			$token = $this->validationToken(userId: $userId);
@@ -1374,6 +1386,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
 	 */
+	#[\Override]
 	public function listIssues(GitHubIssueSelection $selection): array {
 		$query = (new GitHubIssueQuery(owner: $selection->owner, repo: $selection->repo))
 			->filteredBy(state: $selection->state, sort: $selection->sort)
@@ -1437,6 +1450,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-8
 	 */
+	#[\Override]
 	public function createIssue(GitHubIssueSubmission $submission, GitHubIssueText $text): array {
 		$delivery = $this->resolveCreateIssueDelivery(submission: $submission);
 		$effectiveBody = $this->buildIssueBody(delivery: $delivery, body: $text->body);

@@ -76,6 +76,7 @@ final class ProfileApplier implements RedactionProfileApplierInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
+	#[\Override]
 	public function apply(array $entities, array $policyContext, ?string $documentType=null): array {
 		$chosen  = $this->resolver->resolve(
 			profiles: $this->profiles->redactionProfileObjects(),

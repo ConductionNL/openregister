@@ -68,6 +68,7 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
+	#[\Override]
 	public function diffsOfObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id', 'changed')
@@ -122,6 +123,7 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
+	#[\Override]
 	public function rewriteDiff(int $id, array $changed): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update(self::TABLE)
@@ -142,6 +144,7 @@ class AuditDiffStore extends QBMapper implements AuditDiffStoreInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
+	#[\Override]
 	public function recordAct(AuditTrail $entry): AuditTrail {
 		return $this->insert(entity: $entry);
 	}//end recordAct()

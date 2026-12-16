@@ -160,7 +160,7 @@ final class RuleFiring {
 		public readonly array $context,
 		public readonly string $subjectKey,
 	) {
-		$this->data       = ($object->getObject() ?? []);
+		$this->data       = $object->getObject();
 		$this->schemaSlug = (string)($schema->getSlug() ?? $schema->getId());
 		$this->tally      = new NotificationRunTally();
 	}//end __construct()

@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberWidening
  * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicDecimalWidenerMySqlTest extends TestCase {
 

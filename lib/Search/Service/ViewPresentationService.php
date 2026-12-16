@@ -31,9 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\AggregateVisibilityInterface;
-use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Support\FilterParams;
@@ -72,9 +70,7 @@ class ViewPresentationService {
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper for enum/property discovery
 	 * @param ContainerInterface $container Resolves the object service for the paginated object query
 	 * @param LoggerInterface $logger Logger for error tracking
-	 * @param PropertyRbacHandlerInterface|null $propertyRbac Judges whether the caller may group on a governed property.
-	 *                                               Nullable and last so no construction site shifts; absent, a
-	 *                                               governed grouping property is refused, which is safe
+	 * @param PropertyAccessInterface $propertyRbac Judges whether the caller may group on a governed property (Core port).
 	 * @param RegisterMapperInterface|null $registerMapper Reads the board's register for a register-scoped schema slug.
 	 *
 	 * @return void
@@ -83,12 +79,8 @@ class ViewPresentationService {
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		// LAST AND NULLABLE so every existing construction keeps working. The
-		// container always supplies it; null happens only in a hand-built test,
-		// and then a GOVERNED grouping property is refused, which is the safe
-		// direction.
-		private readonly ?PropertyRbacHandlerInterface $propertyRbac = null,
-		// Also last and nullable: reads the board's register so its schema
+		private readonly PropertyAccessInterface $propertyRbac,
+		// Last and nullable: reads the board's register so its schema
 		// slug resolves inside it. Absent, the lookup is the global one.
 		private readonly ?RegisterMapperInterface $registerMapper = null,
 	) {
@@ -104,15 +96,6 @@ class ViewPresentationService {
 	private function objects(): ObjectOperationsInterface {
 		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
 	}//end objects()
-
-	/**
-	 * The shared answer to "may a summary over this property be shown".
-	 *
-	 * @return AggregateVisibilityInterface The answer.
-	 */
-	private function aggregateVisibility(): AggregateVisibilityInterface {
-		return RbacRuleChecks::aggregateVisibility(rbac: $this->propertyRbac, logger: $this->logger);
-	}//end aggregateVisibility()
 
 	/**
 	 * Build the kanban board for a view: one column per distinct value of
@@ -227,7 +210,7 @@ class ViewPresentationService {
 		// view. The cards inside the columns are stripped correctly by the
 		// render path, which is exactly what makes this hard to notice: the
 		// board looks empty and correct while its headings are the leak.
-		if ($this->aggregateVisibility()->maySummariseValues(schema: $schema, property: $groupByField) === false) {
+		if ($this->propertyRbac->maySummariseValues(schema: $schema, property: $groupByField) === false) {
 			throw new InvalidArgumentException(
 				sprintf(
 					'This board groups on \'%s\', which you may not read, so it cannot be drawn for you.',

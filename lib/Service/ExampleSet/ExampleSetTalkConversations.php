@@ -34,8 +34,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\TalkLink;
-use OCA\OpenRegister\Db\TalkLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -75,6 +74,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'talkConversations';
 	}//end part()
@@ -86,6 +86,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'talk conversation';
 	}//end noun()
@@ -100,6 +101,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -135,6 +137,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$app = $row->app;
 		$data = $row->data;
@@ -242,6 +245,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->store()->roomExists(token: (string) $entry['token']) === false;
@@ -259,11 +263,12 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
-			$this->container->get(TalkLinkMapperInterface::class)->deleteByObjectAndRoom(
-				objectUuid: (string) $entry['object'],
-				roomToken: (string) $entry['token']
+			$this->container->get(ObjectLinkSeedsInterface::class)->unseed(
+				kind: 'talk',
+				linkId: (string) $entry['object'].'/'.(string) $entry['token']
 			);
 			if (($entry['createdRoom'] ?? false) === true && $this->store()->roomExists(token: (string) $entry['token']) === true) {
 				$this->store()->deleteRoom(token: (string) $entry['token']);
@@ -284,15 +289,10 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 * @return int The link id.
 	 */
 	private function link(ObjectEntity $object, array $conversation): int {
-		$mapper   = $this->container->get(TalkLinkMapperInterface::class);
-		$existing = $mapper->findByObjectAndRoom((string) $conversation['data']['object'], $conversation['room']['token']);
-		if ($existing !== null) {
-			return (int) $existing->getId();
-		}
-
+		// The port reuses a link that already joins the object and the room.
 		$link = $this->withRoom(link: $this->newLink(object: $object, conversation: $conversation), conversation: $conversation);
 
-		return (int) $mapper->insert($link)->getId();
+		return (int) $this->container->get(ObjectLinkSeedsInterface::class)->seed(kind: 'talk', fields: $link);
 	}//end link()
 
 	/**
@@ -301,34 +301,33 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 * @param ObjectEntity         $object       The object.
 	 * @param array<string, mixed> $conversation The fragment's `app` and the row's `data`.
 	 *
-	 * @return TalkLink
+	 * @return array<string, mixed> The link's fields.
 	 */
-	private function newLink(ObjectEntity $object, array $conversation): TalkLink {
-		$link = new TalkLink();
-		$link->setObjectUuid((string) $conversation['data']['object']);
-		$link->setRegisterId((int) $object->getRegister());
-		$link->setSchemaId((int) $object->getSchema());
-		$link->setLinkedBy($conversation['app']);
-		$link->setLinkedAt(new DateTime());
-
-		return $link;
+	private function newLink(ObjectEntity $object, array $conversation): array {
+		return [
+			'objectUuid' => (string) $conversation['data']['object'],
+			'registerId' => (int) $object->getRegister(),
+			'schemaId' => (int) $object->getSchema(),
+			'linkedBy' => $conversation['app'],
+			'linkedAt' => new DateTime(),
+		];
 	}//end newLink()
 
 	/**
 	 * A link with the conversation's room on it.
 	 *
-	 * @param TalkLink             $link         The link.
+	 * @param array<string, mixed> $link         The link's fields.
 	 * @param array<string, mixed> $conversation The row's `data`, the `room` and the `people` in it.
 	 *
-	 * @return TalkLink
+	 * @return array<string, mixed> The link's fields with the room's.
 	 */
-	private function withRoom(TalkLink $link, array $conversation): TalkLink {
-		$link->setRoomToken($conversation['room']['token']);
-		$link->setRoomId($conversation['room']['id']);
-		$link->setRoomName((string) $conversation['data']['name']);
-		$link->setRoomType(2);
-		$link->setParticipantCount(count($conversation['people']));
-		$link->setLastActivity($this->lastActivity(data: $conversation['data']));
+	private function withRoom(array $link, array $conversation): array {
+		$link['roomToken']        = $conversation['room']['token'];
+		$link['roomId']           = $conversation['room']['id'];
+		$link['roomName']         = (string) $conversation['data']['name'];
+		$link['roomType']         = 2;
+		$link['participantCount'] = count($conversation['people']);
+		$link['lastActivity']     = $this->lastActivity(data: $conversation['data']);
 
 		return $link;
 	}//end withRoom()

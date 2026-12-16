@@ -66,6 +66,9 @@ class AttachTargetsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-action-attaches-a-file-to-a-register-object
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: AttachTargetSearch offers only schemas the caller may update (SchemaWriteRights::mayUpdate) and
+	 *   finds objects with ObjectService::searchObjectsPaginated in the caller's RBAC + multitenancy scope; no caller-supplied object id.
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {

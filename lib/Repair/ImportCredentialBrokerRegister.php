@@ -65,6 +65,7 @@ class ImportCredentialBrokerRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister credential-broker register (credential schema + example objects)';
 	}//end getName()

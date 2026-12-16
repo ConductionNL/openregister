@@ -33,6 +33,7 @@ use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 
 /**
  * Holds the marking across walks, as the run row does.
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RetrySubject {
 	public array $marking = [];

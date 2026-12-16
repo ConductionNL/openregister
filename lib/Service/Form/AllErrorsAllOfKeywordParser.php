@@ -46,6 +46,7 @@ final class AllErrorsAllOfKeywordParser extends AllOfKeywordParser {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
+	#[\Override]
 	public function parse(SchemaInfo $info, SchemaParser $parser, object $shared): ?Keyword {
 		$keyword = parent::parse(info: $info, parser: $parser, shared: $shared);
 		if ($keyword instanceof AllOfKeyword) {

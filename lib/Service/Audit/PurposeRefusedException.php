@@ -116,6 +116,7 @@ class PurposeRefusedException extends Exception implements ReadPurposeRefusalInt
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function getStatusCode(): int {
 		return 403;
 	}//end getStatusCode()
@@ -127,6 +128,7 @@ class PurposeRefusedException extends Exception implements ReadPurposeRefusalInt
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function toResponseBody(): array {
 		return array_merge(
 			[

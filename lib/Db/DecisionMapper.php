@@ -75,6 +75,7 @@ class DecisionMapper extends QBMapper implements DecisionMapperInterface {
 	 *
 	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): Decision {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -94,6 +95,7 @@ class DecisionMapper extends QBMapper implements DecisionMapperInterface {
 	 *
 	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
+	#[\Override]
 	public function findForSubject(string $subjectType, string $subjectId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -117,6 +119,7 @@ class DecisionMapper extends QBMapper implements DecisionMapperInterface {
 	 *
 	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Decision {
 		if ($entity instanceof Decision === false) {
 			throw new InvalidArgumentException('DecisionMapper stores decisions only.');

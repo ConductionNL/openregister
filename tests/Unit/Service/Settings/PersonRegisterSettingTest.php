@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsSource;
@@ -36,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
 class PersonRegisterSettingTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;
@@ -65,7 +68,7 @@ class PersonRegisterSettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testASourceWithoutAPurposeIsRefused(): void {
-		$handler = new FileSettingsHandler($this->appConfig);
+		$handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 
 		try {
 			$handler->updateFileSettingsOnly(
@@ -86,7 +89,7 @@ class PersonRegisterSettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testASavedRegisterIsReadBack(): void {
-		$handler = new FileSettingsHandler($this->appConfig);
+		$handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 
 		$handler->updateFileSettingsOnly(
 			[
@@ -118,7 +121,7 @@ class PersonRegisterSettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutTheRegistersKeepsThem(): void {
-		$handler = new FileSettingsHandler($this->appConfig);
+		$handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 		$handler->updateFileSettingsOnly(
 			['anonymisation' => ['personRegister' => ['type' => 'schema', 'register' => 'brp', 'schema' => 'personen', 'purpose' => 'anonimiseren'], 'personRegisterBoost' => 0.1]]
 		);
@@ -139,7 +142,7 @@ class PersonRegisterSettingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaults(): void {
-		$handler = new FileSettingsHandler($this->appConfig);
+		$handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 
 		$this->assertNull($handler->personRegister());
 		$this->assertNull($handler->placeRegister());

@@ -105,6 +105,7 @@ leaf's JavaScript bundle.
 - **GIVEN** a registered mount-mode render-surface leaf
 - **WHEN** a manifest app reads the OpenRegister capabilities surface
 - **THEN** the leaf is reported with render mode mount without that leaf's JavaScript being loaded
+- @e2e exclude {server discovery read by the capabilities endpoint, no screen of its own; PHPUnit LeafRegistryTest::testDescribeForCapabilitiesReportsMountRenderMode, ::testMountRenderModeLeafIsAccepted and LeafDescriptorTest::testRenderModeMountIsRoundTripped}
 
 #### Scenario: A render-mode mismatch across layers is a parity violation
 
@@ -135,4 +136,3 @@ complete when it supplies a mount and an unmount function.
 - **WHEN** the parity check runs
 - **THEN** the descriptor passes parity because it declares a complete render pair for its render mode
 
-@e2e exclude cross-Vue-major mount rendering is a build-and-runtime library concern — covered by nextcloud-vue unit tests, the parity gate, and live host-page verification

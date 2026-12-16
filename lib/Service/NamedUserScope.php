@@ -72,6 +72,7 @@ final class NamedUserScope implements NamedUserScopeInterface {
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function run(IUser $user, callable $operation): mixed {
 		$previousUser = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser($user);

@@ -20,6 +20,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\AppPrincipalContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use RuntimeException;
 
 /**
@@ -32,9 +33,24 @@ use RuntimeException;
 class AppPrincipalContextTest extends TestCase {
 
 	public function testOutsideAContextNoAppActs(): void {
+		$this->assertFalse(AppPrincipalContext::admits(verb: 'create'));
+
 		$this->assertNull(AppPrincipalContext::current());
 		$this->assertNull(AppPrincipalContext::principal());
 	}//end testOutsideAContextNoAppActs()
+
+	public function testAScopeAdmitsCreateUnlessItsOpenerNamesMoreVerbs(): void {
+		$this->assertSame([true, false], AppPrincipalContext::run('portaliq', static fn (): array => [AppPrincipalContext::admits(verb: 'create'), AppPrincipalContext::admits(verb: 'update')]));
+		$this->assertSame(
+			[true, true, false],
+			AppPrincipalContext::run('portaliq', static fn (): array => [AppPrincipalContext::admits(verb: 'read'), AppPrincipalContext::admits(verb: 'update'), AppPrincipalContext::admits(verb: 'delete')], ['read', 'create', 'update'])
+		);
+	}
+
+	public function testAScopeCannotAdmitDelete(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		AppPrincipalContext::run('portaliq', static fn (): bool => true, ['delete']);
+	}
 
 	public function testInsideAContextTheAppAndItsPrincipalAreNamed(): void {
 		$seen = AppPrincipalContext::run(
@@ -130,4 +146,22 @@ class AppPrincipalContextTest extends TestCase {
 		$this->assertFalse($ran);
 		$this->assertNull(AppPrincipalContext::current());
 	}//end testAnInvalidAppIdIsRefusedBeforeTheCallableRuns()
+
+	/**
+	 * A static scope: its constructor is private, so it cannot be built from
+	 * outside, and running it on a bare instance does nothing.
+	 *
+	 * @return void
+	 */
+	public function testItIsAStaticScopeThatCannotBeConstructed(): void {
+		$reflection = new ReflectionClass(AppPrincipalContext::class);
+		$constructor = $reflection->getConstructor();
+		$this->assertNotNull($constructor);
+		$this->assertTrue($constructor->isPrivate());
+		$this->assertNull($constructor->invoke($reflection->newInstanceWithoutConstructor()));
+
+		$this->expectException(\Error::class);
+		$this->expectExceptionMessage('private OCA\OpenRegister\Service\AppPrincipalContext::__construct()');
+		new AppPrincipalContext();
+	}//end testItIsAStaticScopeThatCannotBeConstructed()
 }//end class

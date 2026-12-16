@@ -177,6 +177,13 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 				'attempts' => 'How many delivery attempts were made',
 			],
 		],
+		'flow_schedule_disabled' => [
+			'group' => 'flows',
+			'variables' => [
+				'flow' => 'The flow whose schedule was switched off',
+				'reason' => 'Why its runs could not be attributed',
+			],
+		],
 		'view_alert_crossed' => [
 			'group' => 'views',
 			'variables' => [
@@ -347,6 +354,16 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 					. 'is retried until you start the transfer again.',
 			],
 		],
+		'flow_schedule_disabled' => [
+			'nl' => [
+				'subject' => 'Het schema van {{flow}} is uitgezet',
+				'body' => 'Het schema van flow {{flow}} is uitgezet omdat de runs niet aan een account kunnen worden toegeschreven: {{reason}}',
+			],
+			'en' => [
+				'subject' => 'The schedule of {{flow}} was switched off',
+				'body' => 'The schedule of flow {{flow}} was switched off because its runs cannot be attributed to an account: {{reason}}',
+			],
+		],
 		'view_alert_crossed' => [
 			'nl' => [
 				'subject' => '{{view}} staat op {{count}}',
@@ -398,6 +415,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function listAll(): array {
 		$rows = [];
 		foreach ($this->events as $event => $meta) {
@@ -428,6 +446,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function gaps(): array {
 		$missing = [];
 		foreach (array_keys($this->events) as $event) {
@@ -448,6 +467,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function knows(string $event): bool {
 		return array_key_exists($event, $this->events);
 	}//end knows()
@@ -464,6 +484,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function hasEdit(string $event): bool {
 		return ($this->editedTemplate(event: $event) !== null);
 	}//end hasEdit()
@@ -477,6 +498,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function templateFor(string $event): ?array {
 		return ($this->editedTemplate(event: $event) ?? $this->shipped[$event] ?? null);
 	}//end templateFor()
@@ -492,6 +514,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function renderFor(TemplateRendering $rendering): ?array {
 		$template = $this->templateFor(event: $rendering->event);
 		if ($template === null) {
@@ -545,6 +568,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function edit(string $event, ?array $template): void {
 		if ($this->knows(event: $event) === false) {
 			throw new InvalidArgumentException(sprintf('"%s" is not an event the platform raises.', $event));

@@ -26,7 +26,9 @@ namespace OCA\OpenRegister\Service\Federation;
 
 use OCA\OpenRegister\Db\FederatedShare;
 use OCP\Federation\ICloudFederationFactory;
+use OCP\Federation\ICloudFederationNotification;
 use OCP\Federation\ICloudFederationProviderManager;
+use OCP\Federation\ICloudFederationShare;
 use OCP\Federation\ICloudIdManager;
 use OCP\IURLGenerator;
 use Psr\Log\LoggerInterface;
@@ -125,37 +127,65 @@ class OcmShareSender {
 			return self::NOT_FEDERATED;
 		}
 
-		$owner = (string)$share->getOwner();
-		$token = (string)$share->getShareToken();
 		try {
-			$ocmShare = $this->factory->getCloudFederationShare(
-				$shareWith,
-				$this->resourceName(share: $share),
-				'',
-				(string)$share->getId(),
-				$this->localCloudId(user: $owner),
-				$owner,
-				$this->localCloudId(user: $owner),
-				$owner,
-				$token,
-				'user',
-				self::RESOURCE_TYPE
-			);
-			$ocmShare->setProtocol(['name' => 'webdav', 'options' => $this->protocolOptions(share: $share)]);
-
-			$status = $this->providerManager->sendCloudShare($ocmShare)->getStatusCode();
+			$status = $this->providerManager->sendCloudShare($this->ocmShare(share: $share, shareWith: $shareWith))->getStatusCode();
 		} catch (Throwable $e) {
 			$this->logger->warning('[Federation] sending share ' . (string)$share->getId() . ' failed: ' . $e->getMessage());
 			return self::FAILED;
 		}
 
+		return $this->sendResult(share: $share, status: $status);
+	}//end send()
+
+	/**
+	 * The OCM share for an outgoing share, from this instance's owner to the recipient.
+	 *
+	 * @param FederatedShare $share     The stored outgoing share.
+	 * @param string         $shareWith The recipient's federated cloud id.
+	 *
+	 * @return ICloudFederationShare The share, with the protocol options the receiver reads.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	private function ocmShare(FederatedShare $share, string $shareWith): ICloudFederationShare {
+		$owner        = (string)$share->getOwner();
+		$ownerCloudId = $this->localCloudId(user: $owner);
+		$ocmShare     = $this->factory->getCloudFederationShare(
+			$shareWith,
+			$this->resourceName(share: $share),
+			'',
+			(string)$share->getId(),
+			$ownerCloudId,
+			$owner,
+			$ownerCloudId,
+			$owner,
+			(string)$share->getShareToken(),
+			'user',
+			self::RESOURCE_TYPE
+		);
+		$ocmShare->setProtocol(['name' => 'webdav', 'options' => $this->protocolOptions(share: $share)]);
+
+		return $ocmShare;
+	}//end ocmShare()
+
+	/**
+	 * What sending a share came to, by the other instance's HTTP status.
+	 *
+	 * @param FederatedShare $share  The share that was sent.
+	 * @param int            $status The HTTP status the other instance answered with.
+	 *
+	 * @return string {@see self::SENT} or {@see self::FAILED}.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	private function sendResult(FederatedShare $share, int $status): string {
 		if ($status < 200 || $status >= 300) {
 			$this->logger->warning('[Federation] the other instance refused share ' . (string)$share->getId() . ' with HTTP ' . $status);
 			return self::FAILED;
 		}
 
 		return self::SENT;
-	}//end send()
+	}//end sendResult()
 
 	/**
 	 * Tell the other instance a share's status changed here.
@@ -173,23 +203,14 @@ class OcmShareSender {
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	public function notify(FederatedShare $share, string $status): bool {
-		$direction = (string)$share->getDirection();
-		$type = (self::NOTIFICATIONS[$direction][$status] ?? null);
+		$type   = $this->notificationType(share: $share, status: $status);
 		$target = $this->notificationTarget(share: $share);
 		if ($type === null || $target === null) {
 			return false;
 		}
 
 		try {
-			$notification = $this->factory->getCloudFederationNotification();
-			$notification->setMessage(
-				$type,
-				self::RESOURCE_TYPE,
-				$this->notifiedProviderId(share: $share),
-				['sharedSecret' => (string)$share->getShareToken(), 'message' => 'The share was ' . $status . '.']
-			);
-
-			$code = $this->providerManager->sendCloudNotification($target, $notification)->getStatusCode();
+			$code = $this->providerManager->sendCloudNotification($target, $this->notification(share: $share, status: $status))->getStatusCode();
 		} catch (Throwable $e) {
 			$this->logger->warning('[Federation] notifying share ' . (string)$share->getId() . ' ' . $status . ' failed: ' . $e->getMessage());
 			return false;
@@ -197,6 +218,38 @@ class OcmShareSender {
 
 		return $code >= 200 && $code < 300;
 	}//end notify()
+
+	/**
+	 * The OCM notification type a status change sends, or null when it sends none.
+	 *
+	 * @param FederatedShare $share  The share.
+	 * @param string         $status The status it was given.
+	 *
+	 * @return string|null One of {@see self::NOTIFICATIONS}' types.
+	 */
+	private function notificationType(FederatedShare $share, string $status): ?string {
+		return (self::NOTIFICATIONS[(string)$share->getDirection()][$status] ?? null);
+	}//end notificationType()
+
+	/**
+	 * The OCM notification telling the other instance a share's status changed.
+	 *
+	 * @param FederatedShare $share  The share as it now stands.
+	 * @param string         $status The status it was given; one with a notification type.
+	 *
+	 * @return ICloudFederationNotification
+	 */
+	private function notification(FederatedShare $share, string $status): ICloudFederationNotification {
+		$notification = $this->factory->getCloudFederationNotification();
+		$notification->setMessage(
+			(string)$this->notificationType(share: $share, status: $status),
+			self::RESOURCE_TYPE,
+			$this->notifiedProviderId(share: $share),
+			['sharedSecret' => (string)$share->getShareToken(), 'message' => 'The share was ' . $status . '.']
+		);
+
+		return $notification;
+	}//end notification()
 
 	/**
 	 * Whether a recipient names a principal at another instance.
@@ -227,16 +280,7 @@ class OcmShareSender {
 	 */
 	private function notificationTarget(FederatedShare $share): ?string {
 		if ($share->getDirection() === 'outgoing') {
-			$shareWith = trim((string)$share->getSharedWith());
-			if ($this->isCloudId(shareWith: $shareWith) === false) {
-				return null;
-			}
-
-			try {
-				return $this->cloudIdManager->resolveCloudId($shareWith)->getRemote();
-			} catch (Throwable $e) {
-				return null;
-			}
+			return $this->recipientInstance(share: $share);
 		}
 
 		$remote = trim((string)$share->getRemoteInstanceUrl());
@@ -246,6 +290,27 @@ class OcmShareSender {
 
 		return $remote;
 	}//end notificationTarget()
+
+	/**
+	 * The instance an outgoing share's recipient is at; null when it is not a
+	 * federated cloud id or cannot be resolved.
+	 *
+	 * @param FederatedShare $share The outgoing share.
+	 *
+	 * @return string|null The remote address.
+	 */
+	private function recipientInstance(FederatedShare $share): ?string {
+		$shareWith = trim((string)$share->getSharedWith());
+		if ($this->isCloudId(shareWith: $shareWith) === false) {
+			return null;
+		}
+
+		try {
+			return $this->cloudIdManager->resolveCloudId($shareWith)->getRemote();
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end recipientInstance()
 
 	/**
 	 * The id the other instance knows the share by: ours for a share sent from

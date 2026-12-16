@@ -27,6 +27,22 @@ namespace OCA\OpenRegister\Kernel\Contracts\Processes;
 interface FlowRunSeedInterface {
 
 	/**
+	 * A run parked on a step: a timer, a child run or a webhook. The value of `FlowRun::STATUS_SUSPENDED`, which a
+	 * test pins to it, so a seeded run reads its status through this port and never names the entity.
+	 *
+	 * @var string
+	 */
+	public const STATUS_SUSPENDED = 'suspended';
+
+	/**
+	 * Statuses from which a run will never advance on its own: the values of `FlowRun::TERMINAL`, which a test pins
+	 * to it, in the same order.
+	 *
+	 * @var array<int, string>
+	 */
+	public const TERMINAL = ['completed', 'stopped', 'dead_letter', 'failed'];
+
+	/**
 	 * Store a finished run, or one parked on a step.
 	 *
 	 * The run: `flow` (the flow uuid), `flowVersion` (int|null), `status`, `subject`,

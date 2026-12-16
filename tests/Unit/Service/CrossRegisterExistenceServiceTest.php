@@ -47,9 +47,11 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\CrossRegisterExistenceService
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  *
  * @spec openspec/specs/cross-register-existence-query/spec.md
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class CrossRegisterExistenceServiceTest extends TestCase {
 

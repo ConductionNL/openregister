@@ -34,13 +34,20 @@ use OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler;
 use OCA\OpenRegister\Mcp\Service\Chat\ConversationStores;
 use OCA\OpenRegister\Notifications\Db\Message;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Mcp\Service\Chat\ConversationManagementHandler
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Mcp\Db\Conversation
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\ConversationStores
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\FireworksBaseUrl
+ * @uses \OCA\OpenRegister\Mcp\Service\Chat\PromptTarget
+ * @uses \OCA\OpenRegister\Notifications\Db\Message
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ConversationManagementHandlerLlmStubTest extends TestCase {
 
@@ -131,7 +138,7 @@ class ConversationManagementHandlerLlmStubTest extends TestCase {
 	 * @return ConversationManagementHandler
 	 */
 	private function handler(array $llm): ConversationManagementHandler {
-		$settings = $this->createMock(SettingsServiceInterface::class);
+		$settings = $this->createMock(AppSettingsInterface::class);
 		$settings->method('getLLMSettingsOnly')->willReturn($llm);
 		$logger = $this->createMock(LoggerInterface::class);
 		foreach (['info', 'warning', 'error'] as $level) {

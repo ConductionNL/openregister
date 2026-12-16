@@ -33,14 +33,12 @@ interface ExternalRegisterLookupInterface {
 	 * The record of a sourced schema by key, or null when the caller may not
 	 * read that schema or it does not exist (the two are not told apart).
 	 *
-	 * @param string $register The register id or slug.
-	 * @param string $schema   The sourced schema id or slug.
-	 * @param string $key      The key, as the host object holds it.
-	 * @param bool   $refresh  Read the source again, ignoring a cached answer.
+	 * @param ExternalRecordRef $ref     The register, the sourced schema and the key.
+	 * @param bool              $refresh Read the source again, ignoring a cached answer.
 	 *
 	 * @return array{state:string,adminActionable:bool,record:array<string,mixed>|null,fetchedAt:string,source:string|null,cacheSeconds:int}|null
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
-	public function read(string $register, string $schema, string $key, bool $refresh): ?array;
+	public function read(ExternalRecordRef $ref, bool $refresh): ?array;
 }//end interface

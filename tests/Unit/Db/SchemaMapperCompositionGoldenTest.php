@@ -120,6 +120,11 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemaMapperCompositionGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -478,4 +483,29 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 			)
 		);
 	}//end makeMapper()
+
+	public function testAnUnreadableStoredRowMakesEveryPropertyInherited(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->once())->method('getQueryBuilder')->willThrowException(new \Exception('db down'));
+		$mapper = new SchemaMapper(
+			db: $db,
+			tenancy: new TenancyServices(
+				organisationMapper: $this->createMock(OrganisationMapper::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
+			),
+			appConfig: $this->createMock(IAppConfig::class),
+			services: new SchemaMapperServices(
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				validator: $this->createMock(PropertyValidatorHandler::class),
+				logger: $this->createMock(LoggerInterface::class)
+			)
+		);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setProperties(['own' => []]);
+		$schema->setAllOf([]);
+
+		$this->assertSame(['own' => ['source' => 'inherited', 'inheritedFrom' => null]], $mapper->getPropertySourceMetadata($schema));
+	}
 }//end class

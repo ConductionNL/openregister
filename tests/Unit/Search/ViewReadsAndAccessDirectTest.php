@@ -13,7 +13,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewService;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 final class ViewReadsAndAccessDirectTest extends TestCase {
 
 	private function service(ViewMapperInterface $mapper): ViewService {
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $this->createMock(SchemaMapperInterface::class));
+		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $this->createMock(SchemaMapperInterface::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
 	}//end service()
 
 	public function testFindByIdReadsTheViewWithoutJudgingTheCaller(): void {

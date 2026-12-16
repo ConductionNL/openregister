@@ -316,6 +316,6 @@ After a large import, `ImportService.scheduleSmartSolrWarmup()` schedules a back
 
 - [Registers & Schemas](registers-and-schemas.md) — configuration import/export
 - [Object Storage & Lifecycle](object-storage.md) — objects created/updated during import
-- [Access Control (RBAC)](access-control.md) — column visibility on export
+- [Access Control (RBAC)](../Features/access-control.md) — column visibility on export
 - [Search, Filtering & Faceting](search-and-faceting.md) — search filters apply to export
 - [Workflow Automation](workflow-automation.md) — import-time workflow triggers

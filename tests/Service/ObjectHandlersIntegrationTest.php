@@ -18,6 +18,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Object\SchemaRevalidation;
@@ -35,6 +38,7 @@ use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -78,6 +82,12 @@ class ObjectHandlersIntegrationTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
+		// The bootstrap sets this when no installed Nextcloud is in scope: every handler below
+		// comes from the real container, so without one there is nothing to integrate against.
+		if (getenv('OPENREGISTER_TEST_SKIP_NC') === '1') {
+			$this->markTestSkipped('Needs an installed Nextcloud: set OPENREGISTER_TEST_NC_ROOT.');
+		}
+
 		$this->validationHandler = \OC::$server->get(ValidationHandler::class);
 		$this->relationHandler = \OC::$server->get(RelationHandler::class);
 		$this->facetHandler = \OC::$server->get(FacetHandler::class);
@@ -279,12 +289,9 @@ class ObjectHandlersIntegrationTest extends TestCase {
 	): ObjectEntity {
 		$useSchema = $schema ?? $this->testSchema;
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$useSchema,
-			$data,
-			null,
-			$rbac,
-			$multitenancy
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $useSchema)),
+			guards: new ObjectSaveGuards(rbac: $rbac, multitenancy: $multitenancy)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 		return $result;
@@ -307,7 +314,7 @@ class ObjectHandlersIntegrationTest extends TestCase {
 
 		$result = $this->validationHandler->validateObjectsBySchema(
 			$this->testSchema->getId(),
-			function ($data, $extend, $register, $schema, $uuid, $rbac, $multi, $silent) {
+			function (array $data, ObjectSaveOptions $options, bool $rbac, bool $multitenancy) {
 				// Simple callback that always succeeds.
 			}
 		);
@@ -327,7 +334,7 @@ class ObjectHandlersIntegrationTest extends TestCase {
 
 		$result = $this->validationHandler->validateObjectsBySchema(
 			$this->testSchema->getId(),
-			function ($data, $extend, $register, $schema, $uuid, $rbac, $multi, $silent) {
+			function (array $data, ObjectSaveOptions $options, bool $rbac, bool $multitenancy) {
 				throw new \Exception('Simulated validation error');
 			}
 		);
@@ -667,11 +674,25 @@ class ObjectHandlersIntegrationTest extends TestCase {
 	 * Test buildSearchQuery with metadata fields.
 	 */
 	public function testBuildSearchQueryMetadataFields(): void {
-		$result = $this->searchQueryHandler->buildSearchQuery(
-			['organisation' => 'test-org', 'owner' => 'admin'],
-			null,
-			null
-		);
+		// An anonymous caller's owner filter is dropped on purpose (SearchLenses,
+		// row-field-level-security), so the metadata move is read as a logged-in user.
+		$userSession = \OC::$server->get(\OCP\IUserSession::class);
+		$previous = $userSession->getUser();
+		$admin = \OC::$server->get(\OCP\IUserManager::class)->get('admin');
+		if ($admin === null) {
+			$this->markTestSkipped('no admin user on this instance');
+		}
+
+		$userSession->setUser($admin);
+		try {
+			$result = $this->searchQueryHandler->buildSearchQuery(
+				['organisation' => 'test-org', 'owner' => 'admin'],
+				null,
+				null
+			);
+		} finally {
+			$userSession->setUser($previous);
+		}
 
 		$this->assertArrayHasKey('@self', $result);
 		$this->assertEquals('test-org', $result['@self']['organisation']);
@@ -746,13 +767,7 @@ class ObjectHandlersIntegrationTest extends TestCase {
 	 * Test logSearchTrail does not throw.
 	 */
 	public function testLogSearchTrailDoesNotThrow(): void {
-		$this->searchQueryHandler->logSearchTrail(
-			['_search' => 'test'],
-			10,
-			100,
-			50.5,
-			'sync'
-		);
+		$this->searchQueryHandler->logSearchTrail(['_search' => 'test'], new SearchMeasurement(10, 100, 50.5, 'sync'));
 		$this->assertTrue(true, 'logSearchTrail completed without exception');
 	}
 

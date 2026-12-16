@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Service\VocabularyImportService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,7 +57,15 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses \OCA\OpenRegister\Search\SearchWiring
  * @uses \OCA\OpenRegister\Db\DbRegistrar
+ * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
+ * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
+ * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
+ * @uses \OCA\OpenRegister\Search\SearchProviderRegistrar
+ * @uses \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
+ * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
+#[UsesClass(DirectServiceAliases::class)]
 class HubInterfaceBindingsTest extends TestCase {
 
 	/**

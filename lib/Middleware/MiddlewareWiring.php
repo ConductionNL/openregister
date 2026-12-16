@@ -61,11 +61,24 @@ final class MiddlewareWiring {
 		// sees the final response of every other middleware.
 		$context->registerMiddleware(ProblemDetailsMiddleware::class);
 
+		// Translates a 4xx answer's message into the caller's language through
+		// the backend catalogue (openregister#1904). Right after the problem
+		// renderer, so its afterController runs just before that one copies the
+		// message into `detail`.
+		$context->registerMiddleware(ErrorMessageTranslationMiddleware::class);
+
 		// Register the AddressAllowlistMiddleware (instance-hardening-controls
 		// REQ-IHC-003): a request to the administration surface or the API from
 		// an address outside that surface's administered allowlist is refused
 		// with a bare 403 before any controller runs. An empty list is unbound.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class);
+
+		// Register the ConsumerCredentialMiddleware (auth-system, #4042): an
+		// API call without a Nextcloud user that carries a consumer JWT or
+		// X-Api-Key is authenticated as that consumer, with its grant ceiling
+		// bound first. Registered before every middleware that reads the
+		// acting user (principal bar, quota, caller record, token grant).
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ConsumerCredentialMiddleware::class);
 
 		// Register the PrincipalBarMiddleware (instance-hardening-controls
 		// REQ-IHC-005, D-6): a write by an account an administrator barred is
@@ -87,6 +100,10 @@ final class MiddlewareWiring {
 	 * @return void
 	 */
 	private static function registerErrorMappers(IRegistrationContext $context): void {
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\ParameterRangeMiddleware::class);
+
 		// Register the RateLimitMiddleware to wire SecurityService brute-force
 		// protection into the inbound API auth path (issue #1834). Records
 		// failed Basic/Bearer/session auth on protected endpoints (keyed on
@@ -167,6 +184,11 @@ final class MiddlewareWiring {
 		// instance can be closed without locking out the administrator who
 		// closed it and has to open it again.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\MaintenanceModeMiddleware::class);
+
+		// Register the LeanListenerManifestMiddleware (ADR-015): while the lean
+		// entry point is on, a full-stack request records the object write
+		// listeners so the lean path can tell whether it would miss one.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\LeanListenerManifestMiddleware::class);
 
 		// Register the ApiVersionMiddleware (api-as-a-versioned-surface): names
 		// the contract version that answered on every API response, carries the

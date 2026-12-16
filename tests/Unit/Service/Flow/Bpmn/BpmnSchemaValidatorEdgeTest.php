@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
  * @uses   \OCA\OpenRegister\Exception\BpmnSchemaInvalid
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BpmnSchemaValidatorEdgeTest extends TestCase {
 

@@ -39,8 +39,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
  * @uses \OCA\OpenRegister\Service\PropertyRbacRules
  * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  */
 final class PropertyRbacHandlerPropertyAuthorizationsTest extends TestCase {
 

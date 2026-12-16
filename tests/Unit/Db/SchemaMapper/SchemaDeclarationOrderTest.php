@@ -385,4 +385,69 @@ final class SchemaDeclarationOrderTest extends TestCase {
 			)
 		);
 	}//end mapper()
+
+	/**
+	 * A contributed check that claims a slot this mapper fills itself is a programming error.
+	 *
+	 * @return void
+	 */
+	public function testAContributedCheckOnAnOwnSlotIsRefused(): void {
+		$own = array_key_first((new ReflectionMethod(SchemaMapper::class, 'behaviourSteps'))->invoke($this->mapper(), new Schema()));
+		$schema = new Schema();
+		$schema->setSlug('clash');
+
+		$this->expectException(\LogicException::class);
+		$this->expectExceptionMessage('Two schema declaration checks claim slot '.$own);
+		(new ReflectionMethod(SchemaMapper::class, 'cleanObject'))->invoke($this->mapperContributing(position: $own), $schema);
+	}//end testAContributedCheckOnAnOwnSlotIsRefused()
+
+	/**
+	 * A contributed check whose position is no slot at all is a programming error.
+	 *
+	 * @return void
+	 */
+	public function testAContributedCheckOutsideEverySlotIsRefused(): void {
+		$position = max(SchemaDeclarationOrder::slots()) + 1000;
+		$schema   = new Schema();
+		$schema->setSlug('nowhere');
+
+		$this->expectException(\LogicException::class);
+		$this->expectExceptionMessage('Schema declaration check in unknown slot '.$position);
+		(new ReflectionMethod(SchemaMapper::class, 'cleanObject'))->invoke($this->mapperContributing(position: $position), $schema);
+	}//end testAContributedCheckOutsideEverySlotIsRefused()
+
+	/**
+	 * A mapper whose dispatcher contributes one check at the given position.
+	 *
+	 * @param int $position The check's position.
+	 *
+	 * @return SchemaMapper
+	 */
+	private function mapperContributing(int $position): SchemaMapper {
+		$check = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface::class);
+		$check->method('position')->willReturn($position);
+		$dispatcher = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (object $event) use ($check): void {
+				if ($event instanceof SchemaDeclarationChecksEvent) {
+					$event->add($check);
+				}
+			}
+		);
+
+		return new SchemaMapper(
+			db: $this->createMock(IDBConnection::class),
+			tenancy: new TenancyServices(
+				organisationMapper: $this->createMock(OrganisationMapper::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
+			),
+			appConfig: $this->createMock(IAppConfig::class),
+			services: new SchemaMapperServices(
+				eventDispatcher: $dispatcher,
+				validator: $this->createMock(PropertyValidatorHandler::class),
+				logger: new NullLogger()
+			)
+		);
+	}//end mapperContributing()
 }//end class

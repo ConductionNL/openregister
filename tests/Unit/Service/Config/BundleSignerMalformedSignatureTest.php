@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Config\BundleSigner
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BundleSignerMalformedSignatureTest extends TestCase
 {

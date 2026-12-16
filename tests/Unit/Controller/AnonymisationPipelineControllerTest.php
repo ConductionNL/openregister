@@ -23,11 +23,13 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An administrator, a non-administrator and an anonymous caller reading the pipeline.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AnonymisationPipelineController::class)]
 final class AnonymisationPipelineControllerTest extends TestCase {
 	/**

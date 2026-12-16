@@ -125,18 +125,22 @@ class FormsProvider extends AbstractIntegrationProvider {
 		$this->logger = $leaf->logger;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'forms';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Forms');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'ClipboardText';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'workflow';
 	}//end getGroup()
@@ -158,6 +162,7 @@ class FormsProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour;
 	 *       the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->isEnabled(), missing: 'NC Forms app is not installed');
 	}//end health()

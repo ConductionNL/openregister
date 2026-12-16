@@ -58,6 +58,8 @@ describe('SettingsCard', () => {
 			props: { title: 'Cache', collapsible: true, defaultCollapsed: true },
 		})
 		expect(wrapper.find('.up').exists()).toBe(true)
-		expect(wrapper.find('.collapsible-content').element.style.display).toBe('none')
+		expect(wrapper.find('.collapsible-content').element.style.display).toBe(
+			'none',
+		)
 	})
 })

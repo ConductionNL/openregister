@@ -31,29 +31,48 @@ test.describe('seed-report', () => {
 	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 900 } })
 	test.setTimeout(90_000)
 
-	test('the operations console shows the last seed report as the API answers it', async ({ page, request }) => {
-		const response = await request.get(SEED_REPORT, { headers: { Accept: 'application/json' } })
+	test('the operations console shows the last seed report as the API answers it', async ({
+		page,
+		request,
+	}) => {
+		const response = await request.get(SEED_REPORT, {
+			headers: { Accept: 'application/json' },
+		})
 		expect(response.status(), 'an administrator reads the seed report').toBe(200)
 		const report = (await response.json()).report as null | {
 			status: string
 			directory: string
-			totals: { imported: number, skipped: number, failed: number }
+			totals: { imported: number; skipped: number; failed: number }
 		}
 
 		await page.goto(CONSOLE, { waitUntil: 'domcontentloaded' })
 
 		const section = page.locator('section.seedReport')
-		await expect(section, 'the console has a seed directory section').toBeVisible({ timeout: 30_000 })
-		await expect(section.getByRole('heading', { name: 'Seed directory' })).toBeVisible()
-		await expect(section.locator('.seedReportError'), 'the report was read').toHaveCount(0)
+		await expect(
+			section,
+			'the console has a seed directory section',
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			section.getByRole('heading', { name: 'Seed directory' }),
+		).toBeVisible()
+		await expect(
+			section.locator('.seedReportError'),
+			'the report was read',
+		).toHaveCount(0)
 
 		if (report === null) {
-			await expect(section.locator('.seedReportEmpty')).toHaveText('No seed has run yet')
+			await expect(section.locator('.seedReportEmpty')).toHaveText(
+				'No seed has run yet',
+			)
 			return
 		}
 
-		await expect(section.locator('.seedReportStatus')).toHaveText(STATUS_LABELS[report.status] ?? report.status)
-		await expect(section.locator('.seedReportStatus')).toHaveClass(new RegExp(`seedReportStatus--${report.status}`))
+		await expect(section.locator('.seedReportStatus')).toHaveText(
+			STATUS_LABELS[report.status] ?? report.status,
+		)
+		await expect(section.locator('.seedReportStatus')).toHaveClass(
+			new RegExp(`seedReportStatus--${report.status}`),
+		)
 		await expect(section).toContainText(`Read from ${report.directory}`)
 		await expect(section).toContainText(
 			`Imported ${report.totals.imported}, skipped ${report.totals.skipped}, failed ${report.totals.failed}`,

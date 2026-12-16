@@ -18,7 +18,9 @@ SPDX-License-Identifier: EUPL-1.2
 				aria-autocomplete="list"
 				:aria-expanded="open ? 'true' : 'false'"
 				:aria-controls="listId"
-				:aria-activedescendant="activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined"
+				:aria-activedescendant="
+					activeIndex >= 0 ? `${listId}-option-${activeIndex}` : undefined
+				"
 				data-testid="or-connect-field"
 				@update:modelValue="onType"
 				@trailingButtonClick="searchNow"
@@ -76,7 +78,13 @@ SPDX-License-Identifier: EUPL-1.2
  * @spec openspec/specs/mail-sidebar/spec.md
  */
 import { translate as t } from '@nextcloud/l10n'
-import { NcActionButton, NcActionCaption, NcActions, NcLoadingIcon, NcTextField } from '@nextcloud/vue'
+import {
+	NcActionButton,
+	NcActionCaption,
+	NcActions,
+	NcLoadingIcon,
+	NcTextField,
+} from '@nextcloud/vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import ConnectResults from './ConnectResults.vue'
@@ -87,11 +95,28 @@ export const SEARCH_DELAY = 300
 /** The shortest typed term that searches on its own. */
 export const MIN_TERM = 2
 
+/** The method that handles each key the field reacts to. */
+const KEY_METHODS = new Map([
+	['ArrowDown', 'onArrow'],
+	['ArrowUp', 'onArrow'],
+	['Enter', 'onEnter'],
+	['Escape', 'onEscape'],
+])
+
 let rows = 0
 
 export default {
 	name: 'ConnectRow',
-	components: { ConnectResults, Magnify, NcActionButton, NcActionCaption, NcActions, NcLoadingIcon, NcTextField, Plus },
+	components: {
+		ConnectResults,
+		Magnify,
+		NcActionButton,
+		NcActionCaption,
+		NcActions,
+		NcLoadingIcon,
+		NcTextField,
+		Plus,
+	},
 
 	props: {
 		/** The typed words. */
@@ -126,15 +151,26 @@ export default {
 		 * @return {Array<{group: object, entry: object}>}
 		 */
 		flat() {
-			return this.groups.flatMap((group) => group.items.map((entry) => ({ group, entry })))
+			return this.groups.flatMap((group) =>
+				group.items.map((entry) => ({ group, entry })),
+			)
 		},
 
 		empty() {
-			return !this.loading && this.searched !== '' && this.searched === this.term && this.flat.length === 0
+			return (
+				!this.loading
+				&& this.searched !== ''
+				&& this.searched === this.term
+				&& this.flat.length === 0
+			)
 		},
 
 		open() {
-			return !this.closed && this.term !== '' && (this.loading || this.flat.length > 0 || this.empty)
+			return (
+				!this.closed
+				&& this.term !== ''
+				&& (this.loading || this.flat.length > 0 || this.empty)
+			)
 		},
 	},
 
@@ -162,7 +198,10 @@ export default {
 			this.$emit('update:term', term)
 			clearTimeout(this.timer)
 			if (term.trim().length >= MIN_TERM) {
-				this.timer = setTimeout(() => this.$emit('search', term.trim()), SEARCH_DELAY)
+				this.timer = setTimeout(
+					() => this.$emit('search', term.trim()),
+					SEARCH_DELAY,
+				)
 			}
 		},
 
@@ -182,29 +221,49 @@ export default {
 		 * @param {KeyboardEvent} event The key.
 		 */
 		onKeydown(event) {
-			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-				if (this.flat.length === 0) return
-				event.preventDefault()
-				this.closed = false
-				const step = event.key === 'ArrowDown' ? 1 : -1
-				this.activeIndex = (this.activeIndex + step + this.flat.length) % this.flat.length
+			const method = KEY_METHODS.get(event.key)
+			if (method) this[method](event)
+		},
+
+		/**
+		 * Down and Up: move the active match, wrapping across the groups.
+		 *
+		 * @param {KeyboardEvent} event The key.
+		 */
+		onArrow(event) {
+			if (this.flat.length === 0) return
+			event.preventDefault()
+			this.closed = false
+			const step = event.key === 'ArrowDown' ? 1 : -1
+			this.activeIndex =
+				(this.activeIndex + step + this.flat.length) % this.flat.length
+		},
+
+		/**
+		 * Enter: connect the active match, or else search now.
+		 *
+		 * @param {KeyboardEvent} event The key.
+		 */
+		onEnter(event) {
+			event.preventDefault()
+			const active = this.open ? this.flat[this.activeIndex] : null
+			if (active) {
+				this.pick(active.entry)
 				return
 			}
-			if (event.key === 'Enter') {
-				event.preventDefault()
-				const active = this.open ? this.flat[this.activeIndex] : null
-				if (active) {
-					this.pick(active.entry)
-					return
-				}
-				this.searchNow()
-				return
-			}
-			if (event.key === 'Escape' && this.open) {
-				event.stopPropagation()
-				this.closed = true
-				this.activeIndex = -1
-			}
+			this.searchNow()
+		},
+
+		/**
+		 * Esc: close the open matches and keep the words.
+		 *
+		 * @param {KeyboardEvent} event The key.
+		 */
+		onEscape(event) {
+			if (!this.open) return
+			event.stopPropagation()
+			this.closed = true
+			this.activeIndex = -1
 		},
 
 		/**

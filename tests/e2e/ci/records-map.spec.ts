@@ -33,10 +33,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 
 /** Two records in each neighbourhood, as [name, longitude, latitude]. */
 const RECORDS: Array<[string, number, number]> = [
-	['Jordaan Bloemgracht', 4.8800, 52.3750],
-	['Jordaan Westerstraat', 4.8840, 52.3770],
-	['Wittevrouwen Biltstraat', 5.1300, 52.0950],
-	['Wittevrouwen Nachtegaalstraat', 5.1340, 52.0970],
+	['Jordaan Bloemgracht', 4.88, 52.375],
+	['Jordaan Westerstraat', 4.884, 52.377],
+	['Wittevrouwen Biltstraat', 5.13, 52.095],
+	['Wittevrouwen Nachtegaalstraat', 5.134, 52.097],
 ]
 
 /**
@@ -58,7 +58,14 @@ async function adminContext(): Promise<APIRequestContext> {
  * The coordinates in the locations list beside the map, as "lat, lon" with six decimals.
  */
 async function listedCoordinates(page: Page): Promise<string[]> {
-	return (await page.getByTestId('map-location').locator('.or-map-view__coords').allTextContents()).map((text) => text.trim()).sort()
+	return (
+		await page
+			.getByTestId('map-location')
+			.locator('.or-map-view__coords')
+			.allTextContents()
+	)
+		.map((text) => text.trim())
+		.sort()
 }
 
 /**
@@ -69,7 +76,10 @@ function coordinatesOf(lon: number, lat: number): string {
 }
 
 test.describe('the records map narrows the list to a drawn area', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1440, height: 1100 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1440, height: 1100 },
+	})
 
 	let admin: APIRequestContext
 	let registerId: string
@@ -85,7 +95,11 @@ test.describe('the records map narrows the list to a drawn area', () => {
 				slug: `recordsmap${RUN}`,
 				properties: {
 					naam: { type: 'string', title: 'Naam' },
-					locatie: { type: 'object', format: 'geo:point', title: 'Locatie' },
+					locatie: {
+						type: 'object',
+						format: 'geo:point',
+						title: 'Locatie',
+					},
 				},
 				configuration: { objectNameField: 'naam' },
 			},
@@ -94,15 +108,25 @@ test.describe('the records map narrows the list to a drawn area', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Records map ${RUN}`, slug: `recordsmapregister${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Records map ${RUN}`,
+				slug: `recordsmapregister${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
 		for (const [naam, lon, lat] of RECORDS) {
-			const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
-				data: { naam, locatie: { type: 'Point', coordinates: [lon, lat] } },
-			})
+			const record = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{
+					data: {
+						naam,
+						locatie: { type: 'Point', coordinates: [lon, lat] },
+					},
+				},
+			)
 			expect(record.status(), await record.text()).toBe(201)
 			uuids.push((await record.json())['@self'].id)
 		}
@@ -122,12 +146,18 @@ test.describe('the records map narrows the list to a drawn area', () => {
 		await admin.dispose()
 	})
 
-	test('a polygon drawn around one neighbourhood leaves only its records', async ({ page }) => {
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`)
+	test('a polygon drawn around one neighbourhood leaves only its records', async ({
+		page,
+	}) => {
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`,
+		)
 
 		await page.getByTestId('search-open-map').click({ timeout: 30_000 })
 		await expect(page.getByTestId('search-map')).toBeVisible()
-		await expect(page.getByTestId('map-location')).toHaveCount(4, { timeout: 30_000 })
+		await expect(page.getByTestId('map-location')).toHaveCount(4, {
+			timeout: 30_000,
+		})
 
 		// Pick the polygon tool first, then measure: the map must not move between
 		// measuring the markers and pressing on the screen.
@@ -149,19 +179,47 @@ test.describe('the records map narrows the list to a drawn area', () => {
 		boxes.sort((a, b) => a.y - b.y)
 		const north = boxes.slice(0, 2)
 		const margin = 18
-		const inside = (value: number, low: number, high: number) => Math.min(Math.max(value, low + 4), high - 4)
-		const left = inside(Math.min(...north.map((box) => box.x)) - margin, frame.x, frame.x + frame.width)
-		const right = inside(Math.max(...north.map((box) => box.x + box.width)) + margin, frame.x, frame.x + frame.width)
-		const top = inside(Math.min(...north.map((box) => box.y)) - margin, frame.y, frame.y + frame.height)
-		const bottom = inside(Math.max(...north.map((box) => box.y + box.height)) + margin, frame.y, frame.y + frame.height)
-		expect(bottom, 'the two neighbourhoods are drawn apart').toBeLessThan(boxes[2].y)
+		const inside = (value: number, low: number, high: number) =>
+			Math.min(Math.max(value, low + 4), high - 4)
+		const left = inside(
+			Math.min(...north.map((box) => box.x)) - margin,
+			frame.x,
+			frame.x + frame.width,
+		)
+		const right = inside(
+			Math.max(...north.map((box) => box.x + box.width)) + margin,
+			frame.x,
+			frame.x + frame.width,
+		)
+		const top = inside(
+			Math.min(...north.map((box) => box.y)) - margin,
+			frame.y,
+			frame.y + frame.height,
+		)
+		const bottom = inside(
+			Math.max(...north.map((box) => box.y + box.height)) + margin,
+			frame.y,
+			frame.y + frame.height,
+		)
+		expect(bottom, 'the two neighbourhoods are drawn apart').toBeLessThan(
+			boxes[2].y,
+		)
 
 		// Leaflet.draw places a vertex on a press and release after a move, and
 		// the toolbar's Finish closes the shape.
 		// The first move into the map lets the tool track the pointer; a press
 		// before it is not a vertex.
-		await page.mouse.move(frame.x + frame.width / 2, frame.y + frame.height / 2, { steps: 4 })
-		const corners: Array<[number, number]> = [[left, top], [right, top], [right, bottom], [left, bottom]]
+		await page.mouse.move(
+			frame.x + frame.width / 2,
+			frame.y + frame.height / 2,
+			{ steps: 4 },
+		)
+		const corners: Array<[number, number]> = [
+			[left, top],
+			[right, top],
+			[right, bottom],
+			[left, bottom],
+		]
 		for (const [x, y] of corners) {
 			await page.mouse.move(x, y, { steps: 6 })
 			await page.mouse.down()
@@ -170,15 +228,25 @@ test.describe('the records map narrows the list to a drawn area', () => {
 		}
 		await page.locator('.leaflet-draw-actions a', { hasText: 'Finish' }).click()
 
-		await expect(page.getByTestId('map-clear-area')).toBeVisible({ timeout: 15_000 })
-		await expect(page.locator('.or-map-view__count')).toContainText('2', { timeout: 30_000 })
-		await expect(page.getByTestId('map-location')).toHaveCount(2, { timeout: 30_000 })
+		await expect(page.getByTestId('map-clear-area')).toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(page.locator('.or-map-view__count')).toContainText('2', {
+			timeout: 30_000,
+		})
+		await expect(page.getByTestId('map-location')).toHaveCount(2, {
+			timeout: 30_000,
+		})
 		expect(await listedCoordinates(page)).toEqual(
-			RECORDS.filter(([naam]) => naam.startsWith('Jordaan')).map(([, lon, lat]) => coordinatesOf(lon, lat)).sort(),
+			RECORDS.filter(([naam]) => naam.startsWith('Jordaan'))
+				.map(([, lon, lat]) => coordinatesOf(lon, lat))
+				.sort(),
 		)
 
 		// Clearing the area shows every record again.
 		await page.getByTestId('map-clear-area').click()
-		await expect(page.getByTestId('map-location')).toHaveCount(4, { timeout: 30_000 })
+		await expect(page.getByTestId('map-location')).toHaveCount(4, {
+			timeout: 30_000,
+		})
 	})
 })

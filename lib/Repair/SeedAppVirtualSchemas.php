@@ -164,6 +164,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed OpenRegister app virtual schemas (nc-contact, nc-event, nc-file, nc-card, nc-conversation, nc-task, nc-note)';
 	}//end getName()
@@ -180,6 +181,7 @@ class SeedAppVirtualSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			foreach (self::rowsByRegister() as $rows) {

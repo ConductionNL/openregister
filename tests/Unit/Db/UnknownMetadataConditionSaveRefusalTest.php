@@ -65,6 +65,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\Rbac\GrantDeclaration
  * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
  * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 

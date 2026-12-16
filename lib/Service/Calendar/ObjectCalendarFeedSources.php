@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Calendar;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 
@@ -58,7 +58,7 @@ final class ObjectCalendarFeedSources {
 	 *
 	 * @param ContainerInterface    $container   Resolves the object search path, RBAC included.
 	 * @param SchemaMapperInterface $schemas     The schema store.
-	 * @param ViewMapperInterface   $views       The saved-view store.
+	 * @param SavedViewsInterface   $views       The saved views, through the Search port.
 	 * @param IUserManager          $userManager Resolves the principal a token names.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
@@ -66,7 +66,7 @@ final class ObjectCalendarFeedSources {
 	public function __construct(
 		private readonly ContainerInterface $container,
 		public readonly SchemaMapperInterface $schemas,
-		public readonly ViewMapperInterface $views,
+		public readonly SavedViewsInterface $views,
 		public readonly IUserManager $userManager,
 	) {
 	}//end __construct()

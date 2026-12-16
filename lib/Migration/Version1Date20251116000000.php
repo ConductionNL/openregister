@@ -36,6 +36,7 @@ class Version1Date20251116000000 extends SimpleMigrationStep {
 	 *
 	 * @psalm-suppress UnusedParam $options is required by interface but not used
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

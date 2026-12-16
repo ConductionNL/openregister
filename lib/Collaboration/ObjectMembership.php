@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCP\Collaboration\Resources\CollectionException;
 use OCP\Collaboration\Resources\ICollection;
 use OCP\Collaboration\Resources\IManager;
+use OCP\Collaboration\Resources\IResource;
 use OCP\Collaboration\Resources\ResourceException;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
@@ -176,17 +177,65 @@ class ObjectMembership {
 			return self::FORBIDDEN;
 		}
 
-		try {
-			$collection = $this->manager->getCollectionForUser($collectionId, $actor);
-		} catch (CollectionException $e) {
+		$collection = $this->collectionFor(collectionId: $collectionId, actor: $actor);
+		if ($collection === null) {
 			return self::NO_COLLECTION;
 		}
 
+		return $this->apply(object: $object, collection: $collection, resourceId: $resourceId, adding: $adding);
+	}//end change()
+
+	/**
+	 * The collection as the actor sees it, or null when core does not give it to them.
+	 *
+	 * @param int   $collectionId The collection.
+	 * @param IUser $actor        The actor.
+	 *
+	 * @return ICollection|null
+	 */
+	private function collectionFor(int $collectionId, IUser $actor): ?ICollection {
+		try {
+			return $this->manager->getCollectionForUser($collectionId, $actor);
+		} catch (CollectionException $e) {
+			return null;
+		}
+	}//end collectionFor()
+
+	/**
+	 * Change the membership when it differs from what was asked, and audit the change.
+	 *
+	 * @param ObjectEntity $object     The object.
+	 * @param ICollection  $collection The collection.
+	 * @param string       $resourceId The object's resource id.
+	 * @param bool         $adding     True to add, false to remove.
+	 *
+	 * @return string One of the outcome constants.
+	 */
+	private function apply(ObjectEntity $object, ICollection $collection, string $resourceId, bool $adding): string {
 		if ($this->isMember(collection: $collection, resourceId: $resourceId) === $adding) {
 			return self::UNCHANGED;
 		}
 
 		$resource = $this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId);
+		if ($this->write(collection: $collection, resource: $resource, adding: $adding) === false) {
+			return self::UNCHANGED;
+		}
+
+		$this->record(object: $object, collection: $collection, adding: $adding);
+
+		return self::CHANGED;
+	}//end apply()
+
+	/**
+	 * Add the resource to the collection or remove it; false when core refuses.
+	 *
+	 * @param ICollection $collection The collection.
+	 * @param IResource   $resource   The object's resource.
+	 * @param bool        $adding     True to add, false to remove.
+	 *
+	 * @return bool
+	 */
+	private function write(ICollection $collection, IResource $resource, bool $adding): bool {
 		try {
 			if ($adding === true) {
 				$collection->addResource($resource);
@@ -197,13 +246,11 @@ class ObjectMembership {
 			}
 		} catch (ResourceException $e) {
 			// Core refuses a duplicate add; the membership is what was asked for.
-			return self::UNCHANGED;
+			return false;
 		}
 
-		$this->record(object: $object, collection: $collection, adding: $adding);
-
-		return self::CHANGED;
-	}//end change()
+		return true;
+	}//end write()
 
 	/**
 	 * Whether the actor holds `update` on the object; a check that cannot run says no.

@@ -60,6 +60,7 @@ final class RefLoopGuardParser extends KeywordValidatorParser {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function parse(SchemaInfo $info, SchemaParser $parser, object $shared): ?KeywordValidator {
 		if ($this->keywordExists(schema: $info) === false) {
 			return null;

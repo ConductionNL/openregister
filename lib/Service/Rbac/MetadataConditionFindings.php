@@ -69,6 +69,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function assertSchemaSavable(Schema $schema): void {
 		if ($this->schemaFindings(schema: $schema) === []) {
 			return;
@@ -89,6 +90,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function assertRegisterSavable(Register $register, string $subject): void {
 		if ($this->findings(edit: new AuthorizationEdit(authorization: $register->getAuthorization()), context: $subject) === []) {
 			return;
@@ -118,6 +120,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function findings(AuthorizationEdit $edit, string $context): array {
 		return array_map(
 			fn (array $condition): string => $this->findingFor(condition: $condition, context: $context),
@@ -176,6 +179,7 @@ class MetadataConditionFindings implements MetadataConditionFindingsInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function schemaFindings(Schema $schema, ?Schema $stored = null): array {
 		$name = sprintf('schema "%s"', (string)($schema->getSlug() ?? $schema->getTitle() ?? $schema->getId()));
 		$findings = $this->findings(

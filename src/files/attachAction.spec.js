@@ -8,14 +8,22 @@
  */
 
 const mockRegisterFileAction = jest.fn()
-jest.mock('@nextcloud/files', () => ({
-	Permission: { NONE: 0, READ: 1, UPDATE: 2 },
-	registerFileAction: (action) => mockRegisterFileAction(action),
-}), { virtual: true })
+jest.mock(
+	'@nextcloud/files',
+	() => ({
+		Permission: { NONE: 0, READ: 1, UPDATE: 2 },
+		registerFileAction: (action) => mockRegisterFileAction(action),
+	}),
+	{ virtual: true },
+)
 const mockSpawn = jest.fn()
-jest.mock('@nextcloud/vue/functions/dialog', () => ({
-	spawnDialog: (...args) => mockSpawn(...args),
-}), { virtual: true })
+jest.mock(
+	'@nextcloud/vue/functions/dialog',
+	() => ({
+		spawnDialog: (...args) => mockSpawn(...args),
+	}),
+	{ virtual: true },
+)
 const mockSuccess = jest.fn()
 const mockError = jest.fn()
 jest.mock('@nextcloud/dialogs', () => ({
@@ -23,11 +31,18 @@ jest.mock('@nextcloud/dialogs', () => ({
 	showError: (msg) => mockError(msg),
 }))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => text.replace(/{(\w+)}/g, (m, k) => (vars && k in vars ? vars[k] : m)),
+	translate: (app, text, vars) =>
+		text.replace(/{(\w+)}/g, (m, k) => (vars && k in vars ? vars[k] : m)),
 }))
-jest.mock('../dialogs/files/AttachToObjectDialog.vue', () => ({ name: 'AttachToObjectDialog' }))
+jest.mock('../dialogs/files/AttachToObjectDialog.vue', () => ({
+	name: 'AttachToObjectDialog',
+}))
 
-const { ATTACH_ACTION_ID, attachAction, registerAttachAction } = require('./attachAction.js')
+const {
+	ATTACH_ACTION_ID,
+	attachAction,
+	registerAttachAction,
+} = require('./attachAction.js')
 
 const node = (permissions = 1, fileid = 42) => ({ permissions, fileid })
 
@@ -53,11 +68,18 @@ describe('enabled', () => {
 
 describe('exec', () => {
 	it('opens the picker for the node and names the object it was added to', async () => {
-		mockSpawn.mockResolvedValue({ object: { title: 'Case 12' }, attached: [{ id: 1 }], skipped: 0 })
+		mockSpawn.mockResolvedValue({
+			object: { title: 'Case 12' },
+			attached: [{ id: 1 }],
+			skipped: 0,
+		})
 
 		await expect(attachAction.exec({ nodes: [node(1, 42)] })).resolves.toBe(true)
 
-		expect(mockSpawn).toHaveBeenCalledWith({ name: 'AttachToObjectDialog' }, { nodeId: 42 })
+		expect(mockSpawn).toHaveBeenCalledWith(
+			{ name: 'AttachToObjectDialog' },
+			{ nodeId: 42 },
+		)
 		expect(mockSuccess).toHaveBeenCalledWith('Added to Case 12')
 		expect(mockError).not.toHaveBeenCalled()
 	})
@@ -72,11 +94,17 @@ describe('exec', () => {
 	})
 
 	it('reports a failure when nothing was attached (an empty folder)', async () => {
-		mockSpawn.mockResolvedValue({ object: { title: 'Case 12' }, attached: [], skipped: 3 })
+		mockSpawn.mockResolvedValue({
+			object: { title: 'Case 12' },
+			attached: [],
+			skipped: 3,
+		})
 
 		await expect(attachAction.exec({ nodes: [node()] })).resolves.toBe(false)
 
-		expect(mockError).toHaveBeenCalledWith('The file could not be added to the object.')
+		expect(mockError).toHaveBeenCalledWith(
+			'The file could not be added to the object.',
+		)
 	})
 })
 
@@ -86,7 +114,9 @@ describe('registerAttachAction', () => {
 
 		expect(mockRegisterFileAction).toHaveBeenCalledTimes(1)
 		expect(mockRegisterFileAction.mock.calls[0][0].id).toBe(ATTACH_ACTION_ID)
-		expect(mockRegisterFileAction.mock.calls[0][0].displayName()).toBe('Add to object')
+		expect(mockRegisterFileAction.mock.calls[0][0].displayName()).toBe(
+			'Add to object',
+		)
 	})
 
 	it('does not throw when Files refuses a second registration', () => {

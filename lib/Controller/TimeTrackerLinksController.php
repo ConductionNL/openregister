@@ -116,6 +116,9 @@ class TimeTrackerLinksController extends Controller {
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		$action = $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->linkService->getLinkedEntries($object->getUuid()));
@@ -128,22 +131,27 @@ class TimeTrackerLinksController extends Controller {
 	 *
 	 * Body: `{ entryType: 'client'|'task'|'time', id: string }`.
 	 *
+	 * The object comes from the `{objectId}` route parameter: a JSON body's `id`
+	 * (the entry) overrides a route parameter of the same name, so a `{id}` route
+	 * looked the entry up as the object and answered 404 (#1913).
+	 *
 	 * @param string $register Register slug or id.
-	 * @param string $schema Schema slug or id.
-	 * @param string $id Object id.
+	 * @param string $schema   Schema slug or id.
+	 * @param string $objectId Object id.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
-	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); TimeTrackerLinkService reads the entry with user_id = the caller, so another user's entry is not linked.
 	 */
-	public function link(string $register, string $schema, string $id): JSONResponse {
+	public function link(string $register, string $schema, string $objectId): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['entryType', 'id'], link: $this->linkEntry(...));
 
-		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), action: $action);
+		return $this->onWhenInstalled(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $objectId), action: $action);
 	}//end link()
 
 	/**
@@ -162,6 +170,9 @@ class TimeTrackerLinksController extends Controller {
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the client is created as the session user.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
 		$action = $this->namedLinkOf(create: $this->linkService->createAndLinkClient(...));
@@ -187,6 +198,9 @@ class TimeTrackerLinksController extends Controller {
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the captured time entry is the caller's own.
 	 */
 	public function captureTime(string $register, string $schema, string $id): JSONResponse {
 		$action = fn (ObjectEntity $object): JSONResponse => $this->timeCapture->answer(
@@ -213,6 +227,9 @@ class TimeTrackerLinksController extends Controller {
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id matches the {id} URL route parameter; renaming breaks route binding.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject answers 404 unless the caller can read the object (ObjectService, read
+	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $entryId): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->unlink(

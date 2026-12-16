@@ -104,7 +104,10 @@ function serve(schemas = [LEADS, NOTES, FILES, BARE]) {
  * @return {Promise<object>} The wrapper
  */
 async function mountTab(props = { accountId: 1, messageId: 42 }) {
-	const wrapper = mount(ActionsTab, { props, global: { stubs: { ConnectRow: ConnectRowStub } } })
+	const wrapper = mount(ActionsTab, {
+		props,
+		global: { stubs: { ConnectRow: ConnectRowStub } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -139,26 +142,49 @@ afterEach(() => {
 
 describe('ActionsTab schemas', () => {
 	it('shows the loading text until the schemas arrive', () => {
-		const wrapper = mount(ActionsTab, { props: { accountId: 1, messageId: 42 }, global: { stubs: { ConnectRow: ConnectRowStub } } })
+		const wrapper = mount(ActionsTab, {
+			props: { accountId: 1, messageId: 42 },
+			global: { stubs: { ConnectRow: ConnectRowStub } },
+		})
 		expect(wrapper.find('.or-tab-loading').exists()).toBe(true)
 	})
 
 	it('offers only schemas that link to mail, in one row, and reads no object before a search', async () => {
 		const wrapper = await mountTab()
-		expect(wrapper.vm.schemas.map((schema) => wrapper.vm.sectionTitle(schema))).toEqual(['Leads', 'Notes'])
+		expect(
+			wrapper.vm.schemas.map((schema) => wrapper.vm.sectionTitle(schema)),
+		).toEqual(['Leads', 'Notes'])
 		expect(rowOf(wrapper).exists()).toBe(true)
 		expect(wrapper.find('.or-tab-loading').exists()).toBe(false)
-		expect(axios.get.mock.calls.filter(([u]) => u.includes('/api/v1/objects/'))).toHaveLength(0)
+		expect(
+			axios.get.mock.calls.filter(([u]) => u.includes('/api/v1/objects/')),
+		).toHaveLength(0)
 	})
 
 	it('titles a section in the reader language and puts an offered schema first', async () => {
-		const notes = { ...NOTES, configuration: { ...NOTES.configuration, titles: { nl: 'Notities' } } }
+		const notes = {
+			...NOTES,
+			configuration: { ...NOTES.configuration, titles: { nl: 'Notities' } },
+		}
 		serve([LEADS, notes, FILES, BARE])
-		window.OCA = { OpenRegister: { mailCreateDialogs: [{ register: 2, schema: 6, title: 'Notitie (app)', open: () => null }] } }
+		window.OCA = {
+			OpenRegister: {
+				mailCreateDialogs: [
+					{
+						register: 2,
+						schema: 6,
+						title: 'Notitie (app)',
+						open: () => null,
+					},
+				],
+			},
+		}
 		document.documentElement.lang = 'nl'
 		try {
 			const wrapper = await mountTab()
-			const labels = wrapper.vm.schemas.map((schema) => wrapper.vm.sectionTitle(schema))
+			const labels = wrapper.vm.schemas.map((schema) =>
+				wrapper.vm.sectionTitle(schema),
+			)
 			expect(labels).toEqual(['Notitie (app)', 'Leads'])
 			window.OCA.OpenRegister.mailCreateDialogs = []
 			expect(wrapper.vm.sectionTitle(notes)).toBe('Notities')
@@ -255,16 +281,32 @@ describe('ActionsTab search', () => {
 		expect(axios.get).toHaveBeenCalledWith(NOTES_OBJECTS, expect.anything())
 		const groups = rowOf(wrapper).props('groups')
 		expect(groups.map((group) => group.title)).toEqual(['Leads', 'Notes'])
-		expect(groups[0].items[0]).toEqual(expect.objectContaining({ id: '5:u1', name: 'Acme', object: objects[0] }))
+		expect(groups[0].items[0]).toEqual(
+			expect.objectContaining({
+				id: '5:u1',
+				name: 'Acme',
+				object: objects[0],
+			}),
+		)
 		expect(rowOf(wrapper).props('searched')).toBe('acm')
 		expect(rowOf(wrapper).props('loading')).toBe(false)
 	})
 
 	it('shows at most five matches per kind and leaves out a kind without a match', async () => {
 		const wrapper = await mountTab()
-		axios.get.mockImplementation((url) => Promise.resolve({
-			data: { results: url === LEADS_OBJECTS ? Array.from({ length: 7 }, (_, i) => ({ id: 'l' + i, title: 'L' + i })) : [] },
-		}))
+		axios.get.mockImplementation((url) =>
+			Promise.resolve({
+				data: {
+					results:
+						url === LEADS_OBJECTS
+							? Array.from({ length: 7 }, (_, i) => ({
+									id: 'l' + i,
+									title: 'L' + i,
+								}))
+							: [],
+				},
+			}),
+		)
 		await wrapper.vm.searchAll('l')
 		const groups = rowOf(wrapper).props('groups')
 		expect(groups).toHaveLength(1)
@@ -274,7 +316,9 @@ describe('ActionsTab search', () => {
 	it('is loading while the searches run', async () => {
 		const wrapper = await mountTab()
 		const releases = []
-		axios.get.mockImplementation(() => new Promise((resolve) => releases.push(resolve)))
+		axios.get.mockImplementation(
+			() => new Promise((resolve) => releases.push(resolve)),
+		)
 		const pending = wrapper.vm.searchAll('x')
 		await wrapper.vm.$nextTick()
 		expect(rowOf(wrapper).props('loading')).toBe(true)
@@ -287,12 +331,18 @@ describe('ActionsTab search', () => {
 	it('drops the answer of a search for words no longer typed', async () => {
 		const wrapper = await mountTab()
 		const releases = []
-		axios.get.mockImplementation(() => new Promise((resolve) => releases.push(resolve)))
+		axios.get.mockImplementation(
+			() => new Promise((resolve) => releases.push(resolve)),
+		)
 		const first = wrapper.vm.searchAll('old')
 		const second = wrapper.vm.searchAll('new')
-		releases.slice(2).forEach((release) => release({ data: [{ id: 'n1', title: 'New' }] }))
+		releases
+			.slice(2)
+			.forEach((release) => release({ data: [{ id: 'n1', title: 'New' }] }))
 		await second
-		releases.slice(0, 2).forEach((release) => release({ data: [{ id: 'o1', title: 'Old' }] }))
+		releases
+			.slice(0, 2)
+			.forEach((release) => release({ data: [{ id: 'o1', title: 'Old' }] }))
 		await first
 		expect(rowOf(wrapper).props('groups')[0].items[0].name).toBe('New')
 		expect(rowOf(wrapper).props('searched')).toBe('new')
@@ -300,10 +350,22 @@ describe('ActionsTab search', () => {
 
 	it('shows nothing for a kind whose search fails, and logs it', async () => {
 		const wrapper = await mountTab()
-		axios.get.mockImplementation((url) => (url === LEADS_OBJECTS ? Promise.reject(new Error('x')) : Promise.resolve({ data: [{ id: 'n1' }] })))
+		axios.get.mockImplementation((url) =>
+			url === LEADS_OBJECTS
+				? Promise.reject(new Error('x'))
+				: Promise.resolve({ data: [{ id: 'n1' }] }),
+		)
 		await wrapper.vm.searchAll('x')
-		expect(rowOf(wrapper).props('groups').map((group) => group.title)).toEqual(['Notes'])
-		expect(console.error).toHaveBeenCalledWith('[ActionsTab] Search failed for', 'Leads', expect.any(Error))
+		expect(
+			rowOf(wrapper)
+				.props('groups')
+				.map((group) => group.title),
+		).toEqual(['Notes'])
+		expect(console.error).toHaveBeenCalledWith(
+			'[ActionsTab] Search failed for',
+			'Leads',
+			expect.any(Error),
+		)
 	})
 
 	it('does not search blank words', async () => {
@@ -343,7 +405,12 @@ describe('ActionsTab connect', () => {
 		axios.post.mockImplementation(
 			() => new Promise((resolve) => (release = resolve)),
 		)
-		const pending = wrapper.vm.linkObject(LEADS, { uuid: 'u2', title: 'Lead two', identifier: 'L-2', statusLabel: 'new' })
+		const pending = wrapper.vm.linkObject(LEADS, {
+			uuid: 'u2',
+			title: 'Lead two',
+			identifier: 'L-2',
+			statusLabel: 'new',
+		})
 		await wrapper.vm.$nextTick()
 		expect(rowOf(wrapper).props('busy')).toBe('Connecting to Lead two…')
 		release({})
@@ -373,7 +440,10 @@ describe('ActionsTab connect', () => {
 describe('ActionsTab create from email', () => {
 	it('prefills the dialog from the template and the email', async () => {
 		const wrapper = await mountTab()
-		rowOf(wrapper).vm.$emit('create', wrapper.vm.schemas.find((schema) => schema.id === 5))
+		rowOf(wrapper).vm.$emit(
+			'create',
+			wrapper.vm.schemas.find((schema) => schema.id === 5),
+		)
 		await flushPromises()
 		expect(axios.get).toHaveBeenCalledWith(BODY_URL, { timeout: 10000 })
 		const dialog = wrapper.findComponent({ name: 'CreateConnectedObjectDialog' })
@@ -497,7 +567,11 @@ describe('ActionsTab create from email', () => {
 		expect(wrapper.vm.createDialog.show).toBe(true)
 		wrapper.vm.createSaving = false
 		dialog.vm.$emit('cancel')
-		expect(wrapper.vm.createDialog).toEqual({ show: false, schema: null, data: {} })
+		expect(wrapper.vm.createDialog).toEqual({
+			show: false,
+			schema: null,
+			data: {},
+		})
 	})
 })
 
@@ -508,7 +582,12 @@ describe('ActionsTab found values and names', () => {
 		wrapper.vm.searchFor('Lindelaan 14')
 		await flushPromises()
 		expect(rowOf(wrapper).props('term')).toBe('Lindelaan 14')
-		expect(axios.get).toHaveBeenCalledWith(LEADS_OBJECTS, expect.objectContaining({ params: expect.objectContaining({ _search: 'Lindelaan 14' }) }))
+		expect(axios.get).toHaveBeenCalledWith(
+			LEADS_OBJECTS,
+			expect.objectContaining({
+				params: expect.objectContaining({ _search: 'Lindelaan 14' }),
+			}),
+		)
 		expect(ConnectRowStub.methods.focus).toHaveBeenCalled()
 	})
 
@@ -523,37 +602,70 @@ describe('ActionsTab found values and names', () => {
 	})
 })
 
-describe('ActionsTab create through an app\'s own dialog', () => {
+describe("ActionsTab create through an app's own dialog", () => {
 	afterEach(() => {
 		delete window.OCA
 	})
 
-	it('opens the dialog the schema\'s app offers with the filled template, and connects what it created', async () => {
-		const open = jest.fn(() => Promise.resolve({ id: 'new-1', title: 'From the app' }))
-		window.OCA = { OpenRegister: { mailCreateDialogs: [{ register: REGISTER.id, schema: LEADS.id, open }] } }
+	it("opens the dialog the schema's app offers with the filled template, and connects what it created", async () => {
+		const open = jest.fn(() =>
+			Promise.resolve({ id: 'new-1', title: 'From the app' }),
+		)
+		window.OCA = {
+			OpenRegister: {
+				mailCreateDialogs: [
+					{ register: REGISTER.id, schema: LEADS.id, open },
+				],
+			},
+		}
 		const wrapper = await mountTab()
 		const link = jest.spyOn(wrapper.vm, 'linkObject').mockResolvedValue()
-		rowOf(wrapper).vm.$emit('create', wrapper.vm.schemas.find((schema) => schema.id === 5))
+		rowOf(wrapper).vm.$emit(
+			'create',
+			wrapper.vm.schemas.find((schema) => schema.id === 5),
+		)
 		await flushPromises()
 		expect(open).toHaveBeenCalledTimes(1)
 		const context = open.mock.calls[0][0]
 		expect(context.initialData.title).toBe('Re: Offer')
 		expect(context.schema).toEqual(LEADS)
 		expect(context.mail).toEqual({ accountId: 1, messageId: 42 })
-		expect(wrapper.findComponent({ name: 'CreateConnectedObjectDialog' }).props('show')).toBe(false)
-		expect(link).toHaveBeenCalledWith(LEADS, { id: 'new-1', title: 'From the app' })
+		expect(
+			wrapper
+				.findComponent({ name: 'CreateConnectedObjectDialog' })
+				.props('show'),
+		).toBe(false)
+		expect(link).toHaveBeenCalledWith(LEADS, {
+			id: 'new-1',
+			title: 'From the app',
+		})
 		expect(wrapper.vm.creating[LEADS.id]).toBe(false)
 	})
 
-	it('connects nothing when the app\'s dialog is cancelled, and reports one that fails', async () => {
-		const open = jest.fn().mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('broken'))
-		window.OCA = { OpenRegister: { mailCreateDialogs: [{ register: REGISTER.id, schema: LEADS.id, open }] } }
+	it("connects nothing when the app's dialog is cancelled, and reports one that fails", async () => {
+		const open = jest
+			.fn()
+			.mockResolvedValueOnce(null)
+			.mockRejectedValueOnce(new Error('broken'))
+		window.OCA = {
+			OpenRegister: {
+				mailCreateDialogs: [
+					{ register: REGISTER.id, schema: LEADS.id, open },
+				],
+			},
+		}
 		const wrapper = await mountTab()
 		const link = jest.spyOn(wrapper.vm, 'linkObject').mockResolvedValue()
-		rowOf(wrapper).vm.$emit('create', wrapper.vm.schemas.find((schema) => schema.id === 5))
+		rowOf(wrapper).vm.$emit(
+			'create',
+			wrapper.vm.schemas.find((schema) => schema.id === 5),
+		)
 		await flushPromises()
 		expect(link).not.toHaveBeenCalled()
-		rowOf(wrapper).vm.$emit('create', wrapper.vm.schemas.find((schema) => schema.id === 5))
+		rowOf(wrapper).vm.$emit(
+			'create',
+			wrapper.vm.schemas.find((schema) => schema.id === 5),
+		)
 		await flushPromises()
 		expect(showError).toHaveBeenCalledWith('Failed to create leads from email')
 		expect(link).not.toHaveBeenCalled()

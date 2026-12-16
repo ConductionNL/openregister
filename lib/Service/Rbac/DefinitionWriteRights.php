@@ -54,6 +54,7 @@ class DefinitionWriteRights implements DefinitionWriteRightsInterface {
 	 *
 	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-a-definition-tool-holds-the-caller-to-the-rights-of-the-rest-routes
 	 */
+	#[\Override]
 	public function isAdmin(): bool {
 		$user = $this->userSession->getUser();
 
@@ -72,6 +73,7 @@ class DefinitionWriteRights implements DefinitionWriteRightsInterface {
 	 *
 	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-a-definition-tool-holds-the-caller-to-the-rights-of-the-rest-routes
 	 */
+	#[\Override]
 	public function mayManage(?array $authorization): bool {
 		if ($this->isAdmin() === true) {
 			return true;

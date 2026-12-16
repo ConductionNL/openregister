@@ -3,7 +3,7 @@
 /**
  * OpenRegister GraphQLResolverRights
  *
- * The schema-level and property-level RBAC collaborators of the GraphQL resolver.
+ * The schema-level and property-level RBAC collaborators of the GraphQL resolver, all reached through ports.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -22,11 +22,12 @@
 
 namespace OCA\OpenRegister\Service\GraphQL;
 
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
 
 /**
- * The schema-level and property-level RBAC collaborators of the GraphQL resolver.
+ * The schema-level and property-level RBAC collaborators of the GraphQL resolver, all reached through ports.
  *
  * Groups collaborators of {@see GraphQLResolver} so its constructor stays small;
  * the container autowires it.
@@ -36,12 +37,14 @@ final class GraphQLResolverRights {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param PermissionHandlerInterface   $permissionHandler Permission handler
-	 * @param PropertyRbacHandlerInterface $propertyRbac      Property RBAC handler
+	 * @param ObjectAccessInterface              $permissionHandler Schema-level permission checks (Core port)
+	 * @param PropertyAccessInterface            $propertyRbac      Property read and write rules (Core port)
+	 * @param ExplicitRevealMaskerInterface      $reveal            Masks explicit-reveal values (Kernel port)
 	 */
 	public function __construct(
-		public readonly PermissionHandlerInterface $permissionHandler,
-		public readonly PropertyRbacHandlerInterface $propertyRbac,
+		public readonly ObjectAccessInterface $permissionHandler,
+		public readonly PropertyAccessInterface $propertyRbac,
+		public readonly ExplicitRevealMaskerInterface $reveal,
 	) {
 	}//end __construct()
 }//end class

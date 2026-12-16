@@ -79,6 +79,7 @@ class AffectedSet implements AffectedSetInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function derive(array $graph, AffectedSetQuery $query): array {
 		$nodes = $this->visibleNodes(graph: $graph);
 		$split = $this->partitionEdges(edges: $this->edgesBetween(graph: $graph, nodes: $nodes), query: $query);

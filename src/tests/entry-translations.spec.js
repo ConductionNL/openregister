@@ -40,7 +40,8 @@ const IMPORT_SPECIFIER =
 const LIBRARY = /^@conduction\/nextcloud-vue(\/|$)/
 
 /** The call an entry must make (the lazy loader counts: it registers the same catalogue). */
-const REGISTERS = /\b(?:register(?:Library)?Translations|loadLibraryTranslations)\s*\(\s*\)/
+const REGISTERS =
+	/\b(?:register(?:Library)?Translations|loadLibraryTranslations)\s*\(\s*\)/
 
 /**
  * Remove comments, so a commented-out call cannot satisfy the guard.

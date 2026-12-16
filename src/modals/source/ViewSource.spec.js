@@ -11,7 +11,10 @@
 import ViewSource from './ViewSource.vue'
 
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/Eye.vue', () => ({}))
 jest.mock('vue-material-design-icons/Pencil.vue', () => ({}))
@@ -24,11 +27,17 @@ jest.mock('../shared/TimestampProperties.vue', () => ({}))
 jest.mock('../shared/ViewDialogTabs.vue', () => ({}))
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
-	registerStore: { registerList: [], refreshRegisterList: jest.fn(), setRegisterItem: jest.fn() },
+	registerStore: {
+		registerList: [],
+		refreshRegisterList: jest.fn(),
+		setRegisterItem: jest.fn(),
+	},
 	sourceStore: { sourceItem: null },
 }))
 
-const { navigationStore, registerStore, sourceStore } = jest.requireMock('../../store/store.js')
+const { navigationStore, registerStore, sourceStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * A plain modal instance with its data and bound methods.
@@ -38,7 +47,8 @@ const { navigationStore, registerStore, sourceStore } = jest.requireMock('../../
 function modal() {
 	const vm = { t: (app, s) => s, $router: { push: jest.fn() } }
 	Object.assign(vm, ViewSource.data.call(vm))
-	for (const [name, fn] of Object.entries(ViewSource.methods)) vm[name] = fn.bind(vm)
+	for (const [name, fn] of Object.entries(ViewSource.methods))
+		vm[name] = fn.bind(vm)
 	return vm
 }
 
@@ -69,7 +79,9 @@ describe('ViewSource', () => {
 			{ id: 5 },
 			{ id: 6, source: '55' },
 		]
-		expect(ViewSource.computed.filterRegisters.call({}).map((r) => r.id)).toEqual([1, 2])
+		expect(
+			ViewSource.computed.filterRegisters.call({}).map((r) => r.id),
+		).toEqual([1, 2])
 	})
 
 	it.each([

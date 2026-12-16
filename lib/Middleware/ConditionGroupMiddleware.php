@@ -56,6 +56,7 @@ class ConditionGroupMiddleware extends Middleware {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		if ($exception instanceof ConditionGroupException === false) {
 			throw $exception;

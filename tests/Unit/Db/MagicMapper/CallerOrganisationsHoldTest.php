@@ -39,6 +39,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
  * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CallerOrganisationsHoldTest extends TestCase {
 

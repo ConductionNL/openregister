@@ -62,6 +62,7 @@ class ResolverListCommand extends Command {
 	 * @spec openspec/specs/register-resolver-service/spec.md
 	 *   (Phase 3 — Convention check + diagnostics: console command surface)
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:resolver:list')
 			->setDescription(
@@ -86,6 +87,7 @@ class ResolverListCommand extends Command {
 	 * @spec openspec/specs/register-resolver-service/spec.md
 	 *   (Requirement: enumerateAppConfigs — driven via this CLI for admin diagnostics)
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$appId = (string)$input->getArgument('app-id');
 		$map = $this->resolverService->enumerateAppConfigs($appId);

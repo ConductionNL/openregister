@@ -24,17 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\AuditTrail\NamedActor;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\LockedException;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCP\IDBConnection;
 use Throwable;
 
@@ -53,23 +50,15 @@ final class SchemaTeardownGuard {
 	private const ACTOR = 'occ';
 
 	/**
-	 * Reads the rows of a table with a register.
-	 *
-	 * @var WholeTableRows
-	 */
-	public readonly WholeTableRows $rows;
-
-	/**
-	 * @param MagicMapperInterface      $mapper Reads the magic tables.
-	 * @param IDBConnection             $db     Counts the rows of a table without a register.
-	 * @param AuditTrailMapperInterface $audit  Writes the forced entry.
+	 * @param WholeTableRows   $rows  Reads the rows of a table with a register.
+	 * @param IDBConnection    $db    Counts the rows of a table without a register.
+	 * @param ObjectAuditRecorderInterface $audit Writes the forced entry.
 	 */
 	public function __construct(
-		MagicMapperInterface $mapper,
+		public readonly WholeTableRows $rows,
 		private readonly IDBConnection $db,
-		private readonly AuditTrailMapperInterface $audit,
+		private readonly ObjectAuditRecorderInterface $audit,
 	) {
-		$this->rows = new WholeTableRows(mapper: $mapper, db: $db);
 	}//end __construct()
 
 	/**
@@ -139,12 +128,13 @@ final class SchemaTeardownGuard {
 			return;
 		}
 
-		$this->audit->recordObjectEvent(
-			event: new ObjectAuditEvent(
+		$this->audit->writeObjectEvent(
+			entry: new ObjectAuditEntry(
 				object: self::auditSubject(schema: $schema),
 				action: SchemaDeletionService::ACTION_FORCED_TEARDOWN,
 				context: ['schemaSlug' => $schema->getSlug(), 'keptRows' => $keptRows, 'archivalSchema' => $archival],
-				options: new ObjectAuditEventOptions(actor: new NamedActor(id: self::ACTOR, name: self::ACTOR))
+				actorId: self::ACTOR,
+				actorName: self::ACTOR
 			)
 		);
 	}//end recordForced()

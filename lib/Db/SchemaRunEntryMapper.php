@@ -50,6 +50,7 @@ class SchemaRunEntryMapper extends QBMapper implements SchemaRunEntryMapperInter
 	 *
 	 * @return SchemaRunEntry[] The entries.
 	 */
+	#[\Override]
 	public function findByRun(int $runId, ?OutcomeFilter $filter = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -69,6 +70,7 @@ class SchemaRunEntryMapper extends QBMapper implements SchemaRunEntryMapperInter
 	 *
 	 * @return SchemaRunEntry The persisted entry.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): SchemaRunEntry {
 		$entry = new SchemaRunEntry();
 		$entry->hydrate($data);

@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Rbac\ViewShareResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -104,6 +104,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function listFor(ViewerReach $reach, TemplateListOptions $options=new TemplateListOptions()): array {
 		$scope      = ListQuery::unbounded(filters: ['register' => $options->register, 'schema' => $options->schema]);
 		$candidates = $this->store->mapper->findCandidates(userId: $reach->userId, query: $scope);
@@ -123,6 +124,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function get(string $uuid, ViewerReach $reach): RecordTemplate {
 		$template = $this->find(uuid: $uuid);
 		if ($this->resolveUse(template: $template, reach: $reach) === false) {
@@ -144,6 +146,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function create(array $data, ViewerReach $reach): RecordTemplate {
 		$fields = $this->input->validated(data: $data, partial: false);
 		$this->assertMayCreate(schema: (string)$fields['schema'], reach: $reach);
@@ -170,6 +173,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function change(TemplateChange $change, ViewerReach $reach): RecordTemplate {
 		$template = $this->administered(uuid: $change->uuid, reach: $reach);
 		$fields = $this->input->validated(data: $change->data, partial: $change->partial);
@@ -196,6 +200,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function delete(string $uuid, ViewerReach $reach): void {
 		$this->store->mapper->delete(entity: $this->administered(uuid: $uuid, reach: $reach));
 	}//end delete()

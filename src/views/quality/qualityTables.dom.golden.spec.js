@@ -142,7 +142,11 @@ function mockTable() {
 	return {
 		name: 'CnDataTable',
 		inheritAttrs: false,
-		props: { columns: Array, rows: Array, rowKey: { type: String, default: 'id' } },
+		props: {
+			columns: Array,
+			rows: Array,
+			rowKey: { type: String, default: 'id' },
+		},
 		render() {
 			const head = this.columns.map((col) => render('x-th', col.label))
 			const body = this.rows.map((row) =>
@@ -153,13 +157,18 @@ function mockTable() {
 						const slot = this.$slots[`column-${col.key}`]
 						return render(
 							'x-td',
-							slot ? slot({ row, value: row[col.key] }) : mockCell(row[col.key]),
+							slot
+								? slot({ row, value: row[col.key] })
+								: mockCell(row[col.key]),
 						)
 					}),
 				),
 			)
 			const attrs = { ...this.$attrs, rowKey: this.rowKey }
-			return render('x-CnDataTable', attrs, [render('x-thead', head), render('x-tbody', body)])
+			return render('x-CnDataTable', attrs, [
+				render('x-thead', head),
+				render('x-tbody', body),
+			])
 		},
 	}
 }
@@ -236,7 +245,9 @@ function markup(wrapper) {
  * @return {Array<string>} Their keys
  */
 function wrappingColumns(wrapper, index = 0) {
-	return wrapper.findAllComponents({ name: 'CnDataTable' })[index].props('columns')
+	return wrapper
+		.findAllComponents({ name: 'CnDataTable' })
+		[index].props('columns')
 		.filter((column) => column.cellClass === 'cn-cell--wrap')
 		.map((column) => column.key)
 }
@@ -311,12 +322,23 @@ describe('quality tables golden', () => {
 			isLoading: false,
 			webhooks: [{ id: 1, name: LONG_TEXT }],
 			webhookStats: {},
-			webhookFailures: [{ id: 7, webhook: LONG_TEXT, eventClass: LONG_TEXT, errorMessage: LONG_TEXT }],
+			webhookFailures: [
+				{
+					id: 7,
+					webhook: LONG_TEXT,
+					eventClass: LONG_TEXT,
+					errorMessage: LONG_TEXT,
+				},
+			],
 		})
 		const cells = wrapper.findAll('x-td').map((cell) => cell.text())
 		expect(cells.filter((text) => text === LONG_TEXT.trim())).toHaveLength(4)
 		expect(wrappingColumns(wrapper, 0)).toEqual(['name'])
-		expect(wrappingColumns(wrapper, 1)).toEqual(['webhook', 'eventClass', 'errorMessage'])
+		expect(wrappingColumns(wrapper, 1)).toEqual([
+			'webhook',
+			'eventClass',
+			'errorMessage',
+		])
 	})
 
 	it('quality: leaves a missing score blank', async () => {
@@ -324,21 +346,45 @@ describe('quality tables golden', () => {
 			hasSelection: true,
 			isLoading: false,
 			qualityStats: { total: 1, average: 40, histogram: [] },
-			lowQualityObjects: [{ id: 'q1', qualityScore: null, qualityStatus: 'poor' }],
+			lowQualityObjects: [
+				{ id: 'q1', qualityScore: null, qualityStatus: 'poor' },
+			],
 			lowQualityTotal: 1,
 			lowQualityLimit: 20,
 			lowQualityOffset: 0,
 		})
-		const cells = wrapper.find('.lowestQualitySection').findAll('x-td').map((cell) => cell.text())
+		const cells = wrapper
+			.find('.lowestQualitySection')
+			.findAll('x-td')
+			.map((cell) => cell.text())
 		expect(cells).toEqual(['q1', '', 'poor'])
 	})
 
 	it('golden record: keeps a long override rationale whole and lets it wrap', async () => {
-		const wrapper = await mountWith(GoldenRecordDetail, {}, {
-			object: { id: 'g3', attributeProvenance: { phone: { override: true, overriddenBy: 'admin', rationale: LONG_TEXT } } },
-		})
-		expect(wrapper.findAll('x-td').map((cell) => cell.text())).toContain(LONG_TEXT.trim())
-		expect(wrappingColumns(wrapper)).toEqual(['attribute', 'source', 'confidence'])
+		const wrapper = await mountWith(
+			GoldenRecordDetail,
+			{},
+			{
+				object: {
+					id: 'g3',
+					attributeProvenance: {
+						phone: {
+							override: true,
+							overriddenBy: 'admin',
+							rationale: LONG_TEXT,
+						},
+					},
+				},
+			},
+		)
+		expect(wrapper.findAll('x-td').map((cell) => cell.text())).toContain(
+			LONG_TEXT.trim(),
+		)
+		expect(wrappingColumns(wrapper)).toEqual([
+			'attribute',
+			'source',
+			'confidence',
+		])
 	})
 
 	for (const [name, object] of Object.entries(GOLDEN_OBJECTS)) {

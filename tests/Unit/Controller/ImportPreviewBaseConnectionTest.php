@@ -44,12 +44,15 @@ use RuntimeException;
 /**
  * proposeBase() with `format=nocodb` and a token instead of an upload.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ImportPreviewController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(SourceRowReader::class)]
 class ImportPreviewBaseConnectionTest extends TestCase {
 
 	/**

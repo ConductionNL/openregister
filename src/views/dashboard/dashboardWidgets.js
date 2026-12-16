@@ -184,7 +184,7 @@ export function chartRows(chartData) {
  *
  * @param {Array<string>} labels The slice labels
  * @return {object} The options
- * @spec openspec/changes/dashboard-chart-without-animation/tasks.md
+ * @spec openspec/changes/archive/2026-12-10-dashboard-chart-without-animation/tasks.md
  */
 export function pieChartOptions(labels) {
 	const legend = { position: 'bottom' }

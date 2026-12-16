@@ -42,7 +42,6 @@ use OCP\AppFramework\Db\Entity;
  * @method void setUuid(?string $uuid)
  * @method string|null getSearchTerm()
  * @method void setSearchTerm(?string $searchTerm)
- * @method array|null getQueryParameters()
  * @method void setQueryParameters(?array $queryParameters)
  * @method int|null getResultCount()
  * @method void setResultCount(?int $resultCount)
@@ -61,9 +60,7 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getUserName()
  * @method void setUserName(?string $userName)
  * @method string|null getRegisterName()
- * @method void setRegisterName(?string $registerName)
  * @method string|null getSchemaName()
- * @method void setSchemaName(?string $schemaName)
  * @method string|null getSession()
  * @method void setSession(?string $session)
  * @method string|null getIpAddress()
@@ -448,6 +445,7 @@ class SearchTrail extends Entity implements JsonSerializable {
 	 *     size: int|null
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		// Every stored field except publishedOnly, in registration order.
 		$names = array_diff(array_keys($this->getFieldTypes()), ['publishedOnly']);

@@ -50,22 +50,39 @@ const CASEWORKER_PASS = 'E2e-Share-Pass-123'
 const API = '/index.php/apps/openregister/api'
 const RUN = Math.random().toString(36).slice(2, 10)
 const RESULTS = ['pass', 'fail', 'deviation', 'manual', 'not-probed']
-const RESPONSE_RULES = ['/core/version-header', '/core/transport/security-headers', '/core/date-time/timezone']
+const RESPONSE_RULES = [
+	'/core/version-header',
+	'/core/transport/security-headers',
+	'/core/date-time/timezone',
+]
 
 /**
  * An API context with no session cookie: signed in as one user, or anonymous.
  */
-async function contextFor(user: string | null, password = ''): Promise<APIRequestContext> {
-	const headers: Record<string, string> = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
+async function contextFor(
+	user: string | null,
+	password = '',
+): Promise<APIRequestContext> {
+	const headers: Record<string, string> = {
+		'OCS-APIRequest': 'true',
+		Accept: 'application/json',
+	}
 	if (user !== null) {
 		headers.Authorization = `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`
 	}
-	return pwRequest.newContext({ baseURL: BASE, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: headers })
+	return pwRequest.newContext({
+		baseURL: BASE,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: headers,
+	})
 }
 
 test.describe('the Dutch API design rules report', () => {
 	test.describe.configure({ mode: 'serial' })
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1440, height: 1100 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1440, height: 1100 },
+	})
 
 	let admin: APIRequestContext
 	let anonymous: APIRequestContext
@@ -81,7 +98,11 @@ test.describe('the Dutch API design rules report', () => {
 
 		for (const name of ['meldingen', 'besluiten']) {
 			const schema = await admin.post(`${API}/schemas`, {
-				data: { title: `NLGov ${name} ${RUN}`, slug: `nlgov${name}${RUN}`, properties: { titel: { type: 'string' } } },
+				data: {
+					title: `NLGov ${name} ${RUN}`,
+					slug: `nlgov${name}${RUN}`,
+					properties: { titel: { type: 'string' } },
+				},
 			})
 			expect(schema.ok(), await schema.text()).toBe(true)
 			schemaIds.push(String((await schema.json()).id))
@@ -89,7 +110,11 @@ test.describe('the Dutch API design rules report', () => {
 
 		registerTitle = `NLGov zaken ${RUN}`
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: registerTitle, slug: `nlgovzaken${RUN}`, schemas: schemaIds.map(Number) },
+			data: {
+				title: registerTitle,
+				slug: `nlgovzaken${RUN}`,
+				schemas: schemaIds.map(Number),
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
@@ -108,7 +133,9 @@ test.describe('the Dutch API design rules report', () => {
 	})
 
 	test('an anonymous integrator reads every rule once, and nothing unprobed reads as passed', async () => {
-		const response = await anonymous.get(`${API}/registers/${registerId}/oas/conformance`)
+		const response = await anonymous.get(
+			`${API}/registers/${registerId}/oas/conformance`,
+		)
 		expect(response.status(), await response.text()).toBe(200)
 		const report = await response.json()
 
@@ -116,37 +143,60 @@ test.describe('the Dutch API design rules report', () => {
 		const ids = report.rules.map((rule: { id: string }) => rule.id)
 		expect(new Set(ids).size, 'each rule once').toBe(ids.length)
 		for (const rule of report.rules) {
-			expect(RESULTS, `${rule.id} has one of the five results`).toContain(rule.result)
+			expect(RESULTS, `${rule.id} has one of the five results`).toContain(
+				rule.result,
+			)
 		}
-		const counted = Object.values(report.counts as Record<string, number>).reduce((sum, count) => sum + count, 0)
+		const counted = Object.values(
+			report.counts as Record<string, number>,
+		).reduce((sum, count) => sum + count, 0)
 		expect(counted, 'the counts add up to the rules').toBe(report.rules.length)
 
 		expect(report.probedAt).toBeNull()
 		for (const id of RESPONSE_RULES) {
-			expect(report.rules.find((rule: { id: string }) => rule.id === id)?.result, id).toBe('not-probed')
+			expect(
+				report.rules.find((rule: { id: string }) => rule.id === id)?.result,
+				id,
+			).toBe('not-probed')
 		}
 		expect(report.counts['not-probed']).toBe(RESPONSE_RULES.length)
 
-		const uriVersion = report.rules.find((rule: { id: string }) => rule.id === '/core/uri-version')
+		const uriVersion = report.rules.find(
+			(rule: { id: string }) => rule.id === '/core/uri-version',
+		)
 		expect(uriVersion.result).toBe('deviation')
 		expect(JSON.stringify(uriVersion)).toContain('API-Version')
 	})
 
 	test('a version that is not semantic fails the semver rule, naming where and what', async () => {
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `NLGov semver ${RUN}`, slug: `nlgovsemver${RUN}`, version: '1.0' },
+			data: {
+				title: `NLGov semver ${RUN}`,
+				slug: `nlgovsemver${RUN}`,
+				version: '1.0',
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		const id = String((await register.json()).id)
 		try {
-			const report = await (await anonymous.get(`${API}/registers/${id}/oas/conformance`)).json()
-			const semver = report.rules.find((rule: { id: string }) => rule.id === '/core/semver')
+			const report = await (
+				await anonymous.get(`${API}/registers/${id}/oas/conformance`)
+			).json()
+			const semver = report.rules.find(
+				(rule: { id: string }) => rule.id === '/core/semver',
+			)
 			expect(semver.result).toBe('fail')
 			expect(semver.findings[0].path).toBe('info.version')
 			expect(semver.findings[0].message).toContain('"1.0"')
 
-			const ours = await (await anonymous.get(`${API}/registers/${registerId}/oas/conformance`)).json()
-			expect(ours.rules.find((rule: { id: string }) => rule.id === '/core/semver').result, 'the control register passes').toBe('pass')
+			const ours = await (
+				await anonymous.get(`${API}/registers/${registerId}/oas/conformance`)
+			).json()
+			expect(
+				ours.rules.find((rule: { id: string }) => rule.id === '/core/semver')
+					.result,
+				'the control register passes',
+			).toBe('pass')
 		} finally {
 			await admin.delete(`${API}/registers/${id}`)
 		}
@@ -163,22 +213,36 @@ test.describe('the Dutch API design rules report', () => {
 	})
 
 	test('a caseworker who is no administrator is refused the probe', async () => {
-		const response = await caseworker.post(`${API}/registers/${registerId}/oas/conformance/probe`)
+		const response = await caseworker.post(
+			`${API}/registers/${registerId}/oas/conformance/probe`,
+		)
 		expect(response.status(), await response.text()).toBe(403)
 
-		const report = await (await anonymous.get(`${API}/registers/${registerId}/oas/conformance`)).json()
+		const report = await (
+			await anonymous.get(`${API}/registers/${registerId}/oas/conformance`)
+		).json()
 		expect(report.probedAt, 'the refused probe ran nothing').toBeNull()
 	})
 
-	test('an administrator probes from the register list and the report keeps the result', async ({ page }) => {
+	test('an administrator probes from the register list and the report keeps the result', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/registers')
 
 		// The list view carries a row menu per register; the register may sit on a later page.
 		// The view toggle's second segment is the table (Cards | Table).
-		await page.getByRole('group', { name: 'View mode' }).getByRole('button').nth(1).click({ timeout: 30_000 })
+		await page
+			.getByRole('group', { name: 'View mode' })
+			.getByRole('button')
+			.nth(1)
+			.click({ timeout: 30_000 })
 		const row = page.getByRole('row').filter({ hasText: registerTitle })
 		await page.getByRole('row').nth(1).waitFor({ timeout: 30_000 })
-		for (let pageTurns = 0; pageTurns < 10 && !(await row.isVisible()); pageTurns++) {
+		for (
+			let pageTurns = 0;
+			pageTurns < 10 && !(await row.isVisible());
+			pageTurns++
+		) {
 			const next = page.getByRole('button', { name: 'Next', exact: true })
 			if ((await next.count()) === 0 || !(await next.isEnabled())) {
 				break
@@ -188,25 +252,44 @@ test.describe('the Dutch API design rules report', () => {
 		}
 		await expect(row).toBeVisible({ timeout: 15_000 })
 
-		await row.getByRole('button', { name: /actions/i }).first().click()
-		await page.getByRole('menuitem', { name: 'Check Dutch API design rules' }).click()
+		await row
+			.getByRole('button', { name: /actions/i })
+			.first()
+			.click()
+		await page
+			.getByRole('menuitem', { name: 'Check Dutch API design rules' })
+			.click()
 
 		const dialog = page.getByRole('dialog').filter({ hasText: registerTitle })
-		await expect(dialog.getByTestId('nlgov-group-not-probed')).toContainText('/core/version-header', { timeout: 30_000 })
+		await expect(dialog.getByTestId('nlgov-group-not-probed')).toContainText(
+			'/core/version-header',
+			{ timeout: 30_000 },
+		)
 
 		await dialog.getByTestId('nlgov-probe').click()
-		await expect(dialog.getByTestId('nlgov-meta')).toContainText('Responses probed', { timeout: 30_000 })
+		await expect(dialog.getByTestId('nlgov-meta')).toContainText(
+			'Responses probed',
+			{ timeout: 30_000 },
+		)
 		await expect(dialog.getByTestId('nlgov-group-not-probed')).toHaveCount(0)
 
 		// The version header rule now carries a probed result, and a later read agrees with the dialog.
-		const report = await (await anonymous.get(`${API}/registers/${registerId}/oas/conformance`)).json()
+		const report = await (
+			await anonymous.get(`${API}/registers/${registerId}/oas/conformance`)
+		).json()
 		expect(report.probedAt, 'the report keeps the probe time').not.toBeNull()
-		const versionHeader = report.rules.find((rule: { id: string }) => rule.id === '/core/version-header')
+		const versionHeader = report.rules.find(
+			(rule: { id: string }) => rule.id === '/core/version-header',
+		)
 		expect(['pass', 'fail']).toContain(versionHeader.result)
-		await expect(dialog.getByTestId(`nlgov-group-${versionHeader.result}`)).toContainText('/core/version-header')
+		await expect(
+			dialog.getByTestId(`nlgov-group-${versionHeader.result}`),
+		).toContainText('/core/version-header')
 		if (versionHeader.result === 'fail') {
 			// The instance answers a major-only API-Version; the finding says why it fails.
-			await expect(dialog.getByTestId('nlgov-group-fail')).toContainText('not a full major.minor.patch version')
+			await expect(dialog.getByTestId('nlgov-group-fail')).toContainText(
+				'not a full major.minor.patch version',
+			)
 		}
 	})
 })

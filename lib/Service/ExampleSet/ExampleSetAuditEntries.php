@@ -77,6 +77,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'auditEntries';
 	}//end part()
@@ -88,6 +89,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'audit entry';
 	}//end noun()
@@ -102,6 +104,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$unknown = array_diff(array_keys($data), self::FIELDS);
 		if ($unknown !== []) {
@@ -169,6 +172,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$objectUuid = (string) $row->data['object'];
 		$object     = $this->objectOfRow(container: $this->container, uuid: $objectUuid);
@@ -285,6 +289,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			$this->mapper()->find((int) $entry['id']);
@@ -307,6 +312,7 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The example-set row contract passes the entry;
 	 *     every audit row is reverted by removing it, whatever it holds.
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		return 'removed';
 	}//end revert()

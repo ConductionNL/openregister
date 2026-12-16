@@ -65,6 +65,7 @@ abstract class AbstractIntegrationProvider implements IntegrationProvider {
 	 *
 	 * @return string|null Default null (ungrouped).
 	 */
+	#[\Override]
 	public function getGroup(): ?string {
 		return null;
 	}//end getGroup()
@@ -78,6 +79,7 @@ abstract class AbstractIntegrationProvider implements IntegrationProvider {
 	 *              pluggable-integration-registry task-2/generic-integrations Permission Inheritance;
 	 *              concrete overrides carry the behaviour.
 	 */
+	#[\Override]
 	public function requiresPermission(): ?string {
 		return null;
 	}//end requiresPermission()
@@ -91,6 +93,7 @@ abstract class AbstractIntegrationProvider implements IntegrationProvider {
 	 * @spec exclude Base-class default (static `['type' => 'none']`) — the auth-requirements contract is owned by
 	 *              pluggable-integration-registry task-2; external providers override with real descriptors.
 	 */
+	#[\Override]
 	public function authRequirements(): array {
 		return ['type' => 'none'];
 	}//end authRequirements()
@@ -101,6 +104,7 @@ abstract class AbstractIntegrationProvider implements IntegrationProvider {
 	 * @return string|null Default null. External providers
 	 *                     (storage='external') MUST override.
 	 */
+	#[\Override]
 	public function getOpenConnectorSource(): ?string {
 		return null;
 	}//end getOpenConnectorSource()
@@ -158,6 +162,7 @@ abstract class AbstractIntegrationProvider implements IntegrationProvider {
 	 * @spec exclude Base-class default health descriptor (static ok/configured) — the health/OCS-capabilities
 	 *              contract is owned by pluggable-integration-registry task-2; external providers override with a real probe.
 	 */
+	#[\Override]
 	public function health(): array {
 		return [
 			'status' => 'ok',

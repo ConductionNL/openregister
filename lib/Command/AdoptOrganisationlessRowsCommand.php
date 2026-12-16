@@ -68,6 +68,7 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:adopt-organisationless-rows')
 			->setDescription(
@@ -88,6 +89,7 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by Symfony Command::initialize().
 	 */
+	#[\Override]
 	protected function initialize(InputInterface $input, OutputInterface $output): void {
 		if ($input->getOption('apply') !== true) {
 			$input->setOption('dry-run', true);
@@ -103,6 +105,7 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	protected function announce(MagicTableRun $run): void {
 		$run->output->writeln(
 			sprintf('<info>Giving stored objects without an organisation one%s</info>', $run->dryRunNote(words: ' (dry run)'))
@@ -119,6 +122,7 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
 		$scanned = $this->adoption->count(tableName: $target->tableName);
 		if ($scanned === 0) {
@@ -151,6 +155,7 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	protected function finish(MagicTableRun $run): int {
 		$run->output->writeln(
 			sprintf(

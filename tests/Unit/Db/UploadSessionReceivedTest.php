@@ -58,4 +58,14 @@ class UploadSessionReceivedTest extends TestCase {
 
 		$this->assertSame([1, 3], $session->receivedParts());
 	}//end testMarkedPartsReadBackAscending()
+
+	/**
+	 * A received list that is not a JSON array reads as no parts.
+	 *
+	 * @return void
+	 */
+	public function testAReceivedListThatIsNotAnArrayReadsAsNoParts(): void {
+		$this->assertSame([], UploadSession::fromRow(row: ['upload_id' => 'u-3', 'received' => '"3"'])->receivedParts());
+		$this->assertSame([], UploadSession::fromRow(row: ['upload_id' => 'u-4', 'received' => 'not json'])->receivedParts());
+	}//end testAReceivedListThatIsNotAnArrayReadsAsNoParts()
 }//end class

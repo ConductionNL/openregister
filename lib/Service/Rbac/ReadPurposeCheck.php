@@ -56,6 +56,7 @@ final class ReadPurposeCheck implements ReadPurposeCheckInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function enforce(?RegisterInterface $register, ?SchemaInterface $schema): ?string {
 		$stored = self::stored(register: $register, schema: $schema);
 		if ($stored === null) {
@@ -75,6 +76,7 @@ final class ReadPurposeCheck implements ReadPurposeCheckInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function allows(?RegisterInterface $register, ?SchemaInterface $schema): bool {
 		$stored = self::stored(register: $register, schema: $schema);
 		if ($stored === null) {

@@ -18,7 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Contacts;
 
 use OCA\OpenRegister\Contacts\ContactsMenuProvider;
 use OCA\OpenRegister\Service\ContactMatchingService;
-use OCA\OpenRegister\Service\DeepLinkRegistryService;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\Contacts\ContactsMenu\IActionFactory;
 use OCP\Contacts\ContactsMenu\IEntry;
 use OCP\Contacts\ContactsMenu\ILinkAction;
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Contacts\Support\ContactsMenuPlatform;
 class ContactsMenuProviderTest extends TestCase {
 
 	private ContactMatchingService&MockObject $matchingService;
-	private DeepLinkRegistryService&MockObject $deepLinkRegistry;
+	private AppDeepLinksInterface&MockObject $deepLinkRegistry;
 	private IActionFactory&MockObject $actionFactory;
 	private IURLGenerator&MockObject $urlGenerator;
 	private IL10N&MockObject $l10n;
@@ -48,7 +48,7 @@ class ContactsMenuProviderTest extends TestCase {
 		parent::setUp();
 
 		$this->matchingService = $this->createMock(ContactMatchingService::class);
-		$this->deepLinkRegistry = $this->createMock(DeepLinkRegistryService::class);
+		$this->deepLinkRegistry = $this->createMock(AppDeepLinksInterface::class);
 		$this->actionFactory = $this->createMock(IActionFactory::class);
 		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->l10n = $this->createMock(IL10N::class);

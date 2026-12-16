@@ -239,4 +239,34 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 
 		return new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($schemaMapper, $this->createMock(LoggerInterface::class)));
 	}//end makeArchivalGuard()
+
+	/**
+	 * A register lookup that throws while mapping magic tables is logged and leaves the
+	 * schema without a register, so a cascade target outside the owner register is unresolved.
+	 *
+	 * @return void
+	 */
+	public function testCascadePropertyTableLogsAndYieldsNullWhenRegisterMapFails(): void {
+		$target = new Schema();
+		$target->setId(77);
+		$this->schemaMapper->method('findAll')->willReturn([$target]);
+		$this->registerMapper->method('findAll')->willThrowException(new \RuntimeException('db gone'));
+
+		$logged = [];
+		$this->logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		$ownerRegister = new \OCA\OpenRegister\Db\Register();
+		$ownerRegister->setSchemas([5]);
+		$owner = new \OCA\OpenRegister\Db\RegisterSchema(register: $ownerRegister, schema: new Schema());
+
+		$this->assertNull($this->service->cascadePropertyTable(property: ['$ref' => '77'], owner: $owner));
+		$this->assertContains(
+			['[ReferentialIntegrity] Failed to build schema-register map', ['error' => 'db gone']],
+			$logged
+		);
+	}//end testCascadePropertyTableLogsAndYieldsNullWhenRegisterMapFails()
 }

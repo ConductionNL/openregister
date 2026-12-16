@@ -27,20 +27,20 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\CalendarLinkService;
-use OCA\OpenRegister\Service\Flow\FlowRegistrar;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\Integration\Providers\CalendarProviderServices;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 /**
- * Processes binds the port to the calendar event service, which keeps its existing contract.
+ * Integrations binds the port to its own calendar event service, which keeps its existing contract.
  */
 final class ObjectCalendarLinkBindingTest extends TestCase {
 
-	public function testProcessesBindsThePortToTheCalendarEventService(): void {
-		$this->assertSame(CalendarEventService::class, FlowWiring::BINDINGS[ObjectCalendarLinkInterface::class]);
-		$this->assertSame(FlowWiring::BINDINGS, FlowRegistrar::BINDINGS);
+	public function testIntegrationsBindsThePortToTheCalendarEventService(): void {
+		$this->assertSame(CalendarEventService::class, IntegrationWiring::BINDINGS[ObjectCalendarLinkInterface::class]);
+		$this->assertArrayNotHasKey(ObjectCalendarLinkInterface::class, FlowWiring::BINDINGS);
 	}
 
 	public function testTheCalendarEventServiceAnswersBothContracts(): void {

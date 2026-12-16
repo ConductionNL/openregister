@@ -63,6 +63,7 @@ class Version1Date20261106120000 extends TargetedMigrationStep {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function beforeTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		/*
 		 * @var ISchemaWrapper $schema

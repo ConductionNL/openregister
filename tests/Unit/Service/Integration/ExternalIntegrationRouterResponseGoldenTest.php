@@ -58,6 +58,7 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
  * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class ExternalIntegrationRouterResponseGoldenTest extends TestCase {
 

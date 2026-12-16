@@ -103,6 +103,7 @@ final class SearchTermParser implements SearchTermParserInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function needsParsing(string $term): bool {
 		foreach (['(', ')', '"', '*'] as $marker) {
 			if (str_contains($term, $marker) === true) {
@@ -124,6 +125,7 @@ final class SearchTermParser implements SearchTermParserInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function parse(string $term): SearchTermNode {
 		$stream = new SearchTokenStream(tokens: $this->tokenize(term: $term), term: $term);
 		if (empty($stream->tokens) === true) {

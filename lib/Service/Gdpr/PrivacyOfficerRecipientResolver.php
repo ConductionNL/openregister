@@ -81,8 +81,9 @@ class PrivacyOfficerRecipientResolver implements RecipientResolverInterface {
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Breach notifies handler and privacy officer)
 	 */
+	#[\Override]
 	public function resolve(ObjectEntity $object, array $context): array {
-		$case = ($object->getObject() ?? []);
+		$case = $object->getObject();
 
 		// Notification dispatch may run from a user write OR a system sweep;
 		// resolve the pack system-scoped so both paths see the same pack.

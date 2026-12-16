@@ -67,7 +67,7 @@ class ExampleSetDeckCardsBehaviourTest extends TestCase {
 			[
 				[ExampleSetDeckStore::class, $this->store],
 				[ObjectOperationsInterface::class, $this->objects],
-				[DeckLinkMapperInterface::class, $this->links],
+				[\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface::class, new \OCA\OpenRegister\Service\ObjectLinkSeeds($this->createMock(\OCA\OpenRegister\Db\EmailLinkMapperInterface::class), $this->links, $this->createMock(\OCA\OpenRegister\Db\TalkLinkMapperInterface::class), $this->createMock(\OCA\OpenRegister\Db\CalendarLinkMapperInterface::class))],
 				[IUserManager::class, $this->users],
 			]
 		);

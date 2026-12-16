@@ -95,6 +95,7 @@ class PartyMergeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectsMergedEvent === false) {
 			return;

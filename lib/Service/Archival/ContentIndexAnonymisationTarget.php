@@ -60,6 +60,7 @@ final class ContentIndexAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'the content search index';
 	}//end name()
@@ -76,6 +77,7 @@ final class ContentIndexAnonymisationTarget implements AnonymisationTarget {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) AnonymisationTarget declares the plan; this
 	 *     target works on the chunks of the object it was built for.
 	 */
+	#[\Override]
 	public function prepare(AnonymisationPlan $plan): void {
 		$this->chunks->findBySource(sourceType: self::SOURCE_TYPE, sourceId: $this->objectId);
 	}//end prepare()
@@ -92,6 +94,7 @@ final class ContentIndexAnonymisationTarget implements AnonymisationTarget {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) AnonymisationTarget declares the plan; this
 	 *     target drops every chunk of the object it was built for.
 	 */
+	#[\Override]
 	public function apply(AnonymisationPlan $plan): void {
 		$this->chunks->deleteBySource(sourceType: self::SOURCE_TYPE, sourceId: $this->objectId);
 	}//end apply()

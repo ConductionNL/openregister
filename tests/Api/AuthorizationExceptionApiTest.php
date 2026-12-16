@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Api;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
-use OCP\Test\TestCase;
+use PHPUnit\Framework\TestCase;
 
 /**
  * API test class for the authorization exception system

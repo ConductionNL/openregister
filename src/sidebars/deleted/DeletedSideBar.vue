@@ -105,11 +105,7 @@ import {
 </template>
 
 <script>
-import {
-	NcAppSidebar,
-	NcDateTimePickerNative,
-	NcLoadingIcon,
-} from '@nextcloud/vue'
+import { NcAppSidebar, NcDateTimePickerNative, NcLoadingIcon } from '@nextcloud/vue'
 import AccountCircle from 'vue-material-design-icons/AccountCircle.vue'
 import CountListItem from '../../components/shared/CountListItem.vue'
 import SidebarStatCard from '../../components/shared/SidebarStatCard.vue'
@@ -206,7 +202,9 @@ export default {
 		this.loadStatistics()
 		this.loadTopDeleters()
 		await Promise.all([
-			registerStore.registerList.length ? null : registerStore.refreshRegisterList(),
+			registerStore.registerList.length
+				? null
+				: registerStore.refreshRegisterList(),
 			schemaStore.schemaList.length ? null : schemaStore.refreshSchemaList(),
 		])
 
@@ -227,7 +225,13 @@ export default {
 		 * @return {string} The label
 		 */
 		deletionsLabel(count) {
-			return n('openregister', '{count} deletion', '{count} deletions', count, { count })
+			return n(
+				'openregister',
+				'{count} deletion',
+				'{count} deletions',
+				count,
+				{ count },
+			)
 		},
 
 		/**

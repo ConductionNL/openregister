@@ -27,28 +27,24 @@ reference), or `provenance` (engine-filled source pointer), an optional
 
 #### Scenario: Valid handoff declaration is accepted
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffAnnotationValidatorTest.php
 
 - **WHEN** a schema is saved with a handoff entry declaring `targetSemanticType: "https://openregister.app/ns#Case"`, a mapping using only the five expression kinds, and `onSuccess.set: { "status": "handed-off" }`
 - **THEN** schema-save validation SHALL accept the schema and the handoff becomes available on that schema's objects
 
 #### Scenario: Unknown mapping expression kind is rejected
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffAnnotationValidatorTest.php
 
 - **WHEN** a schema is saved with a mapping value using an expression kind outside `[from, const, template, semanticRef, provenance]`
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-mapping-expression` error naming the offending field
 
 #### Scenario: Target kind URI is malformed
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffAnnotationValidatorTest.php
 
 - **WHEN** a handoff entry declares a `targetSemanticType` that is not an absolute URI
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-target-type` error
 
 #### Scenario: `onSuccess.set` names a property missing from the source schema
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffAnnotationValidatorTest.php
 
 - **WHEN** a handoff entry declares `onSuccess.set` for a property the source schema does not define
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-success-update` error
@@ -64,21 +60,18 @@ emitting schema never names a concrete target property.
 
 #### Scenario: Implementer binds all mandatory contract fields
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffContractBindingValidatorTest.php
 
 - **WHEN** a schema declaring `implements: ["https://openregister.app/ns#Case"]` is saved with a `handoffContract` binding covering every mandatory `ns#Case` contract field
 - **THEN** schema-save validation SHALL accept it and the schema becomes a resolvable handoff provider for `ns#Case`
 
 #### Scenario: Implementer omits a mandatory contract field
 
-@e2e exclude schema-save validator behaviour — covered by PHPUnit tests/Unit/Service/Handoff/HandoffContractBindingValidatorTest.php
 
 - **WHEN** a schema declares `implements` for a kind but its `handoffContract` binding omits a mandatory field of that kind's contract
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-contract-incomplete` error listing the missing fields
 
 #### Scenario: A case handoff can name the case type
 
-@e2e exclude contract field set — covered by PHPUnit tests/Unit/Service/Handoff/HandoffKindContractsTest.php
 
 - **GIVEN** the `ns#Case` contract lists `caseType` as an optional field, next to `requester` and `priority`
 - **WHEN** an emitting schema maps a source property to `caseType` and the implementer binds `caseType` to its own case-type property
@@ -111,7 +104,6 @@ atomic: a handoff either fully happens or leaves no partial state.
 
 #### Scenario: Caller lacks create permission on the target schema
 
-@e2e exclude RBAC refusal covered by PHPUnit HandoffServiceTest::testCreateRefusalHappensBeforeAnyWrite + the Newman auth cases
 
 - **WHEN** a user triggers a handoff but OR RBAC denies create on the resolved implementing schema
 - **THEN** the engine SHALL refuse with a permission error and SHALL NOT escalate privileges to complete the conversion
@@ -144,6 +136,38 @@ source object SHALL remain fully functional standalone in both modes.
 
 - **WHEN** the only schema implementing the target kind belongs to a disabled app
 - **THEN** the resolver treats it as no provider (per shipped `SemanticTypeResolver` behaviour) and the degradation scenarios above apply
+
+### Requirement: An unattended handoff runs as the app that declared it
+
+An automated intake without a user (an inbound webhook, a connector adapter)
+SHALL be able to complete a declared handoff by running it as the app the
+handoff entry names, through `HandoffService::executeAsApp()`. The run SHALL
+happen only inside `ObjectService::runForOrganisationAsApp($appId, ...)`, which
+no request can open, and only when three explicit opt-ins hold: the handoff
+entry declares `"unattended": {"app": "<appId>"}`, the source schema's `read`
+and `update` rules name `app:<appId>`, and the provider schema's `create` rule
+names `app:<appId>`. The system scope SHALL NOT be used, the organisation filter
+SHALL always apply, a missing provider SHALL answer provider-unavailable (an
+unattended run is never parked) and both handoff audit rows SHALL carry the
+actor `app:<appId>`. Delete is never admitted for an app.
+
+#### Scenario: The declared app completes the handoff
+
+- **WHEN** an intake adapter, acting for organisation X as app `openconnector`, executes `request-to-case` on a request whose entry declares `unattended: {"app": "openconnector"}`, and the request and case schemas name `app:openconnector` in their `read`/`update` and `create` rules
+- **THEN** the case is created, the request gets its `onSuccess` status, and both `handoff.executed` audit rows record the actor `app:openconnector`
+- @e2e exclude an unattended run by an intake app inside ObjectService::runForOrganisationAsApp(), with no user and no screen; asserted by HandoffServiceTest::testTheDeclaredAppRunsTheHandoffAndIsAudited
+
+#### Scenario: An entry that does not name the app is refused
+
+- **WHEN** the same adapter executes a handoff whose entry has no `unattended` block, or names another app
+- **THEN** the run is refused with a not-authorized error before anything is written
+- @e2e exclude an unattended run by an intake app inside ObjectService::runForOrganisationAsApp(), with no user and no screen; asserted by HandoffServiceTest::testUnattendedRunOfAnEntryThatDoesNotNameTheAppIsRefused and HandoffServiceTest::testUnattendedRunAsAnotherAppIsRefused
+
+#### Scenario: Outside the app scope nothing runs
+
+- **WHEN** `executeAsApp()` is called outside `ObjectService::runForOrganisationAsApp()`, or inside it for another app
+- **THEN** the run is refused before the source is read
+- @e2e exclude an unattended run by an intake app inside ObjectService::runForOrganisationAsApp(), with no user and no screen; asserted by HandoffServiceTest::testUnattendedRunOutsideAnAppScopeIsRefused and HandoffServiceTest::testUnattendedRunAsAnotherAppIsRefused
 
 ### Requirement: ADR-041 event emission on handoff execution
 
@@ -184,15 +208,16 @@ posture and per-object authorization (ADR-005, ADR-016, ADR-029).
 
 - **WHEN** the availability endpoint is called for a `request` object while procest's `case` schema implements `ns#Case`
 - **THEN** the response lists `request-to-case` as available, naming the resolved provider schema
+- @e2e exclude a REST answer with no screen of its own (the object page reads it; its rendering is the hide/queue scenarios); asserted by HandoffServiceTest::testListAvailabilityReportsAvailableProvider
 
 #### Scenario: Availability endpoint without provider
 
 - **WHEN** the availability endpoint is called while no schema implements the target kind
 - **THEN** the response lists the handoff as unavailable with a machine-readable reason code suitable for the "provider not installed" UI copy
+- @e2e exclude a REST answer with no screen of its own (the object page reads it; its rendering is the hide/queue scenarios); asserted by HandoffServiceTest::testListAvailabilityReportsUnavailableProvider
 
 #### Scenario: Execute endpoint on an object whose schema declares no handoffs
 
-@e2e exclude API error-shape case — covered by the Newman collection tests/integration/openregister-handoff.postman_collection.json + PHPUnit HandoffServiceTest::testExecuteNotDeclared
 
 - **WHEN** the execute endpoint is called with a handoff id on an object whose schema declares no `x-openregister-handoff` entries
 - **THEN** the endpoint returns a `handoff-not-declared` client error and performs no writes

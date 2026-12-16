@@ -18,7 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -26,7 +27,9 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup;
+use OCA\OpenRegister\Service\AvgRetentionObjects;
 use OCA\OpenRegister\Service\AvgRetentionService;
+use OCA\OpenRegister\Service\AvgRetentionSources;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
@@ -45,9 +48,16 @@ class AvgRetentionPassGoldenTest extends TestCase {
 	/**
 	 * Object mapper the pass writes its soft deletes through.
 	 *
-	 * @var MagicMapper&MockObject
+	 * @var ObjectReaderInterface&MockObject
 	 */
-	private MagicMapper&MockObject $objectMapper;
+	private ObjectReaderInterface&MockObject $objects;
+
+	/**
+	 * Object mapper the pass writes its soft deletes through.
+	 *
+	 * @var ObjectWriterInterface&MockObject
+	 */
+	private ObjectWriterInterface&MockObject $writer;
 
 	/**
 	 * Build a service over one activity and one overdue candidate.
@@ -91,8 +101,9 @@ class AvgRetentionPassGoldenTest extends TestCase {
 		$candidate->setRegister('1');
 		$candidate->setSchema('klacht');
 		$candidate->setRetention($retention);
-		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->objectMapper->method('find')->willReturn($candidate);
+		$this->objects = $this->createMock(ObjectReaderInterface::class);
+		$this->writer  = $this->createMock(ObjectWriterInterface::class);
+		$this->objects->method('findUnscoped')->willReturn($candidate);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
@@ -107,11 +118,9 @@ class AvgRetentionPassGoldenTest extends TestCase {
 		$guard = new ArchivalRetentionGuard(new ArchivalSchemaLookup($schemaMapper, $this->createMock(LoggerInterface::class)));
 
 		return new AvgRetentionService(
-			$db,
-			$activityMapper,
-			$this->objectMapper,
-			$this->createMock(LoggerInterface::class),
-			$guard
+			new AvgRetentionSources($db, $activityMapper),
+			new AvgRetentionObjects($this->objects, $guard, $this->writer),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -122,7 +131,7 @@ class AvgRetentionPassGoldenTest extends TestCase {
 	 */
 	public function testADryRunMatchesWithoutErasing(): void {
 		$service = $this->service('P1Y', []);
-		$this->objectMapper->expects($this->never())->method('update');
+		$this->writer->expects($this->never())->method('update');
 
 		$summary = $service->runRetentionPass(true);
 
@@ -155,7 +164,7 @@ class AvgRetentionPassGoldenTest extends TestCase {
 	 */
 	public function testARealRunReportsTheActivity(): void {
 		$service = $this->service('P1Y', []);
-		$this->objectMapper->expects($this->once())->method('update');
+		$this->writer->expects($this->once())->method('update');
 
 		$summary = $service->runRetentionPass(false);
 
@@ -174,7 +183,7 @@ class AvgRetentionPassGoldenTest extends TestCase {
 	public function testAnActivityWithoutAUsableRetentionPeriodIsSkipped(): void {
 		foreach (['', 'ten years'] as $period) {
 			$service = $this->service($period, []);
-			$this->objectMapper->expects($this->never())->method('update');
+			$this->writer->expects($this->never())->method('update');
 
 			$summary = $service->runRetentionPass(false);
 

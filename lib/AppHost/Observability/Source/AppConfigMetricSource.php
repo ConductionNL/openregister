@@ -54,6 +54,7 @@ class AppConfigMetricSource implements MetricSourceInterface {
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.4
 	 */
+	#[\Override]
 	public function kind(): string {
 		return 'appConfig';
 	}//end kind()
@@ -68,6 +69,7 @@ class AppConfigMetricSource implements MetricSourceInterface {
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.4
 	 */
+	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		$key = (string)$descriptor->source['key'];
 		$help = $descriptor->help ?? sprintf('App config value for %s', $key);

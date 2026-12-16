@@ -161,7 +161,12 @@
 									v-if="decidedElsewhere(relation)"
 									class="relationDecidedElsewhere"
 									data-testid="relation-decided-elsewhere">
-									{{ t('openregister', 'Decided by another reviewer') }}
+									{{
+										t(
+											'openregister',
+											'Decided by another reviewer',
+										)
+									}}
 								</span>
 								<span
 									v-if="capacityLine(relation)"
@@ -196,7 +201,9 @@
 									:disabled="confirmingCapacity === relation.id"
 									@click="confirmRelationCapacity(relation)">
 									<template #icon>
-										<NcLoadingIcon v-if="confirmingCapacity === relation.id" :size="20" />
+										<NcLoadingIcon
+											v-if="confirmingCapacity === relation.id"
+											:size="20" />
 										<CheckCircleOutline v-else :size="20" />
 									</template>
 									{{ t('openregister', 'Confirm capacity') }}
@@ -233,7 +240,11 @@ import TextBoxOutline from 'vue-material-design-icons/TextBoxOutline.vue'
 import ListActionsBar from '../../components/shared/ListActionsBar.vue'
 import EntityStatsTable from './EntityStatsTable.vue'
 import { displayDateTime } from '../../services/displayDateTime.js'
-import { canConfirmCapacity, capacityLine, confirmCapacity } from '../../services/entityCapacity.js'
+import {
+	canConfirmCapacity,
+	capacityLine,
+	confirmCapacity,
+} from '../../services/entityCapacity.js'
 import { refreshAction } from '../../services/menuActions.js'
 
 /**
@@ -332,8 +343,10 @@ export default {
 			this.confirmingCapacity = relation.id
 			try {
 				const answer = await confirmCapacity(relation)
-				this.relations = this.relations.map(
-					(candidate) => (candidate.id === relation.id ? { ...candidate, ...answer } : candidate),
+				this.relations = this.relations.map((candidate) =>
+					candidate.id === relation.id
+						? { ...candidate, ...answer }
+						: candidate,
 				)
 			} catch (error) {
 				showError(
@@ -395,8 +408,7 @@ export default {
 				this.relations = data.relations || []
 			} else {
 				this.error =
-					data.message
-					|| t('openregister', 'Failed to load entity')
+					data.message || t('openregister', 'Failed to load entity')
 			}
 		},
 

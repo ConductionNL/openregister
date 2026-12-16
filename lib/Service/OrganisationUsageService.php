@@ -30,6 +30,7 @@ use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSizeTotalsInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,7 +41,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/organisation-usage-measured/spec.md
  */
-class OrganisationUsageService implements OrganisationUsageServiceInterface {
+class OrganisationUsageService implements OrganisationUsageServiceInterface, OrganisationObjectCountInterface {
 	/**
 	 * Constructor.
 	 *
@@ -79,6 +80,7 @@ class OrganisationUsageService implements OrganisationUsageServiceInterface {
 	 * @spec openspec/specs/organisation-usage-measured/spec.md
 	 * @spec openspec/specs/organisation-quota/spec.md#requirement-an-organisation-quota-limits-its-users-and-its-objects
 	 */
+	#[\Override]
 	public function measure(Organisation $organisation): array {
 		return [
 			'storage' => $this->measureStorage(organisation: $organisation),
@@ -157,6 +159,22 @@ class OrganisationUsageService implements OrganisationUsageServiceInterface {
 
 		return $this->catalog->tables()->countObjectsByOrganisation(organisationUuid: $uuid, schemaIds: $schemaIds);
 	}//end countQuotaObjects()
+
+	/**
+	 * Count the live objects in any register that belong to the organisation.
+	 *
+	 * @param string $organisationUuid The organisation's uuid.
+	 *
+	 * @return int The count.
+	 *
+	 * @throws Exception When the objects cannot be counted.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	#[\Override]
+	public function countOrganisationObjects(string $organisationUuid): int {
+		return $this->catalog->tables()->countObjectsByOrganisation(organisationUuid: $organisationUuid);
+	}//end countOrganisationObjects()
 
 	/**
 	 * The log context of a figure that could not be measured; the figure is null, never 0.

@@ -70,6 +70,7 @@ class ImportFormsRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister forms register (forms register + form and journey schemas)';
 	}//end getName()

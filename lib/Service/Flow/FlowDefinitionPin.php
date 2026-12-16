@@ -122,6 +122,7 @@ class FlowDefinitionPin implements FlowDefinitionPinInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function pin(array $flow, string $flowId): ?string {
 		$canonical = $this->canonicalise(flow: $flow);
 		if ($canonical === null) {

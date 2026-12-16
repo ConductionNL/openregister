@@ -124,7 +124,9 @@ function mockStub(name) {
 	}
 }
 
-const { dashboardStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { dashboardStore, registerStore, schemaStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * Totals the way the dashboard store lists them.
@@ -171,10 +173,16 @@ async function mountWith(state) {
 	dashboardStore.loading = state.loading
 	dashboardStore.registers = state.registers
 	// The store's totals getters: the entry from the register list.
-	dashboardStore.getSystemTotals = state.registers.find((register) => register.title === 'System Totals')
-	dashboardStore.getOrphanedItems = state.registers.find((register) => register.title === 'Orphaned Items')
+	dashboardStore.getSystemTotals = state.registers.find(
+		(register) => register.title === 'System Totals',
+	)
+	dashboardStore.getOrphanedItems = state.registers.find(
+		(register) => register.title === 'Orphaned Items',
+	)
 	globalThis.mockStoreLog.length = 0
-	const wrapper = mount(DashboardSideBar)
+	// The body is built once the sidebar has been open (bodyBuilt); the golden
+	// records that body, so mount it as opened before.
+	const wrapper = mount(DashboardSideBar, { data: () => ({ opened: true }) })
 	await flushPromises()
 	return wrapper
 }
@@ -208,22 +216,35 @@ describe('DashboardSideBar golden', () => {
 	})
 
 	it('counts from the register and schema lists when only the totals are read', async () => {
-		const leading = (wrapper) => wrapper.findAll('table.statisticsTable')[0].findAll('tbody tr')
-			.slice(0, 2).map((row) => [row.find('th').text(), row.find('td').text()])
+		const leading = (wrapper) =>
+			wrapper
+				.findAll('table.statisticsTable')[0]
+				.findAll('tbody tr')
+				.slice(0, 2)
+				.map((row) => [row.find('th').text(), row.find('td').text()])
 		registerStore.registerList = [{}, {}, {}]
 		schemaStore.schemaList = [{}, {}, {}, {}, {}]
 		const wrapper = await mountWith({ loading: false, registers: [] })
 		dashboardStore.getSystemTotals = totals('System Totals', 7)
 		await flushPromises()
-		expect(leading(wrapper)).toEqual([['t:Registers', '3'], ['t:Schemas', '5']])
+		expect(leading(wrapper)).toEqual([
+			['t:Registers', '3'],
+			['t:Schemas', '5'],
+		])
 
 		registerStore.registerItem = { id: 1, schemas: [{}, {}] }
 		await flushPromises()
-		expect(leading(wrapper)).toEqual([['t:Registers', '1'], ['t:Schemas', '2']])
+		expect(leading(wrapper)).toEqual([
+			['t:Registers', '1'],
+			['t:Schemas', '2'],
+		])
 
 		schemaStore.schemaItem = { id: 9 }
 		await flushPromises()
-		expect(leading(wrapper)).toEqual([['t:Registers', '1'], ['t:Schemas', '1']])
+		expect(leading(wrapper)).toEqual([
+			['t:Registers', '1'],
+			['t:Schemas', '1'],
+		])
 		registerStore.registerItem = null
 		schemaStore.schemaItem = null
 		registerStore.registerList = []
@@ -240,5 +261,40 @@ describe('DashboardSideBar golden', () => {
 		})
 		expect(wrapper.findAll('table.statisticsTable')).toHaveLength(2)
 		expect(markup(wrapper)).toMatchSnapshot()
+	})
+})
+
+/**
+ * The sidebar starts closed; its Overview body is built from the first time
+ * it opens, and stays built after it closes again.
+ *
+ * @spec openspec/specs/dashboard-sidebar-default-state/spec.md#requirement-user-can-open-the-dashboard-sidebar-manually
+ */
+describe('DashboardSideBar builds its body when first opened', () => {
+	it('builds no scope filter or totals while it has not been open', async () => {
+		dashboardStore.loading = false
+		dashboardStore.registers = []
+		const wrapper = mount(DashboardSideBar)
+		await flushPromises()
+		expect(wrapper.vm.bodyBuilt).toBe(false)
+		expect(wrapper.find('.filterSection').exists()).toBe(false)
+		expect(wrapper.findAll('.sectionTitle')).toHaveLength(0)
+	})
+
+	it('builds the body when it opens and keeps it when it closes', async () => {
+		dashboardStore.loading = false
+		dashboardStore.registers = []
+		const wrapper = mount(DashboardSideBar)
+		await flushPromises()
+		// The toggle: NcAppSidebar emits update:open.
+		wrapper.findComponent({ name: 'NcAppSidebar' }).vm.$emit('update:open', true)
+		await flushPromises()
+		expect(wrapper.find('.filterSection').exists()).toBe(true)
+		expect(wrapper.findAll('.sectionTitle')).toHaveLength(2)
+		wrapper
+			.findComponent({ name: 'NcAppSidebar' })
+			.vm.$emit('update:open', false)
+		await flushPromises()
+		expect(wrapper.findAll('.sectionTitle')).toHaveLength(2)
 	})
 })

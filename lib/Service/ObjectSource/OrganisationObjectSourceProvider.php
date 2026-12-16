@@ -150,6 +150,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'organisation-source';
 	}//end getId()
@@ -163,6 +164,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()
@@ -186,6 +188,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return $this->findOrganisation(binding: $source->binding(), id: $id);
 	}//end find()
@@ -239,6 +242,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->listOrganisations(binding: $source->binding(), query: $query);
 	}//end findAll()
@@ -283,6 +287,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
+	#[\Override]
 	public function insert(SourcedTable $source, array $data): ObjectEntity {
 		$organisation = $this->createdOrganisation(data: $data);
 
@@ -338,6 +343,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
+	#[\Override]
 	public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
 		$organisation = $this->applyProjectedFields(organisation: $this->writableOrganisation(id: $id), data: $data);
 
@@ -409,6 +415,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-cannot-be-deleted-through-the-projection-req-orp-106
 	 */
+	#[\Override]
 	public function remove(SourcedTable $source, string $id): bool {
 		throw new RuntimeException(self::undeletableMessage(id: $id));
 	}//end remove()

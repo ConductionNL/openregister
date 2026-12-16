@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use Sabre\VObject\Component\VEvent;
 use OCA\OpenRegister\Calendar\RegisterCalendar;
 use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -223,7 +224,12 @@ class CalendarProviderIntegrationTest extends TestCase {
 	 * `objects` as a list of VEVENT property maps where each property is
 	 * `[value, params]`. Concretely: `$event['objects'][0]['SUMMARY'][0]`.
 	 */
-	private function extractSummary(array $event): ?string {
+	private function extractSummary(array|VEvent $event): ?string {
+		if ($event instanceof VEvent) {
+			// search() returns Sabre VEVENT components (VeventComponents) since the
+			// AppCalendar shape change; the SUMMARY is a property on the event.
+			return isset($event->SUMMARY) === true ? (string)$event->SUMMARY : null;
+		}
 		if (isset($event['summary']) === true) {
 			return (string)$event['summary'];
 		}

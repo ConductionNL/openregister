@@ -55,6 +55,7 @@ use Throwable;
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(NotAuthorizedException::class)]
 final class FederationControllerShareManagementTest extends TestCase {
 	/** @var FederationShareService&MockObject */
 	private FederationShareService $shares;

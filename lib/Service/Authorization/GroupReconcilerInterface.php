@@ -39,5 +39,6 @@ interface GroupReconcilerInterface extends DeclaredGroupsReconcileInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function reconcile(): array;
 }//end interface

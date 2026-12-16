@@ -50,10 +50,15 @@ async function readStore(): Promise<DocumentStore> {
 		},
 	})
 	const response = await api.get(FILE_SETTINGS)
-	expect(response.status(), 'the file settings must answer an administrator').toBe(200)
+	expect(response.status(), 'the file settings must answer an administrator').toBe(
+		200,
+	)
 	const body = await response.json()
 	await api.dispose()
-	expect(body.documentStore, 'the file settings must report the document store').toBeTruthy()
+	expect(
+		body.documentStore,
+		'the file settings must report the document store',
+	).toBeTruthy()
 
 	return body.documentStore as DocumentStore
 }
@@ -62,22 +67,31 @@ test.describe('document store — the administrator reads where documents live',
 	test.use({ storageState: STORAGE_STATE })
 	test.describe.configure({ timeout: 120_000 })
 
-	test('the settings page shows the root, the storage and whether it is separate', async ({ page }) => {
+	test('the settings page shows the root, the storage and whether it is separate', async ({
+		page,
+	}) => {
 		const store = await readStore()
 		// The scenario's GIVEN: the default root on the instance's primary storage.
 		expect(store.root, 'the default root').toBe('Open Registers')
 		expect(store.separate, 'on the primary storage').toBe(false)
 
-		await page.goto(ADMIN_SETTINGS, { waitUntil: 'domcontentloaded', timeout: 60_000 })
+		await page.goto(ADMIN_SETTINGS, {
+			waitUntil: 'domcontentloaded',
+			timeout: 60_000,
+		})
 
 		const block = page.locator('.document-store-status').first()
-		await expect(block, 'the document store block must render').toBeVisible({ timeout: 45_000 })
+		await expect(block, 'the document store block must render').toBeVisible({
+			timeout: 45_000,
+		})
 
 		const values = block.locator('dd')
 		await expect(values.nth(0), 'the root folder').toHaveText(store.root)
 		await expect(values.nth(1), 'the storage type').toContainText(store.backend)
 		await expect(values.nth(2), 'the storage').toHaveText(store.storageId)
 		await expect(values.nth(3), 'the mount point').toHaveText(store.mountPoint)
-		await expect(values.nth(4), 'whether the store is separate').not.toHaveText('')
+		await expect(values.nth(4), 'whether the store is separate').not.toHaveText(
+			'',
+		)
 	})
 })

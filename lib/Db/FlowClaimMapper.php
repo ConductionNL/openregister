@@ -68,6 +68,7 @@ class FlowClaimMapper extends QBMapper implements FlowClaimMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
+	#[\Override]
 	public function insertOrRefuse(FlowClaim $claim): bool {
 		try {
 			$this->insert(entity: $claim);
@@ -90,6 +91,7 @@ class FlowClaimMapper extends QBMapper implements FlowClaimMapperInterface {
 	 *
 	 * @return int Rows deleted.
 	 */
+	#[\Override]
 	public function release(string $runUuid, array $places): int {
 		if ($places === []) {
 			return 0;
@@ -111,6 +113,7 @@ class FlowClaimMapper extends QBMapper implements FlowClaimMapperInterface {
 	 *
 	 * @return int Rows deleted.
 	 */
+	#[\Override]
 	public function releaseByOwner(string $runUuid, string $owner): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -127,6 +130,7 @@ class FlowClaimMapper extends QBMapper implements FlowClaimMapperInterface {
 	 *
 	 * @return int Claims held.
 	 */
+	#[\Override]
 	public function countHeldForRun(string $runUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('id', 'held'))
@@ -147,6 +151,7 @@ class FlowClaimMapper extends QBMapper implements FlowClaimMapperInterface {
 	 *
 	 * @return int Claims held.
 	 */
+	#[\Override]
 	public function countHeldByOwner(string $owner): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('id', 'held'))
@@ -167,6 +172,7 @@ class FlowClaimMapper extends QBMapper implements FlowClaimMapperInterface {
 	 *
 	 * @return array<int, FlowClaim> The claims.
 	 */
+	#[\Override]
 	public function findByRun(string $runUuid): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'run_uuid', value: $runUuid));
 		$qb->orderBy('place', 'ASC');
@@ -184,6 +190,7 @@ class FlowClaimMapper extends QBMapper implements FlowClaimMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
 	 */
+	#[\Override]
 	public function findOlderThan(DateTime $before, int $limit = 25): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

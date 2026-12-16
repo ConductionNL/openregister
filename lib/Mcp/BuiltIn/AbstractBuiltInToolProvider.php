@@ -46,6 +46,7 @@ abstract class AbstractBuiltInToolProvider implements IMcpToolProvider {
 	 *
 	 * @return string Always "openregister"
 	 */
+	#[\Override]
 	public function getAppId(): string {
 		return 'openregister';
 	}//end getAppId()
@@ -55,6 +56,7 @@ abstract class AbstractBuiltInToolProvider implements IMcpToolProvider {
 	 *
 	 * @return list<array{id: string, name: string, description: string, inputSchema: array}>
 	 */
+	#[\Override]
 	public function getTools(): array {
 		return static::TOOLS;
 	}//end getTools()

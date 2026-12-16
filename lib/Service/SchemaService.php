@@ -29,7 +29,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\SchemaExplorationInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -244,11 +244,11 @@ class SchemaService implements SchemaExplorationInterface {
 	/**
 	 * SchemaService constructor
 	 *
-	 * @param SchemaCatalogInterface $catalog The schema mapper (schema operations) and the magic mapper (object queries).
+	 * @param RegisterSchemaCatalogInterface $catalog The schema mapper (schema operations) and the magic mapper (object queries).
 	 * @param LoggerInterface        $logger  Logger for debugging and monitoring.
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -274,6 +274,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
+	#[\Override]
 	public function exploreSchemaProperties(int $schemaId): array {
 		$schema = $this->findSchemaToExplore(schemaId: $schemaId);
 		$objects = $this->sampleObjectsToExplore(schemaId: $schemaId);
@@ -1671,13 +1672,14 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @return array{0: string, 1: array}|null The issue and suggestion, or null.
 	 */
 	private function maxLengthFinding(array $currentConfig, array $analysis): ?array {
-		if (($analysis['max_length'] ?? null) === null || ($analysis['max_length'] > 0) === false) {
+		// A missing max_length compares as not above zero, so it yields no finding.
+		$observedMax = ($analysis['max_length'] ?? null);
+		if (($observedMax > 0) === false) {
 			return null;
 		}
 
-		$observedMax = $analysis['max_length'];
 		$currentMaxLength = $currentConfig['maxLength'] ?? null;
-		if ($currentMaxLength === null || $currentMaxLength === 0) {
+		if (self::isUnsetMaxLength(maxLength: $currentMaxLength) === true) {
 			return $this->missingMaxLengthFinding(observedMax: $observedMax);
 		}
 
@@ -1740,13 +1742,45 @@ class SchemaService implements SchemaExplorationInterface {
 	 */
 	private function formatFinding(array $currentConfig, array $analysis): ?array {
 		$detected = $analysis['detected_format'] ?? null;
-		$currentFormat = $currentConfig['format'] ?? null;
-		if ($detected === null || $detected === '' || ($currentFormat !== null && $currentFormat !== '')) {
+		if (self::isBlank(value: $detected) === true || self::isBlank(value: $currentConfig['format'] ?? null) === false) {
 			return null;
 		}
 
 		return self::missingFormat(detected: $detected);
 	}//end formatFinding()
+
+	/**
+	 * Whether a value is absent: null or the empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True when blank.
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || $value === '';
+	}//end isBlank()
+
+	/**
+	 * Whether a maxLength is unset: null or zero.
+	 *
+	 * @param mixed $maxLength The schema's maxLength.
+	 *
+	 * @return bool True when unset.
+	 */
+	private static function isUnsetMaxLength(mixed $maxLength): bool {
+		return $maxLength === null || $maxLength === 0;
+	}//end isUnsetMaxLength()
+
+	/**
+	 * Whether a numeric bound is unset: null or false.
+	 *
+	 * @param mixed $bound The schema's bound.
+	 *
+	 * @return bool True when unset.
+	 */
+	private static function isUnsetBound(mixed $bound): bool {
+		return $bound === null || $bound === false;
+	}//end isUnsetBound()
 
 	/**
 	 * The finding of a schema without a format for values that follow one.
@@ -1841,11 +1875,16 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @return array{0: string, 1: array}|null The issue and suggestion, or null.
 	 */
 	private function minimumFinding(mixed $currentMin, array $range): ?array {
-		if (($currentMin === null || $currentMin === false) && $range['min'] !== $range['max']) {
+		if (self::isUnsetBound(bound: $currentMin) === true) {
+			// A constant observed value gives no range to suggest a bound from.
+			if ($range['min'] === $range['max']) {
+				return null;
+			}
+
 			return self::missingMinimum(range: $range);
 		}
 
-		if ($currentMin === null || $currentMin === false || ($currentMin > $range['min']) === false) {
+		if (($currentMin > $range['min']) === false) {
 			return null;
 		}
 
@@ -1902,23 +1941,51 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @return array{0: string, 1: array}|null The issue and suggestion, or null.
 	 */
 	private function maximumFinding(mixed $currentMax, array $range): ?array {
-		if (($currentMax === null || $currentMax === false) && $range['min'] !== $range['max']) {
-			return [
-				'missing_maximum',
-				[
-					'type' => 'constraint',
-					'field' => 'maximum',
-					'current' => 'unlimited',
-					'recommended' => $range['max'],
-					'description' => "Observed range ends at {$range['max']}",
-				],
-			];
+		if (self::isUnsetBound(bound: $currentMax) === true) {
+			// A constant observed value gives no range to suggest a bound from.
+			if ($range['min'] === $range['max']) {
+				return null;
+			}
+
+			return self::missingMaximum(range: $range);
 		}
 
-		if ($currentMax === null || $currentMax === false || ($currentMax < $range['max']) === false) {
+		if (($currentMax < $range['max']) === false) {
 			return null;
 		}
 
+		return self::maximumTooLow(currentMax: $currentMax, range: $range);
+	}//end maximumFinding()
+
+	/**
+	 * The finding of a schema without a maximum for a range that varies.
+	 *
+	 * @param array $range The observed numeric range.
+	 *
+	 * @return array
+	 */
+	private static function missingMaximum(array $range): array {
+		return [
+			'missing_maximum',
+			[
+				'type' => 'constraint',
+				'field' => 'maximum',
+				'current' => 'unlimited',
+				'recommended' => $range['max'],
+				'description' => "Observed range ends at {$range['max']}",
+			],
+		];
+	}//end missingMaximum()
+
+	/**
+	 * The finding of a schema maximum below the highest value observed.
+	 *
+	 * @param mixed $currentMax The schema's maximum.
+	 * @param array $range      The observed numeric range.
+	 *
+	 * @return array
+	 */
+	private static function maximumTooLow(mixed $currentMax, array $range): array {
 		return [
 			'maximum_too_low',
 			[
@@ -1929,7 +1996,7 @@ class SchemaService implements SchemaExplorationInterface {
 				'description' => "Schema maximum ({$currentMax}) is lower than observed max ({$range['max']})",
 			],
 		];
-	}//end maximumFinding()
+	}//end maximumTooLow()
 
 	/**
 	 * Compare nullable/required constraint.
@@ -2011,12 +2078,12 @@ class SchemaService implements SchemaExplorationInterface {
 	private function compareEnumConstraint(array $currentConfig, array $analysis): array {
 		// Check if analysis suggests enum values; limit enum suggestions to reasonable number (e.g., 20).
 		$enumValues = $analysis['enum_values'] ?? null;
-		if ($enumValues === null || is_array($enumValues) === false || count($enumValues) > 20) {
+		if (is_array($enumValues) === false || count($enumValues) > 20) {
 			return ['issues' => [], 'suggestions' => []];
 		}
 
 		$currentEnum = $currentConfig['enum'] ?? null;
-		if ($currentEnum === null || empty($currentEnum) === true) {
+		if (empty($currentEnum) === true) {
 			return [
 				'issues' => [],
 				'suggestions' => [$this->addEnumSuggestion(enumValues: $enumValues)],
@@ -2143,10 +2210,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 * @psalm-return 'string'|null
 	 */
 	private function getTypeFromFormat(?string $format): ?string {
-		if ($format === null || $format === '') {
-			return null;
-		}
-
+		// Null and the empty string are no known format, so they fall through to null.
 		if (in_array($format, self::STRING_FORMATS, true) === true) {
 			return 'string';
 		}
@@ -2392,6 +2456,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
+	#[\Override]
 	public function updateSchemaFromExploration(int $schemaId, array $propertyUpdates): Schema {
 		$this->logger->info(
 			message: '[SchemaService] Updating schema ' . $schemaId . ' with ' . count($propertyUpdates) . ' property updates',

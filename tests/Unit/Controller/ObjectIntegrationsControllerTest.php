@@ -162,9 +162,10 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		IntegrationRegistry $registry,
 		?IRequest $request = null,
 		?\OCA\OpenRegister\Service\ObjectService $objectService = null,
-		?\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService $visibility = null,
+		?\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface $visibility = null,
 		?\OCA\OpenRegister\Service\Object\PermissionHandler $permissions = null,
 		\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency $idempotency = new \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency(),
+		?SchemaMapper $schemaMapper = null,
 	): ObjectIntegrationsController {
 		$request = $request ?? $this->createMock(IRequest::class);
 		return new ObjectIntegrationsController(
@@ -173,7 +174,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 				domain: new ObjectIntegrationsDomain(
 					registry: $registry,
 					objectService: $objectService ?? $this->accessibleObjectService(),
-					schemaMapper: $this->createMock(SchemaMapper::class)
+					schemaMapper: $schemaMapper ?? $this->createMock(SchemaMapper::class)
 				),
 				access: new ObjectIntegrationsAccess(
 					visibility: $visibility ?? $this->passThroughVisibility(),
@@ -251,10 +252,10 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 * A visibility service that lets every row through, for the dispatch tests
 	 * that are not about the timeline leaves.
 	 *
-	 * @return \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface
 	 */
-	private function passThroughVisibility(): \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService {
-		$visibility = $this->createMock(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class);
+	private function passThroughVisibility(): \OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface {
+		$visibility = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface::class);
 		$visibility->method('isTimelineIntegration')->willReturn(false);
 		return $visibility;
 	}//end passThroughVisibility()
@@ -402,6 +403,37 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertNull($body['nextCursor']);
 		$this->assertSame(['_limit' => '5'], $stub->listCalled['filters']);
 	}//end testIndexDispatchesAndReturnsItems()
+
+	public function testIndexOfAnObjectSourcedSchemaIsEmptyWithoutAskingTheProvider(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema->method('getObjectSource')->willReturn(['provider' => 'dbal']);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willReturn($schema);
+
+		$controller = $this->buildController($registry, $this->buildRequest(), schemaMapper: $schemaMapper);
+		$response = $controller->index('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([], $response->getData()['results']);
+		$this->assertSame([], $stub->listCalled);
+	}//end testIndexOfAnObjectSourcedSchemaIsEmptyWithoutAskingTheProvider()
+
+	public function testIndexWhoseSchemaCannotBeResolvedIsDispatchedAsUsual(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$schemaMapper->method('find')->willThrowException(new \RuntimeException('no schema'));
+
+		$controller = $this->buildController($registry, $this->buildRequest(), schemaMapper: $schemaMapper);
+		$response = $controller->index('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([['id' => 'a'], ['id' => 'b']], $response->getData()['items']);
+	}//end testIndexWhoseSchemaCannotBeResolvedIsDispatchedAsUsual()
 
 	public function testIndexPassesThroughProviderEnvelope(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -606,6 +638,24 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 	}//end testARefusedCreateNeverReachesTheKeyStore()
 
+	public function testAWriteWhoseSchemaDoesNotResolveIsForbiddenWithoutAskingForRights(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$objectService = $this->createMock(\OCA\OpenRegister\Service\ObjectService::class);
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
+		$object->setUuid('o-uuid');
+		$objectService->method('getObject')->willReturn($object);
+		$objectService->method('getCurrentSchemaEntity')->willReturn(null);
+		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandler::class);
+		$permissions->expects($this->never())->method('hasPermission');
+
+		$controller = $this->buildController(registry: $registry, request: $this->buildRequest(['title' => 'X']), objectService: $objectService, permissions: $permissions);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->create('r', 's', 'o', 'stub')->getStatus());
+		$this->assertSame([], $stub->createCalled);
+	}//end testAWriteWhoseSchemaDoesNotResolveIsForbiddenWithoutAskingForRights()
+
 	public function testAnItemOfAnotherObjectAnswers404(): void {
 		$provider = new class('stub') extends _ControllerStubProvider {
 			public function delete(ObjectRef $ref, string $entityId): void {
@@ -678,6 +728,31 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame('o-uuid', $stub->updateCalled['objectId']);
 		$this->assertSame('o-uuid', $stub->deleteCalled['objectId']);
 	}//end testProvidersReceiveTheResolvedUuidNotTheRouteId()
+
+	/**
+	 * Every verb hands its provider the route's register and schema, the resolved uuid
+	 * and the route's linked-thing id.
+	 */
+	public function testEveryVerbHandsTheProviderTheRouteAddress(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$stub = new _ControllerStubProvider('stub');
+		$registry->addProvider($stub);
+		$controller = $this->buildController(registry: $registry, request: $this->buildRequest(['role' => 'x']));
+
+		$controller->index('reg', 'sch', 'my-slug', 'stub');
+		$controller->show('reg', 'sch', 'my-slug', 'stub', 'e1');
+		$controller->create('reg', 'sch', 'my-slug', 'stub');
+		$controller->update('reg', 'sch', 'my-slug', 'stub', 'e2');
+		$controller->destroy('reg', 'sch', 'my-slug', 'stub', 'e3');
+
+		foreach ([$stub->listCalled, $stub->getCalled, $stub->createCalled, $stub->updateCalled, $stub->deleteCalled] as $call) {
+			$this->assertSame(['reg', 'sch', 'o-uuid'], [$call['register'], $call['schema'], $call['objectId']]);
+		}
+
+		$this->assertSame('e1', $stub->getCalled['entityId']);
+		$this->assertSame('e2', $stub->updateCalled['entityId']);
+		$this->assertSame('e3', $stub->deleteCalled['entityId']);
+	}//end testEveryVerbHandsTheProviderTheRouteAddress()
 
 	public function testALinkOfAnotherObjectAnswers404Not500(): void {
 		$contacts = $this->createMock(\OCA\OpenRegister\Service\ContactService::class);
@@ -794,10 +869,13 @@ class ObjectIntegrationsControllerTest extends TestCase {
 			)
 		);
 
-		$visibility = new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
-			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
-			$this->permissionHandlerAnswering(false),
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+		$visibility = new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
+				new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
+				$this->permissionHandlerAnswering(false),
+				$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+			),
+			$this->createMock(\Psr\Container\ContainerInterface::class)
 		);
 
 		$controller = $this->buildController(
@@ -825,10 +903,13 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _ControllerStubProvider('files'));
 
-		$visibility = new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
-			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
-			$this->permissionHandlerAnswering(false),
-			$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+		$visibility = new \OCA\OpenRegister\Notifications\Service\ObjectTimeline(
+			new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService(
+				new \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform($this->createMock(SchemaMapper::class), $this->createMock(\OCP\IUserSession::class), new NullLogger()),
+				$this->permissionHandlerAnswering(false),
+				$this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)
+			),
+			$this->createMock(\Psr\Container\ContainerInterface::class)
 		);
 
 		$controller = $this->buildController(

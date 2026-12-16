@@ -72,6 +72,7 @@ class ObjectsTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'objects';
 	}//end getName()
@@ -83,6 +84,7 @@ class ObjectsTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		$description = 'Manage objects: search, view, create, update, or delete objects. ';
 		$description .= 'Objects are data records conforming to schemas.';
@@ -134,6 +136,7 @@ class ObjectsTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		return $this->executeWithUser(call: new ToolCall(functionName: $functionName, parameters: $parameters), userId: $userId);
 	}//end executeFunction()
@@ -147,6 +150,7 @@ class ObjectsTool extends AbstractTool {
 	 *
 	 * @return array The method's result
 	 */
+	#[\Override]
 	protected function invokeFunction(string $functionName, array $parameters): array {
 		if ($parameters === [] || array_is_list($parameters) === true) {
 			return parent::invokeFunction(functionName: $functionName, parameters: $parameters);

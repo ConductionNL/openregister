@@ -83,6 +83,7 @@ final class DeletionWindow implements DeletionWindowInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function destroyableFrom(): DateTimeImmutable {
 		return $this->destroyableFrom;
 	}//end destroyableFrom()
@@ -128,6 +129,7 @@ final class DeletionWindow implements DeletionWindowInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function hasLapsed(): bool {
 		return $this->daysRemaining === 0;
 	}//end hasLapsed()
@@ -139,6 +141,7 @@ final class DeletionWindow implements DeletionWindowInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function toArray(): array {
 		return [
 			'deletedAt' => $this->deletedAt->format(DATE_ATOM),

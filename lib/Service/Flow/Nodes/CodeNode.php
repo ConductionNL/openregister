@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\CodeRun;
+use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunnerClientInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
@@ -50,7 +51,7 @@ use UnexpectedValueException;
  * save, publish and run, naming the runner (validateConfig() is what the
  * preflight calls). A failing call throws, so the step's `onError` decides.
  *
- * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 class CodeNode extends LogicNodeBase implements
 	IFlowNode,
@@ -141,8 +142,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.code';
 	}//end getId()
@@ -152,8 +154,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Code');
 	}//end getDisplayName()
@@ -163,8 +166,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Run your own JavaScript on the items, in a separate runner.');
 	}//end getDescription()
@@ -174,8 +178,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'filetypes/text-code.svg');
 	}//end getIcon()
@@ -187,8 +192,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return bool Whether the node is available.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return parent::isAvailableForScope(scope: $scope) === true && $this->runner->isAvailable() === true;
 	}//end isAvailableForScope()
@@ -198,8 +204,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['language', 'source', 'mode', 'timeoutMs', 'memoryMb', 'egress'];
 	}//end configKeys()
@@ -213,20 +220,11 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @throws UnexpectedValueException When the config is unusable or the runner is absent.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
-		$language = ($config['language'] ?? self::LANGUAGE);
-		if ($language !== self::LANGUAGE) {
-			throw new UnexpectedValueException(
-				$this->l10n->t('A code step runs JavaScript; "{language}" is not supported.', ['language' => (string)json_encode($language)])
-			);
-		}
-
-		$source = ($config['source'] ?? '');
-		if (is_string($source) === false || trim($source) === '') {
-			throw new UnexpectedValueException($this->l10n->t('A code step needs source code.'));
-		}
+		$this->validateProgram(config: $config);
 
 		if (in_array(($config['mode'] ?? 'perItem'), self::MODES, true) === false) {
 			throw new UnexpectedValueException($this->l10n->t('A code step runs per item or on all items; mode must be perItem or allItems.'));
@@ -245,6 +243,30 @@ class CodeNode extends LogicNodeBase implements
 	}//end validateConfig()
 
 	/**
+	 * Refuse a step whose program cannot run: another language than JavaScript, or no source.
+	 *
+	 * @param array $config The step configuration.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the language or source is unusable.
+	 */
+	private function validateProgram(array $config): void {
+		$language = ($config['language'] ?? self::LANGUAGE);
+		if ($language !== self::LANGUAGE) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('A code step runs JavaScript; "{language}" is not supported.', ['language' => (string)json_encode($language)])
+			);
+		}
+
+		$source = ($config['source'] ?? '');
+		if (is_string($source) === false || trim($source) === '') {
+			throw new UnexpectedValueException($this->l10n->t('A code step needs source code.'));
+		}
+
+	}//end validateProgram()
+
+	/**
 	 * Send the items to the runner and return what the code made of them.
 	 *
 	 * @param FlowNodeCall $call The input items, the step configuration and the run context.
@@ -253,7 +275,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @throws \OCA\OpenRegister\Service\Flow\CodeRunFailedException When the runner is absent or the code fails.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
@@ -264,30 +286,20 @@ class CodeNode extends LogicNodeBase implements
 		}
 
 		$source = (string)($config['source'] ?? '');
-		$report = ($call->context[FlowStepReport::CONTEXT_KEY] ?? null);
-		if (($report instanceof FlowStepReport) === false) {
-			$report = null;
-		}
-
+		$report = self::reportOf(context: $call->context);
 		$report?->put(key: 'code', value: ['language' => self::LANGUAGE, 'mode' => $mode, 'sourceHash' => hash('sha256', $source), 'source' => $source]);
 
-		try {
-			$answer = $this->runner->run(
-				new CodeRun(
-					source: $source,
-					mode: $mode,
-					items: $inputs,
-					timeoutMs: (int)($config['timeoutMs'] ?? self::DEFAULT_TIMEOUT_MS),
-					memoryMb: (int)($config['memoryMb'] ?? self::DEFAULT_MEMORY_MB),
-					egress: $this->hosts(config: $config)
-				)
-			);
-		} catch (CodeRunFailedException $failed) {
-			// A failed run keeps what the runner logged before it stopped, beside the source that failed.
-			self::reportLogs(report: $report, logs: $failed->getLogs());
-			$report?->line(level: 'error', message: $failed->getMessage());
-			throw $failed;
-		}
+		$answer = $this->run(
+			run: new CodeRun(
+				source: $source,
+				mode: $mode,
+				items: $inputs,
+				timeoutMs: (int)($config['timeoutMs'] ?? self::DEFAULT_TIMEOUT_MS),
+				memoryMb: (int)($config['memoryMb'] ?? self::DEFAULT_MEMORY_MB),
+				egress: $this->hosts(config: $config)
+			),
+			report: $report
+		);
 
 		self::reportLogs(report: $report, logs: $answer->logs);
 		$report?->put(key: 'runner', value: ['durationMs' => $answer->durationMs, 'itemsIn' => count($inputs), 'itemsOut' => count($answer->items)]);
@@ -297,22 +309,72 @@ class CodeNode extends LogicNodeBase implements
 		$paired = ($mode === 'perItem' && count($answer->items) === count($inputs));
 		$outputs = [];
 		foreach ($answer->items as $index => $item) {
-			$json = $item;
-			if (is_array($item[FlowItems::JSON] ?? null) === true) {
-				$json = $item[FlowItems::JSON];
-			}
-
-			$options = new FlowItemOptions();
-			if ($paired === true) {
-				$options = new FlowItemOptions(fromItemIndex: $index);
-			}
-
-			$outputs[] = FlowItems::item(json: $json, options: $options);
+			$outputs[] = self::outputItem(item: $item, index: $index, paired: $paired);
 		}
 
 		return $outputs;
 
 	}//end execute()
+
+	/**
+	 * The step report the engine handed in the run context, if any.
+	 *
+	 * @param array<string, mixed> $context The run context.
+	 *
+	 * @return FlowStepReport|null The report.
+	 */
+	private static function reportOf(array $context): ?FlowStepReport {
+		$report = ($context[FlowStepReport::CONTEXT_KEY] ?? null);
+		if (($report instanceof FlowStepReport) === false) {
+			return null;
+		}
+
+		return $report;
+	}//end reportOf()
+
+	/**
+	 * Hand a run to the runner; on failure, report its logs and the failure, then rethrow.
+	 *
+	 * @param CodeRun             $run    The run.
+	 * @param FlowStepReport|null $report The step report, when the engine handed one.
+	 *
+	 * @return CodeRunAnswer The runner's answer.
+	 *
+	 * @throws CodeRunFailedException When the runner is absent or the code fails.
+	 */
+	private function run(CodeRun $run, ?FlowStepReport $report): CodeRunAnswer {
+		try {
+			return $this->runner->run($run);
+		} catch (CodeRunFailedException $failed) {
+			// A failed run keeps what the runner logged before it stopped, beside the source that failed.
+			self::reportLogs(report: $report, logs: $failed->getLogs());
+			$report?->line(level: 'error', message: $failed->getMessage());
+			throw $failed;
+		}
+	}//end run()
+
+	/**
+	 * One output item from one runner answer: its `json` when it has one, else the answer itself.
+	 *
+	 * @param mixed      $item   The answer item.
+	 * @param int|string $index  Its key in the answer.
+	 * @param bool       $paired Whether answers pair one to one with inputs, so the key is the input's index.
+	 *
+	 * @return array The flow item.
+	 */
+	private static function outputItem(mixed $item, int|string $index, bool $paired): array {
+		$json = $item;
+		if (is_array($item[FlowItems::JSON] ?? null) === true) {
+			$json = $item[FlowItems::JSON];
+		}
+
+		$options = new FlowItemOptions();
+		if ($paired === true) {
+			$options = new FlowItemOptions(fromItemIndex: $index);
+		}
+
+		return FlowItems::item(json: $json, options: $options);
+	}//end outputItem()
 
 	/**
 	 * Copy the runner's log lines into the step report, as info lines.
@@ -322,7 +384,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	private static function reportLogs(?FlowStepReport $report, array $logs): void {
 		foreach ($logs as $line) {
@@ -335,8 +397,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string|null The reason naming the runner, or null when it answers.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function unavailableReason(): ?string {
 		if ($this->runner->isAvailable() === true) {
 			return null;
@@ -354,8 +417,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Every code step needs the right, whatever its config.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
 	}//end requiredRight()
@@ -365,8 +429,9 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that runs authored code in a flow.'];
 	}//end declaredRights()
@@ -378,6 +443,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 	}//end getKind()
@@ -424,14 +490,28 @@ class CodeNode extends LogicNodeBase implements
 		}
 
 		foreach ($egress as $host) {
-			if (is_string($host) === false || self::isPublicHostName(host: $host) === false) {
-				throw new UnexpectedValueException(
-					$this->l10n->t('"{host}" is not a public host name the code may call.', ['host' => (string)json_encode($host)])
-				);
-			}
+			$this->publicHost(host: $host);
 		}
 
 	}//end egress()
+
+	/**
+	 * Refuse an egress entry that is not a public host name.
+	 *
+	 * @param mixed $host The entry.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it is not a public host name.
+	 */
+	private function publicHost(mixed $host): void {
+		if (is_string($host) === false || self::isPublicHostName(host: $host) === false) {
+			throw new UnexpectedValueException(
+				$this->l10n->t('"{host}" is not a public host name the code may call.', ['host' => (string)json_encode($host)])
+			);
+		}
+
+	}//end publicHost()
 
 	/**
 	 * Whether a value is a public DNS host name: no scheme, port, path or IP literal, and not a local name.

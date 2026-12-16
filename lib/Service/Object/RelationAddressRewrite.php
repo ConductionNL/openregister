@@ -59,6 +59,7 @@ final class RelationAddressRewrite implements RelationAddressRewriteInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
+	#[\Override]
 	public function rewrite(string $uuid, int $register, int $schema): int {
 		if ($uuid === '') {
 			return 0;

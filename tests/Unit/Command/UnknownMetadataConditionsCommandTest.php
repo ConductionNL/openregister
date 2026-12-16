@@ -43,6 +43,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
  * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
  * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  */
 class UnknownMetadataConditionsCommandTest extends TestCase {
 
@@ -66,8 +67,7 @@ class UnknownMetadataConditionsCommandTest extends TestCase {
 		$schemaMapper->expects($this->never())->method('update');
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturnCallback(
-			function (?int $limit = null, ?int $offset = null, ?array $filters = [], ?array $searchConditions = [], ?array $searchParams = [], bool $_rbac = true, bool $_multitenancy = true) use ($registers): array {
-				$this->assertFalse($_rbac, 'The report reads every register past RBAC');
+			function (?array $filters = [], bool $_multitenancy = true) use ($registers): array {
 				$this->assertFalse($_multitenancy, 'The report reads every register past the organisation filter');
 				return $registers;
 			}

@@ -3,17 +3,27 @@ SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<div v-if="pending.length > 0" class="pending-change" data-testid="pending-change-panel">
+	<div
+		v-if="pending.length > 0"
+		class="pending-change"
+		data-testid="pending-change-panel">
 		<NcNoteCard
 			v-for="change in pending"
 			:key="change.key"
 			type="info"
 			:data-testid="'pending-change-' + change.key">
 			<p class="pending-change__title">
-				<strong>{{ t('openregister', 'A change waits for approval') }}</strong>
+				<strong>{{
+					t('openregister', 'A change waits for approval')
+				}}</strong>
 			</p>
 			<p class="pending-change__meta">
-				{{ t('openregister', 'Submitted by {user} on {date}', { user: change.createdBy || '-', date: formatDate(change.created) }) }}
+				{{
+					t('openregister', 'Submitted by {user} on {date}', {
+						user: change.createdBy || '-',
+						date: formatDate(change.created),
+					})
+				}}
 			</p>
 
 			<table class="pending-change__delta">
@@ -39,7 +49,11 @@ SPDX-License-Identifier: EUPL-1.2
 					:key="task.uuid"
 					data-testid="pending-change-task"
 					:to="{ name: 'flow-task-detail', params: { uuid: task.uuid } }">
-					{{ t('openregister', 'Open the approval task: {title}', { title: task.displayTitle || task.title || task.uuid }) }}
+					{{
+						t('openregister', 'Open the approval task: {title}', {
+							title: task.displayTitle || task.title || task.uuid,
+						})
+					}}
 				</router-link>
 			</p>
 			<p v-else class="pending-change__task">
@@ -100,7 +114,11 @@ export default {
 		 * @return {{register: (string|number), schema: (string|number), id: string}}
 		 */
 		target() {
-			return { register: this.register, schema: this.schema, id: this.objectId }
+			return {
+				register: this.register,
+				schema: this.schema,
+				id: this.objectId,
+			}
 		},
 	},
 
@@ -115,12 +133,19 @@ export default {
 		 */
 		async load() {
 			try {
-				const drafts = (await listDrafts(this.target))
-					.filter((draft) => String(draft.key || '').startsWith(PENDING_PREFIX))
+				const drafts = (await listDrafts(this.target)).filter((draft) =>
+					String(draft.key || '').startsWith(PENDING_PREFIX),
+				)
 				const pending = []
 				for (const draft of drafts) {
 					const merged = await readDraft(this.target, draft.key)
-					pending.push({ ...draft, rows: compareRows(draft.changedFields, this.published, merged) })
+					pending.push({
+						...draft,
+						rows: compareRows(draft.changedFields, {
+							published: this.published,
+							merged,
+						}),
+					})
 				}
 				this.pending = pending
 				this.tasks = pending.length > 0 ? await this.openTasks() : []
@@ -138,10 +163,20 @@ export default {
 		 */
 		async openTasks() {
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/flow-tasks'), {
-					params: { objectUuid: String(this.objectId), scope: 'all', isTerminal: 'false', limit: 5 },
-				})
-				return Array.isArray(data?.results) ? data.results.filter((task) => task?.uuid) : []
+				const { data } = await axios.get(
+					generateUrl('/apps/openregister/api/v1/flow-tasks'),
+					{
+						params: {
+							objectUuid: String(this.objectId),
+							scope: 'all',
+							isTerminal: 'false',
+							limit: 5,
+						},
+					},
+				)
+				return Array.isArray(data?.results)
+					? data.results.filter((task) => task?.uuid)
+					: []
 			} catch {
 				return []
 			}

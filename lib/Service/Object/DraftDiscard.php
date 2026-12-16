@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
@@ -68,34 +69,59 @@ class DraftDiscard {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-discarded-by-its-owner
 	 */
 	public function discard(DiscardDraftRequest $request): bool {
-		$destination = $request->destination;
-		$draftId     = $request->draftId;
-		if ($draftId === '') {
+		if ($request->draftId === '') {
 			return false;
 		}
 
-		try {
-			$register = $this->register(reference: $destination['register'] ?? null);
-			$schema   = $this->schema(reference: $destination['schema'] ?? null);
-		} catch (Throwable) {
+		$address = $this->address(request: $request);
+		if ($address === null) {
 			return false;
 		}
 
-		$draft = (new DraftFinder(objects: $this->objects))->own(
-			address: new DraftAddress(register: $register, schema: $schema, draftId: $draftId),
-			owner: $request->owner
-		);
+		$draft = (new DraftFinder(objects: $this->objects))->own(address: $address, owner: $request->owner);
 		if ($draft === null) {
 			return false;
 		}
 
+		return $this->deletePermanently(draft: $draft, address: $address);
+	}//end discard()
+
+	/**
+	 * Where the draft lives: the destination's register and schema and the draft's uuid.
+	 *
+	 * @param DiscardDraftRequest $request The discard request.
+	 *
+	 * @return DraftAddress|null The address; null when the destination register or schema does not resolve.
+	 */
+	private function address(DiscardDraftRequest $request): ?DraftAddress {
+		$destination = $request->destination;
 		try {
-			// RBAC off: a scope-value owner has no Nextcloud user to judge;
-			// DraftFinder::own() above was the owner check.
+			$register = $this->register(reference: $destination['register'] ?? null);
+			$schema   = $this->schema(reference: $destination['schema'] ?? null);
+		} catch (Throwable) {
+			return null;
+		}
+
+		return new DraftAddress(register: $register, schema: $schema, draftId: $request->draftId);
+	}//end address()
+
+	/**
+	 * Delete the owner's draft for good.
+	 *
+	 * RBAC off: a scope-value owner has no Nextcloud user to judge;
+	 * DraftFinder::own() was the owner check.
+	 *
+	 * @param ObjectEntity $draft   The draft, already checked to be the owner's.
+	 * @param DraftAddress $address Its register and schema.
+	 *
+	 * @return bool True when it was removed; false when the delete failed.
+	 */
+	private function deletePermanently(ObjectEntity $draft, DraftAddress $address): bool {
+		try {
 			return $this->objects->deleteObject(
 				deletion: new ObjectDeletion(
 					uuid: (string)$draft->getUuid(),
-					target: new ObjectFindTarget(register: $register, schema: $schema),
+					target: new ObjectFindTarget(register: $address->register, schema: $address->schema),
 					permanent: true
 				),
 				_rbac: false,
@@ -104,7 +130,7 @@ class DraftDiscard {
 		} catch (Throwable) {
 			return false;
 		}
-	}//end discard()
+	}//end deletePermanently()
 
 	/**
 	 * A destination's register.

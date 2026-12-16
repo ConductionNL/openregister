@@ -92,6 +92,11 @@ class WebhookInterceptionCache implements WebhookInterceptionCacheInterface {
 	private const KEY_PREFIX = 'has-interception-webhooks:';
 
 	/**
+	 * The flag name for "any enabled webhook at all"; no event type contains '*'.
+	 */
+	private const ANY_ENABLED = '*any-enabled';
+
+	/**
 	 * Distributed cache instance scoped to webhook interception flags.
 	 *
 	 * Null when no genuinely distributed memory cache is configured — the
@@ -129,6 +134,7 @@ class WebhookInterceptionCache implements WebhookInterceptionCacheInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function get(string $eventType): ?bool {
 		// Cache disabled (no distributed backend) → always a miss, so the
 		// caller falls back to computing the flag from the database.
@@ -154,11 +160,39 @@ class WebhookInterceptionCache implements WebhookInterceptionCacheInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function set(string $eventType, bool $hasWebhooks): void {
 		// ICache values must be scalars; store as int for backend portability.
 		// No-op when the cache is disabled (no distributed backend).
 		$this->cache?->set(self::KEY_PREFIX . $eventType, (int)$hasWebhooks, self::CACHE_TTL_SECONDS);
 	}//end set()
+
+	/**
+	 * Whether any enabled webhook exists in any organisation, read once and then shared.
+	 *
+	 * Kept under the same prefix as the interception flags, so every webhook
+	 * insert, update and delete clears it with them; it also expires on its own.
+	 *
+	 * @param callable(): bool $read Reads the answer from the database on a miss.
+	 *
+	 * @return bool|null The answer; null without a distributed cache (then $read is not called).
+	 */
+	#[\Override]
+	public function anyEnabled(callable $read): ?bool {
+		if ($this->cache === null) {
+			return null;
+		}
+
+		$known = $this->get(eventType: self::ANY_ENABLED);
+		if ($known !== null) {
+			return $known;
+		}
+
+		$anyEnabled = $read();
+		$this->set(eventType: self::ANY_ENABLED, hasWebhooks: $anyEnabled);
+
+		return $anyEnabled;
+	}//end anyEnabled()
 
 	/**
 	 * Invalidate all cached flags.
@@ -170,6 +204,7 @@ class WebhookInterceptionCache implements WebhookInterceptionCacheInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function invalidate(): void {
 		// No-op when the cache is disabled (no distributed backend).
 		$this->cache?->clear(self::KEY_PREFIX);

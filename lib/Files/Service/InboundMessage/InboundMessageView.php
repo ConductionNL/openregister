@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\InboundMessage;
 
+use DateTimeInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
 use OCP\Files\File;
@@ -153,13 +154,18 @@ final class InboundMessageView {
 	}//end header()
 
 	/**
-	 * A scalar as text; anything else as nothing.
+	 * A scalar or a date as text; anything else as nothing.
 	 *
 	 * @param mixed $value The value.
 	 *
 	 * @return string
 	 */
 	private static function text(mixed $value): string {
+		// The parser hands the Date header over as a date; it reads back as ISO 8601.
+		if ($value instanceof DateTimeInterface) {
+			return $value->format(DateTimeInterface::ATOM);
+		}
+
 		if (is_scalar($value) === false) {
 			return '';
 		}

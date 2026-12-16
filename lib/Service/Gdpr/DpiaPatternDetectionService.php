@@ -88,6 +88,7 @@ class DpiaPatternDetectionService implements DpiaPatternDetectorInterface {
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
 	 *   (Scenario: Threshold crossing flags the group)
 	 */
+	#[\Override]
 	public function detect(DpiaDetectionRequest $request): array {
 		$run = $this->openRun(config: $request->config, now: $request->now);
 		if ($run === null) {

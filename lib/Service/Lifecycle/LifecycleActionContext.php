@@ -123,6 +123,7 @@ class LifecycleActionContext implements LifecycleActionContextInterface, Transit
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function declaredFor(string $uuid): ?string {
 		$stack = ($this->declared[$uuid] ?? []);
 		if ($stack === []) {
@@ -181,6 +182,7 @@ class LifecycleActionContext implements LifecycleActionContextInterface, Transit
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function systemAppFor(string $uuid): ?string {
 		$stack = ($this->system[$uuid] ?? []);
 		if ($stack === []) {
@@ -203,6 +205,7 @@ class LifecycleActionContext implements LifecycleActionContextInterface, Transit
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-declared-state-as-the-system
 	 */
+	#[\Override]
 	public function enterDeclaredState(string $uuid): void {
 		$this->declaredState[$uuid] = (($this->declaredState[$uuid] ?? 0) + 1);
 	}//end enterDeclaredState()
@@ -216,6 +219,7 @@ class LifecycleActionContext implements LifecycleActionContextInterface, Transit
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-declared-state-as-the-system
 	 */
+	#[\Override]
 	public function leaveDeclaredState(string $uuid): void {
 		if (isset($this->declaredState[$uuid]) === false) {
 			return;

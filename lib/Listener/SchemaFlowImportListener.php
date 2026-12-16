@@ -46,6 +46,7 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
@@ -126,6 +127,7 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$schema = null;
 		if ($event instanceof SchemaCreatedEvent) {
@@ -163,6 +165,7 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-an-import-of-an-unchanged-schema-still-installs-what-it-declares
 	 */
+	#[\Override]
 	public function importFor(Schema $schema): void {
 		$declared = (($schema->getConfiguration() ?? [])[self::ANNOTATION_KEY] ?? null);
 		if (is_array($declared) === false || $declared === []) {
@@ -579,7 +582,7 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 			// that resolved the active organisation passed on a dev stack that
 			// happened to have one, and failed in CI, which does not.
 			return $this->container
-				->get('OCA\OpenRegister\Service\OrganisationServiceInterface')
+				->get(TenancyInterface::class)
 				->getOrganisationForNewEntity();
 		} catch (Throwable $e) {
 			$this->logger->warning(message: self::NO_ORGANISATION . $e->getMessage());

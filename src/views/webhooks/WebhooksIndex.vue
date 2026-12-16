@@ -1,5 +1,5 @@
 <template>
-	<NcAppContent :showDetails="sidebarOpen" @update:showDetails="toggleSidebar">
+	<NcAppContent>
 		<div class="viewContainer">
 			<!-- Header -->
 			<FilterToggleHeader
@@ -64,7 +64,10 @@
 					<template #column-enabled="{ row }">
 						<span
 							class="badge"
-							:class="'badge-status-' + (row.enabled ? 'enabled' : 'disabled')">
+							:class="
+								'badge-status-'
+								+ (row.enabled ? 'enabled' : 'disabled')
+							">
 							{{
 								row.enabled
 									? t('openregister', 'Enabled')
@@ -98,14 +101,25 @@
 			</ListTableStates>
 		</div>
 
-		<!-- Search Sidebar -->
-		<template #details>
-			<WebhooksSidebar
-				v-model:search="searchQuery"
-				v-model:enabled="enabledFilter"
-				@update:search="handleSearchUpdate"
-				@update:enabled="handleEnabledUpdate" />
-		</template>
+		<!--
+			Search sidebar. NcAppContent (@nextcloud/vue 9) draws only its
+			default and list slots, so a #details slot here was dropped and the
+			filters never showed. The sidebar goes to NcContent's own level
+			(#content-vue), where every right-rail sidebar of this app renders.
+		-->
+		<Teleport to="#content-vue">
+			<NcAppSidebar
+				v-if="sidebarOpen"
+				class="webhooks-filter-sidebar"
+				:name="t('openregister', 'Webhooks')"
+				@update:open="sidebarOpen = $event">
+				<WebhooksSidebar
+					v-model:search="searchQuery"
+					v-model:enabled="enabledFilter"
+					@update:search="handleSearchUpdate"
+					@update:enabled="handleEnabledUpdate" />
+			</NcAppSidebar>
+		</Teleport>
 	</NcAppContent>
 </template>
 
@@ -118,10 +132,7 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  */
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcAppContent,
-	NcButton,
-} from '@nextcloud/vue'
+import { NcAppContent, NcAppSidebar, NcButton } from '@nextcloud/vue'
 import DeleteOutline from 'vue-material-design-icons/DeleteOutline.vue'
 import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.vue'
 import PauseCircleOutline from 'vue-material-design-icons/PauseCircleOutline.vue'
@@ -187,6 +198,7 @@ export default {
 		OffsetPager,
 		FilterToggleHeader,
 		NcAppContent,
+		NcAppSidebar,
 		NcButton,
 		ListTableStates,
 		Webhook,
@@ -213,12 +225,33 @@ export default {
 		 */
 		webhookColumns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), class: 'column-name', cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Name'),
+					class: 'column-name',
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'url', label: t('openregister', 'URL'), class: 'column-url' },
-				{ key: 'method', label: t('openregister', 'Method'), class: 'column-method' },
-				{ key: 'enabled', label: t('openregister', 'Status'), class: 'column-status' },
-				{ key: 'lastTriggeredAt', label: t('openregister', 'Last triggered'), class: 'column-last-triggered' },
-				{ key: 'successRate', label: t('openregister', 'Success rate'), class: 'column-success-rate' },
+				{
+					key: 'method',
+					label: t('openregister', 'Method'),
+					class: 'column-method',
+				},
+				{
+					key: 'enabled',
+					label: t('openregister', 'Status'),
+					class: 'column-status',
+				},
+				{
+					key: 'lastTriggeredAt',
+					label: t('openregister', 'Last triggered'),
+					class: 'column-last-triggered',
+				},
+				{
+					key: 'successRate',
+					label: t('openregister', 'Success rate'),
+					class: 'column-success-rate',
+				},
 			]
 		},
 
@@ -442,7 +475,9 @@ export default {
 		async testWebhook(webhookId) {
 			try {
 				const response = await axios.post(
-					generateUrl(`/apps/openregister/api/v1/webhooks/${webhookId}/test`),
+					generateUrl(
+						`/apps/openregister/api/v1/webhooks/${webhookId}/test`,
+					),
 				)
 				showTestResult(response.data)
 				// Always refresh webhook list to show updated statistics (last triggered, success rate).

@@ -28,6 +28,7 @@ The system SHALL define a `BackendState` value object with the following fields:
 - **AND** `backends[openanonymiser].configured` is `true`
 - **AND** `activeMethod` is `regex`
 - **AND** `effectiveMethod` is `regex`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testActiveRegexResolvesToRegex (ExApp enabled, regex stored) and AnonymisationBackendProbeTest::testOpenAnonymiserLightOnly}
 
 ### Requirement: `AnonymisationBackendService::getState()` MUST be the single source of truth for backend state
 
@@ -41,6 +42,7 @@ The system SHALL expose a typed PHP service method that returns a fully-resolved
 - **WHEN** a consumer calls `GET /api/admin/anonymisation/backend-state`
 - **THEN** the controller calls `AnonymisationBackendService::getState()` and serialises the result
 - **AND** there is no parallel implementation of the precedence rule in the controller layer
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendControllerTest::testGetBackendStateReturnsStateForAdmin}
 
 ### Requirement: The `effectiveMethod` MUST resolve to `regex` when entity recognition is disabled OR the active backend is not usable
 
@@ -57,23 +59,27 @@ For the `hybrid` method specifically, `backends[hybrid].available` SHALL be the 
 - **GIVEN** `entityRecognitionEnabled` is `false` and `activeMethod` is `hybrid`
 - **WHEN** the state is queried
 - **THEN** `effectiveMethod` is `regex`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testEffectiveMethodIsRegexWhenDisabled}
 
 #### Scenario: Active method unreachable falls through to regex
 - **GIVEN** `activeMethod` is `presidio` and `backends[presidio].available` is `false`
 - **WHEN** the state is queried
 - **THEN** `effectiveMethod` is `regex`
 - **AND** `activeMethod` remains `presidio` in the response (operator intent is preserved)
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testUnreachableBackendFallsThroughToRegex}
 
 #### Scenario: Active method available and configured passes through
 - **GIVEN** `activeMethod` is `openanonymiser`, the ExApp is installed and enabled, and `entityRecognitionEnabled` is `true`
 - **WHEN** the state is queried
 - **THEN** `effectiveMethod` is `openanonymiser`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testAvailableBackendPassesThrough}
 
 #### Scenario: Hybrid degrades when a composed backend is unavailable
 - **GIVEN** `activeMethod` is `hybrid`, `backends[regex].available` is `true`, `backends[openanonymiser].available` is `true`, but `backends[presidio].available` is `false`
 - **WHEN** the state is queried
 - **THEN** `backends[hybrid].available` is `false`
 - **AND** `effectiveMethod` is `regex`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testHybridDegradesWhenComposedBackendUnavailable}
 
 ### Requirement: An admin-only OCS endpoint MUST expose the backend state
 
@@ -84,16 +90,19 @@ The system SHALL expose `GET /apps/openregister/api/admin/anonymisation/backend-
 - **WHEN** the client calls `GET /apps/openregister/api/admin/anonymisation/backend-state`
 - **THEN** the response is HTTP 200
 - **AND** the body matches the `BackendState` shape
+- @e2e exclude {API only: asserted by AnonymisationBackendControllerTest::testGetBackendStateReturnsStateForAdmin and the Newman request Backend state as admin (openregister-api-filesettings-anonymisationbackend)}
 
 #### Scenario: Non-admin is rejected
 - **GIVEN** a session authenticated as a non-admin user
 - **WHEN** the client calls `GET /apps/openregister/api/admin/anonymisation/backend-state`
 - **THEN** the response is HTTP 403 with the OpenRegister-standard error body
+- @e2e exclude {API only: asserted by AnonymisationBackendControllerTest::testGetBackendStateForbiddenForNonAdmin and the Newman request Backend state as non-admin (openregister-api-filesettings-anonymisationbackend)}
 
 #### Scenario: Unauthenticated caller is rejected
 - **GIVEN** no session
 - **WHEN** the client calls `GET /apps/openregister/api/admin/anonymisation/backend-state`
 - **THEN** the response is HTTP 401 (Nextcloud's session-required path), not 200 with an anonymous state
+- @e2e exclude {API only: asserted by AnonymisationBackendControllerTest::testGetBackendStateForbiddenWhenNoUser}
 
 ### Requirement: A per-backend `test-connection` probe MUST be exposed via an admin OCS endpoint
 
@@ -103,6 +112,7 @@ The system SHALL expose `POST /apps/openregister/api/admin/anonymisation/test-co
 - **GIVEN** `presidioApiEndpoint` points at a reachable Presidio instance
 - **WHEN** the admin posts `{method: "presidio"}` to the test-connection endpoint
 - **THEN** the response is `{reachable: true, latencyMs: <small int>, error: null, probedAt: ...}`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint, and CI runs no Presidio; asserted by AnonymisationBackendProbeTest::testPresidioHealthy}
 
 #### Scenario: Test connection against an unreachable endpoint reports the error code
 - **GIVEN** `presidioApiEndpoint` is `http://nope.invalid:8080`
@@ -114,6 +124,7 @@ The system SHALL expose `POST /apps/openregister/api/admin/anonymisation/test-co
 - **WHEN** the admin posts `{method: "openanonymiser"}` to the test-connection endpoint
 - **THEN** the response is `{reachable: true, error: null, latencyMs: 0, probedAt: ...}`
 - **AND** no HTTP request was issued to any external endpoint
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendProbeTest::testOpenAnonymiserLightOnly and AnonymisationBackendControllerTest::testTestConnectionDelegatesForOpenAnonymiser}
 
 #### Scenario: Test connection for `regex` is a trivial success
 - **WHEN** the admin posts `{method: "regex"}` to the test-connection endpoint
@@ -127,6 +138,7 @@ The state-query path SHALL consume cached probe results when they are younger th
 - **GIVEN** the probe for `presidio` was last run 30 seconds ago and is cached as `{reachable: true, latencyMs: 12}`
 - **WHEN** `getState()` is called
 - **THEN** the cached result is returned and no new probe is issued
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint, and a browser cannot see a probe not being issued; asserted by AnonymisationBackendServiceTest::testCachedResultIsReusedWithinTtl}
 
 #### Scenario: Cached result older than TTL triggers fresh probe
 - **GIVEN** the probe for `presidio` was last run 70 seconds ago (TTL is 60s)
@@ -134,12 +146,14 @@ The state-query path SHALL consume cached probe results when they are younger th
 - **THEN** a fresh probe is issued
 - **AND** the new result is written to the cache
 - **AND** the new result is included in the returned `BackendState`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testExpiredCacheTriggersFreshProbeAndWriteBack}
 
 #### Scenario: Test-connection bypasses cache
 - **GIVEN** the probe for `presidio` was cached 5 seconds ago
 - **WHEN** the admin posts `{method: "presidio"}` to the test-connection endpoint
 - **THEN** a fresh probe is issued (the cache is bypassed)
 - **AND** the new result is written to the cache, overwriting the previous entry
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testTestConnectionBypassesCache}
 
 ### Requirement: ExApp availability MUST be derived from AppAPI / `IAppManager`, with a documented fallback when AppAPI is not detectable
 
@@ -150,12 +164,14 @@ For the `openanonymiser` method, `available` SHALL be `true` if and only if an O
 - **WHEN** the state is queried
 - **THEN** `backends[openanonymiser].available` is `true`
 - **AND** `backends[openanonymiser].configured` is `true`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendProbeTest::testOpenAnonymiserLightOnly}
 
 #### Scenario: ExApp not installed
 - **GIVEN** neither `openanonymiser_light` nor `openanonymiser` is installed
 - **WHEN** the state is queried
 - **THEN** `backends[openanonymiser].available` is `false`
 - **AND** the cached probe error is `exapp_not_installed`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testDetectionExAppNotInstalled (the admin screen for it: exapp-deep-link-is-shown-when-an-openanonymiser-exapp-is-missing)}
 
 #### Scenario: AppAPI missing from the instance
 - **GIVEN** AppAPI is not installed on the Nextcloud instance
@@ -180,18 +196,21 @@ When the admin has not yet explicitly chosen an entity recognition method, the s
 - **WHEN** the state is queried
 - **THEN** `activeMethod` resolves to `regex`
 - **AND** `effectiveMethod` is `regex`
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testAutoFallsBackToRegexWhenNoExApp}
 
 #### Scenario: Operator choice overrides the auto-configuration
 - **GIVEN** a healthy OpenAnonymiser ExApp is detected and the admin saves `regex` as the method
 - **WHEN** the state is queried
 - **THEN** `activeMethod` is `regex` (the stored literal, not `auto`)
 - **AND** the openanonymiser backend is still reported as `available` / "recommended"
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint; asserted by AnonymisationBackendServiceTest::testActiveRegexResolvesToRegex}
 
 #### Scenario: Full variant preferred over light when both installed
 - **GIVEN** both `openanonymiser` (full) and `openanonymiser_light` are installed and enabled and the method is `auto`
 - **WHEN** the state is queried
 - **THEN** the resolved backend uses the full `openanonymiser` variant
 - **AND** the light variant is reported as also-detected
+- @e2e exclude {no screen: the backend state and probe are a service and its admin endpoint, and CI can enable only the light stand-in; asserted by AnonymisationBackendServiceTest::testFullVariantPreferredOverLight and AnonymisationBackendProbeTest::testOpenAnonymiserBothVariantsLogsTheChoice}
 
 ### Requirement: OpenAnonymiser MUST support an internal (AppAPI) source and an external endpoint source, defaulting to internal
 
@@ -212,6 +231,7 @@ The system SHALL store an `openAnonymiserSource` setting with values `internal` 
 - **GIVEN** the stored method is `auto` (or any non-concrete value)
 - **WHEN** entity recognition resolves the method
 - **THEN** it resolves to the `effectiveMethod` from the backend state (never throwing on an unknown method)
+- @e2e exclude {no screen: method resolution inside entity recognition; asserted by AnonymisationBackendQuietEdgesTest::testAnUnknownStoredMethodIsRegex and EntityRecognitionHandlerBranchTest::testExtractFromChunkUnknownMethodFallsBackToRegex}
 
 ### Requirement: An admin settings panel MUST exist where admins pick the active method and configure per-backend endpoints
 

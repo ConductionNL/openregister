@@ -13,6 +13,8 @@
  * "no_match" and nothing else is the screen this change exists to replace, so
  * the test reads the operand and the value beside it. Asserting only the
  * verdict would pass on exactly the surface we are trying to leave behind.
+ *
+ * @e2e flow-engine::a-calculation-over-an-absent-operand-says-which-one
  */
 import type { Page } from '@playwright/test'
 
@@ -104,7 +106,11 @@ test.describe('rules-engine-operability admin ui', () => {
 		page,
 	}) => {
 		await openRulesTab(page)
-		await page.locator('.ruleTable').getByRole('button', { name: 'Open', exact: true }).first().click()
+		await page
+			.locator('.ruleTable')
+			.getByRole('button', { name: 'Open', exact: true })
+			.first()
+			.click()
 
 		await page
 			.locator('#ruleTrialSample')
@@ -117,7 +123,11 @@ test.describe('rules-engine-operability admin ui', () => {
 
 	test('an unevaluable trial says which operand it read', async ({ page }) => {
 		await openRulesTab(page)
-		await page.locator('.ruleTable').getByRole('button', { name: 'Open', exact: true }).first().click()
+		await page
+			.locator('.ruleTable')
+			.getByRole('button', { name: 'Open', exact: true })
+			.first()
+			.click()
 
 		// No ontvangstdatum at all: the calculation cannot derive a date, and
 		// the trace is the only thing that says why.
@@ -135,7 +145,11 @@ test.describe('rules-engine-operability admin ui', () => {
 		page,
 	}) => {
 		await openRulesTab(page)
-		await page.locator('.ruleTable').getByRole('button', { name: 'Open', exact: true }).first().click()
+		await page
+			.locator('.ruleTable')
+			.getByRole('button', { name: 'Open', exact: true })
+			.first()
+			.click()
 
 		await page
 			.locator('#ruleConditionDraft')
@@ -163,7 +177,10 @@ test.describe('rules-engine-operability admin ui', () => {
 		await page.reload()
 		await page.getByRole('button', { name: 'Rules' }).click()
 		await expect(
-			page.locator('.ruleTable tbody tr').first().locator('input[type="checkbox"]'),
+			page
+				.locator('.ruleTable tbody tr')
+				.first()
+				.locator('input[type="checkbox"]'),
 		).not.toBeChecked()
 	})
 
@@ -171,7 +188,11 @@ test.describe('rules-engine-operability admin ui', () => {
 		page,
 	}) => {
 		await openRulesTab(page)
-		await page.locator('.ruleTable').getByRole('button', { name: 'Open', exact: true }).first().click()
+		await page
+			.locator('.ruleTable')
+			.getByRole('button', { name: 'Open', exact: true })
+			.first()
+			.click()
 
 		await expect(page.locator('.ruleRuns')).toContainText(
 			'A dry run writes none',

@@ -43,7 +43,8 @@ describe('PublishRegister', () => {
 			title: '[openregister] Publish register OAS to GitHub',
 			entityHeading: '[openregister] Register',
 			filePathPlaceholder: '[openregister] e.g., lib/settings/register.json',
-			filePathHint: '[openregister] Path where the register OAS file will be saved in the repository',
+			filePathHint:
+				'[openregister] Path where the register OAS file will be saved in the repository',
 			commitPlaceholder: '[openregister] Update register OAS: ...',
 			commitPrefix: 'Update register OAS: ',
 			publishedMessage: 'Register OAS published successfully!',

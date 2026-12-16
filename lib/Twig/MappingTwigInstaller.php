@@ -55,6 +55,7 @@ final class MappingTwigInstaller implements MappingTwigInstallerInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function installOn(Environment $twig): void {
 		$twig->addExtension(new MappingExtension());
 		$twig->addRuntimeLoader(

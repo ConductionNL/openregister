@@ -45,6 +45,7 @@ class OasETagComputer implements OasETagComputerInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-7
 	 */
+	#[\Override]
 	public function computeETag(array $oas): string {
 		return '"' . $this->hash(spec: $oas) . '"';
 	}//end computeETag()
@@ -77,6 +78,7 @@ class OasETagComputer implements OasETagComputerInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-7
 	 */
+	#[\Override]
 	public function matches(string $ifNoneMatch, string $currentETag): bool {
 		$needle = trim($ifNoneMatch);
 		if ($needle === '') {

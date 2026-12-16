@@ -130,6 +130,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function getServiceHours(): ServiceHours {
 		return $this->definition->getServiceHours();
 	}//end getServiceHours()
@@ -141,6 +142,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function getSlug(): string {
 		return $this->definition->getSlug();
 	}//end getSlug()
@@ -168,6 +170,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 	 */
+	#[\Override]
 	public function getWorkingWeekdays(): array {
 		return $this->definition->getWorkingWeekdays();
 	}//end getWorkingWeekdays()
@@ -179,6 +182,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function getHoursPerWorkingDay(): float {
 		return $this->definition->getHoursPerWorkingDay();
 	}//end getHoursPerWorkingDay()
@@ -202,6 +206,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function getDayStartsAtMinute(): int {
 		return $this->definition->getDayStartsAtMinute();
 	}//end getDayStartsAtMinute()
@@ -213,6 +218,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function getDayEndsAtMinute(): int {
 		$end = ($this->getDayStartsAtMinute() + (int)round($this->getHoursPerWorkingDay() * 60));
 
@@ -241,6 +247,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function getTimezone(): string {
 		return $this->definition->getTimezone();
 	}//end getTimezone()
@@ -254,6 +261,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function isWorkingDay(DateTimeInterface $moment): bool {
 		// The date is the calendar's own: 22:30Z on a Friday is 23:30 that
 		// Friday in Amsterdam, and Friday is the day that counts.
@@ -281,6 +289,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function local(DateTimeInterface $moment): DateTimeImmutable {
 		if ($this->definition->declaresTimezone() === false) {
 			return DateTimeImmutable::createFromInterface($moment);
@@ -381,6 +390,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function nonWorkingDates(int $year): array {
 		return ($this->holidays->cached(year: $year) ?? $this->holidays->remember(year: $year, easter: self::easterSunday(year: $year)));
 	}//end nonWorkingDates()

@@ -67,6 +67,7 @@ final class ExportKeySealer implements CopySealerInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
+	#[\Override]
 	public function fingerprint(): string {
 		return (string) $this->header->fields['keyFingerprint'];
 	}//end fingerprint()
@@ -82,6 +83,7 @@ final class ExportKeySealer implements CopySealerInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
+	#[\Override]
 	public function seal(string $plain): string {
 		$source = fopen('php://memory', 'w+b');
 		$target = fopen('php://temp', 'w+b');

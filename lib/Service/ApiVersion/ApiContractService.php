@@ -96,6 +96,7 @@ class ApiContractService implements ApiContractServiceInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function documentFor(ApiVersion $version, ?string $registerId = null): array {
 		$document = $this->oasService->createOas($registerId);
 

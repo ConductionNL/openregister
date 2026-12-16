@@ -39,8 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface;
 use OCA\OpenRegister\Service\FailedAttempt;
-use OCA\OpenRegister\Service\InboundAuthRateLimitInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -65,12 +65,12 @@ class RateLimitMiddleware extends Middleware {
 	/**
 	 * Constructor.
 	 *
-	 * @param InboundCall                   $call            The request, session, route annotations and logger.
-	 * @param InboundAuthRateLimitInterface $securityService The security service
+	 * @param InboundCall              $call            The request, session, route annotations and logger.
+	 * @param RequestSecurityInterface $securityService The security service
 	 */
 	public function __construct(
 		private readonly InboundCall $call,
-		private readonly InboundAuthRateLimitInterface $securityService,
+		private readonly RequestSecurityInterface $securityService,
 	) {
 	}//end __construct()
 
@@ -93,6 +93,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		try {
 			$this->refuseLockedOut(method: new DispatchedMethod(controller: $controller, methodName: $methodName));
@@ -125,6 +126,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		$this->recordSuccessFailingOpen();
 		return $response;
@@ -157,6 +159,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, \Exception $exception): ?Response {
 		return $this->answerException(method: new DispatchedMethod(controller: $controller, methodName: $methodName), exception: $exception);
 	}//end afterException()

@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
  * @covers \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AnonymisedCopyNameTest extends TestCase {
 

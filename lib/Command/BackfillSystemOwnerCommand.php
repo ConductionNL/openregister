@@ -61,6 +61,7 @@ class BackfillSystemOwnerCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:backfill-system-owner')
 			->setDescription(
@@ -78,6 +79,7 @@ class BackfillSystemOwnerCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	protected function announce(MagicTableRun $run): void {
 		$run->output->writeln(
 			sprintf(
@@ -98,6 +100,7 @@ class BackfillSystemOwnerCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
 		$scanned = $this->countEmptyOwners(tableName: $target->tableName);
 		$updated = 0;
@@ -119,6 +122,7 @@ class BackfillSystemOwnerCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	protected function finish(MagicTableRun $run): int {
 		$run->output->writeln(
 			sprintf(

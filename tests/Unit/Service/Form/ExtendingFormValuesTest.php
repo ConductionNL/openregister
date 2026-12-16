@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\ExtendingFormValues;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,6 +54,47 @@ class ExtendingFormValuesTest extends TestCase {
 		$properties['caseType']['x-openregister-extends-form']['values']['arrayKey'] = 'missing';
 		$this->assertNull(ExtendingFormValues::fromProperties($properties));
 	}//end testASchemaWithoutADeclarationHasNoReader()
+
+	/**
+	 * Each way a values block can fall short of an array declaration yields no reader.
+	 *
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function unusableValues(): array {
+		$declared = ['mode' => 'array', 'arrayKey' => 'properties', 'nameKey' => 'name', 'valueKey' => 'value'];
+		return [
+			'another mode'     => [array_merge($declared, ['mode' => 'object'])],
+			'no mode'          => [array_diff_key($declared, ['mode' => true])],
+			'no name key'      => [array_merge($declared, ['nameKey' => ''])],
+			'no value key'     => [array_diff_key($declared, ['valueKey' => true])],
+			'target not array' => [array_merge($declared, ['arrayKey' => 'title'])],
+		];
+	}//end unusableValues()
+
+	/**
+	 * A values block that is no usable array declaration gives no reader.
+	 *
+	 * @param array<string, mixed> $values The values block.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('unusableValues')]
+	public function testAnUnusableValuesBlockHasNoReader(array $values): void {
+		$properties = $this->properties();
+		$properties['caseType']['x-openregister-extends-form']['values'] = $values;
+		$this->assertNull(actual: ExtendingFormValues::fromProperties(properties: $properties));
+	}//end testAnUnusableValuesBlockHasNoReader()
+
+	/**
+	 * A values block that is not an object at all gives no reader.
+	 *
+	 * @return void
+	 */
+	public function testAScalarValuesBlockHasNoReader(): void {
+		$properties = $this->properties();
+		$properties['caseType']['x-openregister-extends-form']['values'] = 'array';
+		$this->assertNull(actual: ExtendingFormValues::fromProperties(properties: $properties));
+	}//end testAScalarValuesBlockHasNoReader()
 
 	/**
 	 * Only a name that is no top-level property and no reserved key is accepted.

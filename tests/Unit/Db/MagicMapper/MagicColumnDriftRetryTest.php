@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCP\DB\Exception as DbException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,6 +33,7 @@ use RuntimeException;
  * The table of dossiq's caseType lost track of a renamed property and every
  * search answered 500 "Unknown column 't.catalogus'" until something wrote to it.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(MagicColumnDriftRetry::class)]
 class MagicColumnDriftRetryTest extends TestCase {
 

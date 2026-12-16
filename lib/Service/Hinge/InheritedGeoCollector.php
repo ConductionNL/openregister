@@ -91,6 +91,7 @@ class InheritedGeoCollector implements InheritedGeoCollectorInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function collect(ObjectEntity $object, ?Schema $schema, bool $_rbac = true): array {
 		$own = $this->ownFeatures(object: $object);
 		$inherited = $this->inheritedFeatures(references: $this->referencesOf(object: $object, schema: $schema), _rbac: $_rbac);
@@ -160,7 +161,7 @@ class InheritedGeoCollector implements InheritedGeoCollectorInterface {
 			return [];
 		}
 
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$references = [];
 		foreach ($sources as $source) {
 			$references[] = new InheritedReference(source: $source, value: ($data[$source['through']] ?? null));

@@ -3,12 +3,22 @@
 		<span class="or-object-row__head">
 			<NcLoadingIcon v-if="busy" :size="16" class="or-object-row__spinner" />
 			<span class="or-object-row__kind">{{ kind }}</span>
-			<span v-if="identifier" class="or-object-row__id">#{{ identifier }}</span>
-			<span class="or-object-row__name">{{ nameParts.before }}<mark v-if="nameParts.match" class="or-object-row__mark">{{ nameParts.match }}</mark>{{ nameParts.after }}</span>
+			<span v-if="identifier" class="or-object-row__id"
+				>#{{ identifier }}</span
+			>
+			<span class="or-object-row__name"
+				>{{ nameParts.before
+				}}<mark v-if="nameParts.match" class="or-object-row__mark">{{
+					nameParts.match
+				}}</mark
+				>{{ nameParts.after }}</span
+			>
 		</span>
 		<span v-if="status || handler || trailing" class="or-object-row__sub">
 			<ObjectStatus :status="status" :handler="handler" />
-			<span v-if="trailing" class="or-object-row__trailing">{{ trailing }}</span>
+			<span v-if="trailing" class="or-object-row__trailing">{{
+				trailing
+			}}</span>
 		</span>
 	</span>
 </template>

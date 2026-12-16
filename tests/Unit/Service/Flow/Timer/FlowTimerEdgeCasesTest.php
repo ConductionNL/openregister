@@ -60,6 +60,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
  * @uses \OCA\OpenRegister\Service\Flow\Timer\RungTimeline
+ * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowTimerEdgeCasesTest extends TestCase {
 

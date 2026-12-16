@@ -55,6 +55,7 @@ final class SchemaWriteRights implements SchemaWriteRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function mayUpdate(SchemaInterface $schema, string $register): bool {
 		if ($schema instanceof Schema === false) {
 			return false;

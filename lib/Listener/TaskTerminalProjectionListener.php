@@ -75,6 +75,7 @@ class TaskTerminalProjectionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-notification-for-an-answered-task-is-withdrawn
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$task = $this->terminalTaskOf(event: $event);
 		if ($task === null) {

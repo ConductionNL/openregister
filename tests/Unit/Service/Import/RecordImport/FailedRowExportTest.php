@@ -24,7 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 
 use OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * Files are written to a temporary directory and read back by the real reader.
@@ -42,6 +44,7 @@ class FailedRowExportTest extends TestCase {
 	private array $files = [];
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->files as $file) {
 			@unlink($file);
 		}
@@ -120,5 +123,18 @@ class FailedRowExportTest extends TestCase {
 
 		$this->assertSame(2, $result['rows']);
 		$this->assertSame("reference,tags,active,reason\nA1,\"[\"\"x\"\",\"\"y\"\"]\",,r1\nA2,,true,r2\n", $result['csv']);
+	}
+
+	public function testNoBufferForTheCsvIsAnError(): void {
+		$path = $this->file("reference\nA1\n", 'csv');
+		FunctionShadow::override(
+			'fopen',
+			static fn (array $args, callable $real): mixed => $args[0] === 'php://temp' ? false : $real(...$args)
+		);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Cannot open a buffer for the failed-row export.');
+
+		$this->export()->export($path, RecordFileReader::CSV, [['line' => 2, 'reason' => 'invalid']]);
 	}
 }

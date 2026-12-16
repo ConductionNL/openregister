@@ -236,7 +236,7 @@ OpenRegister has no data store of its own beyond these. Encryption at rest of th
 
 | Name | Type | Encryption at rest | Sensitive data |
 |---|---|---|---|
-| Nextcloud database (objects, schemas, registers, audit trail, settings) | PostgreSQL, MySQL, MariaDB or SQLite; TLS as configured by the host | Disk encryption by the host. Opt-in per property: fields marked `x-openregister-encrypted` are encrypted with `ICrypto` | yes |
+| Nextcloud database (objects, schemas, registers, audit trail, settings) | PostgreSQL, MySQL, MariaDB or SQLite; TLS as configured by the host | Disk encryption by the host. Opt-in per property: fields marked `x-openregister-encrypted` are encrypted with `ICrypto`, under the instance secret or, after `occ openregister:encryption:rotate-key --new-key`, under a rotated key from the field encryption key ring | yes |
 | Nextcloud file storage (files attached to objects) | Nextcloud storage back end | Nextcloud server-side encryption when the host enables it | yes |
 | Credential vault (connection secrets, OAuth2 tokens) | Nextcloud `ICredentialsManager` or KeepIQ | yes, encrypted with the instance secret | yes |
 | Search indexes (optional) | Apache Solr, Elasticsearch | As configured by the host | yes, copies of object data |

@@ -64,6 +64,7 @@ class DeclaredGroupsCommand extends Command {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:declared-groups')
 			->setDescription(
@@ -91,6 +92,7 @@ class DeclaredGroupsCommand extends Command {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$report = $this->inventory->inventory();
 		$problemsOnly = ($input->getOption('problems-only') === true);

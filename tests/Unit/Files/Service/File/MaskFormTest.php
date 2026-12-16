@@ -100,4 +100,51 @@ class MaskFormTest extends TestCase {
 		$this->expectException(UnknownMaskFormException::class);
 		MaskForm::normalise(maskForms: 'last');
 	}//end testNormaliseRefusesWhatCannotBeApplied()
+
+	public function testAFormWithoutItsCountOrNameMasksNothing(): void {
+		$this->assertNull(MaskForm::apply('NL91ABNA0417164300', ['form' => 'last']));
+		$this->assertNull(MaskForm::apply('NL91ABNA0417164300', ['n' => 4]));
+		$this->assertNull(MaskForm::apply('', ['form' => 'last', 'n' => 4]));
+		$this->assertSame('**************4300', MaskForm::apply('NL91ABNA0417164300', ['form' => 'last', 'n' => '4']));
+	}//end testAFormWithoutItsCountOrNameMasksNothing()
+
+	public function testNormaliseRefusesAFirstOrLastEntryWithoutACount(): void {
+		$this->expectException(UnknownMaskFormException::class);
+		$this->expectExceptionMessage('anonymisation.maskForms.IBAN needs a whole number n of at least 1.');
+		MaskForm::normalise(maskForms: ['IBAN' => ['form' => 'last']]);
+	}//end testNormaliseRefusesAFirstOrLastEntryWithoutACount()
+
+	public function testFromProfileReadsTheProfileShorthand(): void {
+		$this->assertSame(
+			[
+				'IBAN'  => ['form' => 'last', 'n' => 4],
+				'BSN'   => ['form' => 'first', 'n' => 2],
+				'EMAIL' => ['form' => 'email-local'],
+				'DATE'  => ['form' => 'generalise'],
+			],
+			MaskForm::fromProfile(
+				[
+					' iban ' => 'last4',
+					'bsn'    => ' first 2 ',
+					'Email'  => ' email-local ',
+					'DATE'   => ['form' => 'generalise'],
+				]
+			)
+		);
+	}//end testFromProfileReadsTheProfileShorthand()
+
+	public function testFromProfileLeavesOutWhatItCannotRead(): void {
+		$this->assertSame(
+			['PHONE' => ['form' => 'placeholder']],
+			MaskForm::fromProfile(
+				[
+					'  '    => 'last4',
+					'IBAN'  => 'last0',
+					'BSN'   => 'middle',
+					'EMAIL' => 42,
+					'PHONE' => 'placeholder',
+				]
+			)
+		);
+	}//end testFromProfileLeavesOutWhatItCannotRead()
 }//end class

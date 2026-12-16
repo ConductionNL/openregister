@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
+use OCP\Notification\IManager as INotificationManager;
 use Throwable;
 
 /**
@@ -52,6 +53,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 * @param TaskAuditMapperInterface         $audit    Appends the claim to a task's audit.
 	 * @param TaskCalendarCopyRemoverInterface $calendar Removes the copy of a task in a user's calendar.
 	 * @param FlowRunSeeds                     $runs     Puts a new task in the slot of the run that waits on it.
+	 * @param INotificationManager|null        $bell     Withdraws the notifications about a removed task.
 	 *
 	 * @return void
 	 */
@@ -61,6 +63,7 @@ class TaskSeeds implements TaskSeedInterface {
 		private readonly TaskAuditMapperInterface $audit,
 		private readonly TaskCalendarCopyRemoverInterface $calendar,
 		private readonly FlowRunSeeds $runs,
+		private readonly ?INotificationManager $bell=null,
 	) {
 	}//end __construct()
 
@@ -73,6 +76,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function seed(array $row): TaskInterface {
 		$task = $this->tasks->importTask(
 			import: new TaskImport(
@@ -116,6 +120,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function find(string $uuid): ?TaskInterface {
 		try {
 			return $this->mapper->findByUuid($uuid);
@@ -135,6 +140,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function recordClaim(string $taskUuid, string $actor, ?DateTimeInterface $claimedAt = null): void {
 		$task  = $this->mapper->findByUuid($taskUuid);
 		$entry = new TaskAudit();
@@ -149,7 +155,9 @@ class TaskSeeds implements TaskSeedInterface {
 	}//end recordClaim()
 
 	/**
-	 * Delete a task: its calendar copy first, so a later seed does not put a second copy next to it.
+	 * Delete a task: its calendar copy first, so a later seed does not put a second copy next to it, and then the
+	 * notifications about it, so a set's daily refresh does not leave a second 'Aan jou toegewezen' in the bell
+	 * whose buttons point at a task that is gone.
 	 *
 	 * @param string $uuid The task uuid.
 	 *
@@ -157,6 +165,7 @@ class TaskSeeds implements TaskSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-tasks-a-set-wrote
 	 */
+	#[\Override]
 	public function unseed(string $uuid): bool {
 		try {
 			$task = $this->mapper->findByUuid($uuid);
@@ -171,8 +180,78 @@ class TaskSeeds implements TaskSeedInterface {
 			return false;
 		}
 
+		$this->withdraw(uuid: (string) $task->getUuid());
+
 		return true;
 	}//end unseed()
+
+	/**
+	 * Withdraw every notification about a removed task, for every recipient: the call the task notification
+	 * listener makes when a task stops being actionable. A failure leaves the task removed.
+	 *
+	 * @param string $uuid The removed task's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-tasks-a-set-wrote
+	 */
+	private function withdraw(string $uuid): void {
+		if ($this->bell === null || $uuid === '') {
+			return;
+		}
+
+		try {
+			$notification = $this->bell->createNotification();
+			$notification->setApp('openregister')->setObject('object', $uuid);
+			$this->bell->markProcessed($notification);
+		} catch (Throwable) {
+			return;
+		}
+	}//end withdraw()
+
+	/**
+	 * The uuid of the first task that holds this engine key, null when none does or the read fails.
+	 *
+	 * @param string $key The engine task key.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
+	 */
+	#[\Override]
+	public function keyHolder(string $key): ?string {
+		try {
+			$held = $this->mapper->findByKey($key);
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($held === []) {
+			return null;
+		}
+
+		return (string) $held[0]->getUuid();
+	}//end keyHolder()
+
+	/**
+	 * Why TaskState refuses this state, '' when it maps.
+	 *
+	 * @param string $state The state as a row writes it.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
+	 */
+	#[\Override]
+	public function stateRefusal(string $state): string {
+		try {
+			TaskState::normalise(value: $state);
+		} catch (Throwable $e) {
+			return $e->getMessage();
+		}
+
+		return '';
+	}//end stateRefusal()
 
 	/**
 	 * A mutable copy of a moment, or null.

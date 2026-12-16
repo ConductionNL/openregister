@@ -96,6 +96,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function requiresFourEyes(): bool {
 		return $this->appConfig->getValueBool($this->appName, self::FOUR_EYES_KEY, false);
 
@@ -113,6 +114,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function openSet(string $name, ?string $description = null): ConfigurationDraftSet {
 		$name = trim($name);
 		if ($name === '') {
@@ -156,6 +158,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function loadSet(string $uuid): ConfigurationDraftSet {
 		try {
 			return $this->sets->findByUuid(uuid: $uuid);
@@ -186,6 +189,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function draftValue(ConfigurationDraftTarget $target, mixed $value): ConfigurationDraft {
 		return $this->stage(setUuid: $target->setUuid, change: new ConfigurationDraftChange(address: $target->address, value: $value, removes: false));
 
@@ -208,6 +212,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function draftRemoval(ConfigurationDraftTarget $target): ConfigurationDraft {
 		return $this->stage(setUuid: $target->setUuid, change: new ConfigurationDraftChange(address: $target->address, value: null, removes: true));
 
@@ -309,6 +314,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function draftsIn(string $setUuid): array {
 		return $this->drafts->findBySet(setUuid: $setUuid);
 
@@ -330,6 +336,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function approveSet(string $setUuid): ConfigurationDraftSet {
 		$set = $this->loadSet(uuid: $setUuid);
 		$this->requireEditable(set: $set);
@@ -402,6 +409,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function discardSet(string $setUuid): ConfigurationDraftSet {
 		$set = $this->loadSet(uuid: $setUuid);
 
@@ -428,6 +436,7 @@ class ConfigurationDraftService implements ConfigurationDraftsInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function listSets(?string $state = null, int $limit = 100): array {
 		return $this->sets->findAllSets(state: $state, limit: $limit);
 

@@ -169,6 +169,7 @@ final class SanitizationReport implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'commentsRemoved' => $this->commentsRemoved,

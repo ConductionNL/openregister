@@ -65,6 +65,9 @@ class InstanceSetController extends Controller {
 	 * @return JSONResponse 202 with the bulk job, or 403 for a non-admin.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function serialise(): JSONResponse {
 		$uid = $this->adminUid();
@@ -123,6 +126,9 @@ class InstanceSetController extends Controller {
 	 * @return JSONResponse 202 with the bulk job, 400 without a file, or 403 for a non-admin.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function load(): JSONResponse {
 		$uid = $this->adminUid();

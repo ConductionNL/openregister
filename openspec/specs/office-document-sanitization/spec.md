@@ -27,6 +27,7 @@ The orchestrator service `OCA\OpenRegister\Service\File\OfficeDocumentSanitizer`
 - **AND** the original NC file is byte-identical to its state before the call
 - **AND** the returned `SanitizationResult.report.commentsRemoved` equals 5
 - **AND** the returned `SanitizationResult.report.trackedChangesAccepted + trackedChangesDropped` equals 3
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testSanitizeCounts and OfficeSanitizerSharedStepsTest::testDocxCopiesAndScrubsAppAndCustomParts}
 
 #### Scenario: ODT input dispatches to OdtSanitizer
 
@@ -35,6 +36,7 @@ The orchestrator service `OCA\OpenRegister\Service\File\OfficeDocumentSanitizer`
 - **THEN** the file is dispatched to `OdtSanitizer` (not `DocxSanitizer`)
 - **AND** the returned `SanitizationResult.path` points to a sanitised `.odt`
 - **AND** the file opens cleanly in LibreOffice and Microsoft Word
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by OfficeDocumentSanitizerTest::testDispatchToMatchingStrategy and OfficeDocumentSanitizerFailureTest::testAnOdtGetsAnOdtTempFileAndAnythingElseADocx}
 
 #### Scenario: Unsupported MIME raises SanitizationException
 
@@ -43,6 +45,7 @@ The orchestrator service `OCA\OpenRegister\Service\File\OfficeDocumentSanitizer`
 - **THEN** `SanitizationException` is thrown
 - **AND** the exception message identifies the unsupported MIME type
 - **AND** no temp file is created (or any created file is cleaned up before the exception propagates)
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by OfficeDocumentSanitizerTest::testUnsupportedMimeRaises}
 
 ### Requirement: `DocxSanitizer` MUST remove all comments and inline comment references from a `.docx`
 
@@ -68,6 +71,7 @@ The `SanitizationReport.commentsRemoved` counter MUST equal the number of distin
 - **AND** `[Content_Types].xml` MUST NOT contain an `Override` entry for `/word/comments.xml`
 - **AND** `word/_rels/document.xml.rels` MUST NOT contain a `Relationship` whose `Target` is `comments.xml`
 - **AND** the report's `commentsRemoved` equals 3
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testCommentsRemoved and DocxSanitizerTest::testSanitizeCounts}
 
 #### Scenario: Inline comment references removed from headers and footers
 
@@ -93,6 +97,7 @@ The `SanitizationReport.trackedChangesAccepted` counter MUST equal the count of 
 - **THEN** the sanitised document contains the text "nieuw bewijs" in that paragraph
 - **AND** the `<w:ins>` wrapper is gone
 - **AND** the report's `trackedChangesAccepted` is incremented by 1
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testTrackedChangesAcceptedAndDropped}
 
 #### Scenario: Dropped deletion removes the deleted text
 
@@ -101,6 +106,7 @@ The `SanitizationReport.trackedChangesAccepted` counter MUST equal the count of 
 - **THEN** the text "oude tekst" MUST NOT appear in the sanitised document
 - **AND** the `<w:del>` element MUST NOT appear in the sanitised XML
 - **AND** the report's `trackedChangesDropped` is incremented by 1
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testTrackedChangesAcceptedAndDropped}
 
 #### Scenario: Revision attributes stripped from runs and paragraphs
 
@@ -109,6 +115,7 @@ The `SanitizationReport.trackedChangesAccepted` counter MUST equal the count of 
 - **THEN** the sanitised paragraph element MUST NOT have `w:rsidR` or `w:rsidP` attributes
 - **AND** the sanitised run element MUST NOT have `w:rsidRPr`
 - **AND** the visible content is preserved
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testRevisionAttributesStripped}
 
 ### Requirement: `DocxSanitizer` MUST strip all `customXml/*` parts and unwrap their data-bound content controls
 
@@ -128,6 +135,7 @@ The `SanitizationReport.customXmlPartsDropped` counter MUST equal the number of 
 - **AND** the `Override` entries for both are removed from `[Content_Types].xml`
 - **AND** the matching `Relationship` is removed from `word/_rels/document.xml.rels`
 - **AND** the report's `customXmlPartsDropped` is 1 (counting `item1.xml` as one logical part with its props)
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by OoxmlCommonPartsTest::testCustomXmlGoesWithEveryRelationshipPointingAtIt and DocxSanitizerTest::testCustomXmlStripped}
 
 #### Scenario: Data-bound content control preserves visible text
 
@@ -135,6 +143,7 @@ The `SanitizationReport.customXmlPartsDropped` counter MUST equal the number of 
 - **WHEN** sanitisation runs
 - **THEN** the sanitised body contains the text "Jan de Vries" (visible content preserved)
 - **AND** the `<w:sdt>`, `<w:sdtPr>`, and `<w:sdtContent>` elements are gone (unwrapped)
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testCustomXmlStripped and DocxSanitizerEdgesTest::testADataBoundControlWithoutContentIsRemoved}
 
 ### Requirement: `DocxSanitizer` MUST replace document metadata fields with the sanitisation sentinel
 
@@ -168,18 +177,21 @@ The `SanitizationReport.metadataFieldsScrubbed` counter MUST equal the count of 
 - **AND** `<dc:title>DocuDesk Anonymisation</dc:title>`
 - **AND** the report's `metadataFieldsScrubbed` is at least 2
 - **AND** the report's `sentinelApplied` equals `DocuDesk Anonymisation`
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testMetadataScrubbed}
 
 #### Scenario: Timestamps are preserved
 
 - **GIVEN** a DOCX with `<dcterms:created xsi:type="dcterms:W3CDTF">2025-11-20T10:14:00Z</dcterms:created>`
 - **WHEN** sanitisation runs
 - **THEN** the `<dcterms:created>` element retains its original value `2025-11-20T10:14:00Z`
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testMetadataScrubbed}
 
 #### Scenario: Non-string custom property preserved
 
 - **GIVEN** a DOCX with `docProps/custom.xml` containing `<property fmtid="..." pid="2" name="DocumentVersion"><vt:i4>3</vt:i4></property>`
 - **WHEN** sanitisation runs
 - **THEN** the property's `<vt:i4>3</vt:i4>` is preserved unchanged (not replaced with a string sentinel that would break type expectations)
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by OfficeSanitizerSharedStepsTest::testDocxCopiesAndScrubsAppAndCustomParts}
 
 ### Requirement: `DocxSanitizer` MUST strip person-identity field codes (wrapper + cached result)
 
@@ -205,6 +217,7 @@ The `SanitizationReport.fieldCodesStripped` counter MUST equal the count of fiel
 - **THEN** the text "Robert Zondervan" MUST NOT appear in the sanitised document
 - **AND** the `<w:fldSimple>` wrapper is gone
 - **AND** the report's `fieldCodesStripped` is incremented by 1
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testFieldCodesStripped}
 
 #### Scenario: Complex USERNAME field is removed end-to-end
 
@@ -212,6 +225,7 @@ The `SanitizationReport.fieldCodesStripped` counter MUST equal the count of fiel
 - **WHEN** sanitisation runs
 - **THEN** all five runs of the sequence are gone
 - **AND** the text "Jane Doe" MUST NOT appear in the sanitised document
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testFieldCodesStripped and OfficeSanitizerGoldenTest::testDocxComplexFieldsAndHeaderRels}
 
 #### Scenario: DATE field is preserved
 
@@ -219,6 +233,7 @@ The `SanitizationReport.fieldCodesStripped` counter MUST equal the count of fiel
 - **WHEN** sanitisation runs
 - **THEN** the `<w:fldSimple>` element is preserved unchanged
 - **AND** the report's `fieldCodesStripped` is NOT incremented for this field
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testFieldCodesStripped}
 
 ### Requirement: `DocxSanitizer` MUST flatten hyperlinks (drop URL + relationship, keep visible text)
 
@@ -239,6 +254,7 @@ The `SanitizationReport.hyperlinksFlattened` counter MUST equal the count of `<w
 - **AND** no `<w:hyperlink>` element remains in document.xml
 - **AND** the `Relationship` element with `Id="rId7"` MUST NOT appear in `word/_rels/document.xml.rels`
 - **AND** the report's `hyperlinksFlattened` is incremented by 1
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testHyperlinksFlattened and OfficeSanitizerGoldenTest::testDocxComplexFieldsAndHeaderRels}
 
 #### Scenario: Internal anchor hyperlink is flattened
 
@@ -246,6 +262,7 @@ The `SanitizationReport.hyperlinksFlattened` counter MUST equal the count of `<w
 - **WHEN** sanitisation runs
 - **THEN** the wrapper is gone; the text "Zie hoofdstuk 4" remains
 - **AND** the report's `hyperlinksFlattened` is incremented by 1
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testHyperlinksFlattened}
 
 ### Requirement: `OdtSanitizer` MUST sanitise `.odt` files in parity with `DocxSanitizer`
 
@@ -265,6 +282,7 @@ The same `SanitizationReport` shape MUST be produced.
 - **WHEN** `OdtSanitizer::sanitize` runs
 - **THEN** the sanitised `content.xml` contains 0 `office:annotation` elements
 - **AND** the report's `commentsRemoved` equals 4
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by OdtSanitizerTest::testContentSurgery and OdtSanitizerTest::testSanitizeCounts}
 
 #### Scenario: ODT metadata scrubbed to sentinel
 
@@ -272,6 +290,7 @@ The same `SanitizationReport` shape MUST be produced.
 - **WHEN** `OdtSanitizer::sanitize` runs
 - **THEN** the sanitised `meta.xml` contains `<dc:creator>DocuDesk Anonymisation</dc:creator>`
 - **AND** `<dc:title>DocuDesk Anonymisation</dc:title>`
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by OdtSanitizerTest::testMetadataScrubbed and OfficeSanitizerSharedStepsTest::testOdtCopiesToSeparateDestination}
 
 #### Scenario: ODT hyperlink flattened
 
@@ -280,6 +299,7 @@ The same `SanitizationReport` shape MUST be produced.
 - **THEN** the paragraph contains the text "contact" (preserved)
 - **AND** no `text:a` element remains
 - **AND** no `xlink:href` referencing the mailto URL is anywhere in the sanitised document
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by OdtSanitizerTest::testContentSurgery}
 
 #### Scenario: ODT author placeholder removed
 
@@ -288,6 +308,7 @@ The same `SanitizationReport` shape MUST be produced.
 - **THEN** the `<text:author-name>` element is gone (along with the cached "S. de Vries" content)
 - **AND** the `<text:date>` element is preserved (it's not in the strip list)
 - **AND** surrounding text "Opgesteld door" and "op" is preserved
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by OdtSanitizerTest::testContentSurgery}
 
 ### Requirement: Sanitised output MUST open cleanly in Microsoft Word and LibreOffice
 
@@ -328,6 +349,7 @@ Anonymisations performed without sanitisation (legacy rows OR non-Office formats
 - **GIVEN** a DOCX file is anonymised via `POST /api/objects/{id}/anonymize`
 - **WHEN** the request completes successfully
 - **THEN** the corresponding `AnonymizationLog` row's `sanitization` column contains a JSON object with the keys: `commentsRemoved`, `trackedChangesAccepted`, `trackedChangesDropped`, `revisionAttributesStripped`, `hyperlinksFlattened`, `metadataFieldsScrubbed`, `customXmlPartsDropped`, `fieldCodesStripped`, `sentinelApplied`
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by AnonymiseSpreadsheetTest::testAHiddenSheetAndRowDoNotGoOutAndTheRunReportsThem and SanitizationReportTest::testJsonSerializeKeyOrderAndValues}
 
 #### Scenario: PDF anonymisation leaves sanitization column null
 
@@ -371,4 +393,5 @@ The exception MUST NOT contain the file's contents or filename in its message (p
 - **THEN** `SanitizationException` is thrown
 - **AND** the exception's reason or message identifies the cause as encryption (NOT the filename or content)
 - **AND** no temp file lingers after the exception propagates (or the orchestrator has cleaned it up)
+- @e2e exclude {no screen: sanitisation runs server-side inside anonymisation on a temp copy and a log column; no page starts it or shows its report; asserted by DocxSanitizerTest::testEncryptedRaises and OfficeSanitizerGoldenTest::testRefusals}
 

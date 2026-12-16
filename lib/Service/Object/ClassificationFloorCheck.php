@@ -73,6 +73,7 @@ class ClassificationFloorCheck implements ObjectSaveCheck {
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
+	#[\Override]
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		$guard = new ClassificationFloorGuard(
 			referencedData: function (string $reference): ?array {

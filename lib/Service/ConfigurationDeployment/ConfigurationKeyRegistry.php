@@ -275,6 +275,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function vocabulary(): array {
 		return [
 			'instanceKeys' => self::DECLARED,

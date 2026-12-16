@@ -43,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler::getObjectForFile
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\FolderManagementHandler
+ * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
  */
 class ManagedFileOwnerLookupTest extends TestCase {
 

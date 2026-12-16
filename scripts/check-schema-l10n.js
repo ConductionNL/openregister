@@ -75,7 +75,8 @@ function schemaFiles(dir) {
 	if (!fs.existsSync(dir)) return []
 	return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		const full = path.join(dir, entry.name)
-		if (entry.isDirectory()) return full === META_SCHEMA_DIR ? [] : schemaFiles(full)
+		if (entry.isDirectory())
+			return full === META_SCHEMA_DIR ? [] : schemaFiles(full)
 		return entry.name.endsWith('.json') ? [full] : []
 	})
 }

@@ -37,6 +37,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\WorkflowEngine;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCP\EventDispatcher\Event;
@@ -69,6 +70,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->presentation->l10n->t('Run an OpenRegister flow');
 	}//end getDisplayName()
@@ -78,6 +80,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->presentation->l10n->t('Run a flow declared on the object\'s schema (by name) when this rule matches.');
 	}//end getDescription()
@@ -87,6 +90,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->presentation->urls->imagePath('core', 'actions/play.svg');
 	}//end getIcon()
@@ -96,6 +100,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getEntityId(): string {
 		return RegisterObjectEntity::class;
 	}//end getEntityId()
@@ -107,6 +112,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return $scope === IManager::SCOPE_ADMIN || $scope === IManager::SCOPE_USER;
 	}//end isAvailableForScope()
@@ -123,6 +129,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 * @throws UnexpectedValueException When no flow name is provided.
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IOperation fixes the signature.
 	 */
+	#[\Override]
 	public function validateOperation(string $name, array $checks, string $operation): void {
 		if (trim($operation) === '') {
 			throw new UnexpectedValueException($this->presentation->l10n->t('Please provide the name of the OpenRegister flow to run.'));
@@ -139,6 +146,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 * @return void
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IOperation fixes the signature.
 	 */
+	#[\Override]
 	public function onEvent(string $eventName, Event $event, IRuleMatcher $ruleMatcher): void {
 		$object = (new LifecycleEventObject())->of(event: $event);
 		if ($object !== null) {
@@ -190,27 +198,11 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	private function runFlowNamed(string $name, ObjectEntity $object): void {
-		try {
-			$matches = array_values(
-				array_filter(
-					$this->flowRuns->flows->findAllFlows(query: new ListQuery(limit: 500)),
-					static fn ($f): bool => $f->getName() === $name
-				)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning('RunFlowOperation: could not resolve flow "' . $name . '": ' . $e->getMessage());
+		$flow = $this->uniqueFlowNamed(name: $name);
+		if ($flow === null) {
 			return;
 		}
 
-		if (count($matches) !== 1) {
-			$this->logger->warning(
-				'RunFlowOperation: flow "' . $name . '" resolved to ' . count($matches)
-				. ' flows; refusing to guess which one the rule meant.'
-			);
-			return;
-		}
-
-		$flow = $matches[0];
 		if ($flow->canDispatch() === false) {
 			$this->logger->warning(
 				'RunFlowOperation: flow "' . $name . '" is disabled or has no owner, so it was not dispatched.'
@@ -218,22 +210,86 @@ class RunFlowOperation implements RunFlowOperationInterface {
 			return;
 		}
 
+		$this->queueFlowRun(flow: $flow, object: $object);
+	}//end runFlowNamed()
+
+	/**
+	 * The one flow with this name, or null (logged) when it cannot be listed or the name is ambiguous or unknown.
+	 *
+	 * @param string $name The flow's name, as configured on the rule.
+	 *
+	 * @return Flow|null The flow.
+	 */
+	private function uniqueFlowNamed(string $name): ?Flow {
+		$matches = $this->flowsNamed(name: $name);
+		if ($matches === null) {
+			return null;
+		}
+
+		if (count($matches) !== 1) {
+			$this->logger->warning(
+				'RunFlowOperation: flow "' . $name . '" resolved to ' . count($matches)
+				. ' flows; refusing to guess which one the rule meant.'
+			);
+			return null;
+		}
+
+		return $matches[0];
+	}//end uniqueFlowNamed()
+
+	/**
+	 * Queue an engine run of the flow, as its owner, with the object as subject.
+	 *
+	 * @param Flow         $flow   The dispatchable flow.
+	 * @param ObjectEntity $object The object the event carried.
+	 *
+	 * @return void
+	 */
+	private function queueFlowRun(Flow $flow, ObjectEntity $object): void {
 		try {
 			$this->flowRuns->runner->queueRun(
 				flowId: (string)$flow->getUuid(),
 				options: new FlowRunQueueOptions(
-					subject: [
-						'uuid' => $object->getUuid(),
-						'register' => (string)$object->getRegister(),
-						'schema' => (string)$object->getSchema(),
-					],
+					subject: $this->subjectOf(object: $object),
 					trigger: 'nextcloud-flow',
 					user: $flow->getOwner()
 				)
 			);
 		} catch (\Throwable $e) {
-			$this->logger->warning('RunFlowOperation: could not queue flow "' . $name . '": ' . $e->getMessage());
+			$this->logger->warning('RunFlowOperation: could not queue flow "' . $flow->getName() . '": ' . $e->getMessage());
+		}
+	}//end queueFlowRun()
+
+	/**
+	 * Every stored flow (first 500) carrying this name, or null (logged) when the flows cannot be listed.
+	 *
+	 * @param string $name The flow's name, as configured on the rule.
+	 *
+	 * @return array<int, Flow>|null The flows with that name.
+	 */
+	private function flowsNamed(string $name): ?array {
+		try {
+			$flows = $this->flowRuns->flows->findAllFlows(query: new ListQuery(limit: 500));
+		} catch (\Throwable $e) {
+			$this->logger->warning('RunFlowOperation: could not resolve flow "' . $name . '": ' . $e->getMessage());
+			return null;
 		}
 
-	}//end runFlowNamed()
+		return array_values(array_filter($flows, static fn ($f): bool => $f->getName() === $name));
+	}//end flowsNamed()
+
+	/**
+	 * The run subject for the object the event carried.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array{uuid: string|null, register: string, schema: string} The subject.
+	 */
+	private function subjectOf(ObjectEntity $object): array {
+		return [
+			'uuid' => $object->getUuid(),
+			'register' => (string)$object->getRegister(),
+			'schema' => (string)$object->getSchema(),
+		];
+	}//end subjectOf()
 }//end class

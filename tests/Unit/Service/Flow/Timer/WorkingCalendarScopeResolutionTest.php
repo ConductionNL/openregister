@@ -89,6 +89,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
  * @uses   \OCA\OpenRegister\Db\FlowTimer
  * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class WorkingCalendarScopeResolutionTest extends TestCase {
 
@@ -414,5 +415,19 @@ class WorkingCalendarScopeResolutionTest extends TestCase {
 		$scope = WorkingCalendarScope::ofTimer(timer: $timer);
 
 		$this->assertSame(['gemeente-a', 'timer', 'org-b', null], [$scope->calendarSlug, $scope->namedBy, $scope->organisation, $scope->person]);
+	}
+
+	/**
+	 * A scope that names no person resolves through the plain slug/organisation lookup.
+	 */
+	public function testAScopeWithoutAPersonResolvesThroughThePlainLookup(): void {
+		$calendar  = (new \ReflectionClass(WorkingCalendar::class))->newInstanceWithoutConstructor();
+		$calendars = $this->createMock(WorkingCalendarService::class);
+		$calendars->expects($this->once())->method('resolve')->with('gemeente-a', 'org-b')->willReturn($calendar);
+		$calendars->expects($this->never())->method('resolveScoped');
+
+		$scope = new WorkingCalendarScope(calendarSlug: 'gemeente-a', organisation: 'org-b');
+
+		$this->assertSame($calendar, $scope->calendarFrom(calendars: $calendars));
 	}
 }//end class

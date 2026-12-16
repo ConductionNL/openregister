@@ -26,6 +26,7 @@ use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\DraftVersion
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
  *
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
  */
@@ -61,7 +63,12 @@ class DraftVersionReadTest extends TestCase {
 		$object = self::object();
 		$draft  = self::draft();
 		$drafts = $this->createMock(DraftService::class);
-		$drafts->expects(self::once())->method('find')->with($object, self::isInstanceOf(Schema::class), 'update-1', 'alice')->willReturn($draft);
+		$drafts->expects(self::once())->method('find')->with(
+			self::callback(
+				static fn (DraftAccess $access): bool => $access->object === $object && $access->schema instanceof Schema && $access->caller === 'alice'
+			),
+			'update-1'
+		)->willReturn($draft);
 		$drafts->method('merged')->with($object, $draft)->willReturn(['title' => 'New title', 'amount' => 10]);
 
 		$read = DraftVersionRead::of(drafts: $drafts, object: $object, schema: new Schema(), key: 'update-1', caller: 'alice');
@@ -102,6 +109,10 @@ class DraftVersionReadTest extends TestCase {
 			$read->stamped(rendered: ['title' => 'New title', '@self' => ['id' => 'obj-1']])
 		);
 		self::assertSame(['key' => 'update-1', 'name' => 'Price update', 'base' => '1.0.3'], $read->stamped(rendered: [])['@self']['_version']);
+		self::assertSame(
+			['@self' => ['_version' => ['key' => 'update-1', 'name' => 'Price update', 'base' => '1.0.3']]],
+			$read->stamped(rendered: ['@self' => 'not an object'])
+		);
 	}//end testTheRenderedObjectIsStampedWithItsVersion()
 
 	/**

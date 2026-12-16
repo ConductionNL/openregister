@@ -110,6 +110,7 @@ class SchemaApplicationMigrator implements SchemaApplicationMigratorInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function countFor(string $table, string $application): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'c'))
@@ -161,6 +162,7 @@ class SchemaApplicationMigrator implements SchemaApplicationMigratorInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function collidingSlugs(string $from, string $to): array {
 		return self::planCollisions(
 			fromSlugs: $this->slugsFor(application: $from),
@@ -204,6 +206,7 @@ class SchemaApplicationMigrator implements SchemaApplicationMigratorInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function migrate(string $from, string $to): array {
 		$result = ['ok' => false, 'reason' => '', 'collisions' => [], 'schemas' => 0, 'registers' => 0];
 

@@ -59,6 +59,9 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
  * @uses   \OCA\OpenRegister\Formats\IbanFormat
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ValidateObjectFlowGoldenTest extends TestCase {
 

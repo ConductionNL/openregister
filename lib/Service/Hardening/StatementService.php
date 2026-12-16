@@ -87,13 +87,37 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function published(): ?array {
-		try {
-			$raw = $this->platform->appConfig->getValueString(HardeningPolicy::APP_ID, self::STATEMENT_KEY, '');
-		} catch (Throwable) {
+		$decoded = self::decodedObject(raw: $this->storedStatement());
+		if ($decoded === null) {
 			return null;
 		}
 
+		return self::statementFrom(decoded: $decoded);
+	}//end published()
+
+	/**
+	 * The stored statement JSON, or an empty string when it cannot be read.
+	 *
+	 * @return string The raw value.
+	 */
+	private function storedStatement(): string {
+		try {
+			return $this->platform->appConfig->getValueString(HardeningPolicy::APP_ID, self::STATEMENT_KEY, '');
+		} catch (Throwable) {
+			return '';
+		}
+	}//end storedStatement()
+
+	/**
+	 * A stored JSON object as an array, or null when blank or not an object or list.
+	 *
+	 * @param string $raw The stored value.
+	 *
+	 * @return array<mixed>|null The decoded value.
+	 */
+	private static function decodedObject(string $raw): ?array {
 		if (trim($raw) === '') {
 			return null;
 		}
@@ -103,6 +127,17 @@ class StatementService implements StatementServiceInterface {
 			return null;
 		}
 
+		return $decoded;
+	}//end decodedObject()
+
+	/**
+	 * The statement a decoded value holds, or null without a version or a text.
+	 *
+	 * @param array<mixed> $decoded The decoded statement.
+	 *
+	 * @return array{version: string, title: string, body: string, publishedAt: string, publishedBy: string}|null The statement.
+	 */
+	private static function statementFrom(array $decoded): ?array {
 		$version = (string)($decoded['version'] ?? '');
 		$body = (string)($decoded['body'] ?? '');
 		if ($version === '' || $body === '') {
@@ -117,7 +152,7 @@ class StatementService implements StatementServiceInterface {
 			'publishedBy' => (string)($decoded['publishedBy'] ?? ''),
 		];
 
-	}//end published()
+	}//end statementFrom()
 
 	/**
 	 * Publish a statement, or a new version of one.
@@ -130,6 +165,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function publish(StatementPublication $publication): array {
 		return $this->publishStatement(publication: $publication->trimmed());
 	}//end publish()
@@ -188,6 +224,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function withdraw(): void {
 		$before = ($this->published()['version'] ?? '');
 		$this->platform->appConfig->setValueString(HardeningPolicy::APP_ID, self::STATEMENT_KEY, '');
@@ -204,22 +241,43 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function acceptanceOf(string $userId): ?array {
 		if (trim($userId) === '') {
 			return null;
 		}
 
+		$decoded = self::decodedObject(raw: $this->storedAcceptance(userId: $userId));
+		if ($decoded === null) {
+			return null;
+		}
+
+		return self::acceptanceFrom(decoded: $decoded);
+	}//end acceptanceOf()
+
+	/**
+	 * The stored acceptance JSON of one user, or an empty string when it cannot be read.
+	 *
+	 * @param string $userId The account.
+	 *
+	 * @return string The raw value.
+	 */
+	private function storedAcceptance(string $userId): string {
 		try {
-			$raw = $this->platform->config->getUserValue($userId, HardeningPolicy::APP_ID, self::ACCEPTANCE_KEY, '');
+			return (string)$this->platform->config->getUserValue($userId, HardeningPolicy::APP_ID, self::ACCEPTANCE_KEY, '');
 		} catch (Throwable) {
-			return null;
+			return '';
 		}
+	}//end storedAcceptance()
 
-		$decoded = json_decode((string)$raw, true);
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
+	/**
+	 * The acceptance a decoded value holds, or null without a version.
+	 *
+	 * @param array<mixed> $decoded The decoded acceptance.
+	 *
+	 * @return array{version: string, acceptedAt: string}|null The acceptance.
+	 */
+	private static function acceptanceFrom(array $decoded): ?array {
 		$version = (string)($decoded['version'] ?? '');
 		if ($version === '') {
 			return null;
@@ -230,7 +288,7 @@ class StatementService implements StatementServiceInterface {
 			'acceptedAt' => (string)($decoded['acceptedAt'] ?? ''),
 		];
 
-	}//end acceptanceOf()
+	}//end acceptanceFrom()
 
 	/**
 	 * Whether this user is asked before the application renders.
@@ -244,6 +302,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function needsAcceptance(string $userId): bool {
 		$statement = $this->published();
 		if ($statement === null || trim($userId) === '') {
@@ -275,6 +334,7 @@ class StatementService implements StatementServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 */
+	#[\Override]
 	public function accept(string $userId, string $version): array {
 		$statement = $this->statementToAccept(userId: $userId);
 		$this->refuseAnotherVersion(version: $version, statement: $statement);

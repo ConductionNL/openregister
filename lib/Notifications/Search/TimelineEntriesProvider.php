@@ -42,7 +42,6 @@ namespace OCA\OpenRegister\Notifications\Search;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\ObjectDeepLinks;
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
 use OCP\IL10N;
@@ -128,6 +127,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister_timeline_entries';
 	}//end getId()
@@ -139,6 +139,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Timeline entries');
 	}//end getName()
@@ -159,6 +160,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
 
@@ -172,6 +174,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getSupportedFilters(): array {
 		return ['term', 'kind'];
 	}//end getSupportedFilters()
@@ -183,6 +186,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getAlternateIds(): array {
 		return [];
 	}//end getAlternateIds()
@@ -197,6 +201,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function getCustomFilters(): array {
 		return [new FilterDefinition(name: 'kind', type: FilterDefinition::TYPE_STRING)];
 	}//end getCustomFilters()
@@ -220,6 +225,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		unset($user);
 

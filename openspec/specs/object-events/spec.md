@@ -15,14 +15,12 @@ The sixteen listeners on `ObjectCreatedEvent` that this holds for a draft: `Acti
 `ObjectActivatedEvent` is for the moment of receipt alone. A listener SHALL NOT do creation work on it as well as on `ObjectCreatedEvent`.
 
 #### Scenario: A half-typed object reaches no webhook, flow or notification
-@e2e exclude unit; ObjectEventGateTest delivers events the way Nextcloud does, by the event's own class, with an object that is no draft as control
 
 - **GIVEN** a webhook, a flow and a notification rule on "ticket created"
 - **WHEN** an agent's draft ticket is saved and autosaved
 - **THEN** none of the three runs
 
 #### Scenario: Leaving draft is the creation
-@e2e exclude unit; ObjectEventGateTest covers the order and the count, DraftActivationTest and FormSubmitServiceTest the two paths that leave draft
 
 - **GIVEN** the same draft
 - **WHEN** its owner makes it definitive
@@ -31,7 +29,6 @@ The sixteen listeners on `ObjectCreatedEvent` that this holds for a draft: `Acti
 - **AND** no `ObjectUpdatedEvent` is dispatched for the save that left draft
 
 #### Scenario: An object created outright is unchanged
-@e2e exclude unit; ObjectEventGateTest covers active, no stored status and a status that only looks like draft
 
 - **WHEN** an object is created in status `active`, or without a stored status
 - **THEN** `ObjectCreatedEvent` is dispatched at the save, as before
@@ -49,6 +46,7 @@ A draft's first save SHALL dispatch `DraftCreatedEvent`, its later saves and the
 | `WatcherPruneListener` | deleted | Nobody keeps following an object that is gone |
 | `ReadStatePruneListener` | deleted | Read state of an object that is gone |
 | `NotificationDedupePruneListener` | deleted | Notification keys of an object that is gone |
+| `DraftTrailRedactionListener` | deleted | What the draft's saves wrote in the audit trail loses its values (gdpr-data-subject-rights, openregister#4708) |
 
 The listeners that run before a write (`ObjectCreatingEvent`, `ObjectUpdatingEvent`, `ObjectDeletingEvent`: identifiers, calculations, validation, guards, quota) decide what is stored. They are not side effects and SHALL see a draft as before.
 
@@ -64,7 +62,6 @@ The listeners that run before a write (`ObjectCreatingEvent`, `ObjectUpdatingEve
 A save of an object that is still a draft SHALL dispatch `DraftUpdatedEvent` and no `ObjectUpdatedEvent`: an autosave is not a change anybody was told about. A delete of a draft SHALL dispatch `DraftDeletedEvent` and no `ObjectDeletedEvent`: a listener that never saw the object created is not told it is gone. That holds for the owner's discard and for the draft cleanup. This is deliberate and it is the whole rule for a draft's delete: no side-effect listener is told, on any path, and no "deleted" webhook, flow, activity entry or push follows a draft that was never announced. The audit-trail entry of a removed draft (`draft.removed`) is written by the delete itself and does not depend on an event.
 
 #### Scenario: An autosave and a discard reach no side effect
-@e2e exclude unit; ObjectEventGateTest covers both, with an ordinary object's update and delete as control
 
 - **GIVEN** a webhook on "ticket updated" and one on "ticket deleted"
 - **WHEN** a draft ticket is autosaved and then discarded
@@ -98,3 +95,29 @@ A test SHALL fail when a class other than `ObjectEventGate` creates `ObjectCreat
 
 - **WHEN** a developer registers a new listener on `DraftCreatedEvent` without adding it to the list
 - **THEN** `ObjectEventRuleTest` fails and names the event
+
+### Requirement: A delete MUST be announced, soft or permanent
+
+A delete SHALL dispatch `ObjectDeletedEvent` (or `DraftDeletedEvent` for a
+draft) once, whether the object is only marked deleted or removed for good.
+The event SHALL say which through `isSoft()`. A listener that removes what
+belongs to the object (notes, tasks, links, watchers, read state, dedup state,
+projections) SHALL act on a permanent delete only, so a restored object keeps
+them.
+
+#### Scenario: a normal delete runs the delete listeners
+- **GIVEN** an object with a flow trigger on `object.deleted`
+- **WHEN** a user deletes it through the API without `permanent`
+- **THEN** the row SHALL be marked deleted
+- **AND** `ObjectDeletedEvent` SHALL be dispatched with `isSoft()` true
+- **AND** the flow SHALL run
+
+#### Scenario: a restored object keeps its notes and watchers
+- **GIVEN** an object with notes and watchers
+- **WHEN** it is soft-deleted and then restored
+- **THEN** its notes and watchers SHALL still be there
+
+#### Scenario: a permanent delete prunes
+- **WHEN** an object is deleted permanently
+- **THEN** `ObjectDeletedEvent` SHALL be dispatched with `isSoft()` false
+- **AND** its notes, watchers and read state SHALL be removed

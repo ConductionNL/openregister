@@ -38,6 +38,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\File\FolderBindRun
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\FolderAccessDeniedEvent
+ * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FolderAccessDenialTest extends TestCase {
 

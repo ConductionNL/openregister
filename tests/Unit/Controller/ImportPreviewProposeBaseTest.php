@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The whole-base proposal for an administrator, a manager and an anonymous caller.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ImportPreviewController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]
@@ -63,6 +64,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaserowCells::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseAttachments::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
+#[UsesClass(SourceRowReader::class)]
 class ImportPreviewProposeBaseTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../Fixtures/import/baserow-projecten-taken.json';

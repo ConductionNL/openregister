@@ -153,6 +153,7 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
+	#[\Override]
 	public function line(array $context): ?array {
 		try {
 			$clean = $this->walk(value: $context, depth: 0);
@@ -222,6 +223,7 @@ class TenantLogRedactor implements TenantLogRedactorInterface {
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
+	#[\Override]
 	public function pseudonym(?string $userId): string {
 		if ($userId === null || $userId === '') {
 			return 'actor:anonymous';

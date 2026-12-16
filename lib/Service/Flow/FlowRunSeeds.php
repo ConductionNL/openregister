@@ -67,6 +67,7 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function seed(array $run): string {
 		$flow   = $this->flows->findByUuid((string) ($run['flow'] ?? ''));
 		$entity = new FlowRun();
@@ -102,6 +103,7 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function isParked(string $runUuid): bool {
 		try {
 			return $this->runs->findByUuid(uuid: $runUuid)->getStatus() === FlowRun::STATUS_SUSPENDED;

@@ -51,16 +51,9 @@ use Symfony\Component\Uid\Uuid;
  * @method void setVersion(?string $version)
  * @method string|null getOrganisation()
  * @method void setOrganisation(?string $organisation)
- * @method array|null getConfigurations()
- * @method self setConfigurations(?array $configurations)
- * @method array|null getRegisters()
- * @method self setRegisters(?array $registers)
- * @method array|null getSchemas()
- * @method self setSchemas(?array $schemas)
  * @method string|null getOwner()
  * @method void setOwner(?string $owner)
  * @method bool|null getActive()
- * @method self setActive(?bool $active)
  * @method int|null getStorageQuota()
  * @method void setStorageQuota(?int $storageQuota)
  * @method int|null getBandwidthQuota()
@@ -71,9 +64,6 @@ use Symfony\Component\Uid\Uuid;
  * @method void setUserQuota(?int $userQuota)
  * @method int|null getGroupQuota()
  * @method void setGroupQuota(?int $groupQuota)
- * @method array|null getGroups()
- * @method self setGroups(?array $groups)
- * @method array|null getAuthorization()
  * @method self setAuthorization(array|string|null $authorization)
  * @method DateTime|null getCreated()
  * @method void setCreated(?DateTime $created)
@@ -440,6 +430,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 	 *     managedByConfiguration: array{id: int, uuid: null|string,
 	 *     title: null|string}|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge($this->identityJson(), $this->accessJson());
 	}//end jsonSerialize()
@@ -506,6 +497,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'applications';
 	}//end configurationMemberKind()

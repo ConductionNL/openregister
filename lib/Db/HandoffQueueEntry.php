@@ -233,6 +233,7 @@ class HandoffQueueEntry extends Entity implements JsonSerializable {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Handoff REST surface)
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$json = (new TypedFieldsJson())->pick(values: get_object_vars($this), names: array_diff(array_keys($this->getFieldTypes()), ['mappingHash']));
 		$json['created'] = $this->created->format('c');

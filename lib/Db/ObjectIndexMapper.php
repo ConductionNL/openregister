@@ -89,6 +89,13 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	private const IN_CHUNK = 500;
 
 	/**
+	 * The `_deleted` values that mean the row is not deleted.
+	 *
+	 * @var array<int, mixed>
+	 */
+	private const NOT_DELETED = [null, '', 'null', [], '[]'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection   $db        The database.
@@ -148,6 +155,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function markIncomplete(string $reason): void {
 		try {
 			$this->appConfig->setValueString('openregister', self::COMPLETE_KEY, '0');
@@ -205,20 +213,41 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			return;
 		}
 
-		$this->guarded(
-			what: 'record',
-			work: function () use ($ids, $rows): void {
-				foreach ($rows as $row) {
-					$uuid = $row['_uuid'] ?? null;
-					if (is_scalar($uuid) === false || (string)$uuid === '') {
-						continue;
-					}
-
-					$this->upsert(ids: $ids, uuid: (string)$uuid, row: $row);
-				}
-			}
-		);
+		$this->guarded(what: 'record', work: fn () => $this->upsertRows(ids: $ids, rows: $rows));
 	}//end recordMany()
+
+	/**
+	 * Upsert the index entry of every row that carries a uuid.
+	 *
+	 * @param array{0: int, 1: int}            $ids  The register and schema ids.
+	 * @param array<int, array<string, mixed>> $rows The rows as written.
+	 *
+	 * @return void
+	 */
+	private function upsertRows(array $ids, array $rows): void {
+		foreach ($rows as $row) {
+			$uuid = self::rowUuid(row: $row);
+			if ($uuid !== null) {
+				$this->upsert(entry: new ObjectIndexEntry(ids: $ids, uuid: $uuid, values: self::indexValues(row: $row)));
+			}
+		}
+	}//end upsertRows()
+
+	/**
+	 * A written row's uuid, or null when it has none usable.
+	 *
+	 * @param array<string, mixed> $row The row as written.
+	 *
+	 * @return string|null
+	 */
+	private static function rowUuid(array $row): ?string {
+		$uuid = $row['_uuid'] ?? null;
+		if (is_scalar($uuid) === false || (string)$uuid === '') {
+			return null;
+		}
+
+		return (string)$uuid;
+	}//end rowUuid()
 
 	/**
 	 * Forget rows that were removed from a magic table.
@@ -234,18 +263,36 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			return;
 		}
 
-		$this->guarded(
-			what: 'forget',
-			work: function () use ($ids, $uuids): void {
-				foreach (array_chunk(array_values(array_map('strval', $uuids)), self::IN_CHUNK) as $chunk) {
-					$qb = $this->db->getQueryBuilder();
-					$qb->delete(self::TABLE);
-					$this->whereRows(qb: $qb, ids: $ids, uuids: $chunk);
-					$qb->executeStatement();
-				}
-			}
-		);
+		$this->guarded(what: 'forget', work: fn () => $this->deleteRows(ids: $ids, uuids: $uuids));
 	}//end forget()
+
+	/**
+	 * Delete the index rows of the given uuids in one table, a chunk at a time.
+	 *
+	 * @param array{0: int, 1: int} $ids   The register and schema ids.
+	 * @param string[]              $uuids The rows' uuids.
+	 *
+	 * @return void
+	 */
+	private function deleteRows(array $ids, array $uuids): void {
+		foreach (self::chunks(uuids: $uuids) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->delete(self::TABLE);
+			$this->whereRows(qb: $qb, ids: $ids, uuids: $chunk);
+			$qb->executeStatement();
+		}
+	}//end deleteRows()
+
+	/**
+	 * The uuids as strings, in chunks small enough for one IN (...) list.
+	 *
+	 * @param array<int|string, mixed> $uuids The uuids.
+	 *
+	 * @return list<list<string>>
+	 */
+	private static function chunks(array $uuids): array {
+		return array_chunk(array_values(array_map('strval', $uuids)), self::IN_CHUNK);
+	}//end chunks()
 
 	/**
 	 * Mark rows of a magic table soft-deleted or restored.
@@ -264,18 +311,27 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			return;
 		}
 
-		$this->guarded(
-			what: 'markDeleted',
-			work: function () use ($ids, $uuids, $deleted): void {
-				foreach (array_chunk(array_values(array_map('strval', $uuids)), self::IN_CHUNK) as $chunk) {
-					$qb = $this->db->getQueryBuilder();
-					$qb->update(self::TABLE)->set('deleted_at', $qb->createNamedParameter(self::deletedAt(deleted: $deleted)));
-					$this->whereRows(qb: $qb, ids: $ids, uuids: $chunk);
-					$qb->executeStatement();
-				}
-			}
-		);
+		$deletedAt = self::deletedAt(deleted: $deleted);
+		$this->guarded(what: 'markDeleted', work: fn () => $this->setDeletedAt(ids: $ids, uuids: $uuids, deletedAt: $deletedAt));
 	}//end markDeleted()
+
+	/**
+	 * Set the deletion marker of the index rows of the given uuids in one table, a chunk at a time.
+	 *
+	 * @param array{0: int, 1: int} $ids       The register and schema ids.
+	 * @param string[]              $uuids     The rows' uuids.
+	 * @param string|null           $deletedAt The marker, or null for a live row.
+	 *
+	 * @return void
+	 */
+	private function setDeletedAt(array $ids, array $uuids, ?string $deletedAt): void {
+		foreach (self::chunks(uuids: $uuids) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->update(self::TABLE)->set('deleted_at', $qb->createNamedParameter($deletedAt));
+			$this->whereRows(qb: $qb, ids: $ids, uuids: $chunk);
+			$qb->executeStatement();
+		}
+	}//end setDeletedAt()
 
 	/**
 	 * Change the slug of one row.
@@ -322,30 +378,66 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			return 0;
 		}
 
+		return $this->replaceTable(tableName: $tableName, ids: $ids);
+	}//end syncTable()
+
+	/**
+	 * Delete one magic table's index rows and copy them back, in one transaction.
+	 *
+	 * @param string                $tableName The unprefixed magic table name; it passed the strict pattern.
+	 * @param array{0: int, 1: int} $ids       The register and schema ids.
+	 *
+	 * @return int The number of rows the index now holds for the table.
+	 *
+	 * @throws Throwable When the copy fails; the transaction is rolled back.
+	 */
+	private function replaceTable(string $tableName, array $ids): int {
 		$this->db->beginTransaction();
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->delete(self::TABLE)
-				->where($qb->expr()->eq('register_id', $qb->createNamedParameter($ids[0], IQueryBuilder::PARAM_INT)))
-				->andWhere($qb->expr()->eq('schema_id', $qb->createNamedParameter($ids[1], IQueryBuilder::PARAM_INT)));
-			$qb->executeStatement();
-
-			// The table name passed the strict pattern above, so it is safe to embed.
-			$copied = $this->db->executeStatement(
-				'INSERT INTO *PREFIX*' . self::TABLE . ' (uuid, slug, uri, register_id, schema_id, deleted_at)'
-				. ' SELECT _uuid, _slug, _uri, ?, ?, CASE WHEN _deleted IS NULL THEN NULL ELSE CURRENT_TIMESTAMP END'
-				. ' FROM *PREFIX*' . $tableName . ' WHERE _uuid IS NOT NULL',
-				[$ids[0], $ids[1]],
-				[IQueryBuilder::PARAM_INT, IQueryBuilder::PARAM_INT]
-			);
+			$this->deleteTable(ids: $ids);
+			$copied = $this->copyTable(tableName: $tableName, ids: $ids);
 			$this->db->commit();
+			return $copied;
 		} catch (Throwable $e) {
 			$this->db->rollBack();
 			throw $e;
 		}
+	}//end replaceTable()
 
-		return (int)$copied;
-	}//end syncTable()
+	/**
+	 * Delete every index row of one magic table.
+	 *
+	 * @param array{0: int, 1: int} $ids The register and schema ids.
+	 *
+	 * @return int The number of index rows deleted.
+	 */
+	private function deleteTable(array $ids): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete(self::TABLE)
+			->where($qb->expr()->eq('register_id', $qb->createNamedParameter($ids[0], IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('schema_id', $qb->createNamedParameter($ids[1], IQueryBuilder::PARAM_INT)));
+
+		return (int)$qb->executeStatement();
+	}//end deleteTable()
+
+	/**
+	 * Copy every row of one magic table into the index.
+	 *
+	 * @param string                $tableName The unprefixed magic table name; it passed the strict pattern.
+	 * @param array{0: int, 1: int} $ids       The register and schema ids.
+	 *
+	 * @return int The number of index rows copied.
+	 */
+	private function copyTable(string $tableName, array $ids): int {
+		// The table name passed the strict pattern of tableIds(), so it is safe to embed.
+		return (int)$this->db->executeStatement(
+			'INSERT INTO *PREFIX*' . self::TABLE . ' (uuid, slug, uri, register_id, schema_id, deleted_at)'
+			. ' SELECT _uuid, _slug, _uri, ?, ?, CASE WHEN _deleted IS NULL THEN NULL ELSE CURRENT_TIMESTAMP END'
+			. ' FROM *PREFIX*' . $tableName . ' WHERE _uuid IS NOT NULL',
+			[$ids[0], $ids[1]],
+			[IQueryBuilder::PARAM_INT, IQueryBuilder::PARAM_INT]
+		);
+	}//end copyTable()
 
 	/**
 	 * Re-copy a magic table after a write that changed rows by condition; never throws.
@@ -375,37 +467,55 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @return int The number of index rows deleted.
 	 */
 	public function pruneTablesExcept(array $tableNames): int {
-		$keep = [];
-		foreach ($tableNames as $tableName) {
-			$ids = self::tableIds(tableName: (string)$tableName);
-			if ($ids !== null) {
-				$keep[$ids[0] . '_' . $ids[1]] = true;
-			}
-		}
+		$keep = self::pairKeys(tableNames: $tableNames);
 
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct(['register_id', 'schema_id'])->from(self::TABLE);
-		$result = $qb->executeQuery();
-		$pairs  = $result->fetchAll();
-		$result->closeCursor();
 
 		$deleted = 0;
-		foreach ($pairs as $pair) {
-			$registerId = (int)$pair['register_id'];
-			$schemaId   = (int)$pair['schema_id'];
-			if (isset($keep[$registerId . '_' . $schemaId]) === true) {
-				continue;
+		foreach ($this->fetchRows(qb: $qb) as $pair) {
+			$ids = [(int)$pair['register_id'], (int)$pair['schema_id']];
+			if (isset($keep[$ids[0] . '_' . $ids[1]]) === false) {
+				$deleted += $this->deleteTable(ids: $ids);
 			}
-
-			$delete = $this->db->getQueryBuilder();
-			$delete->delete(self::TABLE)
-				->where($delete->expr()->eq('register_id', $delete->createNamedParameter($registerId, IQueryBuilder::PARAM_INT)))
-				->andWhere($delete->expr()->eq('schema_id', $delete->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT)));
-			$deleted += (int)$delete->executeStatement();
 		}
 
 		return $deleted;
 	}//end pruneTablesExcept()
+
+	/**
+	 * The register_schema keys of the magic tables in the list, as a set.
+	 *
+	 * @param array<int, mixed> $tableNames Unprefixed magic table names.
+	 *
+	 * @return array<string, true>
+	 */
+	private static function pairKeys(array $tableNames): array {
+		$keys = [];
+		foreach ($tableNames as $tableName) {
+			$ids = self::tableIds(tableName: (string)$tableName);
+			if ($ids !== null) {
+				$keys[$ids[0] . '_' . $ids[1]] = true;
+			}
+		}
+
+		return $keys;
+	}//end pairKeys()
+
+	/**
+	 * Run a select and answer all its rows.
+	 *
+	 * @param IQueryBuilder $qb The select.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function fetchRows(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+	}//end fetchRows()
 
 	/**
 	 * The magic tables an identifier is indexed in, best match first.
@@ -429,8 +539,9 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			$columns = [['uuid']];
 		}
 
+		$probe = new ObjectIndexProbe(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $registerIdScope);
 		foreach ($columns as $set) {
-			$tables = $this->locateIn(identifier: $identifier, columns: $set, includeDeleted: $includeDeleted, registerIdScope: $registerIdScope);
+			$tables = $this->locateIn(probe: $probe, columns: $set);
 			if ($tables !== []) {
 				return $tables;
 			}
@@ -460,24 +571,11 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 			$qb = $this->db->getQueryBuilder();
 			$qb->select('uuid', 'register_id', 'schema_id')->from(self::TABLE)
 				->where($qb->expr()->in('uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			if ($includeDeleted === false) {
-				$qb->andWhere($qb->expr()->isNull('deleted_at'));
-			}
-
-			if ($registerIdScope !== null) {
-				$qb->andWhere($qb->expr()->eq('register_id', $qb->createNamedParameter($registerIdScope, IQueryBuilder::PARAM_INT)));
-			}
-
-			if ($schemaIdScope !== null) {
-				$qb->andWhere($qb->expr()->in('schema_id', $qb->createNamedParameter(array_map('intval', $schemaIdScope), IQueryBuilder::PARAM_INT_ARRAY)));
-			}
-
-			$result = $qb->executeQuery();
-			$rows   = $result->fetchAll();
-			$result->closeCursor();
-
-			foreach ($rows as $row) {
-				$byTable['openregister_table_' . (int)$row['register_id'] . '_' . (int)$row['schema_id']][] = (string)$row['uuid'];
+			self::andWhereLive(qb: $qb, includeDeleted: $includeDeleted);
+			self::andWhereRegister(qb: $qb, registerIdScope: $registerIdScope);
+			self::andWhereSchemas(qb: $qb, schemaIdScope: $schemaIdScope);
+			foreach ($this->fetchRows(qb: $qb) as $row) {
+				$byTable[self::tableOf(row: $row)][] = (string)$row['uuid'];
 			}
 		}
 
@@ -487,83 +585,146 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
 	 * The magic tables whose index rows match the identifier in one of the columns.
 	 *
-	 * @param string   $identifier      The identifier.
-	 * @param string[] $columns         The index columns to compare.
-	 * @param bool     $includeDeleted  Whether a soft-deleted row counts.
-	 * @param int|null $registerIdScope The register to stay inside.
+	 * @param ObjectIndexProbe $probe   The identifier, whether a soft-deleted row counts and the register to stay inside.
+	 * @param string[]         $columns The index columns to compare.
 	 *
 	 * @return string[] Unprefixed magic table names.
 	 */
-	private function locateIn(string $identifier, array $columns, bool $includeDeleted, ?int $registerIdScope): array {
+	private function locateIn(ObjectIndexProbe $probe, array $columns): array {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('register_id', 'schema_id')->from(self::TABLE);
-
-		$match = [];
-		foreach ($columns as $column) {
-			$match[] = $qb->expr()->eq($column, $qb->createNamedParameter($identifier));
-		}
-
-		$qb->where($qb->expr()->orX(...$match));
-		if ($includeDeleted === false) {
-			$qb->andWhere($qb->expr()->isNull('deleted_at'));
-		}
-
-		if ($registerIdScope !== null) {
-			$qb->andWhere($qb->expr()->eq('register_id', $qb->createNamedParameter($registerIdScope, IQueryBuilder::PARAM_INT)));
-		}
-
+		$match = array_map(fn (string $column) => $qb->expr()->eq($column, $qb->createNamedParameter($probe->identifier)), $columns);
+		$qb->select('register_id', 'schema_id')->from(self::TABLE)->where($qb->expr()->orX(...$match));
+		self::andWhereLive(qb: $qb, includeDeleted: $probe->includeDeleted);
+		self::andWhereRegister(qb: $qb, registerIdScope: $probe->registerIdScope);
 		$qb->orderBy('register_id')->addOrderBy('schema_id')->setMaxResults(50);
 
-		$result = $qb->executeQuery();
-		$rows   = $result->fetchAll();
-		$result->closeCursor();
-
 		$tables = [];
-		foreach ($rows as $row) {
-			$tables['openregister_table_' . (int)$row['register_id'] . '_' . (int)$row['schema_id']] = true;
+		foreach ($this->fetchRows(qb: $qb) as $row) {
+			$tables[self::tableOf(row: $row)] = true;
 		}
 
 		return array_keys($tables);
 	}//end locateIn()
 
 	/**
-	 * Update the row's index entry, or insert it when there is none.
+	 * Leave soft-deleted index rows out, unless they count.
 	 *
-	 * @param array{0: int, 1: int} $ids  The register and schema ids.
-	 * @param string                $uuid The row's uuid.
-	 * @param array<string, mixed>  $row  The row as written.
+	 * @param IQueryBuilder $qb             The query.
+	 * @param bool          $includeDeleted Whether a soft-deleted row counts.
 	 *
 	 * @return void
 	 */
-	private function upsert(array $ids, string $uuid, array $row): void {
-		$values = [
+	private static function andWhereLive(IQueryBuilder $qb, bool $includeDeleted): void {
+		if ($includeDeleted === false) {
+			$qb->andWhere($qb->expr()->isNull('deleted_at'));
+		}
+	}//end andWhereLive()
+
+	/**
+	 * Keep the query inside one register, when a register scope is given.
+	 *
+	 * @param IQueryBuilder $qb              The query.
+	 * @param int|null      $registerIdScope The register to stay inside, or null for every register.
+	 *
+	 * @return void
+	 */
+	private static function andWhereRegister(IQueryBuilder $qb, ?int $registerIdScope): void {
+		if ($registerIdScope !== null) {
+			$qb->andWhere($qb->expr()->eq('register_id', $qb->createNamedParameter($registerIdScope, IQueryBuilder::PARAM_INT)));
+		}
+	}//end andWhereRegister()
+
+	/**
+	 * Keep the query inside the given schemas, when a schema scope is given.
+	 *
+	 * @param IQueryBuilder  $qb            The query.
+	 * @param list<int>|null $schemaIdScope The schemas to stay inside, or null for every schema.
+	 *
+	 * @return void
+	 */
+	private static function andWhereSchemas(IQueryBuilder $qb, ?array $schemaIdScope): void {
+		if ($schemaIdScope !== null) {
+			$qb->andWhere($qb->expr()->in('schema_id', $qb->createNamedParameter(array_map('intval', $schemaIdScope), IQueryBuilder::PARAM_INT_ARRAY)));
+		}
+	}//end andWhereSchemas()
+
+	/**
+	 * The unprefixed magic table name an index row places its object in.
+	 *
+	 * @param array<string, mixed> $row The index row.
+	 *
+	 * @return string
+	 */
+	private static function tableOf(array $row): string {
+		return 'openregister_table_' . (int)$row['register_id'] . '_' . (int)$row['schema_id'];
+	}//end tableOf()
+
+	/**
+	 * Update the row's index entry, or insert it when there is none.
+	 *
+	 * @param ObjectIndexEntry $entry The table's ids, the row's uuid and the index columns.
+	 *
+	 * @return void
+	 */
+	private function upsert(ObjectIndexEntry $entry): void {
+		if ($this->updateRow(entry: $entry) <= 0) {
+			$this->insertRow(entry: $entry);
+		}
+	}//end upsert()
+
+	/**
+	 * The index columns a magic row's values set, besides its uuid and table.
+	 *
+	 * @param array<string, mixed> $row The row as written.
+	 *
+	 * @return array{slug: string|null, uri: string|null, deleted_at: string|null}
+	 */
+	private static function indexValues(array $row): array {
+		return [
 			'slug' => self::text(value: $row['_slug'] ?? null),
 			'uri' => self::text(value: $row['_uri'] ?? null),
 			'deleted_at' => self::deletedAt(deleted: self::isDeleted(value: $row['_deleted'] ?? null)),
 		];
+	}//end indexValues()
 
+	/**
+	 * Update the row's index entry.
+	 *
+	 * @param ObjectIndexEntry $entry The table's ids, the row's uuid and the index columns to set.
+	 *
+	 * @return int The number of index rows updated.
+	 */
+	private function updateRow(ObjectIndexEntry $entry): int {
 		$update = $this->db->getQueryBuilder();
 		$update->update(self::TABLE);
-		foreach ($values as $column => $value) {
+		foreach ($entry->values as $column => $value) {
 			$update->set($column, $update->createNamedParameter($value));
 		}
 
-		$this->whereRows(qb: $update, ids: $ids, uuids: [$uuid]);
-		if ((int)$update->executeStatement() > 0) {
-			return;
-		}
+		$this->whereRows(qb: $update, ids: $entry->ids, uuids: [$entry->uuid]);
 
+		return (int)$update->executeStatement();
+	}//end updateRow()
+
+	/**
+	 * Insert the row's index entry.
+	 *
+	 * @param ObjectIndexEntry $entry The table's ids, the row's uuid and the index columns to set.
+	 *
+	 * @return void
+	 */
+	private function insertRow(ObjectIndexEntry $entry): void {
 		$insert = $this->db->getQueryBuilder();
 		$insert->insert(self::TABLE)
-			->setValue('uuid', $insert->createNamedParameter($uuid))
-			->setValue('register_id', $insert->createNamedParameter($ids[0], IQueryBuilder::PARAM_INT))
-			->setValue('schema_id', $insert->createNamedParameter($ids[1], IQueryBuilder::PARAM_INT));
-		foreach ($values as $column => $value) {
+			->setValue('uuid', $insert->createNamedParameter($entry->uuid))
+			->setValue('register_id', $insert->createNamedParameter($entry->ids[0], IQueryBuilder::PARAM_INT))
+			->setValue('schema_id', $insert->createNamedParameter($entry->ids[1], IQueryBuilder::PARAM_INT));
+		foreach ($entry->values as $column => $value) {
 			$insert->setValue($column, $insert->createNamedParameter($value));
 		}
 
 		$insert->executeStatement();
-	}//end upsert()
+	}//end insertRow()
 
 	/**
 	 * Narrow a query to the index rows of the given uuids in one table.
@@ -592,31 +753,53 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @return void
 	 */
 	private function guarded(string $what, callable $work): void {
-		$savepoint = false;
 		try {
-			$savepoint = $this->db->inTransaction();
-			if ($savepoint === true) {
-				$this->db->beginTransaction();
-			}
-
-			$work();
-
-			if ($savepoint === true) {
-				$this->db->commit();
-			}
+			$this->inSavepoint(work: $work);
 		} catch (Throwable $e) {
-			if ($savepoint === true) {
-				try {
-					$this->db->rollBack();
-				} catch (Throwable $rollbackError) {
-					$this->logger->error('[ObjectIndex] savepoint rollback failed: ' . $rollbackError->getMessage());
-				}
-			}
-
 			$this->logger->error('[ObjectIndex] ' . $what . ' failed: ' . $e->getMessage());
 			$this->markIncomplete(reason: $what . ' failed');
-		}//end try
+		}
 	}//end guarded()
+
+	/**
+	 * Run a write in a savepoint when a transaction is open, else on its own.
+	 *
+	 * A savepoint that fails is rolled back and the failure thrown on.
+	 *
+	 * @param callable $work The write.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the write, or opening or committing the savepoint, fails.
+	 */
+	private function inSavepoint(callable $work): void {
+		if ($this->db->inTransaction() === false) {
+			$work();
+			return;
+		}
+
+		try {
+			$this->db->beginTransaction();
+			$work();
+			$this->db->commit();
+		} catch (Throwable $e) {
+			$this->rollBackSavepoint();
+			throw $e;
+		}
+	}//end inSavepoint()
+
+	/**
+	 * Roll back a maintenance savepoint; a failing rollback is logged, never thrown.
+	 *
+	 * @return void
+	 */
+	private function rollBackSavepoint(): void {
+		try {
+			$this->db->rollBack();
+		} catch (Throwable $rollbackError) {
+			$this->logger->error('[ObjectIndex] savepoint rollback failed: ' . $rollbackError->getMessage());
+		}
+	}//end rollBackSavepoint()
 
 	/**
 	 * Whether a `_deleted` value marks the row deleted.
@@ -626,11 +809,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @return bool
 	 */
 	private static function isDeleted(mixed $value): bool {
-		if ($value === null || $value === '' || $value === 'null' || $value === [] || $value === '[]') {
-			return false;
-		}
-
-		return true;
+		return in_array($value, self::NOT_DELETED, true) === false;
 	}//end isDeleted()
 
 	/**

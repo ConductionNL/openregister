@@ -112,6 +112,7 @@ class CodedValueValidationListener implements IEventListener, ObjectSaveCheck {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	protected function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		try {
 			$refusal = $this->refusalOf(object: $object);
@@ -141,6 +142,7 @@ class CodedValueValidationListener implements IEventListener, ObjectSaveCheck {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
+	#[\Override]
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		try {
 			$refusal = $this->refusalFor(data: $object, schema: $schema);

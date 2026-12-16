@@ -134,6 +134,7 @@ final class DmnMappingReport implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return ['refusals' => $this->refusals, 'notes' => $this->notes];
 	}//end jsonSerialize()

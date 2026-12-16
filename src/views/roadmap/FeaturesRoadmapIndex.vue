@@ -20,10 +20,6 @@ import { loadState } from '@nextcloud/initial-state'
  * below keep the route usable.
  */
 import { NcAppContent } from '@nextcloud/vue'
-// The features manifest ships in the repo (docs/features.json) and is bundled
-// at build time: nothing on the server provides it as initial state, so the
-// tab rendered its empty state on every instance (#2412).
-import shippedFeatures from '../../../docs/features.json'
 
 export default {
 	name: 'FeaturesRoadmapIndex',
@@ -41,7 +37,10 @@ export default {
 				'ConductionNL/openregister',
 			),
 
-			features: loadState('openregister', 'features_roadmap_features', shippedFeatures),
+			// The server carries the installed app's docs/features.json
+			// (ShellBootReads, #2412); the manifest is never bundled (spec
+			// features-roadmap-menu, "Manifest consumption in the app").
+			features: loadState('openregister', 'features_roadmap_features', []),
 			disabled: loadState('openregister', 'features_roadmap_disabled', false),
 		}
 	},

@@ -110,6 +110,7 @@ class LifecycleValidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === true) {
 			$this->validate(event: $event);

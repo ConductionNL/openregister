@@ -23,11 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\SpatialFilterInterface;
-use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilderInterface;
 use OCA\OpenRegister\Service\Geo\PdokGeocoderInterface;
 
 /**
- * Geo filter parsing and applying, GeoJSON feature building and geocoding; each is null when absent.
+ * Geo filter parsing and applying, and geocoding; each is null when absent.
+ *
+ * GeoJSON and WFS feature building moved with their endpoints to the Search GeoController.
  *
  * @spec openspec/specs/geo-metadata-kaart/spec.md
  */
@@ -35,15 +36,13 @@ final class GeoServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ?SpatialFilterInterface               $spatialFilter     Parses geo filters and post-filters rows by them.
-	 * @param ?GeoFeatureCollectionBuilderInterface $geoFeatureBuilder The GeoJSON feature builder.
-	 * @param ?PdokGeocoderInterface                $pdokGeocoder      The geocoder.
+	 * @param ?SpatialFilterInterface $spatialFilter Parses geo filters and post-filters rows by them.
+	 * @param ?PdokGeocoderInterface  $pdokGeocoder  The geocoder.
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	public function __construct(
 		public readonly ?SpatialFilterInterface $spatialFilter = null,
-		public readonly ?GeoFeatureCollectionBuilderInterface $geoFeatureBuilder = null,
 		public readonly ?PdokGeocoderInterface $pdokGeocoder = null,
 	) {
 	}//end __construct()

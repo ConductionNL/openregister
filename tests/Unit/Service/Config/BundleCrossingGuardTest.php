@@ -36,6 +36,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Config\BundleCrossingGuard
  * @uses   \OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BundleCrossingGuardTest extends TestCase {
 

@@ -8,7 +8,11 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  * @copyright 2026 Conduction B.V.
  */
 import AuditTrailDetails from './AuditTrailDetails.vue'
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showInfo: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,
@@ -24,7 +28,8 @@ jest.mock('../../store/store.js', () => ({
 }))
 
 const { auditTrailStore } = jest.requireMock('../../store/store.js')
-const { formatJson, formatFieldName, formatFieldValue, copyFullData } = AuditTrailDetails.methods
+const { formatJson, formatFieldName, formatFieldValue, copyFullData } =
+	AuditTrailDetails.methods
 
 describe('AuditTrailDetails formatting', () => {
 	it.each([
@@ -88,7 +93,9 @@ describe('AuditTrailDetails.copyFullData', () => {
 	it('copies the entry as indented JSON and reports success', async () => {
 		navigator.clipboard.writeText.mockResolvedValue()
 		await copyFullData.call(vm)
-		expect(navigator.clipboard.writeText).toHaveBeenCalledWith('{\n  "id": 4,\n  "action": "update"\n}')
+		expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+			'{\n  "id": 4,\n  "action": "update"\n}',
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Full data copied to clipboard')
 		expect(showError).not.toHaveBeenCalled()
 	})

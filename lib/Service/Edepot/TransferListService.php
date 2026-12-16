@@ -117,6 +117,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
+	#[\Override]
 	public function createTransferList(array $objects): array {
 		if (empty($objects) === true) {
 			throw new InvalidArgumentException('No objects provided for transfer list');
@@ -142,6 +143,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
+	#[\Override]
 	public function approveTransferList(array $transferList, string $archivistId): array {
 		self::refuseUnlessInReview(transferList: $transferList, refusal: "Cannot approve transfer list with status '%s'; expected 'in_review'");
 
@@ -169,6 +171,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
+	#[\Override]
 	public function reject(array $transferList, TransferRejection $rejection): array {
 		self::refuseUnlessInReview(transferList: $transferList, refusal: "Cannot reject transfer list with status '%s'; expected 'in_review'");
 		if (empty($rejection->reason) === true) {
@@ -239,6 +242,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
+	#[\Override]
 	public function getObjectsOnActiveTransferLists(array $activeTransferLists): array {
 		$uuids = [];
 		foreach ($activeTransferLists as $list) {
@@ -261,6 +265,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
+	#[\Override]
 	public function notifyArchivists(array $transferList): void {
 		try {
 			$this->notificationManager->notify($this->archivistNotification(transferList: $transferList));

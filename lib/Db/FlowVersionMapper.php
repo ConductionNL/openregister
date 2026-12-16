@@ -61,6 +61,7 @@ class FlowVersionMapper extends QBMapper implements FlowVersionMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function find(string $flowUuid, int $version): ?FlowVersion {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'flow_uuid', value: $flowUuid));
 		$qb->andWhere($qb->expr()->eq('version', $qb->createNamedParameter($version, IQueryBuilder::PARAM_INT)))
@@ -87,6 +88,7 @@ class FlowVersionMapper extends QBMapper implements FlowVersionMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function findPublished(string $flowUuid): ?FlowVersion {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'flow_uuid', value: $flowUuid));
 		$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter(FlowVersion::STATUS_PUBLISHED)))
@@ -106,6 +108,7 @@ class FlowVersionMapper extends QBMapper implements FlowVersionMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function findAllForFlow(string $flowUuid): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'flow_uuid', value: $flowUuid));
 		$qb->orderBy('version', 'DESC');
@@ -129,6 +132,7 @@ class FlowVersionMapper extends QBMapper implements FlowVersionMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function highestVersion(string $flowUuid): int {
 		$qb = $this->db->getQueryBuilder();
 
@@ -164,6 +168,7 @@ class FlowVersionMapper extends QBMapper implements FlowVersionMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function deleteByFlow(string $flowUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -190,6 +195,7 @@ class FlowVersionMapper extends QBMapper implements FlowVersionMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function deleteOrphaned(): int {
 		$qb = $this->db->getQueryBuilder();
 		$sub = $this->db->getQueryBuilder();

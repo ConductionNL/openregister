@@ -45,6 +45,7 @@ final class ExactMultipleOfKeywordParser extends MultipleOfKeywordParser {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function parse(SchemaInfo $info, SchemaParser $parser, object $shared): ?Keyword {
 		$keyword = parent::parse(info: $info, parser: $parser, shared: $shared);
 		if ($keyword === null || get_class($keyword) !== MultipleOfKeyword::class) {

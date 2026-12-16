@@ -118,7 +118,7 @@ final class FlowServiceEdgesTest extends TestCase {
 		$access->method('may')->willReturn(true);
 		$access->method('groupIdsOf')->willReturn([]);
 
-		$services = $this->services + ['OCA\OpenRegister\Service\OrganisationServiceInterface' => $this->organisations($organisation)];
+		$services = $this->services + [\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => $this->organisations($organisation)];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
@@ -225,4 +225,23 @@ final class FlowServiceEdgesTest extends TestCase {
 
 		$this->assertSame('owner', $saved->effectiveCredentialIdentity());
 	}//end testTheOwnerLendsTheirCredentials()
+
+	public function testTheOwnerStoresPinsNormalisedOnTheDraft(): void {
+		$this->flow->setNodes([['id' => 'fetch', 'type' => 'http']]);
+		$this->mapper->expects($this->once())->method('update')->with($this->flow);
+
+		$saved = $this->service(uid: 'anja')->updatePins(uuid: 'flow-1', pins: ['fetch' => ['status' => 200]]);
+
+		$this->assertSame($this->flow, $saved);
+		$this->assertSame(['status' => 200], $saved->getPins()['fetch'][0]['json']);
+		$this->assertNotNull($saved->getUpdated(), 'the draft records when it changed');
+	}//end testTheOwnerStoresPinsNormalisedOnTheDraft()
+
+	public function testAPinForAStepTheFlowLacksIsRefusedAndNothingIsStored(): void {
+		$this->flow->setNodes([['id' => 'fetch', 'type' => 'http']]);
+		$this->mapper->expects($this->never())->method('update');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->service(uid: 'anja')->updatePins(uuid: 'flow-1', pins: ['ghost' => ['status' => 200]]);
+	}//end testAPinForAStepTheFlowLacksIsRefusedAndNothingIsStored()
 }//end class

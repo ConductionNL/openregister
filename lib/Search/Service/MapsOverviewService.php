@@ -51,8 +51,9 @@ namespace OCA\OpenRegister\Search\Service;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Search\Service\Geo\FeatureShape;
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 
 /**
  * MapsOverviewService — page-level multi-object map render surface.
@@ -92,14 +93,16 @@ class MapsOverviewService {
 	/**
 	 * Constructor.
 	 *
-	 * @param MapsOverviewSources $sources The object read facade, geometry builder and page-widget registry.
-	 * @param CallerContext $caller The current user (write guard) and the group manager (admin RBAC bypass).
+	 * @param MapsOverviewSources $sources      The object read facade, geometry builder and page-widget registry.
+	 * @param IUserSession        $userSession  The current user (write guard).
+	 * @param IGroupManager       $groupManager The group manager (admin RBAC bypass).
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly MapsOverviewSources $sources,
-		private readonly CallerContext $caller,
+		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groupManager,
 	) {
 	}//end __construct()
 
@@ -117,7 +120,7 @@ class MapsOverviewService {
 	 * @spec openspec/specs/integration-maps-overview/spec.md
 	 */
 	public function ensureCanRegister(): void {
-		if ($this->caller->userSession->getUser() === null) {
+		if ($this->userSession->getUser() === null) {
 			throw new InvalidArgumentException('A logged-in user is required to register a map overview');
 		}
 	}//end ensureCanRegister()
@@ -257,7 +260,7 @@ class MapsOverviewService {
 		);
 
 		// `ObjectService::findAll()` returns rendered **ObjectEntity objects**
-		// (ObjectService.php -> RenderObject::renderEntities(), declared
+		// (ObjectService.php -> RenderObject::renderRows(), declared
 		// `@return ObjectEntity[]`), NOT arrays. This loop used to say
 		// `if (is_array($row) === false) { continue; }` on the strength of a
 		// comment claiming the opposite, so EVERY row was skipped and this
@@ -312,7 +315,7 @@ class MapsOverviewService {
 	 * Normalise one `findAll()` row to the rendered array shape.
 	 *
 	 * `ObjectService::findAll()` returns rendered **ObjectEntity objects**
-	 * (`ObjectService::findAll()` -> `RenderObject::renderEntities()`, declared
+	 * (`ObjectService::findAll()` -> `RenderObject::renderRows()`, declared
 	 * `@return ObjectEntity[]`), NOT arrays. `queryPoints()` used to test
 	 * `is_array($row)` on the strength of a comment claiming the opposite, so
 	 * EVERY row was skipped and the overview endpoint answered HTTP 200 with
@@ -517,11 +520,11 @@ class MapsOverviewService {
 	 * @return bool True when the logged-in user is in the `admin` group.
 	 */
 	private function isCurrentUserAdmin(): bool {
-		$user = $this->caller->userSession->getUser();
+		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return false;
 		}
 
-		return $this->caller->groupManager->isAdmin($user->getUID());
+		return $this->groupManager->isAdmin($user->getUID());
 	}//end isCurrentUserAdmin()
 }//end class

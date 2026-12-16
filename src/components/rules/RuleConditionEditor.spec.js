@@ -18,7 +18,8 @@ jest.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
-		template: '<button class="nc-button" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="nc-button" @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({
@@ -94,11 +95,9 @@ describe('RuleConditionEditor facts', () => {
 
 	it('groups the operator reference by category, in catalogue order', () => {
 		const wrapper = mountEditor()
-		expect(wrapper.findAll('.operatorCategory h4').map((h) => h.text())).toEqual([
-			'Logic',
-			'Compare',
-			'Values',
-		])
+		expect(wrapper.findAll('.operatorCategory h4').map((h) => h.text())).toEqual(
+			['Logic', 'Compare', 'Values'],
+		)
 		const tables = wrapper.findAllComponents({ name: 'CnDataTable' })
 		expect(tables[0].props('rows').map((r) => r.op)).toEqual(['and', 'var'])
 		expect(tables[0].props('columns').map((c) => c.key)).toEqual([

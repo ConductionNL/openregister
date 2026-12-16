@@ -49,6 +49,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface as CoreSemanticTypeResolverInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
@@ -65,7 +66,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
  */
-final class SemanticTypeResolver implements SemanticTypeResolverInterface {
+final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreSemanticTypeResolverInterface {
 
 	/**
 	 * Request-scoped cache of resolved schemas, keyed by
@@ -117,6 +118,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface {
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
+	#[\Override]
 	public function resolveSchemaByImplements(string $uri, ?int $consumingRegisterId = null): ?Schema {
 		if ($uri === '') {
 			return null;
@@ -325,6 +327,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface {
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
+	#[\Override]
 	public function findRegisterForSchema(Schema $schema): ?Register {
 		$schemaId = $schema->getId();
 		foreach ($this->allRegisters(schemaId: $schemaId) as $register) {
@@ -505,6 +508,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface {
 	 *
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
 	 */
+	#[\Override]
 	public function clearCache(): void {
 		$this->resolveCache = [];
 

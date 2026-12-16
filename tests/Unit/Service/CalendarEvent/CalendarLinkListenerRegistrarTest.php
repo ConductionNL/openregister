@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CalendarLinkListenerRegistrar::class)]
 #[UsesClass(WorkListenerRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CalendarLinkListenerRegistrarTest extends TestCase {
 
 	public function testEveryCalendarLinkListenerIsRegisteredBelowTheDefaultPriority(): void {

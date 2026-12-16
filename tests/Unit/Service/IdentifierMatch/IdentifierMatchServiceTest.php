@@ -30,10 +30,13 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit;
+use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions;
+use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -46,6 +49,11 @@ use RuntimeException;
  */
 #[CoversClass(IdentifierMatchService::class)]
 #[CoversClass(IdentifierQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchReads::class)]
 class IdentifierMatchServiceTest extends TestCase {
 
 	private const REQUESTER = 'https://openregister.app/ns#Requester';
@@ -95,9 +103,7 @@ class IdentifierMatchServiceTest extends TestCase {
 		$catalog->method('schemas')->willReturn($this->schemas);
 
 		$this->service = new IdentifierMatchService(
-			providers: $this->providers,
-			catalog: $catalog,
-			objectService: $this->objects,
+			reads: new IdentifierMatchReads(providers: $this->providers, catalog: $catalog, objectService: $this->objects),
 			logger: new NullLogger()
 		);
 	}//end setUp()
@@ -235,11 +241,9 @@ class IdentifierMatchServiceTest extends TestCase {
 		$catalog->method('schemas')->willReturn($this->schemas);
 
 		return new IdentifierMatchService(
-			providers: $this->providers,
-			catalog: $catalog,
-			objectService: $this->objects,
+			reads: new IdentifierMatchReads(providers: $this->providers, catalog: $catalog, objectService: $this->objects),
 			logger: new NullLogger(),
-			deepLinks: $deepLinks
+			options: new IdentifierMatchOptions(deepLinks: $deepLinks)
 		);
 	}//end serviceWith()
 
@@ -387,12 +391,9 @@ class IdentifierMatchServiceTest extends TestCase {
 		$catalog = $this->createMock(SchemaCatalogInterface::class);
 		$catalog->method('schemas')->willReturn($this->schemas);
 		$service = new IdentifierMatchService(
-			providers: $this->providers,
-			catalog: $catalog,
-			objectService: $this->objects,
+			reads: new IdentifierMatchReads(providers: $this->providers, catalog: $catalog, objectService: $this->objects),
 			logger: new NullLogger(),
-			explicitReveal: $reveal,
-			audit: $audit
+			options: new IdentifierMatchOptions(explicitReveal: $reveal, audit: $audit)
 		);
 
 		$matches = $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');

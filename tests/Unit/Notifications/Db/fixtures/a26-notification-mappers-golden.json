@@ -1314,6 +1314,21 @@
             "#1 executeQuery()"
         ]
     },
+    "watcher findByUser": {
+        "result": [
+            "OCA\\OpenRegister\\Notifications\\Db\\Watcher#7 updated:",
+            "OCA\\OpenRegister\\Notifications\\Db\\Watcher#9 updated:"
+        ],
+        "queries": [
+            "#1 select(*)",
+            "#1 from(openregister_watchers, NULL)",
+            "#1 param :p1 = alice, 2",
+            "#1 expr.eq(user_id, :p1, NULL)",
+            "#1 where(eq(user_id, :p1, NULL))",
+            "#1 orderBy(id, ASC)",
+            "#1 executeQuery()"
+        ]
+    },
     "watcher findNotifying": {
         "result": [
             "OCA\\OpenRegister\\Notifications\\Db\\Watcher#7 updated:"

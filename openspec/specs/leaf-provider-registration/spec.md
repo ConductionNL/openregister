@@ -22,12 +22,14 @@ contribute a leaf.
 - **GIVEN** an app listening for the event and registering a leaf descriptor
 - **WHEN** the leaf catalogue is built
 - **THEN** that app's leaf is present in the catalogue
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testAnnouncedLeafReachesCatalogue
 
 #### Scenario: The built-in leaves still register
 
 - **GIVEN** the five built-in leaves that register in OpenRegister boot
 - **WHEN** the leaf catalogue is built
 - **THEN** the built-in leaves are present alongside any announced leaves
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by IntegrationRegistryLeafLoaderBehaviourTest::testAThrowingLeafLoaderIsLoggedAndTheBuiltInsRemain and LeafRegistryTest::testABuiltInLeafIsNotRefused
 
 ### Requirement: A leaf descriptor declares capability metadata not components
 
@@ -45,12 +47,14 @@ in the JS registration.
 - **GIVEN** a leaf descriptor whose kinds set is empty
 - **WHEN** the app registers it on the event
 - **THEN** the registration is rejected and the rest of the catalogue is unaffected
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testEmptyKindsIsRejected and ::testUnknownKindIsRejected
 
 #### Scenario: A descriptor carries availability metadata
 
 - **GIVEN** a descriptor declaring a required app that is not installed
 - **WHEN** the catalogue reports the leaf
 - **THEN** the leaf is reported as present but not currently usable
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafDescriptorTest::testAccessorsRoundTripMetadata and ::testToArrayCarriesMetadataNotComponents
 
 ### Requirement: A leaf declares which kinds it offers
 
@@ -67,12 +71,14 @@ this change assigns it no behaviour.
 - **GIVEN** a descriptor whose kinds include data-provider
 - **WHEN** the app registers it
 - **THEN** an integration provider is required on the same registration and is added to the registry
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testDataProviderLeafLandsOnIntegrationRegistryViaLoaderHook
 
 #### Scenario: A render-only leaf contributes no provider
 
 - **GIVEN** a descriptor whose only kind is render-surface
 - **WHEN** the app registers it
 - **THEN** no integration provider is required and the descriptor is accepted
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testRenderOnlyLeafNeedsNoProvider
 
 ### Requirement: A broken listener costs only its own leaf
 
@@ -88,7 +94,6 @@ alternative is one bad app removing leaves from the instance.
 - **WHEN** the leaf catalogue is built
 - **THEN** the built-in leaves and every other announced leaf are still present
 
-@e2e exclude registration is backend-only — covered by PHPUnit
 
 ### Requirement: A leaf declares how its render bundle reaches the page (REQ-LPR-021)
 
@@ -104,6 +109,7 @@ missing bundle.
 - **AND** an app shipping no leaf bundle
 - **WHEN** it is contributed
 - **THEN** it is refused, naming the file
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testALeafClaimingTheSharedEntryWithNoBundleIsRefused
 
 #### Scenario: an app that loads its own bundle is trusted
 
@@ -111,6 +117,7 @@ missing bundle.
 - **AND** an app shipping no leaf bundle
 - **WHEN** it is contributed
 - **THEN** it registers
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testALeafThatLoadsItsOwnScriptIsNotRefused and ::testALeafThatLoadsItsOwnScriptIsNotReportedAsSilent
 
 #### Scenario: silence is not a claim
 
@@ -118,6 +125,7 @@ missing bundle.
 - **WHEN** it is contributed
 - **THEN** it registers
 - **AND** the missing bundle is reported
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testALeafThatHasNotSaidHowItLoadsIsNotRefused and ::testALeafThatHasNotSaidHowItLoadsIsStillReported
 
 ### Requirement: A render leaf whose app ships no bundle is reported (REQ-LPR-020)
 
@@ -135,25 +143,27 @@ whose providing app is disabled or unresolvable SHALL NOT be reported for this r
 - **WHEN** it contributes a render-surface leaf that declares no load strategy
 - **THEN** the leaf registers
 - **AND** the report names the leaf, the app and the file the app must build
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testARenderSurfaceWithNoBundleIsReportedNotRefused
 
 #### Scenario: a data provider needs no bundle
 
 - **GIVEN** the same app
 - **WHEN** it contributes a data-provider leaf
 - **THEN** the leaf registers and nothing is reported
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testADataProviderIsNotRefusedForHavingNoBundle
 
 #### Scenario: a built-in leaf rides the platform's own bundle
 
 - **GIVEN** a leaf whose providing app is not named
 - **WHEN** it is contributed
 - **THEN** it registers
+- @e2e exclude no screen: a leaf is contributed by another app's event listener when the catalogue is built, and its registration and report have no OpenRegister page; asserted by LeafRegistryTest::testABuiltInLeafIsNotRefused
 
 #### Scenario: a disabled app is reported unusable
 
 - **GIVEN** a render-surface leaf whose providing app is disabled
 - **WHEN** it is contributed
 - **THEN** it registers and is reported unusable
-- @e2e exclude {registration behaviour, covered by unit tests}
 
 ### Requirement: A leaf descriptor takes the flat named arguments the apps are written against (REQ-LPR-022)
 
@@ -166,4 +176,3 @@ Why: the apps' leaf listeners call `new LeafDescriptor(id: ..., label: ..., ...)
 - **GIVEN** hermiq's leaf listener builds its descriptor with `id`, `label`, `icon`, `kinds`, `requiredApp`, `group` and `surfaces`
 - **WHEN** OpenRegister collects the leaf providers
 - **THEN** the descriptor equals the one built from the value objects, and the leaf is registered
-- @e2e exclude {constructor shape, covered by LeafDescriptorFlatFormTest}

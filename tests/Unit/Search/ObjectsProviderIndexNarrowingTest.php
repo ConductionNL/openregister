@@ -117,10 +117,11 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			new ObjectsProviderOutput($l10n, $this->createMock(ObjectSearchResultFormatterInterface::class), $logger),
-			new SearchScopeCatalog(catalog: $catalog, logger: $logger),
-			$fileArm,
-			null,
-			new SearchIndexNarrowing($store, $state, $logger)
+			new \OCA\OpenRegister\Search\ObjectsProviderArms(
+				scopeCatalog: new SearchScopeCatalog(catalog: $catalog, logger: $logger),
+				fileHits: $fileArm,
+				indexNarrowing: new SearchIndexNarrowing($store, $state, $logger)
+			)
 		);
 	}
 
@@ -173,6 +174,18 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 
 	public function testTheFlagOffOpensEverySchema(): void {
 		$this->provider(candidates: [6], enabled: false)->search($this->createMock(IUser::class), $this->query('kapvergunning'));
+
+		$this->assertSame([5, 6, 7], $this->objectQueries[0]['@self']['schema']);
+	}
+
+	public function testAQueryWithoutATermFilterIsNotNarrowed(): void {
+		$query = $this->createMock(ISearchQuery::class);
+		$query->method('getTerm')->willReturn('kapvergunning');
+		$query->method('getLimit')->willReturn(25);
+		$query->method('getCursor')->willReturn(null);
+		$query->method('getFilter')->willReturn(null);
+
+		$this->provider(candidates: [6])->search($this->createMock(IUser::class), $query);
 
 		$this->assertSame([5, 6, 7], $this->objectQueries[0]['@self']['schema']);
 	}

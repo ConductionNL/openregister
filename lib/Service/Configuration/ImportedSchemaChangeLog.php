@@ -128,8 +128,8 @@ final class ImportedSchemaChangeLog
 	 */
 	private function definition(Schema $existing, array $data): array {
 		return [
-			'properties' => ($data['properties'] ?? $existing->getProperties() ?? []),
-			'required' => ($data['required'] ?? $existing->getRequired() ?? []),
+			'properties' => ($data['properties'] ?? $existing->getProperties()),
+			'required' => ($data['required'] ?? $existing->getRequired()),
 		];
 	}//end definition()
 

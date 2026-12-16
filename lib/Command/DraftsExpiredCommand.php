@@ -72,6 +72,7 @@ class DraftsExpiredCommand extends Command {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
 			->setDescription(description: 'List how many drafts the daily draft cleanup would remove per schema. Removes nothing')
@@ -93,6 +94,7 @@ class DraftsExpiredCommand extends Command {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$counts = $this->container->get(DraftExpiryInterface::class)->preview(now: new DateTimeImmutable());
 

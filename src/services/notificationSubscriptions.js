@@ -49,15 +49,32 @@ export async function listSubscriptions() {
  * @spec openspec/specs/notificatie-engine/spec.md
  */
 export async function subscribe({ registerId = null, schemaId = null } = {}) {
-	const response = await fetch(BASE, withRequestToken({
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ registerId, schemaId }),
-	}))
+	const response = await fetch(
+		BASE,
+		withRequestToken({
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ registerId, schemaId }),
+		}),
+	)
 	if (!response.ok) {
 		throw new Error(`Failed to subscribe: HTTP ${response.status}`)
 	}
 	return response.json()
+}
+
+/**
+ * Query string naming a (register, schema) tuple; a null id is left out.
+ *
+ * @param {?number} registerId Register id.
+ * @param {?number} schemaId Schema id.
+ * @return {URLSearchParams} The query.
+ */
+function tupleQuery(registerId, schemaId) {
+	const qs = new URLSearchParams()
+	if (registerId !== null) qs.set('registerId', String(registerId))
+	if (schemaId !== null) qs.set('schemaId', String(schemaId))
+	return qs
 }
 
 /**
@@ -71,14 +88,15 @@ export async function subscribe({ registerId = null, schemaId = null } = {}) {
  * @spec openspec/specs/notificatie-engine/spec.md
  */
 export async function unsubscribe({ registerId = null, schemaId = null } = {}) {
-	const qs = new URLSearchParams()
-	if (registerId !== null) qs.set('registerId', String(registerId))
-	if (schemaId !== null) qs.set('schemaId', String(schemaId))
+	const qs = tupleQuery(registerId, schemaId)
 
-	const response = await fetch(`${BASE}?${qs.toString()}`, withRequestToken({
-		method: 'DELETE',
-		headers: { 'Content-Type': 'application/json' },
-	}))
+	const response = await fetch(
+		`${BASE}?${qs.toString()}`,
+		withRequestToken({
+			method: 'DELETE',
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	)
 	if (!response.ok) {
 		throw new Error(`Failed to unsubscribe: HTTP ${response.status}`)
 	}

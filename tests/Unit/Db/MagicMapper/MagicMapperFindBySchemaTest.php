@@ -50,7 +50,7 @@ class MagicMapperFindBySchemaTest extends TestCase {
 	private function mapper(): MagicMapper {
 		$mapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['getAllRegisterSchemaPairs', 'findAllInRegisterSchemaTable'])
+			->onlyMethods(['getRegisterSchemaPairsForSchema', 'findAllInRegisterSchemaTable'])
 			->getMock();
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->willReturnCallback(
@@ -71,8 +71,9 @@ class MagicMapperFindBySchemaTest extends TestCase {
 		(new ReflectionProperty(MagicMapper::class, 'logger'))->setValue($mapper, new NullLogger());
 		(new ReflectionProperty(MagicMapper::class, 'registerMapper'))->setValue($mapper, $registers);
 		(new ReflectionProperty(MagicMapper::class, 'schemaMapper'))->setValue($mapper, $schemas);
-		$mapper->method('getAllRegisterSchemaPairs')->willReturn(
-			[['registerId' => 1, 'schemaId' => 7], ['registerId' => 1, 'schemaId' => 8], ['registerId' => 2, 'schemaId' => '7']]
+		$pairs = [['registerId' => 1, 'schemaId' => 7], ['registerId' => 1, 'schemaId' => 8], ['registerId' => 2, 'schemaId' => 7]];
+		$mapper->method('getRegisterSchemaPairsForSchema')->willReturnCallback(
+			static fn (int $schemaId): array => array_values(array_filter($pairs, static fn (array $pair): bool => $pair['schemaId'] === $schemaId))
 		);
 		$mapper->method('findAllInRegisterSchemaTable')->willReturnCallback(
 			function (RegisterSchema $table, ListQuery $listing): array {

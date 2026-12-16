@@ -8,7 +8,12 @@
 			<div class="clear-cache-options">
 				<h3>🗑️ {{ t('openregister', 'Clear cache') }}</h3>
 				<p class="warning-text">
-					{{ t('openregister', 'Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.') }}
+					{{
+						t(
+							'openregister',
+							'Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.',
+						)
+					}}
 				</p>
 
 				<div class="cache-type-selection">
@@ -53,7 +58,11 @@
 			<SettingsDialogActions
 				:busy="clearing"
 				:cancelDisabled="clearing"
-				:label="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear cache')"
+				:label="
+					clearing
+						? t('openregister', 'Clearing…')
+						: t('openregister', 'Clear cache')
+				"
 				@cancel="$emit('closing')"
 				@confirm="$emit('confirm')">
 				<template #icon>

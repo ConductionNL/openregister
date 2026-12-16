@@ -27,13 +27,13 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar;
 use OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity;
-use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Service\Rbac\PrincipalReach;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @covers \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
  * @covers \OCA\OpenRegister\Service\Rbac\PrincipalReach
  * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder

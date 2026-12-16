@@ -168,6 +168,7 @@ final class RuleTrace implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'verdict' => $this->verdict,

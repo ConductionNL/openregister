@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
  * one method, unchanged from when they lived on the merge itself, because
  * these rules decide what an upgrade overwrites.
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 final class DescriptorFold {
 
@@ -98,7 +98,7 @@ final class DescriptorFold {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function fold(string|int $path, mixed $state): void {
 		$block = $this->blockOf(path: $path);
@@ -194,7 +194,7 @@ final class DescriptorFold {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function foldPath(string|int $path, string $state): void {
 		switch ($state) {
@@ -220,7 +220,7 @@ final class DescriptorFold {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function foldUpstream(string|int $path, bool $decided): void {
 		if (array_key_exists($path, $this->sources['incoming']) === true) {
@@ -248,7 +248,7 @@ final class DescriptorFold {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function foldLocal(string|int $path): void {
 		if (array_key_exists($path, $this->sources['live']) === true) {
@@ -275,7 +275,7 @@ final class DescriptorFold {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function foldConflict(string|int $path): void {
 		$hasIncoming = array_key_exists($path, $this->sources['incoming']);
@@ -316,7 +316,7 @@ final class DescriptorFold {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	private function foldSettled(string|int $path): void {
 		if (array_key_exists($path, $this->sources['live']) === true) {

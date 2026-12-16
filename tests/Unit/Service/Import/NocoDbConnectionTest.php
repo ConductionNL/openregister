@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\NocoDbBaseReader;
 use OCA\OpenRegister\Service\Import\NocoDbConnection;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -44,6 +45,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\NocoDbSession::class)]
 final class NocoDbConnectionTest extends TestCase {
 
 	/**
@@ -84,6 +87,18 @@ final class NocoDbConnectionTest extends TestCase {
 		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 		return new NocoDbConnection(clients: $clients);
+	}
+
+	/**
+	 * The scheme is read case-insensitively, and surrounding blanks and a trailing slash are dropped.
+	 *
+	 * @return void
+	 */
+	public function testAnUppercaseSchemeWithBlanksIsAccepted(): void {
+		$path = $this->connection(answers: $this->base())->export(address: '  HTTPS://noco.example.org/ ', baseId: 'pbase1', token: 't');
+		unlink($path);
+
+		$this->assertNotSame([], $this->asked);
 	}
 
 	/**
@@ -195,7 +210,16 @@ final class NocoDbConnectionTest extends TestCase {
 	}
 
 	public function testIncompleteInputIsRefusedBeforeAnyCall(): void {
-		$inputs = [['ftp://noco.example.org', 'pbase1', 't'], ['https://noco.example.org', '../x', 't'], ['https://noco.example.org', 'pbase1', ' ']];
+		$inputs = [
+			['ftp://noco.example.org', 'pbase1', 't'],
+			['https://noco.example.org', '../x', 't'],
+			['https://noco.example.org', 'pbase1', ' '],
+			['  /  ', 'pbase1', 't'],
+			['https://user:pw@noco.example.org', 'pbase1', 't'],
+			['https://noco.example.org/?x=1', 'pbase1', 't'],
+			['https:///path-only', 'pbase1', 't'],
+			['noco.example.org', 'pbase1', 't'],
+		];
 		foreach ($inputs as [$address, $baseId, $token]) {
 			try {
 				$this->connection(answers: $this->base())->export(address: $address, baseId: $baseId, token: $token);
@@ -206,5 +230,116 @@ final class NocoDbConnectionTest extends TestCase {
 		}
 
 		$this->assertSame([], $this->asked);
+	}
+
+	public function testABaseWhoseTablesCarryNoIdHoldsNoTables(): void {
+		$answers = [
+			'/api/v2/meta/bases/pbase1' => [200, ['title' => 'Leeg']],
+			'/api/v2/meta/bases/pbase1/tables' => [200, ['list' => [['title' => 'Zonder id'], ['id' => '']]]],
+		];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The NocoDB base "pbase1" holds no tables.');
+		$this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+	}
+
+	public function testAnUnreachableServerIsNamed(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('get')->willThrowException(new \RuntimeException('connection refused'));
+		$clients = $this->createMock(IClientService::class);
+		$clients->method('newClient')->willReturn($client);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('NocoDB at https://noco.example.org could not be reached.');
+		(new NocoDbConnection(clients: $clients))->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+	}
+
+	public function testAServerErrorIsNamedWithItsStatus(): void {
+		$answers = ['/api/v2/meta/bases/pbase1' => [500, ['msg' => 'boom']]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('NocoDB answered 500 while the base "pbase1" was read.');
+		$this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+	}
+
+	public function testABaseOverTheRowLimitIsRefused(): void {
+		$answers = $this->base();
+		$answers['/api/v2/tables/mwijk/records?limit=1000&offset=0'] = [200, [
+			'list' => array_fill(0, (NocoDbConnection::MAX_ROWS + 1), ['Id' => 1]),
+			'pageInfo' => ['isLastPage' => true],
+		]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The NocoDB base "pbase1" holds more than 100000 rows; import it from its export instead.');
+		$this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+	}
+
+	public function testALinkPageAnsweringOneRecordOnItsOwnIsWrapped(): void {
+		$answers = $this->base();
+		$answers['/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=0'] = [200, ['list' => ['Id' => 2, 'Naam' => 'Noordhoek'], 'pageInfo' => ['isLastPage' => true]]];
+
+		$path = $this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+		try {
+			$document = json_decode((string) file_get_contents($path), true);
+		} finally {
+			unlink($path);
+		}
+
+		$this->assertSame([['Id' => 2]], $document['tables'][1]['records'][1]['Wijk']);
+		$this->assertSame([['Id' => 1]], $document['tables'][1]['records'][0]['Wijk']);
+	}
+
+	public function testLinkPagesAreReadUntilTheLastAfterEveryRecordPageInTableOrder(): void {
+		$answers = $this->base();
+		$first   = '/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=0';
+		$second  = '/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=1';
+		$answers[$first]  = [200, ['list' => [['Id' => 1]], 'pageInfo' => ['isLastPage' => false]]];
+		$answers[$second] = [200, ['list' => [['Id' => 2]], 'pageInfo' => ['isLastPage' => true]]];
+
+		$path = $this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
+		try {
+			$document = json_decode((string) file_get_contents($path), true);
+		} finally {
+			unlink($path);
+		}
+
+		$this->assertSame([['Id' => 1], ['Id' => 2]], $document['tables'][1]['records'][1]['Wijk']);
+		$this->assertSame(
+			[
+				'/api/v2/meta/bases/pbase1',
+				'/api/v2/meta/bases/pbase1/tables',
+				'/api/v2/meta/tables/mwijk',
+				'/api/v2/tables/mwijk/records?limit=1000&offset=0',
+				'/api/v2/meta/tables/mmeld',
+				'/api/v2/tables/mmeld/records?limit=1000&offset=0',
+				'/api/v2/tables/mmeld/links/d3/records/1?limit=1000&offset=0',
+				$first,
+				$second,
+			],
+			$this->asked
+		);
+	}
+
+	public function testABaseThatCannotBeKeptIsRefused(): void {
+		$kept = [];
+		FunctionShadow::override(
+			'file_put_contents',
+			static function (array $args, callable $real) use (&$kept): bool {
+				$kept[] = $args[0];
+				return false;
+			}
+		);
+
+		try {
+			$this->connection(answers: $this->base())->export(address: 'https://noco.example.org/', baseId: 'pbase1', token: 'secret-token');
+			$this->fail('a base that cannot be kept must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame('The base read from NocoDB could not be kept for the import.', $e->getMessage());
+		} finally {
+			FunctionShadow::reset();
+			array_map('unlink', array_filter($kept, 'is_file'));
+		}
+
+		$this->assertCount(1, $kept, 'the base was read before it was kept');
 	}
 }

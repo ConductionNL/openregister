@@ -141,6 +141,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function isMailAvailable(): bool {
 		try {
 			return $this->runtime->appManager()->isEnabledForUser(self::MAIL_APP_ID);
@@ -170,6 +171,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkEmail(LinkTarget $target, EmailMessageRef $message): EmailLink {
 		$user = $this->requireLinkableMessage(message: $message);
 
@@ -323,6 +325,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkEmail(string $objectUuid, int $linkId): void {
 		$deleted = $this->mapper->deleteByObjectAndId($objectUuid, $linkId);
 		if ($deleted === 0) {
@@ -349,6 +352,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedEmails(string $objectUuid, ?string $cursor = null, int $limit = self::DEFAULT_LIMIT): array {
 		$limit = max(1, min($limit, self::MAX_LIMIT));
 
@@ -425,6 +429,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailableAccounts(): array {
 		$user = $this->runtime->userSession()->getUser();
 		if ($user === null || $this->isMailAvailable() === false) {
@@ -453,6 +458,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getMailboxesForAccount(int $accountId): array {
 		if ($this->isMailAvailable() === false || $accountId <= 0) {
 			return [];
@@ -485,6 +491,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getMessagesForMailbox(MailboxPage $page): array {
 		return $this->messagesOn(page: $page->withLimitAtMost(max: self::MAX_LIMIT));
 	}//end getMessagesForMailbox()
@@ -610,6 +617,7 @@ class EmailLinkService implements EmailLinkServiceInterface {
 	 *
 	 * @throws Exception When the active user does not own the account.
 	 */
+	#[\Override]
 	public function assertAccountOwnership(int $accountId): void {
 		$user = $this->runtime->userSession()->getUser();
 		if ($user === null) {

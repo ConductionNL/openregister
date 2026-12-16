@@ -67,6 +67,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function findByAnchor(string $anchor): ?AccessLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -85,6 +86,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ?AccessLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -103,6 +105,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function findById(int $id): ?AccessLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -125,6 +128,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function findByCreator(string $userId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -145,6 +149,7 @@ class AccessLinkMapper extends QBMapper implements AccessLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function findBySubject(string $subjectType, string $subjectId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

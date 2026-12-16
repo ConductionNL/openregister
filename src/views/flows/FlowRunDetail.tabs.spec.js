@@ -12,8 +12,14 @@ import { nodeLabel } from './flowDetail.js'
  * @copyright 2026 Conduction B.V.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(() => Promise.reject(new Error('offline'))) } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => path }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(() => Promise.reject(new Error('offline'))) },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => path,
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	t: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
@@ -23,7 +29,9 @@ jest.mock('@nextcloud/l10n', () => ({
 	getCanonicalLocale: () => 'en-GB',
 	getLanguage: () => 'en',
 }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 jest.mock('@conduction/nextcloud-vue', () => {
 	const { h } = jest.requireActual('vue')
 	return {
@@ -37,7 +45,10 @@ jest.mock('@conduction/nextcloud-vue', () => {
 		},
 	}
 })
-jest.mock('vue-material-design-icons/PlayCircleOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('vue-material-design-icons/PlayCircleOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 
 const RUN = {
 	uuid: 'run-1234-0000-4000-8000-000000000000',
@@ -62,13 +73,28 @@ async function mounted(state) {
 	const wrapper = mount(FlowRunDetail, {
 		props: { uuid: RUN.uuid },
 		global: {
-			stubs: { 'router-link': { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' } },
+			stubs: {
+				'router-link': {
+					props: ['to'],
+					template: '<a :data-to="JSON.stringify(to)"><slot /></a>',
+				},
+			},
 			mocks: { $router: { push: jest.fn() } },
-			config: { globalProperties: { t: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}` } },
+			config: {
+				globalProperties: {
+					t: (app, text, vars) =>
+						`t:${text}${vars ? JSON.stringify(vars) : ''}`,
+				},
+			},
 		},
 	})
 	await flushPromises()
-	await wrapper.setData({ loading: false, run: RUN, flow: { id: 'flow-1', name: 'Enquiry' }, ...state })
+	await wrapper.setData({
+		loading: false,
+		run: RUN,
+		flow: { id: 'flow-1', name: 'Enquiry' },
+		...state,
+	})
 	return wrapper
 }
 
@@ -105,7 +131,11 @@ describe('FlowRunDetail tabs', () => {
 				subjectRegister: 'zaken',
 				subjectSchema: 'zaak',
 				subjects: {
-					applicant: { uuid: 'aaaa-1', register: 'klanten', schema: 'persoon' },
+					applicant: {
+						uuid: 'aaaa-1',
+						register: 'klanten',
+						schema: 'persoon',
+					},
 					again: { uuid: RUN.subjectUuid },
 					loose: { uuid: 'bbbb-2' },
 					empty: {},
@@ -115,7 +145,11 @@ describe('FlowRunDetail tabs', () => {
 
 		await open(wrapper, 'objects')
 
-		expect(wrapper.findAll('[role="tabpanel"] li').map((li) => li.findAll('span').map((span) => span.text()))).toEqual([
+		expect(
+			wrapper
+				.findAll('[role="tabpanel"] li')
+				.map((li) => li.findAll('span').map((span) => span.text())),
+		).toEqual([
 			['zaken › zaak', RUN.subjectUuid],
 			['klanten › persoon', 'aaaa-1'],
 			['loose', 'bbbb-2'],
@@ -135,7 +169,12 @@ describe('FlowRunDetail tabs', () => {
 	it('links each raised task, with its state and assignee', async () => {
 		const wrapper = await mounted({
 			tasks: [
-				{ uuid: 'task-1', title: 'Beoordeel aanvraag', state: 'open', assignee: 'anna' },
+				{
+					uuid: 'task-1',
+					title: 'Beoordeel aanvraag',
+					state: 'open',
+					assignee: 'anna',
+				},
 				{ uuid: 'task-2', state: 'done' },
 			],
 		})
@@ -144,35 +183,59 @@ describe('FlowRunDetail tabs', () => {
 
 		const links = wrapper.findAll('[role="tabpanel"] a')
 		expect(links.map((a) => a.text())).toEqual(['Beoordeel aanvraag', 'task-2'])
-		expect(JSON.parse(links[0].attributes('data-to'))).toEqual({ name: 'flow-task-detail', params: { uuid: 'task-1' } })
-		expect(wrapper.findAll('[role="tabpanel"] li').map((li) => li.findAll('span').map((span) => span.text()))).toEqual([
-			['open', 'anna'],
-			['done'],
-		])
+		expect(JSON.parse(links[0].attributes('data-to'))).toEqual({
+			name: 'flow-task-detail',
+			params: { uuid: 'task-1' },
+		})
+		expect(
+			wrapper
+				.findAll('[role="tabpanel"] li')
+				.map((li) => li.findAll('span').map((span) => span.text())),
+		).toEqual([['open', 'anna'], ['done']])
 	})
 
 	it('shows the context and the raw log as formatted JSON', async () => {
-		const wrapper = await mounted({ run: { ...RUN, context: { step: 2 }, log: [{ node: 'n1' }] } })
+		const wrapper = await mounted({
+			run: { ...RUN, context: { step: 2 }, log: [{ node: 'n1' }] },
+		})
 
 		await open(wrapper, 'context')
-		expect(wrapper.find('[role="tabpanel"] pre').text()).toBe('{\n  "step": 2\n}')
+		expect(wrapper.find('[role="tabpanel"] pre').text()).toBe(
+			'{\n  "step": 2\n}',
+		)
 
 		await open(wrapper, 'log')
-		expect(wrapper.find('[role="tabpanel"] pre').text()).toBe('[\n  {\n    "node": "n1"\n  }\n]')
-		expect(wrapper.find('[role="tabpanel"]').attributes('aria-labelledby')).toBe('run-tab-log')
+		expect(wrapper.find('[role="tabpanel"] pre').text()).toBe(
+			'[\n  {\n    "node": "n1"\n  }\n]',
+		)
+		expect(wrapper.find('[role="tabpanel"]').attributes('aria-labelledby')).toBe(
+			'run-tab-log',
+		)
 	})
 
 	it('moves between tabs with the arrow keys and wraps at both ends', async () => {
 		const wrapper = await mounted({})
-		const selected = () => wrapper.findAll('[role="tab"]').filter((tab) => tab.attributes('aria-selected') === 'true').map((tab) => tab.attributes('data-testid'))
+		const selected = () =>
+			wrapper
+				.findAll('[role="tab"]')
+				.filter((tab) => tab.attributes('aria-selected') === 'true')
+				.map((tab) => tab.attributes('data-testid'))
 
 		expect(selected()).toEqual(['run-tab-steps'])
-		await wrapper.find('[data-testid="run-tab-steps"]').trigger('keydown', { key: 'ArrowLeft' })
+		await wrapper
+			.find('[data-testid="run-tab-steps"]')
+			.trigger('keydown', { key: 'ArrowLeft' })
 		expect(selected()).toEqual(['run-tab-log'])
-		await wrapper.find('[data-testid="run-tab-log"]').trigger('keydown', { key: 'ArrowRight' })
-		await wrapper.find('[data-testid="run-tab-steps"]').trigger('keydown', { key: 'ArrowRight' })
+		await wrapper
+			.find('[data-testid="run-tab-log"]')
+			.trigger('keydown', { key: 'ArrowRight' })
+		await wrapper
+			.find('[data-testid="run-tab-steps"]')
+			.trigger('keydown', { key: 'ArrowRight' })
 		expect(selected()).toEqual(['run-tab-objects'])
-		expect(wrapper.find('[data-testid="run-tab-objects"]').attributes('tabindex')).toBe('0')
+		expect(
+			wrapper.find('[data-testid="run-tab-objects"]').attributes('tabindex'),
+		).toBe('0')
 	})
 
 	it('shows the wake-up time and correlation key only when the run has them', async () => {
@@ -180,25 +243,65 @@ describe('FlowRunDetail tabs', () => {
 		expect(without.text()).not.toContain('t:Correlation key')
 		expect(without.text()).not.toContain('t:Wakes up at')
 
-		const withBoth = await mounted({ run: { ...RUN, resumeAt: '2026-11-03T08:00:00Z', correlationKey: 'zaak-77' } })
+		const withBoth = await mounted({
+			run: {
+				...RUN,
+				resumeAt: '2026-11-03T08:00:00Z',
+				correlationKey: 'zaak-77',
+			},
+		})
 		expect(withBoth.text()).toContain('t:Wakes up at')
 		expect(withBoth.text()).toContain('t:Correlation key')
-		expect(withBoth.findAll('dd.mono').map((dd) => dd.text())).toContain('zaak-77')
+		expect(withBoth.findAll('dd.mono').map((dd) => dd.text())).toContain(
+			'zaak-77',
+		)
 	})
 
 	it('groups the changed objects by step, or says nothing changed', async () => {
 		const none = await mounted({})
-		expect(none.find('[aria-labelledby="run-changed-heading"] .runCard__body').text()).toBe('t:This run changed no objects.')
+		expect(
+			none
+				.find('[aria-labelledby="run-changed-heading"] .runCard__body')
+				.text(),
+		).toBe('t:This run changed no objects.')
 
 		const changed = [
-			{ node: 'n1', objects: [{ auditUuid: 'a-1', action: 'create', register: 'zaken', schema: 'zaak', objectUuid: 'obj-1' }] },
-			{ node: 'n2', objects: [{ objectUuid: 'obj-2', action: 'update', register: 'zaken', schema: 'besluit' }] },
+			{
+				node: 'n1',
+				objects: [
+					{
+						auditUuid: 'a-1',
+						action: 'create',
+						register: 'zaken',
+						schema: 'zaak',
+						objectUuid: 'obj-1',
+					},
+				],
+			},
+			{
+				node: 'n2',
+				objects: [
+					{
+						objectUuid: 'obj-2',
+						action: 'update',
+						register: 'zaken',
+						schema: 'besluit',
+					},
+				],
+			},
 		]
 		const wrapper = await mounted({ changed })
 
 		const groups = wrapper.findAll('.runChanged')
-		expect(groups.map((g) => g.find('h3').text())).toEqual([nodeLabel({ id: 'n1' }, {}), nodeLabel({ id: 'n2' }, {})])
-		const spans = (group) => group.find('li').findAll('span').map((span) => span.text().replace(/\s+/g, ' '))
+		expect(groups.map((g) => g.find('h3').text())).toEqual([
+			nodeLabel({ id: 'n1' }, {}),
+			nodeLabel({ id: 'n2' }, {}),
+		])
+		const spans = (group) =>
+			group
+				.find('li')
+				.findAll('span')
+				.map((span) => span.text().replace(/\s+/g, ' '))
 		expect(spans(groups[0])).toEqual(['create', 'zaken › zaak', 'obj-1'])
 		expect(spans(groups[1])).toEqual(['update', 'zaken › besluit', 'obj-2'])
 	})

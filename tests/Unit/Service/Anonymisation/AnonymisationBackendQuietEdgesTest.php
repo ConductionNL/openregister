@@ -42,6 +42,21 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendPlatform
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader
+ * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
+ * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResultCache
+ * @uses \OCA\OpenRegister\Kernel\Contracts\BackendStatement
+ * @uses \OCA\OpenRegister\Service\Anonymisation\BackendInfo
+ * @uses \OCA\OpenRegister\Service\Anonymisation\BackendState
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymisationBackendQuietEdgesTest extends TestCase {
 
@@ -152,6 +167,27 @@ class AnonymisationBackendQuietEdgesTest extends TestCase {
 			$this->assertSame(ProbeResult::ERROR_NOT_CONFIGURED, $probe->error, $method);
 		}
 	}//end testLlmAndAnUnknownMethodAreNotConfigured()
+
+	/**
+	 * Which backends report as configured: regex always, the ExApp when it is found,
+	 * Presidio with an endpoint, and LLM never.
+	 *
+	 * @return void
+	 */
+	public function testEachBackendReportsWhetherItIsConfigured(): void {
+		$withAll = $this->service(settings: ['presidioApiEndpoint' => 'http://presidio'], presidioStatus: 503, exApp: true)
+			->getState()->backends;
+		$this->assertTrue($withAll[BackendState::METHOD_REGEX]->configured);
+		$this->assertTrue($withAll[BackendState::METHOD_OPENANONYMISER]->configured);
+		$this->assertTrue($withAll[BackendState::METHOD_PRESIDIO]->configured);
+		$this->assertFalse($withAll[BackendState::METHOD_LLM]->configured);
+
+		$withNone = $this->service(settings: ['presidioApiEndpoint' => ''], exApp: false)->getState()->backends;
+		$this->assertTrue($withNone[BackendState::METHOD_REGEX]->configured);
+		$this->assertFalse($withNone[BackendState::METHOD_OPENANONYMISER]->configured);
+		$this->assertFalse($withNone[BackendState::METHOD_PRESIDIO]->configured);
+		$this->assertFalse($withNone[BackendState::METHOD_LLM]->configured);
+	}//end testEachBackendReportsWhetherItIsConfigured()
 
 	/**
 	 * Build the service.

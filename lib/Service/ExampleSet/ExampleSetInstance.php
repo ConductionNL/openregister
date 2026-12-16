@@ -33,9 +33,11 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use Psr\Container\ContainerInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -60,6 +62,8 @@ class ExampleSetInstance {
 	public const DELETED = 'deleted';
 
 	public const LEFT = 'left';
+
+	public const IN_USE = 'in use';
 
 	public const FAILED = 'failed';
 
@@ -322,31 +326,55 @@ class ExampleSetInstance {
 		}
 
 		try {
-			$default = $this->container->get(DefaultOrganisationInterface::class)->ensureDefaultOrganisation();
-			if ($default instanceof Organisation === false) {
-				return 'its members could not join the default organisation: it is not an organisation entity';
-			}
-
+			$default = $this->defaultOrganisation();
 			if ((string) $default->getUuid() === (string) $created->getUuid()) {
 				return '';
 			}
 
-			$missing = array_filter($members, static fn (string $member): bool => $default->hasUser($member) === false);
-			if ($missing === []) {
-				return '';
-			}
-
-			foreach ($missing as $member) {
-				$default->addUser($member);
-			}
-
-			$this->mapper()->update(entity: $default);
+			$this->addMissingMembers(organisation: $default, members: $members);
 		} catch (Throwable $e) {
 			return 'its members could not join the default organisation: '.$e->getMessage();
 		}
 
 		return '';
 	}//end keepInDefault()
+
+	/**
+	 * The default organisation, ensured.
+	 *
+	 * @return Organisation
+	 *
+	 * @throws RuntimeException When the default organisation is not an organisation entity.
+	 */
+	private function defaultOrganisation(): Organisation {
+		$default = $this->container->get(DefaultOrganisationInterface::class)->ensureDefaultOrganisation();
+		if ($default instanceof Organisation === false) {
+			throw new RuntimeException('it is not an organisation entity');
+		}
+
+		return $default;
+	}//end defaultOrganisation()
+
+	/**
+	 * Add the accounts that are not yet members to an organisation, and store it when any was added.
+	 *
+	 * @param Organisation       $organisation The organisation.
+	 * @param array<int, string> $members      The accounts that must be members.
+	 *
+	 * @return void
+	 */
+	private function addMissingMembers(Organisation $organisation, array $members): void {
+		$missing = array_filter($members, static fn (string $member): bool => $organisation->hasUser($member) === false);
+		if ($missing === []) {
+			return;
+		}
+
+		foreach ($missing as $member) {
+			$organisation->addUser($member);
+		}
+
+		$this->mapper()->update(entity: $organisation);
+	}//end addMissingMembers()
 
 	/**
 	 * The declared organisation, with its quota and members, as it is created.
@@ -461,12 +489,17 @@ class ExampleSetInstance {
 	 * organisation with a member that is neither an account the set made or
 	 * adopted nor a leftover of an account that no longer exists is a tenant
 	 * now, and deleting it would change what its objects mean and who sees
-	 * them, so it stays.
+	 * them, so it stays. So does an organisation that a live object still
+	 * belongs to: remove runs after the set's own objects are deleted, so such
+	 * an object is somebody else's (or one of the set's that could not be
+	 * deleted), and deleting the organisation would leave it pointing at a
+	 * tenant that no longer exists. A count that cannot be read keeps it too.
 	 *
 	 * @param string                    $uuid       The organisation's uuid.
 	 * @param (callable(string): bool)|null $ignorable Whether a member does not keep the organisation; null: none does.
 	 *
-	 * @return string `deleted` (also when it was already gone), `left` (it has other members) or `failed`.
+	 * @return string `deleted` (also when it was already gone), `left` (it has other members), `in use` (a live object
+	 *                belongs to it) or `failed`.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
@@ -480,6 +513,22 @@ class ExampleSetInstance {
 			return self::LEFT;
 		}
 
+		$objects = $this->objectsKeep(uuid: $uuid);
+		if ($objects !== null) {
+			return $objects;
+		}
+
+		return $this->deleteEntity(organisation: $organisation);
+	}//end delete()
+
+	/**
+	 * Delete the organisation entity.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 *
+	 * @return string `deleted`, or `failed` when the mapper refused.
+	 */
+	private function deleteEntity(Organisation $organisation): string {
 		try {
 			$this->mapper()->delete(entity: $organisation);
 		} catch (Throwable) {
@@ -487,7 +536,7 @@ class ExampleSetInstance {
 		}
 
 		return self::DELETED;
-	}//end delete()
+	}//end deleteEntity()
 
 	/**
 	 * The organisation with this uuid; `deleted` when the lookup says it does not exist, `failed` for any other error.
@@ -523,6 +572,30 @@ class ExampleSetInstance {
 
 		return false;
 	}//end hasOtherMembers()
+
+	/**
+	 * Why the organisation's objects keep it: `in use` when a live object in any register belongs to it, `failed`
+	 * when that could not be counted, null when none does.
+	 *
+	 * @param string $uuid The organisation's uuid.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	private function objectsKeep(string $uuid): ?string {
+		try {
+			$count = $this->container->get(OrganisationObjectCountInterface::class)->countOrganisationObjects(organisationUuid: $uuid);
+		} catch (Throwable) {
+			return self::FAILED;
+		}
+
+		if ($count > 0) {
+			return self::IN_USE;
+		}
+
+		return null;
+	}//end objectsKeep()
 
 	/**
 	 * OpenRegister's organisation mapper.

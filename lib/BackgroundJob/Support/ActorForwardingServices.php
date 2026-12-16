@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\IUserManager;
 use OCP\IUserSession;
@@ -40,6 +41,7 @@ final class ActorForwardingServices {
 	 * @param IUserManager                 $userManager  Resolver for the captured user id.
 	 * @param OrganisationServiceInterface $organisation Active-organisation resolver.
 	 * @param LoggerInterface              $logger       PSR logger.
+	 * @param DeferredEntryStore|null      $entryStore   Store of entries too large for a job's arguments.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
@@ -48,6 +50,7 @@ final class ActorForwardingServices {
 		public readonly IUserManager $userManager,
 		public readonly OrganisationServiceInterface $organisation,
 		public readonly LoggerInterface $logger,
+		public readonly ?DeferredEntryStore $entryStore = null,
 	) {
 	}//end __construct()
 }//end class

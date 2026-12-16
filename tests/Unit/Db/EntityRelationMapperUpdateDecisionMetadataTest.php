@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Exception\CustomValidationException;
+use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
@@ -143,6 +145,58 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 
 		$mapper->updateDecisionMetadata(new DecisionMetadataEdit(relation: $relation, fields: ['skipAnonymization' => 'yes'], actingUser: $this->user));
 	}//end testRejectsSkipAnonymizationAsNonBool()
+
+	/**
+	 * Characterisation: each shape refusal names its own field and reason.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: string, 2: string}>
+	 */
+	public static function refusedShapes(): array {
+		return [
+			'unknown capacity'              => [['capacity' => 'monarch'], 'capacity', 'unknown_capacity'],
+			'unknown decision'              => [['decision' => 'maybe'], 'decision', 'unknown_decision'],
+			'release contradicts skip=false' => [['decision' => 'release', 'skipAnonymization' => false], 'decision', 'contradicts_skip_anonymization'],
+			'redact contradicts skip=true'  => [['decision' => 'redact', 'skipAnonymization' => true], 'decision', 'contradicts_skip_anonymization'],
+			'skip given as a string'        => [['skipAnonymization' => 'yes'], 'skipAnonymization', 'must_be_boolean'],
+			'bases with a number'           => [['bases' => ['a', 7]], 'bases', 'must_be_null_or_array_of_strings'],
+		];
+	}//end refusedShapes()
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedShapes')]
+	public function testRefusedShapeNamesFieldAndReason(array $fields, string $field, string $reason): void {
+		$mapper = $this->mapperWithMockedUpdate();
+		$mapper->expects($this->never())->method('update');
+
+		try {
+			$mapper->updateDecisionMetadata(new DecisionMetadataEdit(relation: new EntityRelation(), fields: $fields, actingUser: $this->user));
+			$this->fail('The shape was accepted');
+		} catch (CustomValidationException $e) {
+			$this->assertSame(['field' => $field, 'reason' => $reason], $e->getErrors());
+		}
+	}//end testRefusedShapeNamesFieldAndReason()
+
+	/**
+	 * Characterisation: a decision that agrees with the skip flag, or the undecided decision, passes the shape checks.
+	 *
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function acceptedDecisions(): array {
+		return [
+			'release with skip=true'   => [['decision' => 'release', 'skipAnonymization' => true]],
+			'redact with skip=false'   => [['decision' => 'redact', 'skipAnonymization' => false]],
+			'undecided with skip=true' => [['decision' => 'undecided', 'skipAnonymization' => true]],
+			'release alone'            => [['decision' => 'release']],
+		];
+	}//end acceptedDecisions()
+
+	#[\PHPUnit\Framework\Attributes\DataProvider('acceptedDecisions')]
+	public function testAgreeingDecisionPassesShapeChecks(array $fields): void {
+		$mapper = $this->mapperWithMockedUpdate();
+
+		$result = $mapper->updateDecisionMetadata(new DecisionMetadataEdit(relation: new EntityRelation(), fields: $fields, actingUser: $this->user));
+
+		$this->assertInstanceOf(EntityRelation::class, $result);
+	}//end testAgreeingDecisionPassesShapeChecks()
 
 	public function testSemanticNoOpSkipsAuditEmission(): void {
 		$relation = new EntityRelation();
@@ -561,4 +615,63 @@ class EntityRelationMapperUpdateDecisionMetadataTest extends TestCase {
 			}
 		}
 	}
+	/**
+	 * The Files port's form (relation, fields, acting user) writes the stored row it is given, as the edit does.
+	 */
+	public function testThePortFormWritesTheRowItIsGiven(): void {
+		$relation = new EntityRelation();
+		$relation->setSkipAnonymization(false);
+		$mapper = $this->mapperWithMockedUpdate();
+		$mapper->expects($this->once())->method('update')->with($this->identicalTo($relation));
+		$port = $mapper;
+		$this->assertInstanceOf(EntityMentionDecisionsInterface::class, $port);
+
+		$stored = $port->updateDecisionMetadata($relation, ['skipAnonymization' => true], $this->user);
+
+		$this->assertSame($relation, $stored);
+		$this->assertTrue($stored->getSkipAnonymization());
+	}//end testThePortFormWritesTheRowItIsGiven()
+
+	/**
+	 * A relation given through the Kernel contract that is not the stored row is read by its id first.
+	 */
+	public function testARelationThatIsNotTheRowIsReadByItsId(): void {
+		$row = new EntityRelation();
+		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
+			->setConstructorArgs([$this->db, $this->auditTrailMapper, $this->userSession, new EntityEventPublisher(dispatcher: $this->eventDispatcher), $this->logger])
+			->onlyMethods(['update', 'find'])
+			->getMock();
+		$mapper->expects($this->exactly(2))->method('find')->with(7)->willReturn($row);
+		$mapper->method('update')->willReturnArgument(0);
+
+		$linked = $mapper->linkDecision(relation: $this->relationWithId(id: 7), decisionUuid: 'd-2');
+		$edited = $mapper->updateDecisionMetadata($this->relationWithId(id: 7), ['skipAnonymization' => true], $this->user);
+
+		$this->assertSame($row, $linked);
+		$this->assertSame('d-2', $row->getDecisionUuid());
+		$this->assertSame($row, $edited);
+		$this->assertTrue($row->getSkipAnonymization());
+	}//end testARelationThatIsNotTheRowIsReadByItsId()
+
+	/**
+	 * A relation through the Kernel contract that is not the stored row.
+	 *
+	 * @param int $id The relation's id.
+	 *
+	 * @return EntityRelationInterface
+	 */
+	private function relationWithId(int $id): EntityRelationInterface {
+		return new class ($id) implements EntityRelationInterface {
+			public function __construct(private readonly int $id) {
+			}
+
+			public function getId(): int {
+				return $this->id;
+			}
+
+			public function jsonSerialize(): array {
+				return ['id' => $this->id];
+			}
+		};
+	}//end relationWithId()
 }//end class

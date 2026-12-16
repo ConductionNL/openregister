@@ -25,7 +25,14 @@
 				v-if="message.remoteHeld > 0 && !message.remoteAllowed"
 				type="info"
 				class="mail-message-tab__held">
-				<p>{{ t('openregister', 'External images and content are blocked to protect your privacy.') }}</p>
+				<p>
+					{{
+						t(
+							'openregister',
+							'External images and content are blocked to protect your privacy.',
+						)
+					}}
+				</p>
 				<NcButton
 					variant="secondary"
 					:disabled="allowing"
@@ -40,8 +47,11 @@
 				sandbox="allow-popups allow-popups-to-escape-sandbox"
 				referrerpolicy="no-referrer"
 				:title="t('openregister', 'Message body')"
-				:srcdoc="document" />
-			<pre v-else class="mail-message-tab__plain">{{ message.plainText || '' }}</pre>
+				:src="frameSrc"
+				:srcdoc="frameSrc ? undefined : document" />
+			<pre v-else class="mail-message-tab__plain">{{
+				message.plainText || ''
+			}}</pre>
 		</div>
 	</div>
 </template>
@@ -68,11 +78,13 @@ export function frameDocument(html, remoteAllowed) {
 	const policy = remoteAllowed
 		? "default-src 'none'; img-src data: cid: https: http:; style-src 'unsafe-inline' https: http:; font-src data: https: http:"
 		: "default-src 'none'; img-src data: cid:; style-src 'unsafe-inline'; font-src data:"
-	return '<!doctype html><html><head><meta charset="utf-8">'
+	return (
+		'<!doctype html><html><head><meta charset="utf-8">'
 		+ `<meta http-equiv="Content-Security-Policy" content="${policy}">`
 		+ '<meta name="referrer" content="no-referrer">'
 		+ '<style>body{font-family:sans-serif;margin:8px;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style>'
 		+ `</head><body>${html}</body></html>`
+	)
 }
 
 /**
@@ -112,7 +124,9 @@ export default {
 			if (!this.message) {
 				return ''
 			}
-			return [this.message.from, this.message.to, this.message.date].filter(Boolean).join(' · ')
+			return [this.message.from, this.message.to, this.message.date]
+				.filter(Boolean)
+				.join(' · ')
 		},
 
 		/**
@@ -122,7 +136,26 @@ export default {
 		 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 		 */
 		document() {
-			return frameDocument(this.message?.html || '', this.message?.remoteAllowed === true)
+			return frameDocument(
+				this.message?.html || '',
+				this.message?.remoteAllowed === true,
+			)
+		},
+
+		/**
+		 * The frame's own route once the reader allowed remote content: a
+		 * `srcdoc` frame inherits the Files page's policy, which blocks every
+		 * remote image, so an allowed message is served with its own policy.
+		 * Null while remote references are held (the inline document is stricter).
+		 *
+		 * @return {string|null} The url, or null
+		 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+		 */
+		frameSrc() {
+			if (this.message?.remoteAllowed !== true) {
+				return null
+			}
+			return this.messageUrl('/frame')
 		},
 	},
 
@@ -137,7 +170,10 @@ export default {
 		 * @spec exclude url helper, UI plumbing
 		 */
 		messageUrl(suffix = '') {
-			return generateUrl('/apps/openregister/api/files/{fileId}/message' + suffix, { fileId: this.fileId })
+			return generateUrl(
+				'/apps/openregister/api/files/{fileId}/message' + suffix,
+				{ fileId: this.fileId },
+			)
 		},
 
 		/**

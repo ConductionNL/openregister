@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(OutboundMailLinkWriter::class)]
 #[UsesClass(EmailLink::class)]
 #[UsesClass(MailObjectBinding::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
 final class OutboundMailLinkWriterTest extends TestCase {
 
 	/** @var array<int, EmailLink> */

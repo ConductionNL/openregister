@@ -171,6 +171,7 @@ class DestructionService implements DestructionServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
+	#[\Override]
 	public function approveList(array $destructionList, ApprovalRequest $request): array {
 		$choice = $request->choice;
 		$userId = $this->getCurrentUserId();
@@ -244,6 +245,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function approvalChoice(string $action, array $excludedIds, array $exclusionReasons): ApprovalChoice {
 		return new ApprovalChoice(action: $action, excludedIds: $excludedIds, exclusionReasons: $exclusionReasons);
 	}//end approvalChoice()
@@ -450,6 +452,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function withholdDecidedEntries(array $destructionList): array {
 		$entries = ($destructionList['objects'] ?? []);
 		if (is_array($entries) === false) {
@@ -648,6 +651,7 @@ class DestructionService implements DestructionServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function rejectList(array $destructionList, string $reason): array {
 		$userId = $this->getCurrentUserId();
 		$extensionPeriod = $this->extensionPeriod();
@@ -694,9 +698,9 @@ class DestructionService implements DestructionServiceInterface {
 	 */
 	private function extendArchiveActionDate(string $uuid, RetentionExtension $extension): void {
 		try {
-			$object = $this->infrastructure->objectMapper->find($uuid);
+			$object = $this->infrastructure->objectReader->findOne(identifier: $uuid);
 			$object->setRetention($this->extendedRetention(retention: ($object->getRetention() ?? []), extension: $extension));
-			$this->infrastructure->objectMapper->update($object);
+			$this->infrastructure->objectWriter->update($object);
 		} catch (\Exception $e) {
 			$this->logger->error(
 				message: '[DestructionService] Failed to extend archiefactiedatum',

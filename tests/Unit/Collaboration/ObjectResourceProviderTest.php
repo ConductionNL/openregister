@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Collaboration\Reference\IReference;
 use OCP\Collaboration\Resources\IResource;
@@ -53,7 +53,16 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Collaboration\ObjectResourceId
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ObjectResourceProviderTest extends TestCase {
 
 	private const UUID = '5f0c2a6e-1b2c-4d3e-8f9a-0b1c2d3e4f5a';
@@ -62,7 +71,7 @@ class ObjectResourceProviderTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
 
-	private ObjectPreviewFormatterInterface&MockObject $formatter;
+	private ObjectPreviewInterface&MockObject $formatter;
 
 	private IUserSession&MockObject $session;
 
@@ -76,7 +85,7 @@ class ObjectResourceProviderTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects   = $this->createMock(ObjectOperationsInterface::class);
 		$this->schemas   = $this->createMock(SchemaMapperInterface::class);
-		$this->formatter = $this->createMock(ObjectPreviewFormatterInterface::class);
+		$this->formatter = $this->createMock(ObjectPreviewInterface::class);
 		$this->session   = $this->createMock(IUserSession::class);
 		$this->configurations = [
 			7 => ['collaborationResources' => true],

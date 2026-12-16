@@ -19,10 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-
 /**
  * The write half of the audit trail as Core uses it: an object change, a slug backfill, and a page
  * of the trail as plain arrays. It names no audit row, so a caller below the audit trail needs no
@@ -30,40 +26,12 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  *
  * Writing plain AuditEntry values, one or many, is AuditEntryWriterInterface; one action on one
  * object is ObjectAuditRecorderInterface. This port does not repeat them.
+ *
+ * The port is the union of three roles: recording an event, reading the trail, and stamping the
+ * rows an import causes with its job id. Callers depend on this port or on the thinnest role
+ * that covers their use.
  */
-interface AuditRecorderInterface {
-
-	/**
-	 * Record the change from one state of an object to another.
-	 *
-	 * @param ObjectEntity|null $old The object before the change (null on create).
-	 * @param ObjectEntity|null $new The object after the change (null on delete).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 */
-	public function recordChange(?ObjectEntity $old, ?ObjectEntity $new): void;
-
-	/**
-	 * Record one slug backfill run.
-	 *
-	 * @param SlugBackfill $backfill The changes, the summary and the register/schema it ran on.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 */
-	public function recordSlugBackfill(SlugBackfill $backfill): void;
-
-	/**
-	 * One page of the audit trail, each entry as its serialised fields.
-	 *
-	 * @param ListQuery $query The limit, offset, filters, sort and search.
-	 *
-	 * @return list<array<string, mixed>> The entries.
-	 *
-	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 */
-	public function trailOf(ListQuery $query): array;
+interface AuditRecorderInterface extends
+	AuditEventRecorderInterface, AuditTrailPagesInterface, ImportJobAuditStampInterface
+{
 }//end interface

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
@@ -52,6 +52,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkSubject
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class AccessLinkReaderDraftEdgesTest extends TestCase {
 
@@ -93,8 +97,8 @@ class AccessLinkReaderDraftEdgesTest extends TestCase {
 		$schemas->method('find')->willReturn(new Schema());
 		$properties = $this->createMock(PropertyRbacHandler::class);
 		$properties->method('filterReadableProperties')->willReturnArgument(1);
-		$timeline = $this->createMock(PublicTimeline::class);
-		$timeline->method('forObject')->willReturn([]);
+		$timeline = $this->createMock(ObjectTimelineInterface::class);
+		$timeline->method('publicEntries')->willReturn([]);
 
 		$this->reader = new AccessLinkReader(
 			sources: new AccessLinkReaderSources(
@@ -104,7 +108,8 @@ class AccessLinkReaderDraftEdgesTest extends TestCase {
 				drafts: $this->drafts
 			),
 			filters: new AccessLinkReaderFilters(schemas: $schemas, properties: $properties, timeline: $timeline),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}//end setUp()
 

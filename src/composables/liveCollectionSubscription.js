@@ -15,11 +15,52 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import {
-	objectStore,
-	registerStore,
-	schemaStore,
-} from '../store/store.js'
+import { ensureTypeWithSlugs, slugsOfPair } from '../store/objectTypeSlugs.js'
+import { objectStore, registerStore, schemaStore } from '../store/store.js'
+
+/**
+ * Give a type another view registered the register and schema slugs the
+ * stores hold, so subscribe() does not read them again.
+ *
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
+ * @param {string} type The collection type
+ * @param {object} known Its registry entry: { register, schema, ... }
+ * @return {void}
+ */
+function fillKnownTypeSlugs(type, known) {
+	const slugs = slugsOfPair(
+		{ register: registerStore.registerItem, schema: schemaStore.schemaItem },
+		known,
+	)
+	ensureTypeWithSlugs(objectStore, {
+		type,
+		register: known.register,
+		schema: known.schema,
+		slugs,
+	})
+}
+
+/**
+ * Register the type for the register and schema in scope, with their slugs
+ * too, so subscribe() does not read the register and schema again to learn
+ * them.
+ *
+ * @spec openspec/specs/realtime-updates/spec.md
+ * @param {string} type The collection type
+ * @return {boolean} False when the register or schema is not in scope
+ */
+function registerCurrentPairType(type) {
+	const registerId = registerStore.registerItem?.id
+	const schemaId = schemaStore.schemaItem?.id
+	if (!registerId || !schemaId) {
+		return false
+	}
+	objectStore.registerObjectType(type, schemaId, registerId, {
+		registerSlug: registerStore.registerItem?.slug || null,
+		schemaSlug: schemaStore.schemaItem?.slug || null,
+	})
+	return true
+}
 
 /**
  * Build the live collection methods.
@@ -89,27 +130,25 @@ export function liveCollectionMethods({ tag, currentType, onRelease }) {
 		/**
 		 * Register the collection type with the store when it is not known
 		 * yet, so the subscription does not depend on another view's timing.
+		 * A type another view registered without the register and schema
+		 * slugs (the record page, for its object subscription) gets the slugs
+		 * the stores hold, so subscribe() does not read them again.
 		 *
 		 * @spec openspec/specs/realtime-updates/spec.md
+		 * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
 		 * @param {string} type The collection type
 		 * @return {boolean} False when the register or schema is not in scope
 		 */
 		ensureLiveObjectType(type) {
-			if (objectStore.objectTypes.includes(type)) {
+			const known = objectStore.objectTypeRegistry?.[type]
+			if (known) {
+				fillKnownTypeSlugs(type, known)
 				return true
 			}
-			const registerId = registerStore.registerItem?.id
-			const schemaId = schemaStore.schemaItem?.id
-			if (!registerId || !schemaId) {
-				return false
-			}
-			// The slugs too, so subscribe() does not read the register and
-			// schema again to learn them.
-			objectStore.registerObjectType(type, schemaId, registerId, {
-				registerSlug: registerStore.registerItem?.slug || null,
-				schemaSlug: schemaStore.schemaItem?.slug || null,
-			})
-			return true
+			return (
+				objectStore.objectTypes.includes(type)
+				|| registerCurrentPairType(type)
+			)
 		},
 
 		/**

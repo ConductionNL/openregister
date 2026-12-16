@@ -10,7 +10,10 @@ import { objectStore, schemaStore } from '../../store/store.js'
  * @spec exclude Golden record of client-side schema property merging.
  */
 
-jest.mock('@nextcloud/dialogs', () => ({ showSuccess: jest.fn(), showError: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showSuccess: jest.fn(),
+	showError: jest.fn(),
+}))
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn(), modal: null },
@@ -73,16 +76,29 @@ jest.mock(
 	{ virtual: true },
 )
 
-
 const PARENTS = [
-	{ id: 1, uuid: 'u-1', properties: { name: { type: 'string', order: '2' }, shared: { from: 'parent-1' } } },
+	{
+		id: 1,
+		uuid: 'u-1',
+		properties: {
+			name: { type: 'string', order: '2' },
+			shared: { from: 'parent-1' },
+		},
+	},
 	{ id: 2, uuid: 'u-2', properties: { age: { type: 'integer' } } },
 	{ id: 3, uuid: 'u-3' },
-	{ id: 4, uuid: 'u-4', properties: { shared: { from: 'parent-4' }, city: { order: 1 } } },
+	{
+		id: 4,
+		uuid: 'u-4',
+		properties: { shared: { from: 'parent-4' }, city: { order: 1 } },
+	},
 ]
 
 const SCHEMAS = {
-	byEveryReference: { allOf: [{ id: 1 }, 'u-2', 3, '4'], properties: { shared: { from: 'own', order: '0' }, own: { order: 5 } } },
+	byEveryReference: {
+		allOf: [{ id: 1 }, 'u-2', 3, '4'],
+		properties: { shared: { from: 'own', order: '0' }, own: { order: 5 } },
+	},
 	unknownParent: { allOf: ['nope'], properties: { own: {} } },
 	noAllOf: { properties: { own: { order: '7' } } },
 	noProperties: { allOf: [1] },
@@ -97,6 +113,10 @@ describe.each(Object.keys(SCHEMAS))('the search page schema with %s', (key) => {
 	it('merges and normalizes the properties', () => {
 		objectStore.searchSchema = SCHEMAS[key]
 		const normalized = SearchIndex.computed.normalizedSchema.call({})
-		expect({ normalized, order: normalized ? Object.keys(normalized.properties || {}) : null, same: normalized === SCHEMAS[key] }).toMatchSnapshot()
+		expect({
+			normalized,
+			order: normalized ? Object.keys(normalized.properties || {}) : null,
+			same: normalized === SCHEMAS[key],
+		}).toMatchSnapshot()
 	})
 })

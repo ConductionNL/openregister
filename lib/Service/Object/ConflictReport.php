@@ -54,7 +54,7 @@ namespace OCA\OpenRegister\Service\Object;
 use DateTimeInterface;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 
 /**
@@ -97,6 +97,7 @@ class ConflictReport implements ConflictReportInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
+	#[\Override]
 	public function build(RefusedWrite $write, array $intervening): array {
 		$run = new ConflictRun(
 			schema: $write->schema,

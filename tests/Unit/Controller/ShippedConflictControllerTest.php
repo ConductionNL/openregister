@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * GET lists, POST accepts; a refusal is 409 with its reason, an unknown schema 404.
  *
  * @covers \OCA\OpenRegister\Controller\ShippedConflictController
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ShippedConflictControllerTest extends TestCase {
 

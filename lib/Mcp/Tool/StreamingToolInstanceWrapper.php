@@ -193,17 +193,16 @@ class StreamingToolInstanceWrapper {
 
 	/**
 	 * MCP tool envelopes use `isError: true` for soft failures (see
-	 * `McpToolsService::callTool` and every per-app provider). Detect
-	 * that pattern so the SSE frame's `isError` flag matches.
+	 * `McpToolsService::callTool`, McpProviderBridge and every per-app
+	 * provider). Detect that pattern so the SSE frame's `isError` flag
+	 * matches, also when the tool answered the envelope as JSON text
+	 * (McpProviderBridge::__call, OR#269).
 	 *
 	 * @param mixed $result Tool return value
 	 *
 	 * @return bool True when the result is an MCP isError envelope
 	 */
 	private function detectIsError(mixed $result): bool {
-		return is_array($result) === true
-			&& array_key_exists(key: 'isError', array: $result) === true
-			&& $result['isError'] === true;
-
+		return McpToolErrorEnvelope::isError(result: $result);
 	}//end detectIsError()
 }//end class

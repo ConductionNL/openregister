@@ -108,6 +108,7 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
+	#[\Override]
 	public function remove(string $set): array {
 		if ($this->lock !== null && $this->lock->hold(set: $set) === false) {
 			return ['installed' => true, 'removed' => [], 'left' => [], 'failed' => [$this->lock->busy(set: $set)]];
@@ -484,13 +485,15 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 	}//end removeOrganisations()
 
 	/**
-	 * Delete one organisation the set created; true when it stays (it could not be deleted, or has members the set
-	 * did not add), which the report names.
+	 * Delete one organisation the set created; true when it stays (it could not be deleted, has members the set did
+	 * not add, or objects still belong to it), which the report names.
 	 *
 	 * @param ExampleSetRemovalRun $run  The remove; counts, organisations kept and failures are added.
 	 * @param string               $uuid The organisation's uuid.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
 	private function keepsOrganisation(ExampleSetRemovalRun $run, string $uuid): bool {
 		$outcome = $this->settings->instance->delete(uuid: $uuid, ignorable: $this->ignorable(accounts: $run->accounts));
@@ -501,6 +504,11 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 
 		if ($outcome === ExampleSetInstance::LEFT) {
 			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which has members the set did not add';
+			return true;
+		}
+
+		if ($outcome === ExampleSetInstance::IN_USE) {
+			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which objects the set did not remove still belong to';
 			return true;
 		}
 

@@ -32,6 +32,7 @@ use Exception;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
 use Throwable;
 
@@ -45,12 +46,12 @@ class PartySearchService implements PartySearchInterface {
 	/**
 	 * The app config key holding the cap.
 	 */
-	public const CAP_KEY = 'party_query_cap';
+	public const CAP_KEY = ProcessSettingKeysInterface::PARTY_SEARCH_CAP_KEY;
 
 	/**
 	 * The cap an instance that has never set one runs at.
 	 */
-	public const DEFAULT_CAP = 50;
+	public const DEFAULT_CAP = ProcessSettingKeysInterface::PARTY_SEARCH_DEFAULT_CAP;
 
 	/**
 	 * Constructor.
@@ -99,6 +100,7 @@ class PartySearchService implements PartySearchInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-person-query-over-the-administered-cap-is-refused-req-prm-004
 	 */
+	#[\Override]
 	public function search(string $query, int|string|null $schemaId = null): array {
 		$term = trim($query);
 		if ($term === '') {

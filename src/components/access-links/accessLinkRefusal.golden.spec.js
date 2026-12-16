@@ -13,9 +13,15 @@ import { mintAccessLink } from '../../services/accessLinks.js'
  */
 
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => `t:${text}`,
 	translatePlural: (app, one) => one,
@@ -53,7 +59,11 @@ function bound(component, state) {
 
 describe.each([
 	['the server message', SERVER, 'Link expired'],
-	['the retry line without one', new Error('offline'), 't:That did not work. Try again later.'],
+	[
+		'the retry line without one',
+		new Error('offline'),
+		't:That did not work. Try again later.',
+	],
 ])('a refused request shows %s', (label, failure, shown) => {
 	it('on the holder page', async () => {
 		const page = bound(AccessLinkPage, {})
@@ -65,8 +75,17 @@ describe.each([
 
 	it('in the object panel', async () => {
 		mintAccessLink.mockRejectedValueOnce(failure)
-		const panel = bound(SubjectAccessLinks, { subjectType: 'object', subjectId: 'o-1', form: { password: 'p', label: 'l' }, canCreate: true })
+		const panel = bound(SubjectAccessLinks, {
+			subjectType: 'object',
+			subjectId: 'o-1',
+			form: { password: 'p', label: 'l' },
+			canCreate: true,
+		})
 		await panel.create()
-		expect([panel.error, panel.busy, panel.form]).toEqual([shown, false, { password: 'p', label: 'l' }])
+		expect([panel.error, panel.busy, panel.form]).toEqual([
+			shown,
+			false,
+			{ password: 'p', label: 'l' },
+		])
 	})
 })

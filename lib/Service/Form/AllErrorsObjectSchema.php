@@ -59,6 +59,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
+	#[\Override]
 	public function doValidate(ValidationContext $context): ?ValidationError {
 		if ($context->stopAtFirstError() === true) {
 			return parent::doValidate(context: $context);

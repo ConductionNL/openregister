@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Search;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -90,7 +89,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SearchIndexStores $stores    The database connection, register mapper and magic table mapper.
+	 * @param SearchIndexStores $stores    The database connection, register mapper and object tables.
 	 * @param IAppConfig        $appConfig Stores the report of the last run.
 	 * @param IConfig           $config    Reads the configured table prefix.
 	 * @param LoggerInterface   $logger    Reports progress and failure.
@@ -110,6 +109,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function supportsConcurrentRebuild(): bool {
 		return stripos($this->stores->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 	}//end supportsConcurrentRebuild()
@@ -123,6 +123,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function tablesInScope(?int $registerId = null): array {
 		return array_keys($this->schemaSlugsByTable(registerId: $registerId));
 	}//end tablesInScope()
@@ -137,6 +138,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-search-index-status-names-how-many-rows-it-covers
 	 */
+	#[\Override]
 	public function rowCounts(): array {
 		$slugs  = $this->schemaSlugsByTable(registerId: null);
 		$counts = new SearchIndexRowCounts();
@@ -234,7 +236,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 */
 	private function schemaSlugsByTable(?int $registerId): array {
 		$tables = [];
-		foreach ($this->stores->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->stores->registerMapper->findAll(_multitenancy: false) as $register) {
 			if ($this->isRegisterInScope(register: $register, registerId: $registerId) === true) {
 				$tables += $this->tablesOfRegister(register: $register);
 			}
@@ -288,7 +290,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 */
 	private function tableOf(Register $register, Schema $schema): array {
 		try {
-			$table = $this->stores->magicMapper->getTableNameForRegisterSchema(register: $register, schema: $schema);
+			$table = $this->stores->tables->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				message: '[SearchIndexMaintenance] Could not resolve a magic table',
@@ -343,6 +345,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function indexNamesFor(array $tableNames): array {
 		$names = array_fill_keys(array_map(static fn (mixed $name): string => (string)$name, $tableNames), []);
 
@@ -547,6 +550,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function lastRun(): array {
 		$stored = $this->appConfig->getValueString('openregister', self::LAST_RUN_KEY, '');
 		if ($stored === '') {

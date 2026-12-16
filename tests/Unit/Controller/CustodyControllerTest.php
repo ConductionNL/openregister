@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Controller\RedactionCustodyController
  * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CustodyControllerTest extends TestCase {
 
@@ -63,7 +64,7 @@ class CustodyControllerTest extends TestCase {
 	 *
 	 * @return RedactionCustodyController
 	 */
-	private function controller(bool $readable, ?Node $node = null): RedactionCustodyController {
+	private function controller(bool $readable, ?Node $node = null, bool $lookupFails = false): RedactionCustodyController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('officer');
 		$userSession = $this->createMock(IUserSession::class);
@@ -73,7 +74,11 @@ class CustodyControllerTest extends TestCase {
 		$userFolder->method('getById')->with(42)->willReturn($readable === true ? [$this->createMock(Node::class)] : []);
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->willReturn($userFolder);
-		$root->method('getById')->with(42)->willReturn($node === null ? [] : [$node]);
+		if ($lookupFails === true) {
+			$root->method('getById')->with(42)->willThrowException(new \RuntimeException('storage unavailable'));
+		} else {
+			$root->method('getById')->with(42)->willReturn($node === null ? [] : [$node]);
+		}
 
 		$custody = $this->createMock(OriginalCustodyService::class);
 		$custody->method('statement')->willReturnCallback(
@@ -137,4 +142,16 @@ class CustodyControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testAFolderIsNotFound()
+
+	/**
+	 * A lookup that fails after the read check answers not found instead of throwing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupIsNotFound(): void {
+		$response = $this->controller(readable: true, lookupFails: true)->show(fileId: 42);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+	}//end testAFailingLookupIsNotFound()
 }//end class

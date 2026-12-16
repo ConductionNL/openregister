@@ -64,6 +64,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
+	#[\Override]
 	public function listForObject(string $objectUuid, ?int $schemaId): array {
 		$listing = $this->targets->contacts->getContactsForObject($objectUuid);
 
@@ -133,6 +134,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
+	#[\Override]
 	public function linkPerson(PersonLinkTarget $target, array $payload): ContactLink {
 		$role = $this->roleOf(payload: $payload);
 		$this->assertRoleAllowed(schemaId: $target->schemaId, role: $role);
@@ -156,6 +158,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
+	#[\Override]
 	public function changeLink(PersonLinkChange $change): ContactLink {
 		$link = $this->findLink(ref: $change->ref);
 		if (array_key_exists('role', $change->changes) === true) {
@@ -181,6 +184,7 @@ class PersonLinkService implements PersonLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
+	#[\Override]
 	public function removeLinks(PersonLinkRef $ref): int {
 		$targets = $this->unlinkTargets(ref: $ref);
 		if ($targets === []) {

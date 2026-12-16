@@ -58,6 +58,10 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Service\File\FileVersioningHandler;
+use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
+use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
@@ -65,10 +69,14 @@ use OCA\OpenRegister\Service\File\ShareLinkRequest;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Files\Config\ICachedMountFileInfo;
+use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
+use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IShare;
@@ -83,6 +91,25 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\FileService
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Files\Db\File
+ * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
+ * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Service\File\FileListOptions
+ * @uses \OCA\OpenRegister\Service\File\FileMetadataChange
+ * @uses \OCA\OpenRegister\Service\File\FileTarget
+ * @uses \OCA\OpenRegister\Service\File\FileUpload
+ * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
+ * @uses \OCA\OpenRegister\Service\File\ShareLinkRequest
+ * @uses \OCA\OpenRegister\Support\ContentDisposition
+ * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
+ * @uses \OCA\OpenRegister\Service\File\FileOverwrite
+ * @uses \OCA\OpenRegister\Service\File\FolderAccessCheck
+ * @uses \OCA\OpenRegister\Service\File\FolderManagementHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class FileServiceFacadeTest extends TestCase {
 
@@ -409,6 +436,54 @@ final class FileServiceFacadeTest extends TestCase {
 		$this->assertSame(['__no_user__:12' => true], $this->getProperty('folderAccessRevalidationCache'));
 	}//end testAssertObjectFolderAccessibleCacheKeyWithoutUser()
 
+	/**
+	 * A real folder handler whose mount cache reports one path per folder id.
+	 *
+	 * `assertManagedFolderIsAccessible()` is final, so it cannot be doubled.
+	 *
+	 * @param IUserMountCache&MockObject $mountCache The mount cache.
+	 *
+	 * @return void
+	 */
+	private function useRealFolderHandler(IUserMountCache $mountCache): void {
+		$this->setProperty(
+			name: 'folderManagementHandler',
+			value: new FolderManagementHandler(
+				rootFolder: $this->createMock(IRootFolder::class),
+				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $this->createMock(LoggerInterface::class),
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				mountCache: $mountCache,
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			)
+		);
+	}//end useRealFolderHandler()
+
+	/**
+	 * A folder not yet re-validated is checked as a managed folder, and the success is remembered.
+	 *
+	 * @return void
+	 */
+	public function testAssertObjectFolderAccessibleChecksAndCachesAManagedFolder(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anja');
+		$mount = $this->createMock(ICachedMountFileInfo::class);
+		$mount->method('getPath')->willReturn('/piet/files/Open Registers/Zaken/obj-uuid');
+		$mountCache = $this->createMock(IUserMountCache::class);
+		$mountCache->expects($this->once())->method('getMountsForFileId')->with(12)->willReturn([$mount]);
+		$this->useRealFolderHandler($mountCache);
+		$object = $this->object();
+		$object->setFolder('12');
+
+		$this->service->assertObjectFolderAccessible($object, $user);
+		$this->service->assertObjectFolderAccessible($object, $user);
+
+		$this->assertSame(['anja:12' => true], $this->getProperty('folderAccessRevalidationCache'));
+	}//end testAssertObjectFolderAccessibleChecksAndCachesAManagedFolder()
+
 	// ---------------------------------------------------------- share links
 
 	/**
@@ -558,6 +633,41 @@ final class FileServiceFacadeTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->saveFile($object);
 	}//end testSaveFileArgumentShapes()
+
+	/**
+	 * A name passed by name wins over the positional object and file name; a FileUpload wins over a name.
+	 *
+	 * @return void
+	 */
+	public function testNamedArgumentsWinOverPositionalOnes(): void {
+		$file = $this->createMock(File::class);
+		$named = $this->object();
+		$upload = new FileUpload(fileName: 'given.txt', content: 'g', share: true);
+		$calls = [];
+		$this->double('createFileHandler')->method('addFile')
+			->willReturnCallback(static function (FileTarget $t, FileUpload $u) use (&$calls, $file): File {
+				$calls[] = [$t, $u];
+				return $file;
+			});
+		$this->double('createFileHandler')->method('saveFile')
+			->willReturnCallback(static function ($o, FileUpload $u) use (&$calls, $file): File {
+				$calls[] = [$o, $u];
+				return $file;
+			});
+
+		$this->service->addFile('positional-id', 'positional.txt', 'body', objectEntity: $named, fileName: 'named.txt');
+		$this->service->addFile('uuid-2', $upload, fileName: 'ignored.txt');
+		$this->service->saveFile($named, 'positional.txt', fileName: 'named.txt');
+		$this->service->saveFile($named, $upload, fileName: 'ignored.txt');
+
+		$this->assertSame($named, $calls[0][0]->object);
+		$this->assertNull($calls[0][0]->registerId);
+		$this->assertSame(['named.txt', 'body', false, []], [$calls[0][1]->fileName, $calls[0][1]->content, $calls[0][1]->share, $calls[0][1]->tags]);
+		$this->assertSame('uuid-2', $calls[1][0]->object);
+		$this->assertSame($upload, $calls[1][1]);
+		$this->assertSame('named.txt', $calls[2][1]->fileName);
+		$this->assertSame($upload, $calls[3][1]);
+	}//end testNamedArgumentsWinOverPositionalOnes()
 
 	/**
 	 * A numeric file is checked against its lock before overwriting; a path is not.

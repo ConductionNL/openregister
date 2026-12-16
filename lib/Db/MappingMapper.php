@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingLookupInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -59,7 +60,6 @@ use Symfony\Component\Uid\Uuid;
  * @method Mapping insert(Entity $entity)
  * @method Mapping update(Entity $entity)
  * @method Mapping insertOrUpdate(Entity $entity)
- * @method Mapping delete(Entity $entity)
  * @method Mapping findEntity(IQueryBuilder $query)
  * @method list<Mapping> findEntities(IQueryBuilder $query)
  *
@@ -68,7 +68,7 @@ use Symfony\Component\Uid\Uuid;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * Else clauses improve readability in find and update methods
  */
-class MappingMapper extends QBMapper implements MappingMapperInterface {
+class MappingMapper extends QBMapper implements MappingMapperInterface, MappingLookupInterface {
 	use MultiTenancyTrait;
 
 	/**
@@ -179,6 +179,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Mapping>
 	 */
+	#[\Override]
 	public function findAll(?int $limit = null, ?int $offset = null): array {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -229,6 +230,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface {
 	 * @throws DoesNotExistException If mapping not found or not accessible
 	 * @throws MultipleObjectsReturnedException If multiple mappings found (should not happen)
 	 */
+	#[\Override]
 	public function find(int|string $id, bool $includeNullOrg = true): Mapping {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -276,6 +278,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface {
 	 *
 	 * @return Mapping[] Array of mapping entities
 	 */
+	#[\Override]
 	public function findByRef(string $reference): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -326,6 +329,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface {
 	 * @return Mapping
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Mapping {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'create', entityType: 'mapping');
@@ -373,6 +377,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface {
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Mapping {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'update', entityType: 'mapping');
@@ -438,6 +443,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface {
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Mapping {
 		// Check RBAC permissions.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'mapping');
@@ -485,6 +491,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flag controls org filter inclusion
 	 */
+	#[\Override]
 	public function getSlugToIdMap(bool $includeNullOrg = true): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id', 'slug')

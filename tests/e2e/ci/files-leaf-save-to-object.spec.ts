@@ -153,11 +153,14 @@ test.describe('add a file from Files to a register object', () => {
 		caseUuid = await createObject(owner, writableId, CASE_TITLE)
 		archivedUuid = await createObject(admin, readOnlyId, ARCHIVED_TITLE)
 
-		const put = await owner.put(
-			`/remote.php/dav/files/${OWNER}/${FILE_NAME}`,
-			{ data: Buffer.from(`Notulen ${RUN}`), headers: { 'Content-Type': 'text/plain' } },
-		)
-		expect(put.status(), `WebDAV upload failed: ${await put.text()}`).toBeLessThan(300)
+		const put = await owner.put(`/remote.php/dav/files/${OWNER}/${FILE_NAME}`, {
+			data: Buffer.from(`Notulen ${RUN}`),
+			headers: { 'Content-Type': 'text/plain' },
+		})
+		expect(
+			put.status(),
+			`WebDAV upload failed: ${await put.text()}`,
+		).toBeLessThan(300)
 	})
 
 	test.afterAll(async () => {
@@ -165,10 +168,14 @@ test.describe('add a file from Files to a register object', () => {
 			await owner.delete(`/remote.php/dav/files/${OWNER}/${FILE_NAME}`)
 		}
 		if (caseUuid) {
-			await admin.delete(`${API}/objects/${registerId}/${writableId}/${caseUuid}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${writableId}/${caseUuid}`,
+			)
 		}
 		if (archivedUuid) {
-			await admin.delete(`${API}/objects/${registerId}/${readOnlyId}/${archivedUuid}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${readOnlyId}/${archivedUuid}`,
+			)
 		}
 		for (const id of [writableId, readOnlyId].filter(Boolean)) {
 			await admin.delete(`${API}/schemas/${id}`)
@@ -185,11 +192,13 @@ test.describe('add a file from Files to a register object', () => {
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
 
-		const offered = (body.targets as Array<{ schema: string }>).map((t) => t.schema)
+		const offered = (body.targets as Array<{ schema: string }>).map(
+			(t) => t.schema,
+		)
 		expect(offered).toContain(writableSlug)
 		expect(offered).not.toContain(readOnlySlug)
 
-		const found = (body.results as Array<{ objectUuid: string, title: string }>)
+		const found = body.results as Array<{ objectUuid: string; title: string }>
 		expect(found.map((r) => r.objectUuid)).toEqual([caseUuid])
 		expect(found[0].title).toBe(CASE_TITLE)
 
@@ -198,17 +207,23 @@ test.describe('add a file from Files to a register object', () => {
 		const asAdmin = await admin.get(`${API}/files/attach-targets`, {
 			params: { search: `Zaak ${RUN}` },
 		})
-		const adminFound = ((await asAdmin.json()).results as Array<{ objectUuid: string }>)
-			.map((r) => r.objectUuid)
+		const adminFound = (
+			(await asAdmin.json()).results as Array<{ objectUuid: string }>
+		).map((r) => r.objectUuid)
 		expect(adminFound).toEqual(expect.arrayContaining([caseUuid, archivedUuid]))
 	})
 
-	test('a file in Files is attached to the case picked by its title', async ({ page }) => {
+	test('a file in Files is attached to the case picked by its title', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/files/files?dir=/')
 
 		const row = page.locator(`[data-cy-files-list-row-name="${FILE_NAME}"]`)
 		await expect(row).toBeVisible({ timeout: 30_000 })
-		await row.getByRole('button', { name: /actions/i }).first().click()
+		await row
+			.getByRole('button', { name: /actions/i })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: 'Add to object' }).click()
 
 		const dialog = page.getByRole('dialog', { name: 'Add to object' })
@@ -217,16 +232,23 @@ test.describe('add a file from Files to a register object', () => {
 
 		const hit = dialog.getByRole('button', { name: new RegExp(CASE_TITLE) })
 		await expect(hit).toBeVisible({ timeout: 15_000 })
-		await expect(dialog.getByRole('button', { name: new RegExp(ARCHIVED_TITLE) })).toHaveCount(0)
+		await expect(
+			dialog.getByRole('button', { name: new RegExp(ARCHIVED_TITLE) }),
+		).toHaveCount(0)
 		await hit.click()
 
-		await expect(page.getByText(`Added to ${CASE_TITLE}`, { exact: true })).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.getByText(`Added to ${CASE_TITLE}`, { exact: true }),
+		).toBeVisible({ timeout: 15_000 })
 
-		const files = await owner.get(`${API}/objects/${registerSlug}/${writableSlug}/${caseUuid}/files`)
+		const files = await owner.get(
+			`${API}/objects/${registerSlug}/${writableSlug}/${caseUuid}/files`,
+		)
 		expect(files.status(), await files.text()).toBe(200)
 		const listed = await files.json()
-		const names = ((listed.results ?? listed) as Array<{ title?: string, name?: string }>)
-			.map((f) => f.title ?? f.name)
+		const names = (
+			(listed.results ?? listed) as Array<{ title?: string; name?: string }>
+		).map((f) => f.title ?? f.name)
 		expect(names).toContain(FILE_NAME)
 	})
 })

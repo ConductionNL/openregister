@@ -70,6 +70,7 @@ class EncryptFieldCommand extends MagicTableCommand {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:encrypt-field')
 			->setDescription(
@@ -87,6 +88,7 @@ class EncryptFieldCommand extends MagicTableCommand {
 	 *
 	 * @return bool Whether to go on
 	 */
+	#[\Override]
 	protected function isReady(MagicTableRun $run): bool {
 		if ($this->property(run: $run) !== '') {
 			return true;
@@ -105,6 +107,7 @@ class EncryptFieldCommand extends MagicTableCommand {
 	 *
 	 * @return bool Whether to work on its tables
 	 */
+	#[\Override]
 	protected function applies(Schema $schema, MagicTableRun $run): bool {
 		return in_array($this->property(run: $run), $schema->getEncryptedProperties(), true);
 	}//end applies()
@@ -116,6 +119,7 @@ class EncryptFieldCommand extends MagicTableCommand {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function announce(MagicTableRun $run): void {
 		$run->output->writeln(
 			sprintf('<info>Encrypting property \'%s\'%s</info>', $this->property(run: $run), $run->dryRunNote(words: ' (dry run)'))
@@ -133,6 +137,7 @@ class EncryptFieldCommand extends MagicTableCommand {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
 		$pass = new FieldEncryptionPass(target: $target, run: $run);
 		$pass->column = $this->sanitizeColumnName(name: $this->property(run: $run));
@@ -158,6 +163,7 @@ class EncryptFieldCommand extends MagicTableCommand {
 	 *
 	 * @return int Symfony command exit code.
 	 */
+	#[\Override]
 	protected function finish(MagicTableRun $run): int {
 		$totals = [$run->tables, $run->scanned, $run->changed, $run->failed, $run->dryRunNote(words: ' (dry run — no writes performed)')];
 		$run->output->writeln(sprintf('<info>Done. Tables=%d scanned=%d encrypted=%d failed=%d%s</info>', ...$totals));

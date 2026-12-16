@@ -70,6 +70,7 @@ class RelatedRetentionRecalculationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent === false) {
 			return;
@@ -121,7 +122,7 @@ class RelatedRetentionRecalculationListener implements IEventListener {
 	 * @return array<int, string> The changed ones.
 	 */
 	private static function changedOf(array $watched, ObjectUpdatedEvent $event): array {
-		$newData = ($event->getNewObject()->getObject() ?? []);
+		$newData = $event->getNewObject()->getObject();
 		$oldData = ($event->getOldObject()?->getObject() ?? []);
 		return array_filter(
 			$watched,

@@ -511,8 +511,8 @@ class PaginateObjectSourceTest extends TestCase {
 		$rendered = [new ObjectEntity()];
 		$render   = $this->createMock(RenderObject::class);
 		$render->expects($this->once())
-			->method('renderEntities')
-			->with($this->countOf(2), 'applicant_id', null, null, null, true)
+			->method('renderRows')
+			->with($this->countOf(2), new \OCA\OpenRegister\Kernel\Contracts\RenderSelection('applicant_id', null, null, null), true)
 			->willReturn($rendered);
 
 		$result = $this->paginate(
@@ -534,7 +534,7 @@ class PaginateObjectSourceTest extends TestCase {
 	 */
 	public function testNoExtendLeavesTheRowsUnrendered(): void {
 		$render = $this->createMock(RenderObject::class);
-		$render->expects($this->never())->method('renderEntities');
+		$render->expects($this->never())->method('renderRows');
 
 		$result = $this->paginate(
 			provider: $this->stubProvider(totalRows: 2),

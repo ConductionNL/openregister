@@ -38,6 +38,9 @@ final class ContentSearchWidening {
 	 * @param string|null             $activeOrgUuid The caller's active organisation, forwarded to the overlap probe.
 	 * @param array<int, string>|null $ids           The ids or uuids the search is restricted to (a selection or a
 	 *                                               history predicate), or null for no restriction.
+	 * @param array<int, array<int, string>> $termGroups The search term as the dictionary expanded it, one
+	 *                                               group of alternatives per word (#4038); empty when it
+	 *                                               was not expanded.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
@@ -46,6 +49,7 @@ final class ContentSearchWidening {
 		public readonly MetadataArmPage $page,
 		public readonly ?string $activeOrgUuid=null,
 		public readonly ?array $ids=null,
+		public readonly array $termGroups=[],
 	) {
 	}//end __construct()
 

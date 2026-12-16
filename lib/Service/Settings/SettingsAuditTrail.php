@@ -22,8 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Settings;
 
-use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
-use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
 
 /**
@@ -36,16 +35,16 @@ final class SettingsAuditTrail {
 	/**
 	 * Bundle the audit trail collaborators.
 	 *
-	 * @param SettingsChangeAuditor         $auditor   Writes the audit rows.
-	 * @param SecuritySettingRegistry       $registry  Knows which keys are secret.
-	 * @param SecuritySettingAnnouncer|null $announcer Tells the administrators.
+	 * @param SettingsChangeAuditor       $auditor   Writes the audit rows.
+	 * @param AuditSettingsInterface      $registry  Knows which keys are secret.
+	 * @param AuditSettingsInterface|null $announcer Tells the administrators; null announces nothing.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function __construct(
 		public readonly SettingsChangeAuditor $auditor,
-		public readonly SecuritySettingRegistry $registry,
-		public readonly ?SecuritySettingAnnouncer $announcer = null,
+		public readonly AuditSettingsInterface $registry,
+		public readonly ?AuditSettingsInterface $announcer = null,
 	) {
 	}//end __construct()
 }//end class

@@ -72,6 +72,7 @@ class QueuedNotificationMapper extends QBMapper implements QueuedNotificationMap
 	 *
 	 * @return array<int, QueuedNotification>
 	 */
+	#[\Override]
 	public function findAll(): array {
 		try {
 			$qb = $this->db->getQueryBuilder();

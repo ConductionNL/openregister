@@ -29,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Service\Party\PartySchemaCatalogueInterface;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\RetentionSettingsReaderInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -56,7 +55,6 @@ final class A18InterfaceBindingsTest extends TestCase {
 	 */
 	private const INTERFACES = [
 		ArchivalSettingsInterface::class => ObjectRetentionHandler::class,
-		ArchivalSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		PartySchemaCatalogueInterface::class => PartyService::class,
 		RetentionSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		RetentionSettingsInterface::class => ObjectRetentionHandler::class,
@@ -69,22 +67,19 @@ final class A18InterfaceBindingsTest extends TestCase {
 	 * The ObjectRetentionHandler callers kept here read or write more than the
 	 * archival and retention settings, are changed by open pull requests, or
 	 * resolve the handler from a container their tests key by the class. The
-	 * example-set installers resolve PartyService from the container the same
-	 * way. Either way each count stays at or below ten.
+	 * example-set installers read the unscoped object through the Kernel port
+	 * TrustedObjectReadInterface, so only the binding map names PartyService.
+	 * Either way each count stays at or below ten.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
 	private const KEPT_CALLERS = [
 		ObjectRetentionHandler::class => [
-			'Service/Configuration/ConfigurationServiceRegistrar.php',
+			'Service/Configuration/ConfigurationServiceFactories.php',
 			'Service/ContractBindings.php',
-			'Service/SettingsService.php',
+			'Service/Settings/SettingsStoreHandlers.php',
 		],
 		PartyService::class => [
-			'Notifications/Service/ExampleSet/ExampleSetTimelineEntries.php',
-			'Service/ExampleSet/ExampleSetAppointments.php',
-			'Service/ExampleSet/ExampleSetCasePlans.php',
-			'Service/ExampleSet/ExampleSetParties.php',
 			'Service/ProcessesServiceBindings.php',
 		],
 	];

@@ -124,6 +124,7 @@ final class ExtendingFormDeclaration implements ExtendingFormValidatorInterface 
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function fromSchema(array $configuration, array $properties): array {
 		$found = [];
 		$onSchema = ($configuration[self::ANNOTATION] ?? null);
@@ -167,6 +168,7 @@ final class ExtendingFormDeclaration implements ExtendingFormValidatorInterface 
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $annotation, string $path = self::ANNOTATION): array {
 		if (is_array($annotation) === false) {
 			return [$this->refusal(template: 'not-an-object', where: ['path' => $path])];
@@ -275,6 +277,7 @@ final class ExtendingFormDeclaration implements ExtendingFormValidatorInterface 
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function describe(mixed $annotation, string $path = self::ANNOTATION): array {
 		$forwards = $this->forwards(annotation: $annotation);
 		$narrows = $this->narrowing(annotation: $annotation);

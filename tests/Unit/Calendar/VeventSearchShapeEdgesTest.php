@@ -83,4 +83,38 @@ class VeventSearchShapeEdgesTest extends TestCase {
 		$this->assertSame('2026-10-20T09:30:00+02:00', $span['start']->format(DATE_ATOM));
 		$this->assertSame('2026-10-20T10:30:00+02:00', $span['end']->format(DATE_ATOM));
 	}
+
+	public function testAColonOrSemicolonInsideQuotesBelongsToTheParameter(): void {
+		$result = $this->shape->toSearchResult(
+			[
+				'BEGIN:VEVENT',
+				'UID:u-quoted',
+				'ORGANIZER;CN="Doe; J: griffie":mailto:griffie@example.org',
+				'X-OPEN;CN="never closed:value',
+				'END:VEVENT',
+			],
+			'k'
+		);
+
+		$this->assertNotNull($result);
+		$vevent = $result['objects'][0];
+		$this->assertSame(['mailto:griffie@example.org', ['CN' => 'Doe; J: griffie']], $vevent['ORGANIZER']);
+		$this->assertSame(['UID', 'ORGANIZER'], array_keys($vevent));
+	}
+
+	public function testEightDigitsWithoutAValueParameterReadAsADate(): void {
+		$span = $this->shape->span(['DTSTART' => ['20261020', []]], new DateTimeZone('Europe/Amsterdam'));
+
+		$this->assertNotNull($span);
+		$this->assertSame('2026-10-20T00:00:00+02:00', $span['start']->format(DATE_ATOM));
+		$this->assertSame('2026-10-20T00:00:00+02:00', $span['end']->format(DATE_ATOM));
+	}
+
+	public function testADateThatIsNoPairOrHasNoTextIsUnreadable(): void {
+		$zone = new DateTimeZone('Europe/Amsterdam');
+
+		$this->assertNull($this->shape->span(['DTSTART' => '20261020'], $zone));
+		$this->assertNull($this->shape->span(['DTSTART' => [20261020, []]], $zone));
+		$this->assertNull($this->shape->span([], $zone));
+	}
 }

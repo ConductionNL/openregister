@@ -233,6 +233,7 @@ final class OasValidationReport implements OasValidationReportInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-9
 	 */
+	#[\Override]
 	public function toSummary(): array {
 		return [
 			'passed' => $this->passed(),

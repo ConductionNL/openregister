@@ -186,6 +186,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$notifications = ($schema['x-openregister-notifications'] ?? null);
 		if ($notifications === null) {

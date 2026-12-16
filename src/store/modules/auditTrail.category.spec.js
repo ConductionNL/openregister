@@ -58,7 +58,11 @@ describe('AuditTrail store category', () => {
 		expect(url).toContain('category=administrative')
 		expect(url).toContain('settings.*')
 		expect(url).not.toContain('schema.updated')
-		expect(store.listFilters()).toEqual({ user: 'anna', action: 'settings.*', category: 'administrative' })
+		expect(store.listFilters()).toEqual({
+			user: 'anna',
+			action: 'settings.*',
+			category: 'administrative',
+		})
 	})
 
 	it('does not share one list request between the two categories', async () => {

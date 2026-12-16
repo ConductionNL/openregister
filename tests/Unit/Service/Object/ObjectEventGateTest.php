@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Event\ObjectDeletedEvent
  * @uses \OCA\OpenRegister\Event\ObjectActivatedEvent
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectEventGateTest extends TestCase {
 
@@ -210,7 +211,7 @@ class ObjectEventGateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function testADeleteSaysWhetherItWasSoft(): void {
 		$this->gate->softDeleted(object: $this->object(status: 'active'));

@@ -38,7 +38,6 @@ use OCA\OpenRegister\Service\Deletion\DestructionScope;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeReader;
 use OCA\OpenRegister\Service\Deletion\DestructionScopeService;
 use OCA\OpenRegister\Service\FileService;
-use OCA\OpenRegister\Service\Object\AuditRecording;
 use OCP\Files\Folder;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -65,7 +64,8 @@ final class DestructionScopeMemberBranchesTest extends TestCase {
 		$logger ??= new NullLogger();
 
 		return new DestructionScopeService(
-			new AuditRecording($this->createMock(AuditTrailMapper::class), $logger),
+			$this->createMock(AuditTrailMapper::class),
+			$logger,
 			new DestructionScopeReader(),
 			$companions
 		);

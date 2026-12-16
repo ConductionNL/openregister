@@ -25,13 +25,14 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -54,6 +55,9 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
  * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
@@ -129,10 +133,10 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 	 * @return DbalObjectSourceProvider
 	 */
 	private function provider(DbalConnectionFactory $factory): DbalObjectSourceProvider {
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willReturn($this->source());
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
+		return new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
 	}//end provider()
 
 	/**
@@ -223,6 +227,26 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$this->assertFalse($this->provider(factory: $factory)->isEnabled());
 	}//end testIsDisabledWhenNoSupportedDriverIsAvailable()
+
+	/**
+	 * Without Doctrine DBAL the provider is disabled, without asking for any driver.
+	 *
+	 * @return void
+	 */
+	public function testIsDisabledWithoutDoctrineDbal(): void {
+		$factory = $this->createMock(DbalConnectionFactory::class);
+		$factory->expects($this->never())->method('isDriverAvailable');
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ($args[0] === DriverManager::class) ? false : $real(...$args)
+		);
+
+		try {
+			$this->assertFalse($this->provider(factory: $factory)->isEnabled());
+		} finally {
+			FunctionShadow::reset();
+		}
+	}//end testIsDisabledWithoutDoctrineDbal()
 
 	/**
 	 * A list on a source whose driver extension is missing degrades to an empty list.

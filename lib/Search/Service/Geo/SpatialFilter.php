@@ -51,6 +51,7 @@ final class SpatialFilter implements SpatialFilterInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
+	#[\Override]
 	public function fromQueryParams(array $params): array {
 		return $this->parser->fromQueryParams(params: $params);
 	}//end fromQueryParams()
@@ -64,6 +65,7 @@ final class SpatialFilter implements SpatialFilterInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-004
 	 */
+	#[\Override]
 	public function fromGeoSearchBody(array $body): array {
 		return $this->parser->fromGeoSearchBody(body: $body);
 	}//end fromGeoSearchBody()
@@ -78,6 +80,7 @@ final class SpatialFilter implements SpatialFilterInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
+	#[\Override]
 	public function applyAll(array $rows, array $filters): array {
 		return $this->applier->applyAll(rows: $rows, filters: $filters);
 	}//end applyAll()

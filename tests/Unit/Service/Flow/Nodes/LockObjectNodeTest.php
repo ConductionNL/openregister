@@ -57,6 +57,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockHold
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepRun
+ * @uses \OCA\OpenRegister\Contract\LockRequest
+ * @uses \OCA\OpenRegister\Contract\LockRunStep
  */
 final class LockObjectNodeTest extends TestCase {
 
@@ -386,4 +388,18 @@ final class LockObjectNodeTest extends TestCase {
 			$this->assertContains((string)$field['key'], $this->node->configKeys());
 		}
 	}//end testEveryFormFieldWritesADeclaredConfigKey()
+
+	/**
+	 * The form offers its fields in order, with their control types.
+	 *
+	 * @return void
+	 */
+	public function testTheFormOffersItsFieldsInOrderWithTheirTypes(): void {
+		$form = $this->node->configForm();
+
+		$this->assertSame(['uuid', 'duration', 'waitSeconds', 'process', 'subjectRole'], array_column($form, 'key'));
+		$this->assertSame(['text', 'number', 'number', 'text', 'text'], array_column($form, 'type'));
+		$this->assertSame('Hold for (seconds)', $form[1]['label']);
+		$this->assertStringContainsString('Leave it empty and the step records nothing.', $form[4]['help']);
+	}//end testTheFormOffersItsFieldsInOrderWithTheirTypes()
 }//end class

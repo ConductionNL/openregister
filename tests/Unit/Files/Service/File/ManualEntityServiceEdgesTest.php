@@ -27,11 +27,13 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntityMapper;
+use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
+use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
@@ -46,6 +48,7 @@ use OCP\IDBConnection;
 use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -58,7 +61,22 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue
  * @uses   \OCA\OpenRegister\Files\Service\File\ManualEntityRecording
  * @uses   \OCA\OpenRegister\Files\Service\File\ManualEntityRequest
+ * @uses \OCA\OpenRegister\Files\Db\Chunk
+ * @uses \OCA\OpenRegister\Files\Db\EntityMention
+ * @uses \OCA\OpenRegister\Files\Service\File\ChunkMatchRun
+ * @uses \OCA\OpenRegister\Files\Service\File\ChunkSearch
+ * @uses \OCA\OpenRegister\Files\Service\File\EntityPlacement
+ * @uses \OCA\OpenRegister\Files\Service\File\ManualEntityResult
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\EntityRelation
+ * @uses \OCA\OpenRegister\Db\GdprEntity
+ * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
+ * @uses \OCA\OpenRegister\Exception\ChunkMatcherException
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityContext::class)]
 class ManualEntityServiceEdgesTest extends TestCase {
 
 	/**
@@ -115,10 +133,11 @@ class ManualEntityServiceEdgesTest extends TestCase {
 	 *
 	 * @param EntityOrganisationResolverInterface|null $organisations The organisation resolver.
 	 * @param ReviewPolicyFileOwners|null              $owners        The object-file owner lookup.
+	 * @param LoggerInterface|null                     $logger        The log sink; a null logger when omitted.
 	 *
 	 * @return ManualEntityService
 	 */
-	private function service(?EntityOrganisationResolverInterface $organisations=null, ?ReviewPolicyFileOwners $owners=null): ManualEntityService {
+	private function service(?EntityOrganisationResolverInterface $organisations=null, ?ReviewPolicyFileOwners $owners=null, ?LoggerInterface $logger=null): ManualEntityService {
 		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->method('insert')->willReturnArgument(0);
 
@@ -136,8 +155,7 @@ class ManualEntityServiceEdgesTest extends TestCase {
 				fileOwners: $owners,
 				objectFileAccess: $this->createMock(ObjectFileAccess::class)
 			),
-			logger: new NullLogger(),
-			entityOrganisation: $organisations
+			context: new ManualEntityContext(logger: ($logger ?? new NullLogger()), entityOrganisation: $organisations)
 		);
 	}//end service()
 
@@ -220,7 +238,9 @@ class ManualEntityServiceEdgesTest extends TestCase {
 	}//end testTheResolverDecidesTheEntitysOrganisation()
 
 	/**
-	 * A value longer than the chunks' overlap is refused before any write, as a regex compile failure.
+	 * A value longer than the chunks' overlap is refused before any write. The service reports the matcher's
+	 * value_too_long as regex_compile_failure (the controller does not tell them apart); the wrapped matcher
+	 * exception proves which path refused it.
 	 *
 	 * @return void
 	 */
@@ -234,7 +254,9 @@ class ManualEntityServiceEdgesTest extends TestCase {
 			$this->fail('A value longer than the overlap must be refused.');
 		} catch (ManualEntityException $e) {
 			$this->assertSame(ManualEntityException::REASON_REGEX_COMPILE_FAILURE, $e->getReason());
-			$this->assertNotNull($e->getPrevious());
+			$previous = $e->getPrevious();
+			$this->assertInstanceOf(ChunkMatcherException::class, $previous);
+			$this->assertSame(ChunkMatcherException::REASON_VALUE_TOO_LONG, $previous->getReason());
 		}
 	}//end testAValueLongerThanTheOverlapIsRefusedBeforeAnyWrite()
 
@@ -282,4 +304,43 @@ class ManualEntityServiceEdgesTest extends TestCase {
 			$this->assertSame('File lookup failed: service account folder missing', $e->getMessage());
 		}
 	}//end testAnObjectOwnerLookupThatFailsIsAnInternalError()
+
+	/**
+	 * A failure inside the write rolls back, is wrapped as an internal error and logs only PII-safe fields.
+	 *
+	 * @return void
+	 */
+	public function testAFailedWriteLogsOnlyStructuralFieldsAndWrapsTheError(): void {
+		$actor = $this->actor(nodes: [$this->writableFile()]);
+		$this->chunkMapper->method('findBySource')->willReturn([$this->chunk(text: 'Aanvraag van Jan Jansen.')]);
+		$failure = new RuntimeException('insert of Jan Jansen failed', 7);
+		$this->gdprMapper->method('findOneInOrganisation')->willThrowException($failure);
+		$this->db->expects($this->once())->method('rollBack');
+
+		$context = null;
+		$logger  = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->willReturnCallback(
+			function (string $message, array $logged) use (&$context): void {
+				$this->assertSame('[ManualEntityService] Transactional manual-entity write failed; rolled back', $message);
+				$context = $logged;
+			}
+		);
+
+		try {
+			$this->service(logger: $logger)->addManualEntity(request: new ManualEntityRequest(fileId: 42, value: 'Jan Jansen', type: 'PERSON', actor: $actor));
+			$this->fail('A failed write must not pass.');
+		} catch (ManualEntityException $e) {
+			$this->assertSame(ManualEntityException::REASON_INTERNAL_ERROR, $e->getReason());
+			$this->assertSame('Transactional manual-entity write failed: insert of Jan Jansen failed', $e->getMessage());
+			$this->assertSame($failure, $e->getPrevious());
+		}
+
+		$this->assertSame(['file', 'line', 'fileId', 'actor', 'errorClass', 'errorCode', 'errorLocation'], array_keys($context));
+		$this->assertSame(42, $context['fileId']);
+		$this->assertSame($actor->getUID(), $context['actor']);
+		$this->assertSame(RuntimeException::class, $context['errorClass']);
+		$this->assertSame(7, $context['errorCode']);
+		$this->assertSame($failure->getFile() . ':' . $failure->getLine(), $context['errorLocation']);
+		$this->assertStringNotContainsString('Jan Jansen', json_encode($context));
+	}//end testAFailedWriteLogsOnlyStructuralFieldsAndWrapsTheError()
 }//end class

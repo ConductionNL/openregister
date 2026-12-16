@@ -71,6 +71,7 @@ class ExampleSetCollectivesPages extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-write-collectives-pages
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'collectivesPages';
 	}//end part()
@@ -82,6 +83,7 @@ class ExampleSetCollectivesPages extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-write-collectives-pages
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'collectives page';
 	}//end noun()
@@ -96,6 +98,7 @@ class ExampleSetCollectivesPages extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-write-collectives-pages
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -135,6 +138,7 @@ class ExampleSetCollectivesPages extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-write-collectives-pages
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$store = $this->store();
@@ -185,6 +189,7 @@ class ExampleSetCollectivesPages extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-write-collectives-pages
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			$seat = new CollectiveSeat(collective: (int) $entry['collective'], owner: (string) $entry['owner']);
@@ -203,6 +208,7 @@ class ExampleSetCollectivesPages extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-write-collectives-pages
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		$store = $this->store();
 		try {

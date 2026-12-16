@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\ConfigurationValueRules;
+use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  * @uses \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
 class SchemaConfigValidatorsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/schema-config-validators-golden.json';
@@ -88,7 +90,7 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 			CheckedSchema::settled($schema);
 			$outcome['kept'] = $schema->getConfiguration();
 		} catch (Throwable $e) {
-			$outcome['threw'] = get_class($e).': '.$e->getMessage();
+			$outcome['threw'] = get_class($e).': '.self::withoutRegisteredIntegrations($e->getMessage());
 		}
 
 		$outcome['dropped'] = $schema->consumeDroppedAnnotationKeys();
@@ -110,13 +112,29 @@ class SchemaConfigValidatorsGoldenTest extends TestCase {
 			'validatePartyKindsValue'         => new VocabularyEntries(),
 			'validateLinkedTypesValue'        => new LinkedTypesRule(),
 			'validateMailObjectTemplateValue' => new ConfigurationValueRules(),
-			'validateCalendarProviderConfig'  => new ConfigurationValueRules(),
+			'validateCalendarProviderConfig'  => new ConfigurationValueRules(calendarDates: new CalendarDateDeclarationCheck()),
 		];
 		try {
 			return ['returned' => $rules[$method]->$method($value)];
 		} catch (Throwable $e) {
-			return ['threw' => get_class($e).': '.$e->getMessage()];
+			return ['threw' => get_class($e).': '.self::withoutRegisteredIntegrations($e->getMessage())];
 		}
+	}
+
+	/**
+	 * The linked-type refusal lists the legacy ids plus whatever integrations the
+	 * running server has registered (none bare, a dozen under Nextcloud). The
+	 * golden pins the legacy part only, so it holds on every server.
+	 */
+	private static function withoutRegisteredIntegrations(string $message): string {
+		if (preg_match("/^(Invalid linked type '.*'\\. Valid values: )(.*)$/s", $message, $match) !== 1) {
+			return $message;
+		}
+
+		$legacy = (new \ReflectionMethod(LinkedTypesRule::class, 'legacyLinkedTypeIds'))->invoke(null);
+		$listed = array_values(array_filter(explode(', ', $match[2]), static fn (string $id): bool => in_array($id, $legacy, true)));
+
+		return $match[1].implode(', ', $listed);
 	}
 
 	/**

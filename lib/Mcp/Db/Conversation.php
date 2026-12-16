@@ -30,7 +30,6 @@ use JsonSerializable;
 use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
 use OCP\AppFramework\Db\Entity;
 use Symfony\Component\Uid\Uuid;
-use OCA\OpenRegister\Db\Organisation;
 
 /**
  * Conversation entity class
@@ -196,6 +195,7 @@ class Conversation extends Entity implements JsonSerializable, ConversationInter
 	 *     updated: null|string
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

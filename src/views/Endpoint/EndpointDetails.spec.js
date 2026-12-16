@@ -16,14 +16,34 @@ jest.mock('../../store/store.js', () => {
 		navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	}
 })
-jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({ __esModule: true, default: { name: 'DotsHorizontal', render: () => null } }))
-jest.mock('vue-material-design-icons/Pencil.vue', () => ({ __esModule: true, default: { name: 'Pencil', render: () => null } }))
-jest.mock('vue-material-design-icons/PlayCircle.vue', () => ({ __esModule: true, default: { name: 'PlayCircle', render: () => null } }))
-jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({ __esModule: true, default: { name: 'TrashCanOutline', render: () => null } }))
-jest.mock('@nextcloud/vue', () => ({ __esModule: true, NcActions: mockStub('NcActions'), NcActionButton: mockStub('NcActionButton') }))
+jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({
+	__esModule: true,
+	default: { name: 'DotsHorizontal', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { name: 'Pencil', render: () => null },
+}))
+jest.mock('vue-material-design-icons/PlayCircle.vue', () => ({
+	__esModule: true,
+	default: { name: 'PlayCircle', render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'TrashCanOutline', render: () => null },
+}))
+jest.mock('@nextcloud/vue', () => ({
+	__esModule: true,
+	NcActions: mockStub('NcActions'),
+	NcActionButton: mockStub('NcActionButton'),
+}))
 // The page mixes <script setup> and an options block; its compiled template
 // reads the library components through 'vue'.
-jest.mock('vue', () => ({ ...jest.requireActual('vue'), NcActions: mockStub('NcActions'), NcActionButton: mockStub('NcActionButton') }))
+jest.mock('vue', () => ({
+	...jest.requireActual('vue'),
+	NcActions: mockStub('NcActions'),
+	NcActionButton: mockStub('NcActionButton'),
+}))
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 
 /**
@@ -39,7 +59,11 @@ function mockStub(name) {
 		inheritAttrs: false,
 		render() {
 			const slots = Object.values(this.$slots).map((s) => s())
-			return h('div', { ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] }, slots)
+			return h(
+				'div',
+				{ ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] },
+				slots,
+			)
 		},
 	}
 }
@@ -51,19 +75,29 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const made = {}
-	return new Proxy({ __esModule: true }, {
-		get(target, key) {
-			if (key in target || typeof key !== 'string') return target[key]
-			made[key] = made[key] || mockStub(key)
-			return made[key]
+	return new Proxy(
+		{ __esModule: true },
+		{
+			get(target, key) {
+				if (key in target || typeof key !== 'string') return target[key]
+				made[key] = made[key] || mockStub(key)
+				return made[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 }
 
 const ITEM = {
-	name: 'Search API', description: 'Finds things', uuid: 'u-1', endpoint: '/api/search',
-	method: 'GET', targetType: 'register', targetId: '', version: '1.2.0', groups: ['admin', 'staff'],
+	name: 'Search API',
+	description: 'Finds things',
+	uuid: 'u-1',
+	endpoint: '/api/search',
+	method: 'GET',
+	targetType: 'register',
+	targetId: '',
+	version: '1.2.0',
+	groups: ['admin', 'staff'],
 }
 
 describe('EndpointDetails', () => {
@@ -107,21 +141,35 @@ describe('EndpointDetails', () => {
 		const wrapper = mount(EndpointDetails)
 		await wrapper.findAll('.stub-NcActionButton')[1].trigger('click')
 		await flushPromises()
-		expect(endpointStore.testEndpoint).toHaveBeenCalledWith(endpointStore.endpointItem)
-		expect(OCP.Toast.success).toHaveBeenCalledWith('Endpoint tested successfully')
+		expect(endpointStore.testEndpoint).toHaveBeenCalledWith(
+			endpointStore.endpointItem,
+		)
+		expect(OCP.Toast.success).toHaveBeenCalledWith(
+			'Endpoint tested successfully',
+		)
 		expect(OCP.Toast.error).not.toHaveBeenCalled()
 	})
 
 	it('toasts the error, else the message, of a failed test', async () => {
 		const wrapper = mount(EndpointDetails)
-		endpointStore.testEndpoint.mockResolvedValueOnce({ success: false, error: 'Timeout' })
+		endpointStore.testEndpoint.mockResolvedValueOnce({
+			success: false,
+			error: 'Timeout',
+		})
 		wrapper.vm.testEndpoint()
 		await flushPromises()
-		expect(OCP.Toast.error).toHaveBeenLastCalledWith('Endpoint test failed: Timeout')
-		endpointStore.testEndpoint.mockResolvedValueOnce({ success: false, message: 'No target' })
+		expect(OCP.Toast.error).toHaveBeenLastCalledWith(
+			'Endpoint test failed: Timeout',
+		)
+		endpointStore.testEndpoint.mockResolvedValueOnce({
+			success: false,
+			message: 'No target',
+		})
 		wrapper.vm.testEndpoint()
 		await flushPromises()
-		expect(OCP.Toast.error).toHaveBeenLastCalledWith('Endpoint test failed: No target')
+		expect(OCP.Toast.error).toHaveBeenLastCalledWith(
+			'Endpoint test failed: No target',
+		)
 	})
 
 	it('toasts a rejected test', async () => {

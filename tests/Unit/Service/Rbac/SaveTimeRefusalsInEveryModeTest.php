@@ -76,6 +76,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyCollision
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantDeclaration
  * @uses   \OCA\OpenRegister\Service\Rbac\RbacChecks
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SaveTimeRefusalsInEveryModeTest extends TestCase {
 

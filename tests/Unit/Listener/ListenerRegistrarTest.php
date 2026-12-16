@@ -15,11 +15,27 @@ use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWriteCacheFollowerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ObjectWritePushInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterFlowWriteThroughInterface;
 use OCA\OpenRegister\Listener\NotifyPushListener;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffQueueDrainListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafScriptListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Listener\DetectionPatternValidationListener;
+use OCA\OpenRegister\Listener\HandoffDeclarationChecksListener;
+use OCA\OpenRegister\Listener\HandoffQueueDrainListener;
+use OCA\OpenRegister\Listener\LeafScriptListener;
+use OCA\OpenRegister\Listener\WebhookEventListener;
+use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
+use OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener;
+use OCA\OpenRegister\Mcp\McpRegistrar;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
+use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Listener\ListenerRegistrar;
-use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCP\EventDispatcher\IEventListener;
@@ -63,7 +79,8 @@ class ListenerRegistrarTest extends TestCase {
 	public function testEveryListenerContractIsBoundToAListenerThatImplementsIt(): void {
 		$context = new RecordingRegistrationContext();
 		ListenerRegistrar::register(context: $context);
-		$bindings = ContractBindings::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS;
+		$bindings = ContractBindings::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS
+			+ IntegrationRegistrar::LISTENER_BINDINGS + McpRegistrar::LISTENER_BINDINGS;
 
 		$contracts = [];
 		foreach ($context->listeners as $registration) {
@@ -74,8 +91,15 @@ class ListenerRegistrarTest extends TestCase {
 
 		$this->assertSame(
 			[
+				WebhookDeliveryListenerInterface::class => WebhookEventListener::class,
+				LeafScriptListenerInterface::class => LeafScriptListener::class,
+				HandoffDeclarationChecksListenerInterface::class => HandoffDeclarationChecksListener::class,
+				McpDeclarationChecksListenerInterface::class => McpDeclarationChecksListener::class,
+				RegisterFlowWriteThroughInterface::class => RegisterFlowWriteThroughListener::class,
 				ObjectWriteValidatorInterface::class => DetectionPatternValidationListener::class,
+				ContextChatObjectListenerInterface::class => ContextChatSubmissionListener::class,
 				ObjectWriteCacheFollowerInterface::class => RedactionPolicyCacheListener::class,
+				HandoffQueueDrainListenerInterface::class => HandoffQueueDrainListener::class,
 				ObjectWritePushInterface::class => NotifyPushListener::class,
 			],
 			$contracts
@@ -167,7 +191,7 @@ class ListenerRegistrarTest extends TestCase {
 		ListenerRegistrar::register(context: $context);
 
 		$this->assertSame(
-			['event' => DraftDeletedEvent::class, 'listener' => NotificationDedupePruneListener::class],
+			['event' => DraftDeletedEvent::class, 'listener' => DraftTrailRedactionListener::class],
 			end($context->listeners)
 		);
 	}//end testTheDraftListenersComeLast()

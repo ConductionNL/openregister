@@ -57,6 +57,7 @@ class OrganisationHaltCheck implements IFlowOversightCheck, OrganisationHaltChec
 	 *
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.organisation-halt';
 	}//end getId()
@@ -70,6 +71,7 @@ class OrganisationHaltCheck implements IFlowOversightCheck, OrganisationHaltChec
 	 *
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function veto(array $context): ?string {
 		$matching = $this->halts->haltsMatching(nodeType: (string) ($context['nodeType'] ?? ''));
 		if ($matching === []) {

@@ -87,6 +87,7 @@ abstract class TargetedMigrationStep extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	final public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$this->runsOnItsOwn = true;
 		$this->beforeTargetedSchemaChange(output: $output, schemaClosure: $this->readOnly(schemaClosure: $schemaClosure), options: $options);
@@ -103,6 +104,7 @@ abstract class TargetedMigrationStep extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	final public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$runsOnItsOwn = $this->runsOnItsOwn;
 		$this->runsOnItsOwn = false;
@@ -134,6 +136,7 @@ abstract class TargetedMigrationStep extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	final public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$this->afterTargetedSchemaChange(output: $output, schemaClosure: $this->readOnly(schemaClosure: $schemaClosure), options: $options);
 	}//end postSchemaChange()

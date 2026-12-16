@@ -37,6 +37,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Controller\SchemaChangeFollowersController
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SchemaChangeFollowersControllerTest extends TestCase {
 

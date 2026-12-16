@@ -216,6 +216,15 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	public const REASON_EDGE_CONDITION_UNREAD = 'edge-condition-unread';
 
 	/**
+	 * The step's own `condition` / `conditionMode` cannot be applied.
+	 *
+	 * Blocking: a gate that cannot be read would either run the node on every
+	 * item or fail every run, and the author asked for neither. The mode is
+	 * required, because skipping an item and dropping it are different flows.
+	 */
+	public const REASON_STEP_CONDITION_INVALID = 'step-condition-invalid';
+
+	/**
 	 * The `onError` policy the engine applies when an edge declares none.
 	 *
 	 * Defined once, beside the check that compares against it.
@@ -237,6 +246,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 		self::REASON_CONFIG_REJECTED => '"%1$s" (step %2$s) — the node exists but refuses this step\'s config: %6$s. '
 			. 'A config it cannot read makes the step a pass-through that reports success',
 		self::REASON_RUNTIME_UNAVAILABLE => '"%1$s" (step %2$s) — cannot run on this instance: %6$s',
+		self::REASON_STEP_CONDITION_INVALID => '"%1$s" (step %2$s) — the step condition cannot be applied: %6$s',
 		self::REASON_PRE_INVERSION_SHAPE => '"%1$s" (step %2$s) — the step is on an EDGE. A node is the action that runs and an edge is '
 			. 'sequence, so nothing reads this step. The flow has not been migrated; run '
 			. 'or-flow-migrate-definitions',
@@ -268,7 +278,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @var string
 	 */
 	private const REFUSAL_MESSAGE = 'Flow "%s" has %d step(s) this instance cannot run as written: %s. '
-		. 'Refusing the save: a step that cannot run only fails once the flow is already halfway through, '
+		. 'A step that cannot run only fails once the flow is already halfway through, '
 		. 'after earlier steps have made changes that do not roll back — and a step whose config is ignored '
 		. 'does not fail at all, it reports success having done nothing.';
 
@@ -332,6 +342,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function looksLikeFlow(array $data): bool {
 		$nodes = ($data['nodes'] ?? null);
 		$edges = ($data['edges'] ?? null);
@@ -444,6 +455,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function inspect(array $flow): array {
 		$blocking = $this->preInversionFindings(flow: $flow);
 		if ($blocking !== []) {
@@ -577,11 +589,30 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 
 		$node = $this->resolve(type: $step->type);
 		if ($node === null) {
-			return $this->unresolvedFindings(step: $step);
+			return $this->mergeReports(first: $this->unresolvedFindings(step: $step), second: $this->conditionFindings(step: $step));
 		}
 
-		return $this->resolvedFindings(node: $node, step: $step);
+		return $this->mergeReports(first: $this->resolvedFindings(node: $node, step: $step), second: $this->conditionFindings(step: $step));
 	}//end nodeFindings()
+
+	/**
+	 * The finding about the step's own condition, when it cannot be applied.
+	 *
+	 * @param FlowPreflightStep $step The step.
+	 *
+	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-any-step-can-be-gated-per-item-by-a-condition
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStepCondition is a stateless check over the step.
+	 */
+	private function conditionFindings(FlowPreflightStep $step): array {
+		$problem = FlowStepCondition::problemWith(step: $step->entry);
+		if ($problem === null) {
+			return self::EMPTY_REPORT;
+		}
+
+		return ['blocking' => [$step->finding(reason: self::REASON_STEP_CONDITION_INVALID, detail: $problem)], 'warnings' => []];
+	}//end conditionFindings()
 
 	/**
 	 * The findings about a step whose type resolves.
@@ -616,7 +647,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	private function resolvedFindings(IFlowNode $node, FlowPreflightStep $step): array {
 		$report = self::EMPTY_REPORT;
@@ -646,7 +677,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @return string|null The node's reason, or null.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	private function runtimeUnavailable(IFlowNode $node): ?string {
 		if (($node instanceof IFlowNodeRuntime) === false) {
@@ -698,6 +729,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function assertRunnable(array $flow, ?string $label = null): void {
 		$report = $this->inspect(flow: $flow);
 		$name = ($label ?? (string)($flow['name'] ?? 'flow'));
@@ -768,6 +800,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function describe(string $flow, array $blocking): string {
 		$lines = array_map(fn (array $finding): string => $this->describeFinding(finding: $finding), $blocking);
 

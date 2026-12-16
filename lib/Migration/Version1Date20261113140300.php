@@ -70,6 +70,7 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$platform = $this->connection->getDatabasePlatform();
 

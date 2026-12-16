@@ -610,4 +610,39 @@ final class BulkJobsControllerTest extends TestCase {
 
 		$this->assertSame([400, ['error' => 'A reversal needs a finished job.']], [$response->getStatus(), $response->getData()]);
 	}
+
+	public function testAMemberTheCommitAddedIsMarkedInTheOutcomeFile(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$grown = $this->member('zaak-3', BulkJobMember::OUTCOME_APPLIED, null);
+		$grown->setAddedAtCommit(true);
+		$this->service->method('members')->willReturn([$grown]);
+
+		$csv = $this->controller()->download(5)->render();
+
+		$this->assertMatchesRegularExpression('/"zaak-3","applied".*"yes"/', $csv);
+	}
+
+	public function testAJobRouteWithoutASessionIs401(): void {
+		$this->signIn(null);
+		$this->jobMapper->expects($this->never())->method('find');
+
+		$this->assertSame(401, $this->controller()->download(5)->getStatus());
+	}
+
+	public function testTheOutcomeFileReadsAFullPageAgainAndQuotesEveryCell(): void {
+		$this->signIn('coordinator');
+		$this->jobMapper->method('find')->willReturn($this->job());
+		$full = array_fill(0, 500, $this->member('zaak-1', BulkJobMember::OUTCOME_APPLIED, 'a "quoted" reason'));
+		$this->service->expects($this->exactly(2))->method('members')
+			->willReturnOnConsecutiveCalls($full, []);
+
+		$response = $this->controller()->download(5);
+		$lines = explode("\n", $response->render());
+
+		$this->assertStringContainsString('bulk-job-job-uuid.csv', $response->getHeaders()['Content-Disposition']);
+		$this->assertCount(502, $lines);
+		$this->assertSame('', $lines[501]);
+		$this->assertSame('"zaak-1","applied","a ""quoted"" reason","","no"', $lines[1]);
+	}
 }

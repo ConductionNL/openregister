@@ -183,6 +183,7 @@ class VeventComponents {
 			 *
 			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 			 */
+			#[\Override]
 			public function offsetExists($offset): bool {
 				if (is_string($offset) === true) {
 					return $this->__isset(name: $offset);
@@ -200,6 +201,7 @@ class VeventComponents {
 			 *
 			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 			 */
+			#[\Override]
 			public function offsetGet($offset): mixed {
 				if (is_string($offset) === true) {
 					return $this->__get(name: $offset);

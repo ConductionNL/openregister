@@ -101,6 +101,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 * @return bool True for a draft.
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
 	 */
+	#[\Override]
 	public function holdsCreation(ObjectEntity $object): bool {
 		return $object->isDraft() === true;
 	}//end holdsCreation()
@@ -112,6 +113,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 * @return bool True when the stored object is a draft and the new one is not.
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-a-generated-identifier-must-be-issued-when-the-object-leaves-draft
 	 */
+	#[\Override]
 	public function leavesDraft(ObjectEntity $new, ?ObjectEntity $old): bool {
 		return $old !== null && $old->isDraft() === true && $new->isDraft() === false;
 	}//end leavesDraft()
@@ -164,7 +166,7 @@ class ObjectEventGate implements ObjectEventGateInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-delete-is-announced-and-can-notify/specs/object-events/spec.md
+	 * @spec openspec/specs/object-events/spec.md
 	 */
 	public function softDeleted(ObjectEntity $object): void {
 		if ($object->isDraft() === true) {

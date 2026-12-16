@@ -56,4 +56,14 @@ class VtodoReaderTest extends TestCase {
 
 		$this->assertSame([], $task['fields']);
 	}
+
+	public function testATickedOffTaskWithoutStatusIsCompleted(): void {
+		$reader = new VtodoReader();
+		$at     = new TaskLocation('5', 'x.ics');
+
+		$this->assertSame('completed', $reader->taskArray(self::vtodo("PERCENT-COMPLETE:100\r\n"), $at)['status']);
+		$this->assertSame('completed', $reader->taskArray(self::vtodo("COMPLETED:20261212T090000Z\r\n"), $at)['status']);
+		$this->assertSame('needs-action', $reader->taskArray(self::vtodo("PERCENT-COMPLETE:40\r\n"), $at)['status']);
+		$this->assertSame('in-process', $reader->taskArray(self::vtodo("STATUS:IN-PROCESS\r\nPERCENT-COMPLETE:100\r\n"), $at)['status']);
+	}
 }

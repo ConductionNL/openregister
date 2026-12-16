@@ -76,6 +76,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
+	#[\Override]
 	public function forObject(ObjectEntity $object, Schema $schema): array {
 		if ($this->gate->holds(check: new RightCheck(schema: $schema, right: 'read', object: $object)) === false) {
 			throw new NotAuthorizedException(message: 'You do not have permission to read this object.');
@@ -149,6 +150,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
+	#[\Override]
 	public function canRun(ObjectEntity $object, Schema $schema): array {
 		$can = [];
 		$run = new ActionListingRun(object: $object, schema: $schema, available: []);
@@ -207,6 +209,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function forSelection(Schema $schema, int|string|null $register): array {
 		$entries = [];
 		foreach ($this->catalogue->definitions->forSchema(schema: $schema, register: $register) as $definition) {
@@ -236,6 +239,7 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function maySeeSelection(Schema $schema): bool {
 		return $this->gate->holds(check: new RightCheck(schema: $schema, right: 'read', object: null));
 	}//end maySeeSelection()

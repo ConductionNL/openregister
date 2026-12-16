@@ -21,15 +21,26 @@
 				<div class="declared-head">
 					<strong>{{ provider.title }}</strong>
 					<code>{{ provider.identifier }}</code>
-					<span class="declared-status" :class="'declared-status--' + provider.status">
+					<span
+						class="declared-status"
+						:class="'declared-status--' + provider.status">
 						{{ statusLabel(provider.status) }}
 					</span>
 				</div>
 				<p class="declared-origin">
-					{{ t('openregister', 'Declared by {app}', { app: provider.origin }) }}
+					{{
+						t('openregister', 'Declared by {app}', {
+							app: provider.origin,
+						})
+					}}
 				</p>
 				<p v-if="provider.autoAdmitted" class="declared-auto">
-					{{ t('openregister', 'Admitted by itself: it only narrows a reviewed provider.') }}
+					{{
+						t(
+							'openregister',
+							'Admitted by itself: it only narrows a reviewed provider.',
+						)
+					}}
 				</p>
 				<p v-if="provider.reason" class="declared-reason">
 					{{ t('openregister', 'Reason') }}: {{ provider.reason }}
@@ -37,7 +48,9 @@
 
 				<dl class="declared-details">
 					<dt>{{ t('openregister', 'Host') }}</dt>
-					<dd><code>{{ provider.host || provider.baseUrl }}</code></dd>
+					<dd>
+						<code>{{ provider.host || provider.baseUrl }}</code>
+					</dd>
 					<dt>{{ t('openregister', 'Rules') }}</dt>
 					<dd>
 						<table class="declared-rules">
@@ -55,8 +68,12 @@
 								<tr
 									v-for="(rule, index) in provider.allowRules"
 									:key="provider.identifier + '-' + index">
-									<td><code>{{ rule.method }}</code></td>
-									<td><code>{{ rule.pathPattern }}</code></td>
+									<td>
+										<code>{{ rule.method }}</code>
+									</td>
+									<td>
+										<code>{{ rule.pathPattern }}</code>
+									</td>
 								</tr>
 							</tbody>
 						</table>
@@ -142,13 +159,20 @@ export default {
 			this.loading = true
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/v1/credentials/providers/declared'),
+					generateUrl(
+						'/apps/openregister/api/v1/credentials/providers/declared',
+					),
 				)
 				const results = response.data?.results
 				this.providers = Array.isArray(results) ? results : []
 			} catch {
 				this.providers = []
-				showError(this.t('openregister', 'The declared providers could not be loaded.'))
+				showError(
+					this.t(
+						'openregister',
+						'The declared providers could not be loaded.',
+					),
+				)
 			} finally {
 				this.loading = false
 			}

@@ -69,6 +69,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Notifications\BackgroundJob\TaskSweep
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TokenBucket
  * @uses   \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
  */
 class NotificationsValueObjectsDirectTest extends TestCase
 {

@@ -31,6 +31,14 @@ namespace OCA\OpenRegister\Kernel\Contracts\Processes;
 interface FlowDefinitionsInterface {
 
 	/**
+	 * The execution mode a definition that names none runs in: queued for the background worker. The value of
+	 * `Flow::MODE_ASYNC`, which a test pins to it.
+	 *
+	 * @var string
+	 */
+	public const MODE_ASYNC = 'async';
+
+	/**
 	 * The flow with this uuid as the caller's organisation may read it, null when there is none.
 	 *
 	 * @param string $uuid The flow uuid.
@@ -45,8 +53,9 @@ interface FlowDefinitionsInterface {
 	 * Store a new, disabled flow from a definition.
 	 *
 	 * Only the declared fields the definition holds are set. An optional `uuid` is
-	 * kept, otherwise one is minted. With `byCaller` true the flow belongs to the
-	 * logged-in caller and their active organisation, and is refused when either is
+	 * kept, otherwise one is minted. With `byCaller` true the flow is first refused
+	 * when the caller may not author one of its steps, then belongs to the
+	 * signed-in caller and their active organisation, and is refused when either is
 	 * missing; without it the flow is shipped: no personal owner, and the
 	 * active organisation, else the default one (what a new entity gets).
 	 *
@@ -65,13 +74,13 @@ interface FlowDefinitionsInterface {
 	 * @param string               $uuid       The flow uuid.
 	 * @param array<string, mixed> $definition The declared fields to set.
 	 *
-	 * @return void
+	 * @return bool Whether anything changed (and was written).
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such flow.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
-	public function update(string $uuid, array $definition): void;
+	public function update(string $uuid, array $definition): bool;
 
 	/**
 	 * Publish a flow's head: as its first version, or as a shipped update of the one published.
@@ -79,13 +88,26 @@ interface FlowDefinitionsInterface {
 	 * @param string $uuid          The flow uuid.
 	 * @param bool   $shippedUpdate Whether the head goes out as the next version of an already published flow.
 	 *
-	 * @return void
+	 * @return int|null The version number published; null when a shipped update found no published version to follow.
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such flow.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
-	public function publish(string $uuid, bool $shippedUpdate): void;
+	public function publish(string $uuid, bool $shippedUpdate): ?int;
+
+	/**
+	 * Whether a flow with this uuid is stored, whoever's it is: unlike find(), not scoped to the caller.
+	 *
+	 * @param string $uuid The flow uuid.
+	 *
+	 * @return bool
+	 *
+	 * @throws \Throwable When the read fails for another reason than that the flow is not there.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function isStored(string $uuid): bool;
 
 	/**
 	 * Delete a stored flow with its trigger rows.

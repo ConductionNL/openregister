@@ -69,6 +69,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Event\RegisterCreatedEvent
  * @uses   \OCA\OpenRegister\Event\RegisterDeletedEvent
  * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RegisterMapperArrayWritesAndDeleteTest extends TestCase {
 	use RecordingQueryBuilderTrait;

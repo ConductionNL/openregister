@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Service\Object;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Throwable;
 use DateInterval;
@@ -59,12 +59,12 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 * Constructor.
 	 *
 	 * @param MagicMapperInterface      $objects The object tables, searched across every source.
-	 * @param AuditTrailMapperInterface $trail   The object's `moved` entries.
+	 * @param AuditHistoryInterface     $trail   The object's `moved` entries.
 	 * @param ITimeFactory              $time    Now, for the one-year window.
 	 */
 	public function __construct(
 		private readonly MagicMapperInterface $objects,
-		private readonly AuditTrailMapperInterface $trail,
+		private readonly AuditHistoryInterface $trail,
 		private readonly ITimeFactory $time,
 	) {
 	}//end __construct()
@@ -81,6 +81,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
 	 */
+	#[\Override]
 	public function movedFrom(string $identifier, int|string $register, int|string $schema, bool $scoped): ?array {
 		$object = $this->readable(identifier: $identifier, scoped: $scoped);
 		if ($object === null) {
@@ -88,7 +89,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 		}
 
 		$current = ['register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema()];
-		if ($current['register'] === (string)$register && $current['schema'] === (string)$schema) {
+		if (self::placeOf(register: $current['register'], schema: $current['schema']) === self::placeOf(register: $register, schema: $schema)) {
 			// It lives here; the miss was something else, and is not ours to answer.
 			return null;
 		}
@@ -145,18 +146,60 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 			objectUuid: $uuid,
 			options: new ActionLookupOptions(actions: [MoveObject::ACTION], limit: self::MOVES_READ)
 		);
+		$here = self::placeOf(register: $register, schema: $schema);
 		foreach ($entries as $entry) {
 			$created = $entry->getCreated();
-			if (($created instanceof \DateTimeInterface) === false || $created < $since) {
+			if (self::isSince(created: $created, since: $since) === false) {
 				continue;
 			}
 
-			$from = ($entry->getChanged()['from'] ?? null);
-			if (is_array($from) === true && (string)($from['register'] ?? '') === $register && (string)($from['schema'] ?? '') === $schema) {
+			if (self::movedFromPlace(changed: $entry->getChanged()) === $here) {
 				return $created->format(DATE_ATOM);
 			}
 		}
 
 		return null;
 	}//end movedAwayAt()
+
+	/**
+	 * A register and schema as one comparable key.
+	 *
+	 * @param int|string $register The register.
+	 * @param int|string $schema   The schema.
+	 *
+	 * @return string The key.
+	 */
+	private static function placeOf(int|string $register, int|string $schema): string {
+		return json_encode([(string)$register, (string)$schema], JSON_THROW_ON_ERROR);
+	}//end placeOf()
+
+	/**
+	 * Whether an audit entry was created at or after a moment.
+	 *
+	 * @param mixed              $created The entry's creation time.
+	 * @param \DateTimeInterface $since   The moment.
+	 *
+	 * @return bool True for a time at or after the moment.
+	 *
+	 * @phpstan-assert-if-true \DateTimeInterface $created
+	 */
+	private static function isSince(mixed $created, \DateTimeInterface $since): bool {
+		return ($created instanceof \DateTimeInterface) === true && $created >= $since;
+	}//end isSince()
+
+	/**
+	 * The place a move entry moved the object from.
+	 *
+	 * @param array<string, mixed> $changed The entry's changes.
+	 *
+	 * @return string The place key, or '' when the entry names none.
+	 */
+	private static function movedFromPlace(array $changed): string {
+		$from = ($changed['from'] ?? null);
+		if (is_array($from) === false) {
+			return '';
+		}
+
+		return self::placeOf(register: (string)($from['register'] ?? ''), schema: (string)($from['schema'] ?? ''));
+	}//end movedFromPlace()
 }//end class

@@ -75,6 +75,7 @@ class Version1Date20260914140000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		$changed = 0;

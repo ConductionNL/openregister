@@ -57,13 +57,8 @@ use Symfony\Component\Uid\Uuid;
  *
  * @link https://www.OpenRegister.app
  *
- * @method Webhook insert(Entity $entity)
- * @method Webhook update(Entity $entity)
  * @method Webhook insertOrUpdate(Entity $entity)
- * @method Webhook delete(Entity $entity)
- * @method Webhook find(int $id)
  * @method Webhook findEntity(IQueryBuilder $query)
- * @method Webhook[] findAll(int|null $limit=null, int|null $offset=null, array|null $filters=[])
  * @method list<Webhook> findEntities(IQueryBuilder $query)
  *
  * @template-extends QBMapper<Webhook>
@@ -102,6 +97,30 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @var IGroupManager Group manager instance
 	 */
 	private readonly IGroupManager $groupManager;
+
+	/**
+	 * Enabled webhooks per organisation-filtered query, each with the time it expires.
+	 *
+	 * Every object event asks for them (a create fires several), so one request
+	 * reads them once. Keyed on the query itself, so a different organisation
+	 * filter never shares an answer. Any write through this mapper clears it;
+	 * the expiry bounds what a long-running worker can miss from another process.
+	 *
+	 * @var array<string, array{until: int, webhooks: list<Webhook>}>
+	 */
+	private array $enabledHeld = [];
+
+	/**
+	 * Whether the table was seen to exist; once it has, it is not probed again.
+	 *
+	 * @var boolean
+	 */
+	private bool $tableSeen = false;
+
+	/**
+	 * How long, in seconds, a read of the enabled webhooks is reused.
+	 */
+	private const ENABLED_HELD_SECONDS = 5;
 
 	/**
 	 * Constructor
@@ -144,6 +163,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Webhook>
 	 */
+	#[\Override]
 	public function findAll(ListQuery $query): array {
 		// Check if table exists before querying (migrations might not have run yet).
 		if ($this->tableExists() === false) {
@@ -188,6 +208,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @throws DoesNotExistException If webhook not found or not accessible
 	 * @throws MultipleObjectsReturnedException If multiple webhooks found (should not happen)
 	 */
+	#[\Override]
 	public function find(int $id): Webhook {
 		// Check if table exists before querying (migrations might not have run yet).
 		if ($this->tableExists() === false) {
@@ -220,13 +241,32 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Webhook>
 	 */
+	#[\Override]
 	public function findEnabled(): array {
 		// Check if table exists before querying (migrations might not have run yet).
-		if ($this->tableExists() === false) {
+		if ($this->noneEnabledAnywhere() === true || $this->tableExists() === false) {
 			return [];
 		}
 
-		// Step 1: Get query builder instance.
+		$qb   = $this->enabledQuery();
+		$key  = $qb->getSQL() . '|' . json_encode($qb->getParameters());
+		$held = ($this->enabledHeld[$key] ?? ['until' => 0, 'webhooks' => []]);
+		if ($held['until'] >= time()) {
+			return $held['webhooks'];
+		}
+
+		$webhooks = $this->findEntities(query: $qb);
+		$this->enabledHeld[$key] = ['until' => time() + self::ENABLED_HELD_SECONDS, 'webhooks' => $webhooks];
+
+		return $webhooks;
+	}//end findEnabled()
+
+	/**
+	 * The query for the enabled webhooks of the caller's organisation.
+	 *
+	 * @return IQueryBuilder The query.
+	 */
+	private function enabledQuery(): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 
 		$qb->select('*')
@@ -236,8 +276,44 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		// Apply organisation filter.
 		$this->applyOrganisationFilter(qb: $qb);
 
-		return $this->findEntities(query: $qb);
-	}//end findEnabled()
+		return $qb;
+	}//end enabledQuery()
+
+	/**
+	 * Whether no enabled webhook exists in any organisation, answered across requests.
+	 *
+	 * Every object event asks for the enabled webhooks, and most installations
+	 * have none: the shared flag answers that without the table probe and the
+	 * read. Every insert, update and delete through this mapper clears it, and
+	 * it expires on its own. Without a distributed cache it is never answered.
+	 *
+	 * @return bool True only when it is known that no enabled webhook exists.
+	 */
+	private function noneEnabledAnywhere(): bool {
+		return $this->interceptionCache?->anyEnabled(read: fn (): bool => $this->anyEnabledRow()) === false;
+	}//end noneEnabledAnywhere()
+
+	/**
+	 * Whether one enabled webhook exists in any organisation; a missing table reads as "maybe".
+	 *
+	 * @return bool False only when the table exists and holds no enabled webhook.
+	 */
+	private function anyEnabledRow(): bool {
+		if ($this->tableExists() === false) {
+			return true;
+		}
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)))
+			->setMaxResults(1);
+		$result = $qb->executeQuery();
+		$row    = $result->fetch();
+		$result->closeCursor();
+
+		return $row !== false;
+	}//end anyEnabledRow()
 
 	/**
 	 * The webhooks one user owns, in the active organisation.
@@ -253,6 +329,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
+	#[\Override]
 	public function findOwnedBy(string $uid): array {
 		if (trim($uid) === '' || $this->tableExists() === false) {
 			return [];
@@ -282,6 +359,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
+	#[\Override]
 	public function disableOwnedBy(string $uid): int {
 		if (trim($uid) === '' || $this->tableExists() === false) {
 			return 0;
@@ -293,6 +371,8 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			->set('updated', $qb->createNamedParameter(new DateTime(), IQueryBuilder::PARAM_DATE))
 			->where($qb->expr()->eq('owner', $qb->createNamedParameter($uid)))
 			->andWhere($qb->expr()->eq('enabled', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL)));
+		$this->enabledHeld = [];
+		$this->interceptionCache?->invalidate();
 
 		return $qb->executeStatement();
 	}//end disableOwnedBy()
@@ -313,6 +393,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function findEnabledForInterceptionScan(): array {
 		// Check if table exists before querying (migrations might not have run yet).
 		if ($this->tableExists() === false) {
@@ -338,6 +419,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @psalm-return array<int<0, max>, Webhook>
 	 */
+	#[\Override]
 	public function findForEvent(string $eventClass): array {
 		// Get all enabled webhooks.
 		$webhooks = $this->findEnabled();
@@ -359,18 +441,13 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return Webhook The inserted webhook
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		// Verify RBAC permission to create.
 		$this->verifyRbacPermission(action: 'create', entityType: 'webhook');
 
 		if ($entity instanceof Webhook) {
-			// Generate UUID if not set.
-			if (empty($entity->getUuid()) === true) {
-				$entity->setUuid(Uuid::v4()->toRfc4122());
-			}
-
-			$entity->setCreated(new DateTime());
-			$entity->setUpdated(new DateTime());
+			self::stampNew(webhook: $entity);
 		}
 
 		// Auto-set organisation from active session.
@@ -384,10 +461,36 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		}
 
 		// A new webhook can introduce interception for any event type.
-		$this->interceptionCache?->invalidate();
+		$this->forgetEnabled();
 
 		return $inserted;
 	}//end insert()
+
+	/**
+	 * Give a new webhook its UUID (when it has none) and its timestamps.
+	 *
+	 * @param Webhook $webhook The webhook about to be inserted.
+	 *
+	 * @return void
+	 */
+	private static function stampNew(Webhook $webhook): void {
+		if (empty($webhook->getUuid()) === true) {
+			$webhook->setUuid(Uuid::v4()->toRfc4122());
+		}
+
+		$webhook->setCreated(new DateTime());
+		$webhook->setUpdated(new DateTime());
+	}//end stampNew()
+
+	/**
+	 * Drop the held enabled webhooks and the interception applicability after a write.
+	 *
+	 * @return void
+	 */
+	private function forgetEnabled(): void {
+		$this->enabledHeld = [];
+		$this->interceptionCache?->invalidate();
+	}//end forgetEnabled()
 
 	/**
 	 * Update an existing webhook
@@ -397,6 +500,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return Webhook The updated webhook
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		// Verify RBAC permission to update.
 		$this->verifyRbacPermission(action: 'update', entityType: 'webhook');
@@ -416,7 +520,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		}
 
 		// Enabled/events/configuration may have changed interception applicability.
-		$this->interceptionCache?->invalidate();
+		$this->forgetEnabled();
 
 		return $updated;
 	}//end update()
@@ -458,6 +562,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return Entity The webhook.
 	 */
+	#[\Override]
 	protected function mapRowToEntity(array $row): Entity {
 		if ($this->secrets !== null && isset($row['secret']) === true) {
 			$row['secret'] = ($this->secrets->open(value: (string)$row['secret']) ?? SecretAtRest::UNREADABLE);
@@ -474,6 +579,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return Webhook The deleted webhook
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		// Verify RBAC permission to delete.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'webhook');
@@ -483,6 +589,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 		$deleted = parent::delete(entity: $entity);
 
+		$this->enabledHeld = [];
 		// Removing a webhook can drop the last interception hook for an event type.
 		$this->interceptionCache?->invalidate();
 
@@ -491,6 +598,13 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 	/**
 	 * Update webhook statistics
+	 *
+	 * The counters are the delivery's own bookkeeping, not a caller editing the
+	 * webhook: a delivery job run by webcron or AJAX cron has no user, and the
+	 * RBAC check of update() refused it there, so a delivered event was logged
+	 * as failed. Only the six counter columns are written, by id, incremented in
+	 * SQL so two deliveries at once both count; the secret, `updated` and the
+	 * interception cache are left alone.
 	 *
 	 * @param Webhook $webhook Webhook to update
 	 * @param bool $success Was delivery successful
@@ -501,22 +615,80 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Boolean flags control update behavior
 	 */
+	#[\Override]
 	public function updateStatistics(Webhook $webhook, bool $success): Webhook {
 		$webhook->setTotalDeliveries($webhook->getTotalDeliveries() + 1);
 		$webhook->setLastTriggeredAt(new DateTime());
+		self::countOutcome(webhook: $webhook, success: $success);
 
+		$this->writeCounters(webhook: $webhook, success: $success);
+		$webhook->resetUpdatedFields();
+		$this->enabledHeld = [];
+
+		return $webhook;
+	}//end updateStatistics()
+
+	/**
+	 * Count one successful or failed delivery on the entity and stamp its moment.
+	 *
+	 * @param Webhook $webhook The webhook.
+	 * @param bool    $success Whether the delivery succeeded.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors updateStatistics()
+	 */
+	private static function countOutcome(Webhook $webhook, bool $success): void {
 		if ($success === true) {
 			$webhook->setSuccessfulDeliveries($webhook->getSuccessfulDeliveries() + 1);
 			$webhook->setLastSuccessAt(new DateTime());
-
-			return $this->update(entity: $webhook);
+			return;
 		}
 
 		$webhook->setFailedDeliveries($webhook->getFailedDeliveries() + 1);
 		$webhook->setLastFailureAt(new DateTime());
+	}//end countOutcome()
 
-		return $this->update(entity: $webhook);
-	}//end updateStatistics()
+	/**
+	 * Write one delivery's counters to the webhook's row.
+	 *
+	 * @param Webhook $webhook The webhook, its timestamps already set.
+	 * @param bool    $success Whether the delivery succeeded.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors updateStatistics()
+	 */
+	protected function writeCounters(Webhook $webhook, bool $success): void {
+		[$outcome, $moment, $at] = self::outcomeColumns(webhook: $webhook, success: $success);
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->update($this->getTableName())
+			->set('total_deliveries', $qb->func()->add('total_deliveries', $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)))
+			->set($outcome, $qb->func()->add($outcome, $qb->createNamedParameter(1, IQueryBuilder::PARAM_INT)))
+			->set('last_triggered_at', $qb->createNamedParameter($webhook->getLastTriggeredAt(), IQueryBuilder::PARAM_DATE))
+			->set($moment, $qb->createNamedParameter($at, IQueryBuilder::PARAM_DATE))
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($webhook->getId(), IQueryBuilder::PARAM_INT)));
+		$qb->executeStatement();
+	}//end writeCounters()
+
+	/**
+	 * The counter column, the moment column and the moment of one delivery's outcome.
+	 *
+	 * @param Webhook $webhook The webhook, its timestamps already set.
+	 * @param bool    $success Whether the delivery succeeded.
+	 *
+	 * @return array{0: string, 1: string, 2: \DateTime|null} The columns and the moment.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors updateStatistics()
+	 */
+	private static function outcomeColumns(Webhook $webhook, bool $success): array {
+		if ($success === true) {
+			return ['successful_deliveries', 'last_success_at', $webhook->getLastSuccessAt()];
+		}
+
+		return ['failed_deliveries', 'last_failure_at', $webhook->getLastFailureAt()];
+	}//end outcomeColumns()
 
 	/**
 	 * Create webhook from array
@@ -525,6 +697,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @return Webhook
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Webhook {
 		$webhook = new Webhook();
 		$webhook->hydrate($data);
@@ -545,6 +718,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
+	#[\Override]
 	public function createOwnedFromArray(array $data, string $owner): Webhook {
 		$webhook = new Webhook();
 		$webhook->hydrate($data);
@@ -563,6 +737,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @throws DoesNotExistException
 	 * @throws MultipleObjectsReturnedException
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Webhook {
 		$webhook = $this->find(id: $id);
 		$webhook->hydrate($data);
@@ -578,17 +753,30 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return bool True if table exists, false otherwise
 	 */
 	private function tableExists(): bool {
+		if ($this->tableSeen === true) {
+			return true;
+		}
+
 		try {
-			// Try to execute a simple query to check if table exists.
-			$qb = $this->db->getQueryBuilder();
-			$qb->select($qb->createFunction('COUNT(*)'))
-				->from($this->getTableName())
-				->setMaxResults(1);
-			$qb->executeQuery();
+			$this->probeTable();
+			$this->tableSeen = true;
 			return true;
 		} catch (\Exception $e) {
 			// If query fails, table likely doesn't exist.
 			return false;
 		}
 	}//end tableExists()
+
+	/**
+	 * Run a simple query on the table; it throws when the table does not exist.
+	 *
+	 * @return void
+	 */
+	private function probeTable(): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName())
+			->setMaxResults(1);
+		$qb->executeQuery();
+	}//end probeTable()
 }//end class

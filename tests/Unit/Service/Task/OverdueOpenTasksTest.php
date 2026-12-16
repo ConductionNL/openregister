@@ -30,6 +30,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\TaskInboxOrder
  * @uses   \OCA\OpenRegister\Db\TaskInboxSelection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
  */
 final class OverdueOpenTasksTest extends TestCase {
 

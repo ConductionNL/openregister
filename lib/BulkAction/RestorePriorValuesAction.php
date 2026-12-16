@@ -93,6 +93,7 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -104,6 +105,7 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Undo a bulk action';
 	}//end getLabel()
@@ -115,6 +117,7 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Writes back what an earlier job changed. An object somebody has edited since is left alone and reported by name.';
 	}//end getDescription()
@@ -126,6 +129,7 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return true;
 	}//end requiresJustification()
@@ -141,6 +145,7 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [];
 	}//end getGuards()
@@ -156,6 +161,7 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		$jobId = ($parameters[self::PARAM_JOB] ?? null);
 
@@ -173,6 +179,7 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getReversalWindow(): int {
 		return self::REVERSAL_WINDOW;
 	}//end getReversalWindow()
@@ -187,6 +194,7 @@ class RestorePriorValuesAction implements ReversibleBulkActionInterface, Restore
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function reversalPlanFor(ObjectEntity $object, array $parameters): array {
 		$restore = $this->restoreValuesFor(object: $object, parameters: $parameters);
 		$current = $object->getObject();

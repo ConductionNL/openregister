@@ -63,6 +63,7 @@ class ReportReferenceLoopSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Report schemas whose references loop back to themselves';
 	}//end getName()
@@ -76,38 +77,94 @@ class ReportReferenceLoopSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
-		try {
-			$schemas = $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper')->findAll(_rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
+		$schemas = $this->storedSchemas();
+		if ($schemas === null) {
 			$output->info('[OpenRegister] Schema mapper unavailable; reference loop scan skipped.');
 			return;
 		}
 
-		$check = new ReferenceLoopCheck();
-		$found = 0;
-		foreach ($schemas as $schema) {
-			if (($schema instanceof Schema) === false) {
-				continue;
-			}
-
-			try {
-				$check->check(schema: $schema);
-			} catch (InvalidArgumentException $loop) {
-				$found++;
-				$message = sprintf(
-					'[OpenRegister] Schema "%s" (id=%s) holds a reference loop that validates nothing; correct the schema. %s',
-					(string)$schema->getSlug(),
-					(string)$schema->getId(),
-					$loop->getMessage()
-				);
-				$this->logger->warning($message);
-				$output->warning($message);
-			}
-		}
-
-		if ($found === 0) {
+		if ($this->reportLoops(schemas: $schemas, output: $output) === 0) {
 			$output->info('[OpenRegister] No stored schema holds a reference loop.');
 		}
 	}//end run()
+
+	/**
+	 * Warn about every stored schema whose references loop; rows that are no schema are passed over.
+	 *
+	 * @param array   $schemas The stored rows.
+	 * @param IOutput $output  The repair output.
+	 *
+	 * @return int The looping schemas.
+	 *
+	 * @spec openspec/specs/object-validation/spec.md
+	 */
+	private function reportLoops(array $schemas, IOutput $output): int {
+		$found = 0;
+		foreach ($schemas as $schema) {
+			if (($schema instanceof Schema) === true && $this->reportLoop(schema: $schema, output: $output) === true) {
+				$found++;
+			}
+		}
+
+		return $found;
+	}//end reportLoops()
+
+	/**
+	 * Every stored schema, across organisations and without RBAC.
+	 *
+	 * @return array|null The stored rows, or null when the schema mapper is unavailable.
+	 *
+	 * @spec openspec/specs/object-validation/spec.md
+	 */
+	private function storedSchemas(): ?array {
+		try {
+			return $this->container->get('OCA\\OpenRegister\\Db\\SchemaMapper')->findAll(_rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end storedSchemas()
+
+	/**
+	 * Check one schema and warn when its references loop.
+	 *
+	 * @param Schema  $schema The stored schema.
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return bool Whether the schema holds a reference loop.
+	 *
+	 * @spec openspec/specs/object-validation/spec.md
+	 */
+	private function reportLoop(Schema $schema, IOutput $output): bool {
+		try {
+			(new ReferenceLoopCheck())->check(schema: $schema);
+		} catch (InvalidArgumentException $loop) {
+			$message = $this->loopMessage(schema: $schema, loop: $loop);
+			$this->logger->warning($message);
+			$output->warning($message);
+			return true;
+		}
+
+		return false;
+	}//end reportLoop()
+
+	/**
+	 * The warning that names a looping schema.
+	 *
+	 * @param Schema                   $schema The looping schema.
+	 * @param InvalidArgumentException $loop   The check's refusal.
+	 *
+	 * @return string The warning.
+	 *
+	 * @spec openspec/specs/object-validation/spec.md
+	 */
+	private function loopMessage(Schema $schema, InvalidArgumentException $loop): string {
+		return sprintf(
+			'[OpenRegister] Schema "%s" (id=%s) holds a reference loop that validates nothing; correct the schema. %s',
+			(string)$schema->getSlug(),
+			(string)$schema->getId(),
+			$loop->getMessage()
+		);
+	}//end loopMessage()
 }//end class

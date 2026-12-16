@@ -48,6 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonalTokenGrantBinder::class)]
 #[UsesClass(PersonalTokenGrantStore::class)]
 #[UsesClass(TokenGrant::class)]
@@ -57,6 +58,7 @@ use RuntimeException;
 #[UsesClass(TokenGrantRateLimiter::class)]
 #[UsesClass(TokenRateLimitExceededException::class)]
 #[UsesClass(AuthenticationException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenActor::class)]
 final class PersonalTokenGrantBinderTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key".

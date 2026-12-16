@@ -78,7 +78,7 @@ final class D1InterfaceBindingsTest extends TestCase {
 	 */
 	private const LEFT = [
 		MappingMapper::class => [
-			'Service/Configuration/ConfigurationServiceRegistrar.php',
+			'Service/Configuration/ConfigurationServiceFactories.php',
 			'Service/Configuration/ExportHandler.php',
 		],
 	];

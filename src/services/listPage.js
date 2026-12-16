@@ -182,13 +182,16 @@ export async function importAnswer(response) {
  * @spec exclude Shared request step of thin API passthroughs.
  */
 export function sendJson(endpoint, request) {
-	return fetch(endpoint, withRequestToken({
-		method: request.method,
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify(request.body),
-	}))
+	return fetch(
+		endpoint,
+		withRequestToken({
+			method: request.method,
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(request.body),
+		}),
+	)
 }
 
 /**
@@ -223,17 +226,19 @@ const inFlight = new Map()
  * @param {string} key What is being read.
  * @param {function(): Promise<object>} read Starts the read.
  * @return {Promise<object>} The read.
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 export function shareInFlight(key, read) {
 	if (inFlight.has(key)) {
 		return inFlight.get(key)
 	}
-	const pending = Promise.resolve().then(read).finally(() => {
-		if (inFlight.get(key) === pending) {
-			inFlight.delete(key)
-		}
-	})
+	const pending = Promise.resolve()
+		.then(read)
+		.finally(() => {
+			if (inFlight.get(key) === pending) {
+				inFlight.delete(key)
+			}
+		})
 	inFlight.set(key, pending)
 	return pending
 }
@@ -243,7 +248,7 @@ export function shareInFlight(key, read) {
  *
  * @param {...string} keys The keys to look under, in order.
  * @return {Promise<object>|null} The read.
- * @spec openspec/changes/object-page-shares-its-context-reads/tasks.md
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
  */
 export function readInFlight(...keys) {
 	const key = keys.find((candidate) => inFlight.has(candidate))

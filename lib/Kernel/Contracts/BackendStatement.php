@@ -175,6 +175,7 @@ final class BackendStatement implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$declaredBy = self::DECLARED_BY_ADMINISTRATOR;
 		if ($this->productDeclared === true) {

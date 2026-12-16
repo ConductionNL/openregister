@@ -221,6 +221,7 @@ class AutoTransitionSelector implements AutoTransitionSelectorInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function declaresAutoWhen(array $annotation): bool {
 		foreach (self::transitionsOf(annotation: $annotation) as $spec) {
 			if (is_array($spec) === true && array_key_exists('autoWhen', $spec) === true) {

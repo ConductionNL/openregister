@@ -90,6 +90,7 @@ abstract class TriggerNodeBase implements IFlowTriggerNode, IFlowNodeConfigKeys,
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_EVENT;
 	}//end getKind()
@@ -101,6 +102,7 @@ abstract class TriggerNodeBase implements IFlowTriggerNode, IFlowNodeConfigKeys,
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_TRIGGERS;
 	}//end getCategory()

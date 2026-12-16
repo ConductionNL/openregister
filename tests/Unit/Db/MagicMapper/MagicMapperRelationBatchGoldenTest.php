@@ -55,6 +55,9 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\WritePhase
+ * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperRelationBatchGoldenTest extends TestCase {
 

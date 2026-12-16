@@ -68,6 +68,7 @@ class InstanceSetRunner extends QueuedJob {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$jobId = ($argument['job_id'] ?? null);
 		if ($jobId === null) {

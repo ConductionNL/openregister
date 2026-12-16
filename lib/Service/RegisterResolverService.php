@@ -504,6 +504,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 * @spec openspec/specs/register-resolver-service/spec.md
 	 *   (Requirement: enumerateAppConfigs)
 	 */
+	#[\Override]
 	public function enumerateAppConfigs(string $appId): array {
 		$matches = $this->resolverKeyValues(allValues: $this->appConfig->getAllValues($appId));
 		ksort($matches);

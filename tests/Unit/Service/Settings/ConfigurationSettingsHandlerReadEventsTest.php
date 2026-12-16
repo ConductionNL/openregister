@@ -24,8 +24,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
-use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
 use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
+use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
+use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport;
 use OCA\OpenRegister\Service\Settings\OwnSettingsChangeRecorder;
@@ -43,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
  * @uses   \OCA\OpenRegister\Service\Settings\SettingsDirectory
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
  */
 class ConfigurationSettingsHandlerReadEventsTest extends TestCase {
 
@@ -75,13 +79,17 @@ class ConfigurationSettingsHandlerReadEventsTest extends TestCase {
 		$groups->method('search')->willReturn([]);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('search')->willReturn([]);
-		$organisations = $this->createMock(OrganisationMapper::class);
-		$organisations->method('findAllWithUserCount')->willReturn([]);
+		$organisations = $this->createMock(TenancyInterface::class);
+		$organisations->method('organisationNames')->willReturn([]);
 
 		return new ConfigurationSettingsHandler(
 			$appConfig,
 			new SettingsDirectory($groups, $users, $organisations),
-			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class))
+			new ConfigurationSettingsSupport(
+				$this->createMock(LoggerInterface::class),
+				$this->createMock(IAppManager::class),
+				new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), $this->createMock(SecuritySettingRegistry::class))
+			)
 		);
 	}//end handler()
 

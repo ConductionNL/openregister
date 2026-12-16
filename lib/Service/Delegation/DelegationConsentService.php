@@ -117,6 +117,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function caller(string $uid, bool $isAdmin): DelegationCaller {
 		return new DelegationCaller(uid: $uid, isAdmin: $isAdmin);
 	}//end caller()
@@ -139,6 +140,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function request(string $principal, string $actingAs, array $scope, string $reason): DelegationGrant {
 		$ask = new ConsentRequest(principal: trim($principal), actingAs: trim($actingAs), scope: $scope, reason: $reason);
 		$this->assertAskable(ask: $ask);
@@ -213,6 +215,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function answer(DelegationGrant $grant, DelegationCaller $caller, bool $allow, ?DateTime $until = null): DelegationGrant {
 		$now = $this->stampAnswer(grant: $grant, caller: $caller);
 		if ($allow === false) {
@@ -333,6 +336,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function revoke(DelegationGrant $grant, DelegationCaller $caller): DelegationGrant {
 		$revokedBy = trim($caller->uid);
 
@@ -363,6 +367,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function describe(DelegationGrant $grant): array {
 		return [
 			// The uuid and the status are what make this ANSWERABLE rather than

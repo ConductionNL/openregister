@@ -119,6 +119,7 @@ class EventCatalogService implements EventCatalogServiceInterface {
 	 *
 	 * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
 	 */
+	#[\Override]
 	public function getCatalog(): array {
 		return array_merge(self::CATALOG, $this->contributed());
 	}//end getCatalog()

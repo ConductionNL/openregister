@@ -17,7 +17,7 @@
  * and each of them would break silently on an instance without that app.
  *
  * 🔴 THE TRAIL IS READ THROUGH THE OBJECT'S HISTORY FOR THIS CALLER. The
- * audit rows come from ObjectHistoryForReaders::page(), so the object is read
+ * audit rows come from the readable object history (ReadableObjectHistoryInterface::page()), so the object is read
  * with the caller's RBAC and organisation, the doelbinding guard runs, and a
  * summary names only the properties the caller may see. A caller who may not
  * read the object gets no audit rows. Whether this caller may see the object
@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface;
 use OCA\OpenRegister\Service\Integration\Providers\ActivityProvider;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -66,13 +66,13 @@ class ActivityFeedService {
 	 * Constructor.
 	 *
 	 * @param ActivityFeedMerge $merge    Decides order, bounds and the cursor.
-	 * @param ObjectHistoryForReaders $history The object's history, as this caller is given it.
+	 * @param ReadableObjectHistoryInterface $history The object's history, as this caller is given it.
 	 * @param ActivityProvider  $activity The NC Activity rows marked for this object.
 	 * @param LoggerInterface   $logger   Logger.
 	 */
 	public function __construct(
 		private readonly ActivityFeedMerge $merge,
-		private readonly ObjectHistoryForReaders $history,
+		private readonly ReadableObjectHistoryInterface $history,
 		private readonly ActivityProvider $activity,
 		private readonly LoggerInterface $logger,
 	) {
@@ -196,7 +196,7 @@ class ActivityFeedService {
 	 * them at the query would make the toggle unable to bring them back
 	 * without a second, differently shaped read.
 	 *
-	 * The history is asked for the whole trail: ObjectHistoryForReaders reads
+	 * The history is asked for the whole trail: the readable object history reads
 	 * and redacts the whole trail before it pages anyway, so a limit there
 	 * saves nothing, and a limit taken BEFORE hidden reads and the cursor are
 	 * applied spends the page on rows the reader never sees (see bounded()).
@@ -205,7 +205,7 @@ class ActivityFeedService {
 	 *
 	 * @return array<int,array<string,mixed>> The rows, newest first, or none when the caller may not read the object.
 	 *
-	 * @throws \OCA\OpenRegister\Service\Audit\PurposeRefusedException When the schema asks for a purpose and none usable was named.
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface When the schema asks for a purpose and none usable was named.
 	 *
 	 * @spec openspec/specs/integration-activity/spec.md
 	 */
@@ -218,34 +218,63 @@ class ActivityFeedService {
 			return [];
 		}
 
-		$rows = [];
-		foreach ($page['results'] as $entry) {
-			$timestamp = strtotime((string)($entry['created'] ?? ''));
-			if ($timestamp === false) {
-				$timestamp = 0;
-			}
-
-			$action = (string)($entry['action'] ?? '');
-			$changed = ($entry['changed'] ?? null);
-			if (is_array($changed) === false) {
-				$changed = null;
-			}
-
-			$rows[] = [
-				'id' => (string)($entry['uuid'] ?? ''),
-				'action' => $action,
-				'timestamp' => $timestamp,
-				'actor' => (string)($entry['userName'] ?? $entry['user'] ?? ''),
-				'summary' => $this->summaryOf(action: $action, changed: $changed),
-				// The trail has no page of its own to link to; the row is the
-				// record. An empty url is the honest answer, and the surface
-				// renders no link rather than a link to here.
-				'url' => '',
-			];
-		}//end foreach
-
-		return $rows;
+		return array_map(fn (array $entry): array => $this->auditRow(entry: $entry), array_values($page['results']));
 	}//end auditRows()
+
+	/**
+	 * One audit trail entry as an activity row.
+	 *
+	 * @param array<string, mixed> $entry The trail entry.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function auditRow(array $entry): array {
+		$action = (string)($entry['action'] ?? '');
+
+		return [
+			'id' => (string)($entry['uuid'] ?? ''),
+			'action' => $action,
+			'timestamp' => $this->entryTimestamp(entry: $entry),
+			'actor' => (string)($entry['userName'] ?? $entry['user'] ?? ''),
+			'summary' => $this->summaryOf(action: $action, changed: $this->entryChanges(entry: $entry)),
+			// The trail has no page of its own to link to; the row is the
+			// record. An empty url is the honest answer, and the surface
+			// renders no link rather than a link to here.
+			'url' => '',
+		];
+	}//end auditRow()
+
+	/**
+	 * When a trail entry was written, as a Unix timestamp; 0 when it cannot be read.
+	 *
+	 * @param array<string, mixed> $entry The trail entry.
+	 *
+	 * @return int The timestamp.
+	 */
+	private function entryTimestamp(array $entry): int {
+		$timestamp = strtotime((string)($entry['created'] ?? ''));
+		if ($timestamp === false) {
+			return 0;
+		}
+
+		return $timestamp;
+	}//end entryTimestamp()
+
+	/**
+	 * What a trail entry changed, or null when it carries no change set.
+	 *
+	 * @param array<string, mixed> $entry The trail entry.
+	 *
+	 * @return array<mixed>|null The changes.
+	 */
+	private function entryChanges(array $entry): ?array {
+		$changed = ($entry['changed'] ?? null);
+		if (is_array($changed) === false) {
+			return null;
+		}
+
+		return $changed;
+	}//end entryChanges()
 
 	/**
 	 * The audit rows that can appear on THIS page, cut to the per-source bound.

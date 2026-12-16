@@ -673,7 +673,7 @@ exports[`file configuration settings load golden loads objects and unknown ids 1
  "dolphinApiKey": "",
  "entityRecognitionEnabled": false,
  "entityRecognitionMethod": {
-  "id": "regex",
+  "id": "nope",
   "label": "Regex",
   "icon": "🔤",
   "description": "[Local pattern matching. Fast and private, finds email addresses, phone numbers and IBANs]"

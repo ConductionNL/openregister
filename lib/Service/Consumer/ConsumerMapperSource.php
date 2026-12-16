@@ -60,6 +60,7 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function findByIssuer(string $issuer): ?ResolvedConsumer {
 		$found = $this->consumers->findAll(filters: ['name' => $issuer]);
 		if (count($found) === 0) {
@@ -78,6 +79,7 @@ class ConsumerMapperSource implements ConsumerSource {
 	 *
 	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function findByApiKey(string $apiKey): ?ResolvedConsumer {
 		if ($apiKey === '') {
 			return null;

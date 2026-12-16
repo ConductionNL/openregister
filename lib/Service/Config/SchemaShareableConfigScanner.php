@@ -62,6 +62,7 @@ class SchemaShareableConfigScanner implements SchemaShareableConfigScannerInterf
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function scan(): array {
 		try {
 			$schemas = $this->catalog->schemas()->findAll();

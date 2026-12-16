@@ -260,9 +260,7 @@ test.describe('search quality', () => {
 	})
 
 	// @e2e zoeken-filteren::a-dutch-field-name-finds-the-property
-	test('a Dutch field name filters the property it names', async ({
-		request,
-	}) => {
+	test('a Dutch field name filters the property it names', async ({ request }) => {
 		// `behandelaar` is assignee's Dutch name; `me` is the caller (admin).
 		const mine = await request.get(
 			`${API}/objects/${registerId}/${schemaId}?_limit=50&_lang=nl&_search=${encodeURIComponent('behandelaar:me')}`,
@@ -292,7 +290,10 @@ test.describe('search quality', () => {
 			{ headers: { Accept: 'application/json' } },
 		)
 		expect(english.status()).toBe(200)
-		expect(((await english.json()).results ?? []).length, 'no property is named behandelaar in English').toBe(0)
+		expect(
+			((await english.json()).results ?? []).length,
+			'no property is named behandelaar in English',
+		).toBe(0)
 	})
 
 	// @e2e zoeken-filteren::a-field-term-is-a-filter-and-combines-by-and-only
@@ -315,7 +316,7 @@ test.describe('search quality', () => {
 		)
 		expect(combined.status()).toBe(200)
 		const rows = (await combined.json()).results ?? []
-		expect(rows.length, 'the caller\'s row that also mentions vergunning').toBe(1)
+		expect(rows.length, "the caller's row that also mentions vergunning").toBe(1)
 	})
 
 	// @e2e zoeken-filteren::a-word-with-a-colon-that-names-no-property-stays-a-word
@@ -327,6 +328,9 @@ test.describe('search quality', () => {
 			{ headers: { Accept: 'application/json' } },
 		)
 		expect(resp.status(), 'the colon word is not refused').toBe(200)
-		expect(((await resp.json()).results ?? []).length, 'no description holds the address').toBe(0)
+		expect(
+			((await resp.json()).results ?? []).length,
+			'no description holds the address',
+		).toBe(0)
 	})
 })

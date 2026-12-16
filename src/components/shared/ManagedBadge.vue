@@ -1,13 +1,9 @@
 <template>
-	<span
-		v-if="external"
-		class="managedBadge managedBadge--external">
+	<span v-if="external" class="managedBadge managedBadge--external">
 		<CogOutline :size="16" />
 		{{ t('openregister', 'Managed') }}
 	</span>
-	<span
-		v-else-if="local"
-		class="managedBadge managedBadge--local">
+	<span v-else-if="local" class="managedBadge managedBadge--local">
 		<CogOutline :size="16" />
 		{{ t('openregister', 'Local') }}
 	</span>

@@ -67,6 +67,7 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
+	#[\Override]
 	public function fromDocument(array $document): array {
 		return [
 			'schemas'   => $this->fromOwners(owners: ($document['components']['schemas'] ?? [])),
@@ -90,11 +91,7 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 
 		$rights = [];
 		foreach ($authorization as $action => $rules) {
-			if (is_string($action) === false || $action === self::ROLES_KEY || is_array($rules) === false) {
-				continue;
-			}
-
-			$kept = array_values(array_filter($rules, fn (mixed $rule): bool => $this->groupOf(rule: $rule) !== null));
+			$kept = $this->keptRules(action: $action, rules: $rules);
 			if ($kept !== []) {
 				$rights[$action] = $kept;
 			}
@@ -102,6 +99,22 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 
 		return $rights;
 	}//end fromBlock()
+
+	/**
+	 * The rules of one action that name a declared, provisionable group.
+	 *
+	 * @param mixed $action The action key.
+	 * @param mixed $rules  Its rules.
+	 *
+	 * @return list<mixed> The kept rules; none for the roles key or a malformed entry.
+	 */
+	private function keptRules(mixed $action, mixed $rules): array {
+		if (is_string($action) === false || $action === self::ROLES_KEY || is_array($rules) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($rules, fn (mixed $rule): bool => $this->groupOf(rule: $rule) !== null));
+	}//end keptRules()
 
 	/**
 	 * The provisionable group a rule names, or null for a reserved principal or a rule without a group.
@@ -141,14 +154,31 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 
 			// Every register or schema the app ships is listed, an empty block
 			// included: a right added there to a declared group is reverted too.
-			$slug = $definition['slug'] ?? $key;
-			if (is_string($slug) === true && $slug !== '') {
-				$rights[strtolower($slug)] = $this->fromBlock(authorization: ($definition['authorization'] ?? null));
+			$slug = self::slugOf(key: $key, definition: $definition);
+			if ($slug !== '') {
+				$rights[$slug] = $this->fromBlock(authorization: ($definition['authorization'] ?? null));
 			}
 		}
 
 		return $rights;
 	}//end fromOwners()
+
+	/**
+	 * The lower-cased slug a register or schema definition is listed under: its `slug`, else its key.
+	 *
+	 * @param int|string           $key        The definition's key.
+	 * @param array<string, mixed> $definition The definition.
+	 *
+	 * @return string The slug, or '' when there is none.
+	 */
+	private static function slugOf(int|string $key, array $definition): string {
+		$slug = $definition['slug'] ?? $key;
+		if (is_string($slug) === true && $slug !== '') {
+			return strtolower($slug);
+		}
+
+		return '';
+	}//end slugOf()
 
 	/**
 	 * A rule's identity: its JSON with object keys sorted, so `{group, match}` and `{match, group}` are one rule.

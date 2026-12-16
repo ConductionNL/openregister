@@ -366,6 +366,9 @@ class TasksController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
+	 *
+	 * @no-admin-idor-exempt ObjectLinkActionsTrait::runOnLinkedObject resolves the object through ObjectService under read RBAC +
+	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		$route = new ObjectLinkRoute(register: $register, schema: $schema, id: $id);
@@ -628,7 +631,7 @@ class TasksController extends Controller {
 	}//end listing()
 
 	/**
-	 * The listing's failure mapping: no VTODO calendar is an empty list, else 500.
+	 * The listing's failure mapping: no VTODO calendar is an empty list that says so (#977), else 500.
 	 *
 	 * @param Exception $e The failure.
 	 *
@@ -636,8 +639,8 @@ class TasksController extends Controller {
 	 */
 	private function listFailure(Exception $e): JSONResponse {
 		if ($e instanceof NoVtodoCalendarException) {
-			// No VTODO calendar = no tasks; return empty for listing.
-			return $this->listing(tasks: []);
+			// No VTODO calendar = no tasks; the flag lets the Tasks tab offer to create a list.
+			return new JSONResponse(data: ['results' => [], 'total' => 0, 'calendarMissing' => true]);
 		}
 
 		return $this->failure(e: $e, status: Http::STATUS_INTERNAL_SERVER_ERROR);

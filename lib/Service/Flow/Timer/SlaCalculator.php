@@ -119,6 +119,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function validateSla(mixed $sla): array {
 		return $this->declarations->validateSla(sla: $sla);
 	}//end validateSla()
@@ -134,6 +135,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function validateUnit(mixed $unit): string {
 		return $this->declarations->validateUnit(unit: $unit);
 	}//end validateUnit()
@@ -148,6 +150,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-budget-may-roll-its-end-date-to-a-working-day
 	 */
+	#[\Override]
 	public function roll(DateTimeInterface $moment, RollRule $rule): array {
 		return $this->workingDayRoll->apply(moment: $moment, rule: $rule);
 	}//end roll()
@@ -163,6 +166,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
 	 */
+	#[\Override]
 	public function add(SlaAddition $addition): DateTimeImmutable {
 		return $this->addWatched(addition: $addition, collector: null);
 	}//end add()
@@ -177,6 +181,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function addWatched(SlaAddition $addition, ?WalkCollector $collector): DateTimeImmutable {
 		$this->validateUnit(unit: $addition->unit);
 
@@ -203,6 +208,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
 	 */
+	#[\Override]
 	public function sub(DateTimeInterface $from, float $value, string $unit, ?WorkingCalendar $calendar): DateTimeImmutable {
 		return $this->add(
 			addition: new SlaAddition(
@@ -224,6 +230,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-suspended-deadline-holds-elapsed-time-not-a-moment
 	 */
+	#[\Override]
 	public function measure(CalendarSpan $span, string $unit): float {
 		return $this->measureSpan(span: $span, unit: $unit);
 	}//end measure()
@@ -289,6 +296,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function elapsedBusinessHours(CalendarSpan $span): float {
 		if ($span->to->getTimestamp() < $span->from->getTimestamp()) {
 			return -$this->elapsedBusinessHours(span: new CalendarSpan(from: $span->to, to: $span->from, calendar: $span->calendar));
@@ -330,6 +338,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-extension-is-bounded-and-may-only-be-granted-before-expiry
 	 */
+	#[\Override]
 	public function convert(UnitConversion $conversion): float {
 		$fromHours = $this->hoursPer(unit: $conversion->fromUnit, calendar: $conversion->calendar);
 		$toHours = $this->hoursPer(unit: $conversion->toUnit, calendar: $conversion->calendar);

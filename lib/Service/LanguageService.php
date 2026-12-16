@@ -98,6 +98,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setPreferredLanguage(string $language): void {
 		$this->preferredLanguage = $language;
 	}//end setPreferredLanguage()
@@ -107,6 +108,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return string The BCP 47 language code
 	 */
+	#[\Override]
 	public function getPreferredLanguage(): string {
 		return $this->preferredLanguage;
 	}//end getPreferredLanguage()
@@ -118,6 +120,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setAcceptedLanguages(array $languages): void {
 		$this->acceptedLanguages = $languages;
 	}//end setAcceptedLanguages()
@@ -127,6 +130,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return string[] Array of BCP 47 language codes
 	 */
+	#[\Override]
 	public function getAcceptedLanguages(): array {
 		return $this->acceptedLanguages;
 	}//end getAcceptedLanguages()
@@ -138,6 +142,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setReturnAllTranslations(bool $returnAll): void {
 		$this->returnAll = $returnAll;
 	}//end setReturnAllTranslations()
@@ -149,6 +154,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec exclude Trivial boolean getter for the request-scoped returnAll flag; no business logic.
 	 */
+	#[\Override]
 	public function shouldReturnAllTranslations(): bool {
 		return $this->returnAll;
 	}//end shouldReturnAllTranslations()
@@ -160,6 +166,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function setFallbackUsed(bool $fallback): void {
 		$this->fallbackUsed = $fallback;
 	}//end setFallbackUsed()
@@ -169,6 +176,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @return bool True if the served language differs from the requested one
 	 */
+	#[\Override]
 	public function isFallbackUsed(): bool {
 		return $this->fallbackUsed;
 	}//end isFallbackUsed()
@@ -182,6 +190,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function setRequestedLanguageSource(string $source): void {
 		if (in_array($source, ['query', 'header', 'default'], true) === false) {
 			return;
@@ -197,6 +206,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function getRequestedLanguageSource(): string {
 		return $this->requestedSource;
 	}//end getRequestedLanguageSource()
@@ -214,6 +224,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function setTargetLanguage(?string $language): void {
 		if ($language === null || trim($language) === '') {
 			$this->targetLanguage = null;
@@ -230,6 +241,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function getTargetLanguage(): ?string {
 		return $this->targetLanguage;
 	}//end getTargetLanguage()
@@ -249,6 +261,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *       register's available languages in priority order, with base-language fallback and register-default
 	 *       fallback flagged as fallbackUsed)
 	 */
+	#[\Override]
 	public function resolveLanguageForRegister(array $registerLanguages): string {
 		if (empty($registerLanguages) === true) {
 			return $this->preferredLanguage;
@@ -330,6 +343,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AcceptLanguageHeader is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public static function parseAcceptLanguageHeader(string $headerValue): array {
 		return AcceptLanguageHeader::ranked(headerValue: $headerValue);
 	}//end parseAcceptLanguageHeader()

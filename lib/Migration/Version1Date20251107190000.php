@@ -44,6 +44,7 @@ class Version1Date20251107190000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The modified schema or null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -86,6 +87,7 @@ class Version1Date20251107190000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info(message: '✅ Migration complete - is_default column removed from organisations table');
 		$output->info(message: '   Default organisation is now managed via configuration');

@@ -72,6 +72,7 @@ class SearchIndexRebuildJob extends RecordedQueuedJob {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		$pass   = new SearchIndexPass(apply: true, progress: null);
 		$report = $this->index->rebuild(registerId: self::registerIdOf(argument: $argument), pass: $pass);

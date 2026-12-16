@@ -57,6 +57,7 @@ class Version1Date20261114200000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

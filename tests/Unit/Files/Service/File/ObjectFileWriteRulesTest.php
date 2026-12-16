@@ -38,6 +38,7 @@ use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\FileChangeScope;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
+use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
@@ -128,7 +129,7 @@ final class ObjectFileWriteRulesTest extends TestCase {
 				fileOwners: $this->owners(object: $object),
 				objectFileAccess: $access
 			),
-			logger: $this->createMock(LoggerInterface::class)
+			context: new ManualEntityContext(logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end service()
 
@@ -201,4 +202,27 @@ final class ObjectFileWriteRulesTest extends TestCase {
 		self::assertNull($scope->mayAddBeside(fileId: self::FILE_ID));
 		self::assertTrue($this->caller($scope)->objectAllowsAddingBeside(fileId: self::FILE_ID));
 	}//end testAFileOfNoObjectKeepsTheCallersOwnAccess()
+
+	public function testAnOwnerLookupThatFailsRefusesAddingBeside(): void {
+		$lookup = $this->createMock(ManagedFileOwnerLookup::class);
+		$lookup->method('find')->willThrowException(new \RuntimeException('database gone'));
+		$access = $this->access(read: true, update: true, addFiles: true);
+		$access->expects(self::never())->method('mayChangeFiles');
+		$scope = new FileChangeScope(fileOwners: new ReviewPolicyFileOwners(rootFolder: $this->root(), owners: $lookup), objectFileAccess: $access);
+
+		self::assertFalse($scope->mayAddBeside(fileId: self::FILE_ID));
+		self::assertFalse($this->caller($scope)->objectAllowsAddingBeside(fileId: self::FILE_ID));
+	}//end testAnOwnerLookupThatFailsRefusesAddingBeside()
+	public function testChangingAnObjectFileFollowsTheObjectsRuleNotTheCallersTree(): void {
+		$may = fn (bool $addFiles): bool => $this->caller(
+			new FileChangeScope(
+				fileOwners: $this->owners(object: new ObjectEntity()),
+				objectFileAccess: $this->access(read: true, update: $addFiles, addFiles: $addFiles)
+			)
+		)->mayChange(fileId: self::FILE_ID);
+
+		// The caller's own tree holds nothing, so only the object's verdict can say yes.
+		self::assertTrue($may(true));
+		self::assertFalse($may(false));
+	}//end testChangingAnObjectFileFollowsTheObjectsRuleNotTheCallersTree()
 }//end class

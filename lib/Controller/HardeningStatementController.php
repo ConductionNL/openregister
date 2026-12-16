@@ -106,7 +106,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @return JSONResponse The statement, or an empty answer when none is published.
 	 *
-	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
@@ -135,7 +135,7 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @return JSONResponse The acceptance as recorded, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|401, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|401, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
@@ -169,11 +169,14 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @return JSONResponse The statement now in force, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|403, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function publishStatement(): JSONResponse {
 		try {
@@ -221,11 +224,14 @@ class HardeningStatementController extends Controller {
 	 *
 	 * @return JSONResponse The empty statement, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|403, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|403, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
 	 *
 	 * @contract tests/Unit/Controller/HardeningControllerTest.php
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function withdrawStatement(): JSONResponse {
 		try {

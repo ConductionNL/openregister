@@ -49,6 +49,7 @@ class ActiveOrganisationReader implements ActiveOrganisationReaderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
+	#[\Override]
 	public function activeOrganisationUuid(): ?string {
 		$uuid = $this->organisationService->getActiveOrganisation()?->getUuid();
 		if ($uuid === null || trim((string) $uuid) === '') {
@@ -65,6 +66,7 @@ class ActiveOrganisationReader implements ActiveOrganisationReaderInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
+	#[\Override]
 	public function memberOrganisationUuids(): array {
 		$uuids = [];
 		foreach ($this->organisationService->getUserOrganisations() as $organisation) {

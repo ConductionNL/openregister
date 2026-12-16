@@ -89,11 +89,15 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
- * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
+ * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PublishedDigestTest extends TestCase {
 	use RecordingQueryBuilderTrait;

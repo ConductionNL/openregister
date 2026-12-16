@@ -48,32 +48,48 @@ test.describe('a task in the top-bar search', () => {
 		})
 
 		const schema = await admin.post(`${API}/schemas`, {
-			data: { title: `Task search ${RUN}`, slug: `tasksearch${RUN}`, properties: { title: { type: 'string' } } },
+			data: {
+				title: `Task search ${RUN}`,
+				slug: `tasksearch${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), await schema.text()).toBe(true)
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Task search ${RUN}`, slug: `tasksearchregister${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Task search ${RUN}`,
+				slug: `tasksearchregister${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: 'Bouwvergunning Dorpsstraat 1' } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: 'Bouwvergunning Dorpsstraat 1' },
+		})
 		expect(record.status(), await record.text()).toBe(201)
 		caseUuid = (await record.json())['@self'].id
 
-		const task = await admin.post(`${API}/flow-tasks`, { data: { title: TITLE, objectUuid: caseUuid, assignee: ADMIN } })
+		const task = await admin.post(`${API}/flow-tasks`, {
+			data: { title: TITLE, objectUuid: caseUuid, assignee: ADMIN },
+		})
 		expect(task.status(), await task.text()).toBe(201)
 		taskUuid = (await task.json()).uuid
 	})
 
 	test.afterAll(async () => {
 		if (taskUuid !== undefined) {
-			await admin.post(`${API}/flow-tasks/${taskUuid}/cancel`, { data: { reason: 'e2e teardown' } })
+			await admin.post(`${API}/flow-tasks/${taskUuid}/cancel`, {
+				data: { reason: 'e2e teardown' },
+			})
 		}
 		if (caseUuid !== undefined) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${caseUuid}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${caseUuid}`,
+			)
 			await admin.delete(`${API}/deleted/${caseUuid}?force=true`)
 		}
 		if (registerId !== undefined) {
@@ -85,7 +101,9 @@ test.describe('a task in the top-bar search', () => {
 		await admin.dispose()
 	})
 
-	test('the signed-in user finds the task by its title and opens it', async ({ page }) => {
+	test('the signed-in user finds the task by its title and opens it', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/')
 
 		// Nextcloud's header search: the button opens the unified search dialog.
@@ -94,12 +112,16 @@ test.describe('a task in the top-bar search', () => {
 		await expect(box).toBeVisible()
 		await box.fill(RUN)
 
-		const hit = page.locator(`a[href*="/apps/openregister/flow-tasks/${taskUuid}"]`).first()
+		const hit = page
+			.locator(`a[href*="/apps/openregister/flow-tasks/${taskUuid}"]`)
+			.first()
 		await expect(hit).toBeVisible({ timeout: 30_000 })
 		await expect(hit).toContainText(TITLE)
 
 		await hit.click()
 		await expect(page).toHaveURL(new RegExp(taskUuid))
-		await expect(page.getByRole('heading', { name: TITLE })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByRole('heading', { name: TITLE })).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 })

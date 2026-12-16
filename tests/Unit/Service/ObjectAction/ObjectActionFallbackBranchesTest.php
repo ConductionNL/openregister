@@ -35,6 +35,12 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSelfAssign;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionStepsFlow;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionTarget;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
+use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
+use OCA\OpenRegister\Service\Object\ObjectWrites;
+use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
+use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -66,7 +72,7 @@ class ObjectActionFallbackBranchesTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 
-		return [new ObjectActionSelfAssign($objects, $session), $objects];
+		return [new ObjectActionSelfAssign($objects, $session, $this->writes()), $objects];
 	}//end selfAssign()
 
 	public function testASelfAssignWithNobodySignedInWritesNothing(): void {
@@ -155,4 +161,19 @@ class ObjectActionFallbackBranchesTest extends TestCase {
 	public function testAFlowNameTheSchemaDoesNotDeclareIsHandedOnAsNamed(): void {
 		$this->assertSame('close-and-notify', $this->startedFlowFor(null));
 	}//end testAFlowNameTheSchemaDoesNotDeclareIsHandedOnAsNamed()
+
+	/**
+	 * The Core writer port as Core builds it, so the empty-property claim is the real one.
+	 *
+	 * @return ObjectWrites
+	 */
+	private function writes(): ObjectWrites {
+		return new ObjectWrites(
+			$this->createMock(MagicObjectWriterInterface::class),
+			$this->createMock(SaveObjectWriterInterface::class),
+			$this->createMock(ObjectValidatorInterface::class),
+			$this->createMock(RunLockReleaseInterface::class),
+			$this->createMock(MasterRecomputeInterface::class)
+		);
+	}//end writes()
 }//end class

@@ -253,7 +253,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 */
 	private function freshSlug(ObjectSlugWrite $write): string|null {
 		$candidate = $this->clientCandidate(clientSlug: $write->clientSlug)
-			?? $this->candidate(objectData: $write->entity->getObject() ?? [], schema: $write->scope->schema);
+			?? $this->candidate(objectData: $write->entity->getObject(), schema: $write->scope->schema);
 		if ($candidate === null) {
 			return null;
 		}
@@ -317,6 +317,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function slugForRestore(ObjectEntity $entity, RegisterSchema $table): string|null {
 		$scope = new ObjectSlugScope(register: $table->register, schema: $table->schema);
 		return $this->slugAtTarget(write: new ObjectSlugWrite(entity: $entity, scope: $scope, clientSlug: null, path: 'restore'));
@@ -339,6 +340,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function slugForMove(ObjectEntity $entity, RegisterSchema $table): string|null {
 		$scope = new ObjectSlugScope(register: $table->register, schema: $table->schema);
 		return $this->slugAtTarget(write: new ObjectSlugWrite(entity: $entity, scope: $scope, clientSlug: null, path: 'move'));

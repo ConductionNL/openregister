@@ -275,6 +275,44 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertTrue($data['success']);
 	}
 
+	/**
+	 * The whole-list export answers the file inline: content, filename, contentType and size, in that order,
+	 * and a size of 0 when the content is not a string.
+	 *
+	 * @return void
+	 */
+	public function testTheWholeListExportAnswersTheFileFieldsInOrder(): void {
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getParam')
+			->willReturnMap([
+				['format', 'csv', 'csv'],
+				['includeChanges', true, true],
+				['includeMetadata', false, false],
+			]);
+		$this->logService->method('exportLogs')->willReturnOnConsecutiveCalls(
+			['content' => 'csv-content', 'filename' => 'export.csv', 'contentType' => 'text/csv'],
+			['content' => null, 'filename' => 'empty.csv', 'contentType' => 'text/csv']
+		);
+
+		$this->assertSame(
+			['success' => true, 'data' => ['content' => 'csv-content', 'filename' => 'export.csv', 'contentType' => 'text/csv', 'size' => 11]],
+			$this->controller->export()->getData()
+		);
+		$this->assertSame(0, $this->controller->export()->getData()['data']['size']);
+	}
+
+	/**
+	 * Request parameters that steer paging, routing or the category never reach the list as filters.
+	 *
+	 * @return void
+	 */
+	public function testSystemParametersAreNotFilters(): void {
+		$method = new \ReflectionMethod($this->controller, 'buildFiltersFromParams');
+		$params = ['_limit' => 5, 'page' => 2, 'action' => 'update', 'cursor' => 'x', 'category' => 'domain', 'user' => 'anna', 0 => 'zero'];
+
+		$this->assertSame(['action' => 'update', 'user' => 'anna', 0 => 'zero'], $method->invoke($this->controller, $params));
+	}
+
 	public function testExportInvalidFormat(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->request->method('getParam')
@@ -645,34 +683,12 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
-	public function testClearAllSuccess(): void {
-		$this->auditTrailMapper->method('clearAllLogs')->willReturn(true);
-
+	public function testClearAllIsRefusedWith405(): void {
+		// #1774: the audit trail is never cleared, like destroy() and destroyMultiple().
 		$result = $this->controller->clearAll();
 
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertTrue($data['success']);
-	}
-
-	public function testClearAllNoExpired(): void {
-		$this->auditTrailMapper->method('clearAllLogs')->willReturn(false);
-
-		$result = $this->controller->clearAll();
-
-		$this->assertEquals(200, $result->getStatus());
-		$data = $result->getData();
-		$this->assertTrue($data['success']);
-	}
-
-	public function testClearAllException(): void {
-		$this->auditTrailMapper->method('clearAllLogs')
-			->willThrowException(new \Exception('Clear failed'));
-
-		$result = $this->controller->clearAll();
-
-		$this->assertEquals(500, $result->getStatus());
-		$this->assertSame(['error' => 'Internal server error'], $result->getData());
+		$this->assertEquals(405, $result->getStatus());
+		$this->assertSame(['error' => 'Audit trail entries cannot be deleted'], $result->getData());
 	}
 
 	public function testDestroyMultipleWithArrayIds(): void {
@@ -754,7 +770,7 @@ class AuditTrailControllerTest extends TestCase {
 		$result = $controller->index();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		$this->assertStringContainsString('for administrators and the auditor group', $result->getData()['error']);
 	}
 
 	public function testStatisticsReturns401WhenAnonymous(): void {
@@ -870,17 +886,17 @@ class AuditTrailControllerTest extends TestCase {
 	}
 
 	/**
-	 * Wiping the whole audit trail is admin-only: anonymous is 401, a member 403, and nothing is cleared.
+	 * Nobody clears the audit trail: anonymous, a member and an admin all get 405 (#1774).
 	 *
 	 * @return void
 	 */
-	public function testClearAllIsRefusedToAnonymousAndNonAdminWithoutClearing(): void {
+	public function testClearAllIsRefusedToEveryCaller(): void {
 		$bob = $this->createMock(IUser::class);
 		$bob->method('getUID')->willReturn('bob');
-		$this->auditTrailMapper->expects($this->never())->method('clearAllLogs');
 
-		$this->assertSame(401, $this->makeControllerWithUser(null, false)->clearAll()->getStatus());
-		$this->assertSame(403, $this->makeControllerWithUser($bob, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser(null, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser($bob, false)->clearAll()->getStatus());
+		$this->assertSame(405, $this->makeControllerWithUser($bob, true)->clearAll()->getStatus());
 	}
 
 	/**
@@ -964,6 +980,8 @@ class AuditTrailControllerTest extends TestCase {
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(2, $response->getData()['data']['rows']);
+		$this->assertSame(['content', 'filename', 'contentType', 'size', 'rows'], array_keys($response->getData()['data']));
+		$this->assertSame(strlen("id,hash,previousHash\n"), $response->getData()['data']['size']);
 	}
 
 	/**

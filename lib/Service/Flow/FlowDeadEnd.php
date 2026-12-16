@@ -114,6 +114,7 @@ class FlowDeadEnd extends RuntimeException implements FlowDeadEndInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function getNodeIds(): array {
 		return $this->nodeIds;
 	}//end getNodeIds()

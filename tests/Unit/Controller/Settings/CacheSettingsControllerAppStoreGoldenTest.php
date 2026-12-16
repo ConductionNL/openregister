@@ -35,6 +35,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Controller\Settings\CacheSettingsController
  * @uses \OCA\OpenRegister\Controller\Support\CacheSettingsControllerServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CacheSettingsControllerAppStoreGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/cache-appstore-golden.json';

@@ -45,7 +45,10 @@ const PROPERTIES = {
 }
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -73,7 +76,9 @@ test.describe('a version restored through the save path', () => {
 		const res = await admin.get(`${record()}/audit-trails?_limit=200`)
 		expect(res.ok(), `audit read failed: ${await res.text()}`).toBeTruthy()
 
-		return ((await res.json()).results as Array<Record<string, any>>).filter((entry) => entry.action !== 'read')
+		return ((await res.json()).results as Array<Record<string, any>>).filter(
+			(entry) => entry.action !== 'read',
+		)
 	}
 
 	test.beforeAll(async () => {
@@ -93,14 +98,26 @@ test.describe('a version restored through the save path', () => {
 		schemaId = String((await sch.json()).id)
 
 		const attach = await admin.put(`${API}/registers/${registerId}`, {
-			data: { title: `e2e revert register ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `e2e revert register ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 
-		const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
-			data: { naam: 'Contract 7', bedrag: 100 },
-		})
-		expect(created.ok(), `object create failed: ${await created.text()}`).toBeTruthy()
+		const created = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{
+				data: { naam: 'Contract 7', bedrag: 100 },
+			},
+		)
+		expect(
+			created.ok(),
+			`object create failed: ${await created.text()}`,
+		).toBeTruthy()
 		const body = await created.json()
 		uuid = String(body['@self'].id)
 		firstVersion = String(body['@self'].version)
@@ -128,17 +145,27 @@ test.describe('a version restored through the save path', () => {
 			const res = await admin.put(record(), { data })
 			expect(res.ok(), `edit failed: ${await res.text()}`).toBeTruthy()
 		}
-		const beforeRevert = String((await (await admin.get(record())).json())['@self'].version)
+		const beforeRevert = String(
+			(await (await admin.get(record())).json())['@self'].version,
+		)
 		expect(beforeRevert).not.toBe(firstVersion)
 
-		const reverted = await admin.post(`${record()}/revert`, { data: { version: firstVersion } })
+		const reverted = await admin.post(`${record()}/revert`, {
+			data: { version: firstVersion },
+		})
 		expect(reverted.status(), await reverted.text()).toBe(200)
 
 		const now = await (await admin.get(record())).json()
 		expect(now.naam).toBe('Contract 7')
 		expect(now.bedrag).toBe(100)
-		expect(now.einddatum ?? null, 'a value the first version did not have is gone').toBeNull()
-		expect(String(now['@self'].version), 'the restore is a new version').not.toBe(beforeRevert)
+		expect(
+			now.einddatum ?? null,
+			'a value the first version did not have is gone',
+		).toBeNull()
+		expect(
+			String(now['@self'].version),
+			'the restore is a new version',
+		).not.toBe(beforeRevert)
 		expect(String(now['@self'].version)).not.toBe(firstVersion)
 
 		const history = await writes()
@@ -163,18 +190,25 @@ test.describe('a version restored through the save path', () => {
 				acknowledgeBreaking: true,
 			},
 		})
-		expect(tightened.ok(), `schema update failed: ${await tightened.text()}`).toBeTruthy()
+		expect(
+			tightened.ok(),
+			`schema update failed: ${await tightened.text()}`,
+		).toBeTruthy()
 
 		const before = await (await admin.get(record())).json()
 		const writesBefore = (await writes()).length
 
-		const refused = await admin.post(`${record()}/revert`, { data: { version: firstVersion } })
+		const refused = await admin.post(`${record()}/revert`, {
+			data: { version: firstVersion },
+		})
 		expect(refused.status(), await refused.text()).toBe(422)
 		expect(await refused.text()).toContain('einddatum')
 
 		const after = await (await admin.get(record())).json()
 		expect(after['@self'].version).toBe(before['@self'].version)
 		expect(after.naam).toBe(before.naam)
-		expect((await writes()).length, 'the refused restore wrote no entry').toBe(writesBefore)
+		expect((await writes()).length, 'the refused restore wrote no entry').toBe(
+			writesBefore,
+		)
 	})
 })

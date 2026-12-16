@@ -72,6 +72,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Search\TokenizeRun
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchSql
  */
 final class MagicSearchDutchTest extends TestCase {
 

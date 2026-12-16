@@ -55,6 +55,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openconnector-http:' . $this->sourceId;
 	}//end getId()
@@ -64,6 +65,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'OpenConnector source ' . $this->sourceId;
 	}//end getLabel()
@@ -73,6 +75,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Web';
 	}//end getIcon()
@@ -82,6 +85,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getRequiredApp(): string {
 		return 'openconnector';
 	}//end getRequiredApp()
@@ -91,6 +95,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'external';
 	}//end getStorageStrategy()
@@ -100,6 +105,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getOpenConnectorSource(): string {
 		return $this->sourceId;
 	}//end getOpenConnectorSource()
@@ -109,6 +115,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()

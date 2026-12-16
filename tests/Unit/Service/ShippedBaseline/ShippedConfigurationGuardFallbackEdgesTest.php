@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -50,6 +50,16 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\PartReset
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeRun
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
+ * @uses \OCA\OpenRegister\Service\ShippedBaseline\ResetRequest
  */
 class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 
@@ -133,6 +143,27 @@ class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 		$this->guard()->recordAcceptedConflict(
 			slug: 'zaak',
 			accepted: new PartReset(path: 'authorization', from: ['read' => ['beheer']], to: ['read' => ['public']])
+		);
+	}
+
+	public function testAGuardThatCannotRunAnswersInFullAndLogsWhy(): void {
+		$this->store->method('read')->willThrowException(new RuntimeException('baseline store down'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'[ShippedConfigurationGuard] zaak: guard skipped, importing unguarded but keeping the instance authorization: baseline store down'
+		);
+		$incoming = ['title' => 'Zaak', 'properties' => ['naam' => ['type' => 'string']]];
+
+		$result = $this->guard()->guardUpgrade(
+			upgrade: new SchemaUpgrade(
+				slug: 'zaak',
+				live: ['title' => 'Zaak'],
+				incoming: new ShippedDefinition(definition: $incoming, app: 'dossiq', appVersion: '1.3.0')
+			)
+		);
+
+		$this->assertSame(
+			['definition' => $incoming, 'baseline' => null, 'guarded' => false, 'applied' => [], 'preserved' => [], 'conflicts' => []],
+			$result
 		);
 	}
 }

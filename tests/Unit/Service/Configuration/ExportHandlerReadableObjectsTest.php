@@ -29,8 +29,11 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
+use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
 use OCA\OpenRegister\Service\Configuration\ReadableExportObjects;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -93,7 +96,7 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($isAdmin);
-		$properties = $this->createMock(PropertyRbacHandler::class);
+		$properties = $this->createMock(PropertyAccessInterface::class);
 		$properties->method('filterReadableProperties')->willReturnCallback(
 			static function (Schema $schema, array $object): array {
 				unset($object['salary'], $object['apiToken']);
@@ -102,13 +105,16 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 		);
 
 		$handler = new ExportHandler(
-			schemaMapper: $schemaMapper,
-			registerMapper: $registerMapper,
-			objectEntityMapper: $objects,
-			configurationMapper: $this->createMock(ConfigurationMapper::class),
+			mappers: new ExportHandlerMappers(
+				schemas: $schemaMapper,
+				registers: $registerMapper,
+				objects: $objects,
+				configurations: $this->createMock(ConfigurationMapper::class)
+			),
 			mappingMapper: $this->createMock(MappingMapper::class),
+			flowTransfer: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class),
 			logger: new NullLogger(),
-			readableObjects: new ReadableExportObjects(properties: $properties, userSession: $session, groupManager: $groups)
+			readableObjects: new ReadableExportObjects(properties: $properties, userSession: $session, groupManager: $groups, reveal: self::maskingReveal())
 		);
 
 		return $handler->exportConfig(input: $register, includeObjects: true)['components']['objects'];
@@ -138,4 +144,33 @@ class ExportHandlerReadableObjectsTest extends TestCase {
 
 		$this->assertSame(5000, $exported[0]['salary']);
 	}//end testARunWithoutASignedInUserExportsTheStoredObjects()
+
+	/**
+	 * A RevealInterface that masks with the explicit-reveal rules ExplicitReveal applies and grants nothing.
+	 *
+	 * @return RevealInterface
+	 */
+	private static function maskingReveal(): RevealInterface {
+		return new class implements RevealInterface {
+			public static function maskAll(?Schema $schema, array $object): array {
+				return ExplicitRevealRules::maskAll(schema: $schema, object: $object);
+			}
+
+			public static function explicitProperties(?Schema $schema): array {
+				return ExplicitRevealRules::explicitProperties(schema: $schema);
+			}
+
+			public static function maskChanges(?Schema $schema, array $changed): array {
+				return ExplicitRevealRules::maskChanges(schema: $schema, changed: $changed);
+			}
+
+			public function isGranted(array $objectIds, string $property): bool {
+				return false;
+			}
+
+			public function trustedDuring(callable $operation): mixed {
+				return $operation();
+			}
+		};
+	}//end maskingReveal()
 }//end class

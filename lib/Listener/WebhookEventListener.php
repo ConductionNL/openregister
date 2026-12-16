@@ -65,6 +65,7 @@ use OCA\OpenRegister\Event\ViewCreatedEvent;
 use OCA\OpenRegister\Event\ViewDeletedEvent;
 use OCA\OpenRegister\Event\ViewUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Service\WebhookService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -77,7 +78,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class WebhookEventListener implements IEventListener, AppEventWebhookListenerInterface {
+class WebhookEventListener implements IEventListener, AppEventWebhookListenerInterface, WebhookDeliveryListenerInterface {
 
 	/**
 	 * Events whose payload is one serialised entity: event class => [objectType, action, getter].
@@ -169,7 +170,10 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#requirement-test-all-backgroundjob-command-cron-and-listener-classes
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$eventClass = get_class($event);
 
@@ -187,9 +191,36 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 
 		$this->logProcessing(eventClass: $eventClass);
 
-		// Dispatch to webhook service.
-		$this->webhookService->dispatchEvent(eventName: $eventClass, payload: $payload);
+		// Dispatch to webhook service. A failure there is logged, never thrown:
+		// it must not stop the other listeners or fail the write that fired the event.
+		try {
+			$this->webhookService->dispatchEvent(eventName: $eventClass, payload: $payload);
+		} catch (\Exception $failure) {
+			$this->logDispatchFailure(eventClass: $eventClass, failure: $failure);
+		}
 	}//end handle()
+
+	/**
+	 * Log a webhook dispatch that failed.
+	 *
+	 * @param string     $eventClass The event class.
+	 * @param \Exception $failure    What the webhook service threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
+	 */
+	private function logDispatchFailure(string $eventClass, \Exception $failure): void {
+		$this->logger->error(
+			message: '[WebhookEventListener] Dispatching the event to the webhooks failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'event' => $eventClass,
+				'error' => $failure->getMessage(),
+			]
+		);
+	}//end logDispatchFailure()
 
 	/**
 	 * Log an event no payload could be extracted from.

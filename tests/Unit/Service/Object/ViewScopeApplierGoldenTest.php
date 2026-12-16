@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\ViewScopeRun
  * @uses   \OCA\OpenRegister\Search\Db\View
  * @uses   \OCA\OpenRegister\Search\Service\StoredViewQueries
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ViewScopeApplierGoldenTest extends TestCase {
 	/**

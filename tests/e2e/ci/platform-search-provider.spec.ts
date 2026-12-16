@@ -39,24 +39,39 @@ test.describe.configure({ mode: 'serial' })
 
 test.describe('each claiming app is its own search identity', () => {
 	let admin: APIRequestContext
-	const made: Array<{ kind: 'registers' | 'schemas', id: string }> = []
+	const made: Array<{ kind: 'registers' | 'schemas'; id: string }> = []
 	const objects: Array<[string, string, string]> = []
 
 	async function search(provider?: string): Promise<string[]> {
-		const params = new URLSearchParams({ term: WORD, format: 'json', limit: '50' })
+		const params = new URLSearchParams({
+			term: WORD,
+			format: 'json',
+			limit: '50',
+		})
 		if (provider !== undefined) {
 			params.set('provider', provider)
 		}
-		const res = await admin.get(`/ocs/v2.php/search/providers/openregister_objects/search?${params}`)
+		const res = await admin.get(
+			`/ocs/v2.php/search/providers/openregister_objects/search?${params}`,
+		)
 		expect(res.ok(), await res.text()).toBeTruthy()
 
-		return ((await res.json()).ocs.data.entries as Array<{ title: string }>).map((entry) => entry.title)
+		return ((await res.json()).ocs.data.entries as Array<{ title: string }>).map(
+			(entry) => entry.title,
+		)
 	}
 
 	/** The id of the register or schema with this slug, created when absent. */
-	async function ensure(kind: 'registers' | 'schemas', slug: string, data: Record<string, unknown>): Promise<string> {
+	async function ensure(
+		kind: 'registers' | 'schemas',
+		slug: string,
+		data: Record<string, unknown>,
+	): Promise<string> {
 		const list = await admin.get(`${API}/${kind}?_limit=500`)
-		const rows = ((await list.json()).results ?? []) as Array<{ id: number, slug: string }>
+		const rows = ((await list.json()).results ?? []) as Array<{
+			id: number
+			slug: string
+		}>
 		const found = rows.find((row) => row.slug === slug)
 		if (found !== undefined) {
 			return String(found.id)
@@ -80,10 +95,17 @@ test.describe('each claiming app is its own search identity', () => {
 			},
 		})
 
-		const apps = await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
-		const enabled = apps.ok() ? ((await apps.json()).ocs?.data?.apps ?? []) as string[] : []
+		const apps = await admin.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		)
+		const enabled = apps.ok()
+			? (((await apps.json()).ocs?.data?.apps ?? []) as string[])
+			: []
 		const missing = APPS.map(appId).filter((id) => !enabled.includes(id))
-		test.skip(missing.length > 0, `${missing.join(', ')} not enabled; see tests/e2e/ci/search-claim-*-stand-in/`)
+		test.skip(
+			missing.length > 0,
+			`${missing.join(', ')} not enabled; see tests/e2e/ci/search-claim-*-stand-in/`,
+		)
 
 		for (const n of APPS) {
 			const schemaId = await ensure('schemas', `e2e-search-${n}-record`, {
@@ -94,10 +116,20 @@ test.describe('each claiming app is its own search identity', () => {
 				title: `e2e search ${n}`,
 				schemas: [Number(schemaId)],
 			})
-			const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `${WORD} ${n}` } })
-			expect(res.ok(), `object create failed: ${await res.text()}`).toBeTruthy()
+			const res = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { title: `${WORD} ${n}` } },
+			)
+			expect(
+				res.ok(),
+				`object create failed: ${await res.text()}`,
+			).toBeTruthy()
 			const body = await res.json()
-			objects.push([registerId, schemaId, String(body['@self']?.id ?? body.id)])
+			objects.push([
+				registerId,
+				schemaId,
+				String(body['@self']?.id ?? body.id),
+			])
 		}
 	})
 
@@ -114,8 +146,16 @@ test.describe('each claiming app is its own search identity', () => {
 		const res = await admin.get('/ocs/v2.php/cloud/capabilities?format=json')
 		const search = (await res.json()).ocs.data.capabilities.openregister.search
 		expect(search.providerFilter).toBe('provider')
-		const ids = (search.providers as Array<{ id: string }>).map((provider) => provider.id)
-		expect(ids).toEqual(expect.arrayContaining(['openregister', appId('first'), appId('second')]))
+		const ids = (search.providers as Array<{ id: string }>).map(
+			(provider) => provider.id,
+		)
+		expect(ids).toEqual(
+			expect.arrayContaining([
+				'openregister',
+				appId('first'),
+				appId('second'),
+			]),
+		)
 	})
 
 	test('without a provider the search finds both apps', async () => {

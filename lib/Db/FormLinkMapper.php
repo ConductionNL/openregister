@@ -59,6 +59,7 @@ class FormLinkMapper extends QBMapper implements FormLinkMapperInterface {
 	 *
 	 * @return FormLink|null
 	 */
+	#[\Override]
 	public function findFormLink(string $objectUuid, int $formId): ?FormLink {
 		$key = (new LinkColumn(name: 'form_id', value: $formId))
 			->also(column: new LinkColumn(name: 'submission_id', value: null));
@@ -74,6 +75,7 @@ class FormLinkMapper extends QBMapper implements FormLinkMapperInterface {
 	 *
 	 * @return FormLink|null
 	 */
+	#[\Override]
 	public function findSubmissionLink(string $objectUuid, FormSubmissionRef $submission): ?FormLink {
 		$key = (new LinkColumn(name: 'form_id', value: $submission->formId))
 			->also(column: new LinkColumn(name: 'submission_id', value: $submission->submissionId));
@@ -106,6 +108,7 @@ class FormLinkMapper extends QBMapper implements FormLinkMapperInterface {
 	 *
 	 * @return integer Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndForm(string $objectUuid, int $formId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'form_id', value: $formId));
 	}//end deleteByObjectAndForm()

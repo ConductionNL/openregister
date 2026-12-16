@@ -19,6 +19,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * The audit report file: an Excel or ODS workbook with an entries sheet and a summary sheet, or CSV
  * with the entries only.
@@ -26,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
 #[CoversClass(AuditReportFile::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AuditReportFileTest extends TestCase {
 
 	/**

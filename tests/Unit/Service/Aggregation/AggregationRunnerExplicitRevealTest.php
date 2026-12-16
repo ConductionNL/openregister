@@ -89,6 +89,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Aggregation\AggregationPresentation
  * @uses \OCA\OpenRegister\Service\Aggregation\AggregationSources
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AggregationRunnerExplicitRevealTest extends TestCase {
 

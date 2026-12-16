@@ -33,8 +33,9 @@ use OCA\OpenRegister\Db\Schema as RegisterSchema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectTypes;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaCaller;
+use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\RegisterQualifiedNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaEntryFields;
-use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCP\IUserSession;
 
@@ -60,9 +61,9 @@ class SchemaGenerator {
 	/**
 	 * Resolver instance for wiring real resolvers.
 	 *
-	 * @var GraphQLResolver|null
+	 * @var GraphQLObjectResolverInterface|null
 	 */
-	private ?GraphQLResolver $resolver = null;
+	private ?GraphQLObjectResolverInterface $resolver = null;
 
 	/**
 	 * Constructor.
@@ -70,24 +71,26 @@ class SchemaGenerator {
 	 * @param SchemaMapperInterface $schemaMapper Schema mapper
 	 * @param IUserSession $userSession The session that says who is asking
 	 * @param PropertyRbacHandlerInterface $propertyRbac Decides which properties that caller may read
+	 * @param RegisterQualifiedNames|null $qualifiedNames Names a schema whose slug another schema shares by its register
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly IUserSession $userSession,
 		private readonly PropertyRbacHandlerInterface $propertyRbac,
+		private readonly ?RegisterQualifiedNames $qualifiedNames=null,
 	) {
 	}//end __construct()
 
 	/**
 	 * Set the resolver for wiring real resolvers into the schema.
 	 *
-	 * @param GraphQLResolver $resolver The resolver
+	 * @param GraphQLObjectResolverInterface $resolver The resolver
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
-	public function setResolver(GraphQLResolver $resolver): void {
+	public function setResolver(GraphQLObjectResolverInterface $resolver): void {
 		$this->resolver = $resolver;
 
 	}//end setResolver()
@@ -104,8 +107,9 @@ class SchemaGenerator {
 		$this->objectTypes = new ObjectTypes(schemas: $schemas, caller: $this->caller());
 
 		$entryFields = new SchemaEntryFields(typeMapper: $this->objectTypes->typeMapper(), resolver: $this->resolver);
-		foreach ($schemas as $schema) {
-			$entryFields->add(entry: $this->objectTypes->entryFor(schema: $schema));
+		$entries = array_map(fn (RegisterSchema $schema) => $this->objectTypes->entryFor(schema: $schema), array_values($schemas));
+		foreach (($this->qualifiedNames ?? new RegisterQualifiedNames())->entries(entries: $entries) as $entry) {
+			$entryFields->add(entry: $entry);
 		}
 
 		$queryFields = $entryFields->queryFields();

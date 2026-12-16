@@ -12,8 +12,14 @@ import { tableText } from '../../../tests/unit/support/tableGolden.js'
  * @copyright 2026 Conduction B.V.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(() => Promise.reject(new Error('offline'))) } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => path }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(() => Promise.reject(new Error('offline'))) },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => path,
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	t: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
@@ -23,12 +29,15 @@ jest.mock('@nextcloud/l10n', () => ({
 	getCanonicalLocale: () => 'en-GB',
 	getLanguage: () => 'en',
 }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 jest.mock('@conduction/nextcloud-vue', () => {
 	const { h } = jest.requireActual('vue')
 	return {
 		__esModule: true,
-		CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js').CnDataTableStub,
+		CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js')
+			.CnDataTableStub,
 		CnStatusBadge: {
 			name: 'CnStatusBadge',
 			props: ['label', 'variant'],
@@ -38,16 +47,46 @@ jest.mock('@conduction/nextcloud-vue', () => {
 		},
 	}
 })
-jest.mock('vue-material-design-icons/SitemapOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('vue-material-design-icons/SitemapOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 
-const FLOW = { id: 'flow-1', uuid: 'flow-1', name: 'Enquiry', enabled: true, lifecycleStatus: 'published', nodes: [], edges: [] }
+const FLOW = {
+	id: 'flow-1',
+	uuid: 'flow-1',
+	name: 'Enquiry',
+	enabled: true,
+	lifecycleStatus: 'published',
+	nodes: [],
+	edges: [],
+}
 const VERSIONS = [
-	{ id: 1, version: 1, semver: '1.0.0', status: 'published', publishedAt: '2026-11-01T10:00:00Z', publishedBy: 'admin' },
+	{
+		id: 1,
+		version: 1,
+		semver: '1.0.0',
+		status: 'published',
+		publishedAt: '2026-11-01T10:00:00Z',
+		publishedBy: 'admin',
+	},
 	{ id: 2, version: 2, status: 'draft' },
 ]
 const RUNS = [
-	{ uuid: 'run-1', status: 'failed', created: '2026-11-02T10:00:00Z', subjectUuid: 'e2236ef7-0000-4000-8000-000000000000', error: 'Boom', flowVersion: 1 },
-	{ uuid: 'run-2', status: 'completed', created: '2026-11-01T09:00:00Z', flowVersion: 2 },
+	{
+		uuid: 'run-1',
+		status: 'failed',
+		created: '2026-11-02T10:00:00Z',
+		subjectUuid: 'e2236ef7-0000-4000-8000-000000000000',
+		error: 'Boom',
+		flowVersion: 1,
+	},
+	{
+		uuid: 'run-2',
+		status: 'completed',
+		created: '2026-11-01T09:00:00Z',
+		flowVersion: 2,
+	},
 ]
 
 /**
@@ -60,9 +99,19 @@ async function mounted(state) {
 	const wrapper = mount(FlowOverview, {
 		props: { id: 'flow-1' },
 		global: {
-			stubs: { 'router-link': { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' } },
+			stubs: {
+				'router-link': {
+					props: ['to'],
+					template: '<a :data-to="JSON.stringify(to)"><slot /></a>',
+				},
+			},
 			mocks: { $router: { push: jest.fn() } },
-			config: { globalProperties: { t: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}` } },
+			config: {
+				globalProperties: {
+					t: (app, text, vars) =>
+						`t:${text}${vars ? JSON.stringify(vars) : ''}`,
+				},
+			},
 		},
 	})
 	await flushPromises()
@@ -74,9 +123,14 @@ describe('FlowOverview tables', () => {
 	// The golden pins UTC wall-clock times whatever timezone the machine runs in.
 	beforeEach(() => {
 		const toLocaleString = Date.prototype.toLocaleString
-		jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(function(locale, options) {
-			return toLocaleString.call(this, locale, { ...options, timeZone: 'UTC' })
-		})
+		jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(
+			function (locale, options) {
+				return toLocaleString.call(this, locale, {
+					...options,
+					timeZone: 'UTC',
+				})
+			},
+		)
 	})
 
 	afterEach(() => {
@@ -87,21 +141,30 @@ describe('FlowOverview tables', () => {
 		const wrapper = await mounted({ versions: VERSIONS, runs: RUNS })
 		expect(tableText(wrapper)).toMatchSnapshot()
 		const runs = wrapper.find('[data-testid="flow-overview-runs"]')
-		expect(runs.findAll('a').map((a) => a.attributes('data-to'))).toMatchSnapshot()
+		expect(
+			runs.findAll('a').map((a) => a.attributes('data-to')),
+		).toMatchSnapshot()
 		expect(runs.find('.mono').attributes('title')).toBe(RUNS[0].subjectUuid)
 	})
 
 	it('lets the published and stopped-at cells wrap', async () => {
 		const wrapper = await mounted({ versions: VERSIONS, runs: RUNS })
-		const wrapping = wrapper.findAllComponents({ name: 'CnDataTable' }).map((table) => table.props('columns')
-			.filter((column) => column.cellClass === 'cn-cell--wrap')
-			.map((column) => column.key))
+		const wrapping = wrapper
+			.findAllComponents({ name: 'CnDataTable' })
+			.map((table) =>
+				table
+					.props('columns')
+					.filter((column) => column.cellClass === 'cn-cell--wrap')
+					.map((column) => column.key),
+			)
 		expect(wrapping).toEqual([['publishedAt'], ['stoppedAt']])
 	})
 
 	it('shows the notes without versions or runs', async () => {
 		const wrapper = await mounted({ versions: [], runs: [] })
 		expect(wrapper.findAll('table')).toHaveLength(0)
-		expect(wrapper.findAll('.flowCard__note').map((p) => p.text())).toMatchSnapshot()
+		expect(
+			wrapper.findAll('.flowCard__note').map((p) => p.text()),
+		).toMatchSnapshot()
 	})
 })

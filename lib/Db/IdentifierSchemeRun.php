@@ -226,6 +226,7 @@ class IdentifierSchemeRun extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id'             => $this->id,

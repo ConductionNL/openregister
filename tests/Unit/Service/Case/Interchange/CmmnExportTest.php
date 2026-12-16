@@ -85,9 +85,31 @@ class CmmnExportTest extends TestCase {
 		$doc = new DOMDocument();
 		$doc->loadXML((new CmmnExport())->export(plan: $plan, name: 'Omgevingsvergunning'), LIBXML_NONET);
 
+		// A booted Nextcloud (lib/base.php) installs an external entity loader
+		// that refuses every entity, so the schema and its includes would not
+		// load in a full-server PHPUnit leg. Allow exactly the files in the
+		// local schema directory for this one validation, then restore it.
+		$schemaDir      = realpath(__DIR__ . '/schema');
+		$previousLoader = libxml_get_external_entity_loader();
+		libxml_set_external_entity_loader(
+			static function (?string $publicId, string $systemId) use ($schemaDir): ?string {
+				$path = realpath($systemId);
+				if ($path === false || str_starts_with($path, $schemaDir . DIRECTORY_SEPARATOR) === false) {
+					return null;
+				}
+
+				return $path;
+			}
+		);
+
 		$previous = libxml_use_internal_errors(true);
 		libxml_clear_errors();
-		$valid  = $doc->schemaValidate(__DIR__ . '/schema/CMMN11.xsd', LIBXML_NONET);
+		try {
+			$valid = $doc->schemaValidate(__DIR__ . '/schema/CMMN11.xsd', LIBXML_NONET);
+		} finally {
+			libxml_set_external_entity_loader($previousLoader);
+		}
+
 		$errors = array_map(static fn ($error): string => trim($error->message) . ' (line ' . $error->line . ')', libxml_get_errors());
 		libxml_clear_errors();
 		libxml_use_internal_errors($previous);

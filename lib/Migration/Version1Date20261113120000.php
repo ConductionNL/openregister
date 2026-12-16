@@ -49,6 +49,7 @@ class Version1Date20261113120000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

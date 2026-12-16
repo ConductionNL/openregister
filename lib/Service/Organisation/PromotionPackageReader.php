@@ -31,8 +31,9 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
 
 /**
@@ -54,14 +55,14 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	 * @param PromotionLandingInterface         $landing      The configuration export.
 	 * @param RegisterMapperInterface           $registers    The registers.
 	 * @param SchemaMapperInterface             $schemas      The schemas.
-	 * @param SourceMapperInterface             $sources      The sources.
+	 * @param ConnectedSourcesInterface         $sources      The sources.
 	 * @param IntegrationPromotionRowsInterface $integrations The mappings, webhooks and endpoints.
 	 */
 	public function __construct(
 		private readonly PromotionLandingInterface $landing,
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly SourceMapperInterface $sources,
+		private readonly ConnectedSourcesInterface $sources,
 		private readonly IntegrationPromotionRowsInterface $integrations,
 	) {
 
@@ -76,8 +77,9 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
+	#[\Override]
 	public function componentsOf(string $organisationUuid): array {
-		$sources = $this->sources->findAll(filters: ['organisation' => $organisationUuid]);
+		$sources = $this->sources->connectedSources(query: ListQuery::unbounded(filters: ['organisation' => $organisationUuid]));
 
 		return array_merge(
 			$this->exported(organisationUuid: $organisationUuid),
@@ -107,7 +109,7 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	 */
 	private function exported(string $organisationUuid): array {
 		$filters   = ['organisation' => $organisationUuid];
-		$registers = $this->registers->findAll(filters: $filters, _rbac: false, _multitenancy: false);
+		$registers = $this->registers->findAll(filters: $filters, _multitenancy: false);
 		if ($registers === []) {
 			return [];
 		}

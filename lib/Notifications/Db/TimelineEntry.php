@@ -307,35 +307,46 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	protected ?DateTime $updated = null;
 
 	/**
+	 * The column types, in the order the table declares them.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FIELD_TYPES = [
+		'uuid' => 'string',
+		'objectUuid' => 'string',
+		'register' => 'string',
+		'schema' => 'string',
+		'commentId' => 'integer',
+		'kind' => 'string',
+		'author' => 'string',
+		'visibility' => 'string',
+		'message' => 'string',
+		'fields' => 'json',
+		'followUp' => 'string',
+		'closedBy' => 'string',
+		'closedAt' => 'datetime',
+		'pinned' => 'boolean',
+		'pinnedBy' => 'string',
+		'pinnedAt' => 'datetime',
+		'language' => 'string',
+		'audienceGroups' => 'string',
+		'withdrawnBy' => 'string',
+		'withdrawnAt' => 'datetime',
+		'withdrawnReason' => 'string',
+		'rawSource' => 'string',
+		'rawHeaders' => 'json',
+		'siblings' => 'json',
+		'created' => 'datetime',
+		'updated' => 'datetime',
+	];
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->addType(fieldName: 'uuid', type: 'string');
-		$this->addType(fieldName: 'objectUuid', type: 'string');
-		$this->addType(fieldName: 'register', type: 'string');
-		$this->addType(fieldName: 'schema', type: 'string');
-		$this->addType(fieldName: 'commentId', type: 'integer');
-		$this->addType(fieldName: 'kind', type: 'string');
-		$this->addType(fieldName: 'author', type: 'string');
-		$this->addType(fieldName: 'visibility', type: 'string');
-		$this->addType(fieldName: 'message', type: 'string');
-		$this->addType(fieldName: 'fields', type: 'json');
-		$this->addType(fieldName: 'followUp', type: 'string');
-		$this->addType(fieldName: 'closedBy', type: 'string');
-		$this->addType(fieldName: 'closedAt', type: 'datetime');
-		$this->addType(fieldName: 'pinned', type: 'boolean');
-		$this->addType(fieldName: 'pinnedBy', type: 'string');
-		$this->addType(fieldName: 'pinnedAt', type: 'datetime');
-		$this->addType(fieldName: 'language', type: 'string');
-		$this->addType(fieldName: 'audienceGroups', type: 'string');
-		$this->addType(fieldName: 'withdrawnBy', type: 'string');
-		$this->addType(fieldName: 'withdrawnAt', type: 'datetime');
-		$this->addType(fieldName: 'withdrawnReason', type: 'string');
-		$this->addType(fieldName: 'rawSource', type: 'string');
-		$this->addType(fieldName: 'rawHeaders', type: 'json');
-		$this->addType(fieldName: 'siblings', type: 'json');
-		$this->addType(fieldName: 'created', type: 'datetime');
-		$this->addType(fieldName: 'updated', type: 'datetime');
+		foreach (self::FIELD_TYPES as $fieldName => $type) {
+			$this->addType(fieldName: $fieldName, type: $type);
+		}
 
 	}//end __construct()
 
@@ -351,7 +362,20 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
+		return array_merge($this->identityJson(), $this->contentJson(), $this->closedAndPinnedJson(), $this->stateJson());
+
+	}//end jsonSerialize()
+
+	/**
+	 * Where the entry belongs: its ids and the object, register and schema it is on.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function identityJson(): array {
 		return [
 			'id' => $this->uuid,
 			'rowId' => $this->id,
@@ -359,17 +383,56 @@ class TimelineEntry extends Entity implements JsonSerializable {
 			'register' => $this->register,
 			'schema' => $this->schema,
 			'commentId' => $this->commentId,
+		];
+
+	}//end identityJson()
+
+	/**
+	 * What the entry says: kind, author, audience and its message.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function contentJson(): array {
+		return [
 			'kind' => $this->kind,
 			'author' => $this->author,
 			'visibility' => $this->visibility,
 			'message' => $this->message,
 			'fields' => self::fieldsMap(fields: $this->fields),
 			'followUp' => $this->followUp,
+		];
+
+	}//end contentJson()
+
+	/**
+	 * Who closed and who pinned the entry, and when.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function closedAndPinnedJson(): array {
+		return [
 			'closedBy' => $this->closedBy,
 			'closedAt' => $this->closedAt?->format(DateTime::ATOM),
 			'pinned' => ($this->pinned === true),
 			'pinnedBy' => $this->pinnedBy,
 			'pinnedAt' => $this->pinnedAt?->format(DateTime::ATOM),
+		];
+
+	}//end closedAndPinnedJson()
+
+	/**
+	 * The entry's language, audience, source, siblings, withdrawal and timestamps.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function stateJson(): array {
+		return [
 			'language' => $this->language,
 			'audienceGroups' => $this->audienceGroupList(),
 			'hasSource' => ($this->rawSource !== null && $this->rawSource !== ''),
@@ -379,7 +442,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 			'updated' => $this->updated?->format(DateTime::ATOM),
 		];
 
-	}//end jsonSerialize()
+	}//end stateJson()
 
 	/**
 	 * The groups the entry is for; empty when it names none.

@@ -52,13 +52,24 @@ const uuids: string[] = []
 /** Close the support dialog and the first-time setup wizard when either opens over the page. */
 async function clearDialogs(page: Page): Promise<void> {
 	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
-	if (await wizard.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true).catch(() => false)) {
-		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+	if (
+		await wizard
+			.waitFor({ state: 'visible', timeout: 5_000 })
+			.then(() => true)
+			.catch(() => false)
+	) {
+		await wizard
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 		await support.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 }
@@ -96,7 +107,11 @@ test.describe('Tables page bulk jobs', () => {
 				slug: `bulk-${RUN}`,
 				properties: {
 					title: { type: 'string', order: 1 },
-					prioriteit: { type: 'string', enum: ['laag', 'midden', 'hoog'], order: 2 },
+					prioriteit: {
+						type: 'string',
+						enum: ['laag', 'midden', 'hoog'],
+						order: 2,
+					},
 					id: { type: 'string', format: 'uuid' },
 				},
 			},
@@ -105,13 +120,20 @@ test.describe('Tables page bulk jobs', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `bulk-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: REGISTER_TITLE,
+				slug: `bulk-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		for (const row of ROWS) {
-			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: row })
+			const created = await api.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: row },
+			)
 			expect(created.status(), await created.text()).toBe(201)
 			const body = await created.json()
 			uuids.push(String(body['@self']?.id ?? body.id))
@@ -131,14 +153,20 @@ test.describe('Tables page bulk jobs', () => {
 		await api.dispose()
 	})
 
-	test('Change a field sets one value on every selected record as one previewed job', async ({ page }) => {
+	// @e2e bulk-action-jobs::set-a-field-on-forty-records
+	test('Change a field sets one value on every selected record as one previewed job', async ({
+		page,
+	}) => {
 		const jobPosts: unknown[] = []
 		const rowSaves: string[] = []
 		page.on('request', (req) => {
 			if (req.method() === 'POST' && /\/bulk-jobs(\?.*)?$/.test(req.url())) {
 				jobPosts.push(req.postDataJSON())
 			}
-			if (['PUT', 'PATCH'].includes(req.method()) && /\/objects\//.test(req.url())) {
+			if (
+				['PUT', 'PATCH'].includes(req.method())
+				&& /\/objects\//.test(req.url())
+			) {
 				rowSaves.push(req.url())
 			}
 		})
@@ -149,7 +177,10 @@ test.describe('Tables page bulk jobs', () => {
 		await pick(page, 1, SCHEMA_TITLE)
 		await expect(page.locator('table tbody tr')).toHaveCount(ROWS.length)
 
-		await page.locator('table thead input[type="checkbox"]').first().check({ force: true })
+		await page
+			.locator('table thead input[type="checkbox"]')
+			.first()
+			.check({ force: true })
 		const strip = page.locator('[data-testid="cn-selection-strip"]')
 		await expect(strip).toBeVisible()
 		await strip.locator('[data-testid="cn-bulk-action-edit-field"]').click()
@@ -158,12 +189,18 @@ test.describe('Tables page bulk jobs', () => {
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		await expect(dialog).toContainText(`${ROWS.length} selected items`)
 		// Only the plain, writable values are offered: never the uuid.
-		const offered = (await dialog.locator('[data-testid="cn-bulk-edit-field"] option').allInnerTexts()).map((o) => o.trim().toLowerCase())
+		const offered = (
+			await dialog
+				.locator('[data-testid="cn-bulk-edit-field"] option')
+				.allInnerTexts()
+		).map((o) => o.trim().toLowerCase())
 		expect(offered).toEqual(['title', 'prioriteit'])
-		await dialog.locator('[data-testid="cn-bulk-edit-field"]').selectOption({ index: 1 })
+		await dialog
+			.locator('[data-testid="cn-bulk-edit-field"]')
+			.selectOption({ index: 1 })
 		const value = dialog.locator('[data-testid="cn-bulk-edit-value"]')
 		const nativeSelect = value.locator('select')
-		if (await nativeSelect.count() > 0) {
+		if ((await nativeSelect.count()) > 0) {
 			await nativeSelect.selectOption('hoog')
 		} else {
 			await value.getByRole('combobox').first().click()
@@ -172,24 +209,63 @@ test.describe('Tables page bulk jobs', () => {
 		await page.locator('[data-testid="cn-bulk-edit-preview"]').click()
 
 		const panel = page.locator('[data-testid="cn-bulk-edit-job"]')
-		await expect(panel).toContainText('Nothing has been written yet', { timeout: 30_000 })
+		await expect(panel).toContainText('Nothing has been written yet', {
+			timeout: 30_000,
+		})
+		// The preview counts what would happen: the rows already at hoog are skipped, the rest change.
+		const alreadyHoog = ROWS.filter((row) => row.prioriteit === 'hoog').length
+		await expect(
+			panel.locator('[data-testid="bulk-job-count-applied"]'),
+		).toHaveText(`${ROWS.length - alreadyHoog} changed`)
+		await expect(
+			panel.locator('[data-testid="bulk-job-count-skipped"]'),
+		).toHaveText(`${alreadyHoog} skipped`)
 		expect(jobPosts).toHaveLength(1)
 		expect(jobPosts[0]).toMatchObject({
 			action: 'openregister:set-properties',
 			parameters: { properties: { prioriteit: 'hoog' } },
 		})
-		const before = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=50`)
-		const unchanged = ((await before.json()).results ?? []).filter((o: { prioriteit?: string }) => o.prioriteit === 'hoog')
+		const before = await api.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=50`,
+		)
+		const unchanged = ((await before.json()).results ?? []).filter(
+			(o: { prioriteit?: string }) => o.prioriteit === 'hoog',
+		)
 		expect(unchanged, 'the preview writes nothing').toHaveLength(2)
 
 		await panel.locator('[data-testid="bulk-job-commit"]').click()
-		await expect(panel.locator('[data-testid="bulk-job-state"]')).toContainText('Finished', { timeout: 90_000 })
+		await expect(panel.locator('[data-testid="bulk-job-state"]')).toContainText(
+			'Finished',
+			{ timeout: 90_000 },
+		)
 
-		await expect.poll(async () => {
-			const after = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=50`)
-			return ((await after.json()).results ?? []).map((o: { prioriteit?: string }) => o.prioriteit)
-		}, { timeout: 30_000 }).toEqual(ROWS.map(() => 'hoog'))
+		await expect
+			.poll(
+				async () => {
+					const after = await api.get(
+						`${API}/objects/${registerId}/${schemaId}?_limit=50`,
+					)
+					return ((await after.json()).results ?? []).map(
+						(o: { prioriteit?: string }) => o.prioriteit,
+					)
+				},
+				{ timeout: 30_000 },
+			)
+			.toEqual(ROWS.map(() => 'hoog'))
 		expect(rowSaves, 'one job, never a save per row').toHaveLength(0)
+
+		// The outcome lists the skipped records, each with the reason it was skipped.
+		await panel.locator('[data-testid="bulk-job-count-skipped"]').click()
+		const skippedRows = panel.locator('[data-testid="bulk-job-rows"] li')
+		await expect(skippedRows).toHaveCount(alreadyHoog, { timeout: 15_000 })
+		for (const reason of await skippedRows
+			.locator('.cn-bulk-job__reason')
+			.allTextContents()) {
+			expect(reason.trim(), 'a skipped record says why').not.toBe('')
+			expect(reason.trim(), 'a skipped record says why').not.toBe(
+				'No reason recorded.',
+			)
+		}
 
 		// The outcome report: every selected record once, the two that already read hoog skipped.
 		const [download] = await Promise.all([
@@ -197,21 +273,39 @@ test.describe('Tables page bulk jobs', () => {
 			panel.locator('[data-testid="bulk-job-download"]').click(),
 		])
 		expect(download.suggestedFilename()).toMatch(/^bulk-job-.+\.csv$/)
-		const report = (await readFile(await download.path(), 'utf8')).trim().split('\n')
-		expect(report[0]).toBe('object,outcome,reason,schema version,added at commit')
+		const report = (await readFile(await download.path(), 'utf8'))
+			.trim()
+			.split('\n')
+		expect(report[0]).toBe(
+			'object,outcome,reason,schema version,added at commit',
+		)
 		// Cells are quoted; the object and outcome come first, before any reason that may hold a comma.
-		const cell = (raw: string) => raw.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')
-		const outcomes = new Map(report.slice(1).map((line) => [cell(line.split(',')[0]), cell(line.split(',')[1])]))
+		const cell = (raw: string) =>
+			raw.replace(/^"(.*)"$/, '$1').replace(/""/g, '"')
+		const outcomes = new Map(
+			report
+				.slice(1)
+				.map((line) => [cell(line.split(',')[0]), cell(line.split(',')[1])]),
+		)
 		expect([...outcomes.keys()].sort()).toEqual([...uuids].sort())
 		const skipped = uuids.filter((uuid, i) => ROWS[i].prioriteit === 'hoog')
-		expect(uuids.filter((uuid) => outcomes.get(uuid) === 'skipped').sort()).toEqual(skipped.sort())
-		expect(uuids.filter((uuid) => outcomes.get(uuid) === 'applied')).toHaveLength(ROWS.length - skipped.length)
+		expect(
+			uuids.filter((uuid) => outcomes.get(uuid) === 'skipped').sort(),
+		).toEqual(skipped.sort())
+		expect(
+			uuids.filter((uuid) => outcomes.get(uuid) === 'applied'),
+		).toHaveLength(ROWS.length - skipped.length)
 	})
 
-	test('Export sends the filtered set as one job and fills one CSV in Files', async ({ page }) => {
+	test('Export sends the filtered set as one job and fills one CSV in Files', async ({
+		page,
+	}) => {
 		// More records than one page, so "Select all N matching" is offered.
 		for (let i = 0; i < 30; i++) {
-			const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Extra ${i}`, prioriteit: 'laag' } })
+			const created = await api.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { title: `Extra ${i}`, prioriteit: 'laag' } },
+			)
 			expect(created.status(), await created.text()).toBe(201)
 			const body = await created.json()
 			uuids.push(String(body['@self']?.id ?? body.id))
@@ -228,39 +322,66 @@ test.describe('Tables page bulk jobs', () => {
 		await clearDialogs(page)
 		await pick(page, 0, REGISTER_TITLE)
 		await pick(page, 1, SCHEMA_TITLE)
-		await expect(page.getByText(`of ${total}`).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(`of ${total}`).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		expect(await page.locator('table tbody tr').count()).toBeLessThan(total)
 
-		await page.locator('table thead input[type="checkbox"]').first().check({ force: true })
+		await page
+			.locator('table thead input[type="checkbox"]')
+			.first()
+			.check({ force: true })
 		const strip = page.locator('[data-testid="cn-selection-strip"]')
 		await strip.locator('[data-testid="cn-select-all-matching"]').click()
-		await expect(strip.locator('[data-testid="cn-select-page-only"]')).toBeVisible()
+		await expect(
+			strip.locator('[data-testid="cn-select-page-only"]'),
+		).toBeVisible()
 
 		// Export sits in the Actions menu beside Import.
 		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Export' }).click()
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('[data-testid-modal="cn-mass-export-dialog"]') })
+		const dialog = page.getByRole('dialog').filter({
+			has: page.locator('[data-testid-modal="cn-mass-export-dialog"]'),
+		})
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		await dialog.getByRole('button', { name: 'Export', exact: true }).click()
-		await expect(page.locator('[data-testid-modal="cn-mass-export-dialog"][data-testid-phase="result"]')).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(/fills Exports\/.+\.csv in your Files/).first()).toBeVisible()
+		await expect(
+			page.locator(
+				'[data-testid-modal="cn-mass-export-dialog"][data-testid-phase="result"]',
+			),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(/fills Exports\/.+\.csv in your Files/).first(),
+		).toBeVisible()
 
 		expect(jobPosts).toHaveLength(1)
 		const job = jobPosts[0]
 		expect(job.action).toBe('openregister:export-selection')
-		expect(job.selection, 'the selection is the query, not the ids on screen').toHaveProperty('query')
+		expect(
+			job.selection,
+			'the selection is the query, not the ids on screen',
+		).toHaveProperty('query')
 		expect(job.selection).not.toHaveProperty('ids')
 		const fileName = String((job.parameters as { fileName: string }).fileName)
 
 		const dav = `/remote.php/dav/files/${ADMIN}/Exports/${fileName}.csv`
-		await expect.poll(async () => {
-			const file = await api.get(dav)
-			if (file.status() !== 200) {
-				return -1
-			}
-			const csv = await file.text()
-			return uuids.filter((uuid) => csv.includes(uuid)).length
-		}, { timeout: 90_000, message: 'the CSV holds every matching record, not only the page' }).toBe(total)
+		await expect
+			.poll(
+				async () => {
+					const file = await api.get(dav)
+					if (file.status() !== 200) {
+						return -1
+					}
+					const csv = await file.text()
+					return uuids.filter((uuid) => csv.includes(uuid)).length
+				},
+				{
+					timeout: 90_000,
+					message:
+						'the CSV holds every matching record, not only the page',
+				},
+			)
+			.toBe(total)
 		await api.delete(dav)
 	})
 })

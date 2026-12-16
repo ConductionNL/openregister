@@ -43,6 +43,7 @@ class Version1Date20251102170000 extends SimpleMigrationStep {
 	 *
 	 * @return null Updated schema
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema wrapper instance from closure (validation only).
 		$schema = $schemaClosure();

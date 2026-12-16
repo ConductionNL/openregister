@@ -213,9 +213,10 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 			$callConfig['form_params']['client_id'] = $configuration['client_id'];
 			$callConfig['form_params']['client_secret'] = $configuration['client_secret'];
 		} elseif ($configuration['authentication'] === 'basic_auth') {
+			// Guzzle reads 'auth' positionally: [user, password]; named keys send empty credentials.
 			$callConfig['auth'] = [
-				'username' => $configuration['client_id'],
-				'password' => $configuration['client_secret'],
+				$configuration['client_id'],
+				$configuration['client_secret'],
 			];
 		}
 
@@ -296,9 +297,10 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 			$callConfig['form_params']['username'] = $configuration['username'];
 			$callConfig['form_params']['password'] = $configuration['password'];
 		} elseif ($configuration['authentication'] === 'basic_auth') {
+			// Guzzle reads 'auth' positionally: [user, password]; named keys send empty credentials.
 			$callConfig['auth'] = [
-				'username' => $configuration['username'],
-				'password' => $configuration['password'],
+				$configuration['username'],
+				$configuration['password'],
 			];
 		}
 
@@ -317,6 +319,7 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fetchOAuthTokens(array $configuration): string {
 		self::assertTokenRequest(configuration: $configuration);
 
@@ -383,9 +386,10 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fetchDecosToken(array $configuration): string {
 		$url = $configuration['tokenUrl'];
-		$tokenLocation = $configuration['tokenLocation'];
+		$tokenLocation = ($configuration['tokenLocation'] ?? null);
 		unset($configuration['tokenUrl']);
 
 		$callConfig = [];
@@ -587,6 +591,7 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function fetchJWTToken(array $configuration): string {
 		$this->assertParametersSet(required: self::REQUIRED_PARAMETERS_JWT, configuration: $configuration);
 

@@ -59,8 +59,11 @@ function resolveLocal(from, specifier) {
 		return null
 	}
 	const base = path.resolve(path.dirname(from), specifier)
-	return [base, `${base}.js`, `${base}.vue`, path.join(base, 'index.js')]
-		.find((c) => fs.existsSync(c) && fs.statSync(c).isFile()) ?? null
+	return (
+		[base, `${base}.js`, `${base}.vue`, path.join(base, 'index.js')].find(
+			(c) => fs.existsSync(c) && fs.statSync(c).isFile(),
+		) ?? null
+	)
 }
 
 /**
@@ -98,21 +101,30 @@ describe('the global script imports no package barrel', () => {
 
 	it('walks the real graph', () => {
 		const names = [...files.keys()].map((f) => path.relative(ROOT, f))
-		expect(names).toEqual(expect.arrayContaining([
-			'src/integration-global.js',
-			'src/integrations/bootstrap.js',
-			'src/integrations/builtin/ExternalRegisterCard.vue',
-		]))
+		expect(names).toEqual(
+			expect.arrayContaining([
+				'src/integration-global.js',
+				'src/integrations/bootstrap.js',
+				'src/integrations/builtin/ExternalRegisterCard.vue',
+			]),
+		)
 	})
 
 	it('still reaches both libraries, through module paths', () => {
 		const all = [...files.values()].flat()
-		expect(all.some((s) => s.startsWith('@conduction/nextcloud-vue/dist/esm/'))).toBe(true)
-		expect(all.some((s) => s.startsWith('@nextcloud/vue/components/'))).toBe(true)
+		expect(
+			all.some((s) => s.startsWith('@conduction/nextcloud-vue/dist/esm/')),
+		).toBe(true)
+		expect(all.some((s) => s.startsWith('@nextcloud/vue/components/'))).toBe(
+			true,
+		)
 	})
 
-	it.each([...graph(ENTRY).keys()].map((f) => [path.relative(ROOT, f), f]))('%s', (name, file) => {
-		const barrels = files.get(file).filter((s) => BARRELS.includes(s))
-		expect({ file: name, barrels }).toEqual({ file: name, barrels: [] })
-	})
+	it.each([...graph(ENTRY).keys()].map((f) => [path.relative(ROOT, f), f]))(
+		'%s',
+		(name, file) => {
+			const barrels = files.get(file).filter((s) => BARRELS.includes(s))
+			expect({ file: name, barrels }).toEqual({ file: name, barrels: [] })
+		},
+	)
 })

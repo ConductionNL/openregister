@@ -176,4 +176,23 @@ class TransitionInputPathsTest extends TestCase {
 		$this->assertSame(['hours'], $this->paths->missing(declared: $declared, data: ['hours' => '']));
 		$this->assertSame(['hours' => 8, 'e' => 1], $merged);
 	}//end testPlainDeclarationsReplaceTopLevel()
+	/**
+	 * A dotted key under a parent holding a scalar replaces that scalar with an object.
+	 *
+	 * @return void
+	 */
+	public function testADottedKeyOverAScalarParentBuildsAnObject(): void {
+		$this->assertSame(['a' => ['b' => ['c' => 1]]], (new TransitionInputPaths())->unfold(['a' => ['b' => 'flat'], 'a.b.c' => 1]));
+	}//end testADottedKeyOverAScalarParentBuildsAnObject()
+
+	/**
+	 * A nested value merged over a stored scalar starts that key afresh.
+	 *
+	 * @return void
+	 */
+	public function testANestedValueOverAStoredScalarStartsFresh(): void {
+		$merged = (new TransitionInputPaths())->merge(['decision' => 'old'], ['decision' => ['reason' => 'x']], ['decision.reason' => true]);
+
+		$this->assertSame(['decision' => ['reason' => 'x']], $merged);
+	}//end testANestedValueOverAStoredScalarStartsFresh()
 }//end class

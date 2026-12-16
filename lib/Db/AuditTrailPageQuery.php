@@ -102,6 +102,7 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
+	#[\Override]
 	public function page(AuditPageRequest $request): array {
 		$limit = max(1, min($request->limit, self::MAX_LIMIT));
 
@@ -180,6 +181,7 @@ class AuditTrailPageQuery implements AuditTrailPageQueryInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
+	#[\Override]
 	public function collect(AuditTrailCriteria $criteria, int $ceiling): array {
 		$rows = [];
 		$cursor = null;

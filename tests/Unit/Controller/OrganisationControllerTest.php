@@ -90,6 +90,17 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	/**
+	 * Helper: stub a non-admin user who owns the organisation, so they may add members.
+	 */
+	private function stubOrganisationOwner(string $userId = 'alice'): IUser {
+		$user = $this->stubAuthedUser($userId);
+		$organisation = new Organisation();
+		$organisation->setOwner($userId);
+		$this->organisationMapper->method('findByUuid')->willReturn($organisation);
+		return $user;
+	}
+
+	/**
 	 * Create a real Organisation entity for update tests
 	 *
 	 * @return Organisation
@@ -292,8 +303,8 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testJoinReturnsSuccess(): void {
-		// Self-service join (no userId param) — only requires being authenticated.
-		$this->stubAuthedUser();
+		// Self-service join (no userId param) by the organisation's owner.
+		$this->stubOrganisationOwner();
 		$this->organisationService->method('joinOrganisation')->willReturn(true);
 		$this->request->method('getParams')->willReturn([]);
 
@@ -350,7 +361,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testJoinReturnsBadRequestOnFailure(): void {
-		$this->stubAuthedUser();
+		$this->stubOrganisationOwner();
 		$this->organisationService->method('joinOrganisation')->willReturn(false);
 		$this->request->method('getParams')->willReturn([]);
 
@@ -362,7 +373,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testJoinReturnsBadRequestOnException(): void {
-		$this->stubAuthedUser();
+		$this->stubOrganisationOwner();
 		$this->request->method('getParams')->willReturn([]);
 		$this->organisationService->method('joinOrganisation')
 			->willThrowException(new Exception('Organisation not found'));
@@ -720,6 +731,87 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(1000, $org->getStorageQuota());
 		$this->assertSame(2000, $org->getBandwidthQuota());
 		$this->assertSame(3000, $org->getRequestQuota());
+	}
+
+	public function testUpdateSavesTheNestedQuotaTheEditDialogSends(): void {
+		$org = $this->createRealOrganisation();
+		$org->setRequestQuota(500);
+		$org->setObjectQuotaSchema('case');
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'quota' => [
+				'storage' => 10485760,
+				'bandwidth' => 0,
+				'requests' => 0,
+				'users' => '50',
+				'objects' => 5000,
+				'objectsSchema' => ' ',
+				'groups' => 3,
+			],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$result = $this->controller->update('uuid-1');
+
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame(10485760, $org->getStorageQuota());
+		$this->assertNull($org->getBandwidthQuota(), '0 is unlimited, stored as null');
+		$this->assertNull($org->getRequestQuota(), '0 clears a limit instead of blocking every request');
+		$this->assertSame(50, $org->getUserQuota());
+		$this->assertSame(5000, $org->getObjectQuota());
+		$this->assertNull($org->getObjectQuotaSchema(), 'an empty schema counts every schema');
+	}
+
+	public function testUpdatePrefersAFlatQuotaKeyOverTheNestedOne(): void {
+		$org = $this->createRealOrganisation();
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'requestQuota' => 3000,
+			'quota' => ['requests' => 10, 'users' => 'many', 'objectsSchema' => 'case'],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$this->controller->update('uuid-1');
+
+		$this->assertSame(3000, $org->getRequestQuota());
+		$this->assertNull($org->getUserQuota(), 'a non-numeric limit is skipped');
+		$this->assertSame('case', $org->getObjectQuotaSchema());
+	}
+
+	public function testUpdatePrefersAFlatQuotaSchemaOverTheNestedOne(): void {
+		$org = $this->createRealOrganisation();
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'objectQuotaSchema' => 'permit',
+			'quota' => ['objectsSchema' => 'case'],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$this->controller->update('uuid-1');
+
+		$this->assertSame('permit', $org->getObjectQuotaSchema());
+	}
+
+	public function testUpdateKeepsTheQuotaSchemaWhenTheNestedOneIsNotAString(): void {
+		$org = $this->createRealOrganisation();
+		$org->setObjectQuotaSchema('case');
+
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willReturn($org);
+		$this->request->method('getParams')->willReturn([
+			'quota' => ['objectsSchema' => ['permit']],
+		]);
+		$this->organisationMapper->method('save')->willReturn($org);
+
+		$this->controller->update('uuid-1');
+
+		$this->assertSame('case', $org->getObjectQuotaSchema());
 	}
 
 	public function testUpdateSetsTheIdentityFacet(): void {
@@ -1494,7 +1586,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testJoinWithNullUserIdInParams(): void {
-		$this->stubAuthedUser();
+		$this->stubOrganisationOwner();
 		$this->request->method('getParams')->willReturn(['userId' => null]);
 		$this->organisationService->expects($this->once())
 			->method('joinOrganisation')
@@ -1507,7 +1599,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testJoinExceptionWithoutUserIdInParams(): void {
-		$this->stubAuthedUser();
+		$this->stubOrganisationOwner();
 		$this->request->method('getParams')->willReturn([]);
 		$this->organisationService->method('joinOrganisation')
 			->willThrowException(new Exception('Org not found'));
@@ -2351,5 +2443,33 @@ class OrganisationControllerTest extends TestCase {
 
 		$this->assertSame(409, $response->getStatus());
 		$this->assertSame(['active'], $response->getData()['validTransitions']);
+	}
+
+	public function testAFailureLogsTheClassPrefixFileAndCallerDetailsInOrder(): void {
+		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
+		$this->organisationMapper->method('findByUuid')->willThrowException(new Exception('Not in DB'));
+
+		$this->logger->expects($this->once())->method('error')->with(
+			'[OrganisationController] Failed to get organisation',
+			$this->callback(static function (array $context): bool {
+				return array_keys($context) === ['file', 'line', 'uuid', 'error']
+					&& str_ends_with($context['file'], 'OrganisationController.php') === true
+					&& $context['uuid'] === 'uuid-x'
+					&& $context['error'] === 'Not in DB';
+			})
+		);
+
+		$result = $this->controller->show('uuid-x');
+
+		$this->assertSame(['error' => 'Organisation not found'], $result->getData());
+	}
+
+	public function testCreateRefusesAWhitespaceNameWithoutCallingTheService(): void {
+		$this->organisationService->expects($this->never())->method('createOrganisation');
+
+		$result = $this->controller->create('   ');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		$this->assertSame(['error' => 'Organisation name is required'], $result->getData());
 	}
 }

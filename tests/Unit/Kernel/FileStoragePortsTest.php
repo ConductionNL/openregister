@@ -37,10 +37,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileNodeLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
-use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\FileFolderServiceInterface;
 use OCA\OpenRegister\Service\FileReaderInterface;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\Object\AuditRecording;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
@@ -98,15 +98,15 @@ final class FileStoragePortsTest extends TestCase {
 	}
 
 	public function testTheFileNodeAndFolderPortsBindToTheFileService(): void {
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[FileNodeLookupInterface::class]);
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[ObjectFolderLookupInterface::class]);
-		$this->assertSame(ContractBindings::BINDINGS[FileReaderInterface::class], ContractBindings::BINDINGS[FileNodeLookupInterface::class]);
-		$this->assertSame(ContractBindings::BINDINGS[FileFolderServiceInterface::class], ContractBindings::BINDINGS[ObjectFolderLookupInterface::class]);
+		$this->assertSame(FileService::class, FilesServiceBindings::BINDINGS[FileNodeLookupInterface::class]);
+		$this->assertSame(FileService::class, FilesServiceBindings::BINDINGS[ObjectFolderLookupInterface::class]);
+		$this->assertSame(FilesServiceBindings::BINDINGS[FileReaderInterface::class], FilesServiceBindings::BINDINGS[FileNodeLookupInterface::class]);
+		$this->assertSame(FilesServiceBindings::BINDINGS[FileFolderServiceInterface::class], FilesServiceBindings::BINDINGS[ObjectFolderLookupInterface::class]);
 	}
 
 	public function testTheFolderAccessPortBindsToTheFileService(): void {
-		$this->assertSame(FileService::class, ContractBindings::BINDINGS[ObjectFolderAccessInterface::class]);
-		$this->assertSame(ContractBindings::BINDINGS[FileFolderServiceInterface::class], ContractBindings::BINDINGS[ObjectFolderAccessInterface::class]);
+		$this->assertSame(FileService::class, FilesServiceBindings::BINDINGS[ObjectFolderAccessInterface::class]);
+		$this->assertSame(FilesServiceBindings::BINDINGS[FileFolderServiceInterface::class], FilesServiceBindings::BINDINGS[ObjectFolderAccessInterface::class]);
 	}
 
 	public function testTheObjectStorageBagCarriesTheFolderAccessPortOnly(): void {
@@ -149,13 +149,19 @@ final class FileStoragePortsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$handler = new DeleteObject(
-			$mapper,
-			$this->createMock(CacheHandler::class),
-			new AuditRecording($this->createMock(AuditTrailMapper::class), $logger),
-			$settings,
-			new DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class)),
-			new DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $logger),
-			$folders
+			store: new \OCA\OpenRegister\Service\Object\DeletionStore(
+				objectEntityMapper: $mapper,
+				cacheHandler: $this->createMock(CacheHandler::class),
+				fileService: $folders
+			),
+			recording: new \OCA\OpenRegister\Service\Object\DeletionRecording(
+				audit: new AuditRecording($this->createMock(AuditTrailMapper::class), $logger),
+				settingsService: $settings,
+				attribution: new DeletionAttribution($this->createMock(IUserSession::class), $this->createMock(OrganisationMapper::class), $logger)
+			),
+			checks: new \OCA\OpenRegister\Service\Object\DeletionChecks(
+				integrity: new DeletionIntegrity($this->createMock(ReferentialIntegrityService::class), $this->createMock(IDBConnection::class))
+			)
 		);
 
 		$register = new Register();

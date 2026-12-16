@@ -111,6 +111,7 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::TABLE) === false) {
@@ -131,7 +132,7 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 	/**
 	 * Add the four people-on-objects columns that are still missing.
 	 *
-	 * @param Table $table The link table.
+	 * @param Table|\OCP\DB\Schema\ITable $table The link table: Doctrine's Table on NC 32-34, ITable on NC 35.
 	 *
 	 * @return bool Whether anything was added.
 	 */
@@ -152,7 +153,7 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 	/**
 	 * Make the contact-only columns nullable where they are not yet.
 	 *
-	 * @param Table $table The link table.
+	 * @param Table|\OCP\DB\Schema\ITable $table The link table: Doctrine's Table on NC 32-34, ITable on NC 35.
 	 *
 	 * @return bool Whether anything was relaxed.
 	 */
@@ -178,7 +179,7 @@ class Version1Date20260913180000 extends TargetedMigrationStep {
 	/**
 	 * Retire the (object, person) unique key for (object, person, role), and index the user id.
 	 *
-	 * @param Table $table The link table.
+	 * @param Table|\OCP\DB\Schema\ITable $table The link table: Doctrine's Table on NC 32-34, ITable on NC 35.
 	 *
 	 * @return bool Whether an index changed.
 	 */

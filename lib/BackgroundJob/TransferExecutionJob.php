@@ -197,6 +197,7 @@ class TransferExecutionJob extends QueuedJob {
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
 	 *   (Scenario: Failed attempt reschedules with backoff)
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$transferListId = $this->transferListIdOf(argument: $argument);
 		if ($transferListId === null) {
@@ -205,12 +206,8 @@ class TransferExecutionJob extends QueuedJob {
 
 		$run = new TransferAttemptRun(transferListId: $transferListId, attempt: (int)($argument['attempt'] ?? 1));
 
-		$list = $this->transferRecords->loadTransferList($transferListId);
+		$list = $this->transferList(transferListId: $transferListId);
 		if ($list === null) {
-			$this->logger->error(
-				message: '[TransferExecutionJob] Transfer list not found: ' . $transferListId,
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
 			return;
 		}
 
@@ -219,6 +216,27 @@ class TransferExecutionJob extends QueuedJob {
 
 		$this->settle(run: $run);
 	}//end run()
+
+	/**
+	 * The transfer list, or null (logged) when it is not found.
+	 *
+	 * @param string $transferListId The transfer list id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 */
+	private function transferList(string $transferListId): ?array {
+		$list = $this->transferRecords->loadTransferList($transferListId);
+		if ($list === null) {
+			$this->logger->error(
+				message: '[TransferExecutionJob] Transfer list not found: ' . $transferListId,
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+
+		return $list;
+	}//end transferList()
 
 	/**
 	 * The transfer list id from the job argument, or null (logged) when it is missing.
@@ -277,11 +295,7 @@ class TransferExecutionJob extends QueuedJob {
 		$status = (string)($run->list['status'] ?? TransferListServiceInterface::STATUS_FAILED);
 
 		if ($status === TransferListServiceInterface::STATUS_COMPLETED) {
-			$this->transferRecords->saveTransferList($run->list);
-			$this->logger->info(
-				message: '[TransferExecutionJob] Transfer completed',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => $run->transferListId, 'attempt' => $run->attempt]
-			);
+			$this->complete(run: $run);
 			return;
 		}
 
@@ -296,6 +310,23 @@ class TransferExecutionJob extends QueuedJob {
 	}//end settle()
 
 	/**
+	 * Save a completed list and log it.
+	 *
+	 * @param TransferAttemptRun $run The run, holding the completed list.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 */
+	private function complete(TransferAttemptRun $run): void {
+		$this->transferRecords->saveTransferList($run->list);
+		$this->logger->info(
+			message: '[TransferExecutionJob] Transfer completed',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => $run->transferListId, 'attempt' => $run->attempt]
+		);
+	}//end complete()
+
+	/**
 	 * Mark the list failed at the attempt cap and notify the archivists.
 	 *
 	 * @param TransferAttemptRun $run         The run, holding the list after the attempt.
@@ -306,10 +337,7 @@ class TransferExecutionJob extends QueuedJob {
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
 	 */
 	private function escalate(TransferAttemptRun $run, int $maxAttempts): void {
-		$list = $run->list;
-		$list['status'] = TransferListServiceInterface::STATUS_FAILED;
-		$this->transferRecords->saveTransferList($list);
-		$this->transferListService->notifyArchivists($list);
+		$this->failAndNotify(list: $run->list);
 		$this->logger->warning(
 			message: '[TransferExecutionJob] Attempt cap reached — transfer failed, archivists notified',
 			context: [
@@ -321,6 +349,21 @@ class TransferExecutionJob extends QueuedJob {
 			]
 		);
 	}//end escalate()
+
+	/**
+	 * Save the list as failed and notify the archivists.
+	 *
+	 * @param array<string, mixed> $list The list after the attempt.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 */
+	private function failAndNotify(array $list): void {
+		$list['status'] = TransferListServiceInterface::STATUS_FAILED;
+		$this->transferRecords->saveTransferList($list);
+		$this->transferListService->notifyArchivists($list);
+	}//end failAndNotify()
 
 	/**
 	 * Keep the list in progress and schedule the next attempt with backoff.

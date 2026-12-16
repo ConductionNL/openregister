@@ -56,16 +56,6 @@ use Symfony\Component\Uid\Uuid;
  */
 class EndpointService implements EndpointServiceInterface {
 	/**
-	 * Target types that run no logic yet, with the name their placeholder response uses.
-	 */
-	private const PLACEHOLDER_TARGETS = [
-		'view' => 'View',
-		'webhook' => 'Webhook',
-		'register' => 'Register',
-		'schema' => 'Schema',
-	];
-
-	/**
 	 * Endpoint log mapper
 	 *
 	 * Handles database operations for endpoint execution logs.
@@ -154,6 +144,7 @@ class EndpointService implements EndpointServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function testEndpoint(Endpoint $endpoint, array $testData = []): array {
 		try {
 			if ($this->canExecuteEndpoint(endpoint: $endpoint) === false) {
@@ -213,12 +204,8 @@ class EndpointService implements EndpointServiceInterface {
 			return $this->executeAgentEndpoint(endpoint: $endpoint, request: $request);
 		}
 
-		if (isset(self::PLACEHOLDER_TARGETS[$type]) === true) {
-			return [
-				'success' => true,
-				'statusCode' => 200,
-				'response' => ['message' => self::PLACEHOLDER_TARGETS[$type] . ' endpoint executed (placeholder)'],
-			];
+		if (isset(self::UNBUILT_TARGETS[$type]) === true) {
+			return $this->failure(statusCode: 501, error: self::UNBUILT_TARGETS[$type] . ' endpoint type is not implemented');
 		}
 
 		return $this->failure(statusCode: 400, error: 'Unknown target type: ' . $type);

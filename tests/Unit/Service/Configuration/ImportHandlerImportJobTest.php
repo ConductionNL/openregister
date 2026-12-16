@@ -70,6 +70,7 @@ use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
  * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerImportJobTest extends TestCase {
 	/**
@@ -135,16 +136,18 @@ class ImportHandlerImportJobTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->configurationMapper,
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->appConfig,
-				importJobs: $recorder
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->configurationMapper,
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->appConfig,
+					importJobs: $recorder
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}
 
@@ -177,7 +180,7 @@ class ImportHandlerImportJobTest extends TestCase {
 			->with(new FinishedImportJob(appId: 'learniq.demo', importJobId: 'job-1', version: '0.2.0', objectsWritten: 0))
 			->willReturn(true);
 
-		$result = $this->handler($this->recorder)->importFromApp('learniq.demo', ['components' => []], '0.2.0');
+		$result = $this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0'));
 
 		$this->assertSame('job-1', $result['importJobId']);
 		$this->assertSame('begin', $calls[0]);
@@ -195,7 +198,7 @@ class ImportHandlerImportJobTest extends TestCase {
 		$this->recorder->method('begin')->willReturn('job-2');
 		$this->recorder->method('recordFinished')->willReturn(false);
 
-		$result = $this->handler($this->recorder)->importFromApp('learniq.demo', ['components' => []], '0.2.0');
+		$result = $this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0'));
 
 		$this->assertNull($result['importJobId']);
 	}
@@ -213,7 +216,7 @@ class ImportHandlerImportJobTest extends TestCase {
 
 		$this->expectException(Exception::class);
 
-		$this->handler($this->recorder)->importFromApp('learniq.demo', ['components' => []], '0.2.0');
+		$this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0'));
 	}
 
 	/**
@@ -224,7 +227,7 @@ class ImportHandlerImportJobTest extends TestCase {
 	public function testWithoutARecorderTheImportRunsUntagged(): void {
 		$this->appConfig->method('getValueString')->willReturn('');
 
-		$result = $this->handler(null)->importFromApp('learniq.demo', ['components' => []], '0.2.0');
+		$result = $this->handler(null)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0'));
 
 		$this->assertArrayHasKey('importJobId', $result);
 		$this->assertNull($result['importJobId']);

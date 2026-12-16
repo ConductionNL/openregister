@@ -43,7 +43,7 @@ namespace OCA\OpenRegister\Command;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Service\SchemaTeardownInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Service\SchemaTeardownOverride;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -121,6 +121,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:schemas:prune-retired')
 			->setDescription(
@@ -142,6 +143,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = $this->startRun(input: $input, output: $output);
 		if ($run === null) {
@@ -752,7 +754,7 @@ class PruneRetiredSchemasCommand extends Command {
 	private function registersReferencing(int $schemaId): array {
 		$matches = [];
 
-		foreach ($this->catalog->registers()->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->catalog->registers()->findAll(_multitenancy: false) as $register) {
 			foreach ($register->getSchemas() as $ref) {
 				if ((int)$ref === $schemaId) {
 					$matches[] = $register;

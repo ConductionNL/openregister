@@ -272,7 +272,7 @@ class FormFieldRules {
 	}//end looserConstraints()
 
 	/**
-	 * Whether a fixed value is one the property accepts, by JSON type and enum.
+	 * Whether a fixed value is one the property accepts, by JSON type, enum and bounds.
 	 *
 	 * @param mixed                $value    The fixed value.
 	 * @param array<string, mixed> $property The schema property.
@@ -286,6 +286,10 @@ class FormFieldRules {
 			return false;
 		}
 
+		if ($this->isOutsideBounds(value: $value, property: $property) === true) {
+			return false;
+		}
+
 		$accepts = $this->acceptedTypes(property: $property);
 		if ($accepts === []) {
 			return true;
@@ -293,6 +297,51 @@ class FormFieldRules {
 
 		return $this->acceptsType(type: $this->jsonTypeOf(value: $value), accepts: $accepts);
 	}//end fixedValueFits()
+
+	/**
+	 * Whether a fixed value breaks a length or range bound the property sets.
+	 *
+	 * A string is held to `minLength`/`maxLength` (in characters), a number to
+	 * `minimum`/`maximum`. Any other value, or a bound that is not a number, is
+	 * not judged here.
+	 *
+	 * @param mixed                $value    The fixed value.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return bool True when the value lies outside a bound.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-the-validator-must-report-bounds-and-fixed-values-the-property-refuses
+	 */
+	private function isOutsideBounds(mixed $value, array $property): bool {
+		if (is_string($value) === true) {
+			return $this->breaks(measure: mb_strlen($value), low: ($property['minLength'] ?? null), high: ($property['maxLength'] ?? null));
+		}
+
+		if (is_int($value) === true || is_float($value) === true) {
+			return $this->breaks(measure: $value, low: ($property['minimum'] ?? null), high: ($property['maximum'] ?? null));
+		}
+
+		return false;
+	}//end isOutsideBounds()
+
+	/**
+	 * Whether a measure is below a numeric low bound or above a numeric high bound.
+	 *
+	 * @param int|float $measure The length or the number.
+	 * @param mixed     $low     The lower bound, or anything that is not a number.
+	 * @param mixed     $high    The upper bound, or anything that is not a number.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-the-validator-must-report-bounds-and-fixed-values-the-property-refuses
+	 */
+	private function breaks(int|float $measure, mixed $low, mixed $high): bool {
+		if (is_numeric($low) === true && $measure < (float) $low) {
+			return true;
+		}
+
+		return is_numeric($high) === true && $measure > (float) $high;
+	}//end breaks()
 
 	/**
 	 * Whether a scalar fixed value falls outside the property's enum.

@@ -62,6 +62,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findBySet(string $setUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -83,6 +84,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findAt(string $setUuid, ConfigurationAddress $address): ?ConfigurationDraft {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -142,6 +144,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ConfigurationDraft {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -161,6 +164,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ConfigurationDraft {
 		$draft = new ConfigurationDraft();
 		$draft->hydrate($data);
@@ -189,6 +193,7 @@ class ConfigurationDraftMapper extends QBMapper implements ConfigurationDraftMap
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function save(ConfigurationDraft $draft): ConfigurationDraft {
 		$draft->setUpdated(new DateTime());
 

@@ -95,6 +95,7 @@ class PresenceExpiryJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$gone = $this->presence->expire();

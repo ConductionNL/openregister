@@ -20,11 +20,18 @@ jest.mock('vue-material-design-icons/Information.vue', () => ({}))
 jest.mock('vue-material-design-icons/Key.vue', () => ({}))
 jest.mock('vue-material-design-icons/Magnify.vue', () => ({}))
 jest.mock('vue-material-design-icons/Refresh.vue', () => ({}))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('../../../components/shared/SettingsCard.vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => text }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => text,
+}))
 
 const { computed, methods } = FileConfiguration
 
@@ -63,12 +70,60 @@ afterEach(() => {
 
 describe('FileConfiguration file processing', () => {
 	it.each([
-		['discoverFiles', 'discoverFiles', [], { discovered: 3 }, 'Discovered 3 new files', 'success', 'discoveringFiles'],
-		['discoverFiles', 'discoverFiles', [], { discovered: 3, failed: 2 }, 'Discovered 3 new files, 2 failed to stage', 'error', 'discoveringFiles'],
-		['extractAllPendingFiles', 'triggerFileExtraction', ['pending'], { processed: 5 }, 'Processed 5 pending files', 'success', 'extractingFiles'],
-		['extractAllPendingFiles', 'triggerFileExtraction', ['pending'], { processed: 5, failed: 1 }, 'Processed 5 pending files, 1 failed', 'error', 'extractingFiles'],
-		['reprocessFailedFiles', 'triggerFileExtraction', ['failed'], { retried: 2 }, 'Retried 2 failed extractions', 'success', 'retryingFiles'],
-		['reprocessFailedFiles', 'triggerFileExtraction', ['failed'], { retried: 2, failed: 2 }, 'Retried 2 failed extractions, 2 failed again', 'error', 'retryingFiles'],
+		[
+			'discoverFiles',
+			'discoverFiles',
+			[],
+			{ discovered: 3 },
+			'Discovered 3 new files',
+			'success',
+			'discoveringFiles',
+		],
+		[
+			'discoverFiles',
+			'discoverFiles',
+			[],
+			{ discovered: 3, failed: 2 },
+			'Discovered 3 new files, 2 failed to stage',
+			'error',
+			'discoveringFiles',
+		],
+		[
+			'extractAllPendingFiles',
+			'triggerFileExtraction',
+			['pending'],
+			{ processed: 5 },
+			'Processed 5 pending files',
+			'success',
+			'extractingFiles',
+		],
+		[
+			'extractAllPendingFiles',
+			'triggerFileExtraction',
+			['pending'],
+			{ processed: 5, failed: 1 },
+			'Processed 5 pending files, 1 failed',
+			'error',
+			'extractingFiles',
+		],
+		[
+			'reprocessFailedFiles',
+			'triggerFileExtraction',
+			['failed'],
+			{ retried: 2 },
+			'Retried 2 failed extractions',
+			'success',
+			'retryingFiles',
+		],
+		[
+			'reprocessFailedFiles',
+			'triggerFileExtraction',
+			['failed'],
+			{ retried: 2, failed: 2 },
+			'Retried 2 failed extractions, 2 failed again',
+			'error',
+			'retryingFiles',
+		],
 	])('%s reports %j', async (action, storeCall, args, data, text, type, flag) => {
 		const store = {
 			[storeCall]: jest.fn().mockResolvedValue({ data }),
@@ -87,30 +142,65 @@ describe('FileConfiguration file processing', () => {
 
 	it.each([
 		['discoverFiles', 'discoverFiles', 'Discovered 0 new files'],
-		['extractAllPendingFiles', 'triggerFileExtraction', 'Processed 0 pending files'],
-		['reprocessFailedFiles', 'triggerFileExtraction', 'Retried 0 failed extractions'],
-	])('%s counts zero for an answer without data', async (action, storeCall, text) => {
-		const vm = section({ [storeCall]: jest.fn().mockResolvedValue(null), getExtractionStats: jest.fn() })
+		[
+			'extractAllPendingFiles',
+			'triggerFileExtraction',
+			'Processed 0 pending files',
+		],
+		[
+			'reprocessFailedFiles',
+			'triggerFileExtraction',
+			'Retried 0 failed extractions',
+		],
+	])(
+		'%s counts zero for an answer without data',
+		async (action, storeCall, text) => {
+			const vm = section({
+				[storeCall]: jest.fn().mockResolvedValue(null),
+				getExtractionStats: jest.fn(),
+			})
 
-		await vm[action]()
+			await vm[action]()
 
-		expect(message(vm)).toEqual([text, 'success'])
-	})
+			expect(message(vm)).toEqual([text, 'success'])
+		},
+	)
 
 	it.each([
-		['discoverFiles', 'discoverFiles', 'Failed to discover files', 'discoveringFiles'],
-		['extractAllPendingFiles', 'triggerFileExtraction', 'Failed to extract files', 'extractingFiles'],
-		['reprocessFailedFiles', 'triggerFileExtraction', 'Failed to retry extractions', 'retryingFiles'],
-	])('%s reports a failure and clears its busy flag', async (action, storeCall, text, flag) => {
-		const stats = jest.fn()
-		const vm = section({ [storeCall]: jest.fn().mockRejectedValue(new Error('down')), getExtractionStats: stats })
+		[
+			'discoverFiles',
+			'discoverFiles',
+			'Failed to discover files',
+			'discoveringFiles',
+		],
+		[
+			'extractAllPendingFiles',
+			'triggerFileExtraction',
+			'Failed to extract files',
+			'extractingFiles',
+		],
+		[
+			'reprocessFailedFiles',
+			'triggerFileExtraction',
+			'Failed to retry extractions',
+			'retryingFiles',
+		],
+	])(
+		'%s reports a failure and clears its busy flag',
+		async (action, storeCall, text, flag) => {
+			const stats = jest.fn()
+			const vm = section({
+				[storeCall]: jest.fn().mockRejectedValue(new Error('down')),
+				getExtractionStats: stats,
+			})
 
-		await vm[action]()
+			await vm[action]()
 
-		expect(message(vm)).toEqual([text, 'error'])
-		expect(vm[flag]).toBe(false)
-		expect(stats).not.toHaveBeenCalled()
-	})
+			expect(message(vm)).toEqual([text, 'error'])
+			expect(vm[flag]).toBe(false)
+			expect(stats).not.toHaveBeenCalled()
+		},
+	)
 })
 
 describe('FileConfiguration connection tests', () => {
@@ -123,30 +213,44 @@ describe('FileConfiguration connection tests', () => {
 
 		expect(store.testDolphinConnection).not.toHaveBeenCalled()
 		expect(vm.dolphinConnectionTested).toBe('error')
-		expect(message(vm)).toEqual(['Please provide both API endpoint and API key', 'error'])
+		expect(message(vm)).toEqual([
+			'Please provide both API endpoint and API key',
+			'error',
+		])
 	})
 
 	it('tests Dolphin with the endpoint and key and reports success', async () => {
-		const store = { testDolphinConnection: jest.fn().mockResolvedValue({ success: true }) }
+		const store = {
+			testDolphinConnection: jest.fn().mockResolvedValue({ success: true }),
+		}
 		const vm = section(store)
 		vm.fileSettings.dolphinApiEndpoint = 'https://dolphin.example'
 		vm.fileSettings.dolphinApiKey = 'k'
 
 		await vm.testDolphinConnection()
 
-		expect(store.testDolphinConnection).toHaveBeenCalledWith({ apiEndpoint: 'https://dolphin.example', apiKey: 'k' })
+		expect(store.testDolphinConnection).toHaveBeenCalledWith({
+			apiEndpoint: 'https://dolphin.example',
+			apiKey: 'k',
+		})
 		expect(vm.dolphinConnectionTested).toBe('success')
 		expect(message(vm)).toEqual(['Dolphin connection successful!', 'success'])
 	})
 
 	it('reports the error a Presidio service answers with', async () => {
-		const store = { testPresidioConnection: jest.fn().mockResolvedValue({ success: false, error: 'timeout' }) }
+		const store = {
+			testPresidioConnection: jest
+				.fn()
+				.mockResolvedValue({ success: false, error: 'timeout' }),
+		}
 		const vm = section(store)
 		vm.fileSettings.presidioApiEndpoint = 'http://presidio:3000'
 
 		await vm.testPresidioConnection()
 
-		expect(store.testPresidioConnection).toHaveBeenCalledWith({ apiEndpoint: 'http://presidio:3000' })
+		expect(store.testPresidioConnection).toHaveBeenCalledWith({
+			apiEndpoint: 'http://presidio:3000',
+		})
 		expect(vm.presidioConnectionTested).toBe('error')
 		expect(vm.testingPresidio).toBe(false)
 		expect(message(vm)).toEqual(['Connection failed: timeout', 'error'])
@@ -158,17 +262,26 @@ describe('FileConfiguration connection tests', () => {
 		await vm.testPresidioConnection()
 
 		expect(vm.presidioConnectionTested).toBe('error')
-		expect(message(vm)).toEqual(['Please provide the Presidio API endpoint', 'error'])
+		expect(message(vm)).toEqual([
+			'Please provide the Presidio API endpoint',
+			'error',
+		])
 	})
 
 	it('reports a thrown OpenAnonymiser test as a failed test', async () => {
-		const store = { testOpenAnonymiserConnection: jest.fn().mockRejectedValue(new Error('refused')) }
+		const store = {
+			testOpenAnonymiserConnection: jest
+				.fn()
+				.mockRejectedValue(new Error('refused')),
+		}
 		const vm = section(store)
 		vm.fileSettings.openAnonymiserApiEndpoint = 'http://oa:8080'
 
 		await vm.testOpenAnonymiserConnection()
 
-		expect(store.testOpenAnonymiserConnection).toHaveBeenCalledWith({ apiEndpoint: 'http://oa:8080' })
+		expect(store.testOpenAnonymiserConnection).toHaveBeenCalledWith({
+			apiEndpoint: 'http://oa:8080',
+		})
 		expect(vm.openAnonymiserConnectionTested).toBe('error')
 		expect(vm.testingOpenAnonymiser).toBe(false)
 		expect(message(vm)).toEqual(['Connection test failed', 'error'])
@@ -180,7 +293,10 @@ describe('FileConfiguration connection tests', () => {
 		await vm.testOpenAnonymiserConnection()
 
 		expect(vm.openAnonymiserConnectionTested).toBe('error')
-		expect(message(vm)).toEqual(['Please provide the OpenAnonymiser API endpoint', 'error'])
+		expect(message(vm)).toEqual([
+			'Please provide the OpenAnonymiser API endpoint',
+			'error',
+		])
 	})
 })
 
@@ -190,7 +306,11 @@ describe('FileConfiguration object extraction mode', () => {
 		['an option', { id: 'manual' }, 'manual'],
 		['an unknown id, falling back to background', 'nightly', 'background'],
 	])('loads %s', async (label, stored, expected) => {
-		const vm = section({ getObjectSettings: jest.fn().mockResolvedValue({ objectExtractionMode: stored }) })
+		const vm = section({
+			getObjectSettings: jest
+				.fn()
+				.mockResolvedValue({ objectExtractionMode: stored }),
+		})
 
 		await vm.loadObjectSettings()
 
@@ -199,7 +319,9 @@ describe('FileConfiguration object extraction mode', () => {
 
 	it('keeps its mode when nothing is stored or loading fails', async () => {
 		const empty = section({ getObjectSettings: jest.fn().mockResolvedValue({}) })
-		const failing = section({ getObjectSettings: jest.fn().mockRejectedValue(new Error('x')) })
+		const failing = section({
+			getObjectSettings: jest.fn().mockRejectedValue(new Error('x')),
+		})
 
 		await empty.loadObjectSettings()
 		await failing.loadObjectSettings()
@@ -209,7 +331,11 @@ describe('FileConfiguration object extraction mode', () => {
 	})
 
 	it('saves the mode id, defaulting to background, and reports a failure', async () => {
-		const save = jest.fn().mockResolvedValueOnce(undefined).mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('x'))
+		const save = jest
+			.fn()
+			.mockResolvedValueOnce(undefined)
+			.mockResolvedValueOnce(undefined)
+			.mockRejectedValueOnce(new Error('x'))
 		const vm = section({ saveObjectSettings: save })
 
 		vm.objectSettings.extractionMode = { id: 'cron' }
@@ -232,7 +358,11 @@ describe('FileConfiguration small switches', () => {
 	it('is processing while any of the three runs is busy', () => {
 		const vm = section()
 		expect(computed.isProcessing.call(vm)).toBe(false)
-		for (const flag of ['discoveringFiles', 'extractingFiles', 'retryingFiles']) {
+		for (const flag of [
+			'discoveringFiles',
+			'extractingFiles',
+			'retryingFiles',
+		]) {
 			expect(computed.isProcessing.call({ ...vm, [flag]: true })).toBe(true)
 		}
 	})
@@ -243,12 +373,17 @@ describe('FileConfiguration small switches', () => {
 		['presidio', true, false],
 		['hybrid', true, false],
 		['openanonymiser', false, true],
-	])('for method %s shows Presidio %s and OpenAnonymiser %s', (id, presidio, openAnonymiser) => {
-		const vm = { fileSettings: { entityRecognitionMethod: id ? { id } : null } }
+	])(
+		'for method %s shows Presidio %s and OpenAnonymiser %s',
+		(id, presidio, openAnonymiser) => {
+			const vm = {
+				fileSettings: { entityRecognitionMethod: id ? { id } : null },
+			}
 
-		expect(computed.showPresidioConfig.call(vm)).toBe(presidio)
-		expect(computed.showOpenAnonymiserConfig.call(vm)).toBe(openAnonymiser)
-	})
+			expect(computed.showPresidioConfig.call(vm)).toBe(presidio)
+			expect(computed.showOpenAnonymiserConfig.call(vm)).toBe(openAnonymiser)
+		},
+	)
 
 	it.each([
 		[{ available: true, configured: true }, 'Available'],
@@ -277,6 +412,8 @@ describe('FileConfiguration small switches', () => {
 		const vm = section()
 
 		expect(vm.formatNumber(undefined)).toBe(new Intl.NumberFormat().format(0))
-		expect(vm.formatNumber(1234567)).toBe(new Intl.NumberFormat().format(1234567))
+		expect(vm.formatNumber(1234567)).toBe(
+			new Intl.NumberFormat().format(1234567),
+		)
 	})
 })

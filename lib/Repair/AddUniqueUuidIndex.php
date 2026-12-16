@@ -66,6 +66,7 @@ class AddUniqueUuidIndex implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Add the unique uuid index to object tables that lack it, reporting tables with duplicate uuids';
 	}//end getName()
@@ -79,6 +80,7 @@ class AddUniqueUuidIndex implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$tables = $this->selection->tables(

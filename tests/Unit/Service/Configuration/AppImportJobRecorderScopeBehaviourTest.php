@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,13 +31,14 @@ use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
 
 /**
  * @covers \OCA\OpenRegister\Service\Configuration\AppImportJobRecorder
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses \OCA\OpenRegister\Service\Configuration\FinishedImportJob
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AppImportJobRecorderScopeBehaviourTest extends TestCase
 {
-    /** @var AuditTrailMapperInterface&MockObject */
-    private AuditTrailMapperInterface $audit;
+    /** @var AuditRecorderInterface&MockObject */
+    private AuditRecorderInterface $audit;
 
     /** @var IAppConfig&MockObject */
     private IAppConfig $config;
@@ -52,7 +53,7 @@ class AppImportJobRecorderScopeBehaviourTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->audit  = $this->createMock(AuditTrailMapperInterface::class);
+        $this->audit  = $this->createMock(AuditRecorderInterface::class);
         $this->config = $this->createMock(IAppConfig::class);
         $this->logger = $this->createMock(LoggerInterface::class);
         $this->audit->method('getRequestImportJobId')->willReturnCallback(fn(): ?string => $this->stamp);

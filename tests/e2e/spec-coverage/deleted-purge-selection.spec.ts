@@ -18,7 +18,14 @@ import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '../.auth/admin.json')
 const DELETED_API = /\/apps\/openregister\/api\/(v1\/)?deleted(\?|$)/
-const TITLES = ['Bankje', 'Dakgoot', 'Fietsrek', 'Lantaarnpaal', 'Stoeptegel', 'Afvalbak']
+const TITLES = [
+	'Bankje',
+	'Dakgoot',
+	'Fietsrek',
+	'Lantaarnpaal',
+	'Stoeptegel',
+	'Afvalbak',
+]
 
 const ITEMS = TITLES.map((title, i) => ({
 	id: `00000000-0000-4000-8000-00000000000${i + 1}`,
@@ -28,7 +35,12 @@ const ITEMS = TITLES.map((title, i) => ({
 		name: title,
 		register: 1,
 		schema: 1,
-		deleted: { deleted: '2026-12-01T10:00:00Z', deletedBy: 'admin', retentionPeriod: 30, purgeDate: '2026-12-31T10:00:00Z' },
+		deleted: {
+			deleted: '2026-12-01T10:00:00Z',
+			deletedBy: 'admin',
+			retentionPeriod: 30,
+			purgeDate: '2026-12-31T10:00:00Z',
+		},
 	},
 }))
 
@@ -38,16 +50,37 @@ const ITEMS = TITLES.map((title, i) => ({
  * @param page The page.
  * @param purges Where each purge body goes.
  */
-async function stubDeleted(page: Page, purges: Array<Record<string, unknown>>): Promise<void> {
+async function stubDeleted(
+	page: Page,
+	purges: Array<Record<string, unknown>>,
+): Promise<void> {
 	await page.route(DELETED_API, (route) => {
 		const req = route.request()
 		if (req.method() === 'GET') {
-			return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results: ITEMS, total: ITEMS.length, page: 1, pages: 1, limit: 20 }) })
+			return route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify({
+					results: ITEMS,
+					total: ITEMS.length,
+					page: 1,
+					pages: 1,
+					limit: 20,
+				}),
+			})
 		}
 		if (req.method() === 'DELETE') {
 			purges.push(req.postDataJSON())
 			const ids = (req.postDataJSON()?.ids ?? []) as string[]
-			return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, deleted: ids.length, failed: 0 }) })
+			return route.fulfill({
+				status: 200,
+				contentType: 'application/json',
+				body: JSON.stringify({
+					success: true,
+					deleted: ids.length,
+					failed: 0,
+				}),
+			})
 		}
 		return route.fulfill({ status: 500, body: 'unexpected request' })
 	})
@@ -60,26 +93,42 @@ async function stubDeleted(page: Page, purges: Array<Record<string, unknown>>): 
  * @param titles The rows to tick.
  */
 async function purgeSelection(page: Page, titles: string[]) {
-	await page.goto('/index.php/apps/openregister/deleted', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('table tbody tr')).toHaveCount(ITEMS.length, { timeout: 30_000 })
+	await page.goto('/index.php/apps/openregister/deleted', {
+		waitUntil: 'domcontentloaded',
+	})
+	await expect(page.locator('table tbody tr')).toHaveCount(ITEMS.length, {
+		timeout: 30_000,
+	})
 	for (const title of titles) {
-		await page.locator('table tbody tr', { hasText: title }).getByRole('checkbox').check({ force: true })
+		await page
+			.locator('table tbody tr', { hasText: title })
+			.getByRole('checkbox')
+			.check({ force: true })
 	}
-	await page.getByRole('button', { name: `Mass actions (${titles.length})` }).click()
+	await page
+		.getByRole('button', { name: `Mass actions (${titles.length})` })
+		.click()
 	await page.getByRole('menuitem', { name: 'Purge' }).click()
-	const dialog = page.getByRole('dialog', { name: /^Purge \d+ objects? from database$/ })
+	const dialog = page.getByRole('dialog', {
+		name: /^Purge \d+ objects? from database$/,
+	})
 	await expect(dialog).toBeVisible()
 	return dialog
 }
 
 test.describe('purge dialog takes the selection', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(120_000)
 
 	/**
 	 * @e2e entity-management-modals::initialize-purge-selection-from-store
 	 */
-	test('five selected rows open the purge dialog with those five; it purges what is left after a removal', async ({ page }) => {
+	test('five selected rows open the purge dialog with those five; it purges what is left after a removal', async ({
+		page,
+	}) => {
 		const purges: Array<Record<string, unknown>> = []
 		await stubDeleted(page, purges)
 		const chosen = TITLES.slice(0, 5)
@@ -87,7 +136,9 @@ test.describe('purge dialog takes the selection', () => {
 
 		await expect(dialog).toHaveAccessibleName('Purge 5 objects from database')
 		for (const title of chosen) {
-			await expect(dialog.getByRole('button', { name: `Remove ${title}` })).toBeVisible()
+			await expect(
+				dialog.getByRole('button', { name: `Remove ${title}` }),
+			).toBeVisible()
 		}
 		await expect(dialog.getByText(TITLES[5])).toHaveCount(0)
 
@@ -95,7 +146,11 @@ test.describe('purge dialog takes the selection', () => {
 		await expect(dialog).toHaveAccessibleName('Purge 4 objects from database')
 		await dialog.getByRole('button', { name: 'Purge', exact: true }).click()
 		await expect.poll(() => purges.length).toBe(1)
-		expect((purges[0].ids as string[]).slice().sort()).toEqual(ITEMS.slice(1, 5).map((item) => item.id).sort())
+		expect((purges[0].ids as string[]).slice().sort()).toEqual(
+			ITEMS.slice(1, 5)
+				.map((item) => item.id)
+				.sort(),
+		)
 	})
 
 	/**
@@ -104,7 +159,9 @@ test.describe('purge dialog takes the selection', () => {
 	 *
 	 * @e2e entity-management-modals::initialize-purge-selection-from-store
 	 */
-	test('removing every object from the selection closes the purge dialog', async ({ page }) => {
+	test('removing every object from the selection closes the purge dialog', async ({
+		page,
+	}) => {
 		const purges: Array<Record<string, unknown>> = []
 		await stubDeleted(page, purges)
 		const chosen = TITLES.slice(0, 2)
@@ -113,7 +170,9 @@ test.describe('purge dialog takes the selection', () => {
 		await dialog.getByRole('button', { name: `Remove ${chosen[0]}` }).click()
 		await expect(dialog).toHaveAccessibleName('Purge 1 object from database')
 		await dialog.getByRole('button', { name: `Remove ${chosen[1]}` }).click()
-		await expect(page.getByRole('dialog', { name: /^Purge \d+ objects? from database$/ })).toHaveCount(0)
+		await expect(
+			page.getByRole('dialog', { name: /^Purge \d+ objects? from database$/ }),
+		).toHaveCount(0)
 		expect(purges).toHaveLength(0)
 	})
 })

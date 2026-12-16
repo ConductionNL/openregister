@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Publishes whether the database answers in time.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class DatabaseHealthMetricsProvider implements IMetricsProvider {
 
@@ -69,8 +69,9 @@ final class DatabaseHealthMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		return [
 			new MetricSample(
@@ -89,7 +90,7 @@ final class DatabaseHealthMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function isHealthy(): bool {
 		$started = $this->seconds();

@@ -143,6 +143,7 @@ class ChatProxyHandler implements ChatProxyHandlerInterface {
 	 *
 	 * @return bool True when `chat.proxyTo` is unset or set to 'hermiq'.
 	 */
+	#[\Override]
 	public function isProxyConfigured(): bool {
 		return $this->appConfig->getValueString(self::CONFIG_APP, self::CONFIG_KEY_PROXY_TO, self::HERMIQ_APP_ID) === self::HERMIQ_APP_ID;
 	}//end isProxyConfigured()
@@ -154,6 +155,7 @@ class ChatProxyHandler implements ChatProxyHandlerInterface {
 	 *
 	 * @return bool True when hermiq is enabled instance-wide.
 	 */
+	#[\Override]
 	public function isHermiqInstalled(): bool {
 		return $this->appManager->isInstalled(self::HERMIQ_APP_ID);
 	}//end isHermiqInstalled()
@@ -168,6 +170,7 @@ class ChatProxyHandler implements ChatProxyHandlerInterface {
 	 *                     (defensive — should not happen for the routes this
 	 *                     middleware guards).
 	 */
+	#[\Override]
 	public function rewritePathForHermiq(string $orPathInfo): ?string {
 		if (str_starts_with($orPathInfo, self::OR_PATH_PREFIX) === false) {
 			return null;
@@ -190,6 +193,7 @@ class ChatProxyHandler implements ChatProxyHandlerInterface {
 	 *
 	 * @return Response|null The rebuilt response, or null on transport failure.
 	 */
+	#[\Override]
 	public function forwardJsonRequest(IRequest $request, string $hermiqPath): ?Response {
 		$url = $this->buildAbsoluteUrl(
 			hermiqPath: $hermiqPath,
@@ -316,6 +320,7 @@ class ChatProxyHandler implements ChatProxyHandlerInterface {
 	 *
 	 * @return bool True when hermiq's chat health endpoint responds without a 5xx / transport error.
 	 */
+	#[\Override]
 	public function probeReachable(): bool {
 		$url = $this->endpoint->urlGenerator->getAbsoluteURL(self::HERMIQ_HEALTH_PATH);
 
@@ -382,6 +387,7 @@ class ChatProxyHandler implements ChatProxyHandlerInterface {
 	 *
 	 * @return Response The 308 redirect response.
 	 */
+	#[\Override]
 	public function buildRedirectResponse(IRequest $request, string $hermiqPath): Response {
 		$url = $this->buildAbsoluteUrl(
 			hermiqPath: $hermiqPath,

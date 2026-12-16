@@ -18,8 +18,16 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 				'div',
 				{ class: 'index' },
 				this.objects.flatMap((object) => [
-					require('vue').h('div', { class: 'card' }, this.$slots.card({ object })),
-					require('vue').h('div', { class: 'cell' }, this.$slots['column-active']({ row: object })),
+					require('vue').h(
+						'div',
+						{ class: 'card' },
+						this.$slots.card({ object }),
+					),
+					require('vue').h(
+						'div',
+						{ class: 'cell' },
+						this.$slots['column-active']({ row: object }),
+					),
 				]),
 			)
 		},
@@ -31,11 +39,23 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => `t:${text}`,
 }))
 jest.mock('@nextcloud/vue', () => require('../__mocks__/goldenDom.js').library())
-jest.mock('vue-material-design-icons/ApplicationOutline.vue', () => require('../__mocks__/goldenDom.js').stubModule('ApplicationOutline'))
-jest.mock('../../components/shared/ActionMenu.vue', () => require('../__mocks__/goldenDom.js').stubModule('ActionMenu'))
-jest.mock('../../services/menuActions.js', () => ({ deleteAction: () => ({}), editAction: () => ({}) }))
+jest.mock('vue-material-design-icons/ApplicationOutline.vue', () =>
+	require('../__mocks__/goldenDom.js').stubModule('ApplicationOutline'),
+)
+jest.mock('../../components/shared/ActionMenu.vue', () =>
+	require('../__mocks__/goldenDom.js').stubModule('ActionMenu'),
+)
+jest.mock('../../services/menuActions.js', () => ({
+	deleteAction: () => ({}),
+	editAction: () => ({}),
+}))
 jest.mock('../../store/store.js', () => ({
-	applicationStore: { applicationList: [], loading: false, viewMode: 'cards', pagination: { page: 1, limit: 20 } },
+	applicationStore: {
+		applicationList: [],
+		loading: false,
+		viewMode: 'cards',
+		pagination: { page: 1, limit: 20 },
+	},
 	navigationStore: { setModal: () => {}, setDialog: () => {} },
 }))
 

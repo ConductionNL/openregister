@@ -13,20 +13,31 @@ const { withoutIdentityTranslations } = loader
 
 describe('withoutIdentityTranslations', () => {
 	const catalogue = {
-		translations: { Save: 'Save', 'Task deadline': 'Deadline', Cancel: 'Cancel' },
+		translations: {
+			Save: 'Save',
+			'Task deadline': 'Deadline',
+			Cancel: 'Cancel',
+		},
 		plurals: { '{n} item': ['{n} item', '{n} items'] },
 	}
 
 	it('drops translations whose value equals their key', () => {
-		expect(withoutIdentityTranslations(catalogue).translations).toEqual({ 'Task deadline': 'Deadline' })
+		expect(withoutIdentityTranslations(catalogue).translations).toEqual({
+			'Task deadline': 'Deadline',
+		})
 	})
 
 	it('keeps every plural, the source of the English plural msgids other languages key on', () => {
-		expect(withoutIdentityTranslations(catalogue).plurals).toEqual(catalogue.plurals)
+		expect(withoutIdentityTranslations(catalogue).plurals).toEqual(
+			catalogue.plurals,
+		)
 	})
 
 	it('copes with a catalogue that has no translations', () => {
-		expect(withoutIdentityTranslations({ plurals: {} })).toEqual({ plurals: {}, translations: {} })
+		expect(withoutIdentityTranslations({ plurals: {} })).toEqual({
+			plurals: {},
+			translations: {},
+		})
 	})
 })
 
@@ -43,7 +54,9 @@ describe('leanLibraryCatalogueLoader on the installed English catalogue', () => 
 	})
 
 	it('is a small fraction of the original', () => {
-		expect(JSON.stringify(lean).length).toBeLessThan(JSON.stringify(original).length / 10)
+		expect(JSON.stringify(lean).length).toBeLessThan(
+			JSON.stringify(original).length / 10,
+		)
 		expect(path.basename(file)).toBe('en.json')
 	})
 })

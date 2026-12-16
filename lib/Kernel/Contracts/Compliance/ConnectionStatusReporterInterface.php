@@ -45,5 +45,6 @@ interface ConnectionStatusReporterInterface extends ConnectionStatusReportInterf
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
+	#[\Override]
 	public function report(string $key, string $status, string $message = ''): bool;
 }//end interface

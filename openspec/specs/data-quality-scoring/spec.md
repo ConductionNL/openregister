@@ -51,6 +51,7 @@ the object save.
 - **WHEN** a schema is imported with an `x-openregister-quality` annotation that has no `rules` or an unknown rule `type`
 - **THEN** the schema import MUST still succeed
 - **AND** the invalid annotation MUST be ignored with a logged warning
+- @e2e exclude a schema import and a server log line, with no screen that shows the warning; PHPUnit AdvisoryAnnotationChecksTest::testAnInvalidBlockIsLoggedAndIgnored (quality case) and QualityScorerTest::testNullSafeAndNonFatalOnUnknownType
 
 #### Scenario: Object with no usable rules is trivially compliant
 - **WHEN** an object is scored against an empty or fully-unusable rule set
@@ -70,13 +71,13 @@ or whose rule set is empty, SHALL be refused at save naming the fault.
 - **GIVEN** an audit over every object of one schema, with rules on `postcode` and `houseNumber` and a tolerance of 0.95
 - **WHEN** it runs
 - **THEN** it reports one score for the population and a verdict against the tolerance
+- @e2e exclude quality audits have no screen (POST /api/quality-audits/{id}/run is API-only); PHPUnit QualityAuditEvaluatorTest::testARunReportsOneScoreAndAVerdict and QualityAuditServiceTest::testARunScoresThePopulationAndKeepsTheVerdictAndTheFailures
 
 #### Scenario: an empty rule set is refused
 
 - **GIVEN** an audit declaring a population and no rules
 - **WHEN** it is saved
 - **THEN** the save fails naming the missing rules
-- @e2e exclude {validator, covered by unit tests}
 
 ### Requirement: A quality audit run is kept, with its failures and the tolerance it was judged against (REQ-RCN-004)
 
@@ -92,16 +93,17 @@ and the failing records of a run SHALL be exportable.
 - **GIVEN** a run that passed at a tolerance of 0.90
 - **WHEN** the audit's tolerance is later raised to 0.98
 - **THEN** the past run still reads as passed at 0.90
+- @e2e exclude quality audit runs have no screen (GET /api/quality-audits/{id}/runs is API-only); PHPUnit QualityAuditEvaluatorTest::testAPastRunKeepsItsVerdict and QualityAuditServiceTest::testARunKeepsTheToleranceItWasJudgedAgainst
 
 #### Scenario: the trend is readable
 
 - **GIVEN** three monthly runs of one audit
 - **WHEN** the audit is read
 - **THEN** the three scores are returned in sequence with their dates
+- @e2e exclude quality audit runs have no screen (GET /api/quality-audits/{id} is API-only); PHPUnit QualityAuditServiceTest::testTheTrendIsTheAuditsRunsInSequence and QualityAuditControllerTest::testAnAuditReadsWithItsRunsInSequence
 
 #### Scenario: the failures are workable
 
 - **GIVEN** a run with forty failing records
 - **WHEN** its failures are exported
 - **THEN** each row names the record and the rules it failed
-- @e2e exclude {export, covered by unit tests}

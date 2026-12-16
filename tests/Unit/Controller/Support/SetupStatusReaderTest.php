@@ -52,7 +52,7 @@ class SetupStatusReaderTest extends TestCase {
 		$this->assertSame($done, $status['steps']['demo-data']['done']);
 		$this->assertTrue($status['completed']);
 		$this->assertSame(SetupStatusReader::SETUP_VERSION, $status['version']);
-		$this->assertSame(['welcome', 'demo-data', 'done'], array_keys($status['steps']));
+		$this->assertSame(['welcome', 'demo-data', 'example-sets', 'done'], array_keys($status['steps']));
 	}
 
 	/**

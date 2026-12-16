@@ -32,6 +32,7 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -63,6 +65,11 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->client = $this->createMock(IClient::class);
 	}//end setUp()
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
 
 	/**
 	 * A handler on mocked stores whose HTTP client is $this->client.
@@ -90,7 +97,7 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 				disclosureRecorder: $recorder
 			),
 			logger: $this->logger,
-			policy: $policy
+			rules: new EntityRecognitionRules(policy: $policy)
 		);
 	}//end handler()
 
@@ -196,4 +203,23 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 		$this->assertSame('', $this->call($this->handler(), 'sanitizeUtf8', ['']));
 		$this->assertSame('a?b', $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
 	}//end testTheEmptyStringIsScrubbedToItself()
+
+	public function testWithoutMbScrubIconvDropsTheIllFormedBytes(): void {
+		FunctionShadow::override(
+			'function_exists',
+			static fn (array $args, callable $real): bool => $args[0] === 'mb_scrub' ? false : $real(...$args)
+		);
+
+		$this->assertSame('ab', $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
+	}//end testWithoutMbScrubIconvDropsTheIllFormedBytes()
+
+	public function testWithoutMbScrubAFailedIconvKeepsTheValue(): void {
+		FunctionShadow::override(
+			'function_exists',
+			static fn (array $args, callable $real): bool => $args[0] === 'mb_scrub' ? false : $real(...$args)
+		);
+		FunctionShadow::override('iconv', static fn (array $args, callable $real): bool => false);
+
+		$this->assertSame("a\xC3b", $this->call($this->handler(), 'sanitizeUtf8', ["a\xC3b"]));
+	}//end testWithoutMbScrubAFailedIconvKeepsTheValue()
 }//end class

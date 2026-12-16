@@ -59,7 +59,7 @@ final class C01GdprInterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		AvgComplianceService::class => [AvgComplianceServiceInterface::class, ContractBindings::class],
+		AvgComplianceService::class => [AvgComplianceServiceInterface::class, ComplianceServiceBindings::class],
 		DataSubjectRequestService::class => [DataSubjectRequestServiceInterface::class, ComplianceServiceBindings::class],
 		DsarService::class => [DsarServiceInterface::class, ComplianceServiceBindings::class],
 		ErasurePreviewService::class => [ErasurePreviewServiceInterface::class, ComplianceServiceBindings::class],

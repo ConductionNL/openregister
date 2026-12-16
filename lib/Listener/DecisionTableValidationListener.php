@@ -87,6 +87,7 @@ class DecisionTableValidationListener implements IEventListener, DecisionTableVa
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
+	#[\Override]
 	protected function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		$data = $this->writtenData(object: $object);
 		$row = new ObjectRef(register: (string)$object->getRegister(), schema: (string)$object->getSchema(), id: (string)$object->getUuid());
@@ -110,6 +111,7 @@ class DecisionTableValidationListener implements IEventListener, DecisionTableVa
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
+	#[\Override]
 	public function problemsOf(ObjectRef $row, array $data): ?array {
 		$isTable = $this->isDecisionTableRef(schema: (string)$row->schema, register: (string)$row->register);
 		if ($isTable !== true) {
@@ -187,6 +189,7 @@ class DecisionTableValidationListener implements IEventListener, DecisionTableVa
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
+	#[\Override]
 	public function isDecisionTableRef(?string $schema, ?string $register): ?bool {
 		$find = fn (string $reference) => $this->schemas->find($reference, _rbac: false, _multitenancy: false);
 		$slug = $this->slugOf(find: $find, reference: (string)$schema);

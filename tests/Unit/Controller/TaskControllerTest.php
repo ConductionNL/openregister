@@ -96,6 +96,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
  * @covers \OCA\OpenRegister\Exception\TaskFormRefusedException
  * @covers \OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException
  * @covers \OCA\OpenRegister\Exception\TaskMandateRefusedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TaskControllerTest extends TestCase {
 
@@ -915,6 +916,57 @@ class TaskControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $controller->index()->getStatus());
 	}//end testAFailingGroupBackendScopesRatherThanWidens()
+
+	/**
+	 * A denied verb on a task that can no longer be read back is 404: fail closed.
+	 *
+	 * @return void
+	 */
+	public function testADeniedVerbIs404WhenTheTaskCannotBeReadBack(): void {
+		$this->completion->method('complete')->willThrowException(new TaskAccessDeniedException('denied'));
+		$this->tasks->method('get')->willThrowException(new RuntimeException('store down'));
+		$this->authorization->expects($this->never())->method('mayRead');
+
+		$response = $this->controller->complete(uuid: 't-1', outcome: 'approved');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'No such task'], $response->getData());
+	}//end testADeniedVerbIs404WhenTheTaskCannotBeReadBack()
+
+	/**
+	 * Without a group backend the inbox is scoped to the caller alone: no groups, not admin.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAGroupBackendTheInboxHasNoGroupsAndNoAdmin(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$this->inbox->expects($this->once())->method('inbox')->willReturnCallback(
+			function (TaskInboxCriteria $criteria): array {
+				$this->assertSame([], $criteria->groupIds);
+				$this->assertFalse($criteria->isAdmin);
+
+				return ['results' => [], 'total' => 0, 'limit' => 25, 'offset' => 0];
+			}
+		);
+		$controller = TaskControllerFactory::create(
+			appName: 'openregister',
+			request: $this->createMock(IRequest::class),
+			tasks: $this->tasks,
+			inbox: $this->inbox,
+			authorization: $this->authorization,
+			temporal: new TaskTemporalProjection(),
+			userSession: $session,
+			forms: $this->forms,
+			completion: $this->completion,
+			logger: $this->logger,
+			groupManager: null
+		);
+
+		$this->assertSame(Http::STATUS_OK, $controller->index()->getStatus());
+	}//end testWithoutAGroupBackendTheInboxHasNoGroupsAndNoAdmin()
 
 	/**
 	 * Without a session the inbox is 401, not an empty 200.

@@ -51,6 +51,7 @@ class UniqueHintAnnotationValidator implements UniqueHintAnnotationValidatorInte
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-nominated-property-warns-when-its-value-already-exists-req-dmd-004
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$annotation = ($schema['x-openregister-unique-hint'] ?? null);
 		if ($annotation === null) {
@@ -130,6 +131,7 @@ class UniqueHintAnnotationValidator implements UniqueHintAnnotationValidatorInte
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-nominated-property-warns-when-its-value-already-exists-req-dmd-004
 	 */
+	#[\Override]
 	public function nominated(array $configuration): array {
 		$annotation = ($configuration['x-openregister-unique-hint'] ?? null);
 		if (is_array($annotation) === false) {

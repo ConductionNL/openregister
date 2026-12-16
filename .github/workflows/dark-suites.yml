@@ -86,6 +86,17 @@ jobs:
           persist-credentials: false
           path: server/apps/openregister
 
+      # The live Service suite's ActivityProviderIntegrationTest reads oc_activity.
+      # nextcloud/server from git does not bundle the activity app (only release
+      # tarballs do), so the table never existed in this job.
+      - name: Checkout activity app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: nextcloud/activity
+          ref: stable34
+          path: server/apps/activity
+
       - name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
@@ -120,6 +131,7 @@ jobs:
           cd server/apps/openregister
           composer install --no-progress --prefer-dist --optimize-autoloader
           cd ../..
+          php occ app:enable activity
           php occ app:enable openregister
 
       - name: Run ${{ matrix.suite }}

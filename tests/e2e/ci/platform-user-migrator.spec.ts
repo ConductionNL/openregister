@@ -8,7 +8,7 @@ import type { APIRequestContext } from '@playwright/test'
  * instance through Nextcloud's user_migration app (`occ user:export` and
  * `occ user:import`).
  *
- * @e2e platform-user-migration::a-caseworker-s-habits-move-with-them
+ * @e2e platform-user-migration::a-caseworkers-habits-move-with-them
  * @spec openspec/specs/platform-user-migration/spec.md
  *
  * What it proves: on the source a fictitious caseworker saves a view and
@@ -76,7 +76,11 @@ function occ(prefix: string, args: string, password = ''): string {
  * @param password The password
  * @return The context
  */
-async function contextFor(baseURL: string, user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	baseURL: string,
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL,
 		extraHTTPHeaders: {
@@ -93,21 +97,35 @@ async function contextFor(baseURL: string, user: string, password: string): Prom
  * @param admin An administrator context on that instance
  * @return The register and schema ids
  */
-async function registerWithSchema(admin: APIRequestContext): Promise<{ registerId: string, schemaId: string }> {
-	const register = await admin.post(`${API}/registers`, { data: { title: 'Migratie register', slug: REGISTER_SLUG } })
-	expect(register.status(), `register create failed: ${await register.text()}`).toBe(201)
+async function registerWithSchema(
+	admin: APIRequestContext,
+): Promise<{ registerId: string; schemaId: string }> {
+	const register = await admin.post(`${API}/registers`, {
+		data: { title: 'Migratie register', slug: REGISTER_SLUG },
+	})
+	expect(
+		register.status(),
+		`register create failed: ${await register.text()}`,
+	).toBe(201)
 	const schema = await admin.post(`${API}/schemas`, {
 		data: {
 			title: 'Migratie zaak',
 			slug: SCHEMA_SLUG,
 			properties: { naam: { type: 'string' } },
-			authorization: { read: ['authenticated'], create: ['authenticated'], update: ['authenticated'], delete: ['authenticated'] },
+			authorization: {
+				read: ['authenticated'],
+				create: ['authenticated'],
+				update: ['authenticated'],
+				delete: ['authenticated'],
+			},
 		},
 	})
 	expect(schema.status(), `schema create failed: ${await schema.text()}`).toBe(201)
 	const registerId = String((await register.json()).id)
 	const schemaId = String((await schema.json()).id)
-	const linked = await admin.put(`${API}/registers/${registerId}`, { data: { schemas: [schemaId] } })
+	const linked = await admin.put(`${API}/registers/${registerId}`, {
+		data: { schemas: [schemaId] },
+	})
 	expect(linked.ok(), 'the register carries the schema').toBeTruthy()
 	return { registerId, schemaId }
 }
@@ -128,33 +146,57 @@ test.describe('platform user migrator across two instances', () => {
 		}
 	})
 
-	test('a caseworker\'s view and watch move with them', async () => {
-		const dir = mkdtempSync(join(process.env.OR_MIGRATION_DIR ?? tmpdir(), 'or-user-migration-'))
+	test("a caseworker's view and watch move with them", async () => {
+		const dir = mkdtempSync(
+			join(process.env.OR_MIGRATION_DIR ?? tmpdir(), 'or-user-migration-'),
+		)
 
 		// Source: a caseworker saves a view and watches an object.
 		const sourceAdmin = await contextFor(SOURCE, ADMIN, ADMIN_PASSWORD)
 		occ(SOURCE_OCC, `user:add --password-from-env ${USER}`, SOURCE_PASSWORD)
 		cleanup.push(async () => occ(SOURCE_OCC, `user:delete ${USER}`))
 		const src = await registerWithSchema(sourceAdmin)
-		const created = await sourceAdmin.post(`${API}/objects/${src.registerId}/${src.schemaId}`, { data: { naam: 'Zaak Dorpsstraat 4' } })
-		expect(created.status(), `object create failed: ${await created.text()}`).toBe(201)
+		const created = await sourceAdmin.post(
+			`${API}/objects/${src.registerId}/${src.schemaId}`,
+			{ data: { naam: 'Zaak Dorpsstraat 4' } },
+		)
+		expect(
+			created.status(),
+			`object create failed: ${await created.text()}`,
+		).toBe(201)
 		const objectUuid = String((await created.json()).id)
 		cleanup.push(async () => {
-			await sourceAdmin.delete(`${API}/objects/${src.registerId}/${src.schemaId}/${objectUuid}`)
+			await sourceAdmin.delete(
+				`${API}/objects/${src.registerId}/${src.schemaId}/${objectUuid}`,
+			)
 			await sourceAdmin.delete(`${API}/schemas/${src.schemaId}`)
 			await sourceAdmin.delete(`${API}/registers/${src.registerId}`)
 		})
 
 		const sanne = await contextFor(SOURCE, USER, SOURCE_PASSWORD)
 		const view = await sanne.post(`${API}/views`, {
-			data: { name: VIEW_NAME, query: { registers: [Number(src.registerId)], schemas: [Number(src.schemaId)] } },
+			data: {
+				name: VIEW_NAME,
+				query: {
+					registers: [Number(src.registerId)],
+					schemas: [Number(src.schemaId)],
+				},
+			},
 		})
-		expect(view.status(), `view create failed: ${await view.text()}`).toBeLessThan(300)
-		const watch = await sanne.put(`${API}/objects/${src.registerId}/${src.schemaId}/${objectUuid}/watch`)
+		expect(
+			view.status(),
+			`view create failed: ${await view.text()}`,
+		).toBeLessThan(300)
+		const watch = await sanne.put(
+			`${API}/objects/${src.registerId}/${src.schemaId}/${objectUuid}/watch`,
+		)
 		expect(watch.ok(), `watch failed: ${await watch.text()}`).toBeTruthy()
 
 		// Export: OpenRegister's part only, so the test does not depend on files or calendars.
-		const exported = occ(SOURCE_OCC, `user:export --types=openregister ${USER} ${dir}`)
+		const exported = occ(
+			SOURCE_OCC,
+			`user:export --types=openregister ${USER} ${dir}`,
+		)
 		expect(exported).toContain('Export saved in')
 		const archive = readdirSync(dir).find((name) => name.endsWith('.zip'))
 		expect(archive, 'an export archive is written').toBeTruthy()
@@ -162,30 +204,62 @@ test.describe('platform user migrator across two instances', () => {
 		// Target: the same slugs under other ids, and the object under the same uuid.
 		const targetAdmin = await contextFor(TARGET, ADMIN, ADMIN_PASSWORD)
 		const tgt = await registerWithSchema(targetAdmin)
-		const copy = await targetAdmin.post(`${API}/objects/${tgt.registerId}/${tgt.schemaId}`, { data: { id: objectUuid, naam: 'Zaak Dorpsstraat 4' } })
-		expect(copy.status(), `target object create failed: ${await copy.text()}`).toBe(201)
+		const copy = await targetAdmin.post(
+			`${API}/objects/${tgt.registerId}/${tgt.schemaId}`,
+			{ data: { id: objectUuid, naam: 'Zaak Dorpsstraat 4' } },
+		)
+		expect(
+			copy.status(),
+			`target object create failed: ${await copy.text()}`,
+		).toBe(201)
 		cleanup.push(async () => {
-			await targetAdmin.delete(`${API}/objects/${tgt.registerId}/${tgt.schemaId}/${objectUuid}`)
+			await targetAdmin.delete(
+				`${API}/objects/${tgt.registerId}/${tgt.schemaId}/${objectUuid}`,
+			)
 			await targetAdmin.delete(`${API}/schemas/${tgt.schemaId}`)
 			await targetAdmin.delete(`${API}/registers/${tgt.registerId}`)
 		})
 
 		const imported = occ(TARGET_OCC, `user:import ${join(dir, String(archive))}`)
 		cleanup.push(async () => occ(TARGET_OCC, `user:delete ${USER}`))
-		expect(imported, 'OpenRegister reports what it restored').toContain('OpenRegister: restored 2, not restored 0.')
+		expect(imported, 'OpenRegister reports what it restored').toContain(
+			'OpenRegister: restored 2, not restored 0.',
+		)
 
 		// An export carries no password; give the imported account one to read as them.
-		occ(TARGET_OCC, `user:resetpassword --password-from-env ${USER}`, TARGET_PASSWORD)
+		occ(
+			TARGET_OCC,
+			`user:resetpassword --password-from-env ${USER}`,
+			TARGET_PASSWORD,
+		)
 		const sanneThere = await contextFor(TARGET, USER, TARGET_PASSWORD)
 
-		const views = (await (await sanneThere.get(`${API}/views`)).json()).results as Array<{ name: string, query: { registers: unknown[], schemas: unknown[] } }>
+		const views = (await (await sanneThere.get(`${API}/views`)).json())
+			.results as Array<{
+			name: string
+			query: { registers: unknown[]; schemas: unknown[] }
+		}>
 		const restored = views.find((v) => v.name === VIEW_NAME)
 		expect(restored, 'the saved view is restored').toBeTruthy()
-		expect(restored?.query.registers.map(String), 'it points at the target register').toEqual([tgt.registerId])
-		expect(restored?.query.schemas.map(String), 'it points at the target schema').toEqual([tgt.schemaId])
+		expect(
+			restored?.query.registers.map(String),
+			'it points at the target register',
+		).toEqual([tgt.registerId])
+		expect(
+			restored?.query.schemas.map(String),
+			'it points at the target schema',
+		).toEqual([tgt.schemaId])
 
-		const object = await sanneThere.get(`${API}/objects/${tgt.registerId}/${tgt.schemaId}/${objectUuid}`)
-		expect(object.ok(), 'the caseworker can read the object on the target').toBeTruthy()
-		expect((await object.json())['@self'].watching, 'the watch is restored').toBe(true)
+		const object = await sanneThere.get(
+			`${API}/objects/${tgt.registerId}/${tgt.schemaId}/${objectUuid}`,
+		)
+		expect(
+			object.ok(),
+			'the caseworker can read the object on the target',
+		).toBeTruthy()
+		expect(
+			(await object.json())['@self'].watching,
+			'the watch is restored',
+		).toBe(true)
 	})
 })

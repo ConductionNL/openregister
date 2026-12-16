@@ -52,6 +52,7 @@ final class ChunkAsVectorSource implements ChunkVectorSourceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function sourceType(): string {
 		return $this->chunk->getSourceType();
 	}//end sourceType()
@@ -63,6 +64,7 @@ final class ChunkAsVectorSource implements ChunkVectorSourceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function sourceId(): int {
 		return $this->chunk->getSourceId();
 	}//end sourceId()
@@ -74,6 +76,7 @@ final class ChunkAsVectorSource implements ChunkVectorSourceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function chunkIndex(): int {
 		return $this->chunk->getChunkIndex();
 	}//end chunkIndex()
@@ -85,6 +88,7 @@ final class ChunkAsVectorSource implements ChunkVectorSourceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function text(): string {
 		return (string)$this->chunk->getTextContent();
 	}//end text()
@@ -96,6 +100,7 @@ final class ChunkAsVectorSource implements ChunkVectorSourceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function startOffset(): int {
 		return $this->chunk->getStartOffset();
 	}//end startOffset()
@@ -107,6 +112,7 @@ final class ChunkAsVectorSource implements ChunkVectorSourceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function endOffset(): int {
 		return $this->chunk->getEndOffset();
 	}//end endOffset()
@@ -118,6 +124,7 @@ final class ChunkAsVectorSource implements ChunkVectorSourceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function totalChunks(): int {
 		return $this->totalChunks;
 	}//end totalChunks()

@@ -81,4 +81,5 @@ Tab SHALL support both creating new cards and linking existing cards. Creating S
 
 - **WHEN** `DeckProvider::requiresPermission()` is called
 - **THEN** the system MUST return `null` so Deck ACLs govern per-board access transitively
+- @e2e exclude a provider method's return value with no screen of its own; asserted by DeckProviderTest::testMetadataGetters
 

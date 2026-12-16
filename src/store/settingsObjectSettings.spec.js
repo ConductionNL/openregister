@@ -37,11 +37,18 @@ afterEach(() => {
 
 describe('settings store object settings', () => {
 	it('reads the stored object settings from the data envelope', async () => {
-		axios.get.mockResolvedValue({ data: { success: true, data: { objectExtractionMode: 'cron', batchSize: 5 } } })
+		axios.get.mockResolvedValue({
+			data: {
+				success: true,
+				data: { objectExtractionMode: 'cron', batchSize: 5 },
+			},
+		})
 
 		const settings = await useSettingsStore().getObjectSettings()
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/objects')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/settings/objects',
+		)
 		expect(settings).toEqual({ objectExtractionMode: 'cron', batchSize: 5 })
 	})
 
@@ -52,14 +59,29 @@ describe('settings store object settings', () => {
 	})
 
 	it('saves a change over the stored settings, so the other keys keep their value', async () => {
-		axios.get.mockResolvedValue({ data: { success: true, data: { objectExtractionMode: 'background', vectorizationEnabled: true, batchSize: 5 } } })
+		axios.get.mockResolvedValue({
+			data: {
+				success: true,
+				data: {
+					objectExtractionMode: 'background',
+					vectorizationEnabled: true,
+					batchSize: 5,
+				},
+			},
+		})
 		axios.patch.mockResolvedValue({ data: { success: true } })
 
-		await useSettingsStore().saveObjectSettings({ objectExtractionMode: 'manual' })
+		await useSettingsStore().saveObjectSettings({
+			objectExtractionMode: 'manual',
+		})
 
 		expect(axios.patch).toHaveBeenCalledWith(
 			'/apps/openregister/api/v1/settings/objects/vectorize',
-			{ objectExtractionMode: 'manual', vectorizationEnabled: true, batchSize: 5 },
+			{
+				objectExtractionMode: 'manual',
+				vectorizationEnabled: true,
+				batchSize: 5,
+			},
 		)
 	})
 
@@ -67,6 +89,8 @@ describe('settings store object settings', () => {
 		axios.get.mockResolvedValue({ data: { data: {} } })
 		axios.patch.mockRejectedValue(new Error('refused'))
 
-		await expect(useSettingsStore().saveObjectSettings({ objectExtractionMode: 'cron' })).rejects.toThrow('refused')
+		await expect(
+			useSettingsStore().saveObjectSettings({ objectExtractionMode: 'cron' }),
+		).rejects.toThrow('refused')
 	})
 })
