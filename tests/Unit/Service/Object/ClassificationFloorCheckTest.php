@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ClassificationFloorCheckTest extends TestCase {
 

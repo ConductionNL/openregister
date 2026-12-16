@@ -84,6 +84,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  */
 class ValidationHandlerSchemaRunGoldenTest extends TestCase {
 

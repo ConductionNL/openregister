@@ -25,6 +25,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
  *
  * @spec openspec/specs/magic-table-columns/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MagicTableBuildLockTest extends TestCase {
 

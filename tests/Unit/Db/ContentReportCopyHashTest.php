@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Db\ContentReportCopyHash
  * @covers \OCA\OpenRegister\Db\ContentReport
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ContentReportCopyHashTest extends TestCase {
 

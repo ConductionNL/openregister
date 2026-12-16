@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SearchTrailControllerA24GoldenTest extends TestCase {
 	/** @var SearchTrailService&MockObject */

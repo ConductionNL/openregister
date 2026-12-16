@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class NestedHealTargetTest extends TestCase {
 

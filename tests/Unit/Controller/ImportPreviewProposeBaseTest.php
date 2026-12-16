@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The whole-base proposal for an administrator, a manager and an anonymous caller.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ImportPreviewController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]

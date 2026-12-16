@@ -65,6 +65,17 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Exception\SchemaNotInRegisterException
  * @uses \OCA\OpenRegister\Formats\UuidFormat
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class FormerSlugResolutionTest extends TestCase {
 	private static function renamed(): Schema {

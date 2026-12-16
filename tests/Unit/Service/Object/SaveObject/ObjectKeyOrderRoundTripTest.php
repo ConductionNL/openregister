@@ -57,6 +57,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectKeyOrderRoundTripTest extends TestCase {
 

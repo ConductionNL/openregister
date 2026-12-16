@@ -57,6 +57,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonalTokenGrantsController::class)]
 #[UsesClass(PersonalTokenGrantsServices::class)]
 #[UsesClass(PersonalTokenGrantStore::class)]

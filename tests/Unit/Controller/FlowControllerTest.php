@@ -81,6 +81,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  * @uses \OCA\OpenRegister\Exception\BpmnImportRefused
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowControllerTest extends TestCase {
 

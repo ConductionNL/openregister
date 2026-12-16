@@ -37,6 +37,14 @@ use stdClass;
  * @uses   \OCA\OpenRegister\Service\Translation\LanguagePair
  * @uses   \OCA\OpenRegister\Service\Translation\GlossaryMatch
  * @uses   \OCA\OpenRegister\Contract\RegisterSchemaSlugs
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class GlossaryServiceRowShapesTest extends TestCase {
 

@@ -34,6 +34,7 @@ use ReflectionMethod;
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
  * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RedactionIrreversibilityVerifierEdgesTest extends TestCase {
 

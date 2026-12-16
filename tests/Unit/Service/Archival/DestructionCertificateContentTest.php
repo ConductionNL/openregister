@@ -72,6 +72,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ExecutedDestruction
  * @uses \OCA\OpenRegister\Service\RetentionRules
  * @uses \OCA\OpenRegister\Service\RetentionStores
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DestructionCertificateContentTest extends TestCase {
 	private DestructionService $destructionService;

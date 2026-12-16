@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure
  * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicColumnNullabilityTest extends TestCase {
 

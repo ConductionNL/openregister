@@ -63,6 +63,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses \OCA\OpenRegister\Contract\UnlockRequest
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class LockHandlerAccessGoldenTest extends TestCase {
 

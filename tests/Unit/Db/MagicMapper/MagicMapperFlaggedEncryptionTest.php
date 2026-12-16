@@ -53,6 +53,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Service\PropertyAccessCollaborators
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperFlaggedEncryptionTest extends TestCase {
 	private const SECRET = 'plain-bsn';

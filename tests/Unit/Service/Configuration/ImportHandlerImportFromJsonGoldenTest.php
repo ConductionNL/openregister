@@ -92,6 +92,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 

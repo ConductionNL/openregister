@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuditEntryWriterTest extends TestCase {
 

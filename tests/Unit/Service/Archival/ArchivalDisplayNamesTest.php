@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Archival\ArchivalDisplayNames
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArchivalDisplayNamesTest extends TestCase {
 

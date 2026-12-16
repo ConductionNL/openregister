@@ -19,26 +19,20 @@
                 ]
             },
             {
-                "logger.error": [
-                    "[ChatController] Failed to save feedback",
-                    {
-                        "file": "ChatController.php",
-                        "conversationUuid": "conv-uuid",
-                        "messageId": 42,
-                        "error": "no conversation"
-                    }
+                "l10n.t": [
+                    "Conversation not found"
                 ]
             },
             {
                 "l10n.t": [
-                    "Failed to save feedback"
+                    "The requested conversation does not exist"
                 ]
             }
         ],
-        "status": 500,
+        "status": 404,
         "data": {
-            "error": "t:Failed to save feedback",
-            "message": "no conversation"
+            "error": "t:Conversation not found",
+            "message": "t:The requested conversation does not exist"
         }
     },
     "conversation of another user": {

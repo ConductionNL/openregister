@@ -37,6 +37,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ContactLinkRoleOccupants
  * @uses   \OCA\OpenRegister\Db\ContactLink
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PartyRoleSlotResolverTest extends TestCase {
 

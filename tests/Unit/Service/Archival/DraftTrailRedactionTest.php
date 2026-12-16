@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Archival\AnonymisedPayload
  * @uses \OCA\OpenRegister\Service\Archival\AuditDiffRedactionTarget
  * @uses \OCA\OpenRegister\Service\Archival\AuditTrailAnonymisationTarget
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DraftTrailRedactionTest extends TestCase {
 

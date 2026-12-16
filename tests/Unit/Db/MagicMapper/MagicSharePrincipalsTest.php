@@ -33,6 +33,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSharePrincipals
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicSharePrincipalsTest extends TestCase {
 

@@ -48,6 +48,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\File\OcrWords
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FileTextControllerProvidedTextTest extends TestCase {
 

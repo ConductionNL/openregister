@@ -92,6 +92,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MoveObjectTest extends TestCase {
 

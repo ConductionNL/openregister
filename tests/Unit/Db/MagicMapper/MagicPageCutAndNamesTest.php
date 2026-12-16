@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
  * @covers \OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter
  * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicPageCutAndNamesTest extends TestCase {
 

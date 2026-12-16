@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * ExpiredObjectSources carries the mappers and the connection the sweeper reads.
  */
 #[CoversClass(ExpiredObjectSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class ExpiredObjectSourcesTest extends TestCase {
 	public function testCarriesEverySource(): void {
 		$registers = $this->createMock(RegisterMapperInterface::class);

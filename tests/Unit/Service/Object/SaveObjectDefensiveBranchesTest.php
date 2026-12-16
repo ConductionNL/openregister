@@ -167,6 +167,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\CascadeItem
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedHealTarget
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 final class SaveObjectDefensiveBranchesTest extends TestCase {
 

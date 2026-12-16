@@ -59,6 +59,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates
  * @uses \OCA\OpenRegister\Formats\LicensePlateNlFormat
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
  */
 class BsnDetectionTest extends TestCase {
 

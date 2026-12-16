@@ -102,6 +102,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RenderObjectExtendPreloadScopeTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';

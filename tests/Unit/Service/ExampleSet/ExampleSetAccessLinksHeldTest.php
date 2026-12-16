@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ExampleSetAccessLinks::class)]
 #[UsesClass(AccessLink::class)]
 #[UsesClass(ExampleSetRow::class)]

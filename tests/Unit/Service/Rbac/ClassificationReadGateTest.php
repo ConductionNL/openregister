@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  *
  * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ClassificationReadGateTest extends TestCase {
 

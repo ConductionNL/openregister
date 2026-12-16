@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft
  * @covers \OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder
  * @covers \OCA\OpenRegister\Service\Case\ZaaktypeRoleMapper
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ZaaktypeCaseSkeletonMapperGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/zaaktype-skeleton-golden.json';

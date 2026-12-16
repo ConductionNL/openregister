@@ -81,6 +81,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\TiffLzwDecoder
  * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
  * @uses \OCA\OpenRegister\Service\File\PdfImageUnreadableException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ImageRedactionServiceTest extends TestCase {
 

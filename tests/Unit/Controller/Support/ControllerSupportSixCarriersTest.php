@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
  * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ControllerSupportSixCarriersTest extends TestCase {
 

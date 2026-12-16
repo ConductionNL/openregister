@@ -88,6 +88,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Db\AfterCommitQueue
  * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowTriggerIdSlugMatchTest extends TestCase {
 

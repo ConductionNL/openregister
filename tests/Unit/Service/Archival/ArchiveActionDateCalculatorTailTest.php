@@ -29,6 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Without a process term, `termijn` counts the period from the source date itself.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ArchiveActionDateCalculator::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]

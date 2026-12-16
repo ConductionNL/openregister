@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CompiledScheduleFlowMatchTest extends TestCase {
 
 	private function compiled(bool $enabled = true, string $organisation = 'org-1'): CompiledScheduleFlow {

@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\Verwerkingsactiviteit
  * @covers \OCA\OpenRegister\Db\ProcessingPurpose
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ProcessingEntitiesSerialisationGoldenTest extends TestCase {
 

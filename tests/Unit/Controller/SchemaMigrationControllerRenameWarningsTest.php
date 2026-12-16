@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema
  *
  * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemaMigrationControllerRenameWarningsTest extends TestCase {
 

@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\DefinitionWriteRights
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DefinitionWriteRightsTest extends TestCase {
 

@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
  * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MetadataConditionFindingsDirectTest extends TestCase {
 

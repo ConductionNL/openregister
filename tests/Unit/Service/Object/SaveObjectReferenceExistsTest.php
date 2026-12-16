@@ -110,6 +110,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SaveObjectReferenceExistsTest extends TestCase {
 

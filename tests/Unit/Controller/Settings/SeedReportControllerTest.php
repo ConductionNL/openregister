@@ -25,9 +25,11 @@ use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SeedReportController::class)]
 class SeedReportControllerTest extends TestCase {
 

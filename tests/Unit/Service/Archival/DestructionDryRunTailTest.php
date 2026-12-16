@@ -28,6 +28,7 @@ use Psr\Log\LoggerInterface;
 /**
  * An ancestor the finder answers without an object is reported by uuid alone.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DestructionDryRun::class)]
 #[UsesClass(DisposalSweep::class)]
 #[UsesClass(ObjectEntity::class)]

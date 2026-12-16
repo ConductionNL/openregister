@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialUpdateRequests
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CredentialControllerDeclaredProviderTest extends TestCase {
 

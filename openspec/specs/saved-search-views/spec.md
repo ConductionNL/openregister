@@ -171,14 +171,12 @@ or `read`. Sharing with a group that does not exist SHALL be refused.
 - **GIVEN** a view owned by A with `presentation.columns` set and shared `read` with group `handhaving`
 - **WHEN** a member of `handhaving` lists views
 - **THEN** the view is returned with `@self.access` `read` and its columns
-- @e2e exclude {asserted in tests/Unit/Controller/ViewGroupShareWriteTest.php and the ViewMapper list tests; the nextcloud-vue change saved-views-shared-by-role adds the e2e when its control ships}
 
 #### Scenario: a non-member does not see it
 
 - **GIVEN** the same view and a user in no shared group
 - **WHEN** the user lists views
 - **THEN** the view is absent
-- @e2e exclude {list query, covered by ViewMapper unit tests}
 
 ### Requirement: Write on a share changes the query, never the audience
 

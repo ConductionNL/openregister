@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(CalendarLinkInboundSync::class)]
 #[UsesClass(InboundCalendarObject::class)]
 #[UsesClass(CalendarLink::class)]

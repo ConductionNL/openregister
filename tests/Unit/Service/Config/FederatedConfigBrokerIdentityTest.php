@@ -40,6 +40,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 #[CoversClass(FederatedConfigService::class)]
 #[CoversClass(BrokerIdentity::class)]
 #[CoversClass(BrokeredPublishTarget::class)]

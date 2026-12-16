@@ -39,6 +39,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
  * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericMetricsControllerTest extends TestCase {
 	public function testRendersCallingAppManifestAsPrometheusText(): void {
 		$manifest = new ObservabilityManifest('leafapp', new ObservabilityProbes([], []));

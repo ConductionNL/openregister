@@ -32,6 +32,7 @@ use Sabre\VObject\Reader;
 /**
  * @covers \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkInboundSync
  * @uses   \OCA\OpenRegister\Service\CalendarEvent\InboundCalendarObject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CalendarLinkInboundSyncPropertiesTest extends TestCase {
 

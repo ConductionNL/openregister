@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
  * @uses \OCA\OpenRegister\Files\Controller\Support\ServiceHealthProbe
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FileSettingsControllerHealthAndStatsGoldenTest extends TestCase {
 

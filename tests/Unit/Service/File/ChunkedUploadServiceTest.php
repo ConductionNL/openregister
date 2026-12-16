@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
  * @covers \OCA\OpenRegister\Service\File\UploadCaller
  * @covers \OCA\OpenRegister\Service\File\UploadPart
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ChunkedUploadServiceTest extends TestCase {
 

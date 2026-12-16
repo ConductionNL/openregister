@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 /**
  * A schema without its own block is decided by the register's, and the row says so.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PermissionMatrixExporter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]

@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
  * @uses   \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ConfidentialityRuleTest extends TestCase {
 

@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring
  * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class ListenerBootstrapTest extends TestCase {
 
 	/**

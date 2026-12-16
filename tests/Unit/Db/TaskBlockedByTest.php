@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxPage
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TaskBlockedByTest extends TestCase {
 	use FluentQueryBuilderTrait;

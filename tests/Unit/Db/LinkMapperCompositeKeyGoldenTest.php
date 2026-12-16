@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\FormSubmissionRef
  * @uses   \OCA\OpenRegister\Db\LinkColumn
  * @uses   \OCA\OpenRegister\Db\SelectByColumnTrait
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LinkMapperCompositeKeyGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

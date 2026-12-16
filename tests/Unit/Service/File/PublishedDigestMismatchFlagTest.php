@@ -52,6 +52,7 @@ use RuntimeException;
 /**
  * The download guard and the nightly job mark a changed file's record before anything else can fail.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PublishedDigestService::class)]
 #[CoversClass(PublishedDownloadGuard::class)]
 #[CoversClass(PublishedDigestVerifyJob::class)]

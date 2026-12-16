@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Case\CaseStateChange
  * @uses \OCA\OpenRegister\Service\Case\CaseTransitionCause
  * @uses \OCA\OpenRegister\Service\Case\CaseTransitionEffects
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CasePlanStateMachineTest extends TestCase {
 

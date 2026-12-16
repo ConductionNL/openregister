@@ -32,6 +32,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries
  * @uses   \OCA\OpenRegister\Db\EmailLink
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EmailLinkAccountQueriesTest extends TestCase {
 	use RecordsQueries;

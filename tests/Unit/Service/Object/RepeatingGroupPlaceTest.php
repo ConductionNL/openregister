@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\RepeatingGroupPlace
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RepeatingGroupPlaceTest extends TestCase {
 

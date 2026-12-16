@@ -158,6 +158,8 @@ use OCA\OpenRegister\Service\Rules\SaveWarnings;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
  * @uses   \OCA\OpenRegister\Service\Flow\RegistryStepDispatcher
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
 final class FlowWiringTest extends TestCase {
 

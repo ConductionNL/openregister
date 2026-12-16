@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\ObjectReadAccess::schemaById
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\ObjectReadAccess
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectReadAccessSchemaByIdTest extends TestCase {
 

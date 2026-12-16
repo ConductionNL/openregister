@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Config\ShareableConfigCatalogue
  *
  * @uses \OCA\OpenRegister\AppHost\Store\DeclaredShareableType
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ShareableConfigCatalogueTest extends TestCase {
 

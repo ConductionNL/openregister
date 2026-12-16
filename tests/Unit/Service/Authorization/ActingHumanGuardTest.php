@@ -72,6 +72,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
  * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ActingHumanGuardTest extends TestCase {
 

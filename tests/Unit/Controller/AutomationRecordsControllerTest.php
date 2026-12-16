@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\AutomationRecordWindow
  * @uses   \OCA\OpenRegister\Db\AutomationRecord
  * @uses   \OCA\OpenRegister\Service\AutomationOutcome
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AutomationRecordsControllerTest extends TestCase {
 

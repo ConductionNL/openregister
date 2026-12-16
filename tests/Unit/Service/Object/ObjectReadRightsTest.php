@@ -29,6 +29,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ObjectReadRights::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(PermissionAsk::class)]

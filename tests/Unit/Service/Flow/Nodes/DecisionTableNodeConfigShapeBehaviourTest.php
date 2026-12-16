@@ -40,6 +40,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses \OCA\OpenRegister\Service\Dmn\TableValidationRun
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\TableConfigCheck
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DecisionTableNodeConfigShapeBehaviourTest extends TestCase {
 
