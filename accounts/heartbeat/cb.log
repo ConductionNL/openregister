@@ -1610,3 +1610,4 @@
 2026-12-16T01:20:50Z cb-8 start
 2026-12-16T01:27:54Z cb-7 end main-green-decidiq decidiq#3060 MERGE PLEASE, PHPUnit green locally with open PRs
 2026-12-16T01:31:49Z cb-1 start
+2026-12-16T01:53:43Z cb-1 end cov-pw-openregister-2 6 search-trail scenarios merged (#16284 #16289 #16295 #16297)
