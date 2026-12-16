@@ -945,3 +945,4 @@
 2026-12-16T14:21:54Z ag-7 end measure 2026-12-16 done
 2026-12-16T14:20:37Z ag-1 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-16T14:21:34Z ag-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (main-wide symfony/cache advisory, lane fix-symfony-cache-1216 owns it)
+2026-12-16T14:27:00Z ag-2 start
