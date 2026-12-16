@@ -1,1 +1,1 @@
-2026-12-16T17:17:16Z ag-6 PR thematiq#3516 (Playwright action-colour-unset fixed locally; Newman 5 collections 0 failed locally; format+eslint clean; gate 123 sig-floor still red, refactor-sized); waiting on main CI
+2026-12-16T19:22:09Z jc-7 no new work: thematiq#3516 quality jobs queued, PHPUnit shards 4/6 red (phpunit lane's), main Code Quality cancelled by merges

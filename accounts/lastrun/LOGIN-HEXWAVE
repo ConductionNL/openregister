@@ -1,1 +1,1 @@
-2026-12-16T18:42:19Z jc-7 pins bumped to nc-vue dev.139 on thematiq#3518 (READY) and launchpad#4448 (draft: next = build + LpTodayAnimated screenshots 1600/390 + ADR-124 budget, then workspace-demo pin after #3518 merges)
+2026-12-16T19:21:20Z jc-7 launchpad#4448 cell 34 + proof vs LpTodayAnimated 1600/390, budget unchanged -> READY; waits on merges for workspace-demo pin
