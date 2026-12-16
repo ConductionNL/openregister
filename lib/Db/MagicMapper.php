@@ -7903,24 +7903,47 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$scan->tables = [];
 		foreach ($tables as $tableRow) {
-			$fullTableName = $tableRow['table_name'] ?? $tableRow['TABLE_NAME'] ?? null;
-			if ($fullTableName === null
-				|| preg_match('/^openregister_table_(\d+)_(\d+)$/', str_replace($prefix, '', $fullTableName), $matches) !== 1
-			) {
-				continue;
+			$fullTableName = ($tableRow['table_name'] ?? $tableRow['TABLE_NAME'] ?? null);
+			$ids           = $this->magicTableIds(fullTableName: $fullTableName, prefix: $prefix);
+			if ($ids !== null && $this->scanAdmitsTable(scan: $scan, ids: $ids) === true) {
+				$scan->tables[$fullTableName] = $ids;
 			}
-
-			$registerId = (int)$matches[1];
-			$schemaId = (int)$matches[2];
-			if (($scan->registerIdScope !== null && $registerId !== $scan->registerIdScope)
-				|| ($scan->schemaIdScope !== null && in_array($schemaId, $scan->schemaIdScope, true) === false)
-			) {
-				continue;
-			}
-
-			$scan->tables[$fullTableName] = ['registerId' => $registerId, 'schemaId' => $schemaId];
 		}
 	}//end listCrossTableScanTables()
+
+	/**
+	 * The register and schema id a magic table's name carries, or null when it is not a magic table.
+	 *
+	 * @param string|null $fullTableName The table name with the prefix, if the row had one.
+	 * @param string      $prefix        The database table prefix.
+	 *
+	 * @return array{registerId: int, schemaId: int}|null
+	 */
+	private function magicTableIds(?string $fullTableName, string $prefix): ?array {
+		if ($fullTableName === null
+			|| preg_match('/^openregister_table_(\d+)_(\d+)$/', str_replace($prefix, '', $fullTableName), $matches) !== 1
+		) {
+			return null;
+		}
+
+		return ['registerId' => (int)$matches[1], 'schemaId' => (int)$matches[2]];
+	}//end magicTableIds()
+
+	/**
+	 * Whether a magic table lies within a cross-table scan's register and schema scope.
+	 *
+	 * @param MagicCrossTableScan                     $scan The scan.
+	 * @param array{registerId: int, schemaId: int} $ids  The table's register and schema id.
+	 *
+	 * @return bool
+	 */
+	private function scanAdmitsTable(MagicCrossTableScan $scan, array $ids): bool {
+		if ($scan->registerIdScope !== null && $ids['registerId'] !== $scan->registerIdScope) {
+			return false;
+		}
+
+		return $scan->schemaIdScope === null || in_array($ids['schemaId'], $scan->schemaIdScope, true) === true;
+	}//end scanAdmitsTable()
 
 	/**
 	 * The catalogue rows (`table_name`) of the tables matching a LIKE pattern in this database.
@@ -13092,15 +13115,39 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$ids = [];
 		foreach ($candidates as $candidate) {
-			if (is_int($candidate) === true
-				|| (is_string($candidate) === true && ctype_digit($candidate) === true)
-			) {
+			if ($this->isNumericIdentifier(value: $candidate) === true) {
 				$ids[(int)$candidate] = true;
 			}
 		}
 
 		return array_keys($ids);
 	}//end identifierList()
+
+	/**
+	 * Whether a value is a numeric id: an int, or a string of digits only.
+	 *
+	 * @param mixed $value The candidate.
+	 *
+	 * @return bool
+	 */
+	private function isNumericIdentifier(mixed $value): bool {
+		if (is_int($value) === true) {
+			return true;
+		}
+
+		return is_string($value) === true && ctype_digit($value) === true;
+	}//end isNumericIdentifier()
+
+	/**
+	 * Whether a value can be an identifier as stored: a string or an int.
+	 *
+	 * @param mixed $value The candidate.
+	 *
+	 * @return bool
+	 */
+	private function isStoredIdentifier(mixed $value): bool {
+		return is_string($value) === true || is_int($value) === true;
+	}//end isStoredIdentifier()
 
 	/**
 	 * The one identifier a bound names, or null when it names none or several.
@@ -13116,24 +13163,19 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function soleIdentifier(mixed $value): string|int|null {
-		if (is_array($value) === false) {
-			if (is_string($value) === true || is_int($value) === true) {
-				return $value;
+		if (is_array($value) === true) {
+			if (count($value) !== 1) {
+				return null;
 			}
 
+			$value = array_values($value)[0];
+		}
+
+		if ($this->isStoredIdentifier(value: $value) === false) {
 			return null;
 		}
 
-		$values = array_values($value);
-		if (count($values) !== 1) {
-			return null;
-		}
-
-		if (is_string($values[0]) === true || is_int($values[0]) === true) {
-			return $values[0];
-		}
-
-		return null;
+		return $value;
 	}//end soleIdentifier()
 
 	/**
