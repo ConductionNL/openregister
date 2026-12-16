@@ -1,1 +1,1 @@
-2026-12-15T21:47:08Z ag-2 4 planninq scenarios merged into feature/test-coverage (gate-19 uncovered 143->139); bulk-assign, member-delete, chips, backlog-drag left with reasons in app-lanes/log
+2026-12-15T23:50:27Z jc-2 planninq#1659 merged into feature/test-coverage: gantt-timeline-view::dependency-arrows-come-from-stored-links (red under mutation). Remaining 138 uncovered need humaniq/mail/case apps, a non-admin session (sandbox sqlite red) or are API/non-UI; no more UI-coverable ones found
