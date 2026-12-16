@@ -22049,3 +22049,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T11:50:13Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: routine trig_01J2UfjPUEF8FEtXbVPv9HGe still fires hourly at :49; no work started, no unpushed work, no leases held)
 - 2026-12-16T11:50:43Z port-stale-or-prs NOTE (pool ag-7) openregister#16366: PHPUnit, Newman, Playwright, Hydra gates and phpmd were cancelled on both the first run and its one re-run, so the PR has no test verdict in CI; every other red is main's own (commented on the PR). Local verification and merge-a (jc-8) VERIFIED stand; whether to merge on that or wait for a finished run is the merge round's call.
 - 2026-12-16T11:51:35Z merge-b NOTE (pool jc-7): launchpad#4437 merged 11:45:10Z (after #4439); waiting file removed.
+- 2026-12-16T11:51:26Z cov-pw-5 HALTED (13 Dec halt still in force, no WORKER=: no work started, no unpushed work, no leases held; routine trig_015EEjqnSUME5zE7hs3snTgt still fires hourly at :47, listed in accounts/FOR-RUBEN.md)
