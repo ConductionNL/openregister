@@ -1216,3 +1216,4 @@
 2026-12-16T23:36:29Z ag-3 end main-green-buildiq no new fix possible
 2026-12-16T23:37:20Z ag-3 end main-green-decidiq blocked: env network (ENV-INSTALL fails), ag-3 stopping
 2026-12-16T23:40:49Z ag-4 start
+2026-12-16T23:42:34Z ag-4 end main-green-portaliq @copyright x5 pushed to #4651; other gate reds remain
