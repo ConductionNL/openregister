@@ -26,7 +26,8 @@ describe('setup dismiss action', () => {
 	it('is an action SetupController answers', () => {
 		const controller = read('lib/Controller/SetupController.php')
 		const id = manifest.setup.dismissAction
-		expect(controller).toContain(`$actionId === '${id}'`)
+		// The action table maps each id to its handler: `'<id>' => fn ...`.
+		expect(controller).toMatch(new RegExp(`'${id}'\\s*=>`))
 	})
 
 	it('leaves the close to the library, not an app watcher', () => {
