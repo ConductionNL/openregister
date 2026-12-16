@@ -1,0 +1,757 @@
+{
+  "mode": "report",
+  "app": "pq",
+  "totals": {
+    "scenarios": 708,
+    "covered": 455,
+    "excluded": 109,
+    "uncovered": 144,
+    "covered_thinly": 3,
+    "covered_thinly_max": 3
+  },
+  "uncovered": [
+    {
+      "ref": "admin-user-settings::cnversioninfocard-update-available",
+      "spec": "admin-user-settings",
+      "scenario": "CnVersionInfoCard \u2014 update available"
+    },
+    {
+      "ref": "admin-user-settings::the-open-tab-draws-without-waiting-for-the-settings-read",
+      "spec": "admin-user-settings",
+      "scenario": "The open tab draws without waiting for the settings read"
+    },
+    {
+      "ref": "app-metadata::the-manifest-licence-matches-the-shipped-license-and-validates",
+      "spec": "app-metadata",
+      "scenario": "The manifest licence matches the shipped LICENSE and validates"
+    },
+    {
+      "ref": "app-shell-and-data-store::configure-base-urls",
+      "spec": "app-shell-and-data-store",
+      "scenario": "Configure base URLs"
+    },
+    {
+      "ref": "app-shell-and-data-store::register-an-object-type",
+      "spec": "app-shell-and-data-store",
+      "scenario": "Register an object type"
+    },
+    {
+      "ref": "app-shell-and-data-store::fetch-a-typed-collection",
+      "spec": "app-shell-and-data-store",
+      "scenario": "Fetch a typed collection"
+    },
+    {
+      "ref": "app-shell-and-data-store::initialize-stores-on-app-boot",
+      "spec": "app-shell-and-data-store",
+      "scenario": "Initialize stores on app boot"
+    },
+    {
+      "ref": "board-columns::the-admin-changed-the-defaults",
+      "spec": "board-columns",
+      "scenario": "The admin changed the defaults"
+    },
+    {
+      "ref": "built-in-reports::minutes-per-person",
+      "spec": "built-in-reports",
+      "scenario": "Minutes per person"
+    },
+    {
+      "ref": "caldav-export::switching-the-export-on-fills-the-planninq-list",
+      "spec": "caldav-export",
+      "scenario": "Switching the export on fills the Planninq list"
+    },
+    {
+      "ref": "caldav-export::reassignment-moves-the-vtodo",
+      "spec": "caldav-export",
+      "scenario": "Reassignment moves the VTODO"
+    },
+    {
+      "ref": "caldav-export::a-failed-export-does-not-block-the-save",
+      "spec": "caldav-export",
+      "scenario": "A failed export does not block the save"
+    },
+    {
+      "ref": "case-bridge::start-a-project-from-a-case",
+      "spec": "case-bridge",
+      "scenario": "Start a project from a case"
+    },
+    {
+      "ref": "case-bridge::hand-over-a-finished-project",
+      "spec": "case-bridge",
+      "scenario": "Hand over a finished project"
+    },
+    {
+      "ref": "case-bridge::no-access-to-the-case",
+      "spec": "case-bridge",
+      "scenario": "No access to the case"
+    },
+    {
+      "ref": "case-bridge::the-case-app-is-not-installed",
+      "spec": "case-bridge",
+      "scenario": "The case app is not installed"
+    },
+    {
+      "ref": "code-forge-links::a-member-cannot-remove-an-integration-link",
+      "spec": "code-forge-links",
+      "scenario": "A member cannot remove an integration link"
+    },
+    {
+      "ref": "cross-project-view::a-view-appears-for-the-person-it-is-shared-with",
+      "spec": "cross-project-view",
+      "scenario": "A view appears for the person it is shared with"
+    },
+    {
+      "ref": "first-time-setup::an-unknown-dataset-is-refused",
+      "spec": "first-time-setup",
+      "scenario": "An unknown dataset is refused"
+    },
+    {
+      "ref": "first-time-setup::a-call-without-a-body-keeps-working",
+      "spec": "first-time-setup",
+      "scenario": "A call without a body keeps working"
+    },
+    {
+      "ref": "first-time-setup::a-failed-load-leaves-the-step-open",
+      "spec": "first-time-setup",
+      "scenario": "A failed load leaves the step open"
+    },
+    {
+      "ref": "first-time-setup::the-status-ids-match-the-manifest",
+      "spec": "first-time-setup",
+      "scenario": "The status ids match the manifest"
+    },
+    {
+      "ref": "gantt-timeline-view::timeline-access-is-scoped-by-openregister-rbac",
+      "spec": "gantt-timeline-view",
+      "scenario": "Timeline access is scoped by OpenRegister RBAC"
+    },
+    {
+      "ref": "gantt-timeline-view::the-timeline-endpoint-writes-nothing",
+      "spec": "gantt-timeline-view",
+      "scenario": "The timeline endpoint writes nothing"
+    },
+    {
+      "ref": "gantt-timeline-view::dependency-arrows-come-from-stored-links",
+      "spec": "gantt-timeline-view",
+      "scenario": "Dependency arrows come from stored links"
+    },
+    {
+      "ref": "gantt-timeline-view::a-run-that-breaks-a-link-writes-nothing",
+      "spec": "gantt-timeline-view",
+      "scenario": "A run that breaks a link writes nothing"
+    },
+    {
+      "ref": "gantt-timeline-view::a-write-run-stops-at-the-first-failure-and-reports-it",
+      "spec": "gantt-timeline-view",
+      "scenario": "A write run stops at the first failure and reports it"
+    },
+    {
+      "ref": "i18n-locale-completeness::new-english-key-is-added-without-a-translation",
+      "spec": "i18n-locale-completeness",
+      "scenario": "New English key is added without a translation"
+    },
+    {
+      "ref": "i18n-locale-completeness::all-required-locales-are-at-parity",
+      "spec": "i18n-locale-completeness",
+      "scenario": "All required locales are at parity"
+    },
+    {
+      "ref": "i18n-locale-completeness::a-locale-carries-an-english-fallback-value-for-a-translatable-key",
+      "spec": "i18n-locale-completeness",
+      "scenario": "A locale carries an English-fallback value for a translatable key"
+    },
+    {
+      "ref": "i18n-locale-completeness::a-new-string-is-used-in-a-component-without-a-catalogue-entry",
+      "spec": "i18n-locale-completeness",
+      "scenario": "A new string is used in a component without a catalogue entry"
+    },
+    {
+      "ref": "kanban-board::drag-task-from-backlog-to-board",
+      "spec": "kanban-board",
+      "scenario": "Drag task from backlog to board"
+    },
+    {
+      "ref": "msproject-import::a-member-who-is-not-the-owner-cannot-import",
+      "spec": "msproject-import",
+      "scenario": "A member who is not the owner cannot import"
+    },
+    {
+      "ref": "my-work::active-projects-on-the-nextcloud-dashboard",
+      "spec": "my-work",
+      "scenario": "Active projects on the Nextcloud dashboard"
+    },
+    {
+      "ref": "platform-baseline::a-literal-colour-is-added-to-a-component",
+      "spec": "platform-baseline",
+      "scenario": "A literal colour is added to a component"
+    },
+    {
+      "ref": "platform-baseline::a-physical-margin-is-added",
+      "spec": "platform-baseline",
+      "scenario": "A physical margin is added"
+    },
+    {
+      "ref": "platform-baseline::an-installation-without-access-to-vendor-services",
+      "spec": "platform-baseline",
+      "scenario": "An installation without access to vendor services"
+    },
+    {
+      "ref": "platform-baseline::a-user-signs-in-through-the-organisations-identity-provider",
+      "spec": "platform-baseline",
+      "scenario": "A user signs in through the organisation's identity provider"
+    },
+    {
+      "ref": "platform-baseline::a-route-without-an-access-attribute",
+      "spec": "platform-baseline",
+      "scenario": "A route without an access attribute"
+    },
+    {
+      "ref": "platform-baseline::a-webhook-points-at-the-internal-network",
+      "spec": "platform-baseline",
+      "scenario": "A webhook points at the internal network"
+    },
+    {
+      "ref": "platform-baseline::an-http-client-is-added-to-planninq",
+      "spec": "platform-baseline",
+      "scenario": "An HTTP client is added to planninq"
+    },
+    {
+      "ref": "platform-baseline::an-installation-from-the-public-repository",
+      "spec": "platform-baseline",
+      "scenario": "An installation from the public repository"
+    },
+    {
+      "ref": "platform-baseline::a-feature-gate-is-added-to-the-code",
+      "spec": "platform-baseline",
+      "scenario": "A feature gate is added to the code"
+    },
+    {
+      "ref": "platform-baseline::a-client-creates-and-reads-a-task",
+      "spec": "platform-baseline",
+      "scenario": "A client creates and reads a task"
+    },
+    {
+      "ref": "platform-baseline::a-non-member-gets-no-tasks",
+      "spec": "platform-baseline",
+      "scenario": "A non-member gets no tasks"
+    },
+    {
+      "ref": "portal-contribution::wilma-follows-her-heat-pump",
+      "spec": "portal-contribution",
+      "scenario": "Wilma follows her heat pump"
+    },
+    {
+      "ref": "portal-contribution::no-claim-no-rows",
+      "spec": "portal-contribution",
+      "scenario": "no claim, no rows"
+    },
+    {
+      "ref": "portal-contribution::wilma-on-the-day-of-the-commissioning",
+      "spec": "portal-contribution",
+      "scenario": "Wilma on the day of the commissioning"
+    },
+    {
+      "ref": "portal-contribution::wilma-opens-mijn-project",
+      "spec": "portal-contribution",
+      "scenario": "Wilma opens Mijn project"
+    },
+    {
+      "ref": "portal-contribution::wilma-on-the-day-of-the-commissioning-client-sees-what-was-installed-at-their-address",
+      "spec": "portal-contribution",
+      "scenario": "Wilma on the day of the commissioning (client sees what was installed at their address)"
+    },
+    {
+      "ref": "portal-contribution::another-clients-installation-stays-out",
+      "spec": "portal-contribution",
+      "scenario": "another client's installation stays out"
+    },
+    {
+      "ref": "portal-contribution::wilma-on-the-day-of-the-commissioning-client-sees-who-comes-on-the-next-visit",
+      "spec": "portal-contribution",
+      "scenario": "Wilma on the day of the commissioning (client sees who comes on the next visit)"
+    },
+    {
+      "ref": "portal-contribution::in-english",
+      "spec": "portal-contribution",
+      "scenario": "in English"
+    },
+    {
+      "ref": "portal-contribution::wilma-on-the-day-of-the-commissioning-client-sees-what-to-prepare-for-the-next-visit",
+      "spec": "portal-contribution",
+      "scenario": "Wilma on the day of the commissioning (client sees what to prepare for the next visit)"
+    },
+    {
+      "ref": "portal-contribution::in-english-client-sees-what-to-prepare-for-the-next-visit",
+      "spec": "portal-contribution",
+      "scenario": "in English (client sees what to prepare for the next visit)"
+    },
+    {
+      "ref": "portal-contribution::wilmas-papers",
+      "spec": "portal-contribution",
+      "scenario": "Wilma's papers"
+    },
+    {
+      "ref": "portal-contribution::an-internal-file",
+      "spec": "portal-contribution",
+      "scenario": "an internal file"
+    },
+    {
+      "ref": "portal-contribution::in-english-client-opens-the-documents-of-their-project",
+      "spec": "portal-contribution",
+      "scenario": "in English (client opens the documents of their project)"
+    },
+    {
+      "ref": "portal-contribution::wilmas-money",
+      "spec": "portal-contribution",
+      "scenario": "Wilma's money"
+    },
+    {
+      "ref": "portal-contribution::another-clients-project",
+      "spec": "portal-contribution",
+      "scenario": "another client's project"
+    },
+    {
+      "ref": "portal-contribution::in-english-client-reads-the-money-of-their-project",
+      "spec": "portal-contribution",
+      "scenario": "in English (client reads the money of their project)"
+    },
+    {
+      "ref": "portal-contribution::wilma-brands-on-the-day-of-the-commissioning",
+      "spec": "portal-contribution",
+      "scenario": "Wilma Brands on the day of the commissioning"
+    },
+    {
+      "ref": "portal-contribution::another-postcode",
+      "spec": "portal-contribution",
+      "scenario": "Another postcode"
+    },
+    {
+      "ref": "portal-contribution::wilma-brands-reads-mijn-zuidwaard-in-english",
+      "spec": "portal-contribution",
+      "scenario": "Wilma Brands reads Mijn Zuidwaard in English"
+    },
+    {
+      "ref": "portal-contribution::the-same-overview-in-dutch",
+      "spec": "portal-contribution",
+      "scenario": "The same overview in Dutch"
+    },
+    {
+      "ref": "portal-contribution::the-technician-reads-how-to-get-in-on-the-job",
+      "spec": "portal-contribution",
+      "scenario": "The technician reads how to get in on the job"
+    },
+    {
+      "ref": "portfolio-finance::a-project-outside-your-reach-is-not-totalled",
+      "spec": "portfolio-finance",
+      "scenario": "A project outside your reach is not totalled"
+    },
+    {
+      "ref": "procest-integration::project-with-case-reference",
+      "spec": "procest-integration",
+      "scenario": "Project with case reference"
+    },
+    {
+      "ref": "procest-integration::manually-set-casereference-via-project-edit-form",
+      "spec": "procest-integration",
+      "scenario": "Manually set caseReference via project edit form"
+    },
+    {
+      "ref": "procest-integration::individual-task-linked-to-a-case",
+      "spec": "procest-integration",
+      "scenario": "Individual task linked to a case"
+    },
+    {
+      "ref": "procest-integration::manually-set-zaakuuid-via-task-edit-form",
+      "spec": "procest-integration",
+      "scenario": "Manually set zaakUuid via task edit form"
+    },
+    {
+      "ref": "procest-integration::bridge-disabled-fields-still-displayed",
+      "spec": "procest-integration",
+      "scenario": "Bridge disabled \u2014 fields still displayed"
+    },
+    {
+      "ref": "procest-integration::procest-creates-a-planninq-project",
+      "spec": "procest-integration",
+      "scenario": "Procest creates a Planninq project"
+    },
+    {
+      "ref": "procest-integration::task-completion-mirrors-to-procest",
+      "spec": "procest-integration",
+      "scenario": "Task completion mirrors to Procest"
+    },
+    {
+      "ref": "procest-integration::procest-unreachable-graceful-degradation",
+      "spec": "procest-integration",
+      "scenario": "Procest unreachable \u2014 graceful degradation"
+    },
+    {
+      "ref": "procest-integration::bridge-api-authentication",
+      "spec": "procest-integration",
+      "scenario": "Bridge API authentication"
+    },
+    {
+      "ref": "procest-integration::the-case-app-is-not-installed",
+      "spec": "procest-integration",
+      "scenario": "The case app is not installed"
+    },
+    {
+      "ref": "project-data-export::a-file-the-requester-cannot-read-is-skipped-not-fatal",
+      "spec": "project-data-export",
+      "scenario": "A file the requester cannot read is skipped, not fatal"
+    },
+    {
+      "ref": "project-delivery::members-do-not-see-the-money",
+      "spec": "project-delivery",
+      "scenario": "Members do not see the money"
+    },
+    {
+      "ref": "project-display::filter-chip-definitions",
+      "spec": "project-display",
+      "scenario": "Filter chip definitions"
+    },
+    {
+      "ref": "project-import::import-a-jira-project",
+      "spec": "project-import",
+      "scenario": "Import a Jira project"
+    },
+    {
+      "ref": "project-phases::a-removed-concluding-document-is-flagged",
+      "spec": "project-phases",
+      "scenario": "A removed concluding document is flagged"
+    },
+    {
+      "ref": "projects::procest-bridge-case-creates-project",
+      "spec": "projects",
+      "scenario": "Procest bridge \u2014 case creates project"
+    },
+    {
+      "ref": "projects::openregister-not-installed",
+      "spec": "projects",
+      "scenario": "OpenRegister not installed"
+    },
+    {
+      "ref": "projects::translation-completeness",
+      "spec": "projects",
+      "scenario": "Translation completeness"
+    },
+    {
+      "ref": "projects::openregister-absent",
+      "spec": "projects",
+      "scenario": "OpenRegister absent"
+    },
+    {
+      "ref": "projects-leaf-library-card::a-case-without-projects",
+      "spec": "projects-leaf-library-card",
+      "scenario": "a case without projects"
+    },
+    {
+      "ref": "projects-leaf-summary::a-case-without-projects-in-the-gekoppeld-card",
+      "spec": "projects-leaf-summary",
+      "scenario": "a case without projects in the Gekoppeld card"
+    },
+    {
+      "ref": "projects-leaf-summary::the-empty-state-on-a-case-and-on-a-client",
+      "spec": "projects-leaf-summary",
+      "scenario": "the empty state on a case and on a client"
+    },
+    {
+      "ref": "realtime-updates::a-card-being-dragged-stays-under-the-pointer",
+      "spec": "realtime-updates",
+      "scenario": "A card being dragged stays under the pointer"
+    },
+    {
+      "ref": "register-schemas::register-file-contains-required-schemas",
+      "spec": "register-schemas",
+      "scenario": "Register file contains required schemas"
+    },
+    {
+      "ref": "register-schemas::task-schema-has-required-fields-declared",
+      "spec": "register-schemas",
+      "scenario": "Task schema has required fields declared"
+    },
+    {
+      "ref": "register-schemas::project-schema-has-required-fields-declared",
+      "spec": "register-schemas",
+      "scenario": "Project schema has required fields declared"
+    },
+    {
+      "ref": "register-schemas::column-schema-has-required-fields-declared",
+      "spec": "register-schemas",
+      "scenario": "Column schema has required fields declared"
+    },
+    {
+      "ref": "register-schemas::timeentry-schema-has-required-fields-declared",
+      "spec": "register-schemas",
+      "scenario": "TimeEntry schema has required fields declared"
+    },
+    {
+      "ref": "register-schemas::label-schema-has-required-fields-declared",
+      "spec": "register-schemas",
+      "scenario": "Label schema has required fields declared"
+    },
+    {
+      "ref": "register-schemas::dependency-schema-has-required-fields-declared",
+      "spec": "register-schemas",
+      "scenario": "Dependency schema has required fields declared"
+    },
+    {
+      "ref": "register-schemas::task-creation-without-title-is-rejected",
+      "spec": "register-schemas",
+      "scenario": "Task creation without title is rejected"
+    },
+    {
+      "ref": "register-schemas::task-creation-with-invalid-status-enum-is-rejected",
+      "spec": "register-schemas",
+      "scenario": "Task creation with invalid status enum is rejected"
+    },
+    {
+      "ref": "register-schemas::label-creation-without-color-defaults-to-4376fc",
+      "spec": "register-schemas",
+      "scenario": "Label creation without color defaults to #4376FC"
+    },
+    {
+      "ref": "register-schemas::re-import-does-not-duplicate-schemas",
+      "spec": "register-schemas",
+      "scenario": "Re-import does not duplicate schemas"
+    },
+    {
+      "ref": "register-schemas::re-import-does-not-duplicate-seed-objects",
+      "spec": "register-schemas",
+      "scenario": "Re-import does not duplicate seed objects"
+    },
+    {
+      "ref": "register-schemas::import-skipped-when-version-unchanged",
+      "spec": "register-schemas",
+      "scenario": "Import skipped when version unchanged"
+    },
+    {
+      "ref": "register-schemas::import-triggered-when-version-bumped",
+      "spec": "register-schemas",
+      "scenario": "Import triggered when version bumped"
+    },
+    {
+      "ref": "school-timetable::the-schema-is-declared-with-its-required-fields",
+      "spec": "school-timetable",
+      "scenario": "The schema is declared with its required fields"
+    },
+    {
+      "ref": "school-timetable::a-pupil-cannot-read-another-groups-lessons",
+      "spec": "school-timetable",
+      "scenario": "A pupil cannot read another group's lessons"
+    },
+    {
+      "ref": "school-timetable::demo-data-covers-the-schema",
+      "spec": "school-timetable",
+      "scenario": "Demo data covers the schema"
+    },
+    {
+      "ref": "school-timetable::delivering-the-same-timetable-twice-creates-no-duplicates",
+      "spec": "school-timetable",
+      "scenario": "Delivering the same timetable twice creates no duplicates"
+    },
+    {
+      "ref": "school-timetable::a-moved-lesson-is-updated-not-duplicated",
+      "spec": "school-timetable",
+      "scenario": "A moved lesson is updated, not duplicated"
+    },
+    {
+      "ref": "school-timetable::the-same-externalref-from-another-source-is-a-different-lesson",
+      "spec": "school-timetable",
+      "scenario": "The same externalRef from another source is a different lesson"
+    },
+    {
+      "ref": "school-timetable::an-incomplete-row-is-rejected-and-the-rest-lands",
+      "spec": "school-timetable",
+      "scenario": "An incomplete row is rejected and the rest lands"
+    },
+    {
+      "ref": "school-timetable::a-lesson-that-ends-before-it-starts-is-rejected",
+      "spec": "school-timetable",
+      "scenario": "A lesson that ends before it starts is rejected"
+    },
+    {
+      "ref": "school-timetable::integriqs-dispatch-is-answered-with-a-result",
+      "spec": "school-timetable",
+      "scenario": "Integriq's dispatch is answered with a result"
+    },
+    {
+      "ref": "school-timetable::a-rows-own-sourcesystem-cannot-redirect-the-batch",
+      "spec": "school-timetable",
+      "scenario": "A row's own sourceSystem cannot redirect the batch"
+    },
+    {
+      "ref": "school-timetable::a-cohorts-week-is-returned-in-time-order",
+      "spec": "school-timetable",
+      "scenario": "A cohort's week is returned in time order"
+    },
+    {
+      "ref": "school-timetable::a-query-without-an-identity-filter-is-refused",
+      "spec": "school-timetable",
+      "scenario": "A query without an identity filter is refused"
+    },
+    {
+      "ref": "school-timetable::a-teacher-lists-their-own-week",
+      "spec": "school-timetable",
+      "scenario": "A teacher lists their own week"
+    },
+    {
+      "ref": "school-timetable::a-read-without-filters-is-refused",
+      "spec": "school-timetable",
+      "scenario": "A read without filters is refused"
+    },
+    {
+      "ref": "task-collaboration::add-a-comment-to-a-task",
+      "spec": "task-collaboration",
+      "scenario": "Add a comment to a task"
+    },
+    {
+      "ref": "task-dates::a-viewer-west-of-utc-sees-the-same-day",
+      "spec": "task-dates",
+      "scenario": "A viewer west of UTC sees the same day"
+    },
+    {
+      "ref": "task-editing::a-plain-member-cannot-delete-someone-elses-task",
+      "spec": "task-editing",
+      "scenario": "A plain member cannot delete someone else's task"
+    },
+    {
+      "ref": "task-from-the-client-portal::wilma-reports-a-fault-on-her-solar-panels",
+      "spec": "task-from-the-client-portal",
+      "scenario": "Wilma reports a fault on her solar panels"
+    },
+    {
+      "ref": "task-mail-intake::the-same-message-is-not-turned-into-two-tasks",
+      "spec": "task-mail-intake",
+      "scenario": "The same message is not turned into two tasks"
+    },
+    {
+      "ref": "task-mail-intake::a-non-members-mail-is-rejected-without-a-reply",
+      "spec": "task-mail-intake",
+      "scenario": "A non-member's mail is rejected without a reply"
+    },
+    {
+      "ref": "task-mail-intake::a-mail-with-a-failed-signature-check-is-rejected",
+      "spec": "task-mail-intake",
+      "scenario": "A mail with a failed signature check is rejected"
+    },
+    {
+      "ref": "task-mail-intake::a-member-mailing-an-unknown-project-is-told-so",
+      "spec": "task-mail-intake",
+      "scenario": "A member mailing an unknown project is told so"
+    },
+    {
+      "ref": "task-notifications::admin-changes-the-lead-time",
+      "spec": "task-notifications",
+      "scenario": "Admin changes the lead time"
+    },
+    {
+      "ref": "task-project-move::subtasks-follow-their-parent",
+      "spec": "task-project-move",
+      "scenario": "Subtasks follow their parent"
+    },
+    {
+      "ref": "task-project-move::only-projects-the-user-belongs-to-are-offered",
+      "spec": "task-project-move",
+      "scenario": "Only projects the user belongs to are offered"
+    },
+    {
+      "ref": "task-project-move::links-are-named-and-removed",
+      "spec": "task-project-move",
+      "scenario": "Links are named and removed"
+    },
+    {
+      "ref": "task-project-move::time-logged-before-a-move",
+      "spec": "task-project-move",
+      "scenario": "Time logged before a move"
+    },
+    {
+      "ref": "tasks::assign-task-to-column",
+      "spec": "tasks",
+      "scenario": "Assign task to column"
+    },
+    {
+      "ref": "tasks::assignment-notification-sent",
+      "spec": "tasks",
+      "scenario": "Assignment notification sent"
+    },
+    {
+      "ref": "tasks::bulk-assignee-update",
+      "spec": "tasks",
+      "scenario": "Bulk assignee update"
+    },
+    {
+      "ref": "test-e2e-reality::fresh-ci-environment-exercises-the-kanban-board-badge-scenarios",
+      "spec": "test-e2e-reality",
+      "scenario": "Fresh CI environment exercises the kanban board badge scenarios"
+    },
+    {
+      "ref": "test-e2e-reality::fresh-ci-environment-exercises-task-collaboration",
+      "spec": "test-e2e-reality",
+      "scenario": "Fresh CI environment exercises task collaboration"
+    },
+    {
+      "ref": "test-e2e-reality::fresh-ci-environment-exercises-label-management",
+      "spec": "test-e2e-reality",
+      "scenario": "Fresh CI environment exercises label management"
+    },
+    {
+      "ref": "test-e2e-reality::a-regression-after-seeding-fails-the-suite-not-skips-it",
+      "spec": "test-e2e-reality",
+      "scenario": "A regression after seeding fails the suite, not skips it"
+    },
+    {
+      "ref": "time-hours-owner::a-time-entry-created-with-its-hours-on-it-is-booked-on-humaniq",
+      "spec": "time-hours-owner",
+      "scenario": "A time entry created with its hours on it is booked on humaniq"
+    },
+    {
+      "ref": "time-hours-owner::a-rate-stays-in-planninq",
+      "spec": "time-hours-owner",
+      "scenario": "A rate stays in planninq"
+    },
+    {
+      "ref": "time-hours-owner::migration-converts-minutes-to-hours",
+      "spec": "time-hours-owner",
+      "scenario": "Migration converts minutes to hours"
+    },
+    {
+      "ref": "time-hours-owner::running-the-repair-twice-changes-nothing",
+      "spec": "time-hours-owner",
+      "scenario": "Running the repair twice changes nothing"
+    },
+    {
+      "ref": "work-item-keys::an-imported-key-is-kept",
+      "spec": "work-item-keys",
+      "scenario": "An imported key is kept"
+    },
+    {
+      "ref": "working-calendar::a-malformed-value-is-refused",
+      "spec": "working-calendar",
+      "scenario": "A malformed value is refused"
+    }
+  ],
+  "coverage_pct": 76.0,
+  "coverage_pct_strong": 75.5,
+  "covered_thinly": [
+    {
+      "ref": "admin-user-settings::view-labels-with-usage-counts",
+      "spec": "admin-user-settings",
+      "scenario": "View labels with usage counts",
+      "evidence": "presence-only"
+    },
+    {
+      "ref": "portfolio-dashboard-pmo::view-the-portfolio-landing",
+      "spec": "portfolio-dashboard-pmo",
+      "scenario": "View the portfolio landing",
+      "evidence": "presence-only"
+    },
+    {
+      "ref": "project-delivery::a-failed-read-is-reported-not-rendered-as-empty",
+      "spec": "project-delivery",
+      "scenario": "A failed read is reported, not rendered as empty",
+      "evidence": "presence-only"
+    }
+  ],
+  "spec_name_collisions": {}
+}
