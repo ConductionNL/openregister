@@ -239,3 +239,4 @@
 2026-12-16T03:29:35Z jc-2 start
 2026-12-16T03:30:05Z jc-2 idle (thematiq phpunit, filinq, openregister main-green all waiting on queued CI; no free lane for sonnet in higher bands)
 2026-12-16T03:32:43Z jc-8 end or-n1 openregister#16326 MERGE PLEASE (13 file property save refusals, Refs #1904)
+2026-12-16T03:34:49Z jc-8 end movie-lane-mov WATCH ok 14/14, DOCS 20/20
