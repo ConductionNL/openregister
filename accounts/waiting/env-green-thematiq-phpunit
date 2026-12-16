@@ -1,2 +1,1 @@
-2026-12-16T20:31:09Z thematiq#3497 head 79c1d905: every PHPUnit job green, mergeable (blocked only on review/merge); remaining reds on it are E2E 8/8 shards and Newman (other env-green-thematiq lanes); main runs 49862096326/49878193949 still queued
-2026-12-16T18:27:50Z thematiq#3497: its PHPUnit 6 shards are green on the head; the quality jobs are still queued; then main's next full run
+2026-12-16T20:46:18Z thematiq#3497 open, non-draft, PHPUnit green; waits on the pool merge and a main run

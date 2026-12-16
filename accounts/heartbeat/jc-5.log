@@ -20,3 +20,5 @@
 2026-12-16T19:54:26Z jc-5 start
 2026-12-16T19:55:14Z jc-5 end main-green-learniq waiting on queued main CI
 2026-12-16T19:56:29Z jc-5 end main-green-larpinq Newman budget exceptions on larpinq#1366, waits on CI
+2026-12-16T20:54:26Z jc-5 start
+2026-12-16T21:07:06Z jc-5 end build-core-b verified Notes branch green (vitest+lint), composer unusable, no new commit
