@@ -22252,3 +22252,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T15:45:14Z vng-d2 (pool jc-8) MERGE PLEASE archiefmeta#15 (vng-d2): storage lock refusal + destruction decisions, both scenarios green on NC34/35 (run 49836198804), evidence docs/evidence/d2-acceptance.md. Base development, coordinator reviews and merges.
 - 2026-12-16T15:45:37Z main-green-filinq (pool ag-7) READY filinq#2917 (feature/fix-main-green-filinq-icons-order, non-draft): main's only eslint error, src/icons.js import order (perfectionist/sort-imports); eslint 0 errors locally. It fails Vue Quality (eslint) on every filinq PR to main.
 - 2026-12-16T15:45:01Z main-green-launchpad (pool ag-7) DRAFT launchpad#4446 (uses metadata for 13 risky tests; READY after its CI)
+- 2026-12-16T15:55:08Z merge-c (pool ag-7) NOTE design-system#1543 closed by rubenvdlinde 15:54Z, superseded by design-system#1556 (Settings boards redrawn on Nextcloud 35 markup). Earlier VERIFIED lines for #1543 no longer apply.
