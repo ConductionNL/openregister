@@ -16,8 +16,26 @@ name: Spec Validation
 on:
   push:
     branches: [main, master, 'stable*']
+    paths:
+      - 'src/manifest.json'
+      - 'src/manifest.d/**'
+      - 'lib/**'
+      - 'tests/validate-*.js'
+      - 'tests/schemas/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/spec-validation.yml'
   pull_request:
     branches: [main, master, 'stable*']
+    paths:
+      - 'src/manifest.json'
+      - 'src/manifest.d/**'
+      - 'lib/**'
+      - 'tests/validate-*.js'
+      - 'tests/schemas/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/spec-validation.yml'
   workflow_dispatch:
 
 permissions:
