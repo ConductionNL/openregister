@@ -68,3 +68,17 @@ The animated hex grid is ONE shared element, not login-only code.
   - then launchpad's welcome widget behind a setting;
   - then the workspace-demo pin.
 - **Speed:** the welcome widget sits on the Workspace page, which has an ADR-124 budget (allowance 600/700). The element must not push it red: lazy, CSS-first, no work before first paint.
+
+## Approved design (Ruben, 16 Dec 2026): build step 2 now
+Ruben approved the design after review, and it's merged to design-system main as #1553 (479eaa38). Step 1 is DONE; skip it. Build exactly these boards:
+- `conduction/SignInAnimated`: the full-width hex grid behind the whole page, the login in a white well (440 px, 10 px radius), brand copy and trust row on the grid, no product hexes. The white Conduction emblem (`emblem-wit.svg`) is one grid cell, inset by the grid's own `--hw-gap`, and is the wave origin. The heartbeat: lub at 7 %, dub at 33 %, rest, a 1 s period; circular fronts with a delay of distance / `--hw-speed`; peak fill `#dce3f0` at 0.14; static under prefers-reduced-motion.
+- `conduction/LpTodayAnimated`: launchpad's Today-first welcome banner, with the same grid behind the greeting and the emblem leading it.
+- The shared source is `screens-src/conduction/HexWave.dc.html`. Its CSS (`.cn-hw` with `--hw-ox/--hw-oy/--hw-gap/--hw-period/--hw-speed`, and an SVG honeycomb that skips the origin cell) is the reference for the nextcloud-vue component and its framework-free variant.
+
+Build order:
+1. the nextcloud-vue component (MERGE PLEASE, a real npm release, no `[skip ci]`);
+2. thematiq's login (with the board gaps listed above);
+3. launchpad's welcome banner (behind a setting; the Workspace ADR-124 budget must stay green);
+4. the workspace-demo pin.
+
+Prove each in the cloud, with screenshots against the boards at 1600 and 390 px.
