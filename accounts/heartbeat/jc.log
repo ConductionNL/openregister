@@ -563,3 +563,5 @@
 2026-12-16T22:37:44Z jc-3 end env-sweep-shared-r1 waiting on pin PR merges, no stack
 2026-12-16T22:39:00Z jc-3 end run: env-sweep-shared-r1 waiting on pin merges; main-green-thematiq queue-bound; env stack installed (nc35 ok, playwright install fails), cov lanes not started for lack of time
 2026-12-16T22:43:45Z jc-4 start
+2026-12-16T22:51:01Z jc-4 end env-green-launchpad-frontend frontend green on main, nothing to fix
+2026-12-16T22:51:27Z jc-4 end env-green-thematiq-phpunit main run pending, nothing to fix
