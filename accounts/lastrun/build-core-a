@@ -1,1 +1,1 @@
-2026-12-16T20:26:09Z jc-7 Files thematiq#3513 f395ea5 (draft): picker active view fixed (label+icon ink on the light ground, axe clean), 400px sidebar explained per build map, FlPhone 12.5%/15.7% measured; open: phone list card/row pitch/share button, check:strict+lint, Calendar #3522
+2026-12-16T20:45:37Z ag-2 Files thematiq#3513 4baa3ba (draft): picker heads/extension/hex previews fixed, full diff table light+dark+phone with axe clean (phone: shared header target-size), open: folder preview hex, picker filter icon, Calendar needs a host that can fetch its release
