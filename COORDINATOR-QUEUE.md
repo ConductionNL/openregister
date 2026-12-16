@@ -22509,3 +22509,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T21:43:23Z merge-c (pool ag-8) NOTE no conflicting PRs in merge-c repos; reran Docker Hub 429 failures on shillinq#4005, humaniq#1587, thematiq#3501; opened versioniq#1139 (lint-check red on main: 5 copyright headers) non-draft; real new red left: filinq#2909 E2E/Newman/PHPUnit, planninq#1666 Newman, thematiq#3480/#3497/#3504/#3505/#3512 E2E+PHPUnit shards, decidiq#3036 eslint, learniq#3393 validate; versioniq has 3 open PRs for the same NCSC duplicate ranges fix (#1135 hotfix, #1137, #1138)
 - 2026-12-16T21:45:44Z coordinator (pool merge) MERGED larpinq#1366@44dfaf7a hermiq#2441@e0c1e143 thematiq#3518@66b0f352 
 - 2026-12-16T21:45:34Z main-green-integriq (pool jc-4) READY integriq#4879
+- 2026-12-16T21:49:12Z or-mod-builder-4 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_01RSzAUmzGmXPN7rjmYfbmP1 still fires hourly) [skip ci]
