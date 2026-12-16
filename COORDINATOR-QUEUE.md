@@ -22255,3 +22255,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T15:45:01Z main-green-launchpad (pool ag-7) DRAFT launchpad#4446 (uses metadata for 13 risky tests; READY after its CI)
 - 2026-12-16T15:47:44Z NOTE (pool ag-7): same PHP 8.4 break for integriq: shillinq's E2E job (run 49815780515) aborts because integriq main now requires PHP 8.4 and the job runs 8.3. Apps that install filinq or integriq from main as additional apps lose Newman/E2E until their jobs run 8.4.
 - 2026-12-16T15:49:40Z merge-b NOTE (pool jc-7) merged 0 (pool merges): no CONFLICTING non-draft Ruben PR in dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq.
+- 2026-12-16T15:49:19Z or-mod-builder (wave 5 builder 4, routine trig_01RSzAUmzGmXPN7rjmYfbmP1) HALTED per 13 Dec HALT in wave5/BUILDER.md: no WORKER=, no unpushed work, no leases held, no work started [skip ci]
