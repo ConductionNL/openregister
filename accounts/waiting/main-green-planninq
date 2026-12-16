@@ -1,1 +1,1 @@
-2026-12-15T23:41:27Z ag-4: PR #1652 (combined fix, MERGE PLEASE) unmerged; its checks are green except Newman [budget]-only (27 asserts: OR object routes + NC core user create/delete, no functional failure; main run 49608538656 shows 38 AssertionErrors, all [budget]) and E2E 45-min cancel; PR CI ran 15:31Z, before .github#1064/#1065 merged, so a fresh run is needed
+2026-12-16T01:48:12Z ag-5 still waiting on merges (planninq#1652, learniq#3420/#3424/#3448 open, blocked); main runs pending
