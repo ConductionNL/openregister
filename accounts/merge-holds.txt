@@ -1,13 +1,12 @@
-# PRs the pool merge held at 2026-12-16T22:01:04Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-decidiq#3036 new red: CodeQL REUSE compliance lint-check;
+# PRs the pool merge held at 2026-12-16T22:15:15Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+decidiq#3036 new red: CodeQL Frontend Tests (unit) REUSE compliance lint-check;
 filinq#2909 new red: E2E Tests (Playwright) Integration Tests (Newman);
-keepiq#2287 new red: android (API 28) android (API 34) ios;
-pipelinq#5256 new red: E2E Tests (Playwright) Frontend Check (format);
 pipelinq#5328 new red: REUSE compliance;
 planninq#1666 new red: Integration Tests (Newman);
 portaliq#4651 new red: Frontend Check (check:schema-l10n);
 thematiq#3480 new red: PHPUnit (PHP 8.3, NC stable35, shard 4) PHPUnit (PHP 8.3, NC stable35, shard 6) Security (composer);
 thematiq#3497 new red: E2E Tests (Playwright, shard 5 of 8);
+thematiq#3501 new red: PHPUnit (PHP 8.3, NC stable35, shard 6);
 thematiq#3504 new red: PHPUnit (PHP 8.3, NC stable35, shard 4) PHPUnit (PHP 8.3, NC stable35, shard 6) Security (composer);
 thematiq#3505 new red: E2E Tests (Playwright, shard 5 of 8) REUSE compliance;
 thematiq#3512 new red: PHPUnit (PHP 8.3, NC stable35, shard 4) PHPUnit (PHP 8.3, NC stable35, shard 6);
