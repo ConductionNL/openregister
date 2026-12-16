@@ -10,8 +10,10 @@ runs() { gh api --paginate "repos/$R/commits/$1/check-runs?per_page=100" --jq '.
   | sort -t$'\t' -k2,2 -k1,1nr | awk -F'\t' '!seen[$2]++{print $2"\t"$3"\t"$4}'; }
 head=$(gh api repos/$R/pulls/$n --jq .head.sha) || { echo "pr not readable"; exit 2; }
 c=$(runs $head)
-[ -z "$(echo "$c" | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
-fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|cancelled|action_required|startup_failure)$/{print $1}' | grep -vE "Codeberg|Analyze \(" | norm | sed '/^$/d')
+[ -z "$(echo "$c" | grep -vF '${{' | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
+# Cancelled runs are not red: a superseded run is cancelled, and its jobs keep unexpanded matrix names (${{ ... }})
+# that no newer run ever reports again.
+fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|action_required|startup_failure)$/{print $1}' | grep -vF '${{' | grep -vE "Codeberg|Analyze \(" | norm | sed '/^$/d')
 [ -z "$fails" ] && exit 0
 cache=${TMPDIR:-/tmp}/no-new-red/${R//\//_}; mkdir -p ${cache%/*}
 if [ -n "$(find $cache -mmin -10 2>/dev/null)" ]; then mainfails=$(cat $cache); else
