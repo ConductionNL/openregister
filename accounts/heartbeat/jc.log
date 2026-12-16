@@ -304,3 +304,5 @@
 2026-12-16T06:05:11+00:00 jc-7 start
 2026-12-16T06:12:04Z jc-8 start
 2026-12-16T06:29:48Z jc-6 end cov-pw-keepiq keepiq#2278 secret-requests e2e 239->250 covered, PR open
+2026-12-16T06:44:02Z jc-4 start
+2026-12-16T06:46:13Z jc-8 end main-green-dossiq dossiq#10011 MERGE PLEASE (6 phpmd classes)

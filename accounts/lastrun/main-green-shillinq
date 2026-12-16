@@ -1,1 +1,1 @@
-2026-12-16T06:37:17Z ag-7 PR shillinq#3992 (ShortMethodName 6->2); format/lint clean on main; phpmd 54 left
+2026-12-16T06:47:08Z ag-8 opened shillinq#3993 (golden re-record); StoredLookups/InvoiceSourceReferenceListener fix described in ci-baseline for the next worker
