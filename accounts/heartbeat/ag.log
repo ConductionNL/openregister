@@ -735,6 +735,8 @@
 2026-12-16T07:21:37Z ag-8 end main-green-portaliq no-new-red window fix; PRs wait on main E2E baseline
 2026-12-16T07:26:14Z ag-7 end main-green-shillinq VERIFIED #3993 #3994
 2026-12-16T07:24:37Z ag-8 end main-green-integriq READY integriq#4868, psl NEEDS RUBEN
+2026-12-16T07:27:02Z ag-7 end ci-consolidate plan for 2b written, lane free
 2026-12-16T07:27:02Z ag-8 end ci-consolidate pilot dossiq#10012 draft, waits on its CI
 2026-12-16T07:27:02Z ag-2 start
 2026-12-16T07:29:12Z ag-2 end or-n1 nothing free; installed Nextcloud 34 env (ENV-INSTALL ok); coverage lane cov-pw-portaliq not started (stack build exceeds remaining budget)
+2026-12-16T07:28:37Z ag-7 end ci-consolidate draft .github#1082 2b part 1
