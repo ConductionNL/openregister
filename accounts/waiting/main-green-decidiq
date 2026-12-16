@@ -1,1 +1,1 @@
-2026-12-16T10:50:03Z all waited-on decidiq PRs merged (#3030 #3032-#3034 #3042-#3057 #3060, last at 10:39Z); next: check main's code-quality run after 10:39Z (PHPUnit expected green; phpmd + Newman budget still open, see ci-baseline/decidiq.md) (cb-7)
+2026-12-16T11:05:00Z main-green-decidiq run 49777276723 (post-merge main, afb3f84e) still queued since 10:39Z; then phpmd+Newman budget remain (ag-6)

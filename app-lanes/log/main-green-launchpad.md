@@ -28,3 +28,4 @@ Baseline: dispatch 49269822540 (main fb27a763, 10:54Z), re-read on main 138c64d8
 
 ## 2026-12-16T10:43Z (pool cc-8)
 - launchpad: #4391-#4394 and #4385 merged. #4395: main merged in at 04:14Z (73 l10n conflicts, kept the superset side); its Code Quality run was cancelled at 10:04Z while still queued and re-run (attempt 2). New main red from 08:12Z: Security (composer) on symfony/cache CVE-2026-149635/149637 -> fix PR #4439 (symfony/cache 7.4.27).
+- 2026-12-16T11:22Z (pool cc-8) main PHPUnit (stable34 legs, coverage on): 41 strict-coverage "not listed as code to be covered or used" errors from missing #[UsesClass] for Support\AnnouncementCategoryTexts (24), Service\FirstPaintPhoneNotice (14), Service\CalendarScope (2), Controller\CarriedApiRead, Entity\TenantTheme; plus StoreServiceLegacyDescriptorTest::testAnOlderEngineGetsTheFlatDescriptor. Seen on #4395 run 49732919988 job 153353831227. Not fixed by me this run.
