@@ -171,3 +171,4 @@
 2026-12-16T00:36:55Z jc-3 start
 2026-12-16T00:36:46Z jc-8 end main-green-openregister waiting on queued main runs
 2026-12-16T00:38:10Z jc-3 end env-sweep-shared-r1 blocked: ENV-INSTALL apt fails on jc env, no Nextcloud stack; coverage lanes need the same
+2026-12-16T00:41:09Z jc-8 end unit-lane-u15-frontend #16254 merged to feature/refactoring
