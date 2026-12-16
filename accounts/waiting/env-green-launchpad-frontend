@@ -1,1 +1,1 @@
-2026-12-16T19:46:10Z launchpad#4436/#4438/#4395/#4447 still open, CI queued, nothing new to fix (jc-4)
+2026-12-16T20:37:49Z launchpad#4447 was closed unmerged at 20:37Z (by Ruben's account, no reason given); do not reopen. Newman/E2E still need PHP 8.4 for integriq: via #4440 or the coordinator's choice
