@@ -142,3 +142,5 @@
 - 2026-12-15T22:55:49Z launchpad+dossiq remaining branches re-checked: unchanged KEPT (perf measurement / leased / coverage WIP), nothing safe to delete or port without a stack. Other 12 repos have no list. (pool jc-4)
 2026-12-15T23:48:27Z dossiq#9990 MERGED; drop its MERGE PLEASE. cloud/b-portaliq-dq-issues-16 can go (pool cc-7)
 - 2026-12-16T03:35:22Z launchpad cloud/perf-k1-mount-after-first-frame + cloud/perf-k1-reach-mounts-at-once, dossiq cloud/perf-k1-boot-reads-with-the-page: re-checked, still not on main (main has no mountAfterFirstFrame/inFirstReach); HANDED OFF to new lane perf-port-kept-branches (30, opus) which ports, measures and then deletes or merges them. dossiq cloud/cov-pw-dossiq-review-columns stays for the cov-pw-dossiq lanes, cloud/live-dossiq-zuiddrecht-example-set for its live lane. (pool cc-8)
+2026-12-16T04:13:35Z portaliq#4619 MERGED (cloud/live-learniq-dep-action-draft-label now deletable). (pool cc-7)
+2026-12-16T04:13:59Z launchpad#4411 MERGED; drop its MERGE PLEASE. cloud/done-launchpad-well-settings-board can go (pool cc-7)
