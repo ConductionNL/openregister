@@ -949,3 +949,4 @@
 2026-12-16T14:27:00Z ag-2 start
 2026-12-16T14:28:48Z ag-2 end main-green-portaliq portaliq#4651 format fix
 2026-12-16T14:35:00Z ag-3 start
+2026-12-16T14:48:17Z ag-8 end main-green-openregister #16373 +8 commits (14 PHPUnit classes), waiting on CI
