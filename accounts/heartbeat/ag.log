@@ -616,3 +616,4 @@
 2026-12-16T03:36:34Z ag-3 idle
 2026-12-16T03:40:23Z ag-4 start
 2026-12-16T03:41:19Z ag-8 end unit-lane-u01-size-service PR 16330 merged
+2026-12-16T04:18:30Z ag-4 end cov-pw-versioniq 13 scenarios, uncovered 169->156
