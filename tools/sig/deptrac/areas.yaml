@@ -301,6 +301,12 @@ deptrac:
             - type: directory
               value: 'lib/Service/Object/TransitionGate[.]php$'
             - type: directory
+              value: 'lib/Service/ObjectSource/CountsThroughFindAll[.]php$'
+            - type: directory
+              value: 'lib/Service/ObjectSource/SourcedObjectBinding[.]php$'
+            - type: directory
+              value: 'lib/Service/ObjectSource/SourcedTable[.]php$'
+            - type: directory
               value: 'lib/Service/Quality/QualityAuditPass[.]php$'
             - type: directory
               value: 'lib/Service/Quality/QualityListingRequest[.]php$'
@@ -2786,8 +2792,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/ObjectSource/ContainerServiceLookup[.]php$'
         - type: directory
-          value: 'lib/Service/ObjectSource/CountsThroughFindAll[.]php$'
-        - type: directory
           value: 'lib/Service/ObjectSource/DbalAggregation[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/DbalAggregationQuery[.]php$'
@@ -2855,10 +2859,6 @@ deptrac:
           value: 'lib/Service/ObjectSource/OrganisationPublication[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/ReadsRowsById[.]php$'
-        - type: directory
-          value: 'lib/Service/ObjectSource/SourcedObjectBinding[.]php$'
-        - type: directory
-          value: 'lib/Service/ObjectSource/SourcedTable[.]php$'
         - type: directory
           value: 'lib/Service/ObjectSource/TablesCatalogueInterface[.]php$'
         - type: directory
