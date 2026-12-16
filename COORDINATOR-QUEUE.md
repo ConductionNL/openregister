@@ -22322,3 +22322,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T17:32:44Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf)
 - 2026-12-16T17:34:34Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
 - 2026-12-16T17:37:20Z main-green-shillinq (pool ag-8) READY shillinq#4005 now 8e7c8a0 (non-draft): + phpstan red on main (5 dead '=== false' after DateTimeImmutable::modify, PHP ^8.4). Local: phpstan [OK] on the 4 files, phpcs clean, 282/282 unit tests of the touched classes.
+- 2026-12-16T17:36:32Z or-mod-builder-3 HALTED (13 Dec halt, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_016umqamqkfC537m6TgZ6jaU)
