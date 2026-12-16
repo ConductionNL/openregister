@@ -268,3 +268,6 @@ env-sweep-shared-r1	1	app-lanes/prompts/env-sweep-shared-r1.md	LANE=env-sweep-sh
 env-sweep-apps-r1	1	app-lanes/prompts/env-sweep-apps-r1.md	LANE=env-sweep-apps-r1	any
 env-thematiq-cg-dark-header	2	app-lanes/prompts/env-thematiq-cg-dark-header.md	LANE=env-thematiq-cg-dark-header REPO=thematiq	any
 perf-port-kept-branches	30	app-lanes/prompts/perf-port-kept-branches.md	LANE=perf-port-kept-branches	opus
+boards-conduction-header	10	app-lanes/prompts/boards-conduction-header.md	LANE=boards-conduction-header	opus
+merge-unblock-1216	1	app-lanes/prompts/merge-unblock-1216.md	LANE=merge-unblock-1216	any
+ci-matrix-split	2	app-lanes/prompts/ci-matrix-split.md	LANE=ci-matrix-split	opus
