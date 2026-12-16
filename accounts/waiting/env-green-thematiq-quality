@@ -1,1 +1,1 @@
-2026-12-16T06:16:00Z thematiq main Code Quality 49719685709 (6a15efd5) still pending on the runner queue; Newman/Playwright shards need its result. Locally on 6a15efd5: format, lint and vitest (312 files, 3687 tests) green (ag-7)
+2026-12-16T08:23:19Z thematiq main code-quality runs 49719685709/49751222718 queued (runner backlog); format/lint/vitest already green

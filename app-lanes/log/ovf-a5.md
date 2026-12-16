@@ -106,3 +106,4 @@
 - 2026-12-11T02:39:41Z OVERFLOW run end (ovf-a5 run 6). Merged dossiq#9516 (cov-unit-7 NOTE 02:29:14Z: Add location dialog to board, DqCaseAssistant scenario names) and nextcloud-vue#3481 (CnFormsTab linked-response count). Not taken: cov-pw-9 MailMessageTab CSP (security decision); rest of cov-pw-6 integration leaves (Talk compose, Collectives markdown, Analytics chart, Polls tally, per-response rows: features with new strings). No leases held. [skip ci]
 - 2026-12-16T05:34:24Z ovf-a5 HALTED per HALT 13 Dec; no leases held, nothing unpushed.
 - 2026-12-16T06:34:15Z ovf-a5 HALTED per HALT 13 Dec; no leases held, nothing unpushed.
+- 2026-12-16T08:34:22Z ovf-a5 HALTED per HALT 13 Dec; no leases held, nothing unpushed.
