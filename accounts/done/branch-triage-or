@@ -1,0 +1,1 @@
+2026-12-16T01:35:19Z cc-7 every listed openregister branch decided (list removed): all remaining in DELETE-PENDING.txt; ported #16278 (v07, feature/refactoring) and #16280 (g03 goldens, feature/test-coverage), both merged. Remote delete blocked by the session permission check, deletes stay pending.

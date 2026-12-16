@@ -1639,3 +1639,13 @@
 2026-12-16T01:20:29Z cc-7 end branch-triage-rest unchanged (waiting)
 2026-12-16T01:23:45Z cc-8 start
 2026-12-16T01:27:15Z cc-6 end integriq-d1 still waiting on .github#1058; run ends (also earlier: env-thematiq-cg-dark-header thematiq#3490)
+2026-12-16T01:34:48Z cc-1 start
+2026-12-16T01:35:19Z cc-7 end branch-triage-or DONE (#16278 #16280 merged, list decided)
+2026-12-16T01:35:54Z cc-1 end cov-newman-1 released unworked (no Sonnet-eligible lane below band 50 free; stack not built)
+2026-12-16T01:41:54Z cc-2 start
+2026-12-16T01:47:09Z cc-2 end cov-pw-openregister-2 no test added, avg-verwerkingsregister scenarios not UI-reachable, stack built and stopped
+2026-12-16T01:45:40Z cc-7 end merge-b VERIFIED keepiq#2276 launchpad#4385
+2026-12-16T01:48:48Z cc-3 start
+2026-12-16T01:49:24Z cc-3 end main-green-pipelinq recheck, nothing new to fix, fix PRs awaiting merge; stopping early (week 90%)
+2026-12-16T01:49:53Z cc-7 end merge-c VERIFIED thematiq#3490; decidiq#3060 held
+2026-12-16T01:51:20Z cc-7 end-of-run: ovf-n1 or-n1 dossiq-d1 nothing free; branch-triage-rest waiting; branch-triage-or DONE (#16278 #16280 merged); merge-b VERIFIED keepiq#2276 launchpad#4385; merge-c VERIFIED thematiq#3490 (phpcs fix), decidiq#3060 held

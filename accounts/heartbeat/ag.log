@@ -556,7 +556,16 @@
 2026-12-16T01:16:36Z ag-8 end main-green-larpinq PRs #1337-#1342 brought up to main
 2026-12-16T01:18:03Z ag-8 end integriq-n1 nothing to do
 2026-12-16T01:19:58Z ag-1 start
+2026-12-16T01:30:51Z ag-1 end cov-pw-dossiq no tests landed (case-types scenarios unshipped/API-only), findings logged
 2026-12-16T01:21:17Z ag-7 end merge-c VERIFIED 4 (shillinq#3952 conflict fixed)
 2026-12-16T01:28:01Z ag-7 end unit-lane-u11-complexity PR 16275 merged (3 units McCabe 10 -> <=6)
 2026-12-16T01:29:03Z ag-7 end unit-lane-u14-interfacing surveyed (ImageRedactionService ctor 11 next)
 2026-12-16T01:30:35Z ag-8 end branch-triage-or #16276 MERGE PLEASE; run ends
+2026-12-16T01:35:11Z ag-3 start
+2026-12-16T01:36:32Z ag-3 end main-green-hermiq waiting on merges
+2026-12-16T01:36:54Z ag-8 end branch-triage-or #16276 #16279 #16282 MERGE PLEASE; run ends
+2026-12-16T01:47:59Z ag-3 end cov-pw-filinq no test written, filinq template list scenarios are API-only; notes in lastrun
+2026-12-16T01:37:26Z ag-8 end run: merge-b, main-green-larpinq, integriq-n1, branch-triage-or (ports withdrawn)
+2026-12-16T01:40:47Z ag-4 start
+2026-12-16T01:47:16Z ag-5 start
+2026-12-16T01:48:12Z ag-5 end run: all free lanes waiting on merges; ag env cannot install Nextcloud (403), so no stack lanes
