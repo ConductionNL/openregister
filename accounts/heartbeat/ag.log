@@ -1142,3 +1142,5 @@
 2026-12-16T21:34:49Z ag-8 end build-core-b gates green on all 3 PRs, Deck golden fixed, still draft
 2026-12-16T21:35:10Z ag-3 start
 2026-12-16T21:36:44Z ag-3 end build-core-c blocked on app tarballs (env installed)
+2026-12-16T21:37:04Z ag-3 end main-green-versioniq waiting on CI
+2026-12-16T21:37:11Z ag-3 idle
