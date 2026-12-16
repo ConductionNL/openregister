@@ -77,6 +77,7 @@ class Version1Date20261114140000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

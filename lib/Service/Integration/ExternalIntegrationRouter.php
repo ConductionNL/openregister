@@ -143,6 +143,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-4
 	 */
+	#[\Override]
 	public function call(IntegrationProvider $provider, UpstreamRequest $request): array {
 		return $this->runCall(run: new UpstreamCallRun(provider: $provider, request: $request, kind: 'call'));
 	}//end call()
@@ -219,6 +220,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 *
 	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
 	 */
+	#[\Override]
 	public function callWithMeta(IntegrationProvider $provider, UpstreamRequest $request): array {
 		return $this->runCallWithMeta(run: new UpstreamCallRun(provider: $provider, request: $request, kind: 'call (with meta)'));
 	}//end callWithMeta()
@@ -309,6 +311,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 *
 	 * @spec openspec/specs/integration-person-lookup/spec.md#requirement-a-call-may-be-recorded-without-its-bodies
 	 */
+	#[\Override]
 	public function sourceConfiguration(IntegrationProvider $provider): array {
 		$this->assertProviderIsExternal(provider: $provider);
 		$this->assertOpenConnectorAvailable();
@@ -331,6 +334,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-4
 	 */
+	#[\Override]
 	public function probe(IntegrationProvider $provider): array {
 		if ($provider->getStorageStrategy() !== 'external') {
 			return self::PROBE_OK;

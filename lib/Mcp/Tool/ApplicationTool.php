@@ -66,6 +66,7 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Application Management';
 	}//end getName()
@@ -79,6 +80,7 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Manage applications: list, view, create, update, or delete with RBAC permissions.';
 	}//end getDescription()
@@ -455,6 +457,7 @@ class ApplicationTool extends AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		return $this->invokeFunction(functionName: $functionName, parameters: $parameters);
 	}//end executeFunction()

@@ -75,6 +75,7 @@ final class CalculationTrialService implements CalculationTrialServiceInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function trySample(array $declaration, array $sample): array {
 		$errors = $this->validateAgainst(declaration: $declaration, availableProperties: array_keys($sample));
 		if ($errors !== []) {
@@ -98,6 +99,7 @@ final class CalculationTrialService implements CalculationTrialServiceInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function tryObject(array $declaration, TrialObject $target): array {
 		$properties = $target->schema->getProperties();
 		$errors = $this->validateAgainst(declaration: $declaration, availableProperties: array_keys($properties));
@@ -123,6 +125,7 @@ final class CalculationTrialService implements CalculationTrialServiceInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function objectNotFound(array $declaration, UnresolvedTrialObject $target): array {
 		return $this->failure(
 			error: [

@@ -70,6 +70,7 @@ interface HandoffServiceInterface extends LifecycleHandoffsInterface, ParkedHand
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
+	#[\Override]
 	public function execute(
 		string $register,
 		string $schema,

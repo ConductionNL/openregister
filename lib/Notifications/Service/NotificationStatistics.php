@@ -52,6 +52,7 @@ final class NotificationStatistics implements NotificationStatisticsInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function countByStatus(?DateTime $since=null): array {
 		return $this->history->countByStatus(since: $since);
 	}//end countByStatus()
@@ -63,6 +64,7 @@ final class NotificationStatistics implements NotificationStatisticsInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
 	 */
+	#[\Override]
 	public function queuedCount(): int {
 		return count($this->queue->findAll());
 	}//end queuedCount()

@@ -50,6 +50,7 @@ final class RunningNumbers implements RunningNumbersInterface {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
+	#[\Override]
 	public function reserveNext(string $scopeKey): int {
 		return $this->sequences->reserveNext(self::instanceWide(scopeKey: $scopeKey));
 	}//end reserveNext()
@@ -64,6 +65,7 @@ final class RunningNumbers implements RunningNumbersInterface {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
+	#[\Override]
 	public function advanceTo(string $scopeKey, int $reserved): void {
 		$this->sequences->advanceTo(self::instanceWide(scopeKey: $scopeKey), reserved: $reserved);
 	}//end advanceTo()

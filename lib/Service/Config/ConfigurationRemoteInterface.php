@@ -83,7 +83,7 @@ interface ConfigurationRemoteInterface {
 	 *
 	 * @throws \GuzzleHttp\Exception\GuzzleException If HTTP request fails.
 	 *
-	 * @psalm-return JSONResponse<400|500, array{error: string, 'Content-Type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400|500, array{error: string, 'Content-Type'?: string}, array{}>|array
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */

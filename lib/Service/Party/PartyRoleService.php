@@ -88,6 +88,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function listForObject(string $objectUuid, int|string|null $schemaId): array {
 		$results = [];
 		$byRole = [];
@@ -132,6 +133,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function addParty(string $objectUuid, int $registerId, int|string|null $schemaId, array $payload): ContactLink {
 		$target = new PartyLinkTarget(objectUuid: $objectUuid, registerId: $registerId, schemaId: self::intOrNull(value: $schemaId));
 		$request = new PartyLinkRequest(
@@ -256,6 +258,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function removeParty(string $objectUuid, PartyHolding $holding): int {
 		$links = $this->records->links->findPartiesForObject(objectUuid: $objectUuid);
 		return $this->unlinkAll(targets: array_values(array_filter($links, $holding->matches(...))));
@@ -300,6 +303,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function replacePrimaryParty(ObjectEntity $object, string $partyUuid, ?string $role = null): ContactLink {
 		$previous = $this->records->links->findPrimaryParty(objectUuid: (string)($object->getUuid() ?? ''));
 		$link = $this->addToObject(object: $object, payload: ['partyUuid' => $partyUuid, 'role' => $role, 'primary' => true]);

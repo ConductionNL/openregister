@@ -84,6 +84,7 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 	 *
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Keep every user able to use agents and language models now that special rights are enforced';
 	}//end getName()
@@ -97,6 +98,7 @@ class OpenSpecialRightsToEveryone implements IRepairStep {
 	 *
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueBool('openregister', self::DONE_KEY, false) === true) {
 			return;

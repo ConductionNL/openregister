@@ -86,6 +86,7 @@ class TimeseriesRequestValidator implements TimeseriesRequestValidatorInterface 
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 * @spec openspec/changes/aggregations-a-shipped-report-may-rely-on/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
 	 */
+	#[\Override]
 	public function validate(array $input, Schema $schema): AggregationQuery {
 		$request = $this->validatedRequest(input: $input, schema: $schema);
 

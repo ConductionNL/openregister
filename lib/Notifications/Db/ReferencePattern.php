@@ -112,6 +112,7 @@ class ReferencePattern extends AdministeredDeclaration {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge(
 			$this->nameFields(),

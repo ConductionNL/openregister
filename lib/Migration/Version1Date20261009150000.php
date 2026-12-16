@@ -57,6 +57,7 @@ class Version1Date20261009150000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::TABLE) === false) {

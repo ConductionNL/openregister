@@ -117,6 +117,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
+	#[\Override]
 	public function claim(int $schemaId): void {
 		$this->claimed[$schemaId] = true;
 	}//end claim()
@@ -130,6 +131,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
+	#[\Override]
 	public function isClaimed(int $schemaId): bool {
 		return isset($this->claimed[$schemaId]);
 	}//end isClaimed()
@@ -145,6 +147,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
+	#[\Override]
 	public function assess(Schema $schema): array {
 		$event = new FormDestinationDependentsEvent(schema: $schema);
 		$this->dispatcher->dispatchTyped($event);
@@ -206,6 +209,7 @@ class FormDependentsCheck implements FormDependentsCheckInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
+	#[\Override]
 	public function apply(array $assessment): array {
 		$listed = [];
 		foreach ($assessment['affected'] as $entry) {

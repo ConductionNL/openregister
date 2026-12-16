@@ -98,6 +98,7 @@ class LifecycleOffEdgeMarks implements LifecycleOffEdgeMarksInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function markFor(string $uuid): ?array {
 		$stack = ($this->marks[$uuid] ?? []);
 		if ($stack === []) {

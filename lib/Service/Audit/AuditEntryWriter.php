@@ -62,6 +62,7 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function writeAuditEntries(array $entries): void {
 		$this->mapper->insertAuditTrails(entries: array_map(self::rowFor(...), $entries));
 	}//end writeAuditEntries()
@@ -79,6 +80,7 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function recordSystemLine(string $action, string $userName, array $changed): void {
 		$this->writeAuditEntries(
 			entries: [
@@ -108,6 +110,7 @@ final class AuditEntryWriter implements AuditEntryWriterInterface, SystemAuditLi
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function recordObjectLine(ObjectEntity $object, string $action, string $user, array $changed): void {
 		$row = new AuditTrail();
 		$row->setUuid((string)Uuid::v4());

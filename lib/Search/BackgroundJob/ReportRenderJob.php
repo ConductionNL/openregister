@@ -167,6 +167,7 @@ class ReportRenderJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->scheduledRendersEnabled() === false) {
 			$this->platform->logger->info(

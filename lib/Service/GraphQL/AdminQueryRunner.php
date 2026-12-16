@@ -86,6 +86,7 @@ class AdminQueryRunner implements AdminQueryRunnerInterface {
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
+	#[\Override]
 	public function run(string $query, ?array $variables = null, ?string $operationName = null): array {
 		$this->assertReadOnly(query: $query);
 

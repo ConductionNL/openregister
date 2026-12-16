@@ -187,6 +187,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @return BackendState The fully-resolved state.
 	 */
+	#[\Override]
 	public function getState(): BackendState {
 		$settings = $this->fileSettingsHandler->getFileSettingsOnly();
 
@@ -267,6 +268,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
+	#[\Override]
 	public function testConnection(string $method): ProbeResult {
 		$result = $this->freshProbe(method: $method);
 		$this->probeCache->write(method: $method, result: $result);
@@ -484,6 +486,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
+	#[\Override]
 	public function requestOpenAnonymiser(AnonymiserCall $call): ?array {
 		return $this->sendToExApp(call: $call);
 	}//end requestOpenAnonymiser()

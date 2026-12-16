@@ -690,6 +690,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec openspec/specs/delegated-identity/spec.md
      * @spec openspec/specs/rbac-scopes/spec.md
      */
+    #[\Override]
     public function runAsSystem(callable $operation)
     {
         // NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
@@ -750,6 +751,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec openspec/specs/delegated-identity/spec.md
      * @spec openspec/specs/rbac-scopes/spec.md
      */
+    #[\Override]
     public function runAs(IUser $user, callable $operation)
     {
         $previousUser = $this->caller->userSession->getUser();
@@ -814,6 +816,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is a request-wide nesting depth, shared by design. Nextcloud offers
      * incognito mode only through OC_User; there is no public API for it.
      */
+    #[\Override]
     public function runAsAnonymous(callable $operation)
     {
         // INCOGNITO MODE, NOT setVolatileActiveUser(null).
@@ -969,6 +972,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
+    #[\Override]
     public function setRegister(Register | string | int $register): static
     {
         if (is_string($register) === true || is_int($register) === true) {
@@ -1104,6 +1108,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
+    #[\Override]
     public function setSchema(Schema | string | int $schema): static
     {
         // Remember the raw ref so a LATER setRegister() can re-resolve it inside
@@ -1398,6 +1403,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Context getter exposing the entity resolved by setRegister(); no business rule.
      */
+    #[\Override]
     public function getCurrentRegisterEntity(): ?Register
     {
         return $this->currentRegister;
@@ -1414,6 +1420,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Context getter exposing the entity resolved by setSchema(); no business rule.
      */
+    #[\Override]
     public function getCurrentSchemaEntity(): ?Schema
     {
         return $this->currentSchema;
@@ -1428,6 +1435,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
+    #[\Override]
     public function setObject(ObjectEntity | string | int $object): static
     {
         if (is_string($object) === true || is_int($object) === true) {
@@ -1484,6 +1492,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
      */
+    #[\Override]
     public function validateObject(
         array $object,
         Register | string | int $register,
@@ -1584,6 +1593,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Context getter returning the current object field; no business rule.
      */
+    #[\Override]
     public function getObject(): ?ObjectEntity
     {
         // Return the current object context.
@@ -1615,6 +1625,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) ObjectFindTarget is a stateless helper over its arguments; there is nothing to inject.
      */
+    #[\Override]
     public function find(
         int | string $id,
         ?PublishedObjectFindOptions $options=null,
@@ -2098,6 +2109,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) ObjectFindTarget is a stateless helper over its arguments; there is nothing to inject.
      */
+    #[\Override]
     public function findSilent(
         string $id,
         ?PublishedObjectFindOptions $options=null,
@@ -2185,6 +2197,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Facade preparing config then delegating to the GetObject handler; list/search behavior owned by zoeken-filteren.
      */
+    #[\Override]
     public function findAll(array $config=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
         return $this->findAllRendered(config: $config, access: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy));
@@ -2351,6 +2364,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Facade injecting register/schema context then delegating to ObjectMapper::countAll(); count behavior owned by zoeken-filteren.
      */
+    #[\Override]
     public function count(
         array $config=[]
     ): int {
@@ -2424,6 +2438,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to ObjectMapper::findByRelation(); relation lookup owned by nextcloud-entity-relations.
      */
+    #[\Override]
     public function findByRelations(string $search, bool $partialMatch=true): array
     {
         // Use the findByRelation method from MagicMapper to find objects by their relations.
@@ -2446,6 +2461,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Find-then-delegate to GetObject::findLogs(); audit-log read owned by audit-trail-immutable.
      */
+    #[\Override]
     public function getLogs(string $uuid, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
         return $this->read->getHandler->findLogs(object: $this->logsSubject(uuid: $uuid, filters: $filters), filters: $filters);
@@ -2560,6 +2576,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      * @spec openspec/specs/object-lifecycle/spec.md
      */
+    #[\Override]
     public function saveObject(
         array | ObjectEntity $object,
         PublishedObjectSaveOptions $options=new ObjectSaveOptions(),
@@ -4658,6 +4675,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec openspec/specs/archival-annotation-vocabulary/spec.md
      * @spec openspec/specs/flow-object-write-node/spec.md
      */
+    #[\Override]
     public function deleteObject(
         PublishedObjectDeletion $deletion,
         bool $_rbac=true,
@@ -5604,6 +5622,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to SearchQueryHandler::buildSearchQuery(); query-building owned by zoeken-filteren.
      */
+    #[\Override]
     public function buildSearchQuery(
         array $requestParams,
         int | string | array | null $register=null,
@@ -5669,6 +5688,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to QueryHandler::searchObjects(); search behavior owned by zoeken-filteren.
      */
+    #[\Override]
     public function searchObjects(
         array $query=[],
         bool $_rbac=true,
@@ -5734,6 +5754,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Slug-resolution bridge delegating to searchObjects(); search behavior owned by zoeken-filteren.
      */
+    #[\Override]
     public function searchObjectsBySlug(
         RegisterSchemaSlugs $target,
         array $filters=[],
@@ -5910,6 +5931,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Resolves org context then delegates to ObjectMapper::countSearchObjects(); count behavior owned by zoeken-filteren.
      */
+    #[\Override]
     public function countSearchObjects(
         array $query=[],
         bool $_rbac=true,
@@ -5950,6 +5972,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to FacetHandler::getFacetsForObjects(); faceting owned by faceting-configuration.
      */
+    #[\Override]
     public function getFacetsForObjects(array $query=[]): array
     {
         // **ARCHITECTURAL IMPROVEMENT**: Delegate to FacetHandler.
@@ -5987,6 +6010,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to FacetHandler::getFacetableFields(); facetable-field discovery owned by faceting-configuration.
      */
+    #[\Override]
     public function getFacetableFields(array $baseQuery=[], int $sampleSize=100): array
     {
         // **ARCHITECTURAL IMPROVEMENT**: Delegate to FacetHandler.
@@ -6106,6 +6130,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) SearchSnippetAttacher is a stateless helper over its arguments; there is nothing to inject.
      */
+    #[\Override]
     public function searchObjectsPaginated(
         array $query=[],
         bool $_rbac=true,
@@ -6539,6 +6564,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Deprecated context getter returning the current schema id; no business rule.
      */
+    #[\Override]
     public function getSchema(): int
     {
         if ($this->currentSchema === null) {
@@ -6557,6 +6583,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Deprecated context getter returning the current register id; no business rule.
      */
+    #[\Override]
     public function getRegister(): int
     {
         if ($this->currentRegister === null) {
@@ -6573,6 +6600,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Read-only lister returning registers with their schemas inlined; no business rule.
      */
+    #[\Override]
     public function getRegisters(): array
     {
         $result = [];
@@ -6635,6 +6663,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
      */
+    #[\Override]
     public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array
     {
         $selection ??= new RenderSelection(extend: [], filter: [], fields: [], unset: []);
@@ -6655,6 +6684,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return array<string, array> Objects indexed by UUID
      */
+    #[\Override]
     public function getExtendedObjects(): array
     {
         return $this->read->renderHandler->getObjectsCache();
@@ -6680,6 +6710,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return CacheHandlerInterface The cache handler instance.
      */
+    #[\Override]
     public function getCacheHandler(): CacheHandlerInterface
     {
         return $this->storage->cacheHandler;
@@ -6690,6 +6721,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return DeleteObject The delete handler.
      */
+    #[\Override]
     public function getDeleteHandler(): DeleteObject
     {
         return $this->removal->deleteHandler;
@@ -6704,6 +6736,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
+    #[\Override]
     public function readableDeletionAnalysis(DeletionAnalysis $analysis): DeletionAnalysis
     {
         return (new ReadableDeletionAnalysis(mapper: $this->objectMapper))->analysisFor(analysis: $analysis);
@@ -6720,6 +6753,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/rbac-scopes/spec.md
      */
+    #[\Override]
     public function getPermissionHandler(): PermissionHandlerInterface
     {
         return $this->permissionHandler;
@@ -6746,6 +6780,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to SaveObject::clearCreatedSubObjects(); cache-reset plumbing.
      */
+    #[\Override]
     public function clearCreatedSubObjects(): void
     {
         $this->saveHandler->clearCreatedSubObjects();
@@ -6762,6 +6797,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Deprecated one-line delegation to ValidateObject::handleValidationException(); error-shaping plumbing.
      */
+    #[\Override]
     public function handleValidationException(
         ValidationException|CustomValidationException $exception
     ): \OCP\AppFramework\Http\JSONResponse {
@@ -6788,6 +6824,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to lock handler; lock behavior owned by object-lifecycle.
      */
+    #[\Override]
     public function lockObject(PublishedLockRequest $request, bool $advisory=false): array
     {
         return $this->lockHandler->lock(request: $request, advisory: $advisory);
@@ -6832,6 +6869,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to lock handler; unlock behavior owned by object-lifecycle.
      */
+    #[\Override]
     public function unlockObject(PublishedUnlockRequest $request): bool
     {
         if ($request->break === true) {
@@ -6917,6 +6955,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
+    #[\Override]
     public function saveObjects(
         array $objects,
         PublishedBulkSaveOptions $options=new BulkSaveOptions(),
@@ -7042,6 +7081,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
+    #[\Override]
     public function saveObjectsStreaming(StreamingSave $save): BatchOperationStatus
     {
         return $this->preservingScope(
@@ -7142,6 +7182,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/data-import-export/spec.md#requirement-raw-append-for-high-volume-writers
      */
+    #[\Override]
     public function appendObjectsRaw(array $objects, Register|string|int $register, Schema|string|int $schema): int
     {
         if ($objects === []) {
@@ -7211,6 +7252,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/data-import-export/spec.md#requirement-raw-append-for-high-volume-writers
      */
+    #[\Override]
     public function purgeExpiredObjectsRaw(Register|string|int $register, Schema|string|int $schema): int
     {
         [$registerEntity, $schemaEntity] = $this->resolveRawTarget(register: $register, schema: $schema);
@@ -7319,6 +7361,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
+    #[\Override]
     public function migrate(ObjectMigration $migration): array
     {
         $source    = $this->authoriseMigration(migration: $migration);
@@ -7551,6 +7594,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Bulk-delete loop over deleteHandler->deleteObject(); per-object RESTRICT/CASCADE behavior owned by referential-integrity.
      */
+    #[\Override]
     public function deleteObjects(array $uuids=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
         return $this->deleteUuids(uuids: $uuids, flags: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy));
@@ -8269,6 +8313,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
      */
+    #[\Override]
     public function deleteObjectsOfTable(RegisterSchemaRef $table, bool $hardDelete=false): array
     {
         $schemaDeletionService = $this->container->get(SchemaTeardownInterface::class);
@@ -8304,6 +8349,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-schema-wide-object-deletion-is-refused-on-an-archival-schema
      */
+    #[\Override]
     public function deleteObjectsByRegister(int $registerId, bool $hardDelete=false): array
     {
         $register = $this->registerMapper->find(id: $registerId);
@@ -8329,6 +8375,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @psalm-return array{results: array|mixed, total: int<0, max>, limit: 30|mixed, offset: 0|mixed}
      */
+    #[\Override]
     public function getObjectContracts(string $objectId, array $filters=[]): array
     {
         return $this->read->relationHandler->getContracts(objectId: $objectId, filters: $filters);
@@ -8348,6 +8395,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to RelationHandler::getUses(); outgoing-relation behavior owned by nextcloud-entity-relations.
      */
+    #[\Override]
     public function getObjectUses(
         string $objectId,
         array $query=[],
@@ -8374,6 +8422,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to RelationHandler::getUsedBy(); incoming-relation behavior owned by nextcloud-entity-relations.
      */
+    #[\Override]
     public function getObjectUsedBy(
         string $objectId,
         array $query=[],
@@ -8405,6 +8454,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Facade alias delegating to searchObjects(); listing behavior owned by zoeken-filteren.
      */
+    #[\Override]
     public function listObjects(array $query=[], bool $_rbac=true, bool $_multitenancy=true): array|int
     {
         // REFACTORED: Removed CrudHandler (was unimplemented stub causing circular dependency).
@@ -8429,6 +8479,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Facade delegating to saveObject(); create behavior owned by object-interactions / object-lifecycle.
      */
+    #[\Override]
     public function createObject(array $data, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity
     {
         // REFACTORED: Removed CrudHandler (was unimplemented stub). Use saveObject() instead.
@@ -8466,6 +8517,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Facade delegating to saveObject() with id; update behavior owned by object-interactions / object-lifecycle.
      */
+    #[\Override]
     public function updateObject(
         string $objectId,
         array $data,
@@ -8527,6 +8579,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/flow-object-write-node/spec.md
      */
+    #[\Override]
     public function patchObject(PublishedObjectPatch $patch, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity
     {
         $access = new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy);
@@ -8731,6 +8784,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to MergeHandler::mergeObjects(); merge logic owned by the handler.
      */
+    #[\Override]
     public function mergeObjects(string $sourceObjectId, array $mergeData): array
     {
         return $this->removal->mergeHandler->mergeObjects(sourceObjectId: $sourceObjectId, mergeData: $mergeData);
@@ -8745,6 +8799,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
+    #[\Override]
     public function validateObjectsBySchema(int $schemaId): array
     {
         return $this->validationHandler->validateObjectsBySchema(schemaId: $schemaId, saveCallback: [$this, 'saveObject']);
@@ -8760,6 +8815,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Delegation to ValidationHandler::validateAndSaveObjectsBySchema() with a saveObject callback; handler owns the loop.
      */
+    #[\Override]
     public function validateAndSaveTable(RegisterSchemaRef $table, ListQuery $query): array
     {
         return $this->validationHandler->validateAndSaveObjectsBySchema(
@@ -8785,6 +8841,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *   very method: acting on that verdict would have broken endpoint
      *   rendering.
      */
+    #[\Override]
     public function clearCurrents(): void
     {
         $this->currentRegister  = null;

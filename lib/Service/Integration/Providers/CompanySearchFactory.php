@@ -41,6 +41,7 @@ final class CompanySearchFactory implements CompanySearchFactoryInterface {
 	 *
 	 * @spec openspec/specs/integration-company-lookup/spec.md
 	 */
+	#[\Override]
 	public function search(string $query, int $limit, int $page): CompanySearch {
 		return new CompanySearch(query: $query, limit: $limit, page: $page);
 	}//end search()

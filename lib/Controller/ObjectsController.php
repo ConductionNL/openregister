@@ -1459,7 +1459,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @PublicPage
 	 *
-	 * @psalm-return JSONResponse<200|400|404, array<string, mixed>, array<never, never>>|StreamedTextResponse
+	 * @psalm-return JSONResponse<200|400|404, array<string, mixed>, array{}>|StreamedTextResponse
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity)       Complex request parameter handling for flexible API
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Existing suppression, kept.
@@ -2564,7 +2564,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200|400, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 *
@@ -2617,7 +2617,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200|400, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
@@ -2902,6 +2902,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
 	 */
+	#[\Override]
 	public function renderScopedListing(
 		string $register,
 		string $schema,
@@ -3118,7 +3119,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @PublicPage
 	 *
-	 * @psalm-return JSONResponse<200|404, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404, array<string, mixed>, array{}>
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Existing suppression, kept.
 	 * @SuppressWarnings(PHPMD.NPathComplexity) Existing suppression, kept.
@@ -5933,7 +5934,7 @@ class ObjectsController extends Controller implements
 	 *     array{results: array<int, mixed>, total: int<0, max>,
 	 *     page: float|int<1, max>, pages: 1|float, limit: int<1, max>,
 	 *     offset: int<0, max>, next?: string, prev?: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
@@ -6064,7 +6065,7 @@ class ObjectsController extends Controller implements
 	 * @psalm-return JSONResponse<200,
 	 *     array{results: list<array<string, mixed>>, total: int<0, max>,
 	 *     limit: 30|mixed, offset: 0|mixed},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
@@ -6121,7 +6122,7 @@ class ObjectsController extends Controller implements
 	 * @psalm-return JSONResponse<200,
 	 *     array{results: list<array<string, mixed>>, total: int<0, max>,
 	 *     limit: 30|mixed, offset: 0|mixed, message?: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * The old annotation said `results: array<never, never>, total: 0` — read
 	 * off the stub this method used to be. Each row now carries a `relation`
@@ -7511,7 +7512,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @psalm-suppress NoValue
 	 *
-	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string, data?: mixed}, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string, data?: mixed}, array{}>
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
@@ -7545,7 +7546,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @psalm-suppress NoValue
 	 *
-	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string, stats?: mixed}, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string, stats?: mixed}, array{}>
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */

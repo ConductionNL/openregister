@@ -74,6 +74,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'talkConversations';
 	}//end part()
@@ -85,6 +86,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'talk conversation';
 	}//end noun()
@@ -99,6 +101,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -134,6 +137,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$app = $row->app;
 		$data = $row->data;
@@ -241,6 +245,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->store()->roomExists(token: (string) $entry['token']) === false;
@@ -258,6 +263,7 @@ class ExampleSetTalkConversations extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-talk-conversations-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$this->container->get(ObjectLinkSeedsInterface::class)->unseed(

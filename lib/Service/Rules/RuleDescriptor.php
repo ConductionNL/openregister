@@ -196,6 +196,7 @@ final class RuleDescriptor implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$fields = get_object_vars($this->origin) + ['label' => $this->label, 'enabled' => $this->enabled] + get_object_vars($this->effect);
 

@@ -97,6 +97,7 @@ class FormBodyValidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->validate(event: $event, object: $event->getObject());

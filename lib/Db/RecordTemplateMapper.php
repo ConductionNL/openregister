@@ -77,6 +77,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): RecordTemplate {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -103,6 +104,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function findCandidates(string $userId, ?ListQuery $query=null): array {
 		$qb = $this->selectReachableBy(userId: $userId);
 
@@ -150,6 +152,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function insert(Entity $entity): RecordTemplate {
 		$entity = $this->template(entity: $entity);
 		if (empty($entity->getUuid()) === true) {
@@ -171,6 +174,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
+	#[\Override]
 	public function update(Entity $entity): RecordTemplate {
 		$entity = $this->template(entity: $entity);
 		$entity->setUpdated(new DateTime());

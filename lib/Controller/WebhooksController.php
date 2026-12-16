@@ -1408,7 +1408,7 @@ class WebhooksController extends Controller {
 	 * @psalm-return JSONResponse<200|404|500,
 	 *     array{error?: 'Failed to retrieve webhook log statistics'|
 	 *     'Webhook not found', total?: int, successful?: int, failed?: int,
-	 *     pendingRetries?: int<0, max>}, array<never, never>>
+	 *     pendingRetries?: int<0, max>}, array{}>
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */

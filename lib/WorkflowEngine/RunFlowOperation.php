@@ -70,6 +70,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->presentation->l10n->t('Run an OpenRegister flow');
 	}//end getDisplayName()
@@ -79,6 +80,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->presentation->l10n->t('Run a flow declared on the object\'s schema (by name) when this rule matches.');
 	}//end getDescription()
@@ -88,6 +90,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->presentation->urls->imagePath('core', 'actions/play.svg');
 	}//end getIcon()
@@ -97,6 +100,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getEntityId(): string {
 		return RegisterObjectEntity::class;
 	}//end getEntityId()
@@ -108,6 +112,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return $scope === IManager::SCOPE_ADMIN || $scope === IManager::SCOPE_USER;
 	}//end isAvailableForScope()
@@ -124,6 +129,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 * @throws UnexpectedValueException When no flow name is provided.
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IOperation fixes the signature.
 	 */
+	#[\Override]
 	public function validateOperation(string $name, array $checks, string $operation): void {
 		if (trim($operation) === '') {
 			throw new UnexpectedValueException($this->presentation->l10n->t('Please provide the name of the OpenRegister flow to run.'));
@@ -140,6 +146,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 * @return void
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IOperation fixes the signature.
 	 */
+	#[\Override]
 	public function onEvent(string $eventName, Event $event, IRuleMatcher $ruleMatcher): void {
 		$object = (new LifecycleEventObject())->of(event: $event);
 		if ($object !== null) {

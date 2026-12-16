@@ -130,7 +130,7 @@ class RecordCategoryWrite {
 	 * @return string|null The property name.
 	 */
 	private function categoryProperty(Schema $schema, ClassificationOverride $override): ?string {
-		$archive = ($schema->getArchive() ?? []);
+		$archive = $schema->getArchive();
 		if (($archive['enabled'] ?? false) !== true) {
 			return null;
 		}

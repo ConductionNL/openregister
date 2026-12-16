@@ -65,6 +65,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
+	#[\Override]
 	public function routeId(IRequest $request, int $dispatchedId): int {
 		$routeId = (string)($this->routeParams(request: $request)['id'] ?? '');
 		if (ctype_digit($routeId) === true) {
@@ -98,6 +99,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
+	#[\Override]
 	public function definition(IRequest $request): array {
 		$params = $request->getParams();
 		if (is_array($params['definition'] ?? null) === true) {
@@ -166,6 +168,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
+	#[\Override]
 	public function expectedUpdatedAt(IRequest $request): ?DateTimeImmutable {
 		$params = $request->getParams();
 		if (self::namesVersion(params: $params) === false) {
@@ -224,6 +227,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#migration-packs-must-be-manageable-via-admin-gated-rest-crud-with-json-file-importexport
 	 */
+	#[\Override]
 	public function uploadedDefinition(IRequest $request): array {
 		$uploadedFile = $request->getUploadedFile('file');
 		if (is_array($uploadedFile) === false || empty($uploadedFile['tmp_name']) === true) {
@@ -263,6 +267,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
+	#[\Override]
 	public function previewInput(IRequest $request): array {
 		$definition = $request->getParam('definition');
 		if (is_array($definition) === false) {

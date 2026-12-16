@@ -66,6 +66,7 @@ class SchemaObjectReader implements SchemaObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function canReadValues(): bool {
 		return true;
 	}//end canReadValues()
@@ -80,6 +81,7 @@ class SchemaObjectReader implements SchemaObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function storedValues(int $schemaId, string $property): array {
 		$registerId = $this->resolveRegisterId(schemaId: $schemaId);
 		if ($registerId === null) {
@@ -141,6 +143,7 @@ class SchemaObjectReader implements SchemaObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function resolveRegisterId(int $schemaId): ?int {
 		$explicit = $this->request->getParam('registerId');
 		if ($explicit !== null && is_numeric($explicit) === true) {

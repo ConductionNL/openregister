@@ -148,6 +148,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function listTables(SourceInterface $source): array {
 		$schemaManager = $this->tools->connectionFactory->getConnection(source: $source)->createSchemaManager();
 		$tables        = $this->userTableNames(schemaManager: $schemaManager);
@@ -344,6 +345,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function introspect(SourceInterface $source): array {
 		$blueprint = $this->buildBlueprint(source: $source);
 		$sourceId  = $this->sourceId(source: $source);

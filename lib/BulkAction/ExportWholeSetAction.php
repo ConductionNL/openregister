@@ -98,6 +98,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -109,6 +110,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Export the whole set';
 	}//end getLabel()
@@ -120,6 +122,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Writes every selected object to a file per schema, in the field order the profile declares.';
 	}//end getDescription()
@@ -131,6 +134,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -145,6 +149,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [];
 	}//end getGuards()
@@ -160,6 +165,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		$profileId = ($parameters['profileId'] ?? null);
 		if (is_numeric($profileId) === false) {

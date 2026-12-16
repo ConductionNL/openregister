@@ -125,6 +125,7 @@ class LeafScriptListener implements IEventListener, LeafScriptListenerInterface 
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (self::isLoggedInPage(event: $event) === false) {
 			return;

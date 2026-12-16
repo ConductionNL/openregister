@@ -60,6 +60,7 @@ class ScheduledReportMapper extends QBMapper implements ScheduledReportMapperInt
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ScheduledReport {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -78,6 +79,7 @@ class ScheduledReportMapper extends QBMapper implements ScheduledReportMapperInt
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function findByOwner(string $owner): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -95,6 +97,7 @@ class ScheduledReportMapper extends QBMapper implements ScheduledReportMapperInt
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function findAll(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

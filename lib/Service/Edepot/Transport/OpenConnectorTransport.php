@@ -74,6 +74,7 @@ class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTr
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
 	 */
+	#[\Override]
 	public function send(string $sipFilePath, array $config): TransportResult {
 		$this->logger->info(
 			message: '[OpenConnectorTransport] Starting OpenConnector transfer',
@@ -105,6 +106,7 @@ class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTr
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
 	 */
+	#[\Override]
 	public function testConnection(array $config): bool {
 		try {
 			$this->validateConfig(config: $config);
@@ -310,6 +312,7 @@ class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTr
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'openconnector';
 	}//end getName()

@@ -83,6 +83,7 @@ class SourceRowReader implements SourceRowReaderInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function hash(string $filePath): string {
 		$hash = hash_file('sha256', $filePath);
 
@@ -119,6 +120,7 @@ class SourceRowReader implements SourceRowReaderInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function stage(string $filePath, string $token): string {
 		$staged = rtrim(sys_get_temp_dir(), '/').'/'.self::STAGE_PREFIX.$token;
 

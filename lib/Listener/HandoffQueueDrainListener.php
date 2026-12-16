@@ -81,6 +81,7 @@ class HandoffQueueDrainListener implements IEventListener, HandoffQueueDrainList
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->isDrainTrigger(event: $event) === false) {
 			return;

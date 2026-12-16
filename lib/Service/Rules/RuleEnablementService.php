@@ -85,6 +85,7 @@ final class RuleEnablementService implements RuleEnablementServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function setEnabled(RuleSwitch $switch): array {
 		$rule = $this->targets->rules->find(schema: $switch->schema, ruleId: $switch->ruleId);
 		if ($rule === null) {

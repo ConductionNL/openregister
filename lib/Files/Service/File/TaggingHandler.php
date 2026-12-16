@@ -108,6 +108,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function attachTagsToFile(string $fileId, array $tags = []): void {
 		$oldTagIds = $this->tagIdsOf(objectId: $fileId, objectType: self::FILE_TAG_TYPE);
 
@@ -347,6 +348,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getFileTags(string $fileId): array {
 		try {
 			return $this->tagNamesOf(objectId: $fileId, objectType: self::FILE_TAG_TYPE);
@@ -401,6 +403,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function generateObjectTag(string $objectIdentifier): string {
 		return self::OBJECT_TAG_PREFIX . $objectIdentifier;
 	}//end generateObjectTag()
@@ -417,6 +420,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectTags(string $objectUuid): array {
 		try {
 			$tagNames = $this->tagNamesOf(objectId: $objectUuid, objectType: self::OBJECT_TAG_TYPE);
@@ -442,6 +446,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function addObjectTag(string $objectUuid, string $tagName, ?string $color = null): void {
 		try {
 			$tag = $this->findOrCreateTag(tagName: $tagName, color: $color);
@@ -469,6 +474,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function removeObjectTag(string $objectUuid, string $tagName): void {
 		$allTags = $this->systemTagManager->getAllTags(visibilityFilter: null, nameSearchPattern: $tagName);
 		foreach ($allTags as $tag) {
@@ -496,6 +502,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function hasObjectTag(string $objectUuid, string $tagName): bool {
 		return in_array($tagName, $this->tagNamesOf(objectId: $objectUuid, objectType: self::OBJECT_TAG_TYPE), true);
 	}//end hasObjectTag()
@@ -539,6 +546,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getAllTags(): array {
 		try {
 			return $this->namesOf(tags: $this->systemTagManager->getAllTags(visibilityFilter: null));

@@ -68,6 +68,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function optedInTables(): array {
 		$tables = [];
 		foreach ($this->sources->registers->findAll(_multitenancy: false) as $register) {
@@ -98,6 +99,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function expired(Register $register, Schema $schema, DateTimeImmutable $now, int $limit): array {
 		$table = new RegisterSchema(register: $register, schema: $schema);
 		$qb    = $this->expiredQuery(table: $table, now: $now);
@@ -128,6 +130,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function countExpired(Register $register, Schema $schema, DateTimeImmutable $now): int {
 		$qb = $this->expiredQuery(table: new RegisterSchema(register: $register, schema: $schema), now: $now);
 		$qb->select($qb->func()->count('*', 'expired'));
@@ -149,6 +152,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function delete(Register $register, Schema $schema, ObjectEntity $object): bool {
 		$this->objects->setRegister(register: $register);
 		$this->objects->setSchema(schema: $schema);
@@ -171,6 +175,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function anonymise(Register $register, Schema $schema, ObjectEntity $object, array $data): void {
 		$this->removeFiles(object: $object);
 
@@ -192,6 +197,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
 	 */
+	#[\Override]
 	public function archive(Register $register, Schema $schema, ObjectEntity $object, string $reason): void {
 		$old = clone $object;
 		// The same marker a person's archive writes (ObjectEntity::archive()), with the system as archiver.
@@ -211,6 +217,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-the-sweep-can-archive-an-expired-object-or-keep-it-for-good-req-exp-005
 	 */
+	#[\Override]
 	public function keep(Register $register, Schema $schema, ObjectEntity $object): void {
 		$old = clone $object;
 		$object->setExpires(null);
@@ -228,6 +235,7 @@ class ExpiredObjectStore implements ExpiredObjectStoreInterface {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	public function audit(ObjectEntity $object, string $action, array $context): void {
 		$this->sources->audit->createAuditTrailEntry(object: $object, action: $action, context: $context, actorId: self::ACTOR, actorName: self::ACTOR);
 	}//end audit()

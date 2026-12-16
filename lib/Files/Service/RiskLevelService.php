@@ -234,6 +234,7 @@ class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataIn
 	 *
 	 * @spec openspec/specs/file-risk-classification/spec.md
 	 */
+	#[\Override]
 	public function initMetadataKey(): void {
 		$this->metadataManager->initMetadata(
 			self::METADATA_KEY,

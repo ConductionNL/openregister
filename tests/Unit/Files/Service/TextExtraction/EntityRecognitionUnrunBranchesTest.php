@@ -32,6 +32,7 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
@@ -96,7 +97,7 @@ class EntityRecognitionUnrunBranchesTest extends TestCase {
 				disclosureRecorder: $recorder
 			),
 			logger: $this->logger,
-			policy: $policy
+			rules: new EntityRecognitionRules(policy: $policy)
 		);
 	}//end handler()
 

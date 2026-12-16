@@ -208,6 +208,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			if ($this->deferral !== null && $this->deferral->isDeferralEnabled() === true) {
@@ -327,6 +328,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
+	#[\Override]
 	public function submitIfEligible(ObjectEntity $object, ?Schema $schema = null): bool {
 		$schema = ($schema ?? $this->resolveSchema(object: $object));
 		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
@@ -360,6 +362,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
+	#[\Override]
 	public function remove(ObjectEntity $object, ?Schema $schema = null): void {
 		$schema = ($schema ?? $this->resolveSchema(object: $object));
 		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {

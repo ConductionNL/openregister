@@ -77,6 +77,7 @@ final class ForwardedJobRunner extends ActorForwardedJob implements ActorForward
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function runForwarded(mixed $argument, string $job, callable $work): void {
 		$previousWork = $this->work;
 		$previousJob  = $this->job;
@@ -95,6 +96,7 @@ final class ForwardedJobRunner extends ActorForwardedJob implements ActorForward
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function jobName(): string {
 		return $this->job;
 	}//end jobName()
@@ -106,6 +108,7 @@ final class ForwardedJobRunner extends ActorForwardedJob implements ActorForward
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		if ($this->work !== null) {
 			($this->work)(array_values($context->getEntries()));

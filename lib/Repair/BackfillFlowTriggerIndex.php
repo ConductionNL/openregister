@@ -95,6 +95,7 @@ class BackfillFlowTriggerIndex implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-cutover-from-trigger-columns-to-trigger-nodes-must-be-proven-per-flow
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Derive the flow trigger index from each flow\'s trigger nodes';
 	}//end getName()
@@ -112,6 +113,7 @@ class BackfillFlowTriggerIndex implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-cutover-from-trigger-columns-to-trigger-nodes-must-be-proven-per-flow
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$source = $this->readFlows(output: $output);
 		if ($source === null) {

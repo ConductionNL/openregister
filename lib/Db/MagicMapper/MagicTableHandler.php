@@ -459,6 +459,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 *
 	 * @return string The table name for the register+schema combination
 	 */
+	#[\Override]
 	public function getTableNameForRegisterSchema(Register $register, Schema $schema): string {
 		$registerId = $register->getId();
 		$schemaId = $schema->getId();
@@ -495,6 +496,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-magic-table-missing-metadata-columns-heals-itself-on-first-use-req-mth-001
 	 */
+	#[\Override]
 	public function existsTableForRegisterSchema(Register $register, Schema $schema): bool {
 		$cacheKey = $this->magicMapper->getCacheKey(registerId: $register->getId(), schemaId: $schema->getId());
 

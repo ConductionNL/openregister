@@ -1276,6 +1276,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-magic-table-missing-metadata-columns-heals-itself-on-first-use-req-mth-001
 	 */
+	#[\Override]
 	public function getMetadataColumnDefinitions(): array {
 		return MagicMetadataColumns::ALL;
 	}//end getMetadataColumnDefinitions()
@@ -1294,6 +1295,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-magic-table-missing-metadata-columns-heals-itself-on-first-use-req-mth-001
 	 */
+	#[\Override]
 	public function buildAddColumnSql(string $tableName, array $definition): string {
 		$platform = $this->db->getDatabasePlatform();
 		$isPostgres = ($platform instanceof PostgreSQLPlatform);
@@ -1329,6 +1331,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-reconcile-reports-and-repairs-missing-metadata-columns-req-mth-003
 	 */
+	#[\Override]
 	public function listMagicTableNames(): array {
 		$prefix = $this->getTablePrefix();
 		$names = [];
@@ -1350,6 +1353,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-reconcile-reports-and-repairs-missing-metadata-columns-req-mth-003
 	 */
+	#[\Override]
 	public function inspectMetadataColumns(string $tableName): array {
 		return $this->getMetadataColumnHealer()->inspect(tableName: $tableName);
 	}//end inspectMetadataColumns()
@@ -1363,6 +1367,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-reconcile-reports-and-repairs-missing-metadata-columns-req-mth-003
 	 */
+	#[\Override]
 	public function healMetadataColumns(string $tableName): array {
 		return $this->getMetadataColumnHealer()->heal(tableName: $tableName);
 	}//end healMetadataColumns()
@@ -1374,6 +1379,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-magic-table-missing-metadata-columns-heals-itself-on-first-use-req-mth-001
 	 */
+	#[\Override]
 	public function getMetadataColumnHealer(): MagicMetadataColumnHealer {
 		if ($this->metadataColumnHealer === null) {
 			$this->metadataColumnHealer = new MagicMetadataColumnHealer(
@@ -1524,6 +1530,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if table was created/updated successfully
 	 */
+	#[\Override]
 	public function ensureTableForRegisterSchema(Register $register, Schema $schema): bool {
 		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: false);
 	}//end ensureTableForRegisterSchema()
@@ -1538,6 +1545,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if table was created/updated successfully
 	 */
+	#[\Override]
 	public function rebuildTableForRegisterSchema(Register $register, Schema $schema): bool {
 		return $this->tableHandler->ensureTargetTable(target: new MagicTableTarget(register: $register, schema: $schema), force: true);
 	}//end rebuildTableForRegisterSchema()
@@ -1550,6 +1558,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string The table name for the register+schema combination
 	 */
+	#[\Override]
 	public function getTableNameForRegisterSchema(Register $register, Schema $schema): string {
 		return $this->tableHandler->getTableNameForRegisterSchema(register: $register, schema: $schema);
 	}//end getTableNameForRegisterSchema()
@@ -1566,6 +1575,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if specialized table exists, false if should use generic storage
 	 */
+	#[\Override]
 	public function existsTableForRegisterSchema(Register $register, Schema $schema): bool {
 		return $this->tableHandler->existsTableForRegisterSchema(register: $register, schema: $schema);
 	}//end existsTableForRegisterSchema()
@@ -1581,6 +1591,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @psalm-return list<non-empty-string>
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function saveObjectsToRegisterSchemaTable(RegisterSchema $table, array $objects): array {
 		$register = $table->register;
 		$schema   = $table->schema;
@@ -1649,6 +1660,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @psalm-return list<ObjectEntity>
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function searchObjectsInRegisterSchemaTable(RegisterSchema $table, array $query): array {
 		$register = $table->register;
 		$schema   = $table->schema;
@@ -1728,6 +1740,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string> List of ignored filter property names
 	 */
+	#[\Override]
 	public function getIgnoredFilters(): array {
 		return $this->searchHandler->getIgnoredFilters();
 	}//end getIgnoredFilters()
@@ -1746,6 +1759,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return int Count of matching objects.
 	 */
+	#[\Override]
 	public function countObjectsInRegisterSchemaTable(array $query, Register $register, Schema $schema): int {
 		return $this->countIn(table: new RegisterSchema(register: $register, schema: $schema), query: $query);
 	}//end countObjectsInRegisterSchemaTable()
@@ -1759,6 +1773,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return int Count of matching objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function countIn(RegisterSchema $table, array $query): int {
 		$register = $table->register;
 		$schema   = $table->schema;
@@ -1830,6 +1845,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	public function countObjectsOrFail(array $query, Register $register, Schema $schema): int {
 		return $this->countOrFailIn(table: new RegisterSchema(register: $register, schema: $schema), query: $query);
 	}//end countObjectsOrFail()
@@ -1919,6 +1935,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array Facet results with buckets.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function getSimpleFacetsFromRegisterSchemaTable(RegisterSchema $table, array $query): array {
 		$register = $table->register;
 		$schema   = $table->schema;
@@ -1985,6 +2002,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array Merged facet results.
 	 */
+	#[\Override]
 	public function getSimpleFacetsUnion(
 		array $query,
 		?Register $register = null,
@@ -2059,6 +2077,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RecentLensOrder is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function searchAcrossMultipleTables(array $query, array $registerSchemaPairs): array {
 		(new EncryptedOrderRefusal(order: $query['_order'] ?? []))->check(schemas: array_column($registerSchemaPairs, 'schema'));
 
@@ -2158,6 +2177,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-limit-supports-an-explicit-unlimited-value
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
 	 */
+	#[\Override]
 	public function countAcrossMultipleTables(array $query, array $registerSchemaPairs): int {
 		if (count($registerSchemaPairs) > 1 && $this->shouldUseUnionQuery(query: $query) === true) {
 			$total = 0;
@@ -3560,6 +3580,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string Cache key for the combination
 	 */
+	#[\Override]
 	public function getCacheKey(int $registerId, int $schemaId): string {
 		return $registerId . '_' . $schemaId;
 	}//end getCacheKey()
@@ -3573,6 +3594,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if table exists in database
 	 */
+	#[\Override]
 	public function checkTableExistsInDatabase(string $tableName): bool {
 		if (isset($this->tableExistsMemo[$tableName]) === true) {
 			return $this->tableExistsMemo[$tableName];
@@ -3658,6 +3680,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function invalidateTableCache(string $cacheKey): void {
 		unset(self::$tableExistsCache[$cacheKey]);
 		unset(self::$regSchemaTableCache[$cacheKey]);
@@ -3687,6 +3710,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return true True if table created successfully
 	 */
+	#[\Override]
 	public function createTableForRegisterSchema(Register $register, Schema $schema): bool {
 		$tableName = $this->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		$registerId = $register->getId();
@@ -3761,6 +3785,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception If table sync fails
 	 */
+	#[\Override]
 	public function syncTableForRegisterSchema(Register $register, Schema $schema): array {
 		return $this->tableHandler->syncTableForRegisterSchema(register: $register, schema: $schema);
 	}//end syncTableForRegisterSchema()
@@ -3775,6 +3800,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return (bool|int|mixed|null|string)[][] Column definitions.
 	 */
+	#[\Override]
 	public function buildTableColumnsFromSchema(Schema $schema): array {
 		return (new MagicSchemaColumns(logger: $this->logger))->forSchema(schema: $schema);
 	}//end buildTableColumnsFromSchema()
@@ -4132,6 +4158,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string `create`, `update`, or ''.
 	 */
+	#[\Override]
 	public function getLastWriteAction(): string {
 		return $this->lastWriteAction;
 	}//end getLastWriteAction()
@@ -4190,6 +4217,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity|null Converted entity or null on failure
 	 */
+	#[\Override]
 	public function convertRowToObjectEntity(array $row, Register $_register, Schema $_schema): ?ObjectEntity {
 		return $this->statisticsHandler->toObjectEntity(row: $row, table: new RegisterSchema(register: $_register, schema: $_schema));
 	}//end convertRowToObjectEntity()
@@ -4202,6 +4230,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if table exists
 	 */
+	#[\Override]
 	public function tableExistsForRegisterSchema(Register $register, Schema $schema): bool {
 		return $this->tableHandler->tableExistsForRegisterSchema(register: $register, schema: $schema);
 	}//end tableExistsForRegisterSchema()
@@ -4225,6 +4254,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if register+schema has changed
 	 */
+	#[\Override]
 	public function hasRegisterSchemaChanged(Register $register, Schema $schema): bool {
 		$registerId = $register->getId();
 		$schemaId = $schema->getId();
@@ -4244,6 +4274,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function storeRegisterSchemaVersion(Register $register, Schema $schema): void {
 		$registerId = $register->getId();
 		$schemaId = $schema->getId();
@@ -4578,6 +4609,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return (bool|mixed)[][] Array of existing column definitions
 	 */
+	#[\Override]
 	public function getExistingTableColumns(string $tableName): array {
 		return (new MagicTableColumnReader(db: $this->db, logger: $this->logger))->read(
 			tableName: $tableName,
@@ -4596,6 +4628,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array Column operation statistics with keys columnsAdded, columnsDeRequired, columnsReRequired, columnsDropped
 	 */
+	#[\Override]
 	public function updateTableStructure(string $tableName, array $currentColumns, array $requiredColumns): array {
 		$columns = new MagicColumnDrift(current: $currentColumns, required: $requiredColumns);
 
@@ -4666,6 +4699,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function findMissingColumns(array $currentColumns, array $requiredColumns): array {
 		return (new MagicColumnDrift(current: $currentColumns, required: $requiredColumns))->missing();
 	}//end findMissingColumns()
@@ -4688,6 +4722,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return string[] Column names whose storage type needs to change from JSONB to JSON.
 	 */
+	#[\Override]
 	public function findJsonbColumnsNeedingRetype(array $currentColumns, array $requiredColumns): array {
 		if ($this->onPostgres() === false) {
 			return [];
@@ -4717,6 +4752,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec exclude schema-drift detection for the magic-table sync
 	 */
+	#[\Override]
 	public function findRelationColumnsNeedingRetype(array $currentColumns, array $requiredColumns): array {
 		return (new MagicColumnDrift(current: $currentColumns, required: $requiredColumns))->storedAs(declaredType: 'string', liveTypes: ['json', 'jsonb']);
 	}//end findRelationColumnsNeedingRetype()
@@ -4740,6 +4776,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec exclude magic-table DDL sync
 	 */
+	#[\Override]
 	public function migrateRelationColumnsToVarchar(string $tableName, MagicColumnDrift $columns): array {
 		$retyped = $this->tableAlterer()->retypeRelations(sync: $this->tableSync(tableName: $tableName, columns: $columns));
 		if ($retyped !== []) {
@@ -4762,6 +4799,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
 	 */
+	#[\Override]
 	public function findDecimalColumnsNeedingWiden(array $currentColumns, array $requiredColumns): array {
 		$columns = new MagicColumnDrift(current: $currentColumns, required: $requiredColumns);
 
@@ -4781,6 +4819,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
 	 */
+	#[\Override]
 	public function widenDecimalColumns(string $tableName, MagicColumnDrift $columns): array {
 		$widened = $this->tableAlterer()->widener()->widen(sync: $this->tableSync(tableName: $tableName, columns: $columns));
 		if ($widened !== []) {
@@ -4804,6 +4843,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
 	 */
+	#[\Override]
 	public function widenNumberColumnsToDefault(string $tableName): array {
 		$currentColumns = $this->getExistingTableColumns(tableName: $tableName);
 		$requiredColumns = $this->tableAlterer()->widener()->defaultSizes(currentColumns: $currentColumns);
@@ -4865,6 +4905,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
 	 */
+	#[\Override]
 	public function updateTableIndexes(string $tableName, Schema $schema): void {
 		// Create what the properties ask for, then drop the convention-named
 		// property indexes they no longer ask for (modelling-property-index-switch D-2).
@@ -4886,6 +4927,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-property-can-ask-for-an-index-without-being-a-facet
 	 */
+	#[\Override]
 	public function tableIndexes(Register $register, Schema $schema): array {
 		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
 			return [];
@@ -4911,6 +4953,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function createMissingIndexes(Register $register, Schema $schema): bool {
 		if ($this->existsTableForRegisterSchema(register: $register, schema: $schema) === false) {
 			return false;
@@ -4928,6 +4971,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-property-editor-offers-both-index-kinds
 	 */
+	#[\Override]
 	public function canBuildTextSearchIndex(): bool {
 		return $this->hasPgTrgmExtension();
 	}//end canBuildTextSearchIndex()
@@ -4971,6 +5015,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-suppress UndefinedInterfaceMethod quoteIdentifier exists via DBAL Connection
 	 */
+	#[\Override]
 	public function dropTable(string $tableName): void {
 		try {
 			// Use direct SQL to drop table (Nextcloud 32 compatible).
@@ -5040,6 +5085,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function clearCache(?int $registerId = null, ?int $schemaId = null): void {
 		$this->tableHandler->clearCache(registerId: $registerId, schemaId: $schemaId);
 	}//end clearCache()
@@ -5052,6 +5098,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return (int|string)[][] Array of ['registerId' => int, 'schemaId' => int, 'tableName' => string].
 	 */
+	#[\Override]
 	public function getExistingRegisterSchemaTables(): array {
 		return $this->tableHandler->getExistingRegisterSchemaTables();
 	}//end getExistingRegisterSchemaTables()
@@ -5064,6 +5111,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True if MagicMapper should be used for this register+schema
 	 */
+	#[\Override]
 	public function isMagicMappingEnabled(Register $register, Schema $schema): bool {
 		return $this->tableHandler->isMagicMappingEnabled(register: $register, schema: $schema);
 	}//end isMagicMappingEnabled()
@@ -5076,6 +5124,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @deprecated Use isMagicMappingEnabled(Register, Schema) instead
 	 * @return bool True if MagicMapper should be used for this schema
 	 */
+	#[\Override]
 	public function isMagicMappingEnabledForSchema(Schema $schema): bool {
 		return $this->tableHandler->isMagicMappingEnabledForSchema(schema: $schema);
 	}//end isMagicMappingEnabledForSchema()
@@ -5101,6 +5150,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity The found object.
 	 */
+	#[\Override]
 	public function findInRegisterSchemaTable(
 		string|int $identifier,
 		Register $register,
@@ -5130,6 +5180,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
+	#[\Override]
 	public function findInTable(RegisterSchema $table, MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 		$register       = $table->register;
 		$schema         = $table->schema;
@@ -5536,6 +5587,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return list<array{slug: string, uuid: string}> The matches.
 	 */
+	#[\Override]
 	public function findSlugsByPrefix(RegisterSchema $table, string $prefix, int $limit=50): array {
 		return ($this->slugTable(register: $table->register, schema: $table->schema)?->byPrefix(prefix: $prefix, limit: $limit) ?? []);
 	}//end findSlugsByPrefix()
@@ -5552,6 +5604,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function slugForMove(ObjectEntity $entity, RegisterSchema $table): ?string {
 		return $this->container->get(ObjectSlugTargetInterface::class)->slugForMove(entity: $entity, table: $table);
 	}//end slugForMove()
@@ -5571,6 +5624,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function findSlugHolders(RegisterSchema $table, string $slug, ?string $excludeUuid=null): array {
 		return ($this->slugTable(register: $table->register, schema: $table->schema)?->holders(slug: $slug, excludeUuid: $excludeUuid) ?? []);
 	}//end findSlugHolders()
@@ -5591,6 +5645,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
+	#[\Override]
 	public function findSlugState(RegisterSchema $table, array $slugs, array $uuids): array {
 		$column = $this->slugTable(register: $table->register, schema: $table->schema);
 		return ($column?->state(slugs: $slugs, uuids: $uuids) ?? ['holders' => [], 'stored' => []]);
@@ -5608,6 +5663,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	public function findDuplicateSlugs(Register $register, Schema $schema): array {
 		return ($this->slugTable(register: $register, schema: $schema)?->duplicates() ?? []);
 	}//end findDuplicateSlugs()
@@ -5624,6 +5680,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	public function findAllSlugs(Register $register, Schema $schema): array {
 		return ($this->slugTable(register: $register, schema: $schema)?->all() ?? []);
 	}//end findAllSlugs()
@@ -5653,6 +5710,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	public function findSlugBackfillPage(
 		Register $register,
 		Schema $schema,
@@ -5709,6 +5767,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	public function updateSlugColumn(RegisterSchema $table, string $uuid, string $slug): int {
 		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 
@@ -5743,6 +5802,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function appendRelation(RegisterSchema $table, string $uuid, string $relatedUuid): int {
 		if ($this->existsTableForRegisterSchema(register: $table->register, schema: $table->schema) === false) {
 			return 0;
@@ -5841,6 +5901,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<string, ObjectEntity> Found entities keyed by uuid; missing uuids are simply absent.
 	 */
+	#[\Override]
 	public function findObjectsByUuidsInRegisterSchema(
 		Register $register,
 		Schema $schema,
@@ -6009,6 +6070,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
 	 */
+	#[\Override]
 	public function findAcross(MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array {
 		$identifier = $find->identifier;
 
@@ -6679,6 +6741,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
+	#[\Override]
 	public function invalidateTableMemos(): void {
 		$this->tableExistsMemo = [];
 		$this->listedTablesMarked = -1;
@@ -7075,6 +7138,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity[] Array of found objects (may be fewer than requested if some not found).
 	 */
+	#[\Override]
 	public function findMultipleAcrossAllMagicTables(
 		array $uuids,
 		bool $includeDeleted = false,
@@ -7150,6 +7214,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function findStoredAcrossAllMagicTables(array $uuids, bool $includeDeleted = false): array {
 		if (empty($uuids) === true) {
 			return [];
@@ -7231,6 +7296,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
+	#[\Override]
 	public function findDeletedAcrossAllMagicTables(
 		?int $limit = null,
 		?int $offset = null,
@@ -7281,6 +7347,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
 	 */
+	#[\Override]
 	public function findDeletedPageAcrossAllMagicTables(
 		?int $limit=null,
 		?int $offset=null,
@@ -7476,6 +7543,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/organisation-usage-measured/spec.md
 	 */
+	#[\Override]
 	public function findFolderIdsByOrganisation(string $organisationUuid): array {
 		$organisationCol = 't.' . self::METADATA_PREFIX . 'organisation';
 		$folderCol = 't.' . self::METADATA_PREFIX . 'folder';
@@ -7544,6 +7612,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function findFolderIdsByUuids(array $uuids): array {
 		$uuids = array_values(array_unique(array_filter($uuids, static fn ($uuid) => is_string($uuid) === true && $uuid !== '')));
 		if ($uuids === []) {
@@ -7593,6 +7662,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/organisation-quota/spec.md#requirement-an-organisation-quota-limits-its-users-and-its-objects
 	 */
+	#[\Override]
 	public function countObjectsByOrganisation(string $organisationUuid, array $schemaIds=[]): int {
 		$organisationCol = 't.'.self::METADATA_PREFIX.'organisation';
 		$deletedCol      = 't.'.self::METADATA_PREFIX.'deleted';
@@ -7648,6 +7718,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
+	#[\Override]
 	public function countDeletedAcrossAllMagicTables(bool $_rbac = true, bool $_multitenancy = true, ?DeletedFilter $filter = null): int {
 		$filter ??= new DeletedFilter();
 		$total = 0;
@@ -7692,6 +7763,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
+	#[\Override]
 	public function countDeletedSinceAcrossAllMagicTables(array $since, bool $_rbac=true, bool $_multitenancy=true): array {
 		$tally = new DeletedMarkerTally(
 			windows: array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since)
@@ -7846,6 +7918,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity[] Array of found ObjectEntity objects.
 	 */
+	#[\Override]
 	public function findByRelationAcrossAllMagicTables(
 		string $uuid,
 		bool $includeDeleted = false,
@@ -8132,6 +8205,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @psalm-return list<ObjectEntity>
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function findAllInRegisterSchemaTable(RegisterSchema $table, ListQuery $listing=new ListQuery(limit: ListQuery::UNBOUNDED)): array {
 		$limit   = $listing->limitOrNull();
 		$offset  = $listing->offset;
@@ -8177,6 +8251,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function rbacRowPredicateSql(Schema $schema, ?Register $register = null): ?string {
 		$tableName = null;
 		if ($register !== null) {
@@ -8198,6 +8273,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function callerQualifiesForAction(Schema $schema, string $action = 'read'): bool {
 		return $this->rbacHandler->callerQualifiesForAction(schema: $schema, action: $action);
 	}//end callerQualifiesForAction()
@@ -8213,6 +8289,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-when-inheritfrompublic-is-false-authenticated-users-must-not-qualify-for-public-rules
 	 */
+	#[\Override]
 	public function publicReadLiftsOrganisationFilter(Schema $schema): bool {
 		return $this->rbacHandler->publicReadLiftsOrganisationFilter(schema: $schema);
 	}//end publicReadLiftsOrganisationFilter()
@@ -8229,6 +8306,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-multi-tenancy-integration-with-scopes
 	 */
+	#[\Override]
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
 		return $this->searchHandler->organisationBoundaryHasCrossOrganisationBranch(schema: $schema);
 	}//end organisationBoundaryHasCrossOrganisationBranch()
@@ -8245,6 +8323,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function organisationBoundaryWaivedByRbac(Schema $schema): bool {
 		return $this->searchHandler->organisationBoundaryWaivedByRbac(schema: $schema);
 	}//end organisationBoundaryWaivedByRbac()
@@ -8262,6 +8341,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-register-level-authorization-cascade
 	 */
+	#[\Override]
 	public function organisationlessRowsAdmittedByRbac(Schema $schema): bool {
 		return $this->searchHandler->organisationlessRowsAdmittedByRbac(schema: $schema);
 	}//end organisationlessRowsAdmittedByRbac()
@@ -8285,6 +8365,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationScopeMembership is a stateless helper over its arguments; there is nothing to
 	 * inject.
 	 */
+	#[\Override]
 	public function callerOrganisationsHold(ObjectEntity $row): bool {
 		if ($this->organizationHandler === null) {
 			return false;
@@ -8313,6 +8394,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
+	#[\Override]
 	public function readsOnlyAsShippedConfiguration(ObjectEntity $row): bool {
 		if ($this->organizationHandler === null) {
 			return false;
@@ -8354,6 +8436,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity The inserted object entity.
 	 */
+	#[\Override]
 	public function insertObjectEntity(
 		ObjectEntity $entity,
 		Register $register,
@@ -8678,6 +8761,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity The updated object entity.
 	 */
+	#[\Override]
 	public function updateObjectEntity(
 		ObjectEntity $entity,
 		Register $register,
@@ -8832,6 +8916,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
+	#[\Override]
 	public function assertDeletable(ObjectEntity $entity): void {
 		$deletingEvent = new ObjectDeletingEvent(object: $entity);
 		$this->eventDispatcher->dispatchTyped($deletingEvent);
@@ -8859,6 +8944,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity The deleted object entity.
 	 */
+	#[\Override]
 	public function deleteObjectEntity(
 		ObjectEntity $entity,
 		Register $register,
@@ -9016,6 +9102,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
+	#[\Override]
 	public function softDeleteMultipleObjectEntities(array $entities, array $oldEntities = []): array {
 		if (empty($entities) === true) {
 			return [];
@@ -9262,6 +9349,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return int The number of objects deleted.
 	 */
+	#[\Override]
 	public function deleteObjectsBySchema(
 		Register $register,
 		Schema $schema,
@@ -9279,6 +9367,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return int The number of objects deleted.
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function deleteAllIn(RegisterSchema $table, bool $hardDelete=false): int {
 		$register = $table->register;
 		$schema   = $table->schema;
@@ -9382,6 +9471,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-raw-append-for-high-volume-writers
 	 */
+	#[\Override]
 	public function purgeExpired(Register $register, Schema $schema): int {
 		if ($this->tableExistsForRegisterSchema(register: $register, schema: $schema) === false) {
 			return 0;
@@ -9407,6 +9497,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return int Number of objects deleted.
 	 */
+	#[\Override]
 	public function deleteObjectsByUuids(
 		Register $register,
 		Schema $schema,
@@ -9522,6 +9613,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity The locked object entity.
 	 */
+	#[\Override]
 	public function lockObjectEntity(
 		ObjectEntity $entity,
 		Register $register,
@@ -9615,6 +9707,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function claimObjectEntity(ObjectEntity $entity, RegisterSchema $table, string $ownerId, LockTerms $terms): bool {
 		if (trim($ownerId) === '') {
 			return false;
@@ -9700,6 +9793,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return ObjectEntity The unlocked object entity.
 	 */
+	#[\Override]
 	public function unlockObjectEntity(
 		ObjectEntity $entity,
 		Register $register,
@@ -9764,6 +9858,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function bulkUpsert(BulkUpsertCommand $command): array {
 		$register  = $command->table->register;
 		$schema    = $command->table->schema;
@@ -9889,6 +9984,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
+	#[\Override]
 	public function findByRelation(string $uuid): array {
 		return $this->findRelatedTo(uuid: $uuid);
 	}//end findByRelation()
@@ -9939,6 +10035,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
+	#[\Override]
 	public function findByRelationUsingRelationsColumn(string $uuid): array {
 		if (empty($uuid) === true) {
 			return [];
@@ -10023,6 +10120,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array Array of ObjectEntity objects
 	 */
+	#[\Override]
 	public function findByLinkedEntity(Schema $schema, string $columnName, string $entityId): array {
 		return $this->findLinkedTo(schema: $schema, link: new LinkedEntityRef(columnName: $columnName, entityId: $entityId));
 	}//end findByLinkedEntity()
@@ -10036,6 +10134,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return ObjectEntity[] The linked objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function findLinkedTo(Schema $schema, LinkedEntityRef $link): array {
 		$columnName = $link->columnName;
 		$entityId   = $link->entityId;
@@ -10100,6 +10199,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
+	#[\Override]
 	public function findByRelationBatchInSchema(
 		array $uuids,
 		int $schemaId,
@@ -10120,6 +10220,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return ObjectEntity[] The matching objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function findByRelationBatchIn(RegisterSchemaRef $ref, RelationBatchLookup $lookup): array {
 		$uuids                = $lookup->uuids;
 		$schemaId             = (int)$ref->schema;
@@ -10359,6 +10460,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<array{registerId: int, schemaId: int}> Array of register/schema ID pairs
 	 */
+	#[\Override]
 	public function getAllRegisterSchemaPairs(): array {
 		return $this->statisticsHandler->getAllRegisterSchemaPairs();
 	}//end getAllRegisterSchemaPairs()
@@ -11160,6 +11262,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
+	#[\Override]
 	public function find(
 		string|int $identifier,
 		?Register $register = null,
@@ -11192,6 +11295,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function findObject(MagicIdentifierFind $find, ?RegisterSchema $table=null, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity {
 		if ($table !== null) {
 			$entity = $this->findInRegisterSchemaTable(
@@ -11226,6 +11330,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function findOne(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity {
 		return $this->find(identifier: $identifier, register: $table?->register, schema: $table?->schema);
 	}//end findOne()
@@ -11242,6 +11347,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function findUnscoped(string|int $identifier, ?RegisterSchema $table=null): ObjectEntity {
 		return $this->find(identifier: $identifier, register: $table?->register, schema: $table?->schema, _rbac: false, _multitenancy: false);
 	}//end findUnscoped()
@@ -11264,6 +11370,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
+	#[\Override]
 	public function findAcrossAllSources(
 		string|int $identifier,
 		bool $includeDeleted = false,
@@ -11294,6 +11401,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @psalm-return list<ObjectEntity>
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function findAllListed(MagicListRequest $request): array {
 		$table   = $request->table;
 		$listing = $request->query;
@@ -11409,6 +11517,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
+	#[\Override]
 	public function findMultiple(array $ids): array {
 		return $this->findMultipleAcrossAllMagicTables(uuids: $ids);
 	}//end findMultiple()
@@ -11423,6 +11532,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function translatableProperties(Schema $schema): array {
 		return $this->container->get(TranslationHandlerInterface::class)->getTranslatableProperties(schema: $schema);
 	}//end translatableProperties()
@@ -11437,6 +11547,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function readState(string $userId, string $objectUuid): ?ObjectReadState {
 		return $this->container->get(ObjectReadStateMapperInterface::class)->findOne(userId: $userId, objectUuid: $objectUuid);
 	}//end readState()
@@ -11454,6 +11565,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function markSeen(string $userId, string $objectUuid, ?string $register=null, ?string $schema=null, ?DateTime $seenAt=null): void {
 		$sighting = new ObjectReadState();
 		$sighting->setUserId($userId);
@@ -11474,6 +11586,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function markUnread(string $userId, string $objectUuid): bool {
 		return $this->container->get(ObjectReadStateMapperInterface::class)->markUnread(userId: $userId, objectUuid: $objectUuid);
 	}//end markUnread()
@@ -11496,6 +11609,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
+	#[\Override]
 	public function filterReadableUuids(int $registerId, int $schemaId, array $uuids): array {
 		return ($this->readableUuidsOrNull(registerId: $registerId, schemaId: $schemaId, uuids: $uuids) ?? []);
 	}//end filterReadableUuids()
@@ -11517,6 +11631,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
+	#[\Override]
 	public function readableUuidsOrNull(int $registerId, int $schemaId, array $uuids): ?array {
 		return $this->readableUuidsIn(ref: new RegisterSchemaRef(register: $registerId, schema: $schemaId), uuids: $uuids);
 	}//end readableUuidsOrNull()
@@ -11676,6 +11791,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return list<ObjectEntity>
 	 */
+	#[\Override]
 	public function findBySchema(int $schemaId, ?int $limit = null, ?int $offset = null, ?array $filter = null): array {
 		$listing = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filter ?? []));
 		return $this->findBySchemaListed(schemaId: $schemaId, listing: $listing);
@@ -11690,6 +11806,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return ObjectEntity[] The objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function findBySchemaListed(int $schemaId, ListQuery $listing): array {
 		$limit  = $listing->limitOrNull();
 		$offset = $listing->offset;
@@ -11737,6 +11854,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception If insertion fails.
 	 */
+	#[\Override]
 	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false): Entity {
 		if ($entity instanceof ObjectEntity === false) {
 			throw new Exception('Entity must be an instance of ObjectEntity');
@@ -12014,6 +12132,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
+	#[\Override]
 	public function update(
 		Entity $entity,
 		?Register $register = null,
@@ -12230,6 +12349,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception If deletion fails.
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		if ($entity instanceof ObjectEntity === false) {
 			throw new Exception('Entity must be an instance of ObjectEntity');
@@ -12275,6 +12395,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return array{locked: mixed, uuid: string}
 	 */
+	#[\Override]
 	public function lockObject(string $uuid, ?int $lockDuration = null): array {
 		$result = $this->findAcrossAllSources(
 			identifier: $uuid,
@@ -12302,6 +12423,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True on success
 	 */
+	#[\Override]
 	public function unlockObject(string $uuid): bool {
 		$result = $this->findAcrossAllSources(
 			identifier: $uuid,
@@ -12335,6 +12457,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @throws Exception If register/schema context cannot be resolved.
 	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
+	#[\Override]
 	public function restoreObject(string $uuid): ObjectEntity {
 		$result = $this->findAcrossAllSources(
 			identifier: $uuid,
@@ -12430,6 +12553,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-recording-an-objects-folder-id-is-bookkeeping-req-ofib-001
 	 */
+	#[\Override]
 	public function recordFolder(ObjectEntity $entity, ?string $expected, string $folderId): bool {
 		return $this->recordFolderOf(entity: $entity, record: new FolderRecord(expected: $expected, folderId: $folderId));
 	}//end recordFolder()
@@ -12490,6 +12614,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
 	 */
+	#[\Override]
 	public function ultraFastBulkSave(
 		array $insertObjects = [],
 		array $updateObjects = [],
@@ -12718,6 +12843,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Hard delete toggle controls permanent vs soft delete
 	 */
+	#[\Override]
 	public function deleteObjects(array $uuids = [], bool $hardDelete = false): array {
 		$results = [];
 		// Group UUIDs by register+schema for batch deletion.
@@ -12767,6 +12893,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
+	#[\Override]
 	public function getStatistics(StatisticsScope $scope=new StatisticsScope()): array {
 		return $this->statisticsHandler->getStatistics(scope: $scope);
 	}//end getStatistics()
@@ -12782,6 +12909,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
+	#[\Override]
 	public function rememberPairCounts(callable $work): mixed {
 		return $this->statisticsHandler->rememberPairCounts(work: $work);
 	}//end rememberPairCounts()
@@ -12796,6 +12924,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array<int, array{total: int, size: int}> Map of schemaId => statistics array.
 	 */
+	#[\Override]
 	public function getStatisticsGroupedBySchema(array $schemaIds): array {
 		return $this->statisticsHandler->getStatisticsGroupedBySchema(schemaIds: $schemaIds);
 	}//end getStatisticsGroupedBySchema()
@@ -12810,6 +12939,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return array{labels: array<'Unknown'|mixed>, series: array<int>}
 	 */
+	#[\Override]
 	public function getRegisterChartData(?int $registerId = null, ?int $schemaId = null): array {
 		return $this->statisticsHandler->getRegisterChartData(
 			registerId: $registerId,
@@ -12827,6 +12957,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return array{labels: array<'Unknown'|mixed>, series: array<int>}
 	 */
+	#[\Override]
 	public function getSchemaChartData(?int $registerId = null, ?int $schemaId = null): array {
 		return $this->statisticsHandler->getSchemaChartData(
 			registerId: $registerId,
@@ -12844,6 +12975,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array Facets data.
 	 */
+	#[\Override]
 	public function getSimpleFacets(array $query = []): array {
 		$schemaIds = $this->facetQueryParam(query: $query, keys: ['schemas', '_schemas']);
 		$registerIds = $this->facetRequestRegisterIds(query: $query);
@@ -13033,6 +13165,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @psalm-return array<string, array>
 	 */
+	#[\Override]
 	public function getFacetableFieldsFromSchemas(array $baseQuery = []): array {
 		$facetableFields = [];
 		$schemaIds = $baseQuery['@self']['schemas'] ?? $baseQuery['_schemas'] ?? null;
@@ -13195,6 +13328,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-of-selected-ids-holds-only-those-objects
 	 */
+	#[\Override]
 	public function searchObjects(
 		array $query = [],
 		?string $_activeOrgUuid = null,
@@ -13219,6 +13353,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return array|int The objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
+	#[\Override]
 	public function searchBy(MagicSearchRequest $search, bool $_rbac=true, bool $_multitenancy=true): array|int {
 		$query = $this->preparedQuery(search: $search);
 		if ($query === null) {
@@ -13408,6 +13543,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-of-selected-ids-holds-only-those-objects
 	 */
+	#[\Override]
 	public function countSearchObjects(
 		array $query = [],
 		?string $_activeOrgUuid = null,
@@ -13485,6 +13621,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
+	#[\Override]
 	public function countAll(?array $_filters = null, ?Schema $schema = null, ?Register $register = null): int {
 		// If register+schema context provided, count in the specific table.
 		if ($register !== null && $schema !== null) {
@@ -13510,6 +13647,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function countOrganisationless(array $filters, Schema $schema): int {
 		$total = 0;
 		foreach ($this->pairsInScope(register: null, schema: $schema) as $pair) {
@@ -13588,6 +13726,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return IQueryBuilder Query builder instance
 	 */
+	#[\Override]
 	public function getQueryBuilder(): IQueryBuilder {
 		return $this->db->getQueryBuilder();
 	}//end getQueryBuilder()
@@ -13597,6 +13736,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return int Max packet size
 	 */
+	#[\Override]
 	public function getMaxAllowedPacketSize(): int {
 		// `SHOW VARIABLES` is a MySQL-ism. On PostgreSQL the statement is a
 		// syntax error — and although the exception is swallowed here, a
@@ -13642,6 +13782,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
+	#[\Override]
 	public function searchObjectsPaginated(
 		array $searchQuery = [],
 		array $countQuery = [],
@@ -14523,6 +14664,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return array{labels: list<string>, series: list<int>} Chart data.
 	 */
+	#[\Override]
 	public function getSizeDistributionChartData(?int $registerId = null, ?int $schemaId = null): array {
 		return [
 			'labels' => [],

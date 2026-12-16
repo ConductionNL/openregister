@@ -336,6 +336,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
+	#[\Override]
 	public function previewedDraft(string $draftUuid): ?array {
 		$draft = $this->heldByLink(uuid: $draftUuid);
 		if ($draft === null) {
@@ -359,6 +360,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
+	#[\Override]
 	public function previewCopy(ObjectEntityInterface $object, string $draftUuid): ?ObjectEntityInterface {
 		$draft = $this->heldByLink(uuid: $draftUuid);
 		if ($draft === null || $object instanceof ObjectEntity === false) {

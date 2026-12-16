@@ -254,6 +254,7 @@ class Mapping extends Entity implements JsonSerializable {
 	 *
 	 * @phpstan-return array<string,mixed>
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$json = (new TypedFieldsJson())->pick(values: get_object_vars($this), names: self::JSON_ORDER);
 

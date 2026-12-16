@@ -90,6 +90,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function resolve(array $recipientsSpec, RecipientSource $source): array {
 		return $this->resolveFrom(recipientsSpec: $recipientsSpec, source: $source)['uids'];
 	}//end resolve()
@@ -116,6 +117,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-group-or-a-declared-role-is-a-recipient-req-nrg-001
 	 */
+	#[\Override]
 	public function resolveFromSource(array $recipientsSpec, RecipientSource $source): array {
 		return $this->resolveFrom(recipientsSpec: $recipientsSpec, source: $source);
 	}//end resolveFromSource()
@@ -609,6 +611,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function userExists(string $uid): bool {
 		if ($uid === '') {
 			return false;
@@ -658,6 +661,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function groupExists(string $gid): bool {
 		if ($gid === '') {
 			return false;
@@ -687,6 +691,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function extractUidsFromRelation(mixed $value): array {
 		$single = self::nonEmptyString(value: $value);
 		if ($single !== null) {

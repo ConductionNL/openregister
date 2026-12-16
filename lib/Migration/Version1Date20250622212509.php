@@ -50,6 +50,7 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)  Database migration requires checking many columns
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Database migration requires many column definitions
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -266,6 +267,7 @@ class Version1Date20250622212509 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}//end postSchemaChange()
 }//end class

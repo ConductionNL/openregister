@@ -58,6 +58,7 @@ class JsonType extends ScalarType {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md
 	 */
+	#[\Override]
 	public function serialize(mixed $value): mixed {
 		return $value;
 	}//end serialize()
@@ -71,6 +72,7 @@ class JsonType extends ScalarType {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
+	#[\Override]
 	public function parseValue(mixed $value): mixed {
 		return $value;
 	}//end parseValue()
@@ -85,6 +87,7 @@ class JsonType extends ScalarType {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
+	#[\Override]
 	public function parseLiteral(\GraphQL\Language\AST\Node $valueNode, ?array $variables = null): mixed {
 		if ($valueNode instanceof ObjectValueNode) {
 			return $this->objectLiteral(node: $valueNode);

@@ -83,6 +83,7 @@ final class DependentValueValidator implements DependentValueValidatorInterface 
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$errors = [];
 		foreach ($this->declarations(schema: $schema) as $declaration) {

@@ -76,6 +76,7 @@ class ServiceAccountLoginListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof PostLoginEvent) === false || $event->isTokenLogin() === true) {
 			return;

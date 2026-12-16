@@ -56,6 +56,7 @@ class SourceFetcherRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof RegisterSourceFetchersEvent) === false) {
 			return;

@@ -85,6 +85,7 @@ final class NotificationQueueFlushJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		// `$this->time` (protected on the OCP `Job` base class) rather than
 		// `new DateTimeImmutable('now')` so tests can inject a controllable

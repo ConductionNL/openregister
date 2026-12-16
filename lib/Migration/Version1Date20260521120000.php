@@ -80,6 +80,7 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper The schema, handed back so migrateSchemaOnly() reuses the one snapshot
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -97,6 +98,7 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$isPostgres = ($this->connection->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES);
 

@@ -65,6 +65,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
+	#[\Override]
 	public function pending(string|int $schema): array {
 		$entity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);
 		$record = $this->recordOf(schema: $entity);
@@ -89,6 +90,7 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
+	#[\Override]
 	public function accept(string|int $schema, string $path): array {
 		$path = trim($path);
 		$entity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);

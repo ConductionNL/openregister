@@ -115,6 +115,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-email-recipient-reads-its-address-through-a-reference-req-ero-007
 	 */
+	#[\Override]
 	public function mail(ReferenceOrigin $origin, MailingRequest $request): array {
 		$entries = $this->emailEntries(origin: $origin, recipients: $request->recipients);
 		if ($entries === []) {

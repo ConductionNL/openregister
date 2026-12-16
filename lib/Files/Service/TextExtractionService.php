@@ -204,6 +204,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
+	#[\Override]
 	public function extractFile(int $fileId, FileExtractionOptions $options=new FileExtractionOptions()): void {
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Starting file extraction',
@@ -874,6 +875,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
+	#[\Override]
 	public function reextractFile(int $fileId): void {
 		$this->extractFile(fileId: $fileId, options: new FileExtractionOptions(forceReExtract: true));
 	}//end reextractFile()
@@ -897,6 +899,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function extractObject(int $objectId, bool $forceReExtract = false): void {
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Starting object extraction',

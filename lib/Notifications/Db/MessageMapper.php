@@ -85,6 +85,7 @@ class MessageMapper extends QBMapper implements MessageMapperInterface {
 	 * @throws DoesNotExistException If message not found
 	 * @throws MultipleObjectsReturnedException If multiple messages found (should not happen)
 	 */
+	#[\Override]
 	public function find(int $id): Message {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -113,6 +114,7 @@ class MessageMapper extends QBMapper implements MessageMapperInterface {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function findByConversation(int $conversationId, ListQuery $page = new ListQuery(limit: 100)): array {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -142,6 +144,7 @@ class MessageMapper extends QBMapper implements MessageMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Notifications\Db\Message>
 	 */
+	#[\Override]
 	public function findRecentByConversation(int $conversationId, int $limit = 10): array {
 		// Step 1: Get query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -172,6 +175,7 @@ class MessageMapper extends QBMapper implements MessageMapperInterface {
 	 *
 	 * @return int Total message count (0 or positive integer)
 	 */
+	#[\Override]
 	public function countByConversation(int $conversationId): int {
 		$qb = $this->db->getQueryBuilder();
 
@@ -198,6 +202,7 @@ class MessageMapper extends QBMapper implements MessageMapperInterface {
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function deleteByConversation(int $conversationId): int|\OCP\DB\IResult {
 		$qb = $this->db->getQueryBuilder();
 

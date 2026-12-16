@@ -89,6 +89,7 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof NodeWrittenEvent) === false) {
 			return;

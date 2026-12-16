@@ -144,6 +144,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -153,6 +154,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->presentation->l10n->t('Read objects');
 	}//end getDisplayName()
@@ -162,6 +164,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->presentation->l10n->t('Find objects in a register and put them on the item.');
 	}//end getDescription()
@@ -171,6 +174,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->presentation->urls->imagePath('core', 'actions/search.svg');
 	}//end getIcon()
@@ -182,6 +186,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['register', 'schema', 'filters', 'fanOut', 'limit', 'output'];
 	}//end configKeys()
@@ -198,6 +203,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			$this->registerField(),
@@ -297,6 +303,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @throws UnexpectedValueException When register or schema is missing, or filters are malformed.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['register'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->presentation->l10n->t('An object-read step needs a register.'));

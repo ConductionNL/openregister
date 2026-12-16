@@ -184,6 +184,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *   branches are the tenancy rule itself (system context, admin, bypass,
 	 *   SaaS, active-org set) and collapsing them would hide it.
 	 */
+	#[\Override]
 	public function resolveOrganizationScope(
 		bool $adminBypassEnabled = false,
 		?int $registerId = null,

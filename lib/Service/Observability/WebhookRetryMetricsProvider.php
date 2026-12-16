@@ -64,6 +64,7 @@ final class WebhookRetryMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		$depth = $this->logs->countPendingRetries(now: $this->time->getDateTime());
 

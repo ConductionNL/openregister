@@ -291,6 +291,7 @@ class SeedTaskFixtures implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the task fixtures (flow-task-entity)';
 	}//end getName()
@@ -304,6 +305,7 @@ class SeedTaskFixtures implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->platform->config->getValueBool('openregister', self::FLAG, false) === false) {
 			$output->info('Task fixtures: skipped (openregister/' . self::FLAG . ' is not enabled).');

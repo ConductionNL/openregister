@@ -70,6 +70,7 @@ class KeyAuditHashChain implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Key the OpenRegister audit hash chain from the next row on';
 	}//end getName()
@@ -83,6 +84,7 @@ class KeyAuditHashChain implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$result = $this->hashes->startKeyedChain();

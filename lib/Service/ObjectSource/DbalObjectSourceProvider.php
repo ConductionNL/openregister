@@ -162,6 +162,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return DatabaseIntrospectionService::PROVIDER_ID;
 	}//end getId()
@@ -177,6 +178,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		if (class_exists(\Doctrine\DBAL\DriverManager::class) === false) {
 			return false;
@@ -204,6 +206,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return $this->findObject(ref: $this->ref(source: $source, id: $id));
 	}//end find()
@@ -371,6 +374,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->listObjects(ref: $this->ref(source: $source), query: $query);
 	}//end findAll()
@@ -512,6 +516,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function count(SourcedTable $source, array $query = []): int {
 		return $this->countObjects(ref: $this->ref(source: $source), query: $query);
 	}//end count()
@@ -1204,6 +1209,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function insert(SourcedTable $source, array $data): ObjectEntity {
 		return $this->insertObject(ref: $this->ref(source: $source), data: $data);
 	}//end insert()
@@ -1273,6 +1279,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
 		return $this->updateObject(ref: $this->ref(source: $source, id: $id), data: $data);
 	}//end update()
@@ -1385,6 +1392,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function remove(SourcedTable $source, string $id): bool {
 		return $this->removeObject(ref: $this->ref(source: $source, id: $id));
 	}//end remove()

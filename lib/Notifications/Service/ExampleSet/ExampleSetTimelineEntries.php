@@ -72,6 +72,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function rows(): ExampleSetEngineRows {
 		return $this;
 	}//end rows()
@@ -83,6 +84,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'timelineEntries';
 	}//end part()
@@ -94,6 +96,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'timeline entry';
 	}//end noun()
@@ -108,6 +111,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$fields = $this->fieldsRefusal(data: $data);
 		if ($fields !== '') {
@@ -192,6 +196,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$objectUuid = (string) $row->data['object'];
 		$object     = $this->container->get(TrustedObjectReadInterface::class)->findUnscoped(uuid: $objectUuid);
@@ -241,6 +246,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->seeds()->isSeeded(uuid: (string) $entry['uuid']) === false;
@@ -258,6 +264,7 @@ class ExampleSetTimelineEntries extends ExampleSetEngineRows implements ExampleS
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$this->seeds()->unseed(uuid: (string) $entry['uuid']);

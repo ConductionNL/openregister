@@ -127,6 +127,7 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$schema = null;
 		if ($event instanceof SchemaCreatedEvent) {
@@ -164,6 +165,7 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-an-import-of-an-unchanged-schema-still-installs-what-it-declares
 	 */
+	#[\Override]
 	public function importFor(Schema $schema): void {
 		$declared = (($schema->getConfiguration() ?? [])[self::ANNOTATION_KEY] ?? null);
 		if (is_array($declared) === false || $declared === []) {

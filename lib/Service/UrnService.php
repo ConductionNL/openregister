@@ -182,6 +182,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function parse(string $urn): ?array {
 		$nss = $this->openRegisterNss(urn: $urn);
 		if ($nss === null) {
@@ -237,6 +238,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function resolveUrl(string $urn): ?string {
 		$parts = $this->parse(urn: $urn);
 		$target = $this->localTarget(parts: $parts);
@@ -417,6 +419,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function urnFromUrl(string $url): ?string {
 		foreach ($this->objectUrlPatterns() as $pattern) {
 			if (preg_match($pattern, $url, $matches) === 1) {
@@ -483,6 +486,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function resolveBulk(array $urns): array {
 		$out = [];
 		foreach ($urns as $urn) {
@@ -508,6 +512,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getInstanceSlug(): string {
 		$configured = $this->configuredInstance();
 		if ($configured !== '') {

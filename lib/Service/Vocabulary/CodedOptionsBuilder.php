@@ -69,6 +69,7 @@ class CodedOptionsBuilder implements CodedOptionsBuilderInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function options(CodedPropertyDeclaration $declaration, CodedOptionScope $scope=new CodedOptionScope()): array {
 		return $this->optionsFor(query: $this->query(declaration: $declaration, scope: $scope));
 	}//end options()
@@ -88,6 +89,7 @@ class CodedOptionsBuilder implements CodedOptionsBuilderInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function tree(CodedPropertyDeclaration $declaration, CodedOptionScope $scope=new CodedOptionScope()): array {
 		return $this->treeFor(query: $this->query(declaration: $declaration, scope: new CodedOptionScope(language: $scope->language, asOf: $scope->asOf)));
 	}//end tree()

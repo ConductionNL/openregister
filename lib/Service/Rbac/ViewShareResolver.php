@@ -122,6 +122,7 @@ class ViewShareResolver implements ViewShareResolverInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function accessOf(array $view, ViewerReach $reach): ?string {
 		if (self::ownedBy(view: $view, reach: $reach) === true) {
 			return self::ACCESS_OWNER;

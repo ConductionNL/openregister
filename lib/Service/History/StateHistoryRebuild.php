@@ -200,6 +200,7 @@ class StateHistoryRebuild implements StateHistoryRebuildInterface {
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function rebuild(ObjectRef $ref, string $property): int {
 		try {
 			return $this->replaceIntervals(ref: $ref, property: $property);

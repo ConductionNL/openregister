@@ -110,6 +110,7 @@ class PortalTaskReminderListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-overdue-path-is-consumed-from-flow-business-timers-never-rebuilt
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->isTimerFire(event: $event) === false) {
 			return;

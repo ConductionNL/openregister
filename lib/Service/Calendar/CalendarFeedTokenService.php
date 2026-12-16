@@ -99,6 +99,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function mint(string $userId, CalendarFeedToken $draft, ?int $ttlSeconds=null): array {
 		return $this->mintToken(mint: new FeedTokenMint(userId: $userId, draft: $draft, ttlSeconds: $ttlSeconds));
 	}//end mint()
@@ -114,6 +115,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function mintToken(FeedTokenMint $mint): array {
 		$token = $this->secureRandom->generate(self::TOKEN_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
 		$draft = $this->stampedDraft(mint: $mint, token: $token);
@@ -279,6 +281,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $token): ?CalendarFeedToken {
 		$token = trim($token);
 		if ($token === '') {
@@ -305,6 +308,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function noteRead(CalendarFeedToken $token): void {
 		try {
 			$token->setLastReadAt(new DateTime());
@@ -324,6 +328,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function revoke(int $id, string $userId): bool {
 		if (trim($userId) === '') {
 			return false;
@@ -358,6 +363,7 @@ class CalendarFeedTokenService implements CalendarFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function listForUser(string $userId): array {
 		$userId = trim($userId);
 		if ($userId === '') {

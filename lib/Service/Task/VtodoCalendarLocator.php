@@ -143,6 +143,7 @@ class VtodoCalendarLocator implements VtodoCalendarCheckInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
+	#[\Override]
 	public function supportsVtodo(mixed $components): bool {
 		if (is_string($components) === true) {
 			return stripos($components, 'VTODO') !== false;

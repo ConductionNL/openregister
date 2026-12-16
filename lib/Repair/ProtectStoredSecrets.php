@@ -78,6 +78,7 @@ class ProtectStoredSecrets implements IRepairStep {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Encrypt stored webhook and consumer secrets and hash stored calendar feed tokens';
 	}//end getName()
@@ -91,6 +92,7 @@ class ProtectStoredSecrets implements IRepairStep {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info(
 			sprintf(

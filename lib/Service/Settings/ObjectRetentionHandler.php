@@ -251,6 +251,7 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
+	#[\Override]
 	public function getRetentionSettingsOnly(): array {
 		try {
 			$retentionConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'retention', '');
@@ -310,6 +311,7 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
+	#[\Override]
 	public function getArchivalSettingsOnly(): array {
 		try {
 			$archivalConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'archival', '');

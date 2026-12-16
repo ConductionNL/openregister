@@ -78,6 +78,7 @@ class LifecycleActionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === true && $event->isPropagationStopped() === false) {
 			$this->runDeclaredActions(event: $event);

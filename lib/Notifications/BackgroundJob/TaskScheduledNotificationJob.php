@@ -103,6 +103,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now = $this->time->getTime();
 

@@ -82,6 +82,7 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
 	 */
+	#[\Override]
 	public function load(string $appId): array {
 		$appPath = $this->appPath(appId: $appId);
 		if ($appPath === null) {

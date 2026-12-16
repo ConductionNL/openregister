@@ -75,6 +75,7 @@ class AddObjectStateColumns implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Add the archive, freeze and lifecycle status columns to existing object tables';
 	}//end getName()
@@ -88,6 +89,7 @@ class AddObjectStateColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-upgrade-step-and-reconcile-share-the-healer-req-mth-004
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$sweep  = new MagicTableSweepRun(step: 'AddObjectStateColumns', output: $output);
 		$tables = $sweep->listTables(magicMapper: $this->magicMapper, logger: $this->logger);

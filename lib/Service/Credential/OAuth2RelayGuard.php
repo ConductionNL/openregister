@@ -100,6 +100,7 @@ class OAuth2RelayGuard implements OAuth2RelayGuardInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-relay-forwards-a-code-and-never-exchanges-it
 	 */
+	#[\Override]
 	public function permits(string $callbackUrl): bool {
 		$parts = parse_url(trim($callbackUrl));
 		if (is_array($parts) === false) {

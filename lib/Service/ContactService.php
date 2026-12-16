@@ -112,6 +112,7 @@ class ContactService implements ContactServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function getContactsForObject(string $objectUuid): array {
 		$links = $this->contactLinkMapper->findByObjectUuid($objectUuid);
 		$total = $this->contactLinkMapper->countByObjectUuid($objectUuid);
@@ -777,6 +778,7 @@ class ContactService implements ContactServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function createAndLinkContact(ContactPlacement $placement, array $data): ContactLink {
 		$user = $this->requireUser();
 		$addressbook = $this->requireUserAddressbook();
@@ -1013,6 +1015,7 @@ class ContactService implements ContactServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function unlinkContact(int $linkId, ?string $objectUuid = null): void {
 		$link = $this->findLinkOf(linkId: $linkId, objectUuid: $objectUuid);
 
@@ -1109,6 +1112,7 @@ class ContactService implements ContactServiceInterface {
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectsForContact(string $contactUid): array {
 		// IDOR guard: only surface object links for contacts that live in the
 		// caller's own addressbooks. Without this any authenticated user could

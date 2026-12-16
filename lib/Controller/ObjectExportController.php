@@ -146,7 +146,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @psalm-return DataDownloadResponse<200,
 	 *     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'|'text/csv'|'application/pdf',
-	 *     array<never, never>>|JSONResponse
+	 *     array{}>|JSONResponse
 	 *
 	 * @psalm-suppress NoValue
 	 *

@@ -90,6 +90,7 @@ final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function masked(?SchemaInterface $schema, array $object): array {
 		if ($schema !== null && $schema instanceof Schema === false) {
 			throw new InvalidArgumentException('Only a stored schema can be masked.');

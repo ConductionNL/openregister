@@ -58,6 +58,7 @@ class DeckLinkMapper extends QBMapper implements DeckLinkMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no link has that id.
 	 */
+	#[\Override]
 	public function find(int $id): DeckLink {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -69,6 +70,7 @@ class DeckLinkMapper extends QBMapper implements DeckLinkMapperInterface {
 	 *
 	 * @return DeckLink[] Array of deck links.
 	 */
+	#[\Override]
 	public function findByBoardId(int $boardId): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'board_id', value: $boardId));
 		$qb->orderBy('linked_at', 'DESC');
@@ -84,6 +86,7 @@ class DeckLinkMapper extends QBMapper implements DeckLinkMapperInterface {
 	 *
 	 * @return DeckLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndCard(string $objectUuid, int $cardId): ?DeckLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'card_id', value: $cardId));
 		if ($link instanceof DeckLink) {
@@ -104,6 +107,7 @@ class DeckLinkMapper extends QBMapper implements DeckLinkMapperInterface {
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndCard(string $objectUuid, int $cardId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'card_id', value: $cardId));
 	}//end deleteByObjectAndCard()

@@ -40,6 +40,7 @@ final class ViewAlertDeclarations implements ViewAlertsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function declaredIn(array $body): ?array {
 		return ViewAlert::declaredIn(body: $body);
 	}//end declaredIn()
@@ -53,6 +54,7 @@ final class ViewAlertDeclarations implements ViewAlertsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function parse(mixed $raw): ?ViewAlertInterface {
 		return ViewAlert::parse(raw: $raw);
 	}//end parse()
@@ -66,6 +68,7 @@ final class ViewAlertDeclarations implements ViewAlertsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function canonical(mixed $raw): ?array {
 		return ViewAlert::parse(raw: $raw)?->jsonSerialize();
 	}//end canonical()

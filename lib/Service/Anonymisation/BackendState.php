@@ -51,6 +51,7 @@ final class BackendState implements JsonSerializable, BackendMethodsInterface {
 	 *
 	 * @return array{entityRecognitionEnabled: bool, activeMethod: string, effectiveMethod: string, backends: array<string, mixed>}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$backends = [];
 		foreach ($this->backends as $name => $info) {

@@ -68,6 +68,7 @@ class ResetSchemaToShippedCommand extends Command {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:schema:reset-to-shipped')
 			->setDescription(
@@ -89,6 +90,7 @@ class ResetSchemaToShippedCommand extends Command {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = new ResetToShippedRun(input: $input, output: $output);
 

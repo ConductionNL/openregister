@@ -66,6 +66,7 @@ final class OutboundBreaker implements OutboundBreakerInterface {
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function send(string $dependency, callable $send): IResponse {
 		$key = BreakerKeys::outboundKey(hostOrName: $dependency);
 

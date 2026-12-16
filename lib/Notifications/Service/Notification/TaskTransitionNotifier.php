@@ -59,6 +59,7 @@ final class TaskTransitionNotifier implements TaskTransitionNotifierInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
+	#[\Override]
 	public function notifyTransition(TaskInterface $task, TransitionNotice $notice): void {
 		$adapter = TaskObjectAdapters::forTask(
 			task: $task,

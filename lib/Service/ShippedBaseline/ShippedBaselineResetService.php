@@ -72,6 +72,7 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function preview(string|int $schema, string $path): array {
 		$path = trim($path);
 		$entity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);
@@ -101,6 +102,7 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function reset(string|int $schema, string $path): array {
 		$path = trim($path);
 		$entity = $this->schemas->find(id: $schema, _rbac: false, _multitenancy: false);

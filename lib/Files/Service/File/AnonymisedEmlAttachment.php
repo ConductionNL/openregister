@@ -68,6 +68,7 @@ final class AnonymisedEmlAttachment implements JsonSerializable
 	 *
 	 * @return array{filename: string, mimeType: string, redactedContent: string|null, unsupported: bool, nestedEml: AnonymisedEmlStructure|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array
 	{
 		$content = null;

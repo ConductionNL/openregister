@@ -241,6 +241,7 @@ class Consumer extends Entity implements JsonSerializable {
 	 *
 	 * @return array An array representation of the Consumer entity for JSON serialization
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

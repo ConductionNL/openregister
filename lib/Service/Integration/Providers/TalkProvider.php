@@ -95,18 +95,22 @@ class TalkProvider extends AbstractIntegrationProvider {
 		$this->l10n       = $description->l10n;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'talk';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Chat');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'ChatOutline';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'comms';
 	}//end getGroup()
@@ -251,6 +255,7 @@ class TalkProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
+	#[\Override]
 	protected function unlinkedRows(string $objectId): array {
 		$scope = new TalkRoomScope(userId: (string)$this->userSession->getUser()?->getUID(), objectId: $objectId);
 		$rooms = $this->roomsOf(scope: $scope);
@@ -572,6 +577,7 @@ class TalkProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing IAppManager::isInstalled — no standalone health
 	 *              behaviour; the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->appManager->isInstalled(self::REQUIRED_APP) === true, missing: 'NC Talk (spreed) is not installed');
 	}//end health()

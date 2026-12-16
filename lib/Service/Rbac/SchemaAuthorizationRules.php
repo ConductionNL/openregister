@@ -45,6 +45,7 @@ final class SchemaAuthorizationRules implements SchemaAuthorizationRulesInterfac
 	 *
 	 * @return bool True when the flag changes.
 	 */
+	#[\Override]
 	public function changesOrphanCleanup(Schema $schema, array $document): bool {
 		return RbacRuleChecks::orphanCleanupFlag()->changedBy(schema: $schema, document: $document);
 	}//end changesOrphanCleanup()
@@ -56,6 +57,7 @@ final class SchemaAuthorizationRules implements SchemaAuthorizationRulesInterfac
 	 *
 	 * @return mixed The block as stored.
 	 */
+	#[\Override]
 	public function authorizationAsStored(mixed $authorization): mixed {
 		return RbacRuleChecks::crossOrganisationMarkerChange()->asStored(authorization: $authorization);
 	}//end authorizationAsStored()
@@ -68,6 +70,7 @@ final class SchemaAuthorizationRules implements SchemaAuthorizationRulesInterfac
 	 *
 	 * @return bool True when the crossing widens.
 	 */
+	#[\Override]
 	public function widensCrossOrganisation(mixed $old, mixed $new): bool {
 		return RbacRuleChecks::crossOrganisationMarkerChange()->widens(old: $old, new: $new);
 	}//end widensCrossOrganisation()
@@ -79,6 +82,7 @@ final class SchemaAuthorizationRules implements SchemaAuthorizationRulesInterfac
 	 *
 	 * @return array<string, mixed>|null The refusal, or null when the grants are acceptable.
 	 */
+	#[\Override]
 	public function externalGrantRefusal(?array $authorization): ?array {
 		return RbacChecks::externalGrants()->refusalFor($authorization);
 	}//end externalGrantRefusal()

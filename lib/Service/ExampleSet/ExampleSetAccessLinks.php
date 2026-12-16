@@ -68,6 +68,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'accessLinks';
 	}//end part()
@@ -79,6 +80,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'access link';
 	}//end noun()
@@ -93,6 +95,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$unknown = array_diff(array_keys($data), self::FIELDS);
 		if ($unknown !== []) {
@@ -137,6 +140,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	protected function refusalIn(FilledRow $row, array $context): string {
 		$data = $row->data;
 		$why  = $this->refusal(data: $data, users: $row->users);
@@ -164,6 +168,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data   = $row->data;
 		$object = (string) $data['object'];
@@ -217,6 +222,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		$link = $this->held(entry: $entry);
 
@@ -232,6 +238,7 @@ class ExampleSetAccessLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		if ($this->actingAs()->refusal() !== '') {
 			return 'failed';

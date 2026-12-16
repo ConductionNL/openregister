@@ -85,6 +85,7 @@ class AccessLinkActs implements AccessLinkActsInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
+	#[\Override]
 	public function comment(LinkAct $act, string $message): array {
 		return $this->notes->postNote(
 			draft: new NoteDraft(
@@ -111,6 +112,7 @@ class AccessLinkActs implements AccessLinkActsInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
+	#[\Override]
 	public function upload(LinkAct $act, LinkFile $file): array {
 		// REQ-UMS-001: the file is scanned before anything is written.
 		$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());

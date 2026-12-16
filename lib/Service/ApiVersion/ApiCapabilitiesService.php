@@ -148,6 +148,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function publicCapabilities(): array {
 		$contracts = $this->contractPaths();
 
@@ -200,6 +201,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
+	#[\Override]
 	public function sessionCapabilities(): array {
 		$capabilities = $this->publicCapabilities();
 		$capabilities['features'] = $this->operationalSwitches();

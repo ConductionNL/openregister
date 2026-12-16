@@ -81,6 +81,7 @@ class QualityScoreOnSaveListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-2
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->process(object: $event->getObject());

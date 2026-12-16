@@ -78,6 +78,7 @@ class ExternalGrantLapseJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$warned = 0;
