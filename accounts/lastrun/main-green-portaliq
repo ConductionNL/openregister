@@ -1,1 +1,1 @@
-2026-12-16T20:42:15Z jc-2 noted gate 49 fixed on portaliq#4651 (renames), rest needs design/stack
+2026-12-16T21:24:51Z ag-7 #4573 new red = integriq PHP 8.4 setup abort (env), waits on portaliq#4646; #4651 checks running

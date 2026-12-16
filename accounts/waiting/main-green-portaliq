@@ -1,0 +1,1 @@
+2026-12-16T21:24:51Z portaliq#4646 (PHP 8.4 caller) CI rerun running; #4573's only new red is E2E aborting on 'integriq could not be enabled' (PHP 8.4 required), so after #4646 merges, merge main into #4573 and #4651 and re-check
