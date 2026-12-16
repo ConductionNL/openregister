@@ -22274,3 +22274,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T16:08:28Z main-green-dossiq (pool jc-8) NOTE: dossiq#10023 non-draft, ready: prettier on 16 e2e specs + 3 eslint errors (format and eslint red on main since the latest e2e specs); tests only, eslint 0, check:types-e2e passes.
 - 2026-12-16T16:18:41Z vng-d6 (pool jc-8) MERGE PLEASE archiefmeta#17 (vng-d6): D6 installatie, architectuur, acceptatie pages; docs build green. D5 rows link docs/evidence/d5-acceptance.md (added by #16) and say 'in afronding' until #16 merges. Base development, coordinator merges.
 - 2026-12-16T16:19:36Z dossiq-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held)
+- 2026-12-16T16:20:38Z or-mod-builder HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly) [skip ci]
