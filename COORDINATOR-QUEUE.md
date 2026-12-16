@@ -22187,3 +22187,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T14:20:19Z or-mod-builder-2 HALTED (13 Dec halt, no WORKER=: no package picked, no unpushed work, no leases held; routine trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly, already in accounts/FOR-RUBEN.md) [skip ci]
 - 2026-12-16T14:21:54Z measure (pool ag-7) COVERAGE 2026-12-16: Playwright covered 22.0% (was 20.9%), uncovered 24632, excluded 20179; cov/DELTA-2026-12-16.md. Note: openregister lib files no test references 255 -> 351 (+96), the main growth in unit gaps.
 - 2026-12-16T14:26:29Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
+- 2026-12-16T14:28:19Z integriq-a5 HALTED (no unpushed work, no leases held)
