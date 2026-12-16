@@ -531,3 +531,4 @@
 2026-12-16T00:08:58Z ag-8 start
 2026-12-16T00:09:42Z ag-7 end env-sweep-shared-r1 partial, two fixes pushed, no stack
 2026-12-16T00:21:09Z ag-1 start
+2026-12-16T00:30:46Z ag-1 end cov-pw-pipelinq-3 stale exclude removed, merged; rest blocked by app drift
