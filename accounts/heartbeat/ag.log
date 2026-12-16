@@ -1155,6 +1155,7 @@
 2026-12-16T22:01:15Z ag-7 start
 2026-12-16T22:02:12Z ag-7 end coordinator 2 decisions, health unchanged
 2026-12-16T22:05:43Z ag-7 end merge-b keepiq#2287 unconflicted, 0 merged
+2026-12-16T22:15:38Z ag-6 end main-green-decidiq decidiq#3070 eslint+gate46+gate51
 2026-12-16T22:07:29Z ag-7 end merge-c 0 conflicting
 2026-12-16T22:07:54Z ag-7 end php84-learniq/buildiq/dossiq/pipelinq marked done (PRs open, non-draft, mergeable)
 2026-12-16T22:09:09Z ag-7 end red-pr-b fixed 1, closed 0, withdrawn 0
@@ -1166,3 +1167,4 @@
 2026-12-16T22:14:30Z ag-7 end build-learniq done (only release-blocked removal left)
 2026-12-16T22:15:07Z ag-7 end build-portaliq QUESTION for coordinator, nothing buildable
 2026-12-16T22:16:33Z ag-7 end integriq-n1 list re-checked, batches 1-6 fixed on main
+2026-12-16T22:16:07Z ag-6 idle after 2 lanes (no free buildable lane; main-green-shillinq remainder is gate-23/26/66/119, large)
