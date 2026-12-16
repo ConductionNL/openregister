@@ -209,13 +209,13 @@ describe('list helpers golden', () => {
 		expect(
 			SORT_KEYS.map((key) => [
 				key,
-				ids(sortSchemas(SCHEMAS, key)),
-				ids(sortSchemas(SCHEMAS, key, 'desc')),
-				ids(sortSchemas(SCHEMAS, key, 'other')),
+				ids(sortSchemas(SCHEMAS, { key })),
+				ids(sortSchemas(SCHEMAS, { key, order: 'desc' })),
+				ids(sortSchemas(SCHEMAS, { key, order: 'other' })),
 			]),
 		).toMatchSnapshot()
 		expect([
-			sortSchemas(null, 'title'),
+			sortSchemas(null, { key: 'title' }),
 			sortSchemas(undefined),
 		]).toMatchSnapshot()
 	})

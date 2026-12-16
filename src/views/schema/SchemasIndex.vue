@@ -230,8 +230,7 @@ export default {
 					filters: this.activeFilters,
 					read: schemaFilterValue,
 				}),
-				this.sortKey,
-				this.sortOrder,
+				{ key: this.sortKey, order: this.sortOrder },
 			)
 		},
 
