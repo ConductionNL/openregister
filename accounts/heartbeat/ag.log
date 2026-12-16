@@ -928,3 +928,4 @@
 2026-12-16T13:45:03Z ag-8 end or-phpunit-failures #16377 opened; run ends
 2026-12-16T13:48:24Z ag-5 start
 2026-12-16T13:51:19Z ag-7 end env-sweep-shared-r1 dev.138 pin PRs in 5 apps; run ends
+2026-12-16T13:49:48Z ag-5 end main-green-planninq planninq#1666 newman fixture paths
