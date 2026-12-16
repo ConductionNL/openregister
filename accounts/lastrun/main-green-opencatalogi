@@ -1,1 +1,1 @@
-2026-12-15T22:33:05Z cb-1 read main run 49643226593: all finished jobs green except Hydra Gates (maintainability floor, unit complexity below the committed floor, delta base origin/development); not fixed, needs a complexity-reducing change in the touched units
+2026-12-16T00:38:53Z cb-8 opencatalogi#3769 MERGE PLEASE (Newman OOAPI-003 literal {{firstCourseId}} 563ms 404 -> placeholder id); left: Hydra unit_complexity 4.87<4.90 and component_independence, Newman donl-validate and core DELETE user budgets
