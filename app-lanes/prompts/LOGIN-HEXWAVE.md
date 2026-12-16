@@ -45,3 +45,26 @@ LOGIN-CONDUCTION ended DONE after workspace-demo#335 (thematiq pin) with these b
 - "Wachtwoord vergeten?" sits beside the password label;
 - the 390 px layout follows the board, not a short bar.
 LOGIN-CONDUCTION's screenshots are in `log/LOGIN-CONDUCTION/` on kvk-demo/state.
+
+## Reusable element (Ruben, 16 Dec 2026: "the pulsing grid background should be a reusable element, for example returning in the dashboard widget welkom")
+The animated hex grid is ONE shared element, not login-only code.
+- **The component in nextcloud-vue** (shared components grow there): for example `CnHexWaveBackground`, named by what it does. It takes:
+  - an origin cell, with an optional emblem in that hex (the Conduction logo, as on the login board);
+  - colour tokens (CSS variables only);
+  - wave speed and interval;
+  - an on/off switch;
+  - `prefers-reduced-motion` handling, and pausing when the tab is hidden.
+
+  Its core is CSS/SVG, plus a framework-free variant (a plain CSS/SVG snippet or small module) that non-Vue pages such as thematiq's login template can use. One source, two delivery forms, no duplicated logic.
+- **Users:**
+  - thematiq's login, the full-width background behind the well;
+  - launchpad's dashboard welcome widget ("Welkom", the welcome banner on Workspace and Today), as a background behind the greeting.
+
+  Other apps can opt in.
+- **Boards first:** the login board (SignInAnimated) AND a board for launchpad's welcome widget with the grid behind it. Find the existing welcome banner board, for example launchpad `LpToday`/the welcome banner on identity /screens, and add an animated variant. Put both in the same review round for Ruben (NEEDS RUBEN with both URLs).
+- **Build after approval:**
+  - nextcloud-vue component PR: base development, never merged by you; write MERGE PLEASE in COORDINATOR-QUEUE.md. It needs a release that actually reaches npm (check the registry), and no `[skip ci]` on the merge, or the release doesn't run;
+  - then thematiq;
+  - then launchpad's welcome widget behind a setting;
+  - then the workspace-demo pin.
+- **Speed:** the welcome widget sits on the Workspace page, which has an ADR-124 budget (allowance 600/700). The element must not push it red: lazy, CSS-first, no work before first paint.
