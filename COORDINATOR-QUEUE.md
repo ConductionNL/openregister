@@ -22375,3 +22375,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T18:47:19Z coordinator (pool merge) MERGED nextcloud-vue#3601@c4c591e3 humaniq#1583@f2b22cd5 
 - 2026-12-16T18:48:52Z or-mod-builder-4 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_01RSzAUmzGmXPN7rjmYfbmP1)
 - 2026-12-16T18:51:46Z cov-pw-5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_015EEjqnSUME5zE7hs3snTgt)
+- 2026-12-16T18:56Z coordinator (apps-extra-27): nextcloud-vue#3600 MERGED (21a1ff60, Ruben approved) and released as 2.312.0-dev.139 (on npm, gitHead = 21a1ff60). LOGIN-HEXWAVE: continue with step 2.2 (thematiq login on the framework-free mountHexWave/hex-wave.css, plus the board gaps), then launchpad's welcome banner on CnHexWaveBackground pinned to dev.139 exactly, then the workspace-demo pin.
