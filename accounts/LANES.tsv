@@ -305,3 +305,4 @@ red-pr-b	9	app-lanes/prompts/red-pr.md	LANE=red-pr-b EVERY=30 REPOS=pipelinq,por
 red-pr-c	9	app-lanes/prompts/red-pr.md	LANE=red-pr-c EVERY=30 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,opencatalogi,larpinq,versioniq,workspace-demo,design-system,hydra	any
 draft-no-ci-github	2	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-github PART=github	opus
 draft-no-ci-apps	3	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-apps PART=apps	opus
+demo-nc35	1	app-lanes/prompts/demo-nc35.md	LANE=demo-nc35	any
