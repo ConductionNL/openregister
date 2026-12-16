@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunLookupInterface;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
@@ -101,13 +101,13 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 * Constructor.
 	 *
 	 * @param TaskServiceInterface $tasks The task lifecycle.
-	 * @param FlowRunMapperInterface $runs Reads the run for its version pin, and to wake it.
+	 * @param FlowRunLookupInterface $runs Reads the run for its version pin, and to wake it.
 	 * @param ContainerInterface $container Lazily resolves the run service and advancer.
 	 * @param LoggerInterface $logger Diagnostics.
 	 */
 	public function __construct(
 		private readonly TaskServiceInterface $tasks,
-		private readonly FlowRunMapperInterface $runs,
+		private readonly FlowRunLookupInterface $runs,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {

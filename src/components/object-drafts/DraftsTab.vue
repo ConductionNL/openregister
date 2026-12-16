@@ -372,11 +372,10 @@ export default {
 			if (merged !== undefined) {
 				this.comparisons = {
 					...this.comparisons,
-					[draft.key]: compareRows(
-						draft.changedFields,
-						this.published,
+					[draft.key]: compareRows(draft.changedFields, {
+						published: this.published,
 						merged,
-					),
+					}),
 				}
 			}
 		},
@@ -392,7 +391,7 @@ export default {
 		async promote(draft, force) {
 			this.conflicts = { ...this.conflicts, [draft.key]: null }
 			const saved = await this.run(draft, () =>
-				promoteDraft(this.target, draft.key, force).catch((err) =>
+				promoteDraft(this.target, { key: draft.key, force }).catch((err) =>
 					this.keepConflict(draft, err),
 				),
 			)

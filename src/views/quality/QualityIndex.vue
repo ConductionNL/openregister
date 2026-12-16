@@ -270,8 +270,10 @@ export default {
 					qualityStore.selectedSchema,
 				),
 				qualityStore.fetchLowQualityObjects(
-					qualityStore.selectedRegister,
-					qualityStore.selectedSchema,
+					{
+						register: qualityStore.selectedRegister,
+						schema: qualityStore.selectedSchema,
+					},
 					{ limit: 20, offset: 0 },
 				),
 			])

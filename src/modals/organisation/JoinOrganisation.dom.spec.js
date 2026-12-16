@@ -233,8 +233,7 @@ describe('JoinOrganisation searches and selections', () => {
 		await flushPromises()
 		expect(organisationStore.searchOrganisations).toHaveBeenLastCalledWith(
 			'Fou',
-			20,
-			0,
+			{ limit: 20, offset: 0 },
 		)
 		expect(
 			select(wrapper, 'organisation-select')

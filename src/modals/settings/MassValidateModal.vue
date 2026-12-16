@@ -656,12 +656,13 @@ function objectsToValidate(maxObjects, totalObjects) {
  * A number with its unit, worded and pluralised by the reader's locale.
  *
  * @param {number} value The amount
- * @param {string} unit An `Intl` unit: millisecond, second, minute or hour
- * @param {string} display `long` (4 minutes) or `narrow` (4m)
- * @param {number|undefined} digits Fixed fraction digits, if any
+ * @param {object} format How to word it
+ * @param {string} format.unit An `Intl` unit: millisecond, second, minute or hour
+ * @param {string} format.display `long` (4 minutes) or `narrow` (4m)
+ * @param {number|undefined} [format.digits] Fixed fraction digits, if any
  * @return {string} The wording
  */
-function withUnit(value, unit, display, digits = undefined) {
+function withUnit(value, { unit, display, digits = undefined }) {
 	const options = { style: 'unit', unit, unitDisplay: display }
 	if (digits !== undefined) {
 		options.minimumFractionDigits = digits
@@ -678,13 +679,13 @@ function withUnit(value, unit, display, digits = undefined) {
  */
 function roughDuration(totalSeconds) {
 	if (totalSeconds < 60) {
-		return `~${withUnit(Math.ceil(totalSeconds), 'second', 'long')}`
+		return `~${withUnit(Math.ceil(totalSeconds), { unit: 'second', display: 'long' })}`
 	} else if (totalSeconds < 3600) {
-		return `~${withUnit(Math.ceil(totalSeconds / 60), 'minute', 'long')}`
+		return `~${withUnit(Math.ceil(totalSeconds / 60), { unit: 'minute', display: 'long' })}`
 	} else {
 		const hours = Math.floor(totalSeconds / 3600)
 		const minutes = Math.ceil((totalSeconds % 3600) / 60)
-		return `~${withUnit(hours, 'hour', 'narrow')} ${withUnit(minutes, 'minute', 'narrow')}`
+		return `~${withUnit(hours, { unit: 'hour', display: 'narrow' })} ${withUnit(minutes, { unit: 'minute', display: 'narrow' })}`
 	}
 }
 
@@ -848,13 +849,13 @@ export default {
 			if (!milliseconds) return t('openregister', 'Unknown')
 
 			if (milliseconds < 1000) {
-				return withUnit(milliseconds, 'millisecond', 'narrow', 0)
+				return withUnit(milliseconds, { unit: 'millisecond', display: 'narrow', digits: 0 })
 			} else if (milliseconds < 60000) {
-				return withUnit(milliseconds / 1000, 'second', 'narrow', 2)
+				return withUnit(milliseconds / 1000, { unit: 'second', display: 'narrow', digits: 2 })
 			} else {
 				const minutes = Math.floor(milliseconds / 60000)
 				const seconds = (milliseconds % 60000) / 1000
-				return `${withUnit(minutes, 'minute', 'narrow')} ${withUnit(seconds, 'second', 'narrow', 1)}`
+				return `${withUnit(minutes, { unit: 'minute', display: 'narrow' })} ${withUnit(seconds, { unit: 'second', display: 'narrow', digits: 1 })}`
 			}
 		},
 

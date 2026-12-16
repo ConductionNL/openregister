@@ -147,11 +147,21 @@ import { BUILTIN_ACTIONS_OFF, rowOpeners } from '../indexPageOptions.js'
  *
  * @param {string} key The row property the column shows
  * @param {string} label The translated column heading
- * @param {boolean} sortable Whether the column sorts
  * @return {object} The column definition
  */
-function column(key, label, sortable = false) {
-	return sortable ? { key, label, sortable } : { key, label }
+function column(key, label) {
+	return { key, label }
+}
+
+/**
+ * One sortable column of the applications table.
+ *
+ * @param {string} key The row property the column shows
+ * @param {string} label The translated column heading
+ * @return {object} The column definition
+ */
+function sortableColumn(key, label) {
+	return { key, label, sortable: true }
 }
 
 export default {
@@ -193,13 +203,13 @@ export default {
 		 */
 		tableColumns() {
 			return [
-				column('name', t('openregister', 'Name'), true),
+				sortableColumn('name', t('openregister', 'Name')),
 				column('version', t('openregister', 'Version')),
 				column('active', t('openregister', 'Status')),
 				column('configurations', t('openregister', 'Configurations')),
 				column('registers', t('openregister', 'Registers')),
 				column('schemas', t('openregister', 'Schemas')),
-				column('created', t('openregister', 'Created'), true),
+				sortableColumn('created', t('openregister', 'Created')),
 			]
 		},
 

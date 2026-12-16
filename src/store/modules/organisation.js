@@ -647,13 +647,14 @@ export const useOrganisationStore = defineStore('organisation', {
 		 * Search organisations by name with pagination support
 		 *
 		 * @param {string} [query] - Search query (empty, the default, returns all)
-		 * @param {number} [limit] - Maximum number of results to return (default 50)
-		 * @param {number} [offset] - Number of results to skip (default 0)
+		 * @param {object} [page] - Which page of results
+		 * @param {number} [page.limit] - Maximum number of results to return (default 50)
+		 * @param {number} [page.offset] - Number of results to skip (default 0)
 		 * @return {Promise<Array>} List of organisations
 		 *
 		 * @spec exclude Thin API passthrough — GET /api/organisations/search; observable contract owned by tenant-lifecycle.
 		 */
-		async searchOrganisations(query, limit, offset) {
+		async searchOrganisations(query, { limit, offset } = {}) {
 			const params = organisationSearchParams({ query, limit, offset })
 			try {
 				const { data } = await fetchJson(

@@ -371,7 +371,7 @@ class TokenGrantNarrower {
 	 * @return bool
 	 */
 	private static function isVerbKey(string $key): bool {
-		return in_array($key, PermissionCatalogueInterface::CONTROL_KEYS, true) === false && $key !== self::MARKER;
+		return in_array($key, PermissionVocabularyInterface::CONTROL_KEYS, true) === false && $key !== self::MARKER;
 	}//end isVerbKey()
 
 	/**
@@ -380,6 +380,6 @@ class TokenGrantNarrower {
 	 * @return array<int, string> The verbs.
 	 */
 	private function catalogueVerbs(): array {
-		return array_keys(PermissionCatalogueInterface::CANONICAL);
+		return array_keys(PermissionVocabularyInterface::CANONICAL);
 	}//end catalogueVerbs()
 }//end class

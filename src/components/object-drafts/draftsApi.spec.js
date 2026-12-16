@@ -43,11 +43,13 @@ beforeEach(() => {
 describe('versionsUrl', () => {
 	it('addresses the object, a draft and an action on a draft', () => {
 		expect(versionsUrl(TARGET)).toBe(BASE)
-		expect(versionsUrl(TARGET, 'status-update')).toBe(BASE + '/status-update')
-		expect(versionsUrl(TARGET, 'status-update', 'promote')).toBe(
-			BASE + '/status-update/promote',
+		expect(versionsUrl(TARGET, { key: 'status-update' })).toBe(
+			BASE + '/status-update',
 		)
-		expect(versionsUrl(TARGET, '', 'promote')).toBe(BASE)
+		expect(
+			versionsUrl(TARGET, { key: 'status-update', action: 'promote' }),
+		).toBe(BASE + '/status-update/promote')
+		expect(versionsUrl(TARGET, { action: 'promote' })).toBe(BASE)
 	})
 })
 
@@ -85,7 +87,7 @@ describe('the versions calls', () => {
 		})
 
 		axios.put.mockResolvedValueOnce({ data: { key: 'status-update' } })
-		await updateDraft(TARGET, 'status-update', { status: 'y' })
+		await updateDraft(TARGET, { key: 'status-update', changes: { status: 'y' } })
 		expect(axios.put).toHaveBeenCalledWith(BASE + '/status-update', {
 			object: { status: 'y' },
 		})
@@ -97,9 +99,9 @@ describe('the versions calls', () => {
 		expect(axios.delete).toHaveBeenCalledWith(BASE + '/a')
 
 		axios.post.mockResolvedValue({ data: { id: 'v-1' } })
-		await promoteDraft(TARGET, 'a')
+		await promoteDraft(TARGET, { key: 'a' })
 		expect(axios.post).toHaveBeenLastCalledWith(BASE + '/a/promote', {})
-		await promoteDraft(TARGET, 'a', true)
+		await promoteDraft(TARGET, { key: 'a', force: true })
 		expect(axios.post).toHaveBeenLastCalledWith(BASE + '/a/promote', {
 			force: true,
 		})
@@ -140,17 +142,16 @@ describe('schemaPreviewUrl', () => {
 describe('compareRows and displayValue', () => {
 	it('pairs each changed field with its published and draft value', () => {
 		expect(
-			compareRows(
-				['status', 'tags', 'missing'],
-				{ status: 'nieuw', tags: ['a'] },
-				{ status: 'in_behandeling', tags: ['a', 'b'] },
-			),
+			compareRows(['status', 'tags', 'missing'], {
+				published: { status: 'nieuw', tags: ['a'] },
+				merged: { status: 'in_behandeling', tags: ['a', 'b'] },
+			}),
 		).toEqual([
 			{ field: 'status', published: 'nieuw', draft: 'in_behandeling' },
 			{ field: 'tags', published: '["a"]', draft: '["a","b"]' },
 			{ field: 'missing', published: '—', draft: '—' },
 		])
-		expect(compareRows(undefined, {}, {})).toEqual([])
+		expect(compareRows(undefined, { published: {}, merged: {} })).toEqual([])
 	})
 
 	it('reads absent values as a dash and keeps zero and false', () => {

@@ -57,10 +57,9 @@ describe('rules service', () => {
 
 	it('setRuleEnabled PATCHes the enabled flag on the rule', async () => {
 		axios.patch.mockResolvedValue({ data: { id: 'r1', enabled: false } })
-		await expect(setRuleEnabled('s', 'r1', false)).resolves.toEqual({
-			id: 'r1',
-			enabled: false,
-		})
+		await expect(
+			setRuleEnabled({ schema: 's', ruleId: 'r1' }, false),
+		).resolves.toEqual({ id: 'r1', enabled: false })
 		expect(axios.patch).toHaveBeenCalledWith(`${API}/schemas/s/rules/r1`, {
 			enabled: false,
 		})
@@ -68,9 +67,9 @@ describe('rules service', () => {
 
 	it('evaluateRule POSTs the payload to the evaluate endpoint', async () => {
 		axios.post.mockResolvedValue({ data: { matched: true } })
-		await expect(evaluateRule('s', 'r1', { object: { a: 1 } })).resolves.toEqual(
-			{ matched: true },
-		)
+		await expect(
+			evaluateRule({ schema: 's', ruleId: 'r1' }, { object: { a: 1 } }),
+		).resolves.toEqual({ matched: true })
 		expect(axios.post).toHaveBeenCalledWith(
 			`${API}/schemas/s/rules/r1/evaluate`,
 			{ object: { a: 1 } },
@@ -79,9 +78,9 @@ describe('rules service', () => {
 
 	it('replayRule POSTs the payload to the replay endpoint', async () => {
 		axios.post.mockResolvedValue({ data: { replayed: 4 } })
-		await expect(replayRule('s', 'r 2', { dryRun: true })).resolves.toEqual({
-			replayed: 4,
-		})
+		await expect(
+			replayRule({ schema: 's', ruleId: 'r 2' }, { dryRun: true }),
+		).resolves.toEqual({ replayed: 4 })
 		expect(axios.post).toHaveBeenCalledWith(
 			`${API}/schemas/s/rules/r%202/replay`,
 			{ dryRun: true },

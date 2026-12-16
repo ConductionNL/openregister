@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Search\HistoryPredicate;
 use OCA\OpenRegister\Service\Search\SearchDictionaryProvider;
 use OCA\OpenRegister\Service\Search\SearchTermParser;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\Search\SynonymCaps;
 use OCP\AppFramework\IAppContainer;
 use OCA\OpenRegister\Service\OrganisationContext;
@@ -801,7 +802,7 @@ class QueryHandler implements QueryHandlerInterface {
 	}//end renderListRows()
 
 	/**
-	 * Render the rows through renderEntities(), timed.
+	 * Render the rows through renderRows(), timed.
 	 *
 	 * @param SearchPageRun $run     The search: its query, scope and timings
 	 * @param array         $results The rows
@@ -817,7 +818,7 @@ class QueryHandler implements QueryHandlerInterface {
 	}//end renderRows()
 
 	/**
-	 * The rows through renderEntities(), with the search's extend, filter, fields, unset and scope.
+	 * The rows through renderRows(), with the search's extend, filter, fields, unset and scope.
 	 *
 	 * @param SearchPageRun $run     The search: its query and scope
 	 * @param array         $results The rows
@@ -826,12 +827,9 @@ class QueryHandler implements QueryHandlerInterface {
 	 */
 	private function renderedEntities(SearchPageRun $run, array $results): mixed {
 		$query = $run->query;
-		return $this->renderHandler->renderEntities(
+		return $this->renderHandler->renderRows(
 			entities: $results,
-			_extend: self::rowExtend(query: $query),
-			_filter: $query['_filter'] ?? null,
-			_fields: $query['_fields'] ?? null,
-			_unset: $query['_unset'] ?? null,
+			selection: RenderSelection::fromQuery(query: $query, extend: self::rowExtend(query: $query)),
 			_rbac: $run->scope['rbac'],
 			_multitenancy: $run->scope['multitenancy']
 		);
@@ -861,7 +859,7 @@ class QueryHandler implements QueryHandlerInterface {
 	}//end rowExtend()
 
 	/**
-	 * The cheap path for rows that skip renderEntities().
+	 * The cheap path for rows that skip renderRows().
 	 *
 	 * Every list row must still carry `@self.files` (one batched lookup), have
 	 * its translatable properties projected to the negotiated language, and

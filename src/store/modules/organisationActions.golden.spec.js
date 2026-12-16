@@ -28,7 +28,8 @@ const ACTIONS = {
 			active: '',
 			users: ['u'],
 		}),
-	searchOrganisations: (store) => store.searchOrganisations('  acme  ', 10, 20),
+	searchOrganisations: (store) =>
+		store.searchOrganisations('  acme  ', { limit: 10, offset: 20 }),
 	searchAllOrganisations: (store) => store.searchOrganisations(),
 	getActiveOrganisation: (store) => store.getActiveOrganisation(),
 	getOrganisation: (store) => store.getOrganisation('org-1'),

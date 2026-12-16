@@ -1,0 +1,75 @@
+<?php
+
+/**
+ * MagicSearchListingInterface: Searches objects, as a list or a page.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Db
+ * @package  OCA\OpenRegister\Db\MagicMapper
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Db\MagicMapper;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+
+/**
+ * Searches objects, as a list or a page.
+ *
+ * One role of MagicObjectSearchInterface: a caller that needs only this role types against it.
+ */
+interface MagicSearchListingInterface {
+	/**
+	 * Search objects.
+	 *
+	 * @param array $query Search query
+	 * @param string|null $_activeOrgUuid Organisation UUID
+	 * @param bool $_rbac Apply RBAC
+	 * @param bool $_multitenancy Apply multitenancy
+	 * @param array|null $ids Specific IDs
+	 * @param string|null $uses Uses filter
+	 *
+	 * @return list<ObjectEntity>|int
+	 *
+	 * @psalm-suppress                              LessSpecificImplementedReturnType
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 */
+	public function searchObjects(
+		array $query = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true, ?array $ids = null,
+		?string $uses = null
+	): array|int;
+
+	/**
+	 * Optimized paginated search that loads register/schema once and performs both search and count.
+	 *
+	 * @param array $searchQuery Query for search (with _limit, _offset).
+	 * @param array $countQuery Query for count (without pagination).
+	 * @param string|null $_activeOrgUuid Active organization UUID.
+	 * @param bool $_rbac Whether to apply RBAC.
+	 * @param bool $_multitenancy Whether to apply multitenancy.
+	 * @param array|null $ids Optional ID filter.
+	 * @param string|null $uses Optional uses filter.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 */
+	public function searchObjectsPaginated(
+		array $searchQuery = [], array $countQuery = [], ?string $_activeOrgUuid = null, bool $_rbac = true, bool $_multitenancy = true,
+		?array $ids = null, ?string $uses = null
+	): array;
+}//end interface

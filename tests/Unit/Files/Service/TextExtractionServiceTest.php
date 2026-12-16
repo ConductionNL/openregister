@@ -3760,4 +3760,24 @@ class TextExtractionServiceTest extends TestCase {
 
 		$this->assertNull($this->invokePrivate('extractEml', [$file]));
 	}
+
+	public function testExtractEmlLogsTheParseFailureWithoutPii(): void {
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(99);
+
+		$this->emlParser->method('parse')
+			->willThrowException(new \OCA\OpenRegister\Exception\EmlParseException('bad header from "Jan" <jan@example.nl>'));
+		$this->logger->expects($this->once())
+			->method('error')
+			->with(
+				$this->callback(static fn (string $message): bool => str_starts_with($message, '[TextExtractionService] EML parse failed: ') === true
+					&& str_contains($message, 'jan@example.nl') === false
+					&& str_contains($message, '"Jan"') === false),
+				$this->callback(static fn (array $context): bool => $context['fileId'] === 99
+					&& $context['mimeType'] === 'message/rfc822'
+					&& $context['exception'] === \OCA\OpenRegister\Exception\EmlParseException::class)
+			);
+
+		$this->assertNull($this->invokePrivate('extractEml', [$file]));
+	}
 }

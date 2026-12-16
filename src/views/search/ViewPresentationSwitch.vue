@@ -196,7 +196,10 @@ export default {
 			this.busy = true
 			try {
 				const created = await viewsStore.createView(
-					newViewFrom(this.view, this.presentation, this.newName),
+					newViewFrom(this.view, {
+						presentation: this.presentation,
+						name: this.newName,
+					}),
 				)
 				viewsStore.setActiveView(created)
 				this.$emit('session', null)

@@ -331,11 +331,10 @@ export default {
 			this.result = null
 			try {
 				const store = useTranslationsStore()
-				this.result = await store.bulkTranslate(
-					this.uuid,
-					this.from,
-					this.to,
-				)
+				this.result = await store.bulkTranslate(this.uuid, {
+					from: this.from,
+					to: this.to,
+				})
 				this.$emit('translated', this.result)
 			} catch (e) {
 				this.error =

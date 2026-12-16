@@ -320,7 +320,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async tryRule(payload) {
-			this.result = await evaluateRule(this.schema, this.ruleId, payload)
+			this.result = await evaluateRule({ schema: this.schema, ruleId: this.ruleId }, payload)
 			if (this.result.ok === false) {
 				this.error = this.result.error?.message || notTriedText()
 				this.result = null

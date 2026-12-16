@@ -229,13 +229,11 @@ export default {
 		 */
 		orderedSchemas() {
 			return sortSchemas(
-				filterRows(
-					schemaStore.schemaList,
-					this.activeFilters,
-					schemaFilterValue,
-				),
-				this.sortKey,
-				this.sortOrder,
+				filterRows(schemaStore.schemaList, {
+					filters: this.activeFilters,
+					read: schemaFilterValue,
+				}),
+				{ key: this.sortKey, order: this.sortOrder },
 			)
 		},
 

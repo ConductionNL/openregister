@@ -27,61 +27,10 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * whether it takes part in the free-text scan.
  *
  * The Search component owns the rules; the object store, the facet discovery and the
- * schema property validator read them through this contract.
+ * schema property validator read them through this contract. Its constants live in
+ * the two roles it extends, so a caller that needs only those names a role.
  */
-interface PropertySearchProfileInterface {
-
-	/**
-	 * The term has to equal the value.
-	 */
-	public const MATCH_EXACT = 'exact';
-
-	/**
-	 * The value has to start with the term.
-	 */
-	public const MATCH_PREFIX = 'prefix';
-
-	/**
-	 * The field is filtered by a lower and an upper bound, not by a term.
-	 */
-	public const MATCH_RANGE = 'range';
-
-	/**
-	 * Near enough counts, through pg_trgm similarity.
-	 */
-	public const MATCH_FUZZY = 'fuzzy';
-
-	/**
-	 * The term may appear anywhere in the value. The historical behaviour.
-	 */
-	public const MATCH_FULLTEXT = 'fulltext';
-
-	/**
-	 * Every match type a property may declare.
-	 *
-	 * @var string[]
-	 */
-	public const MATCH_TYPES = [
-		self::MATCH_EXACT,
-		self::MATCH_PREFIX,
-		self::MATCH_RANGE,
-		self::MATCH_FUZZY,
-		self::MATCH_FULLTEXT,
-	];
-
-	/**
-	 * Every input control a property may ask a list surface to render.
-	 *
-	 * @var string[]
-	 */
-	public const INPUT_CONTROLS = [
-		'text',
-		'select',
-		'multiselect',
-		'range',
-		'date-range',
-		'boolean',
-	];
+interface PropertySearchProfileInterface extends PropertyMatchTypesInterface, PropertyInputControlsInterface {
 
 	/**
 	 * What a property declares about being searched: its match type, input control and whether the type was declared.

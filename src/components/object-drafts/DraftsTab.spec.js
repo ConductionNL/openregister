@@ -170,8 +170,7 @@ describe('DraftsTab', () => {
 		await flushPromises()
 		expect(api.promoteDraft).toHaveBeenCalledWith(
 			{ register: 'zaken', schema: 'vergunning', id: 'v-1' },
-			'status-update',
-			false,
+			{ key: 'status-update', force: false },
 		)
 		expect(wrapper.find('[data-testid="draft-status-update"]').exists()).toBe(
 			false,
@@ -207,8 +206,7 @@ describe('DraftsTab', () => {
 		await flushPromises()
 		expect(api.promoteDraft).toHaveBeenLastCalledWith(
 			{ register: 'zaken', schema: 'vergunning', id: 'v-1' },
-			'status-update',
-			true,
+			{ key: 'status-update', force: true },
 		)
 		expect(admin.find('[data-testid="draft-status-update"]').exists()).toBe(
 			false,

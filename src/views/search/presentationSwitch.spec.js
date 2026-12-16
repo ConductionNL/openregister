@@ -95,7 +95,9 @@ describe('newViewFrom', () => {
 			description: 'd',
 			configuration: { registers: [1] },
 		}
-		expect(newViewFrom(view, calendar, ' Mijn post ')).toEqual({
+		expect(
+			newViewFrom(view, { presentation: calendar, name: ' Mijn post ' }),
+		).toEqual({
 			name: 'Mijn post',
 			description: 'd',
 			isPublic: false,

@@ -114,8 +114,10 @@ exports[`SchemaRulesTab.toggle re-reads the inventory with another rule open tha
   "log": [
     [
       "switch",
-      "reg/schema",
-      1,
+      {
+        "ruleId": 1,
+        "schema": "reg/schema",
+      },
       true,
     ],
     [
@@ -147,8 +149,10 @@ exports[`SchemaRulesTab.toggle re-reads the inventory with no rule open 1`] = `
   "log": [
     [
       "switch",
-      "reg/schema",
-      1,
+      {
+        "ruleId": 1,
+        "schema": "reg/schema",
+      },
       true,
     ],
     [
@@ -180,8 +184,10 @@ exports[`SchemaRulesTab.toggle re-reads the inventory with the switched rule ope
   "log": [
     [
       "switch",
-      "reg/schema",
-      1,
+      {
+        "ruleId": 1,
+        "schema": "reg/schema",
+      },
       true,
     ],
     [

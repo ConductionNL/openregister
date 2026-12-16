@@ -498,16 +498,7 @@ class SaveObject implements SaveObjectInterface {
 			return;
 		}
 
-		$activeOrgUuids = [];
-		try {
-			$activeOrgUuids = $this->tenancy->organisationService->getUserActiveOrganisations();
-		} catch (\Throwable $e) {
-			// No resolvable organisation means no share can be consumed, so
-			// there is nothing for this guard to refuse. The ordinary tenancy
-			// checks downstream still apply.
-			return;
-		}
-
+		$activeOrgUuids = $this->shareGuardOrganisations();
 		if ($activeOrgUuids === []) {
 			return;
 		}
@@ -530,6 +521,25 @@ class SaveObject implements SaveObjectInterface {
 			throw $refusal;
 		}//end try
 	}//end refuseSharedMasterDataWrite()
+
+	/**
+	 * The caller's active organisations, as the shared master data guard reads them.
+	 *
+	 * No resolvable organisation means no share can be consumed, so there is
+	 * nothing for the guard to refuse: an unreadable answer is an empty list.
+	 * The ordinary tenancy checks downstream still apply.
+	 *
+	 * @return array The active organisation uuids, or an empty list.
+	 *
+	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 */
+	private function shareGuardOrganisations(): array {
+		try {
+			return $this->tenancy->organisationService->getUserActiveOrganisations();
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end shareGuardOrganisations()
 
 	/**
 	 * Record one refused cross-entity write, on the audit trail and in the log.
@@ -2910,32 +2920,19 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function refuseExistingWhenInsertOnly(ObjectSaveCall $call, ObjectEntity $existingObject): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $call->uuid, 'objectId' => $existingObject->getId()];
 		if ($call->flags->failIfExists === true) {
 			$this->logger->debug(
 				message: '[SaveObject] Existing object found and failIfExists is set, refusing the write',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $call->uuid,
-					'objectId' => $existingObject->getId(),
-				]
+				context: $context
 			);
-
 			throw new ObjectExistsException(
 				message: sprintf('An object with identifier "%s" already exists.', (string)$call->uuid),
 				uuid: (string)$call->uuid
 			);
 		}
 
-		$this->logger->debug(
-			message: '[SaveObject] Existing object found, proceeding with UPDATE',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $call->uuid,
-				'objectId' => $existingObject->getId(),
-			]
-		);
+		$this->logger->debug(message: '[SaveObject] Existing object found, proceeding with UPDATE', context: $context);
 	}//end refuseExistingWhenInsertOnly()
 
 	/**
@@ -3554,11 +3551,9 @@ class SaveObject implements SaveObjectInterface {
 		$this->recordUpdateUniqueHints(call: $call, existingObject: $existingObject);
 
 		// Capture the old state BEFORE prepareObjectForUpdate modifies the entity:
-		// event dispatching needs the old status, and the data array is copied to
-		// prevent reference issues.
-		$oldObjectData = $existingObject->getObject();
-		$oldObject = clone $existingObject;
-		$oldObject->setObject($oldObjectData);
+		// event dispatching needs the old status.
+		$oldObject = self::snapshotOf(object: $existingObject);
+		$oldObjectData = $oldObject->getObject();
 
 		$preparedObject = $this->prepareUpdatedObject(call: $call, existingObject: $existingObject);
 
@@ -3582,11 +3577,7 @@ class SaveObject implements SaveObjectInterface {
 
 		// Not persisting: nothing reached storage, so for a batching caller the row changed nothing.
 		if ($call->flags->persist === false) {
-			$this->lastSaveOutcome = 'unchanged';
-			if ($this->previewing === true) {
-				$this->lastSaveOutcome = self::previewUpdateOutcome(prepared: $preparedObject->getObject(), stored: $oldObjectData);
-			}
-
+			$this->recordUnpersistedOutcome(prepared: $preparedObject, stored: $oldObjectData);
 			return $preparedObject;
 		}
 
@@ -3606,6 +3597,40 @@ class SaveObject implements SaveObjectInterface {
 
 		return $updatedObject;
 	}//end handleObjectUpdate()
+
+	/**
+	 * A copy of an object whose data array is copied too, so later changes
+	 * to the original cannot reach it through a shared reference.
+	 *
+	 * @param ObjectEntity $object The object as stored.
+	 *
+	 * @return ObjectEntity The snapshot.
+	 */
+	private static function snapshotOf(ObjectEntity $object): ObjectEntity {
+		$data = $object->getObject();
+		$snapshot = clone $object;
+		$snapshot->setObject($data);
+
+		return $snapshot;
+	}//end snapshotOf()
+
+	/**
+	 * Record the outcome of an update that was not persisted.
+	 *
+	 * Nothing reached storage, so for a batching caller the row changed
+	 * nothing; a preview compares the prepared data with what is stored.
+	 *
+	 * @param ObjectEntity         $prepared The prepared object.
+	 * @param array<string, mixed> $stored   The stored data before the update.
+	 *
+	 * @return void
+	 */
+	private function recordUnpersistedOutcome(ObjectEntity $prepared, array $stored): void {
+		$this->lastSaveOutcome = 'unchanged';
+		if ($this->previewing === true) {
+			$this->lastSaveOutcome = self::previewUpdateOutcome(prepared: $prepared->getObject(), stored: $stored);
+		}
+	}//end recordUnpersistedOutcome()
 
 	/**
 	 * Refuse to modify a destroyed or transferred object.
@@ -3743,22 +3768,11 @@ class SaveObject implements SaveObjectInterface {
 
 		// If not persisting, return the prepared object. A dry run says what the write would have been.
 		if ($call->flags->persist === false) {
-			if ($this->previewing === true) {
-				$this->lastSaveOutcome = 'created';
-			}
-
-			return $preparedObject;
+			return $this->unsavedCreation(preparedObject: $preparedObject);
 		}
 
 		// Save the object to database FIRST (so it gets an ID).
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
-		$savedEntity = $this->unifiedObjectMapper->insert(
-			entity: $preparedObject,
-			register: $call->register,
-			schema: $call->schema,
-			failIfExists: $call->flags->failIfExists
-		);
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
+		$savedEntity = $this->insertCreated(call: $call, preparedObject: $preparedObject);
 
 		// Capture the MAPPER's verdict for this row NOW: file-property processing
 		// and inverse-relation maintenance below write OTHER objects, after which
@@ -3774,13 +3788,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
 
-		// Bidirectional relations. Skipped in silent mode (cascaded sub-objects):
-		// the parent handles the relationship, and cascadeSingleObject already set
-		// the inversedBy property before saving.
-		if ($call->flags->silent === false) {
-			$this->inverseRelations()->update(saved: $savedEntity, write: new InverseRelationWrite(register: $call->register, schema: $call->schema));
-			\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INVERSE-RELATIONS');
-		}
+		$this->updateInverseRelationsOfCreated(call: $call, savedEntity: $savedEntity);
 
 		// Published last, from the verdict captured right after THIS row's insert,
 		// so the cascade and inverse-relation saves above cannot be mistaken for it.
@@ -3791,6 +3799,67 @@ class SaveObject implements SaveObjectInterface {
 
 		return $savedEntity;
 	}//end handleObjectCreation()
+
+	/**
+	 * A create that is not persisted: the prepared object, and on a dry run the outcome it would have had.
+	 *
+	 * @param ObjectEntity $preparedObject The prepared, unsaved object.
+	 *
+	 * @return ObjectEntity The same object.
+	 */
+	private function unsavedCreation(ObjectEntity $preparedObject): ObjectEntity {
+		if ($this->previewing === true) {
+			$this->lastSaveOutcome = 'created';
+		}
+
+		return $preparedObject;
+	}//end unsavedCreation()
+
+	/**
+	 * Insert a prepared new object.
+	 *
+	 * @param ObjectSaveCall $call           The save call.
+	 * @param ObjectEntity   $preparedObject The prepared object.
+	 *
+	 * @return ObjectEntity The inserted object, with its id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
+	 */
+	private function insertCreated(ObjectSaveCall $call, ObjectEntity $preparedObject): ObjectEntity {
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
+		$savedEntity = $this->unifiedObjectMapper->insert(
+			entity: $preparedObject,
+			register: $call->register,
+			schema: $call->schema,
+			failIfExists: $call->flags->failIfExists
+		);
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
+
+		return $savedEntity;
+	}//end insertCreated()
+
+	/**
+	 * Maintain the bidirectional relations of a created object.
+	 *
+	 * Skipped in silent mode (cascaded sub-objects): the parent handles the
+	 * relationship, and cascadeSingleObject already set the inversedBy property
+	 * before saving.
+	 *
+	 * @param ObjectSaveCall $call        The save call.
+	 * @param ObjectEntity   $savedEntity The created object.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
+	 */
+	private function updateInverseRelationsOfCreated(ObjectSaveCall $call, ObjectEntity $savedEntity): void {
+		if ($call->flags->silent === true) {
+			return;
+		}
+
+		$this->inverseRelations()->update(saved: $savedEntity, write: new InverseRelationWrite(register: $call->register, schema: $call->schema));
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INVERSE-RELATIONS');
+	}//end updateInverseRelationsOfCreated()
 
 	/**
 	 * A new object entity for a create, prepared and with its archival metadata, not yet persisted.

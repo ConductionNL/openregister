@@ -1128,13 +1128,12 @@ export default {
 		 * @spec exclude modal submit handler delegating to registerStore.importRegister
 		 */
 		async runImport() {
-			const result = await registerStore.importRegister(
-				this.selectedFile,
-				(status) => {
+			const result = await registerStore.importRegister(this.selectedFile, {
+				onHeartbeat: (status) => {
 					this.heartbeatStatus = status
 				},
-				this.importOptions(),
-			)
+				options: this.importOptions(),
+			})
 			const summary = result?.responseData?.summary || result?.summary || null
 			this.importSummary = summary
 			this.importResults = sheetSummaries(summary)

@@ -210,8 +210,7 @@ export default {
 		 */
 		async previewReplay() {
 			const data = await replayRule(
-				this.schema,
-				this.ruleId,
+				{ schema: this.schema, ruleId: this.ruleId },
 				this.replayPayload(),
 			)
 			if (data.ok === false) {

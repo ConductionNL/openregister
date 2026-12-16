@@ -163,7 +163,7 @@ export default {
 		 */
 		persist(changes) {
 			if (this.draft) {
-				return updateDraft(this.target, this.draft.key, changes)
+				return updateDraft(this.target, { key: this.draft.key, changes })
 			}
 			return createDraft(this.target, {
 				key: this.key.trim(),

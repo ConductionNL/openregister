@@ -183,7 +183,7 @@ function preselectedOption(organisation) {
  * @return {Promise<Array<object>>} The options
  */
 async function organisationOptionsFor(query) {
-	const results = await organisationStore.searchOrganisations(query, 20, 0)
+	const results = await organisationStore.searchOrganisations(query, { limit: 20, offset: 0 })
 	return results.map(organisationOption)
 }
 

@@ -373,7 +373,7 @@ class ObjectsControllerPresenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePresencePostRouteIsRegistered(): void {
-		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: include __DIR__.'/../../../appinfo/routes.php');
+		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$match  = array_filter(
 			$routes['routes'],
 			static fn (array $route): bool => $route['url'] === '/api/objects/{register}/{schema}/{id}/presence' && $route['verb'] === 'POST'

@@ -164,19 +164,17 @@ const OPERATOR_TESTS = new Map([
 ])
 
 /**
- * Whether one row passes one active filter.
+ * The test one active filter puts to a row.
  *
- * @param {object} row The row.
- * @param {string} paramKey The parameter key.
- * @param {Array<string>} values The filter values.
- * @param {function(object, string): unknown} valueOf Reads a field from a row.
- * @return {boolean} True when the row passes.
+ * @param {[string, Array<string>]} entry The parameter key and its filter values.
+ * @param {function(object, string): unknown} read Reads a field from a row.
+ * @return {function(object): boolean} True for a row that passes.
  * @spec openspec/specs/admin-list-views/spec.md#requirement-openregister-s-schemas-and-registers-lists-must-filter-from-their-column-headers
  */
-function rowPasses(row, paramKey, values, valueOf) {
+function filterTest([paramKey, values], read) {
 	const { field, operator } = parseKey(paramKey)
 	const passes = OPERATOR_TESTS.get(operator) || matchesAny
-	return passes(valueOf(row, field), values)
+	return (row) => passes(read(row, field), values)
 }
 
 /**
@@ -208,25 +206,29 @@ function withinBound(value, range) {
  * The rows that pass every active header filter.
  *
  * @param {Array<object>} rows The loaded rows.
- * @param {object} activeFilters The active-filter map.
- * @param {function(object, string): unknown} [valueOf] Reads a field from a row; defaults to `row[field]`.
+ * @param {{filters: object, read?: function(object, string): unknown}} criteria The active-filter map, and what reads a field from a row (defaults to `row[field]`).
  * @return {Array<object>} The rows that pass, in their original order.
  *
  * @spec openspec/specs/admin-list-views/spec.md#requirement-openregister-s-schemas-and-registers-lists-must-filter-from-their-column-headers
  */
-export function filterRows(
-	rows,
-	activeFilters,
-	valueOf = (row, field) => (row ? row[field] : undefined),
-) {
+export function filterRows(rows, { filters, read = readField }) {
 	const list = rows || []
-	const entries = activeEntries(activeFilters)
-	if (entries.length === 0) {
+	const tests = activeEntries(filters).map((entry) => filterTest(entry, read))
+	if (tests.length === 0) {
 		return [...list]
 	}
-	return list.filter((row) =>
-		entries.every(([key, values]) => rowPasses(row, key, values, valueOf)),
-	)
+	return list.filter((row) => tests.every((passes) => passes(row)))
+}
+
+/**
+ * A row's field, or undefined without a row.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field.
+ * @return {unknown} The value.
+ */
+function readField(row, field) {
+	return row ? row[field] : undefined
 }
 
 /**

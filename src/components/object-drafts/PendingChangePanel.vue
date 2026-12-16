@@ -141,11 +141,10 @@ export default {
 					const merged = await readDraft(this.target, draft.key)
 					pending.push({
 						...draft,
-						rows: compareRows(
-							draft.changedFields,
-							this.published,
+						rows: compareRows(draft.changedFields, {
+							published: this.published,
 							merged,
-						),
+						}),
 					})
 				}
 				this.pending = pending

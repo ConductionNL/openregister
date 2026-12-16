@@ -220,10 +220,9 @@ function deletedNotice(pack) {
 function deleteFailedNotice(error) {
 	return {
 		type: 'error',
-		...explainError(
-			error,
-			t('openregister', 'Could not delete the migration pack.'),
-		),
+		...explainError(error, {
+			fallback: t('openregister', 'Could not delete the migration pack.'),
+		}),
 	}
 }
 
@@ -255,11 +254,14 @@ function importedNotice({ pack, replaced }, fileName) {
 function importFailedNotice(error) {
 	return {
 		type: 'error',
-		...explainError(error, t('openregister', 'Could not import the file.'), {
-			'invalid-request': t(
-				'openregister',
-				'The file is not a migration pack. Choose a JSON file that holds one pack definition.',
-			),
+		...explainError(error, {
+			fallback: t('openregister', 'Could not import the file.'),
+			texts: {
+				'invalid-request': t(
+					'openregister',
+					'The file is not a migration pack. Choose a JSON file that holds one pack definition.',
+				),
+			},
 		}),
 	}
 }

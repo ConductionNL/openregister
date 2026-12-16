@@ -161,18 +161,17 @@ export default {
 		},
 
 		request() {
-			return addRequest(
-				this.kind,
-				this.item,
-				{
+			return addRequest(this.kind, {
+				obj: this.item,
+				form: {
 					...this.form,
 					boardId: this.board?.id,
 					stackId: this.stack?.id,
 					assignee: this.assignee?.id,
 					calendarId: this.list?.id,
 				},
-				this.mail,
-			)
+				mail: this.mail,
+			})
 		},
 	},
 

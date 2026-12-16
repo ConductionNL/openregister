@@ -82,8 +82,12 @@ describe('ObjectsTab kind of a connected item', () => {
 	})
 
 	it('names the kind in the line under the subject', () => {
-		expect(subjectLineText(1, 'Postvak in', [{ ...CASE, kind: 'Zaak' }])).toBe(
-			'1 message · Postvak in · connected to zaak #2026-4871',
-		)
+		expect(
+			subjectLineText({
+				messages: 1,
+				mailbox: 'Postvak in',
+				connected: [{ ...CASE, kind: 'Zaak' }],
+			}),
+		).toBe('1 message · Postvak in · connected to zaak #2026-4871')
 	})
 })

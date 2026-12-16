@@ -410,7 +410,10 @@ describe('organisation store requests', () => {
 			}),
 		})
 		expect(
-			await useOrganisationStore().searchOrganisations('  acme ', 10, 5),
+			await useOrganisationStore().searchOrganisations('  acme ', {
+				limit: 10,
+				offset: 5,
+			}),
 		).toEqual([{ uuid: 'o' }])
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 	})

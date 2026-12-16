@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\GraphQL;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
@@ -50,14 +50,14 @@ final class GraphQLDataServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectOperationsInterface $objectService Object service
-	 * @param SchemaCatalogInterface    $catalog       The register and schema mappers.
+	 * @param ObjectOperationsInterface      $objectService Object service
+	 * @param RegisterSchemaCatalogInterface $catalog       The register and schema mappers.
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objectService,
-		SchemaCatalogInterface $catalog,
+		RegisterSchemaCatalogInterface $catalog,
 	) {
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper   = $catalog->schemas();
