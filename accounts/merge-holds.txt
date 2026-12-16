@@ -1,3 +1,4 @@
-# PRs the pool merge held at 2026-12-16T13:56:47Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-16T14:21:37Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 planninq#1661 new red: Security (composer);
 planninq#1664 new red: Security (composer);
+planninq#1665 new red: Security (composer);

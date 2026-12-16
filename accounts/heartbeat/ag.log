@@ -931,9 +931,21 @@
 2026-12-16T13:49:48Z ag-5 end main-green-planninq planninq#1666 newman fixture paths
 2026-12-16T13:51:30Z ag-5 idle (remaining free lanes just worked by ag-4/ag-8; ended early)
 2026-12-16T13:54:53Z ag-6 start
+2026-12-16T14:17:21Z ag-6 end main-green-pipelinq pipelinq#5326 gate-14 fix
 2026-12-16T14:02:00Z ag-7 start
 2026-12-16T14:03:09Z ag-7 end coordinator withdrawn .github#1085/#1086 (merge order), READY thematiq#3503
 2026-12-16T14:08:56Z ag-7 end ci-trim-apps 20 PRs opened, non-draft
 2026-12-16T14:12:42Z ag-7 end merge-c no conflicting PRs, 4 close candidates
 2026-12-16T14:10:56Z ag-8 start
+2026-12-16T14:15:01Z ag-7 end merge-a merged 0, 8 majors parked
 2026-12-16T14:14:46Z ag-8 end merge-b none conflicting, all checks running
+2026-12-16T14:19:59Z ag-7 end main-green-humaniq humaniq#1587 READY
+2026-12-16T14:18:16Z ag-6 end main-green-integriq read-only, no fresh run
+2026-12-16T14:20:08Z ag-1 start
+2026-12-16T14:21:54Z ag-7 end measure 2026-12-16 done
+2026-12-16T14:20:37Z ag-1 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-16T14:21:34Z ag-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (main-wide symfony/cache advisory, lane fix-symfony-cache-1216 owns it)
+2026-12-16T14:29:30Z ag-7 end main-green-dossiq dossiq#10022 READY
+2026-12-16T14:27:00Z ag-2 start
+2026-12-16T14:28:48Z ag-2 end main-green-portaliq portaliq#4651 format fix
+2026-12-16T14:35:00Z ag-3 start

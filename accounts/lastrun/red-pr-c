@@ -1,1 +1,1 @@
-2026-12-16T13:39:21Z jc-3 holds already handled/stale: decidiq#2801 and versioniq#659 closed, decidiq#3036 and opencatalogi#3744 have no failing checks now (CI pending), shillinq#3884 clean, planninq#1661 only packagist advisory-feed timeout (infra); fixed 0 closed 0 withdrawn 0
+2026-12-16T14:21:34Z ag-1 red-pr-c holds are planninq#1661/1664/1665 red on Security (composer): new symfony/cache advisory (CVE-2026-149635/149637, v7.4.27 in dev lock), also on main, owned by lane fix-symfony-cache-1216; nothing to fix in PRs
