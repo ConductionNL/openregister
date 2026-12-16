@@ -1,1 +1,1 @@
-2026-12-16T04:23:44Z ag-4 end cov-pw-versioniq 13 scenarios, uncovered 169->156 (PRs 1110-1112 merged into feature/test-coverage)
+2026-12-16T14:48:16Z ag-1 cov-pw-versioniq 5 PRs merged into feature/test-coverage (versioniq#1128-#1132): discovery github switch, similar-name hint, free-instance tabs + read-only command checks, first sweep announces nothing, 90-day EOL warning; ~7 scenarios, all mutation-checked
