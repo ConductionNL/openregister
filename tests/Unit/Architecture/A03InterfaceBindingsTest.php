@@ -23,7 +23,8 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicRbacPredicateInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicOrganisationBoundaryInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
@@ -81,7 +82,8 @@ final class A03InterfaceBindingsTest extends TestCase {
 	 * @var list<class-string>
 	 */
 	private const ROLES = [
-		MagicAccessPredicateInterface::class,
+		MagicRbacPredicateInterface::class,
+		MagicOrganisationBoundaryInterface::class,
 		MagicColumnDriftInterface::class,
 		MagicFolderLookupInterface::class,
 		MagicIdentifierLookupInterface::class,

@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicAccessPredicateInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicRbacPredicateInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicOrganisationBoundaryInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableReaderInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
@@ -115,6 +117,8 @@ final class DbRegistrar {
 		SchemaRunMapperInterface::class => SchemaRunMapper::class,
 		SchemaRunStoreInterface::class => SchemaRunMapper::class,
 		MagicAccessPredicateInterface::class => MagicMapper::class,
+		MagicRbacPredicateInterface::class => MagicMapper::class,
+		MagicOrganisationBoundaryInterface::class => MagicMapper::class,
 		MagicColumnDriftInterface::class => MagicMapper::class,
 		MagicCrossTableReaderInterface::class => MagicMapper::class,
 		MagicFolderLookupInterface::class => MagicMapper::class,
