@@ -1,1 +1,1 @@
-2026-12-16T05:10:18Z nextcloud-vue#3594 (items 4 and 6) merge; items 1-3,5,7 still need a render stack: 2 title under toggle, 3 support dialog CSS, 5 toolbar wrap, 7 commonground dark header band (portaliq site-theme.css header uses tokens not in dark file, measure first)
+2026-12-16T07:42:23Z render stack for items 2 (title under nav toggle), 3 (CnSupportDialog), 5 (toolbar wrap), 7 (commonground dark header band); pin bumps pipelinq#5307 dossiq#10013 stackiq#2789 portaliq#4644 launchpad#4435 await merge + laptop sweep
