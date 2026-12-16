@@ -949,3 +949,7 @@
 2026-12-16T14:27:00Z ag-2 start
 2026-12-16T14:28:48Z ag-2 end main-green-portaliq portaliq#4651 format fix
 2026-12-16T14:41:56Z ag-7 end port-stale-or-prs #16370 merged up, Architecture compare unfinished
+2026-12-16T14:35:00Z ag-3 start
+2026-12-16T14:40:54Z ag-4 start
+2026-12-16T14:41:27Z ag-4 end env-portal-overview-r4 waiting on laptop render only
+2026-12-16T14:41:49Z ag-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
