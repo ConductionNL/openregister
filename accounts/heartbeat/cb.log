@@ -1594,4 +1594,26 @@
 2026-12-16T00:32:33Z cb-1 idle
 2026-12-16T00:38:53Z cb-8 end main-green-opencatalogi opencatalogi#3769 MERGE PLEASE, Hydra floor reds recorded
 2026-12-16T00:38:40Z cb-2 start
+2026-12-16T00:57:49Z cb-2 end env-core-apps-conformance files sort-button fix pushed 5ac5f0f, 3 findings left, no PR yet
 2026-12-16T00:40:33Z cb-8 end merge-c VERIFIED humaniq#1576 #1577
+2026-12-16T00:46:02Z cb-3 start
+2026-12-16T00:46:55Z cb-3 end ovf-n1 investigated pipelinq quote-lock item: needs nextcloud-vue change, no PR
+2026-12-16T00:52:52Z cb-4 start
+2026-12-16T00:53:58Z cb-7 end thin-kernel-interfaces merged #16251 #16256 #16263
+2026-12-16T00:59:56Z cb-5 start
+2026-12-16T01:00:23Z cb-5 end dossiq-d1 dossiq repo not reachable from this session scope; no code
+2026-12-16T01:18:17Z cb-5 end cov-pw-openregister-2 search-trail-page spec (4 zoeken-filteren scenarios, mutation-checked) merged to feature/test-coverage via #16274; gate-19 covered 1027->1031. Finding: search trail row Delete opens an unregistered deleteSearchTrail dialog (does nothing). Next: more zoeken-filteren UI scenarios (index switch, facets), stack recipe: PW_BROWSERS_PATH=/opt/pw-browsers, symlink chromium-1255->1243, OPENREGISTER_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 PLAYWRIGHT_BASE_URL=http://localhost:8080, composer-cloud.sh ok, build 2min
+2026-12-16T01:01:05Z cb-4 end cov-newman-1 2 openregister depth collections merged (58 assertions)
+2026-12-16T01:06:59Z cb-6 start
+2026-12-16T01:20:50Z cb-6 end env-core-apps-conformance app-menu a11y fixed c7fda4f; tables-rows + calendar left
+2026-12-16T01:13:57Z cb-7 start
+2026-12-16T01:20:50Z cb-8 start
+2026-12-16T01:27:54Z cb-7 end main-green-decidiq decidiq#3060 MERGE PLEASE, PHPUnit green locally with open PRs
+2026-12-16T01:31:49Z cb-1 start
+2026-12-16T01:53:43Z cb-1 end cov-pw-openregister-2 6 search-trail scenarios merged (#16284 #16289 #16295 #16297)
+2026-12-16T01:38:45Z cb-2 start
+2026-12-16T01:39:15Z cb-2 end cov-newman-2 no work done: apps mined, stack not built (week 91%)
+2026-12-16T01:41:03Z cb-7 end modularity-builder-b3 Y09 slice 1 merged #16286
+2026-12-16T01:46:00Z cb-3 start
+2026-12-16T01:46:57Z cb-3 end cov-pw-planninq spec fix pushed to branch, no stack built
+2026-12-16T01:52:48Z cb-4 start

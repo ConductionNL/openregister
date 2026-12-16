@@ -1,1 +1,1 @@
-2026-12-15T20:48:54Z ag-5 end-lane main-green-larpinq no code change: all open reds already have PRs (#1335-#1342) awaiting merge; Newman remaining = setup user create 1283>1200ms + 3 OR object routes, likely cleared by .github#1065
+2026-12-16T01:16:36Z ag-8 merged main into larpinq#1337-#1342 (drops the stale schema-l10n red); #1335 landable under the 17:02 rule

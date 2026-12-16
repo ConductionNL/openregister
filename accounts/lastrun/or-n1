@@ -1,1 +1,2 @@
-2026-12-15T22:39:10Z cb-2 checked: #16008 still open, no slice
+2026-12-16T01:35:09Z jc-8 #1904 slice openregister#16281 (4 save-path 403 refusals, 37 catalogues); more save/listener messages remain (see PR body)
+2026-12-16T01:19:01Z cc-7 nothing free: batch 23/24 live checks all resolved (#2942 #2094 closed, #774 fixed by #14386 awaiting reporter close, #1922/#2722/#3670/#976/#1472/#2714 landed or closed earlier); only #16008 awaits merge. No code.

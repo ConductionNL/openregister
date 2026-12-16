@@ -1,1 +1,1 @@
-2026-12-15T22:35:29Z cb-1 not worked: issue batches carry many or-issues leases, no clean free batch found without a full triage
+2026-12-16T01:18:25Z cc-7 checked: pipelinq sent-quote lock IS implemented (nextcloud-vue CnObjectListWidget editableWhen/lockedNote hides Add + addActions, tests in CnObjectListWidgetEditableWhen.spec.js, present in pinned 2.312.0-dev.126; 82-quotes.json gates on status=draft); cb-3 00:46Z note was wrong. Other prompt items done earlier (#5069 #5126 #5127). Nothing free, no PR.

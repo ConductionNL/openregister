@@ -1,1 +1,1 @@
-2026-12-15T22:37:38Z cc-4 env-core-apps-conformance bubble-text contrast fixed, 19->9 failing pages on conduction-new, pushed 477029d, no PR yet
+2026-12-16T01:20:50Z cb-6 core-apps: chrome-app-menu now clean (c7fda4f pushed: popover dialog, plain links; vitest 3687 pass); full local run conduction-new: 38 pass, left: tables-rows covered row-menu button under sticky thead (27 of 28 stock), calendar-week/event time out on php -S sandbox; nextcloud-releases apps fetch OK via github.com release URLs, no router in ~/q so a custom php -S router was used; no PR yet

@@ -1,1 +1,1 @@
-2026-12-15T22:43:37Z cb-7 8 PRs #3049-#3057 (full-server 46E+24F -> 0E+2F); Quorum analysed, not fixed
+2026-12-16T01:27:54Z cb-7 opened decidiq#3060 (QuorumDeclarativeTest); full PHPUnit green locally with all open PRs; waiting on merges
