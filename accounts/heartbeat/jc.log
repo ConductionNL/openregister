@@ -418,3 +418,5 @@
 2026-12-16T14:00:04Z jc-5 end env-sweep-shared-r1 nextcloud-vue#3598 opened
 2026-12-16T13:58:18Z jc-6 start
 2026-12-16T13:59:58Z jc-4 end env-green-thematiq-phpunit waiting on thematiq#3497
+2026-12-16T14:00:44Z jc-5 red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-16T14:00:44Z jc-5 idle (rest: main-green wait on main runs, no other free lane)
