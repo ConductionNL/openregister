@@ -143,6 +143,14 @@ use Throwable;
 class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInterface {
 
 	/**
+	 * The log line for an anonymous caller refused, with how to admit it.
+	 *
+	 * @var string
+	 */
+	private const ANONYMOUS_REFUSAL_HINT = '[PermissionHandler] Anonymous caller refused: to admit it, add the `public` group to the'
+		. ' schema\'s authorization for this verb';
+
+	/**
 	 * The verbs that change a stored object, refused on shipped configuration read from another organisation.
 	 *
 	 * Unlock is not among them: whoever holds a lock can always release it.
@@ -1557,29 +1565,38 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return;
 		}
 
-		$declared = is_array($authorization) === true && $authorization !== [];
 		$cause    = self::anonymousRefusalCause(authorization: $authorization, action: $check->action);
-
 		$schemaId = (string) $check->schema->getId();
 		if ($evaluator->firstRefusal(plane: 'object', entityType: 'schema:' . $schemaId, action: $check->action, cause: $cause) === false) {
 			return;
 		}
 
+		$this->logAnonymousRefusal(check: $check, facts: ['cause' => $cause, 'failClosedWrite' => $failClosedWrite]);
+	}//end recordAnonymousRefusal()
+
+	/**
+	 * Log the first refusal of an anonymous caller, with how to admit it.
+	 *
+	 * @param PermissionCheck                             $check The refused check.
+	 * @param array{cause: string, failClosedWrite: bool} $facts The refusal cause and whether a write failed closed.
+	 *
+	 * @return void
+	 */
+	private function logAnonymousRefusal(PermissionCheck $check, array $facts): void {
 		$this->data->logger->info(
-			message: '[PermissionHandler] Anonymous caller refused: to admit it, add the `public` group to the'
-				. ' schema\'s authorization for this verb',
+			message: self::ANONYMOUS_REFUSAL_HINT,
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'plane' => 'object',
-				'schemaId' => $schemaId,
+				'schemaId' => (string) $check->schema->getId(),
 				'action' => $check->action,
-				'cause' => $cause,
-				'authorizationDeclared' => $declared,
-				'failClosedWrite' => $failClosedWrite,
+				'cause' => $facts['cause'],
+				'authorizationDeclared' => is_array($check->authorization) === true && $check->authorization !== [],
+				'failClosedWrite' => $facts['failClosedWrite'],
 			]
 		);
-	}//end recordAnonymousRefusal()
+	}//end logAnonymousRefusal()
 
 	/**
 	 * Why an anonymous caller was refused: a rule for the verb that did not admit it,
@@ -1619,19 +1636,30 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return;
 		}
 
+		$this->logDefaultRefusal(check: $check);
+	}//end recordDefaultRefusal()
+
+	/**
+	 * Log the first refusal of a schema by the absent-authorization default.
+	 *
+	 * @param PermissionCheck $check The refused check.
+	 *
+	 * @return void
+	 */
+	private function logDefaultRefusal(PermissionCheck $check): void {
 		$this->data->logger->info(
 			message: '[PermissionHandler] ' . AuthorizationRuleEvaluator::ABSENT_DEFAULT_REFUSAL,
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'plane' => 'object',
-				'schemaId' => $schemaId,
+				'schemaId' => (string) $check->schema->getId(),
 				'schema' => $check->schema->getSlug(),
 				'action' => $check->action,
 				'cause' => 'absent-default',
 			]
 		);
-	}//end recordDefaultRefusal()
+	}//end logDefaultRefusal()
 
 	/**
 	 * Whether the `public` group grants the action to a caller who is not a known user.
@@ -2106,23 +2134,32 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function logRefusal(PermissionCheck $check): void {
-		[$rule, $reason] = self::refusalRule(check: $check);
-
 		$this->data->logger->info(
 			message: '[PermissionHandler] Action refused; the rule that decided it is named below',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'schemaId' => $check->schema->getId(),
-				'objectUuid' => $check->object?->getUuid(),
-				'action' => $check->action,
-				'userId' => $check->userId,
-				'principals' => $check->userGroups,
-				'rule' => $rule,
-				'reason' => $reason,
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__] + self::refusalContext(check: $check)
 		);
 	}//end logRefusal()
+
+	/**
+	 * The log context of a refusal: who asked what of which schema and object, and the rule that refused it.
+	 *
+	 * @param PermissionCheck $check The refused check.
+	 *
+	 * @return array<string, mixed> The context, without file and line.
+	 */
+	private static function refusalContext(PermissionCheck $check): array {
+		[$rule, $reason] = self::refusalRule(check: $check);
+
+		return [
+			'schemaId' => $check->schema->getId(),
+			'objectUuid' => $check->object?->getUuid(),
+			'action' => $check->action,
+			'userId' => $check->userId,
+			'principals' => $check->userGroups,
+			'rule' => $rule,
+			'reason' => $reason,
+		];
+	}//end refusalContext()
 
 	/**
 	 * The rule a refusal names, and why: the verb's entry list, or null when no block names the verb.
@@ -3640,17 +3677,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		$this->warnedDeprecations[$action] = true;
-		$messageParts = [
-			'[PermissionHandler] DEPRECATION: schema without an authorization block grants ',
-			$action,
-			' to any authenticated user. Set the IAppConfig flag ',
-			self::APP_ID,
-			':',
-			self::CONFIG_ENFORCE_DEFAULT_CLOSED,
-			' to true to require an explicit authorization block (or set `"public": true` on the schema to keep open writes).',
-		];
 		$this->data->logger->warning(
-			message: implode('', $messageParts),
+			message: self::defaultOpenDeprecationMessage(action: $action),
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
@@ -3659,6 +3687,28 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			]
 		);
 	}//end logDefaultOpenDeprecation()
+
+	/**
+	 * The deprecation warning for a schema without an authorization block that still grants an action.
+	 *
+	 * @param string $action The granted action.
+	 *
+	 * @return string The warning text.
+	 */
+	private static function defaultOpenDeprecationMessage(string $action): string {
+		return implode(
+			'',
+			[
+				'[PermissionHandler] DEPRECATION: schema without an authorization block grants ',
+				$action,
+				' to any authenticated user. Set the IAppConfig flag ',
+				self::APP_ID,
+				':',
+				self::CONFIG_ENFORCE_DEFAULT_CLOSED,
+				' to true to require an explicit authorization block (or set `"public": true` on the schema to keep open writes).',
+			]
+		);
+	}//end defaultOpenDeprecationMessage()
 
 	/**
 	 * Get all groups that have permission for a specific action
