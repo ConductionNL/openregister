@@ -1,5 +1,2 @@
-<<<<<<< HEAD
-2026-12-16T07:50:14Z cc-3 released: jc-4 is actively building client-admin-handover (keepiq#2279-2281) on the same lane; no overlap taken. cc week at 97% so no stack lane started
-=======
-2026-12-16T08:36:37Z jc-7 merged main into keepiq#2281 (03b34287; tasks.md conflict after #2280 landed, kept #2281's 1.4 text and main's 1.5). Next for client-admin-handover 1.4: People-area admin section for the deposit folder per client on GET/PUT /api/admin/handover-deposit-folders (stack on #2281; client list via handover organisations needs handover staff, team folders via /api/v1/team-folders are per user, so keep a text fallback; new strings need all 37 catalogues for test:l10n parity). Not started this run (time).
->>>>>>> 8a24eee2233b85a24263c0ce44d02d65d2e6337c
+2026-12-16T08:56:02Z jc-5 checked: remaining client-admin-handover items need stack/portaliq/stackiq; no PR
+2026-12-16T08:55:55Z ag-6 no-build

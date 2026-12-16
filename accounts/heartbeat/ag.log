@@ -769,5 +769,21 @@
 2026-12-16T08:39:49Z ag-8 end integriq-d1 nothing free; run end
 2026-12-16T08:40:47Z ag-4 start
 2026-12-16T08:41:36Z ag-4 end ovf-n1 nothing free
+2026-12-16T08:50:15Z ag-4 end cov-pw-pipelinq-3 stack built, request-list-filters unverifiable on sqlite, no PR
 2026-12-16T08:42:49Z ag-3 start
 2026-12-16T09:24:38Z ag-3 end env-core-apps-conformance guest pages conduction-new green, #3493 draft (budget red, other sets open)
+2026-12-16T08:57:44Z ag-7 end port-stale-or-prs openregister#16366 READY (1 of 3)
+2026-12-16T08:48:01Z ag-5 start
+2026-12-16T08:48:21Z ag-5 idle
+2026-12-16T08:54:53Z ag-6 start
+2026-12-16T08:55:55Z ag-6 end build-keepiq nothing buildable in-run
+2026-12-16T09:19:10Z ag-6 end cov-pw-shillinq-3 shillinq#3998 merged, 1 scenario (treasury position 90 days)
+2026-12-16T09:02:14Z ag-7 start
+2026-12-16T09:05:18Z ag-7 end env-green-launchpad-frontend fix-forward for #4378 opened as launchpad#4436 (holdsFor quiet window at 5 negative asserts; stub mutation check fails late read, passes quiet)
+2026-12-16T09:06:09Z ag-7 end coordinator nextcloud-vue release dispatched for #3245; DECIDED #13820 close-after-port and no idling while cov lanes free
+2026-12-16T09:09:14Z ag-8 start
+2026-12-16T09:12:32Z ag-8 end merge-c VERIFIED decidiq#3059 conflict resolved
+2026-12-16T09:17:16Z ag-8 end main-green-keepiq keepiq#2283 opened, #2243 refreshed
+2026-12-16T09:19:01Z ag-7 end merge-a VERIFIED hermiq#2378 nextcloud-vue#3095, READY hermiq#2439, CI started on 3 OR PRs, closed 8 superseded PRs
+2026-12-16T09:20:06Z ag-1 start
+2026-12-16T09:20:37Z ag-1 end ovf-n1 nothing free
