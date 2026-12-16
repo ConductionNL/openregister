@@ -1,1 +1,1 @@
-2026-12-16T07:47:32Z jc-4 keepiq#2280 client-admin-handover 1.5 form (env-login type, 7-day cap, forced confirmation, 36 locales)
+2026-12-16T07:49:31Z jc-4 keepiq#2280 (1.5 form) + keepiq#2281 (1.4 deposit-folder admin endpoint); left: admin page for the folder picker, 1.5 Playwright, reveal itemType, stackiq client
