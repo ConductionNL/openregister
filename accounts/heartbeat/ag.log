@@ -587,3 +587,16 @@
 2026-12-16T02:41:02Z ag-4 start
 2026-12-16T02:41:13Z ag-4 idle (all non-stack lanes waiting <2h on merges/review; stack/coverage lanes blocked: ag env download.nextcloud.com 403)
 2026-12-16T02:42:32Z ag-8 end unit-lane-u03-complexity PR 16308 merged
+2026-12-16T02:43:15Z ag-8 end unit-lane-u12-interfacing no PR (scan only, next targets in lastrun)
+2026-12-16T02:43:15Z ag-8 run end: merge-a (VERIFIED openregister#16273 #16281, #15977 conflict resolved), u09 PR 16306, u03 PR 16308
+2026-12-16T02:48:03Z ag-5 start
+2026-12-16T02:50:20Z ag-7 end main-green-dossiq #10004 psalm fix
+2026-12-16T02:54:55Z ag-6 start
+<<<<<<< HEAD
+2026-12-16T02:56:17Z ag-6 end env-sweep-shared-r1 no code, item 7 already on thematiq main, rest needs render stack
+=======
+2026-12-16T02:56:17Z ag-2 end cov-pw-shillinq finding only (REQ-BFX-004 feed status line missing), no PR
+>>>>>>> 653295fb0d74b238efb63f0a0d9018654067befc
+2026-12-16T03:00:22Z ag-6 env-install ok (nextcloud-34 present; download.nextcloud.com and api.launchpad.net refused by proxy), ending
+2026-12-16T03:01:34Z ag-7 start
+2026-12-16T03:03:06Z ag-7 end coordinator pool-merge bare-ref fix, no questions
