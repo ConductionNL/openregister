@@ -1,1 +1,1 @@
-2026-12-16T00:41:51Z jc-8 released untouched (picked at the end of a run, no time for a PHP slice); feature/refactoring candidates with few callers: MagicSearchHandler::patternForMatchType (3, private, 3 callers), SchemaMapper::slugMatches/findByFormerSlug (3, private)
+2026-12-16T00:47:49Z cc-8 PR 16258 merged to feature/refactoring: ConnectionHealthReportBuilder::attentionRow 6 -> 1 params; ExportAuditRecorder::recordCompleted/recordRefused (7/6) can go to recordCompletion/recordRefusal but ~10 mock tests need rewriting
