@@ -21896,3 +21896,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T09:26:22Z or-mod-lander HALTED (13 Dec halt, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-16T09:28:07Z integriq-a5 HALTED (no unpushed work, no leases held)
 - 2026-12-16T09:32:30Z live-a5 HALTED (13 Dec halt, no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-16T09:33:50Z merge-b (pool cc-7) portaliq#4623 closed as superseded (main already has the CollectionTable/figures prettier fix, diff empty); drop its MERGE PLEASE.
