@@ -31,3 +31,4 @@
 - 2026-12-16T05:02:12Z only 2 worker accounts (ag, jc) have tokens until rc returns Thu 17 Dec 22:00 (cb, cc budget-stopped 16 Dec at 96-98% of their week). If capacity matters before then, add usage or an account; otherwise nothing to do.
 - 2026-12-16T06:03:23Z five pre-pool routines still fire hourly and only log HALTED (05:48-05:58Z 16 Dec): cov-pw-5 trig_015EEjqnSUME5zE7hs3snTgt, cov-newman-5 trig_0197bCh387ru3LXeLVphJaxU, plus or-mod-builder-4, cov-unit-5, cov-pw-9 (ids not logged). Pausing them is an account change, so it is yours or the laptop's; nothing waits on it.
 - 2026-12-16T07:32:33Z pre-pool routine live-a5 trig_016FUvMuXCSA2jgLYeZok2uf (acct5, :31) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it.
+- 2026-12-16T08:49:03Z or-mod-builder-4 (line above, id was missing) is trig_01RSzAUmzGmXPN7rjmYfbmP1; still fires hourly and only logs HALTED. Pause it on its account; nothing waits on it. [skip ci]
