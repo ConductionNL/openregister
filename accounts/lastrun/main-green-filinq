@@ -1,1 +1,1 @@
-2026-12-16T11:54:23Z jc-4 filinq#2914 (non-draft): phpmd StaticAccess via MissingRecord -> trait, 78 -> 61 findings; left: Coupling 20, ExcessiveClassComplexity 12, other StaticAccess, id()/of() names
+2026-12-16T15:02:15Z jc-6 filinq main-green: no new work; 4 fix PRs (#2909-#2912, #2914) already open and in CI, remaining main reds (phpmd coupling/complexity, newman budget, phpunit, hydra gates) need a full stack/refactor and per-PR runs first

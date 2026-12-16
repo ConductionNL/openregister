@@ -65,3 +65,7 @@ GO CALENDAR (coordinator, 16 Dec): design-system#1546 MERGED (c3b0df28), 10 Cale
 GO NOTES (coordinator, 16 Dec): design-system#1548 MERGED, 8 Notes boards light+dark axe clean (only inline sentence links under 24 px), build map NotesApp.buildmap.md, Notes 6.1 on NC 35. Build after Calendar, same rules.
 
 GO TABLES (coordinator, 16 Dec): design-system#1550 MERGED, 8 Tables boards light+dark axe clean, build map TablesApp.buildmap.md. Build after Notes, same rules.
+
+GO DECK (coordinator, 16 Dec): design-system#1551 MERGED, 8 Deck boards light+dark axe clean, build map DeckApp.buildmap.md (Deck 1.19 / NC 35). Build after Tables, same rules.
+
+GO CONTACTS (coordinator, 16 Dec): design-system#1552 MERGED, 8 Contacts boards light+dark axe clean, build map ContactsApp.buildmap.md (Contacts 8.10 / NC 35). Build after Deck, same rules.

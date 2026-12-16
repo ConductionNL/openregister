@@ -426,5 +426,9 @@
 2026-12-16T14:19:56Z jc-6 end cov-pw-dossiq-2 no tests landed (spec drift), second pass
 2026-12-16T14:19:59Z jc-8 end LOGIN-HEXWAVE design-system#1547 board for review, waiting on Ruben
 2026-12-16T14:33:56Z jc-2 start
+2026-12-16T15:00:03Z jc-2 end env-core-apps-conformance thematiq#3512 draft (Talk sheet), pixel diff pending
 2026-12-16T14:44:55Z jc-7 end design-wcag-boards-r1 design-system#1549 (draft): all 66 non-classic boards axe clean + 0 targets<24px, npm run check:wcag added; next: dark twins for the 66 boards on branch feature/conduction-wcag-r1
 2026-12-16T14:50:04Z jc-8 end or-phpunit-failures openregister#16379, 5 test groups fixed; LOGIN-HEXWAVE design-system#1547 awaits review (identity-worker deploy still queued at 2026-12-16T14:50:04Z)
+2026-12-16T15:09:07Z jc-7 start
+2026-12-16T15:10:45Z jc-7 end coordinator #1086 drafted, 3 decisions
+2026-12-16T15:15:21Z jc-8 start
