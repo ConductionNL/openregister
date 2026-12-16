@@ -1,1 +1,1 @@
-2026-12-16T18:48:41Z buildiq#2479 CI queued on runners (b61a72c), no red so far
+2026-12-16T21:28:12Z buildiq#2481 PR waits on CI (Docker Hub outage may hold it); gate-14 needs hydra-gates fix
