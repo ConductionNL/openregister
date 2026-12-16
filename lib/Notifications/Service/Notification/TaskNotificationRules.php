@@ -57,7 +57,7 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	 * The payload fields TaskObjectAdapter publishes, typed for the dialect
 	 * validator so a `kind: field` recipient can only name a real field.
 	 *
-	 * @var array<string, array<string, string>>
+	 * @var array<string, array<string, string|array<string, string>>>
 	 */
 	private const PAYLOAD_PROPERTIES = [
 		'taskUuid' => ['type' => 'string'],
@@ -284,7 +284,7 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	/**
 	 * The payload fields a rule may address, as schema properties.
 	 *
-	 * @return array<string, array<string, string>> Property name => JSON-schema fragment.
+	 * @return array<string, array<string, string|array<string, string>>> Property name => JSON-schema fragment.
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
