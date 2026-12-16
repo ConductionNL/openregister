@@ -1,1 +1,1 @@
-2026-12-16T13:38:00Z ag-1 psalm: versioniq#1125 (216->190 on main alone) and #1126 (InstallerService 3 small errors), both non-draft; left: InstallerService shape errors (171/180/525/551/566), AdvisoryService 11, AvailabilityService 6, NextcloudAdvisoryFeed 5, InventoryBuilder/ManifestBuilder shape params, ChangelogController status int; #1117 and #1124 conflict in NcscCorrelation.php
+2026-12-16T13:51:24Z jc-7 resolved the #1117/#1124 NcscCorrelation conflict by carrying #1117 in #1124 (d172336d); remaining psalm list as in ag-1's 13:38Z line
