@@ -1166,4 +1166,5 @@
 2026-12-16T22:13:24Z ag-8 end ovf-n1 archived 7 finished changes: launchpad#4450 stackiq#2806 thematiq#3525 shillinq#4008 nextcloud-vue#3602 (non-draft, docs only)
 2026-12-16T22:14:30Z ag-7 end build-learniq done (only release-blocked removal left)
 2026-12-16T22:15:07Z ag-7 end build-portaliq QUESTION for coordinator, nothing buildable
+2026-12-16T22:16:33Z ag-7 end integriq-n1 list re-checked, batches 1-6 fixed on main
 2026-12-16T22:16:07Z ag-6 idle after 2 lanes (no free buildable lane; main-green-shillinq remainder is gate-23/26/66/119, large)
