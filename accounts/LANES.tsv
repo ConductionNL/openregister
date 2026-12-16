@@ -314,3 +314,6 @@ vng-d5	1	app-lanes/prompts/vng-d5.md	LANE=vng-d5	opus
 vng-d2	1	app-lanes/prompts/vng-d2.md	LANE=vng-d2	opus
 vng-d6	1	app-lanes/prompts/vng-d6.md	LANE=vng-d6	opus
 ci-ncvue	2	app-lanes/prompts/ci-ncvue.md	LANE=ci-ncvue	any
+build-core-a	0	app-lanes/prompts/build-core-a.md	LANE=build-core-a	any
+build-core-b	0	app-lanes/prompts/build-core-b.md	LANE=build-core-b	any
+build-core-c	0	app-lanes/prompts/build-core-c.md	LANE=build-core-c	any
