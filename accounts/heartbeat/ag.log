@@ -1187,3 +1187,4 @@
 2026-12-16T22:43:44Z ag-8 end motion-engine goldens re-recorded on thematiq#3524 (8a0bac6e)
 2026-12-16T22:43:44Z ag-8 run end: red-pr-a (nothing held), ovf-n1 (5 archive PRs), main-green-opencatalogi (#3781), main-green-keepiq (#2292), motion-engine (#3524 goldens)
 2026-12-16T22:48:00Z ag-5 start
+2026-12-16T22:48:45Z ag-5 end build-core-a blocked: download.nextcloud.com refused by proxy, ENV-INSTALL fails
