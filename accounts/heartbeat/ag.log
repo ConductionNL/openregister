@@ -765,3 +765,13 @@
 2026-12-16T08:28:36Z ag-2 end main-green-learniq waiting on run 49751863673
 2026-12-16T08:30:56Z ag-7 end main-green-pipelinq pipelinq#5308 READY
 2026-12-16T08:30:46Z ag-2 idle: main-green lanes wait on queued main runs, build lanes gated or taken (jc-4 on keepiq), overview-r4 needs laptop render; filed decidiq#3063
+2026-12-16T08:38:58Z ag-8 end merge-b verified 9 PRs, closed stackiq#2733
+2026-12-16T08:39:49Z ag-8 end integriq-d1 nothing free; run end
+2026-12-16T08:40:47Z ag-4 start
+2026-12-16T08:41:36Z ag-4 end ovf-n1 nothing free
+2026-12-16T08:50:15Z ag-4 end cov-pw-pipelinq-3 stack built, request-list-filters unverifiable on sqlite, no PR
+2026-12-16T08:42:49Z ag-3 start
+2026-12-16T08:48:01Z ag-5 start
+2026-12-16T08:48:21Z ag-5 idle
+2026-12-16T08:54:53Z ag-6 start
+2026-12-16T08:55:55Z ag-6 end build-keepiq nothing buildable in-run

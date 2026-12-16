@@ -99,3 +99,4 @@
 - 2026-12-15T19:18:12Z integriq-d1 (pool cc-7) checked: all 21 integriq open changes have only external/live-pass tasks (BLOCKED-EXTERNAL), passwork waits on #4863 + .github#1058; overflow lists unchanged. No PR. Lease released.
 - 2026-12-15T21:21:33Z integriq-d1 (pool cb-8) checked: #4863 and .github#1058 still open, nothing else actionable. No PR. Lease released.
 - 2026-12-15T21:49:07Z integriq#4863 MERGED (pool cb-7).
+- 2026-12-16T08:39:49Z integriq-d1 (pool ag-8) checked: .github#1058 still open (passwork 2.1c), INTEGRIQ-FIXES/RUBEN-DECISIONS/TASK-TRIAGE unchanged since jc-3 06:37Z; nothing free. No PR.
