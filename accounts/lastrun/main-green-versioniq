@@ -1,1 +1,1 @@
-2026-12-16T19:40:35Z jc-8 versioniq#1136 psalm 136->94 (e9031df6)
+2026-12-16T20:57:33Z ag-2 versioniq#1136 +1d9110c psalm 71->64 (7 redundant casts); main has a duplicate NcscCorrelation::ranges() fatal, #1135 fixes it
