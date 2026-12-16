@@ -299,3 +299,4 @@ php84-planninq	8	app-lanes/prompts/php84.md	LANE=php84-planninq REPO=planninq	an
 php84-ci	8	app-lanes/prompts/php84-ci.md	LANE=php84-ci	opus
 lp-discussion-widget	20	app-lanes/prompts/lp-discussion-widget.md	LANE=lp-discussion-widget	opus
 fix-symfony-cache-1216	10	app-lanes/prompts/fix-symfony-cache-1216.md	LANE=fix-symfony-cache-1216	any
+LOGIN-CONDUCTION	10	app-lanes/prompts/LOGIN-CONDUCTION.md	LANE=LOGIN-CONDUCTION	opus

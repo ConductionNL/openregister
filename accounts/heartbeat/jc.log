@@ -357,3 +357,6 @@
 2026-12-16T10:37:54Z jc-7 end main-green-versioniq READY #1115
 2026-12-16T10:34:15Z jc-5 end thematiq-css-consolidation item 1 #3494 verified (core-apps no diff vs main), READY queued
 2026-12-16T10:38:18Z jc-8 start
+2026-12-16T10:48:46Z jc-7 end main-green-pipelinq READY #5315
+2026-12-16T10:46:33Z jc-1 end cov-pw-integriq-3 1 scenario covered, 2 spec-drift noted
+2026-12-16T10:49:26Z jc-7 lost lease race for main-green-larpinq to ag-5; run ends (merge-c, main-green-filinq, merge-action, main-green-versioniq, main-green-pipelinq done)
