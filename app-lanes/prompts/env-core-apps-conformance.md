@@ -75,3 +75,5 @@ GO MAIL (coordinator, 16 Dec): design-system#1554 MERGED, 8 Mail boards light+da
 GO TASKS (coordinator, 16 Dec): design-system#1555 MERGED, 8 Tasks boards light+dark axe clean, build map TasksApp.buildmap.md (Tasks 0.18 / NC 35). Build after Mail, same rules.
 
 GO SETTINGS (coordinator, 16 Dec): design-system#1556 MERGED, 8 Settings boards light+dark axe clean (/settings/user, /security, /theming), build map SettingsApp.buildmap.md. #1543 closed as superseded. Build after Tasks, same rules. All ten classic apps now have boards: Talk, Files, Calendar, Notes, Tables, Deck, Contacts, Mail, Tasks, Settings.
+
+SPLIT (coordinator, 16 Dec): this lane now does TALK ONLY (finish thematiq#3512: settings dialog diff, phone diff, check:strict, then READY). Files/Calendar -> build-core-a, Notes/Tables/Deck -> build-core-b, Contacts/Tasks/Settings/Mail -> build-core-c. Ignore the GO lines for those apps above.
