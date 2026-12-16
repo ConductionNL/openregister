@@ -1,0 +1,1 @@
+2026-12-16T00:05:04Z cc-5 partial: L3 (launchpad feature/fix-env-sweep-launchpad) and D2 uw->je (dossiq feature/fix-env-sweep-dossiq, source catalogue + build) pushed, no PR; open: L1 L2 L4 L5 (need nextcloud-vue source + axe measuring), D1 (formatters.js lookupRelatedName returns raw uuid when statusType lookup fails), K1 workspace-demo, K2 stackiq (repos attached, not cloned)
