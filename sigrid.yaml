@@ -1648,6 +1648,8 @@ components:
       - ".*/lib/Service/Rbac/ObjectScopeResolverInterface[.]php"
       - ".*/lib/Service/Rbac/ObjectScopeSqlInterface[.]php"
       - ".*/lib/Service/Rbac/ObjectShareGrantParts[.]php"
+      - ".*/lib/Service/Rbac/ObjectShareGrantsInterface[.]php"
+      - ".*/lib/Service/Rbac/ObjectShareLinksInterface[.]php"
       - ".*/lib/Service/Rbac/ObjectShareReader[.]php"
       - ".*/lib/Service/Rbac/ObjectShareSurface[.]php"
       - ".*/lib/Service/Rbac/ObjectSharingContext[.]php"
