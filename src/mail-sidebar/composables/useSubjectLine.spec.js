@@ -15,11 +15,11 @@ jest.mock('@nextcloud/l10n', () => ({
 
 describe('subjectLineText', () => {
 	it('reads count, mailbox and the first connection', () => {
-		expect(subjectLineText(1, 'Inbox', [{ schema: 'Case', identifier: '2026-4833' }, { schema: 'Case' }]))
+		expect(subjectLineText({ messages: 1, mailbox: 'Inbox', connected: [{ schema: 'Case', identifier: '2026-4833' }, { schema: 'Case' }] }))
 			.toBe('1 message · Inbox · connected to case #2026-4833')
-		expect(subjectLineText(3, 'Inbox', [{ schema: 'Complaint' }])).toBe('3 messages · Inbox · connected to complaint')
-		expect(subjectLineText(2, '', [])).toBe('2 messages')
-		expect(subjectLineText(0, '', [])).toBe('')
+		expect(subjectLineText({ messages: 3, mailbox: 'Inbox', connected: [{ schema: 'Complaint' }] })).toBe('3 messages · Inbox · connected to complaint')
+		expect(subjectLineText({ messages: 2, mailbox: '', connected: [] })).toBe('2 messages')
+		expect(subjectLineText({ messages: 0, mailbox: '', connected: [] })).toBe('')
 	})
 })
 

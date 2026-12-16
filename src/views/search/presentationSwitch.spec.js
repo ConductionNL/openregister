@@ -52,7 +52,7 @@ describe('switchPresentation', () => {
 describe('newViewFrom', () => {
 	it('keeps the open search and the chosen presentation, private to the reader', () => {
 		const view = { id: 7, owner: 'bob', isPublic: true, description: 'd', configuration: { registers: [1] } }
-		expect(newViewFrom(view, calendar, ' Mijn post ')).toEqual({
+		expect(newViewFrom(view, { presentation: calendar, name: ' Mijn post ' })).toEqual({
 			name: 'Mijn post',
 			description: 'd',
 			isPublic: false,
