@@ -1,1 +1,1 @@
-2026-12-16T01:23:34Z waiting on main code-quality run 49690724269 (4253a7f6), pending on runners; earlier runs 49668912063 and 49677417689 were cancelled, nothing red to fix
+2026-12-16T03:33:40Z waiting on merge of thematiq#3492 (Frontend Check format, 5 files from #3491) and main code-quality runs 49709002912/49707822378 still pending; locally eslint/stylelint/phpcs/psalm clean, the 15 Dec PHPUnit reds (risky AppFilePath, readonly ServerVersion) already fixed on main
