@@ -5,3 +5,4 @@
 2026-12-16T07:36:57Z jc-3 start
 2026-12-16T07:56:52Z jc-3 end cov-pw-decidiq decidiq#3062 3 scenarios merged to feature/test-coverage
 2026-12-16T08:36:39Z jc-3 start
+2026-12-16T08:37:12Z jc-3 recheck: movie-lane-mov daily watch not due until 2026-12-17T03:37Z; build-learniq still waiting on stable release
