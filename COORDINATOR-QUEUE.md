@@ -22193,3 +22193,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T14:32:38Z php84-opencatalogi (pool jc-1) READY opencatalogi#3776 (quick lane all green at 5692561; only the draft-by-design Quality Report is red)
 - 2026-12-16T14:32:38Z php84-shillinq (pool jc-1) READY shillinq#4002 (quick lane green at 01104b8; only the draft-by-design Quality Report is red)
 - 2026-12-16T14:32:26Z live-a5 HALTED [skip ci]
+- 2026-12-16T14:34:31Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
