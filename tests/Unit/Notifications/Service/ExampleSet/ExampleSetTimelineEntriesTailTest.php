@@ -18,6 +18,9 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\ExampleSet;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
+use OCA\OpenRegister\Notifications\Service\TimelineSeeds;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +32,7 @@ use RuntimeException;
  */
 #[CoversClass(ExampleSetTimelineEntries::class)]
 #[UsesClass(TimelineEntry::class)]
+#[UsesClass(TimelineSeeds::class)]
 final class ExampleSetTimelineEntriesTailTest extends TestCase {
 
 	/**
@@ -42,7 +46,8 @@ final class ExampleSetTimelineEntriesTailTest extends TestCase {
 			static fn (string $uuid): ?TimelineEntry => ($uuid === 'kept' ? new TimelineEntry() : null)
 		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(TimelineEntryMapper::class)->willReturn($mapper);
+		$kinds = $this->createMock(TimelineKindService::class);
+		$container->method('get')->with(TimelineSeedInterface::class)->willReturn(new TimelineSeeds(entries: $mapper, kinds: $kinds));
 		$entries = new ExampleSetTimelineEntries($container);
 
 		$this->assertFalse($entries->lost(['uuid' => 'kept']));

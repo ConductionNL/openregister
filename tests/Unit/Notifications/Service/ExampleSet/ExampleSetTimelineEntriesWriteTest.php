@@ -32,6 +32,8 @@ use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
+use OCA\OpenRegister\Notifications\Service\TimelineSeeds;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -57,6 +59,7 @@ class ExampleSetTimelineEntriesWriteTest extends TestCase {
 			TrustedObjectReadInterface::class => $this->parties,
 			TimelineEntryMapper::class => $this->mapper,
 			TimelineKindService::class => $this->kinds,
+			TimelineSeedInterface::class => new TimelineSeeds(entries: $this->mapper, kinds: $this->kinds),
 		});
 		$this->entries = new ExampleSetTimelineEntries(container: $container);
 	}
