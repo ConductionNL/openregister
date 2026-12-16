@@ -1,1 +1,1 @@
-2026-12-16T14:28:48Z ag-2 portaliq#4651 (format, 5 files); phpmd/gates/phpunit untouched
+2026-12-16T17:56:20Z ag-6 portaliq#4651 branch: gate-1 @copyright (5 files), gate-58 networkidle (7); left: gate-7/16/26/40/46/49/51/60/101/119/122/123, Newman green on assertions (budget?), phpmd/format in #4649/#4651
