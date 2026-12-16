@@ -163,3 +163,16 @@
 2026-12-16T00:22:03Z jc-8 end env-portal-pages-r3 pipelinq#5303 portaliq#4634 MERGE PLEASE
 2026-12-16T00:22:51Z jc-1 start
 2026-12-16T00:22:49Z jc-8 end env-portal-pages-r3 waiting on sources
+2026-12-16T00:43:10Z jc-1 end cov-pw-decidiq decidiq#3058 (2 scenarios, 3 tests, mutation-checked) merge refused by auto mode, MERGE PLEASE
+2026-12-16T00:28:36Z jc-8 end modularity-builder-b2 Y11 1/2 #16249 merged to feature/refactoring
+2026-12-16T00:29:42Z jc-2 start
+2026-12-16T00:50:16Z jc-2 end cov-pw-integriq-3 3 scenarios covered and mutation-checked (revoked-key-persists, webhook-account-choice, one-consumer-per-webhook) merged to integriq feature/test-coverage; findings in issues/integriq-consumer-findings-jc2.md
+2026-12-16T00:34:59Z jc-8 end env-green-launchpad-frontend waiting on #4417
+2026-12-16T00:35:49Z jc-4 end cov-pw-learniq-3 4 scenarios + 2 composer fixes merged (learniq#3453-3455)
+2026-12-16T00:36:35Z jc-8 end merge-b nothing new
+2026-12-16T00:36:55Z jc-3 start
+2026-12-16T00:36:46Z jc-8 end main-green-openregister waiting on queued main runs
+2026-12-16T00:38:10Z jc-3 end env-sweep-shared-r1 blocked: ENV-INSTALL apt fails on jc env, no Nextcloud stack; coverage lanes need the same
+2026-12-16T00:41:09Z jc-8 end unit-lane-u15-frontend #16254 merged to feature/refactoring
+2026-12-16T00:41:51Z jc-8 end run: merge-a VERIFIED hermiq#2413; env-portal-pages-r3 pipelinq#5303+portaliq#4634 (merged); Y11 1/2 #16249; U15 #16254; launchpad frontend + main-green-openregister + merge-b nothing new
+2026-12-16T00:44:03Z jc-4 start

@@ -1,1 +1,1 @@
-2026-12-15T22:56:01Z cb-8 PR 16202 merged to feature/refactoring: MagicSearchHandler::multitenancyApplies 4 -> 2 params (ReadPosture)
+2026-12-16T00:47:49Z cc-8 PR 16258 merged to feature/refactoring: ConnectionHealthReportBuilder::attentionRow 6 -> 1 params; ExportAuditRecorder::recordCompleted/recordRefused (7/6) can go to recordCompletion/recordRefusal but ~10 mock tests need rewriting
