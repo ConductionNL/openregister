@@ -22204,3 +22204,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T14:42:25Z merge-c (pool ag-7) VERIFIED design-system#1543 8c6c039b: third main merge (#1547 #1548); canvas.json 3-way JSON merge, screens.json regenerated; i18n.py check unchanged. It conflicts with every board PR that lands on main (canvas.json/screens.json): the merge round should take it next.
 - 2026-12-16T14:46:21Z coordinator (pool merge) MERGED buildiq#2476@c5823b4a hermiq#2440@507045f6 openregister#14064@52db1b7a 
 - 2026-12-16T14:48:57Z or-mod-builder (wave 5 builder 4, routine trig_01RSzAUmzGmXPN7rjmYfbmP1) HALTED per BUILDER.md HALT (13 Dec): no WORKER=, no unpushed work, no leases held, no new work started; routine still fires hourly [skip ci]
+- 2026-12-16T14:50:06Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: routine trig_01J2UfjPUEF8FEtXbVPv9HGe still fires hourly at :49; no work started, no unpushed work, no leases held)
