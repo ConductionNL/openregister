@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
@@ -112,9 +112,9 @@ class ArchivalClassificationControllerTest extends TestCase {
 	/**
 	 * Loads the record.
 	 *
-	 * @var ObjectReaderFindInterface&MockObject
+	 * @var ObjectReaderInterface&MockObject
 	 */
-	private ObjectReaderFindInterface $reader;
+	private ObjectReaderInterface $reader;
 
 	/**
 	 * Set up a record whose schema archives and lets a record set its category through `cat`.
@@ -134,7 +134,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->retention = $this->createMock(originalClassName: RecordRetentionStampsInterface::class);
 		$this->audit     = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
 		$this->objects   = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->reader    = $this->createMock(originalClassName: ObjectReaderFindInterface::class);
+		$this->reader    = $this->createMock(originalClassName: ObjectReaderInterface::class);
 		$this->reader->method('find')->willReturn($this->object);
 	}//end setUp()
 
@@ -248,7 +248,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRecordIs404(): void {
-		$this->reader = $this->createMock(originalClassName: ObjectReaderFindInterface::class);
+		$this->reader = $this->createMock(originalClassName: ObjectReaderInterface::class);
 		$this->reader->method('find')->willThrowException(new RuntimeException('none'));
 
 		$this->assertSame(expected: 404, actual: $this->controller()->update(id: 'nope')->getStatus());

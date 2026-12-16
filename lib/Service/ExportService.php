@@ -28,7 +28,7 @@
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\PropertyReadCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
@@ -174,9 +174,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	/**
 	 * Property RBAC handler for property-level authorization checks
 	 *
-	 * @var PropertyReadCheckInterface
+	 * @var PropertyAccessInterface
 	 */
-	private readonly PropertyReadCheckInterface $propertyRbacHandler;
+	private readonly PropertyAccessInterface $propertyRbacHandler;
 
 
 	/**

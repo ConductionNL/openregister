@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use OCA\OpenRegister\Service\PropertyAccessRequest;
+use OCA\OpenRegister\Service\SchemaProperty;
 
 /**
  * What a caller outside Core asks of the property rules (core.md section 3.2).
@@ -94,4 +96,16 @@ interface PropertyAccessInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function maySummariseValues(?Schema $schema, string $property): bool;
+
+	/**
+	 * Whether the current user may read one property (an export asks this per column).
+	 *
+	 * @param SchemaProperty        $property The schema and the property name to check.
+	 * @param PropertyAccessRequest $request  The object data (for conditional matching).
+	 *
+	 * @return bool True if the user can read the property.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
+	 */
+	public function canReadProperty(SchemaProperty $property, PropertyAccessRequest $request): bool;
 }//end interface

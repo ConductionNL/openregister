@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\PropertyReadCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCP\IGroupManager;
 
 /**
@@ -36,11 +36,11 @@ final class ExportServiceAccess {
 	 * Constructor.
 	 *
 	 * @param IGroupManager              $groupManager        The group manager.
-	 * @param PropertyReadCheckInterface $propertyRbacHandler The property read check.
+	 * @param PropertyAccessInterface    $propertyRbacHandler The property rules.
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
-		public readonly PropertyReadCheckInterface $propertyRbacHandler,
+		public readonly PropertyAccessInterface $propertyRbacHandler,
 	) {
 	}//end __construct()
 }//end class

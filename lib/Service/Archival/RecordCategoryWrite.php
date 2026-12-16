@@ -29,7 +29,7 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Service\RecordUpdate;
 use Throwable;
@@ -51,14 +51,14 @@ class RecordCategoryWrite {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectReaderFindInterface      $objectReader Loads the record.
+	 * @param ObjectReaderInterface          $objectReader Loads the record.
 	 * @param MagicTableResaveInterface      $objectStore  Stores the record.
 	 * @param SchemaMapperInterface          $schemaMapper Loads the record's schema.
 	 * @param RecordRetentionStampsInterface $retention    Validates and re-derives the category.
 	 * @param EventRecorderInterface         $auditMapper  Records the act on the record.
 	 */
 	public function __construct(
-		private readonly ObjectReaderFindInterface $objectReader,
+		private readonly ObjectReaderInterface $objectReader,
 		private readonly MagicTableResaveInterface $objectStore,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly RecordRetentionStampsInterface $retention,
