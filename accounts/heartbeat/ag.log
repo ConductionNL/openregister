@@ -972,3 +972,4 @@
 2026-12-16T15:21:01Z ag-1 end ci-ncvue PR nextcloud-vue#3599
 2026-12-16T15:22:13Z ag-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (planninq holds only a stale composer red; CI queued)
 2026-12-16T15:22:13Z ag-1 main-green lanes all wait on queued main runs (stackiq, shillinq checked)
+2026-12-16T15:22:38Z ag-1 idle (all free main-green lanes wait on queued/in-progress main runs; waiting files written)
