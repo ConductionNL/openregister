@@ -17,7 +17,7 @@ held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "WITHDRAWN ([A-Za
 # 2026: lanes often report a PR only in their own logs), plus what the queue names.
 ready() { for r in openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo; do
   gh api --paginate "repos/ConductionNL/$r/pulls?state=open&base=main&per_page=100" --jq ".[]|select(.draft==false and .user.login==\"rubenvdlinde\" and (.head.ref|test(\"^(feature|hotfix)/\")))|\"$r#\\(.number)\"" 2>/dev/null; done; }
-src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then { comm -12 <(queued) <(echo "$open"); ready; } | sort -u | comm -23 - <(held); else queued | comm -23 - <(held) | tail -300; fi; }
+src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then { comm -12 <(queued) <(echo "$open"); ready; } | sort -u | comm -23 - <(held); else { queued; ready; } | sort -u | comm -23 - <(held); fi; }
 check() { ref=$1; log=$2; max=$3
   repo=${ref%#*}; num=${ref#*#}
   # Only Ruben merges in ConductionNL/.github, by hand.
