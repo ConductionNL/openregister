@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-16T22:17:17Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-16T22:45:17Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 decidiq#3036 new red: CodeQL Frontend Tests (unit) REUSE compliance lint-check;
 filinq#2909 new red: E2E Tests (Playwright) Integration Tests (Newman);
 pipelinq#5328 new red: REUSE compliance;
