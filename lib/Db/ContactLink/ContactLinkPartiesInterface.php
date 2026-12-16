@@ -23,13 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\ContactLink;
 
 use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPartyLinksInterface;
 
 /**
  * Parties: the links of one party, the parties of an object, its primary party, and the links an operation recorded.
  *
  * A role of {@see \OCA\OpenRegister\Db\ContactLinkMapperInterface}, which extends it.
  */
-interface ContactLinkPartiesInterface {
+interface ContactLinkPartiesInterface extends ObjectPartyLinksInterface {
 
 	/**
 	 * Every link that names a party, newest first.
