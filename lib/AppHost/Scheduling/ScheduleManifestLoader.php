@@ -83,6 +83,7 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface, OnDiskS
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function loadAllOnDisk(): array {
 		$appIds = $this->installedAppIds();
 		if ($appIds === null) {
@@ -109,6 +110,7 @@ class ScheduleManifestLoader implements ScheduleManifestLoaderInterface, OnDiskS
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function scheduleIdsByApp(): array {
 		$ids = [];
 		foreach ($this->loadAllOnDisk() as $manifest) {

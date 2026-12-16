@@ -30,6 +30,7 @@ use JsonSerializable;
 use OC\Files\Node\File;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityFieldTypes;
+use OCA\OpenRegister\Exception\LockedException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IUserSession;
 
@@ -1409,6 +1410,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return mixed The property value, or [] for unset array fields
 	 */
+	#[\Override]
 	protected function getter(string $name): mixed {
 		// Array fields that should return [] instead of null when unset.
 		$arrayEmptyDefaults = [
@@ -1445,6 +1447,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-return array{id: mixed|null|string,...}
 	 */
+	#[\Override]
 	public function getObject(): array {
 		// Initialize the object data with an empty array if null.
 		$objectData = $this->object ?? [];
@@ -1484,6 +1487,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getUuid(): ?string {
 		return $this->uuid;
 	}//end getUuid()
@@ -1493,6 +1497,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getRegister(): ?string {
 		return $this->register;
 	}//end getRegister()
@@ -1502,6 +1507,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getSchema(): ?string {
 		return $this->schema;
 	}//end getSchema()
@@ -1511,6 +1517,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getOrganisation(): ?string {
 		return $this->organisation;
 	}//end getOrganisation()
@@ -1520,6 +1527,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getOwner(): ?string {
 		return $this->owner;
 	}//end getOwner()
@@ -1578,6 +1586,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *     updated: null|string, created: null|string,
 	 *     deleted: array|null},...}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		// Backwards compatibility for old objects.
 		$object = [];
@@ -2272,7 +2281,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @param array{kind: string, runUuid: ?string, user: string, process: ?string, created: string, duration: ?int} $payload The
 	 *        caller's new lock payload.
 	 *
-	 * @throws Exception If the lock data is missing or another holder has the lock
+	 * @throws Exception If the lock data is missing
+	 * @throws LockedException If another holder has the lock
 	 *
 	 * @return array The payload keeping the current lock's creation time and, when none is given, its process.
 	 */
@@ -2283,7 +2293,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		}
 
 		if ($this->isLockedBySomeoneElse(userId: $payload['user'], runUuid: $payload['runUuid']) === true) {
-			throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
+			// A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
+			throw LockedException::lockHeldBy(object: $this);
 		}
 
 		$payload['process'] = ($payload['process'] ?? $lock['process']);
@@ -2839,6 +2850,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'objects';
 	}//end configurationMemberKind()

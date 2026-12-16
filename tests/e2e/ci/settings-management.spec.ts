@@ -37,19 +37,26 @@ import {
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const PAGE = '/index.php/settings/admin/openregister'
 const CACHE_API = /\/apps\/openregister\/api\/(v1\/)?settings\/cache(\?|$)/
-const VALIDATE_API = /\/apps\/openregister\/api\/(v1\/)?settings\/mass-validate(\?|$)/
+const VALIDATE_API =
+	/\/apps\/openregister\/api\/(v1\/)?settings\/mass-validate(\?|$)/
 const RUN = makeRunId()
 
 let target: SeededTarget
 
 test.describe('settings management', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(120_000)
 
 	test.beforeAll(async ({ request }) => {
 		target = await seedRegisterWithSchema(request, RUN)
 		for (let i = 1; i <= 3; i++) {
-			await createObject(request, target.register.id, target.schema.id, { title: `${RUN} object ${i}`, count: i })
+			await createObject(request, target.register.id, target.schema.id, {
+				title: `${RUN} object ${i}`,
+				count: i,
+			})
 		}
 	})
 
@@ -60,11 +67,15 @@ test.describe('settings management', () => {
 	})
 
 	// @e2e settings-management::clear-cache-with-no-type-clears-everything
-	test('clear cache with the default choice clears every cache', async ({ page }) => {
+	test('clear cache with the default choice clears every cache', async ({
+		page,
+	}) => {
 		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
 		await page.getByRole('tab', { name: 'Cache' }).click()
 		// Once the figures load, the tab leaves its "unavailable" state.
-		await expect(page.getByText('Cache services', { exact: false }).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText('Cache services', { exact: false }).first(),
+		).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByText('Cache statistics unavailable')).toHaveCount(0)
 		const open = page.getByRole('button', { name: 'Clear cache' })
 		await expect(open).toBeEnabled({ timeout: 30_000 })
@@ -73,9 +84,13 @@ test.describe('settings management', () => {
 		const dialog = page.getByRole('dialog', { name: 'Clear cache' })
 		await expect(dialog).toBeVisible()
 		// The dialog starts on "all"; the operator changes nothing.
-		await expect(dialog.getByRole('radio', { name: 'Clear all cache (recommended)' })).toBeChecked()
+		await expect(
+			dialog.getByRole('radio', { name: 'Clear all cache (recommended)' }),
+		).toBeChecked()
 
-		const cleared = page.waitForResponse((r) => CACHE_API.test(r.url()) && r.request().method() === 'DELETE')
+		const cleared = page.waitForResponse(
+			(r) => CACHE_API.test(r.url()) && r.request().method() === 'DELETE',
+		)
 		await dialog.getByRole('button', { name: 'Clear cache' }).click()
 		const response = await cleared
 		expect(response.request().postDataJSON()).toEqual({ type: 'all' })
@@ -83,15 +98,25 @@ test.describe('settings management', () => {
 		const body = await response.json()
 		// The clear report names every cache it cleared: all five, not one.
 		expect(body.type).toBe('all')
-		expect(Object.keys(body.results).sort()).toEqual(['distributed', 'facet', 'names', 'object', 'schema'])
+		expect(Object.keys(body.results).sort()).toEqual([
+			'distributed',
+			'facet',
+			'names',
+			'object',
+			'schema',
+		])
 
-		await expect(page.getByText('Cache cleared successfully', { exact: true })).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.getByText('Cache cleared successfully', { exact: true }),
+		).toBeVisible({ timeout: 15_000 })
 		await expect(page.getByText(/Failed to clear cache/)).toHaveCount(0)
 		await expect(dialog).toBeHidden()
 	})
 
 	// @e2e settings-management::results-carry-aggregate-statistics
-	test('a mass validation run shows its aggregate statistics', async ({ page }) => {
+	test('a mass validation run shows its aggregate statistics', async ({
+		page,
+	}) => {
 		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
 		const open = page.getByRole('button', { name: 'Mass validate objects' })
 		await expect(open).toBeEnabled({ timeout: 30_000 })
@@ -99,7 +124,10 @@ test.describe('settings management', () => {
 		const dialog = page.getByRole('dialog', { name: 'Mass validate objects' })
 		await expect(dialog).toBeVisible()
 
-		const ran = page.waitForResponse((r) => VALIDATE_API.test(r.url()) && r.request().method() === 'POST', { timeout: 90_000 })
+		const ran = page.waitForResponse(
+			(r) => VALIDATE_API.test(r.url()) && r.request().method() === 'POST',
+			{ timeout: 90_000 },
+		)
 		await dialog.getByRole('button', { name: 'Start mass validation' }).click()
 		const response = await ran
 		expect(response.status()).toBe(200)
@@ -111,19 +139,41 @@ test.describe('settings management', () => {
 		expect(stats.processed_objects).toBe(stats.total_objects)
 		expect(stats.successful_saves).toBe(stats.total_objects)
 		expect(stats.failed_saves).toBe(0)
-		for (const key of ['duration_seconds', 'batches_processed', 'objects_per_second']) {
+		for (const key of [
+			'duration_seconds',
+			'batches_processed',
+			'objects_per_second',
+		]) {
 			expect(stats, `stats.${key}`).toHaveProperty(key)
 		}
 		expect(body.memory_usage, 'memory_usage section').toBeTruthy()
 
-		await expect(dialog.getByRole('heading', { name: 'Mass validation completed successfully' })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByRole('heading', {
+				name: 'Mass validation completed successfully',
+			}),
+		).toBeVisible({ timeout: 30_000 })
 		const summary = dialog.locator('.performance-summary')
-		await expect(summary.getByRole('heading', { name: 'Performance summary' })).toBeVisible()
-		const row = (label: string) => summary.locator('.summary-item').filter({ hasText: `${label}:` }).locator('.summary-value')
-		await expect(row('Objects processed')).toHaveText(stats.processed_objects.toLocaleString('en-US'))
-		await expect(row('Successful saves')).toHaveText(stats.successful_saves.toLocaleString('en-US'))
+		await expect(
+			summary.getByRole('heading', { name: 'Performance summary' }),
+		).toBeVisible()
+		const row = (label: string) =>
+			summary
+				.locator('.summary-item')
+				.filter({ hasText: `${label}:` })
+				.locator('.summary-value')
+		await expect(row('Objects processed')).toHaveText(
+			stats.processed_objects.toLocaleString('en-US'),
+		)
+		await expect(row('Successful saves')).toHaveText(
+			stats.successful_saves.toLocaleString('en-US'),
+		)
 		await expect(row('Failed saves')).toHaveText('0')
 		await expect(row('Execution time')).not.toBeEmpty()
-		await expect(dialog.getByText(`${stats.successful_saves} of ${stats.total_objects} saved`)).toBeVisible()
+		await expect(
+			dialog.getByText(
+				`${stats.successful_saves} of ${stats.total_objects} saved`,
+			),
+		).toBeVisible()
 	})
 })

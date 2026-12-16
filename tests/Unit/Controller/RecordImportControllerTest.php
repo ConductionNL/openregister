@@ -63,6 +63,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Controller\Support\RecordImportControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\RecordImportReading
  * @uses \OCA\OpenRegister\Controller\Support\RecordImportOutcome
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RecordImportControllerTest extends TestCase {
 

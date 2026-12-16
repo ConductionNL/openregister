@@ -30,6 +30,7 @@ use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
@@ -68,6 +69,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
  */
 class EntityRecognitionThresholdTest extends TestCase {
 
@@ -142,7 +145,7 @@ class EntityRecognitionThresholdTest extends TestCase {
 				anonymiser: $this->createMock(AnonymisationBackendService::class)
 			),
 			logger: $this->createMock(LoggerInterface::class),
-			fileSettings: $settings
+			rules: new EntityRecognitionRules(fileSettings: $settings)
 		);
 	}//end handler()
 

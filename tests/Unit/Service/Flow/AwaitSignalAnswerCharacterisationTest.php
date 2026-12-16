@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowStop
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\EveryItemField
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AwaitSignalAnswerCharacterisationTest extends TestCase {
 

@@ -4,8 +4,10 @@ exports[`RuleTrialPanel.run tries array, draft false, answering failsNamed 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -29,8 +31,10 @@ exports[`RuleTrialPanel.run tries array, draft false, answering failsSilent 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -54,8 +58,10 @@ exports[`RuleTrialPanel.run tries array, draft false, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -81,8 +87,10 @@ exports[`RuleTrialPanel.run tries array, draft false, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -109,8 +117,10 @@ exports[`RuleTrialPanel.run tries array, draft false, answering throwsError 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -134,8 +144,10 @@ exports[`RuleTrialPanel.run tries array, draft false, answering throwsNothing 1`
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -159,8 +171,10 @@ exports[`RuleTrialPanel.run tries array, draft false, answering throwsResponse 1
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -184,8 +198,10 @@ exports[`RuleTrialPanel.run tries array, draft true, answering failsNamed 1`] = 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -217,8 +233,10 @@ exports[`RuleTrialPanel.run tries array, draft true, answering failsSilent 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -250,8 +268,10 @@ exports[`RuleTrialPanel.run tries array, draft true, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -285,8 +305,10 @@ exports[`RuleTrialPanel.run tries array, draft true, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -321,8 +343,10 @@ exports[`RuleTrialPanel.run tries array, draft true, answering throwsError 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -354,8 +378,10 @@ exports[`RuleTrialPanel.run tries array, draft true, answering throwsNothing 1`]
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -387,8 +413,10 @@ exports[`RuleTrialPanel.run tries array, draft true, answering throwsResponse 1`
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": [
           1,
@@ -420,8 +448,10 @@ exports[`RuleTrialPanel.run tries blank, draft false, answering failsNamed 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -443,8 +473,10 @@ exports[`RuleTrialPanel.run tries blank, draft false, answering failsSilent 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -466,8 +498,10 @@ exports[`RuleTrialPanel.run tries blank, draft false, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -491,8 +525,10 @@ exports[`RuleTrialPanel.run tries blank, draft false, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -517,8 +553,10 @@ exports[`RuleTrialPanel.run tries blank, draft false, answering throwsError 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -540,8 +578,10 @@ exports[`RuleTrialPanel.run tries blank, draft false, answering throwsNothing 1`
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -563,8 +603,10 @@ exports[`RuleTrialPanel.run tries blank, draft false, answering throwsResponse 1
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -586,8 +628,10 @@ exports[`RuleTrialPanel.run tries blank, draft true, answering failsNamed 1`] = 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -617,8 +661,10 @@ exports[`RuleTrialPanel.run tries blank, draft true, answering failsSilent 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -648,8 +694,10 @@ exports[`RuleTrialPanel.run tries blank, draft true, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -681,8 +729,10 @@ exports[`RuleTrialPanel.run tries blank, draft true, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -715,8 +765,10 @@ exports[`RuleTrialPanel.run tries blank, draft true, answering throwsError 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -746,8 +798,10 @@ exports[`RuleTrialPanel.run tries blank, draft true, answering throwsNothing 1`]
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -777,8 +831,10 @@ exports[`RuleTrialPanel.run tries blank, draft true, answering throwsResponse 1`
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -990,8 +1046,10 @@ exports[`RuleTrialPanel.run tries empty, draft false, answering failsNamed 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -1013,8 +1071,10 @@ exports[`RuleTrialPanel.run tries empty, draft false, answering failsSilent 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -1036,8 +1096,10 @@ exports[`RuleTrialPanel.run tries empty, draft false, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -1061,8 +1123,10 @@ exports[`RuleTrialPanel.run tries empty, draft false, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -1087,8 +1151,10 @@ exports[`RuleTrialPanel.run tries empty, draft false, answering throwsError 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -1110,8 +1176,10 @@ exports[`RuleTrialPanel.run tries empty, draft false, answering throwsNothing 1`
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -1133,8 +1201,10 @@ exports[`RuleTrialPanel.run tries empty, draft false, answering throwsResponse 1
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
       },
@@ -1156,8 +1226,10 @@ exports[`RuleTrialPanel.run tries empty, draft true, answering failsNamed 1`] = 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -1187,8 +1259,10 @@ exports[`RuleTrialPanel.run tries empty, draft true, answering failsSilent 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -1218,8 +1292,10 @@ exports[`RuleTrialPanel.run tries empty, draft true, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -1251,8 +1327,10 @@ exports[`RuleTrialPanel.run tries empty, draft true, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -1285,8 +1363,10 @@ exports[`RuleTrialPanel.run tries empty, draft true, answering throwsError 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -1316,8 +1396,10 @@ exports[`RuleTrialPanel.run tries empty, draft true, answering throwsNothing 1`]
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -1347,8 +1429,10 @@ exports[`RuleTrialPanel.run tries empty, draft true, answering throwsResponse 1`
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {},
         "rule": {
@@ -1378,8 +1462,10 @@ exports[`RuleTrialPanel.run tries json, draft false, answering failsNamed 1`] = 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1403,8 +1489,10 @@ exports[`RuleTrialPanel.run tries json, draft false, answering failsSilent 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1428,8 +1516,10 @@ exports[`RuleTrialPanel.run tries json, draft false, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1455,8 +1545,10 @@ exports[`RuleTrialPanel.run tries json, draft false, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1483,8 +1575,10 @@ exports[`RuleTrialPanel.run tries json, draft false, answering throwsError 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1508,8 +1602,10 @@ exports[`RuleTrialPanel.run tries json, draft false, answering throwsNothing 1`]
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1533,8 +1629,10 @@ exports[`RuleTrialPanel.run tries json, draft false, answering throwsResponse 1`
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1558,8 +1656,10 @@ exports[`RuleTrialPanel.run tries json, draft true, answering failsNamed 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1591,8 +1691,10 @@ exports[`RuleTrialPanel.run tries json, draft true, answering failsSilent 1`] = 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1624,8 +1726,10 @@ exports[`RuleTrialPanel.run tries json, draft true, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1659,8 +1763,10 @@ exports[`RuleTrialPanel.run tries json, draft true, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1695,8 +1801,10 @@ exports[`RuleTrialPanel.run tries json, draft true, answering throwsError 1`] = 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1728,8 +1836,10 @@ exports[`RuleTrialPanel.run tries json, draft true, answering throwsNothing 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1761,8 +1871,10 @@ exports[`RuleTrialPanel.run tries json, draft true, answering throwsResponse 1`]
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "object": {
           "a": 1,
@@ -1794,8 +1906,10 @@ exports[`RuleTrialPanel.run tries object, draft false, answering failsNamed 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -1818,8 +1932,10 @@ exports[`RuleTrialPanel.run tries object, draft false, answering failsSilent 1`]
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -1842,8 +1958,10 @@ exports[`RuleTrialPanel.run tries object, draft false, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -1868,8 +1986,10 @@ exports[`RuleTrialPanel.run tries object, draft false, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -1895,8 +2015,10 @@ exports[`RuleTrialPanel.run tries object, draft false, answering throwsError 1`]
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -1919,8 +2041,10 @@ exports[`RuleTrialPanel.run tries object, draft false, answering throwsNothing 1
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -1943,8 +2067,10 @@ exports[`RuleTrialPanel.run tries object, draft false, answering throwsResponse 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -1967,8 +2093,10 @@ exports[`RuleTrialPanel.run tries object, draft true, answering failsNamed 1`] =
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -1999,8 +2127,10 @@ exports[`RuleTrialPanel.run tries object, draft true, answering failsSilent 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -2031,8 +2161,10 @@ exports[`RuleTrialPanel.run tries object, draft true, answering noOk 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -2065,8 +2197,10 @@ exports[`RuleTrialPanel.run tries object, draft true, answering passes 1`] = `
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -2100,8 +2234,10 @@ exports[`RuleTrialPanel.run tries object, draft true, answering throwsError 1`] 
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -2132,8 +2268,10 @@ exports[`RuleTrialPanel.run tries object, draft true, answering throwsNothing 1`
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",
@@ -2164,8 +2302,10 @@ exports[`RuleTrialPanel.run tries object, draft true, answering throwsResponse 1
 {
   "calls": [
     [
-      "sch",
-      "r1",
+      {
+        "ruleId": "r1",
+        "schema": "sch",
+      },
       {
         "objectId": "o1",
         "register": "reg",

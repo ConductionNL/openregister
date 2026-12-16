@@ -23,13 +23,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 
 /**
  * The caller's reach over a saved view, and the checks the view endpoints and alert listeners run with it.
  *
  * Bound to ViewerReachResolver in ContractBindings.
  */
-interface ViewerReachCheckInterface {
+interface ViewerReachCheckInterface extends ViewerReachInterface {
 
 	/**
 	 * The signed-in caller's uid, or an empty string when nobody is signed in.
@@ -42,6 +45,7 @@ interface ViewerReachCheckInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function currentUid(): string;
 
 	/**
@@ -57,6 +61,7 @@ interface ViewerReachCheckInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function reachOf(string $userId): ViewerReach;
 
 	/**
@@ -69,6 +74,7 @@ interface ViewerReachCheckInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function reaches(array $view, ViewerReach $reach): bool;
 
 	/**
@@ -82,6 +88,7 @@ interface ViewerReachCheckInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function accessOf(array $view, ViewerReach $reach): ?string;
 
 	/**
@@ -100,6 +107,7 @@ interface ViewerReachCheckInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function refusedFields(ReachedView $reached, array $update): array;
 
 	/**
@@ -120,6 +128,7 @@ interface ViewerReachCheckInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function assertMayNameRecipients(ReachedView $reached, array $data): void;
 
 	/**
@@ -132,6 +141,7 @@ interface ViewerReachCheckInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function recipientReads(array $view, string $recipient): bool;
 
 	/**
@@ -143,5 +153,6 @@ interface ViewerReachCheckInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function shareFindings(mixed $sharedWith): array;
 }//end interface

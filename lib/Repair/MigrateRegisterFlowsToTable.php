@@ -157,6 +157,7 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Migrate register-authored flows into the flow table (one store per flow)';
 	}//end getName()
@@ -174,6 +175,7 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$objects = $this->readRegisterFlows(output: $output);
 		if ($objects === null) {

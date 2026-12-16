@@ -21,16 +21,24 @@ jest.mock('@nextcloud/axios', () => ({
 }))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
-	t: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	t: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 	n: (app, one, many, count) => many.replace('%n', String(count)),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 jest.mock('@conduction/nextcloud-vue', () => {
-	const { CnDataTableStub } = jest.requireActual('../../../tests/unit/support/tableGolden.js')
+	const { CnDataTableStub } = jest.requireActual(
+		'../../../tests/unit/support/tableGolden.js',
+	)
 	return { __esModule: true, CnDataTable: CnDataTableStub }
 })
-jest.mock('vue-material-design-icons/CogOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('vue-material-design-icons/CogOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 
 const NEXT_PROBE = 1794729600
 
@@ -118,7 +126,11 @@ describe('OperationsConsoleIndex Dependencies section', () => {
 	})
 
 	it('says the breakers are per worker without a shared cache', async () => {
-		answering({ dependencies: [OPEN_BREAKER], pressure: { enabled: true, underPressure: false }, shared: false })
+		answering({
+			dependencies: [OPEN_BREAKER],
+			pressure: { enabled: true, underPressure: false },
+			shared: false,
+		})
 
 		const section = await dependenciesOnConsole()
 
@@ -128,7 +140,11 @@ describe('OperationsConsoleIndex Dependencies section', () => {
 	})
 
 	it('shows no per-worker notice when the breakers are shared', async () => {
-		answering({ dependencies: [OPEN_BREAKER], pressure: { enabled: true, underPressure: false }, shared: true })
+		answering({
+			dependencies: [OPEN_BREAKER],
+			pressure: { enabled: true, underPressure: false },
+			shared: true,
+		})
 
 		const section = await dependenciesOnConsole()
 
@@ -136,21 +152,39 @@ describe('OperationsConsoleIndex Dependencies section', () => {
 	})
 
 	it('resets a breaker through the administrator route and reads the list again', async () => {
-		answering({ dependencies: [OPEN_BREAKER], pressure: { enabled: true, underPressure: false }, shared: true })
+		answering({
+			dependencies: [OPEN_BREAKER],
+			pressure: { enabled: true, underPressure: false },
+			shared: true,
+		})
 		axios.post.mockResolvedValue({ data: { ...OPEN_BREAKER, state: 'closed' } })
 		const section = await dependenciesOnConsole()
-		answering({ dependencies: [], pressure: { enabled: true, underPressure: false }, shared: true })
+		answering({
+			dependencies: [],
+			pressure: { enabled: true, underPressure: false },
+			shared: true,
+		})
 
 		await section.find('tbody button').trigger('click')
 		await flushPromises()
 
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/operations/dependencies/source%3A12/reset')
-		expect(section.find('.dependenciesEmpty').text()).toBe('No dependency has failed recently.')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/operations/dependencies/source%3A12/reset',
+		)
+		expect(section.find('.dependenciesEmpty').text()).toBe(
+			'No dependency has failed recently.',
+		)
 	})
 
 	it('shows the server refusal when a reset fails', async () => {
-		answering({ dependencies: [OPEN_BREAKER], pressure: { enabled: true, underPressure: false }, shared: true })
-		axios.post.mockRejectedValue({ response: { data: { error: 'No breaker with that key.' } } })
+		answering({
+			dependencies: [OPEN_BREAKER],
+			pressure: { enabled: true, underPressure: false },
+			shared: true,
+		})
+		axios.post.mockRejectedValue({
+			response: { data: { error: 'No breaker with that key.' } },
+		})
 		const section = await dependenciesOnConsole()
 
 		await section.find('tbody button').trigger('click')
@@ -161,27 +195,43 @@ describe('OperationsConsoleIndex Dependencies section', () => {
 	})
 
 	it('words the database pressure', async () => {
-		answering({ dependencies: [], pressure: { enabled: true, underPressure: true }, shared: true })
+		answering({
+			dependencies: [],
+			pressure: { enabled: true, underPressure: true },
+			shared: true,
+		})
 		let section = await dependenciesOnConsole()
-		expect(section.find('.dependenciesPressure').attributes('type')).toBe('warning')
+		expect(section.find('.dependenciesPressure').attributes('type')).toBe(
+			'warning',
+		)
 		expect(section.find('.dependenciesPressure').text()).toBe(
 			'The database is under pressure: heavy requests such as exports are refused for now.',
 		)
 
-		answering({ dependencies: [], pressure: { enabled: false, underPressure: false }, shared: true })
+		answering({
+			dependencies: [],
+			pressure: { enabled: false, underPressure: false },
+			shared: true,
+		})
 		section = await dependenciesOnConsole()
-		expect(section.find('.dependenciesPressure').text()).toBe('Shedding under database pressure is switched off.')
+		expect(section.find('.dependenciesPressure').text()).toBe(
+			'Shedding under database pressure is switched off.',
+		)
 	})
 
 	it('says so when the dependencies cannot be read', async () => {
 		answering({})
-		axios.get.mockImplementation((url) => (url === '/apps/openregister/api/v1/operations/dependencies'
-			? Promise.reject(new Error('403'))
-			: Promise.resolve({ data: {} })))
+		axios.get.mockImplementation((url) =>
+			url === '/apps/openregister/api/v1/operations/dependencies'
+				? Promise.reject(new Error('403'))
+				: Promise.resolve({ data: {} }),
+		)
 
 		const section = await dependenciesOnConsole()
 
-		expect(section.find('[type="error"]').text()).toBe('The dependencies could not be read.')
+		expect(section.find('[type="error"]').text()).toBe(
+			'The dependencies could not be read.',
+		)
 		expect(section.find('table').exists()).toBe(false)
 	})
 })

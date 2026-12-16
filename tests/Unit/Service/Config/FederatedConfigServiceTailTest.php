@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A blank topic leaves the repository's topics untouched: neither read nor written.
  */
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 #[CoversClass(FederatedConfigService::class)]
 #[UsesClass(ConfigPublishTarget::class)]
 #[UsesClass(BrokeredPublishTarget::class)]

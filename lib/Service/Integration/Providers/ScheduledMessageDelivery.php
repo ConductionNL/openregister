@@ -51,6 +51,7 @@ final class ScheduledMessageDelivery implements ScheduledMessageDeliveryInterfac
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	public function deliver(array $message): array {
 		return $this->dispatcher->dispatch(
 			source: (string)($message['source'] ?? ''),

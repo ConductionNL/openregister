@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class GroupRuleSlotGrantsTest extends TestCase {
 

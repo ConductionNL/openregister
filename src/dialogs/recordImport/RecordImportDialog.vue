@@ -27,13 +27,30 @@
 		<div v-if="busy" class="recordImport__progress" role="status">
 			<NcProgressBar :value="Math.round(uploaded * 100)" size="medium" />
 			<p v-if="uploaded < 1">
-				{{ t('openregister', 'Uploading the file: {percent}%', { percent: Math.round(uploaded * 100) }) }}
+				{{
+					t('openregister', 'Uploading the file: {percent}%', {
+						percent: Math.round(uploaded * 100),
+					})
+				}}
 			</p>
 			<p v-else-if="rowsRead > 0">
-				{{ n('openregister', 'Uploaded. The server has processed {count} row so far.', 'Uploaded. The server has processed {count} rows so far.', rowsRead, { count: rowsRead }) }}
+				{{
+					n(
+						'openregister',
+						'Uploaded. The server has processed {count} row so far.',
+						'Uploaded. The server has processed {count} rows so far.',
+						rowsRead,
+						{ count: rowsRead },
+					)
+				}}
 			</p>
 			<p v-else>
-				{{ t('openregister', 'Uploaded. The server is processing the rows; a large file can take a while.') }}
+				{{
+					t(
+						'openregister',
+						'Uploaded. The server is processing the rows; a large file can take a while.',
+					)
+				}}
 			</p>
 		</div>
 
@@ -41,7 +58,13 @@
 			<h3>{{ t('openregister', 'Column mapping') }}</h3>
 			<NcNoteCard v-if="undecided.length" type="warning">
 				<p>
-					{{ t('openregister', 'Map or ignore every column before importing. Undecided: {columns}', { columns: undecided.join(', ') }) }}
+					{{
+						t(
+							'openregister',
+							'Map or ignore every column before importing. Undecided: {columns}',
+							{ columns: undecided.join(', ') },
+						)
+					}}
 				</p>
 			</NcNoteCard>
 			<table class="recordImport__table">
@@ -58,7 +81,9 @@
 				<tbody>
 					<tr v-for="(column, index) in proposal.columns" :key="column">
 						<td>
-							<label :for="`recordImport-column-${index}`">{{ column }}</label>
+							<label :for="`recordImport-column-${index}`">{{
+								column
+							}}</label>
 						</td>
 						<td>
 							<select
@@ -66,12 +91,20 @@
 								:value="selectValue(column)"
 								@change="setDecision(column, $event.target.value)">
 								<option value="">
-									{{ t('openregister', 'Choose a property or ignore') }}
+									{{
+										t(
+											'openregister',
+											'Choose a property or ignore',
+										)
+									}}
 								</option>
 								<option :value="IGNORE">
 									{{ t('openregister', 'Ignore this column') }}
 								</option>
-								<option v-for="property in proposal.properties" :key="property" :value="property">
+								<option
+									v-for="property in proposal.properties"
+									:key="property"
+									:value="property">
 									{{ property }}
 								</option>
 							</select>
@@ -81,22 +114,42 @@
 			</table>
 
 			<p class="recordImport__identifier">
-				<label for="recordImport-identifier">{{ t('openregister', 'Identifying property') }}</label>
+				<label for="recordImport-identifier">{{
+					t('openregister', 'Identifying property')
+				}}</label>
 				<select id="recordImport-identifier" v-model="identifier">
 					<option value="">
-						{{ t('openregister', 'None: create every row as a new object') }}
+						{{
+							t(
+								'openregister',
+								'None: create every row as a new object',
+							)
+						}}
 					</option>
-					<option v-for="property in mappedProperties" :key="property" :value="property">
+					<option
+						v-for="property in mappedProperties"
+						:key="property"
+						:value="property">
 						{{ property }}
 					</option>
 				</select>
 			</p>
 			<NcNoteCard v-if="!identifier" type="info">
-				<p>{{ t('openregister', 'No identifying column is nominated: every row will be created as a new object.') }}</p>
+				<p>
+					{{
+						t(
+							'openregister',
+							'No identifying column is nominated: every row will be created as a new object.',
+						)
+					}}
+				</p>
 			</NcNoteCard>
 		</section>
 
-		<section v-if="result && !busy" class="recordImport__result" aria-live="polite">
+		<section
+			v-if="result && !busy"
+			class="recordImport__result"
+			aria-live="polite">
 			<h3 v-if="result.dryRun">
 				{{ t('openregister', 'Dry run: nothing was written') }}
 			</h3>
@@ -115,7 +168,13 @@
 				</li>
 			</ul>
 			<p v-if="result.failures?.length > shownFailures.length">
-				{{ t('openregister', 'Showing the first {shown} failures; download the failed rows for all of them.', { shown: shownFailures.length }) }}
+				{{
+					t(
+						'openregister',
+						'Showing the first {shown} failures; download the failed rows for all of them.',
+						{ shown: shownFailures.length },
+					)
+				}}
 			</p>
 		</section>
 
@@ -174,6 +233,29 @@ function errorText(failure) {
 	return failure?.message || t('openregister', 'The request failed.')
 }
 
+/**
+ * The import result's counts as labelled rows; a count the result lacks reads 0.
+ *
+ * @param {object} result The import result
+ * @return {Array<{label: string, value: number}>} The rows
+ */
+function countRows(result) {
+	return [
+		{ label: t('openregister', 'Created'), key: 'createdCount' },
+		{ label: t('openregister', 'Updated'), key: 'updatedCount' },
+		{ label: t('openregister', 'Unchanged'), key: 'unchangedCount' },
+		{ label: t('openregister', 'Failed'), key: 'failedCount' },
+		{
+			label: t('openregister', 'Reference cache hits'),
+			key: 'referenceCacheHits',
+		},
+		{
+			label: t('openregister', 'Reference cache misses'),
+			key: 'referenceCacheMisses',
+		},
+	].map(({ label, key }) => ({ label, value: result[key] ?? 0 }))
+}
+
 export default {
 	name: 'RecordImportDialog',
 	components: { NcButton, CnDialog, NcNoteCard, NcProgressBar },
@@ -209,7 +291,9 @@ export default {
 		 * @return {string[]} The properties.
 		 */
 		mappedProperties() {
-			const mapped = Object.values(this.decisions).filter((property) => typeof property === 'string' && property !== '')
+			const mapped = Object.values(this.decisions).filter(
+				(property) => typeof property === 'string' && property !== '',
+			)
 			return [...new Set(mapped)]
 		},
 
@@ -219,7 +303,11 @@ export default {
 		 * @return {boolean} True with a confirmed mapping and nothing running.
 		 */
 		canRun() {
-			return Boolean(this.handoff && this.proposal) && !this.busy && this.undecided.length === 0
+			return (
+				Boolean(this.handoff && this.proposal)
+				&& !this.busy
+				&& this.undecided.length === 0
+			)
 		},
 
 		/**
@@ -229,16 +317,12 @@ export default {
 		 */
 		resultRows() {
 			const result = this.result ?? {}
-			const rows = [
-				{ label: t('openregister', 'Created'), value: result.createdCount ?? 0 },
-				{ label: t('openregister', 'Updated'), value: result.updatedCount ?? 0 },
-				{ label: t('openregister', 'Unchanged'), value: result.unchangedCount ?? 0 },
-				{ label: t('openregister', 'Failed'), value: result.failedCount ?? 0 },
-				{ label: t('openregister', 'Reference cache hits'), value: result.referenceCacheHits ?? 0 },
-				{ label: t('openregister', 'Reference cache misses'), value: result.referenceCacheMisses ?? 0 },
-			]
+			const rows = countRows(result)
 			if (typeof result.durationSeconds === 'number') {
-				rows.push({ label: t('openregister', 'Duration (seconds)'), value: result.durationSeconds.toFixed(2) })
+				rows.push({
+					label: t('openregister', 'Duration (seconds)'),
+					value: result.durationSeconds.toFixed(2),
+				})
 			}
 
 			return rows
@@ -282,7 +366,10 @@ export default {
 		 */
 		async loadProposal() {
 			if (!this.handoff) {
-				this.error = t('openregister', 'No record file was handed to the import.')
+				this.error = t(
+					'openregister',
+					'No record file was handed to the import.',
+				)
 				return
 			}
 
@@ -397,7 +484,10 @@ export default {
 			}
 
 			this.decisions = { ...this.decisions, [column]: decision }
-			if (this.identifier && !this.mappedProperties.includes(this.identifier)) {
+			if (
+				this.identifier
+				&& !this.mappedProperties.includes(this.identifier)
+			) {
 				this.identifier = ''
 			}
 		},
@@ -413,7 +503,10 @@ export default {
 				return failure?.reason ?? ''
 			}
 
-			return t('openregister', 'Line {line}: {reason}', { line: failure.line, reason: failure.reason })
+			return t('openregister', 'Line {line}: {reason}', {
+				line: failure.line,
+				reason: failure.reason,
+			})
 		},
 
 		/**

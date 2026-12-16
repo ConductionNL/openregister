@@ -63,7 +63,12 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 					</div>
 					<div class="gridContent">
 						<b>{{ t('openregister', 'Target ID') }}:</b>
-						<p>{{ endpointStore.endpointItem.targetId || t('openregister', 'N/A') }}</p>
+						<p>
+							{{
+								endpointStore.endpointItem.targetId
+								|| t('openregister', 'N/A')
+							}}
+						</p>
 					</div>
 					<div class="gridContent">
 						<b>{{ t('openregister', 'Version') }}:</b>

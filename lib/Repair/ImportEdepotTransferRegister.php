@@ -82,6 +82,7 @@ class ImportEdepotTransferRegister extends AbstractRegisterImportStep {
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
 	 *   (Requirement: Durable transfer-list objects served over the API)
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister e-Depot transfer register (transfer lists + proof-of-transfer records)';
 	}//end getName()

@@ -31,7 +31,6 @@ use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
-use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
@@ -115,7 +114,7 @@ class ImageRedactionService {
 		$ocr = $this->ocrWordsOf(fileId: $fileId);
 		$mimeType = (string)$file->getMimeType();
 		$pages = $this->pagesOf(file: $file, mimeType: $mimeType);
-		$chunkId = $this->detectionChunkId(ocr: $ocr, mimeType: $mimeType, pages: $pages);
+		$chunkId = $this->detectionChunkId(ocr: $ocr, pages: $pages);
 		if ($chunkId === null) {
 			return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
 		}
@@ -154,32 +153,33 @@ class ImageRedactionService {
 	 * The chunk a detection is stored on: the OCR chunk when it holds words, else, for a
 	 * born-digital PDF with page images, the file's anchor chunk; null when neither applies.
 	 *
-	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr      The file's OCR words, from ocrWordsOf().
-	 * @param string                                                                                         $mimeType The file's MIME type.
-	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages    The images, from pagesOf().
+	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr   The file's OCR words,
+	 *                                                                                                         from ocrWordsOf().
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages The images, from pagesOf().
 	 *
 	 * @return int|null
 	 */
-	private function detectionChunkId(array $ocr, string $mimeType, array $pages): ?int {
+	private function detectionChunkId(array $ocr, array $pages): ?int {
 		if ($ocr['chunkId'] !== null && $ocr['words'] !== []) {
 			return $ocr['chunkId'];
 		}
 
-		return $this->pageImagesChunkId(anchorChunkId: $ocr['anchorChunkId'], mimeType: $mimeType, pages: $pages);
+		return $this->pageImagesChunkId(anchorChunkId: $ocr['anchorChunkId'], pages: $pages);
 	}//end detectionChunkId()
 
 	/**
 	 * The anchor chunk of a born-digital PDF whose page images the detectors can look at; null otherwise.
 	 *
+	 * Only a PDF has `images`: pagesOf() reads page images for the PDF MIME type alone.
+	 *
 	 * @param int|null                                                                 $anchorChunkId The file's anchor chunk.
-	 * @param string                                                                   $mimeType      The file's MIME type.
 	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages         The images, from pagesOf().
 	 *
 	 * @return int|null
 	 */
-	private function pageImagesChunkId(?int $anchorChunkId, string $mimeType, array $pages): ?int {
+	private function pageImagesChunkId(?int $anchorChunkId, array $pages): ?int {
 		// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
-		if ($mimeType !== PdfPageImagesInterface::MIME_TYPE || ($pages['images'] ?? []) === []) {
+		if (($pages['images'] ?? []) === []) {
 			return null;
 		}
 
@@ -920,7 +920,10 @@ class ImageRedactionService {
 				continue;
 			}
 
-			return $this->metadataChunkWords(chunk: $chunk);
+			return $this->metadataChunkWords(
+				chunk: ['chunkId' => (int)$chunk->getId(), 'organisation' => $chunk->getOrganisation()],
+				positionReference: $chunk->getPositionReference()
+			);
 		}
 
 		return $this->anchorWithoutWords(anchor: $anchor);
@@ -945,21 +948,30 @@ class ImageRedactionService {
 	/**
 	 * The chunk id, organisation and OCR words of a file's metadata chunk.
 	 *
-	 * @param Chunk $chunk The metadata chunk (index -1).
+	 * Takes the chunk's values, not the chunk: lib/Service does not name the Files entity class (H15).
+	 *
+	 * @param array{chunkId: int, organisation: string|null} $chunk             The metadata chunk's id (index -1) and
+	 *                                                                         organisation.
+	 * @param mixed                                          $positionReference The chunk's position reference, where the
+	 *                                                                         OCR words are kept.
 	 *
 	 * @return array{chunkId: int, anchorChunkId: int, organisation: string|null, words: list<array{text: string, page: int|null,
 	 *     box: array{x: float, y: float, w: float, h: float}}>} The chunk and words.
 	 */
-	private function metadataChunkWords(Chunk $chunk): array {
-		$words = ($chunk->getPositionReference()['ocrWords'] ?? null);
+	private function metadataChunkWords(array $chunk, mixed $positionReference): array {
+		$words = null;
+		if (is_array($positionReference) === true) {
+			$words = ($positionReference['ocrWords'] ?? null);
+		}
+
 		if (is_array($words) === false) {
 			$words = [];
 		}
 
 		return [
-			'chunkId' => (int)$chunk->getId(),
-			'anchorChunkId' => (int)$chunk->getId(),
-			'organisation' => $chunk->getOrganisation(),
+			'chunkId' => $chunk['chunkId'],
+			'anchorChunkId' => $chunk['chunkId'],
+			'organisation' => $chunk['organisation'],
 			'words' => OcrWords::normalise(words: $words),
 		];
 	}//end metadataChunkWords()

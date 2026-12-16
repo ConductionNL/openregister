@@ -43,7 +43,7 @@ class TemporalSchemaScanDirectTest extends TestCase
     {
         $mapper = $this->createMock(RegisterMapperInterface::class);
         $mapper->expects($this->once())->method('findAll')
-            ->with($this->anything(), $this->anything(), $this->anything(), $this->anything(), $this->anything(), false, false)
+            ->with($this->anything(), false)
             ->willReturn([$this->register(1, [])]);
         $catalog = $this->createStub(SchemaCatalogInterface::class);
         $catalog->method('registers')->willReturn($mapper);

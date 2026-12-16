@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Controller\RedactionCustodyController
  * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CustodyControllerTest extends TestCase {
 

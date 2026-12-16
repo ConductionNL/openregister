@@ -26,7 +26,7 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\SecurityService;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;

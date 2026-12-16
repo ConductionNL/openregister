@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ConfigurationFlowTransfer::class)]
 #[UsesClass(Flow::class)]
 #[UsesClass(Configuration::class)]
@@ -144,6 +145,55 @@ class ConfigurationFlowTransferTest extends TestCase {
 		$this->assertInstanceOf(Flow::class, $result);
 		$this->assertSame('flow-uuid-1', $result->getUuid());
 	}//end testImportFlowCreatesNewFlowAndPublishes()
+
+	/**
+	 * importFlow() copies strings (null kept), arrays, enabled and the inheritable settings (clamped, cast, null kept).
+	 */
+	public function testImportFlowCopiesEveryImportableField(): void {
+		$this->flowMapper->method('findByUuid')
+			->willThrowException(new DoesNotExistException('not found'));
+
+		$result = $this->importFlow(...[
+			[
+				'uuid' => 'flow-uuid-1',
+				'name' => 42,
+				'description' => null,
+				'cron' => '* * * * *',
+				'nodes' => ['n1'],
+				'edges' => null,
+				'annotations' => ['a'],
+				'enabled' => 1,
+				'retentionDays' => 0,
+				'auditEnabled' => null,
+			],
+			null,
+			null,
+			false,
+		]);
+
+		$this->assertSame('42', $result->getName());
+		$this->assertNull($result->getDescription());
+		$this->assertSame('* * * * *', $result->getCron());
+		$this->assertSame(['n1'], $result->getNodes());
+		$this->assertSame([], $result->getEdges());
+		$this->assertSame(['a'], $result->getAnnotations());
+		$this->assertTrue($result->getEnabled());
+		$this->assertSame(1, $result->getRetentionDays());
+		$this->assertNull($result->getAuditEnabled());
+	}//end testImportFlowCopiesEveryImportableField()
+
+	/**
+	 * importFlow() casts a non-null auditEnabled to bool and keeps a positive retention.
+	 */
+	public function testImportFlowCastsInheritableSettings(): void {
+		$this->flowMapper->method('findByUuid')
+			->willThrowException(new DoesNotExistException('not found'));
+
+		$result = $this->importFlow(['uuid' => 'flow-uuid-1', 'retentionDays' => '30', 'auditEnabled' => 1], null, null, false);
+
+		$this->assertSame(30, $result->getRetentionDays());
+		$this->assertTrue($result->getAuditEnabled());
+	}//end testImportFlowCastsInheritableSettings()
 
 	/**
 	 * importFlow() leaves an existing flow alone when its graph already matches the import.

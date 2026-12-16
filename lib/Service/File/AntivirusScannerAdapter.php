@@ -95,6 +95,7 @@ class AntivirusScannerAdapter implements AntivirusScannerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
+	#[\Override]
 	public function scan(string $name, string $bytes): AntivirusScan {
 		if ($this->apps->isEnabledForAnyone(self::APP) === false) {
 			return new AntivirusScan(status: AntivirusScan::UNAVAILABLE, finding: self::APP . ' is not installed and enabled');

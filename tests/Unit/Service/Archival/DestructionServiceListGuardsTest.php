@@ -34,6 +34,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\OpenRegister\Service\Archival\DestructionService
  * @uses   \OCA\OpenRegister\Service\Archival\ApprovalChoice
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DestructionServiceListGuardsTest extends TestCase {
 

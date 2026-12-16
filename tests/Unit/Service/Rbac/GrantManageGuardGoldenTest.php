@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class GrantManageGuardGoldenTest extends TestCase {
 

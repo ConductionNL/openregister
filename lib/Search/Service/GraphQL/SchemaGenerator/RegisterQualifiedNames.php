@@ -60,18 +60,12 @@ final class RegisterQualifiedNames {
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-a-schema-name-two-registers-share-is-qualified-by-register
 	 */
 	public function entries(array $entries): array {
-		$uses = [];
-		foreach ($entries as $entry) {
-			foreach (array_unique([$entry->singular, $entry->plural]) as $name) {
-				$uses[$name] = ($uses[$name] ?? 0) + 1;
-			}
-		}
-
+		$uses   = self::nameUses(entries: $entries);
 		$slugs  = null;
 		$result = [];
 		$taken  = [];
 		foreach ($entries as $entry) {
-			if (($uses[$entry->singular] ?? 0) < 2 && ($uses[$entry->plural] ?? 0) < 2) {
+			if (self::isShared(entry: $entry, uses: $uses) === false) {
 				$result[] = $entry;
 				continue;
 			}
@@ -83,16 +77,58 @@ final class RegisterQualifiedNames {
 			}
 
 			$taken[$prefix.'_'.$entry->plural] = true;
-			$result[] = new SchemaEntry(
-				schema: $entry->schema,
-				singular: $prefix.'_'.$entry->singular,
-				plural: $prefix.'_'.$entry->plural,
-				objectType: $entry->objectType
-			);
+			$result[] = self::qualified(entry: $entry, prefix: $prefix);
 		}//end foreach
 
 		return $result;
 	}//end entries()
+
+	/**
+	 * How many schemas use each name, as singular or plural (a schema whose two are equal counts once).
+	 *
+	 * @param array<int, SchemaEntry> $entries One entry per schema.
+	 *
+	 * @return array<string, int> Uses per name.
+	 */
+	private static function nameUses(array $entries): array {
+		$uses = [];
+		foreach ($entries as $entry) {
+			foreach (array_unique([$entry->singular, $entry->plural]) as $name) {
+				$uses[$name] = ($uses[$name] ?? 0) + 1;
+			}
+		}
+
+		return $uses;
+	}//end nameUses()
+
+	/**
+	 * Whether another schema also uses the entry's singular or plural name.
+	 *
+	 * @param SchemaEntry        $entry The entry.
+	 * @param array<string, int> $uses  Uses per name.
+	 *
+	 * @return bool
+	 */
+	private static function isShared(SchemaEntry $entry, array $uses): bool {
+		return ($uses[$entry->singular] ?? 0) >= 2 || ($uses[$entry->plural] ?? 0) >= 2;
+	}//end isShared()
+
+	/**
+	 * The entry under names prefixed with its qualifier.
+	 *
+	 * @param SchemaEntry $entry  The entry.
+	 * @param string      $prefix The qualifier.
+	 *
+	 * @return SchemaEntry
+	 */
+	private static function qualified(SchemaEntry $entry, string $prefix): SchemaEntry {
+		return new SchemaEntry(
+			schema: $entry->schema,
+			singular: $prefix.'_'.$entry->singular,
+			plural: $prefix.'_'.$entry->plural,
+			objectType: $entry->objectType
+		);
+	}//end qualified()
 
 	/**
 	 * The field-name prefix naming the register a schema belongs to.

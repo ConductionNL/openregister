@@ -56,6 +56,7 @@ class CaseAdvanceNode extends CaseNodeBase implements CaseAdvanceNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -67,6 +68,7 @@ class CaseAdvanceNode extends CaseNodeBase implements CaseAdvanceNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Advance a case');
 	}//end getDisplayName()
@@ -78,6 +80,7 @@ class CaseAdvanceNode extends CaseNodeBase implements CaseAdvanceNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Move one item of the case plan on the object this step receives, such as a milestone. A move the plan does not allow stops the step.'
@@ -91,6 +94,7 @@ class CaseAdvanceNode extends CaseNodeBase implements CaseAdvanceNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['item', 'to', 'reason', 'uuid'];
 	}//end configKeys()
@@ -102,6 +106,7 @@ class CaseAdvanceNode extends CaseNodeBase implements CaseAdvanceNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [$this->itemField(), $this->stateField(), $this->reasonField(), $this->objectField()];
 	}//end configForm()
@@ -197,6 +202,7 @@ class CaseAdvanceNode extends CaseNodeBase implements CaseAdvanceNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['item'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('An advance-a-case step needs the key of the plan item to move.'));

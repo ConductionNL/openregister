@@ -1408,7 +1408,7 @@ class WebhooksController extends Controller {
 	 * @psalm-return JSONResponse<200|404|500,
 	 *     array{error?: 'Failed to retrieve webhook log statistics'|
 	 *     'Webhook not found', total?: int, successful?: int, failed?: int,
-	 *     pendingRetries?: int<0, max>}, array<never, never>>
+	 *     pendingRetries?: int<0, max>}, array{}>
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
@@ -1760,7 +1760,10 @@ class WebhooksController extends Controller {
 	private function unfilteredLogPage(WebhookLogQuery $query): array {
 		if ($query->webhookId !== null) {
 			return [
-				'results' => $this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: new ListQuery(limit: $query->limit, offset: $query->offset)),
+				'results' => $this->webhookLogMapper->findByWebhook(
+					webhookId: $query->webhookId,
+					page: new ListQuery(limit: $query->limit, offset: $query->offset)
+				),
 				'total' => $this->webhookLogMapper->countByWebhook(webhookId: $query->webhookId),
 			];
 		}

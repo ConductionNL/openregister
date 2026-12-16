@@ -114,35 +114,63 @@ final class AddressAllowlist {
 	 * @return array{0: string, 1: int}|null The packed network and the prefix length.
 	 */
 	private static function range(string $entry): ?array {
-		$address = $entry;
-		$bits    = null;
-		$slash   = strpos($entry, '/');
-		if ($slash !== false) {
-			$address = substr($entry, 0, $slash);
-			$prefix  = substr($entry, ($slash + 1));
-			if ($prefix === '' || ctype_digit($prefix) === false) {
-				return null;
-			}
-
-			$bits = (int)$prefix;
+		$parts = self::splitPrefix(entry: $entry);
+		if ($parts === null) {
+			return null;
 		}
 
-		$packed = self::packed(address: $address);
+		$packed = self::packed(address: $parts[0]);
 		if ($packed === null) {
 			return null;
 		}
 
-		$width = (strlen($packed) * 8);
+		$bits = self::prefixBits(bits: $parts[1], packed: $packed);
 		if ($bits === null) {
-			$bits = $width;
-		}
-
-		if ($bits > $width) {
 			return null;
 		}
 
 		return [$packed, $bits];
 	}//end range()
+
+	/**
+	 * An entry split at its slash into the address text and the prefix length.
+	 *
+	 * @param string $entry The entry.
+	 *
+	 * @return array{0: string, 1: int|null}|null The address and the prefix length (null when the entry has no slash),
+	 *                                             or null when the prefix is not a whole number.
+	 */
+	private static function splitPrefix(string $entry): ?array {
+		$slash = strpos($entry, '/');
+		if ($slash === false) {
+			return [$entry, null];
+		}
+
+		$prefix = substr($entry, ($slash + 1));
+		if ($prefix === '' || ctype_digit($prefix) === false) {
+			return null;
+		}
+
+		return [substr($entry, 0, $slash), (int)$prefix];
+	}//end splitPrefix()
+
+	/**
+	 * The prefix length for a packed network: the whole address when none was given.
+	 *
+	 * @param int|null $bits   The prefix length the entry gave.
+	 * @param string   $packed The packed network.
+	 *
+	 * @return int|null The prefix length, or null when it is longer than the address.
+	 */
+	private static function prefixBits(?int $bits, string $packed): ?int {
+		$width = (strlen($packed) * 8);
+		$bits  = ($bits ?? $width);
+		if ($bits > $width) {
+			return null;
+		}
+
+		return $bits;
+	}//end prefixBits()
 
 	/**
 	 * An address in packed binary form, with an IPv4-mapped IPv6 address read as IPv4.
@@ -161,12 +189,23 @@ final class AddressAllowlist {
 			return null;
 		}
 
+		return self::unmapped(packed: $packed);
+	}//end packed()
+
+	/**
+	 * A packed address, with an IPv4-mapped IPv6 address read as its IPv4 address.
+	 *
+	 * @param string $packed The 4 or 16 packed bytes.
+	 *
+	 * @return string
+	 */
+	private static function unmapped(string $packed): string {
 		if (strlen($packed) === 16 && substr($packed, 0, 12) === str_repeat("\0", 10)."\xff\xff") {
 			return substr($packed, 12);
 		}
 
 		return $packed;
-	}//end packed()
+	}//end unmapped()
 
 	/**
 	 * Whether a packed address lies in a packed network of the given prefix length.

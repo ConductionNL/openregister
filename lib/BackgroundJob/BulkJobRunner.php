@@ -87,6 +87,7 @@ class BulkJobRunner extends QueuedJob {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$job = $this->runningJob(argument: $argument);
 		if ($job !== null) {

@@ -37,7 +37,10 @@ const MELDER = `melder-${RUN}`
 const MELDINGEN = 30
 const MELDERS = 10
 
-test.use({ ...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}), viewport: { width: 1600, height: 1000 } })
+test.use({
+	...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}),
+	viewport: { width: 1600, height: 1000 },
+})
 test.describe.configure({ mode: 'serial', timeout: 240_000 })
 
 let admin: APIRequestContext
@@ -57,7 +60,10 @@ async function open(page: Page, route: string): Promise<void> {
 	await page.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -65,25 +71,41 @@ async function open(page: Page, route: string): Promise<void> {
 	})
 	await page.goto(`${APP}/${route}`, { waitUntil: 'domcontentloaded' })
 	const wizard = page.locator('[data-testid="cn-modal"]')
-	await wizard.first().waitFor({ state: 'visible', timeout: 5_000 }).catch(() => undefined)
+	await wizard
+		.first()
+		.waitFor({ state: 'visible', timeout: 5_000 })
+		.catch(() => undefined)
 	for (const dialog of await wizard.all()) {
-		await dialog.getByRole('button', { name: 'Close' }).first().click().catch(() => undefined)
+		await dialog
+			.getByRole('button', { name: 'Close' })
+			.first()
+			.click()
+			.catch(() => undefined)
 	}
 	await expect(wizard).toHaveCount(0)
 }
 
 /** Every row of a schema in a register, as the list returns them. */
-async function rows(registerId: string, schemaId: string): Promise<Array<Record<string, any>>> {
-	const res = await admin.get(`${API}/objects/${registerId}/${schemaId}?_limit=100`)
+async function rows(
+	registerId: string,
+	schemaId: string,
+): Promise<Array<Record<string, any>>> {
+	const res = await admin.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=100`,
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	return (await res.json()).results ?? []
 }
 
 /** The register with a slug, or undefined. */
-async function registerBySlug(slug: string): Promise<Record<string, any> | undefined> {
+async function registerBySlug(
+	slug: string,
+): Promise<Record<string, any> | undefined> {
 	const res = await admin.get(`${API}/registers?_limit=500`)
 	expect(res.status()).toBe(200)
-	return ((await res.json()).results ?? []).find((row: Record<string, any>) => row.slug === slug)
+	return ((await res.json()).results ?? []).find(
+		(row: Record<string, any>) => row.slug === slug,
+	)
 }
 
 /**
@@ -98,16 +120,22 @@ async function deleteRegister(slug: string): Promise<void> {
 	}
 	for (const schemaId of (register.schemas ?? []).map(String)) {
 		for (const row of await rows(String(register.id), schemaId)) {
-			await admin.delete(`${API}/objects/${register.id}/${schemaId}/${idOf(row)}`)
+			await admin.delete(
+				`${API}/objects/${register.id}/${schemaId}/${idOf(row)}`,
+			)
 		}
 	}
 	await admin.delete(`${API}/registers/${register.id}`)
 	for (const schemaId of (register.schemas ?? []).map(String)) {
 		await admin.delete(`${API}/schemas/${schemaId}`)
 	}
-	const configurations = await (await admin.get(`${API}/configurations?_limit=500`)).json()
+	const configurations = await (
+		await admin.get(`${API}/configurations?_limit=500`)
+	).json()
 	for (const configuration of configurations.results ?? configurations ?? []) {
-		if ((configuration.registers ?? []).map(String).includes(String(register.id))) {
+		if (
+			(configuration.registers ?? []).map(String).includes(String(register.id))
+		) {
 			await admin.delete(`${API}/configurations/${configuration.id}`)
 		}
 	}
@@ -129,29 +157,48 @@ test.describe('data-import-export: a register moves as one file', () => {
 		})
 
 		const schemaIds: Record<string, string> = {}
-		for (const [slug, properties] of [[MELDING, { omschrijving: { type: 'string' } }], [MELDER, { naam: { type: 'string' } }]] as const) {
-			const made = await admin.post(`${API}/schemas`, { data: { title: slug, slug, properties } })
+		for (const [slug, properties] of [
+			[MELDING, { omschrijving: { type: 'string' } }],
+			[MELDER, { naam: { type: 'string' } }],
+		] as const) {
+			const made = await admin.post(`${API}/schemas`, {
+				data: { title: slug, slug, properties },
+			})
 			expect(made.ok(), `schema ${slug}: ${await made.text()}`).toBeTruthy()
 			schemaIds[slug] = String((await made.json()).id)
 		}
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Meldingen ${RUN}`, slug: REGISTER, schemas: Object.values(schemaIds).map(Number) },
+			data: {
+				title: `Meldingen ${RUN}`,
+				slug: REGISTER,
+				schemas: Object.values(schemaIds).map(Number),
+			},
 		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		const registerId = String((await register.json()).id)
 
 		for (let index = 1; index <= MELDINGEN; index++) {
-			const made = await admin.post(`${API}/objects/${registerId}/${schemaIds[MELDING]}`, { data: { omschrijving: `Losliggende stoeptegel ${index}` } })
+			const made = await admin.post(
+				`${API}/objects/${registerId}/${schemaIds[MELDING]}`,
+				{ data: { omschrijving: `Losliggende stoeptegel ${index}` } },
+			)
 			expect(made.ok(), await made.text()).toBeTruthy()
 		}
 		for (let index = 1; index <= MELDERS; index++) {
-			const made = await admin.post(`${API}/objects/${registerId}/${schemaIds[MELDER]}`, { data: { naam: `Melder ${index}` } })
+			const made = await admin.post(
+				`${API}/objects/${registerId}/${schemaIds[MELDER]}`,
+				{ data: { naam: `Melder ${index}` } },
+			)
 			expect(made.ok(), await made.text()).toBeTruthy()
 		}
 
 		configurationTitle = `Meldingen delen ${RUN}`
 		const configuration = await admin.post(`${API}/configurations`, {
-			data: { title: configurationTitle, registers: [Number(registerId)], schemas: Object.values(schemaIds).map(Number) },
+			data: {
+				title: configurationTitle,
+				registers: [Number(registerId)],
+				schemas: Object.values(schemaIds).map(Number),
+			},
 		})
 		expect(configuration.ok(), await configuration.text()).toBeTruthy()
 	})
@@ -165,19 +212,30 @@ test.describe('data-import-export: a register moves as one file', () => {
 	})
 
 	// @e2e data-import-export::a-register-is-shared-as-one-file
-	test('an administrator exports a register with its records and imports it where it does not exist', async ({ page }, testInfo) => {
+	test('an administrator exports a register with its records and imports it where it does not exist', async ({
+		page,
+	}, testInfo) => {
 		// Export, with the records, from the configuration's card.
 		await open(page, 'configurations')
-		const card = page.locator('article, .card, [class*=card]')
-			.filter({ has: page.getByRole('heading', { name: new RegExp(configurationTitle) }) })
+		const card = page
+			.locator('article, .card, [class*=card]')
+			.filter({
+				has: page.getByRole('heading', {
+					name: new RegExp(configurationTitle),
+				}),
+			})
 			.last()
 		await expect(card).toBeVisible({ timeout: 30_000 })
 		await card.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Export' }).click()
-		const exportDialog = page.getByRole('dialog', { name: 'Export configuration' })
+		const exportDialog = page.getByRole('dialog', {
+			name: 'Export configuration',
+		})
 		await expect(exportDialog).toBeVisible()
 		await exportDialog.getByText('Include related objects').click()
-		await expect(exportDialog.getByRole('checkbox', { name: 'Include related objects' })).toBeChecked()
+		await expect(
+			exportDialog.getByRole('checkbox', { name: 'Include related objects' }),
+		).toBeChecked()
 		const [download] = await Promise.all([
 			page.waitForEvent('download'),
 			exportDialog.getByRole('button', { name: 'Export' }).click(),
@@ -189,26 +247,45 @@ test.describe('data-import-export: a register moves as one file', () => {
 		// One file: the register, both schemas and every record.
 		const file = JSON.parse(fs.readFileSync(exported, 'utf8'))
 		expect(Object.keys(file.components?.registers ?? {})).toEqual([REGISTER])
-		expect(Object.keys(file.components?.schemas ?? {}).sort()).toEqual([MELDER, MELDING].sort())
-		expect((file.components?.objects ?? []).length, 'the file does not carry every record').toBe(MELDINGEN + MELDERS)
+		expect(Object.keys(file.components?.schemas ?? {}).sort()).toEqual(
+			[MELDER, MELDING].sort(),
+		)
+		expect(
+			(file.components?.objects ?? []).length,
+			'the file does not carry every record',
+		).toBe(MELDINGEN + MELDERS)
 
 		// The receiving side does not have the register.
 		await deleteRegister(REGISTER)
-		expect(await registerBySlug(REGISTER), 'the register was not removed before the import').toBeUndefined()
+		expect(
+			await registerBySlug(REGISTER),
+			'the register was not removed before the import',
+		).toBeUndefined()
 
 		// Import the file.
 		await open(page, 'configurations')
 		await page.getByRole('button', { name: 'Import configuration' }).click()
-		const importDialog = page.getByRole('dialog', { name: 'Import configuration' })
+		const importDialog = page.getByRole('dialog', {
+			name: 'Import configuration',
+		})
 		await expect(importDialog).toBeVisible()
 		await importDialog.getByRole('tab', { name: 'Import from file' }).click()
-		await importDialog.locator('input[type=file]').first().setInputFiles(exported)
+		await importDialog
+			.locator('input[type=file]')
+			.first()
+			.setInputFiles(exported)
 		await expect(importDialog.getByText('register-export.json')).toBeVisible()
 		const imported = page.waitForResponse(
-			(response) => response.request().method() === 'POST' && /\/configurations\/import$/.test(new URL(response.url()).pathname),
+			(response) =>
+				response.request().method() === 'POST'
+				&& /\/configurations\/import$/.test(
+					new URL(response.url()).pathname,
+				),
 			{ timeout: 120_000 },
 		)
-		await importDialog.getByRole('button', { name: 'Import', exact: true }).click()
+		await importDialog
+			.getByRole('button', { name: 'Import', exact: true })
+			.click()
 		expect((await imported).status(), 'the import was refused').toBe(200)
 		await expect(importDialog).toBeHidden({ timeout: 30_000 })
 
@@ -216,23 +293,65 @@ test.describe('data-import-export: a register moves as one file', () => {
 		const register = await registerBySlug(REGISTER)
 		expect(register, 'the import did not create the register').toBeTruthy()
 		await open(page, `registers/${register?.id}`)
-		await expect(page.getByRole('heading', { name: `Meldingen ${RUN}` }).first(), 'the imported register has no page').toBeVisible({ timeout: 30_000 })
-		const statistics = page.locator('table').filter({ hasText: 'Register statistics' }).or(page.locator('table').filter({ has: page.getByRole('cell', { name: 'Objects', exact: true }) })).first()
-		await expect(statistics.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Objects', exact: true }) }).getByRole('cell').nth(1)).toHaveText(String(MELDINGEN + MELDERS), { timeout: 30_000 })
-		await expect(statistics.getByRole('row').filter({ has: page.getByRole('cell', { name: 'Schemas', exact: true }) }).getByRole('cell').nth(1)).toHaveText('2')
+		await expect(
+			page.getByRole('heading', { name: `Meldingen ${RUN}` }).first(),
+			'the imported register has no page',
+		).toBeVisible({ timeout: 30_000 })
+		const statistics = page
+			.locator('table')
+			.filter({ hasText: 'Register statistics' })
+			.or(
+				page.locator('table').filter({
+					has: page.getByRole('cell', {
+						name: 'Objects',
+						exact: true,
+					}),
+				}),
+			)
+			.first()
+		await expect(
+			statistics
+				.getByRole('row')
+				.filter({
+					has: page.getByRole('cell', { name: 'Objects', exact: true }),
+				})
+				.getByRole('cell')
+				.nth(1),
+		).toHaveText(String(MELDINGEN + MELDERS), { timeout: 30_000 })
+		await expect(
+			statistics
+				.getByRole('row')
+				.filter({
+					has: page.getByRole('cell', { name: 'Schemas', exact: true }),
+				})
+				.getByRole('cell')
+				.nth(1),
+		).toHaveText('2')
 
 		// And it holds both schemas and all 40 records.
 		const schemas: Record<string, string> = {}
 		for (const schemaId of (register?.schemas ?? []).map(String)) {
-			schemas[(await (await admin.get(`${API}/schemas/${schemaId}`)).json()).slug] = schemaId
+			schemas[
+				(await (await admin.get(`${API}/schemas/${schemaId}`)).json()).slug
+			] = schemaId
 		}
 		expect(Object.keys(schemas).sort()).toEqual([MELDER, MELDING].sort())
 		const meldingen = await rows(String(register?.id), schemas[MELDING])
 		const melders = await rows(String(register?.id), schemas[MELDER])
-		expect(meldingen.length + melders.length, 'not every record arrived').toBe(MELDINGEN + MELDERS)
-		expect(meldingen.map((row) => row.omschrijving).sort()).toEqual(
-			Array.from({ length: MELDINGEN }, (_, index) => `Losliggende stoeptegel ${index + 1}`).sort(),
+		expect(meldingen.length + melders.length, 'not every record arrived').toBe(
+			MELDINGEN + MELDERS,
 		)
-		expect(melders.map((row) => row.naam).sort()).toEqual(Array.from({ length: MELDERS }, (_, index) => `Melder ${index + 1}`).sort())
+		expect(meldingen.map((row) => row.omschrijving).sort()).toEqual(
+			Array.from(
+				{ length: MELDINGEN },
+				(_, index) => `Losliggende stoeptegel ${index + 1}`,
+			).sort(),
+		)
+		expect(melders.map((row) => row.naam).sort()).toEqual(
+			Array.from(
+				{ length: MELDERS },
+				(_, index) => `Melder ${index + 1}`,
+			).sort(),
+		)
 	})
 })

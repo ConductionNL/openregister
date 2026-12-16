@@ -84,12 +84,7 @@ final class NotificationContentValidator {
 	 */
 	public function validateActions(mixed $actions, string $name): array {
 		if (is_array($actions) === false) {
-			return [
-				[
-					'code' => 'notification-action-bad-target',
-					'message' => sprintf('Notification "%s" actions must be an array.', $name),
-				],
-			];
+			return [$this->badTarget(message: sprintf('Notification "%s" actions must be an array.', $name))];
 		}
 
 		$errors = $this->actionCountErrors(actions: $actions, name: $name);
@@ -114,17 +109,14 @@ final class NotificationContentValidator {
 			return [];
 		}
 
-		return [
-			[
-				'code' => 'notification-too-many-actions',
-				'message' => sprintf(
-					'Notification "%s" declares %d actions; the Web Notification API renders at most %d.',
-					$name,
-					count($actions),
-					self::MAX_ACTIONS
-				),
-			],
-		];
+		$message = sprintf(
+			'Notification "%s" declares %d actions; the Web Notification API renders at most %d.',
+			$name,
+			count($actions),
+			self::MAX_ACTIONS
+		);
+
+		return [['code' => 'notification-too-many-actions', 'message' => $message]];
 	}//end actionCountErrors()
 
 	/**
@@ -139,19 +131,17 @@ final class NotificationContentValidator {
 	 */
 	private function actionErrors(mixed $action, string $where): array {
 		if (is_array($action) === false) {
-			return [['code' => 'notification-action-bad-target', 'message' => $where.' must be an object.']];
+			return [$this->badTarget(message: $where.' must be an object.')];
 		}
 
 		$errors = [];
 		if ($this->hasNonEmptyLocaleValue(label: ($action['label'] ?? null)) === false) {
-			$errors[] = [
-				'code' => 'notification-action-bad-label',
-				'message' => $where.' label must be a per-locale map with at least one non-empty value.',
-			];
+			$label    = $where.' label must be a per-locale map with at least one non-empty value.';
+			$errors[] = ['code' => 'notification-action-bad-label', 'message' => $label];
 		}
 
 		if (array_key_exists('primary', $action) === true && is_bool($action['primary']) === false) {
-			$errors[] = ['code' => 'notification-action-bad-target', 'message' => $where.' primary must be a boolean.'];
+			$errors[] = $this->badTarget(message: $where.' primary must be a boolean.');
 		}
 
 		return array_merge($errors, $this->actionTargetErrors(target: ($action['target'] ?? null), where: $where));
@@ -191,11 +181,7 @@ final class NotificationContentValidator {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function actionTargetErrors(mixed $target, string $where): array {
-		$targetKind = '';
-		if (is_array($target) === true) {
-			$targetKind = (string)($target['kind'] ?? '');
-		}
-
+		$targetKind = self::targetField(target: $target, field: 'kind');
 		if (in_array($targetKind, self::VALID_ACTION_TARGET_KINDS, true) === false) {
 			return [$this->unknownTargetKindError(targetKind: $targetKind, where: $where)];
 		}
@@ -246,17 +232,14 @@ final class NotificationContentValidator {
 			return [];
 		}
 
-		return [
-			[
-				'code' => self::BAD_HREF,
-				'message' => sprintf(
-					'%s target.href "%s" is not an absolute URL with a scheme in [%s].',
-					$where,
-					$href,
-					implode(', ', LinkableUrl::SCHEMES)
-				),
-			],
-		];
+		$message = sprintf(
+			'%s target.href "%s" is not an absolute URL with a scheme in [%s].',
+			$where,
+			$href,
+			implode(', ', LinkableUrl::SCHEMES)
+		);
+
+		return [['code' => self::BAD_HREF, 'message' => $message]];
 	}//end urlTargetErrors()
 
 	/**
@@ -271,27 +254,36 @@ final class NotificationContentValidator {
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	private function validateTaskVerbTarget(mixed $target, string $where): array {
-		$verb = '';
-		if (is_array($target) === true) {
-			$verb = (string)($target['verb'] ?? '');
-		}
-
+		$verb = self::targetField(target: $target, field: 'verb');
 		if (in_array($verb, self::VALID_TASK_VERBS, true) === true) {
 			return [];
 		}
 
-		return [
-			[
-				'code' => 'notification-action-bad-target',
-				'message' => sprintf(
-					'%s target.verb "%s" is not a task lifecycle verb in [%s].',
-					$where,
-					$verb,
-					implode(', ', self::VALID_TASK_VERBS)
-				),
-			],
-		];
+		$message = sprintf(
+			'%s target.verb "%s" is not a task lifecycle verb in [%s].',
+			$where,
+			$verb,
+			implode(', ', self::VALID_TASK_VERBS)
+		);
+
+		return [$this->badTarget(message: $message)];
 	}//end validateTaskVerbTarget()
+
+	/**
+	 * One field of an action target, as a string; empty when the target is not an object.
+	 *
+	 * @param mixed  $target The `target` value of an action.
+	 * @param string $field  The field, `kind` or `verb`.
+	 *
+	 * @return string The field's value, or ''.
+	 */
+	private static function targetField(mixed $target, string $field): string {
+		if (is_array($target) === false) {
+			return '';
+		}
+
+		return (string)($target[$field] ?? '');
+	}//end targetField()
 
 	/**
 	 * Validate the optional `message` field (notification body).
@@ -362,18 +354,27 @@ final class NotificationContentValidator {
 	 * @return array<int, array{code: string, message: string}>
 	 */
 	private function messageLocaleErrors(array $message, string $name): array {
-		$errors     = [];
-		$localeKeys = array_filter(
-			array_keys($message),
-			static fn ($key): bool => $key !== 'defaultLocale' && is_string($key) === true
-		);
-		if (count($localeKeys) === 0) {
+		$errors = [];
+		if (count(self::localeKeys(message: $message)) === 0) {
 			$errors[] = $this->badMessage(
 				message: sprintf('Notification "%s" message map must declare at least one locale (e.g. nl, en).', $name)
 			);
 		}
 
-		foreach ($localeKeys as $localeKey) {
+		return array_merge($errors, $this->emptyLocaleValueErrors(message: $message, name: $name));
+	}//end messageLocaleErrors()
+
+	/**
+	 * One error per declared locale whose message is not a non-empty string.
+	 *
+	 * @param array<string, mixed> $message The per-locale message map.
+	 * @param string               $name    The notification name, for the messages.
+	 *
+	 * @return array<int, array{code: string, message: string}> The errors.
+	 */
+	private function emptyLocaleValueErrors(array $message, string $name): array {
+		$errors = [];
+		foreach (self::localeKeys(message: $message) as $localeKey) {
 			if (is_string($message[$localeKey]) === false || $message[$localeKey] === '') {
 				$errors[] = $this->badMessage(
 					message: sprintf('Notification "%s" message for locale "%s" must be a non-empty string.', $name, $localeKey)
@@ -382,7 +383,21 @@ final class NotificationContentValidator {
 		}
 
 		return $errors;
-	}//end messageLocaleErrors()
+	}//end emptyLocaleValueErrors()
+
+	/**
+	 * The locale keys of a message map: every string key except `defaultLocale`.
+	 *
+	 * @param array<string, mixed> $message The per-locale message map.
+	 *
+	 * @return array<int|string, string> The locale keys.
+	 */
+	private static function localeKeys(array $message): array {
+		return array_filter(
+			array_keys($message),
+			static fn ($key): bool => $key !== 'defaultLocale' && is_string($key) === true
+		);
+	}//end localeKeys()
 
 	/**
 	 * The declared `defaultLocale` of a subject or message map when it does
@@ -426,4 +441,15 @@ final class NotificationContentValidator {
 	private function badMessage(string $message): array {
 		return ['code' => 'notification-bad-message', 'message' => $message];
 	}//end badMessage()
+
+	/**
+	 * A `notification-action-bad-target` error.
+	 *
+	 * @param string $message The explanation.
+	 *
+	 * @return array{code: string, message: string} The error.
+	 */
+	private function badTarget(string $message): array {
+		return ['code' => 'notification-action-bad-target', 'message' => $message];
+	}//end badTarget()
 }//end class

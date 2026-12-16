@@ -7,7 +7,10 @@
  * @copyright 2026 Conduction B.V.
  */
 import axios from '@nextcloud/axios'
-import QueryConsoleSection, { EXPORT_ROUTE, RUN_ROUTE } from './QueryConsoleSection.vue'
+import QueryConsoleSection, {
+	EXPORT_ROUTE,
+	RUN_ROUTE,
+} from './QueryConsoleSection.vue'
 import { firstList, flatten, tableOf } from './queryConsoleTable.js'
 
 jest.mock('@nextcloud/axios', () => ({
@@ -15,11 +18,16 @@ jest.mock('@nextcloud/axios', () => ({
 	default: { post: jest.fn() },
 }))
 jest.mock('@nextcloud/l10n', () => ({
-	t: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	t: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/gen${url}` }))
 jest.mock('vue-codemirror6', () => ({ name: 'CodeMirror' }))
-jest.mock('@nextcloud/vue', () => ({ NcButton: {}, NcCheckboxRadioSwitch: {}, NcNoteCard: {} }))
+jest.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	NcCheckboxRadioSwitch: {},
+	NcNoteCard: {},
+}))
 jest.mock('@codemirror/lang-json', () => ({ json: () => ({}) }))
 jest.mock('../../services/getTheme.js', () => ({ getTheme: () => 'light' }))
 
@@ -45,7 +53,9 @@ function connection(count, truncated = false) {
 	return {
 		data: {
 			objects: {
-				edges: Array.from({ length: count }, (_, index) => ({ node: { id: index, status: { label: 'open' }, tags: ['a'] } })),
+				edges: Array.from({ length: count }, (_, index) => ({
+					node: { id: index, status: { label: 'open' }, tags: ['a'] },
+				})),
 			},
 		},
 		extensions: { rows: count, truncated, durationMs: 42 },
@@ -59,22 +69,47 @@ beforeEach(() => {
 describe('queryConsoleTable', () => {
 	it('takes the first connection or plain list in data', () => {
 		expect(firstList({ total: 3, items: [{ id: 1 }] })).toEqual([{ id: 1 }])
-		expect(firstList({ objects: { edges: [{ node: { id: 2 } }] } })).toEqual([{ id: 2 }])
-		expect(firstList({ zaken: { totalCount: 2, groups: [{ key: 'open', value: 2 }] } })).toEqual([{ key: 'open', value: 2 }])
-		expect(firstList({ zaken: { groups: [{ key: 'open', value: 1 }], edges: [{ node: { id: 'a' } }] } })).toEqual([{ id: 'a' }])
+		expect(firstList({ objects: { edges: [{ node: { id: 2 } }] } })).toEqual([
+			{ id: 2 },
+		])
+		expect(
+			firstList({
+				zaken: { totalCount: 2, groups: [{ key: 'open', value: 2 }] },
+			}),
+		).toEqual([{ key: 'open', value: 2 }])
+		expect(
+			firstList({
+				zaken: {
+					groups: [{ key: 'open', value: 1 }],
+					edges: [{ node: { id: 'a' } }],
+				},
+			}),
+		).toEqual([{ id: 'a' }])
 		expect(firstList({ total: 3 })).toBeNull()
 		expect(firstList(null)).toBeNull()
 		expect(firstList('text')).toBeNull()
-		expect(firstList({ total: 3, none: null, objects: { edges: [null, 'raw', { id: 4 }, { node: { id: 5 } }] } })).toEqual([null, 'raw', { id: 4 }, { id: 5 }])
-		expect(firstList({ meta: { count: 1 }, items: [{ id: 6 }] })).toEqual([{ id: 6 }])
+		expect(
+			firstList({
+				total: 3,
+				none: null,
+				objects: { edges: [null, 'raw', { id: 4 }, { node: { id: 5 } }] },
+			}),
+		).toEqual([null, 'raw', { id: 4 }, { id: 5 }])
+		expect(firstList({ meta: { count: 1 }, items: [{ id: 6 }] })).toEqual([
+			{ id: 6 },
+		])
 	})
 
 	it('flattens to dotted paths and writes a list as its JSON', () => {
-		expect(flatten({ id: 1, status: { label: 'open' }, tags: ['a', 'b'] })).toEqual({ id: 1, 'status.label': 'open', tags: '["a","b"]' })
+		expect(
+			flatten({ id: 1, status: { label: 'open' }, tags: ['a', 'b'] }),
+		).toEqual({ id: 1, 'status.label': 'open', tags: '["a","b"]' })
 	})
 
 	it('collects the columns in first-seen order', () => {
-		const table = tableOf({ data: { items: [{ id: 1 }, { id: 2, title: 'x' }] } })
+		const table = tableOf({
+			data: { items: [{ id: 1 }, { id: 2, title: 'x' }] },
+		})
 		expect(table.columns).toEqual(['id', 'title'])
 		expect(table.rows).toEqual([{ id: 1 }, { id: 2, title: 'x' }])
 		expect(tableOf({ data: { total: 1 } })).toBeNull()
@@ -84,11 +119,17 @@ describe('queryConsoleTable', () => {
 describe('QueryConsoleSection', () => {
 	it('posts the query and parsed variables to the run route and renders a fixture result', async () => {
 		axios.post.mockResolvedValue({ data: connection(2) })
-		const vm = section({ query: '{ objects { edges { node { id } } } }', variablesText: '{"schema": "zaak"}' })
+		const vm = section({
+			query: '{ objects { edges { node { id } } } }',
+			variablesText: '{"schema": "zaak"}',
+		})
 
 		await vm.run()
 
-		expect(axios.post).toHaveBeenCalledWith(`/gen${RUN_ROUTE}`, { query: '{ objects { edges { node { id } } } }', variables: { schema: 'zaak' } })
+		expect(axios.post).toHaveBeenCalledWith(`/gen${RUN_ROUTE}`, {
+			query: '{ objects { edges { node { id } } } }',
+			variables: { schema: 'zaak' },
+		})
 		expect(vm.error).toBe('')
 		expect(vm.table.columns).toEqual(['id', 'status.label', 'tags'])
 		expect(vm.table.rows).toHaveLength(2)
@@ -122,7 +163,12 @@ describe('QueryConsoleSection', () => {
 	})
 
 	it('names the server refusal of a mutation', async () => {
-		axios.post.mockRejectedValue({ response: { status: 400, data: { error: 'READ_ONLY', message: 'Only queries can run here.' } } })
+		axios.post.mockRejectedValue({
+			response: {
+				status: 400,
+				data: { error: 'READ_ONLY', message: 'Only queries can run here.' },
+			},
+		})
 		const vm = section({ query: 'mutation { x }' })
 
 		await vm.run()
@@ -132,7 +178,13 @@ describe('QueryConsoleSection', () => {
 	})
 
 	it('names a GraphQL error the run carried', async () => {
-		axios.post.mockResolvedValue({ data: { data: null, errors: [{ message: 'Unknown field' }], extensions: { rows: 0, truncated: false, durationMs: 1 } } })
+		axios.post.mockResolvedValue({
+			data: {
+				data: null,
+				errors: [{ message: 'Unknown field' }],
+				extensions: { rows: 0, truncated: false, durationMs: 1 },
+			},
+		})
 		const vm = section({ query: '{ nope }' })
 
 		await vm.run()
@@ -143,19 +195,44 @@ describe('QueryConsoleSection', () => {
 
 	it('calls the export route with format=csv and saves the file under its served name', async () => {
 		const blob = { size: 3 }
-		axios.post.mockResolvedValue({ data: blob, headers: { 'content-disposition': 'attachment; filename="query-20261125-1800.csv"' } })
-		const vm = section({ query: '{ objects { edges { node { id } } } }', variablesText: '' })
+		axios.post.mockResolvedValue({
+			data: blob,
+			headers: {
+				'content-disposition':
+					'attachment; filename="query-20261125-1800.csv"',
+			},
+		})
+		const vm = section({
+			query: '{ objects { edges { node { id } } } }',
+			variablesText: '',
+		})
 		vm.save = jest.fn()
 
 		await vm.download('csv')
 
-		expect(axios.post).toHaveBeenCalledWith(`/gen${EXPORT_ROUTE}`, { query: '{ objects { edges { node { id } } } }', variables: {}, format: 'csv' }, { responseType: 'blob' })
+		expect(axios.post).toHaveBeenCalledWith(
+			`/gen${EXPORT_ROUTE}`,
+			{
+				query: '{ objects { edges { node { id } } } }',
+				variables: {},
+				format: 'csv',
+			},
+			{ responseType: 'blob' },
+		)
 		expect(vm.save).toHaveBeenCalledWith(blob, 'query-20261125-1800.csv')
 		expect(vm.error).toBe('')
 	})
 
 	it('reads the refusal out of a blob error body on a download', async () => {
-		const body = { text: () => Promise.resolve(JSON.stringify({ error: 'NO_LIST', message: 'The result has no list to download.' })) }
+		const body = {
+			text: () =>
+				Promise.resolve(
+					JSON.stringify({
+						error: 'NO_LIST',
+						message: 'The result has no list to download.',
+					}),
+				),
+		}
 		axios.post.mockRejectedValue({ response: { status: 422, data: body } })
 		const vm = section({ query: '{ total }' })
 		vm.save = jest.fn()
@@ -163,14 +240,19 @@ describe('QueryConsoleSection', () => {
 		await vm.download('json')
 
 		expect(vm.save).not.toHaveBeenCalled()
-		expect(vm.error).toBe('The query could not run: The result has no list to download.')
+		expect(vm.error).toBe(
+			'The query could not run: The result has no list to download.',
+		)
 	})
 	it('sends empty variables as an empty object and refuses JSON null', async () => {
 		axios.post.mockResolvedValue({ data: connection(0) })
 		const vm = section({ query: '{ a }', variablesText: '   ' })
 
 		await vm.run()
-		expect(axios.post).toHaveBeenCalledWith(`/gen${RUN_ROUTE}`, { query: '{ a }', variables: {} })
+		expect(axios.post).toHaveBeenCalledWith(`/gen${RUN_ROUTE}`, {
+			query: '{ a }',
+			variables: {},
+		})
 
 		vm.variablesText = 'null'
 		await vm.run()
@@ -203,7 +285,10 @@ describe('QueryConsoleSection', () => {
 
 	it('keeps the shown result and falls back to the failure message for an unreadable blob error', async () => {
 		const body = { text: () => Promise.resolve('<html>oops</html>') }
-		axios.post.mockRejectedValue({ message: 'Request failed with status code 500', response: { status: 500, data: body } })
+		axios.post.mockRejectedValue({
+			message: 'Request failed with status code 500',
+			response: { status: 500, data: body },
+		})
 		const shown = connection(1)
 		const vm = section({ query: '{ a }', result: shown })
 		vm.save = jest.fn()
@@ -211,7 +296,9 @@ describe('QueryConsoleSection', () => {
 		await vm.download('csv')
 
 		expect(vm.result).toBe(shown)
-		expect(vm.error).toBe('The query could not run: Request failed with status code 500')
+		expect(vm.error).toBe(
+			'The query could not run: Request failed with status code 500',
+		)
 		expect(vm.running).toBe(false)
 	})
 

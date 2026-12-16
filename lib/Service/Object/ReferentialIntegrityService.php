@@ -876,7 +876,7 @@ class ReferentialIntegrityService {
 	 */
 	private function registersById(): array {
 		$registers = [];
-		foreach ($this->index->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->index->registerMapper->findAll(_multitenancy: false) as $register) {
 			$registers[(string)$register->getId()] = $register;
 		}
 
@@ -2278,7 +2278,12 @@ class ReferentialIntegrityService {
 	private function cascadeAuditRow(ObjectEntity $entity, array $cascadeContext): mixed {
 		try {
 			return $this->controls->auditTrailMapper->buildEntry(
-				change: new AuditedChange(old: $entity, new: null, action: self::CASCADE_DELETE, details: new AuditedChangeDetails(cascadeContext: $cascadeContext))
+				change: new AuditedChange(
+					old: $entity,
+					new: null,
+					action: self::CASCADE_DELETE,
+					details: new AuditedChangeDetails(cascadeContext: $cascadeContext)
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

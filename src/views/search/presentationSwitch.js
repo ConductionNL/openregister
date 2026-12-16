@@ -9,6 +9,9 @@
  * @copyright 2026 Conduction B.V.
  */
 
+/** Whether each `@self.access` level the server answers may edit the view. */
+const EDIT_BY_ACCESS = Object.freeze({ owner: true, write: true, read: false })
+
 /**
  * Whether the current user may edit the view. The server answers this as
  * `@self.access` (owner, write or read); an older answer without it falls
@@ -24,11 +27,8 @@ export function mayEditView(view, uid) {
 		return false
 	}
 	const access = view['@self']?.access
-	if (access === 'owner' || access === 'write') {
-		return true
-	}
-	if (access === 'read') {
-		return false
+	if (Object.hasOwn(EDIT_BY_ACCESS, access)) {
+		return EDIT_BY_ACCESS[access]
 	}
 	return !!uid && view.owner === uid
 }
@@ -59,12 +59,13 @@ export async function switchPresentation({ view, presentation, uid, updateView }
  * presentation the reader chose, private to them.
  *
  * @param {object} view The open view
- * @param {object} presentation The session presentation
- * @param {string} name The new view's name
+ * @param {object} choice What the reader chose
+ * @param {object} choice.presentation The session presentation
+ * @param {string} choice.name The new view's name
  * @return {object}
  * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
  */
-export function newViewFrom(view, presentation, name) {
+export function newViewFrom(view, { presentation, name }) {
 	return {
 		name: name.trim(),
 		description: view.description || '',

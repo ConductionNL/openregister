@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * rewrite the fixture.
  *
  * @covers \OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class WidgetAnnotationValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/widget-annotation-validator-golden.json';

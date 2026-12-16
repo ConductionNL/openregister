@@ -84,7 +84,7 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 	private static function sites(): array {
 		return [
 			'webhook findAll' => [WebhookMapper::class, 'findAll', ['query' => ListQuery::class]],
-			'register findAll' => [RegisterMapper::class, 'findAll', ['_rbac' => false, '_multitenancy' => false]],
+			'register findAll' => [RegisterMapper::class, 'findAll', ['_multitenancy' => false]],
 			'organisation findAll' => [OrganisationMapper::class, 'findAll', []],
 			'organisation findLocalTenants' => [OrganisationMapper::class, 'findLocalTenants', []],
 			'schema findAll' => [SchemaMapper::class, 'findAll', ['_rbac' => false, '_multitenancy' => false]],

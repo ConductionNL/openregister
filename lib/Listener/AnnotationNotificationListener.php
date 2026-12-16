@@ -101,6 +101,7 @@ class AnnotationNotificationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent) {
 			$this->handleTransitioned(event: $event);

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface;
 use OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
+use OCA\OpenRegister\Service\Configuration\ImportHandlerServices;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
 use OCA\OpenRegister\Service\Configuration\SchemaImportSteps;
 use OCA\OpenRegister\Service\ObjectService;
@@ -55,15 +56,17 @@ class ImportHandlerFlowTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new ImportHandlerServices(
+				records: new ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end handler()
 

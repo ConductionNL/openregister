@@ -68,6 +68,7 @@ class SearchIndexListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = $this->writtenObject(event: $event);
 		if ($object === null || $this->indexIsOn() === false) {

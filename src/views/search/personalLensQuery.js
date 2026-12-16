@@ -20,6 +20,31 @@ export const TABLE_LENSES = ['watching', 'recent', 'unread']
 const LENS_KEYS = { watching: '_watching', recent: '_recent', unread: '_unread' }
 
 /**
+ * The params of the first page with every lens key cleared.
+ *
+ * @return {object} The params
+ */
+function clearedLensParams() {
+	const params = { _page: 1 }
+	for (const key of Object.values(LENS_KEYS)) {
+		params[key] = null
+	}
+	return params
+}
+
+/**
+ * The lens a tab index stands for, or null for "All" and an index the tabs do not have.
+ *
+ * @param {number|null} index The tab CnIndexPage reports
+ * @param {Array<string>} lenses The lenses the page passes, in order
+ * @return {string|null} The lens
+ */
+function chosenLens(index, lenses) {
+	const lens = Number.isInteger(index) && index > 0 ? lenses[index - 1] : undefined
+	return lens !== undefined && Object.hasOwn(LENS_KEYS, lens) ? lens : null
+}
+
+/**
  * The search params a quick-filter tab sets: the chosen lens's key true and
  * every other lens key cleared, back to the first page. Recent also clears
  * the column sort, because that lens owns the order (design D-5). Index 0
@@ -31,13 +56,9 @@ const LENS_KEYS = { watching: '_watching', recent: '_recent', unread: '_unread' 
  * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
  */
 export function lensSearchParams(index, lenses = TABLE_LENSES) {
-	const params = { _page: 1 }
-	for (const key of Object.values(LENS_KEYS)) {
-		params[key] = null
-	}
-
-	const lens = Number.isInteger(index) && index > 0 ? lenses[index - 1] : undefined
-	if (lens === undefined || !Object.hasOwn(LENS_KEYS, lens)) {
+	const params = clearedLensParams()
+	const lens = chosenLens(index, lenses)
+	if (lens === null) {
 		return params
 	}
 

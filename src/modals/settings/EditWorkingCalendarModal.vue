@@ -278,7 +278,10 @@
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="t('openregister', 'Cancel')" :disabled="saving" @click="$emit('close')" />
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				:disabled="saving"
+				@click="$emit('close')" />
 			<SaveButton
 				:saving="saving"
 				:disabled="saving"
@@ -326,9 +329,10 @@ import TermDiagnosticPanel from './TermDiagnosticPanel.vue'
  * @return {Array<string>} The zone names
  */
 function availableTimeZones() {
-	const zones = typeof Intl.supportedValuesOf === 'function'
-		? Intl.supportedValuesOf('timeZone')
-		: []
+	const zones =
+		typeof Intl.supportedValuesOf === 'function'
+			? Intl.supportedValuesOf('timeZone')
+			: []
 	return zones.includes('UTC') ? [...zones] : ['UTC', ...zones]
 }
 

@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The controller over a mocked migration service and a real administrator gate.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(IdentifierSchemeMigrationsController::class)]
 #[UsesClass(IdentifierSchemeMigrationRequest::class)]
 #[UsesClass(AdministratorOnlyGate::class)]

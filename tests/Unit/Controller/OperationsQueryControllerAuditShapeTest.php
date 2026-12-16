@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\OperationsQueryController;
 use OCA\OpenRegister\Exception\ReadOnlyQueryException;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryAudit;
+use OCA\OpenRegister\Service\GraphQL\AdminQueryRequest;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryExport;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -46,6 +47,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  *
  * @spec openspec/specs/admin-query-console/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryRequest
  */
 class OperationsQueryControllerAuditShapeTest extends TestCase {
 
@@ -62,8 +65,14 @@ class OperationsQueryControllerAuditShapeTest extends TestCase {
 		$this->runner = $this->createMock(AdminQueryRunner::class);
 		$this->audit = $this->createMock(AdminQueryAudit::class);
 		$this->audit->method('record')->willReturnCallback(
-			function (string $action, string $query, array $variables, ?string $operation, array $outcome): void {
-				$this->rows[] = compact('action', 'query', 'variables', 'operation', 'outcome');
+			function (string $action, AdminQueryRequest $request, array $outcome): void {
+				$this->rows[] = [
+					'action' => $action,
+					'query' => $request->query,
+					'variables' => $request->variables,
+					'operation' => $request->operation,
+					'outcome' => $outcome,
+				];
 			}
 		);
 	}//end setUp()

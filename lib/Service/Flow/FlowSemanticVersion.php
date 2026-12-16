@@ -193,6 +193,7 @@ class FlowSemanticVersion implements FlowSemanticVersionInterface {
 	 *
 	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
+	#[\Override]
 	public function backfilled(int $ordinalPosition): string {
 		return '1.' . max(0, $ordinalPosition) . '.0';
 	}//end backfilled()

@@ -130,6 +130,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function isSubstantive(ObjectEntity $new, ?ObjectEntity $old = null): bool {
 		if ($old === null) {
 			return true;
@@ -199,7 +200,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 * @return array<string, string>|null The sub-resource, or null to leave it out.
 	 */
 	private function declaredSubResource(mixed $name, mixed $descriptor): ?array {
-		if (is_string($name) === false || $name === '' || is_array($descriptor) === false) {
+		if (self::isCountable(name: $name, descriptor: $descriptor) === false) {
 			return null;
 		}
 
@@ -209,6 +210,23 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 
 		return $this->propertySubResource(name: $name, descriptor: $descriptor);
 	}//end declaredSubResource()
+
+	/**
+	 * Whether a sub-resource declaration can be counted: a non-empty name with a descriptor map.
+	 *
+	 * @param mixed $name       The declared name.
+	 * @param mixed $descriptor The declared descriptor.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true non-empty-string $name
+	 * @psalm-assert-if-true array $descriptor
+	 * @phpstan-assert-if-true non-empty-string $name
+	 * @phpstan-assert-if-true array $descriptor
+	 */
+	private static function isCountable(mixed $name, mixed $descriptor): bool {
+		return is_string($name) === true && $name !== '' && is_array($descriptor) === true;
+	}//end isCountable()
 
 	/**
 	 * A property sub-resource, or null when it does not name both its property and its date field.
@@ -297,22 +315,37 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 			return null;
 		}
 
-		if ($schema === null || $this->dispatcher === null) {
+		if ($schema === null) {
 			return $declared;
 		}
 
-		$event = new ObjectReadStatePropertiesEvent(object: $object, schema: $schema, declared: $declared);
+		return $this->dispatchedProperties(event: new ObjectReadStatePropertiesEvent(object: $object, schema: $schema, declared: $declared));
+	}//end narrowedProperties()
+
+	/**
+	 * Ask the listeners to narrow the properties; the schema's list stands without a
+	 * dispatcher or when a listener throws.
+	 *
+	 * @param ObjectReadStatePropertiesEvent $event The event, carrying the schema's list.
+	 *
+	 * @return array<int, string> The properties that count.
+	 */
+	private function dispatchedProperties(ObjectReadStatePropertiesEvent $event): array {
+		if ($this->dispatcher === null) {
+			return $event->getDeclared();
+		}
+
 		try {
 			$this->dispatcher->dispatchTyped($event);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('[SubstantiveChangeEvaluator] narrowing the read-state properties failed, the schema\'s list stands: %s', $e->getMessage())
 			);
-			return $declared;
+			return $event->getDeclared();
 		}
 
 		return $event->getProperties();
-	}//end narrowedProperties()
+	}//end dispatchedProperties()
 
 	/**
 	 * The properties the schema declares as substantive.
@@ -348,11 +381,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 
 		$computed = [];
 		foreach ($schema->getProperties() as $name => $property) {
-			if (is_string($name) === false || is_array($property) === false) {
-				continue;
-			}
-
-			if (isset($property['computed']) === true && is_array($property['computed']) === true) {
+			if (self::isComputed(name: $name, property: $property) === true) {
 				$computed[] = $name;
 			}
 		}
@@ -360,6 +389,21 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 		return $computed;
 
 	}//end computedProperties()
+
+	/**
+	 * Whether a property declaration is a computed property: a named map with a `computed` map.
+	 *
+	 * @param mixed $name     The property name.
+	 * @param mixed $property The property declaration.
+	 *
+	 * @return bool
+	 */
+	private static function isComputed(mixed $name, mixed $property): bool {
+		return is_string($name) === true
+			&& is_array($property) === true
+			&& isset($property['computed']) === true
+			&& is_array($property['computed']) === true;
+	}//end isComputed()
 
 	/**
 	 * The `x-openregister-read-state` block, memoised per schema.

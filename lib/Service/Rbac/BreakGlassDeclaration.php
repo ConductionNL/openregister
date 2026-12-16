@@ -201,13 +201,8 @@ final class BreakGlassDeclaration {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public static function durationSecondsOf(mixed $value): ?int {
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			$interval = new DateInterval(trim($value));
-		} catch (Throwable $e) {
+		$interval = self::intervalOf(value: $value);
+		if ($interval === null) {
 			return null;
 		}
 
@@ -219,6 +214,25 @@ final class BreakGlassDeclaration {
 
 		return $seconds;
 	}//end durationSecondsOf()
+
+	/**
+	 * The ISO-8601 interval a value spells, or null when it spells none.
+	 *
+	 * @param mixed $value The duration, e.g. `PT4H`.
+	 *
+	 * @return DateInterval|null The interval.
+	 */
+	private static function intervalOf(mixed $value): ?DateInterval {
+		if (self::isNonBlankString(value: $value) === false) {
+			return null;
+		}
+
+		try {
+			return new DateInterval(trim($value));
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end intervalOf()
 
 	/**
 	 * The faults of the verb list.
@@ -263,23 +277,29 @@ final class BreakGlassDeclaration {
 	 * @return array<int, string> The faults.
 	 */
 	private static function recipientErrors(mixed $value): array {
-		$fault = ['`notify` must name at least one user or group in `users` or `groups`'];
-		if (is_array($value) === false) {
-			return $fault;
-		}
-
-		$users = ($value['users'] ?? []);
-		$groups = ($value['groups'] ?? []);
-		if (self::isNameList(value: $users) === false || self::isNameList(value: $groups) === false) {
-			return $fault;
-		}
-
-		if (self::names(value: $users) === [] && self::names(value: $groups) === []) {
-			return $fault;
+		if (is_array($value) === false || self::namesARecipient(notify: $value) === false) {
+			return ['`notify` must name at least one user or group in `users` or `groups`'];
 		}
 
 		return [];
 	}//end recipientErrors()
+
+	/**
+	 * Whether a `notify` block holds two well-formed lists that name someone between them.
+	 *
+	 * @param array<mixed> $notify The `notify` value.
+	 *
+	 * @return bool True when `users` and `groups` are name lists and not both empty.
+	 */
+	private static function namesARecipient(array $notify): bool {
+		$users = ($notify['users'] ?? []);
+		$groups = ($notify['groups'] ?? []);
+		if (self::isNameList(value: $users) === false || self::isNameList(value: $groups) === false) {
+			return false;
+		}
+
+		return self::names(value: $users) !== [] || self::names(value: $groups) !== [];
+	}//end namesARecipient()
 
 	/**
 	 * Whether the value is a list of non-blank strings.
@@ -294,13 +314,24 @@ final class BreakGlassDeclaration {
 		}
 
 		foreach ($value as $item) {
-			if (is_string($item) === false || trim($item) === '') {
+			if (self::isNonBlankString(value: $item) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end isNameList()
+
+	/**
+	 * Whether the value is a string with more than whitespace in it.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a non-blank string.
+	 */
+	private static function isNonBlankString(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end isNonBlankString()
 
 	/**
 	 * The trimmed, distinct names of a list.
@@ -316,7 +347,7 @@ final class BreakGlassDeclaration {
 
 		$names = [];
 		foreach ($value as $item) {
-			if (is_string($item) === true && trim($item) !== '') {
+			if (self::isNonBlankString(value: $item) === true) {
 				$names[] = trim($item);
 			}
 		}

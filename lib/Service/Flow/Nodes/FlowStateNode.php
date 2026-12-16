@@ -162,6 +162,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.flow-state';
 	}//end getId()
@@ -171,6 +172,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Flow state');
 	}//end getDisplayName()
@@ -180,6 +182,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Remember something between runs of this flow — a counter, a cursor, or a table of slots.');
 	}//end getDescription()
@@ -189,6 +192,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/history.svg');
 	}//end getIcon()
@@ -205,6 +209,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return self::CONFIG_KEYS;
 
@@ -222,6 +227,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return array_merge($this->keyFields(), $this->valueFields(), $this->claimFields(), $this->holderFields());
 	}//end configForm()
@@ -313,6 +319,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @throws InvalidArgumentException When the configuration cannot run.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$operation = (string)($config['operation'] ?? '');
 		$this->validateOperation(operation: $operation);
@@ -507,6 +514,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

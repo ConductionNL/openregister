@@ -53,6 +53,7 @@ class ExpirySweepCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
 			->setDescription(description: 'Delete or anonymise the expired objects of schemas that opted in to expiry')
@@ -74,6 +75,7 @@ class ExpirySweepCommand extends Command {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun  = ($input->getOption('dry-run') === true);
 		$reports = $this->sweeper->sweep(now: new DateTimeImmutable(), dryRun: $dryRun);
@@ -84,22 +86,21 @@ class ExpirySweepCommand extends Command {
 		}
 
 		foreach ($reports as $row) {
-			$output->writeln(
-				sprintf(
-					'  %s / %s: %d deleted, %d anonymised, %d archived, %d kept for good, %d kept for a legal hold, %d failed, %d left for the next run',
-					$row['register'],
-					$row['schema'],
-					$row['deleted'],
-					$row['anonymised'],
-					($row['archived'] ?? 0),
-					($row['kept'] ?? 0),
-					$row['held'],
-					$row['failed'],
-					$row['left']
-				)
-			);
+			$output->writeln($this->reportLine(row: $row));
 		}
 
+		return $this->finish(output: $output, dryRun: $dryRun);
+	}//end execute()
+
+	/**
+	 * Say how the sweep ended: a dry run changed nothing.
+	 *
+	 * @param OutputInterface $output The output.
+	 * @param bool            $dryRun Whether it was a dry run.
+	 *
+	 * @return int The exit code, always 0.
+	 */
+	private function finish(OutputInterface $output, bool $dryRun): int {
 		if ($dryRun === true) {
 			$output->writeln('Dry run: nothing was changed.');
 			return 0;
@@ -108,5 +109,27 @@ class ExpirySweepCommand extends Command {
 		$output->writeln('Sweep done.');
 
 		return 0;
-	}//end execute()
+	}//end finish()
+
+	/**
+	 * One schema's counts as the line the sweep prints.
+	 *
+	 * @param array<string, mixed> $row The schema's report row.
+	 *
+	 * @return string The line.
+	 */
+	private function reportLine(array $row): string {
+		return sprintf(
+			'  %s / %s: %d deleted, %d anonymised, %d archived, %d kept for good, %d kept for a legal hold, %d failed, %d left for the next run',
+			$row['register'],
+			$row['schema'],
+			$row['deleted'],
+			$row['anonymised'],
+			($row['archived'] ?? 0),
+			($row['kept'] ?? 0),
+			$row['held'],
+			$row['failed'],
+			$row['left']
+		);
+	}//end reportLine()
 }//end class

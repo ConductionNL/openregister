@@ -73,12 +73,9 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SecurityService's static check, shared by every fetch.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $strict keeps the property path's long-standing lenient contract on the same fetch.
 	 */
+	#[\Override]
 	public function fetch(string $url, int $maxBytes, bool $strict = true): string {
-		try {
-			SecurityService::assertSafeFetchUrl($url);
-		} catch (InvalidArgumentException $refusal) {
-			throw new UrlFetchRefused(reason: UrlFetchRefused::REFUSED_ADDRESS, message: $refusal->getMessage());
-		}
+		self::assertSafeAddress(url: $url);
 
 		$opened = $this->opener->open(url: $url);
 		if ($opened['stream'] === null) {
@@ -104,6 +101,25 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	}//end fetch()
 
 	/**
+	 * Refuse an address the shared fetch guard refuses.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return void
+	 *
+	 * @throws UrlFetchRefused With REFUSED_ADDRESS and the guard's reason.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SecurityService's static check, shared by every fetch.
+	 */
+	private static function assertSafeAddress(string $url): void {
+		try {
+			SecurityService::assertSafeFetchUrl($url);
+		} catch (InvalidArgumentException $refusal) {
+			throw new UrlFetchRefused(reason: UrlFetchRefused::REFUSED_ADDRESS, message: $refusal->getMessage());
+		}
+	}//end assertSafeAddress()
+
+	/**
 	 * Whether an answer's status refuses the fetch.
 	 *
 	 * @param int|null $status The HTTP status, null without a status line.
@@ -113,11 +129,33 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 */
 	private static function isRefusedStatus(?int $status, bool $strict): bool {
 		if ($strict === false) {
-			return $status !== null && $status >= 400;
+			return self::isErrorStatus(status: $status);
 		}
 
-		return $status === null || $status < 200 || $status > 299;
+		return self::isOutsideSuccess(status: $status);
 	}//end isRefusedStatus()
+
+	/**
+	 * Whether a status line says the request failed (400 and up); no status line is no failure.
+	 *
+	 * @param int|null $status The HTTP status, null without a status line.
+	 *
+	 * @return bool
+	 */
+	private static function isErrorStatus(?int $status): bool {
+		return $status !== null && $status >= 400;
+	}//end isErrorStatus()
+
+	/**
+	 * Whether an answer is anything but a 2xx, a missing status line included.
+	 *
+	 * @param int|null $status The HTTP status, null without a status line.
+	 *
+	 * @return bool
+	 */
+	private static function isOutsideSuccess(?int $status): bool {
+		return $status === null || $status < 200 || $status > 299;
+	}//end isOutsideSuccess()
 
 	/**
 	 * Read a stream, stopping as soon as it passes the ceiling.

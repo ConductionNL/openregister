@@ -52,24 +52,21 @@ class TermRuleMatcher {
 	/**
 	 * Match one detection against both lists.
 	 *
-	 * @param PolicyIndex           $index       The rules of this run.
-	 * @param string                $text        The detected text.
-	 * @param string                $entityType  The detected entity type.
-	 * @param array<string, string> $identifiers Numbers resolved for the detection (`bsn`, `kvk`).
-	 * @param string|null           $requestRef  The call's policyContext.requestRef.
+	 * @param PolicyIndex   $index     The rules of this run.
+	 * @param TermDetection $detection The detected text, its type, resolved numbers and request.
 	 *
 	 * @return PolicyMatch|null The decision, or null when no rule matches.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
-	public function match(PolicyIndex $index, string $text, string $entityType, array $identifiers=[], ?string $requestRef=null): ?PolicyMatch {
-		$folded = $this->folder->fold(value: $text);
+	public function match(PolicyIndex $index, TermDetection $detection): ?PolicyMatch {
+		$folded = $this->folder->fold(value: $detection->text);
 
 		$matched = [];
 		foreach ([TermRule::LIST_ALWAYS, TermRule::LIST_NEVER] as $list) {
-			foreach ($index->rules(list: $list, requestRef: $requestRef) as $rule) {
-				if ($rule->covers(entityType: $entityType) === true
-					&& $this->ruleMatches(rule: $rule, detected: ['text' => $text, 'folded' => $folded], identifiers: $identifiers) === true
+			foreach ($index->rules(list: $list, requestRef: $detection->requestRef) as $rule) {
+				if ($rule->covers(entityType: $detection->entityType) === true
+					&& $this->ruleMatches(rule: $rule, detection: $detection, folded: $folded) === true
 				) {
 					$matched[] = $rule;
 				}
@@ -140,19 +137,19 @@ class TermRuleMatcher {
 	/**
 	 * Whether one of a rule's match rules matches the detection.
 	 *
-	 * @param TermRule                             $rule        The rule.
-	 * @param array{text: string, folded: string} $detected    The detected text, as is and folded.
-	 * @param array<string, string>                $identifiers Resolved numbers.
+	 * @param TermRule      $rule      The rule.
+	 * @param TermDetection $detection The detection, with its resolved numbers.
+	 * @param string        $folded    The detected text, folded.
 	 *
 	 * @return bool
 	 */
-	private function ruleMatches(TermRule $rule, array $detected, array $identifiers): bool {
+	private function ruleMatches(TermRule $rule, TermDetection $detection, string $folded): bool {
 		foreach ($rule->matchRules as $matchRule) {
 			$value   = $matchRule['value'];
 			$matches = match ($matchRule['type']) {
-				'exact' => $detected['text'] === $value,
-				'normalized' => $detected['folded'] === $this->folder->fold(value: $value),
-				default => $this->identifierMatches(resolved: (string) ($identifiers[$matchRule['type']] ?? ''), value: $value),
+				'exact' => $detection->text === $value,
+				'normalized' => $folded === $this->folder->fold(value: $value),
+				default => $this->identifierMatches(resolved: (string) ($detection->identifiers[$matchRule['type']] ?? ''), value: $value),
 			};
 			if ($matches === true) {
 				return true;

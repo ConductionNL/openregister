@@ -80,6 +80,7 @@ final class TargetedSchema extends Schema {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	public function hasTable($name) {
 		$this->read(name: (string)$name);
 
@@ -95,6 +96,7 @@ final class TargetedSchema extends Schema {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	public function getTable($name) {
 		$this->read(name: (string)$name);
 
@@ -110,6 +112,7 @@ final class TargetedSchema extends Schema {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	public function createTable($name) {
 		$this->read(name: (string)$name);
 
@@ -125,6 +128,7 @@ final class TargetedSchema extends Schema {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	public function dropTable($name) {
 		$this->read(name: (string)$name);
 		parent::dropTable(name: $name);
@@ -139,6 +143,7 @@ final class TargetedSchema extends Schema {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	public function getTables() {
 		$this->readAll();
 
@@ -152,6 +157,7 @@ final class TargetedSchema extends Schema {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
 	 */
+	#[\Override]
 	public function getTableNames() {
 		$this->readAll();
 

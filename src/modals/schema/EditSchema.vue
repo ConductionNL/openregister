@@ -23,7 +23,9 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			:loadingGroups="loadingGroups"
 			:availableTags="availableTags"
 			:catalogueVocabulary="catalogueVocabulary"
-			:objectCount="schemaStore.schemaItem?.stats?.objects?.total || objectCount"
+			:objectCount="
+				schemaStore.schemaItem?.stats?.objects?.total || objectCount
+			"
 			showExtendSchema
 			showAnalyzeProperties
 			showValidateObjects
@@ -172,6 +174,55 @@ function draftSaveError(error) {
 	)
 }
 
+/**
+ * The name a schema is offered under: its title, else its name, else its id.
+ *
+ * @param {object} schema The schema
+ * @return {string} The name
+ */
+function schemaName(schema) {
+	return schema.title || schema.name || `Schema ${schema.id}`
+}
+
+/**
+ * The id a schema option carries: its id, else its uuid, else its slug.
+ *
+ * @param {object} schema The schema
+ * @return {string|number} The id
+ */
+function schemaOptionId(schema) {
+	return schema.id || schema.uuid || schema.slug
+}
+
+/**
+ * The component reference of a schema: by slug, else title, else id.
+ *
+ * @param {object} schema The schema
+ * @return {string} The reference
+ */
+function schemaReference(schema) {
+	return `#/components/schemas/${schema.slug || schema.title || schema.id}`
+}
+
+/**
+ * A schema as an option to extend.
+ *
+ * @param {object} schema The schema
+ * @return {object} The option
+ */
+function extensionOption(schema) {
+	const name = schemaName(schema)
+	return {
+		id: schemaOptionId(schema),
+		title: name,
+		label: name,
+		description: schema.description || schema.summary || '',
+		slug: schema.slug,
+		properties: schema.properties || {},
+		reference: schemaReference(schema),
+	}
+}
+
 export default {
 	name: 'EditSchema',
 	components: {
@@ -222,15 +273,7 @@ export default {
 						&& schema.uuid !== currentUuid
 						&& schema.slug !== currentSlug,
 				)
-				.map((schema) => ({
-					id: schema.id || schema.uuid || schema.slug,
-					title: schema.title || schema.name || `Schema ${schema.id}`,
-					label: schema.title || schema.name || `Schema ${schema.id}`,
-					description: schema.description || schema.summary || '',
-					slug: schema.slug,
-					properties: schema.properties || {},
-					reference: `#/components/schemas/${schema.slug || schema.title || schema.id}`,
-				}))
+				.map(extensionOption)
 		},
 
 		/**
@@ -326,7 +369,9 @@ export default {
 		 */
 		async fetchAvailableTags() {
 			try {
-				const response = await fetch('/index.php/apps/openregister/api/v1/tags')
+				const response = await fetch(
+					'/index.php/apps/openregister/api/v1/tags',
+				)
 				if (response.ok) {
 					const tags = await response.json()
 					this.availableTags = Array.isArray(tags) ? tags : []
@@ -408,7 +453,11 @@ export default {
 			this.pendingBreaking = null
 			this.$refs.schemaFormDialog.setResult({
 				error:
-					error.message || t('openregister', 'An error occurred while saving the schema'),
+					error.message
+					|| t(
+						'openregister',
+						'An error occurred while saving the schema',
+					),
 			})
 		},
 

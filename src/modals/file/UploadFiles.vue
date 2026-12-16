@@ -11,7 +11,6 @@ import { navigationStore, objectStore } from '../../store/store.js'
 		size="normal"
 		@closing="closeModal()">
 		<div class="modal__content TestMappingMainModal">
-
 			<div class="labelAndShareContainer">
 				<NcSelect
 					v-bind="labelOptions"
@@ -436,7 +435,6 @@ export default {
 			deep: true,
 		},
 	},
-
 
 	methods: {
 		/**

@@ -75,6 +75,7 @@ final class DeferredFileAccess implements ObjectFolderAccessInterface, FileNodeL
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function assertObjectFolderAccessible(ObjectEntity $object, ?IUser $currentUser=null): void {
 		$this->folderAccess()->assertObjectFolderAccessible(object: $object, currentUser: $currentUser);
 	}//end assertObjectFolderAccessible()
@@ -86,6 +87,7 @@ final class DeferredFileAccess implements ObjectFolderAccessInterface, FileNodeL
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function resetFolderAccessRevalidationCache(): void {
 		$this->folderAccess()->resetFolderAccessRevalidationCache();
 	}//end resetFolderAccessRevalidationCache()
@@ -99,6 +101,7 @@ final class DeferredFileAccess implements ObjectFolderAccessInterface, FileNodeL
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function getFileById(int $fileId): ?File {
 		return $this->fileLookup()->getFileById(fileId: $fileId);
 	}//end getFileById()

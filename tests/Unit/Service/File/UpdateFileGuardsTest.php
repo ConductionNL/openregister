@@ -35,6 +35,7 @@ use ReflectionNamedType;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\UpdateFileGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class UpdateFileGuardsTest extends TestCase {
 

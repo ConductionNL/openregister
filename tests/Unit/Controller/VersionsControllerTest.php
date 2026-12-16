@@ -84,6 +84,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
  * @uses   \OCA\OpenRegister\Service\Object\NewDraft
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class VersionsControllerTest extends TestCase {
 

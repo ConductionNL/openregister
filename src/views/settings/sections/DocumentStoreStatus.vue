@@ -29,6 +29,23 @@ import { useSettingsStore } from '../../../store/settings.js'
 const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
 
 /**
+ * A byte count in the largest unit that keeps it at or above 1, with one decimal beyond bytes.
+ *
+ * @param {number} bytes The byte count, not negative.
+ * @return {string} The size, e.g. `1.5 GB`
+ */
+function humanSize(bytes) {
+	let value = bytes
+	let unit = 0
+	while (value >= 1024 && unit < UNITS.length - 1) {
+		value = value / 1024
+		unit++
+	}
+	const shown = unit === 0 ? String(value) : value.toFixed(1)
+	return `${shown} ${UNITS[unit]}`
+}
+
+/**
  * Where OpenRegister keeps the bytes of its managed files, read-only.
  *
  * Shows the `documentStore` that `GET /api/settings/files` returns: the root
@@ -95,14 +112,7 @@ export default {
 			if (typeof bytes !== 'number' || bytes < 0) {
 				return this.t('openregister', 'Not reported')
 			}
-			let value = bytes
-			let unit = 0
-			while (value >= 1024 && unit < UNITS.length - 1) {
-				value = value / 1024
-				unit++
-			}
-			const shown = unit === 0 ? String(value) : value.toFixed(1)
-			return `${shown} ${UNITS[unit]}`
+			return humanSize(bytes)
 		},
 	},
 }

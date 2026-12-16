@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleBlockExpander
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class EffectiveAuthorizationGoldenTest extends TestCase {
 

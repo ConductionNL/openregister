@@ -32,7 +32,6 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\QueryPreviewException;
-use OCA\OpenRegister\Service\Dbal\QueryPreviewService;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceRefused;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
@@ -232,7 +231,7 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array<never, never>>
+	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
@@ -265,7 +264,7 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array<never, never>>
+	 * @psalm-return JSONResponse<200|422, Source|array{error: string, field: string}, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
@@ -296,7 +295,7 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200, Source, array<never, never>>
+	 * @psalm-return JSONResponse<200, Source, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
@@ -317,7 +316,7 @@ class SourcesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200, array<never, never>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<never, never>, array{}>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
@@ -616,9 +615,8 @@ class SourcesController extends Controller {
 			$query = '';
 		}
 
-		$preview = ($this->services->domain->queryPreview ?? new QueryPreviewService(connectionFactory: $this->services->domain->connectionFactory));
 		try {
-			return new JSONResponse(data: $preview->preview(source: $source, query: $query));
+			return new JSONResponse(data: $this->services->domain->queryPreview->preview(source: $source, query: $query));
 		} catch (InvalidArgumentException $exception) {
 			return $this->fail(message: $exception->getMessage(), status: 400);
 		} catch (DbalConnectionException $exception) {

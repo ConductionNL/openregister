@@ -149,6 +149,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 *
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-4
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$resolved = $this->resolveEventAction(event: $event);
 		if ($resolved === null) {
@@ -560,6 +561,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
+	#[\Override]
 	public function pushPresence(ObjectEntity $object, array $present): bool {
 		$uuid = $object->getUuid();
 		if ($uuid === null || $uuid === '') {

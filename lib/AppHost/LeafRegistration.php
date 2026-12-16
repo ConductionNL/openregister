@@ -359,10 +359,29 @@ final class LeafRegistration {
 				// The leaf's OWN initial state, so the public flag lands
 				// under the leaf app id the SPA reads it with.
 				publicPages: $c->get(self::PUBLIC_PAGE_RESOLVER),
-				initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState')
+				initialState: $c->get('OCP\\AppFramework\\Services\\IInitialState'),
+				// The leaf's merged feature toggles, handed to the SPA as
+				// initial state `features`; null for a leaf without the
+				// settings plane.
+				settings: self::optionalSettingsService(c: $c)
 			);
 		};
 	}//end dashboardControllerFactory()
+
+	/**
+	 * The leaf's settings plane, or null when the leaf did not register it.
+	 *
+	 * @param ContainerInterface $c The leaf app's container.
+	 *
+	 * @return object|null
+	 */
+	private static function optionalSettingsService(ContainerInterface $c): ?object {
+		try {
+			return $c->get(self::GENERIC_SETTINGS_SERVICE);
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end optionalSettingsService()
 
 	/**
 	 * Factory for the generic preferences controller of a leaf app.

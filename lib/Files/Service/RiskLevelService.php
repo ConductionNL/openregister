@@ -39,6 +39,7 @@ namespace OCA\OpenRegister\Files\Service;
 
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IMetadataValueWrapper;
 use Psr\Log\LoggerInterface;
@@ -52,7 +53,7 @@ use Psr\Log\LoggerInterface;
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
-class RiskLevelService implements RiskLevelServiceInterface {
+class RiskLevelService implements RiskLevelServiceInterface, RiskLevelMetadataInterface {
 	/**
 	 * Metadata key used to store the risk level on files.
 	 */
@@ -233,6 +234,7 @@ class RiskLevelService implements RiskLevelServiceInterface {
 	 *
 	 * @spec openspec/specs/file-risk-classification/spec.md
 	 */
+	#[\Override]
 	public function initMetadataKey(): void {
 		$this->metadataManager->initMetadata(
 			self::METADATA_KEY,

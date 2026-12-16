@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\EmptyTables
  * @uses   \OCA\OpenRegister\Db\MagicMapper\UnionCounts
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EmptyTablesPostgresEstimateTest extends TestCase {
 

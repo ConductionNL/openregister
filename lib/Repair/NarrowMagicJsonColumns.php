@@ -75,6 +75,7 @@ class NarrowMagicJsonColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Store the JSON columns of existing object tables so they no longer slow down database upgrades';
 	}//end getName()
@@ -88,6 +89,7 @@ class NarrowMagicJsonColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->narrower->applies() === false) {

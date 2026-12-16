@@ -3,11 +3,26 @@
 		<div class="viewContainer">
 			<QualityPageFrame
 				:title="t('openregister', 'Duplicate candidates')"
-				:description="t('openregister', 'Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.')"
-				:selectDescription="t('openregister', 'Choose a register and schema above to see its duplicate candidates.')"
+				:description="
+					t(
+						'openregister',
+						'Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.',
+					)
+				"
+				:selectDescription="
+					t(
+						'openregister',
+						'Choose a register and schema above to see its duplicate candidates.',
+					)
+				"
 				:empty="duplicates.length === 0"
 				:emptyName="t('openregister', 'No duplicate candidates found')"
-				:emptyDescription="t('openregister', 'No candidate pairs were detected for this register and schema.')">
+				:emptyDescription="
+					t(
+						'openregister',
+						'No candidate pairs were detected for this register and schema.',
+					)
+				">
 				<template #icon>
 					<ContentDuplicate :size="64" />
 				</template>
@@ -70,10 +85,7 @@
 </template>
 
 <script>
-import {
-	NcAppContent,
-	NcButton,
-} from '@nextcloud/vue'
+import { NcAppContent, NcButton } from '@nextcloud/vue'
 import ContentDuplicate from 'vue-material-design-icons/ContentDuplicate.vue'
 import MdmMergeWizardModal from '../../modals/mdm/MdmMergeWizardModal.vue'
 import { qualityStore } from '../../store/store.js'
@@ -141,8 +153,10 @@ export default {
 		async loadData() {
 			if (!qualityStore.hasSelection) return
 			await qualityStore.fetchDuplicates(
-				qualityStore.selectedRegister,
-				qualityStore.selectedSchema,
+				{
+					register: qualityStore.selectedRegister,
+					schema: qualityStore.selectedSchema,
+				},
 				{ limit: 20, offset: 0 },
 			)
 		},

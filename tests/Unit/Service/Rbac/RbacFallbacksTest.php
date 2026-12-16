@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RbacFallbacksTest extends TestCase {
 

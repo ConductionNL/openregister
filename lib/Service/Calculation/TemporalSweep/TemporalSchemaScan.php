@@ -81,7 +81,7 @@ final class TemporalSchemaScan {
 	 */
 	public function registers(): array {
 		try {
-			return $this->catalog->registers()->findAll(_rbac: false, _multitenancy: false);
+			return $this->catalog->registers()->findAll(_multitenancy: false);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[TemporalCalculationSweep] register enumeration failed: ' . $e->getMessage(),

@@ -49,6 +49,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EntityChangesEndpointsDirectTest extends TestCase {
 

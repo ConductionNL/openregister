@@ -109,6 +109,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function markRan(string $slug, string $version): void {
 		$this->appConfig->setValueString('openregister', $this->doneKey(slug: $slug), $version);
 	}//end markRan()
@@ -122,6 +123,7 @@ class CalendarRecompute implements CalendarRecomputeInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function recompute(CalendarBatch $batch): array {
 		if ($this->alreadyRan(slug: $batch->slug, version: $batch->version) === true) {
 			return $this->skipped(batch: $batch);

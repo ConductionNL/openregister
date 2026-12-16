@@ -12,24 +12,39 @@ import { generateUrl } from '@nextcloud/router'
  * The versions route of one object, optionally of one draft and an action on it.
  *
  * @param {{register: (string|number), schema: (string|number), id: string}} target The object.
- * @param {string} [key] A draft key.
- * @param {string} [action] `promote` or `preview`.
+ * @param {{key: (string|undefined), action: (string|undefined)}} [draft] A draft key, and `promote` or `preview`.
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {string} The URL.
  */
-export function versionsUrl(target, key = '', action = '') {
-	let path = '/apps/openregister/api/v1/objects/{register}/{schema}/{id}/versions'
-	const params = { register: target.register, schema: target.schema, id: target.id }
+export function versionsUrl(target, { key = '', action = '' } = {}) {
+	const params = {
+		register: target.register,
+		schema: target.schema,
+		id: target.id,
+	}
 	if (key) {
-		path += '/{key}'
 		params.key = key
 	}
+	return generateUrl(
+		'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/versions'
+			+ draftPath(key, action),
+		params,
+	)
+}
 
-	if (key && action) {
-		path += '/' + action
+/**
+ * The part of a versions route after `/versions`: the draft and the action on it,
+ * nothing without a draft.
+ *
+ * @param {string} key A draft key, or empty.
+ * @param {string} action An action, or empty.
+ * @return {string} The path suffix.
+ */
+function draftPath(key, action) {
+	if (!key) {
+		return ''
 	}
-
-	return generateUrl(path, params)
+	return action ? '/{key}/' + action : '/{key}'
 }
 
 /**
@@ -53,7 +68,7 @@ export async function listDrafts(target) {
  * @return {Promise<object>} The merged object.
  */
 export async function readDraft(target, key) {
-	const response = await axios.get(versionsUrl(target, key))
+	const response = await axios.get(versionsUrl(target, { key }))
 	return response.data || {}
 }
 
@@ -66,7 +81,11 @@ export async function readDraft(target, key) {
  * @return {Promise<object>} The created draft's summary.
  */
 export async function createDraft(target, draft) {
-	const response = await axios.post(versionsUrl(target), { key: draft.key, name: draft.name, object: draft.changes })
+	const response = await axios.post(versionsUrl(target), {
+		key: draft.key,
+		name: draft.name,
+		object: draft.changes,
+	})
 	return response.data
 }
 
@@ -74,13 +93,14 @@ export async function createDraft(target, draft) {
  * Add changes to an existing draft.
  *
  * @param {object} target The object.
- * @param {string} key The draft key.
- * @param {object} changes The changed fields.
+ * @param {{key: string, changes: object}} draft The draft key and the changed fields.
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Promise<object>} The saved draft's summary.
  */
-export async function updateDraft(target, key, changes) {
-	const response = await axios.put(versionsUrl(target, key), { object: changes })
+export async function updateDraft(target, draft) {
+	const response = await axios.put(versionsUrl(target, { key: draft.key }), {
+		object: draft.changes,
+	})
 	return response.data
 }
 
@@ -93,7 +113,7 @@ export async function updateDraft(target, key, changes) {
  * @return {Promise<void>}
  */
 export async function discardDraft(target, key) {
-	await axios.delete(versionsUrl(target, key))
+	await axios.delete(versionsUrl(target, { key }))
 }
 
 /**
@@ -101,13 +121,16 @@ export async function discardDraft(target, key) {
  * on `error.response.data.conflicts`.
  *
  * @param {object} target The object.
- * @param {string} key The draft key.
- * @param {boolean} [force] Overwrite conflicting fields (administrators only).
+ * @param {{key: string, force: (boolean|undefined)}} draft The draft key, and whether to overwrite
+ *     conflicting fields (administrators only).
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Promise<object>} The published object.
  */
-export async function promoteDraft(target, key, force = false) {
-	const response = await axios.post(versionsUrl(target, key, 'promote'), force ? { force: true } : {})
+export async function promoteDraft(target, { key, force = false }) {
+	const response = await axios.post(
+		versionsUrl(target, { key, action: 'promote' }),
+		force ? { force: true } : {},
+	)
 	return response.data
 }
 
@@ -120,7 +143,10 @@ export async function promoteDraft(target, key, force = false) {
  * @return {Promise<object>} The link.
  */
 export async function previewDraft(target, key) {
-	const response = await axios.post(versionsUrl(target, key, 'preview'), {})
+	const response = await axios.post(
+		versionsUrl(target, { key, action: 'preview' }),
+		{},
+	)
 	return response.data || {}
 }
 
@@ -133,7 +159,9 @@ export async function previewDraft(target, key) {
  */
 export async function schemaPreviewUrl(schema) {
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/v1/schemas/{schema}', { schema }))
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/schemas/{schema}', { schema }),
+		)
 		const template = response.data?.configuration?.previewUrl
 		return typeof template === 'string' && template !== '' ? template : null
 	} catch {
@@ -145,12 +173,11 @@ export async function schemaPreviewUrl(schema) {
  * The rows of a compare: each changed field with its published and draft value.
  *
  * @param {Array<string>} fields The draft's changed fields.
- * @param {object} published The published object.
- * @param {object} merged The draft merged onto it.
+ * @param {{published: object, merged: object}} versions The published object, and the draft merged onto it.
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions
  * @return {Array<{field: string, published: string, draft: string}>} The rows.
  */
-export function compareRows(fields, published, merged) {
+export function compareRows(fields, { published, merged }) {
 	return (fields || []).map((field) => ({
 		field,
 		published: displayValue(published?.[field]),
@@ -183,7 +210,9 @@ export function displayValue(value) {
 export function parseChanges(text) {
 	try {
 		const value = JSON.parse(text)
-		return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : null
+		return value !== null && typeof value === 'object' && !Array.isArray(value)
+			? value
+			: null
 	} catch {
 		return null
 	}

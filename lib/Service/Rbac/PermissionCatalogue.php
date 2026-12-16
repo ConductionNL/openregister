@@ -107,6 +107,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function all(): array {
 		if ($this->resolved !== null) {
 			return $this->resolved;
@@ -176,6 +177,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function rejectedDeclarations(): array {
 		// Building the catalogue is what fills this, so build it first.
 		$this->all();
@@ -190,6 +192,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function verbs(): array {
 		return array_keys($this->all());
 	}//end verbs()
@@ -203,6 +206,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function isGrantable(string $verb): bool {
 		return isset($this->all()[$verb]);
 	}//end isGrantable()
@@ -217,6 +221,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function declarationFor(string $verb): ?array {
 		return ($this->all()[$verb] ?? null);
 	}//end declarationFor()
@@ -234,6 +239,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function unknownVerbsIn(?array $authorization): array {
 		if (is_array($authorization) === false || $authorization === []) {
 			return [];
@@ -283,6 +289,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function unknownActionsInRoles(mixed $roleDefinitions): array {
 		if (is_array($roleDefinitions) === false) {
 			return [];
@@ -334,6 +341,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function assertGrantable(GrantDeclaration $declaration): void {
 		$this->refuseAny(
 			findings: array_merge(

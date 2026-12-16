@@ -203,6 +203,7 @@ class CalendarFeedToken extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

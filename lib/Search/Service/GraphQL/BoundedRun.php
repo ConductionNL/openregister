@@ -85,6 +85,7 @@ final class BoundedRun implements BoundedQueryRunInterface {
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
+	#[\Override]
 	public function clampFirst(int $requested): int {
 		$allowed = min(max(0, $requested), $this->remaining);
 		if ($allowed < $requested) {
@@ -103,6 +104,7 @@ final class BoundedRun implements BoundedQueryRunInterface {
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
+	#[\Override]
 	public function consume(int $rows): void {
 		$this->remaining = max(0, ($this->remaining - max(0, $rows)));
 	}//end consume()
@@ -118,6 +120,7 @@ final class BoundedRun implements BoundedQueryRunInterface {
 	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
+	#[\Override]
 	public function assertWithinDeadline(?callable $clock = null): void {
 		$now = microtime(true);
 		if ($clock !== null) {

@@ -45,7 +45,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunLookupInterface;
 use OCA\OpenRegister\Exception\FlowSignalRefused;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -59,7 +59,7 @@ class FlowRunSignalService implements FlowRunSignalInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunMapperInterface  $mapper    Resolves a run uuid to the run.
+	 * @param FlowRunLookupInterface  $mapper    Resolves a run uuid to the run.
 	 * @param FlowRunServiceInterface $runner    Owns the unguarded delivery primitive.
 	 * @param FlowRunAssignee         $assignees The access rule. The caller builds it with
 	 *                                           the group manager and the principal
@@ -76,7 +76,7 @@ class FlowRunSignalService implements FlowRunSignalInterface {
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
-		private readonly FlowRunMapperInterface $mapper,
+		private readonly FlowRunLookupInterface $mapper,
 		private readonly FlowRunServiceInterface $runner,
 		private readonly FlowRunAssignee $assignees,
 		private readonly ?LoggerInterface $logger = null,

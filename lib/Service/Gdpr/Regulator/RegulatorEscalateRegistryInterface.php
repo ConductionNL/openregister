@@ -52,5 +52,6 @@ interface RegulatorEscalateRegistryInterface extends RegulatorEscalateProviderId
 	 *
 	 * @spec openspec/specs/dsar-regulator-escalate-seam/spec.md
 	 */
+	#[\Override]
 	public function listIds(): array;
 }//end interface

@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarBatch
  * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CalendarRecomputeFailureBehaviourTest extends TestCase {
 

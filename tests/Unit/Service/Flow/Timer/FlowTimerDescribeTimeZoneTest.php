@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowTimerDescribeTimeZoneTest extends TestCase {
 

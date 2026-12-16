@@ -288,6 +288,42 @@ class CrudToolsCharacterisationTest extends TestCase
         return $schema;
     }
 
+    public function testGetSchemaAnswersEveryFieldInOrder(): void
+    {
+        $schema = $this->storedSchema();
+        $schema->setAllOf(['base']);
+        $schema->setOneOf([]);
+        $schema->setAnyOf(null);
+        $schema->setOrganisation('org-1');
+        $schema->setCreated(new \DateTime('2026-12-14 01:02:03'));
+        $mapper = $this->createMock(SchemaMapperInterface::class);
+        $mapper->expects($this->once())->method('find')->with('7')->willReturn($schema);
+        $tool = new SchemaTool(new ToolCallTrail($this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class)), $mapper);
+
+        $this->assertSame(
+            [
+                'success' => true,
+                'message' => 'Schema retrieved successfully',
+                'data' => [
+                    'id' => 7,
+                    'uuid' => 'schema-uuid',
+                    'title' => 'Old',
+                    'description' => 'Old description',
+                    'version' => '1.0.0',
+                    'properties' => ['a' => ['type' => 'string']],
+                    'required' => ['a'],
+                    'allOf' => ['base'],
+                    'oneOf' => [],
+                    'anyOf' => $schema->getAnyOf(),
+                    'organisation' => 'org-1',
+                    'created' => '2026-12-14 01:02:03',
+                    'updated' => null,
+                ],
+            ],
+            $tool->getSchema('7')
+        );
+    }
+
     public function testCreateSchemaPassesRequiredOnlyWhenGiven(): void
     {
         $mapper = $this->createMock(SchemaMapperInterface::class);

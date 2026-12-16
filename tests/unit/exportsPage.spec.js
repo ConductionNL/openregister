@@ -13,16 +13,22 @@ import * as fs from 'fs'
 import * as path from 'path'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((candidate) => candidate.id === 'exports')
-const column = (key) => page.config.columns.find((candidate) => candidate.key === key)
+function column(key) {
+	return page.config.columns.find((candidate) => candidate.key === key)
+}
 
 describe('exports area', () => {
 	it('lists the runs from the exports endpoint, which does the scoping', () => {
 		expect(page.type).toBe('index')
 		expect(page.route).toBe('/exports')
 		expect(page.config.entitySource).toBe('endpoint')
-		expect(page.config.sourceConfig.url).toBe('/apps/openregister/api/v1/exports')
+		expect(page.config.sourceConfig.url).toBe(
+			'/apps/openregister/api/v1/exports',
+		)
 		expect(page.config.sourceConfig.rowsPath).toBe('results')
 		expect(page.config.showAdd).toBe(false)
 	})
@@ -39,7 +45,12 @@ describe('exports area', () => {
 
 	it('shows the row count, the format, the expiry and the download count', () => {
 		expect(page.config.columns.map((candidate) => candidate.key)).toEqual(
-			expect.arrayContaining(['rowCount', 'format', 'expiresAt', 'downloadCount']),
+			expect.arrayContaining([
+				'rowCount',
+				'format',
+				'expiresAt',
+				'downloadCount',
+			]),
 		)
 		expect(column('expiresAt').format).toBe('date-time')
 	})

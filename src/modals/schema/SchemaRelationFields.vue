@@ -63,9 +63,7 @@
 		@update:modelValue="$emit('set', relation, 'writeBack', $event)">
 		{{ t('openregister', 'Enable write-back to target objects') }}
 	</NcCheckboxRadioSwitch>
-	<div
-		v-if="relation.inversedBy && !relation.writeBack"
-		class="helper-text">
+	<div v-if="relation.inversedBy && !relation.writeBack" class="helper-text">
 		{{
 			t(
 				'openregister',

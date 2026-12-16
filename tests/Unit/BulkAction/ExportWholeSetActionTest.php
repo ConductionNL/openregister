@@ -145,7 +145,7 @@ final class ExportWholeSetActionTest extends TestCase {
 
 		// The one assertion that separates a rehearsal from a commit.
 		$this->rootFolder->expects(self::never())->method('getUserFolder');
-		$this->recorder->expects(self::never())->method('recordCompleted');
+		$this->recorder->expects(self::never())->method('recordCompletion');
 
 		$result = $this->action()->apply(step: new BulkStep(object: $this->object(), parameters: ['profileId' => 42], commit: false, actor: $this->actor()));
 
@@ -168,7 +168,7 @@ final class ExportWholeSetActionTest extends TestCase {
 		$this->rights->method('refusalForUid')->willReturn(
 			new ExportRefusedException('export-right-missing', 'no export for you', 403)
 		);
-		$this->recorder->expects(self::once())->method('recordRefused');
+		$this->recorder->expects(self::once())->method('recordRefusal');
 		$this->rootFolder->expects(self::never())->method('getUserFolder');
 
 		$result = $this->action()->apply(step: new BulkStep(object: $this->object(), parameters: ['profileId' => 42], commit: true, actor: $this->actor()));

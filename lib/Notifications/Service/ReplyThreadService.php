@@ -84,6 +84,7 @@ class ReplyThreadService implements ReplyThreadResolutionInterface {
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
+	#[\Override]
 	public function resolveAsSystem(array $headers): array {
 		$answer = $this->resolver->resolve(
 			headers: $headers,

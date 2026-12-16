@@ -117,6 +117,7 @@ final class ReversibilityAnnotationValidator implements ReversibilityAnnotationV
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function validate(array $configuration): array {
 		$declared = ($configuration[self::ANNOTATION] ?? null);
 

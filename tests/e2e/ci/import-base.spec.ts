@@ -41,10 +41,15 @@ const RUN = Math.random().toString(36).slice(2, 10)
 
 const API = '/index.php/apps/openregister/api'
 
-const FIXTURE = readFileSync(join(__dirname, '../../Fixtures/import/baserow-projecten-taken.json'))
+const FIXTURE = readFileSync(
+	join(__dirname, '../../Fixtures/import/baserow-projecten-taken.json'),
+)
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -57,7 +62,11 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 
 /** The export as a multipart file. */
 function exportFile(): { name: string; mimeType: string; buffer: Buffer } {
-	return { name: 'projectbeheer.json', mimeType: 'application/json', buffer: FIXTURE }
+	return {
+		name: 'projectbeheer.json',
+		mimeType: 'application/json',
+		buffer: FIXTURE,
+	}
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -69,7 +78,10 @@ test.describe('a whole base becomes a register in one job', () => {
 
 	const changes = {
 		register: { slug: `projectbeheer-${RUN}` },
-		schemas: { Projecten: { slug: `projecten-${RUN}` }, Taken: { slug: `taken-${RUN}` } },
+		schemas: {
+			Projecten: { slug: `projecten-${RUN}` },
+			Taken: { slug: `taken-${RUN}` },
+		},
 	}
 
 	test.beforeAll(async () => {
@@ -81,11 +93,17 @@ test.describe('a whole base becomes a register in one job', () => {
 			if (registerId === null) {
 				continue
 			}
-			const listing = await admin.get(`${API}/objects/${registerId}/${schemaId}?_limit=200`)
+			const listing = await admin.get(
+				`${API}/objects/${registerId}/${schemaId}?_limit=200`,
+			)
 			if (listing.ok()) {
-				for (const object of ((await listing.json()).results ?? []) as Array<Record<string, any>>) {
+				for (const object of ((await listing.json()).results ?? []) as Array<
+					Record<string, any>
+				>) {
 					const uuid = String(object['@self']?.id ?? object.id)
-					await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+					await admin.delete(
+						`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+					)
 					await admin.delete(`${API}/deleted/${uuid}?force=true`)
 				}
 			}
@@ -110,7 +128,11 @@ test.describe('a whole base becomes a register in one job', () => {
 		expect(plan.proposal.relations).toHaveLength(1)
 		expect(plan.order).toEqual(['Projecten', 'Taken'])
 		expect(plan.proposal.outcomes).toHaveLength(1)
-		expect(plan.proposal.outcomes[0]).toMatchObject({ table: 'Taken', row: '3', missing: '99' })
+		expect(plan.proposal.outcomes[0]).toMatchObject({
+			table: 'Taken',
+			row: '3',
+			missing: '99',
+		})
 	})
 
 	test('the confirmed base is imported, and every task points at its project', async () => {
@@ -129,7 +151,10 @@ test.describe('a whole base becomes a register in one job', () => {
 
 		let job: Record<string, any> = queued
 		const deadline = Date.now() + 120_000
-		while (!['completed', 'failed', 'cancelled'].includes(job.state) && Date.now() < deadline) {
+		while (
+			!['completed', 'failed', 'cancelled'].includes(job.state)
+			&& Date.now() < deadline
+		) {
 			await admin.get('/cron.php')
 			await new Promise((resolve) => setTimeout(resolve, 2_000))
 			job = await (await admin.get(`${API}/bulk-jobs/${queued.id}`)).json()
@@ -141,18 +166,41 @@ test.describe('a whole base becomes a register in one job', () => {
 		expect(Object.keys(schemaIds)).toEqual(['Projecten', 'Taken'])
 		expect(job.report.links).toHaveLength(1)
 
-		const taken = await (await admin.get(`${API}/schemas/${schemaIds.Taken}`)).json()
+		const taken = await (
+			await admin.get(`${API}/schemas/${schemaIds.Taken}`)
+		).json()
 		expect(taken.slug).toBe(`taken-${RUN}`)
 		// OpenRegister stores a schema reference as the schema's id once saved; the slug is accepted too.
-		expect([String(schemaIds.Projecten), `projecten-${RUN}`]).toContain(String(taken.properties.project.$ref).split('/').pop())
+		expect([String(schemaIds.Projecten), `projecten-${RUN}`]).toContain(
+			String(taken.properties.project.$ref).split('/').pop(),
+		)
 
-		const projects = (await (await admin.get(`${API}/objects/${registerId}/${schemaIds.Projecten}?_limit=50`)).json()).results as Array<Record<string, any>>
-		const tasks = (await (await admin.get(`${API}/objects/${registerId}/${schemaIds.Taken}?_limit=50`)).json()).results as Array<Record<string, any>>
+		const projects = (
+			await (
+				await admin.get(
+					`${API}/objects/${registerId}/${schemaIds.Projecten}?_limit=50`,
+				)
+			).json()
+		).results as Array<Record<string, any>>
+		const tasks = (
+			await (
+				await admin.get(
+					`${API}/objects/${registerId}/${schemaIds.Taken}?_limit=50`,
+				)
+			).json()
+		).results as Array<Record<string, any>>
 		expect(projects).toHaveLength(2)
 		expect(tasks).toHaveLength(3)
 
-		const projectBySource = new Map(projects.map((project) => [String(project.sourceRowId), String(project['@self']?.id ?? project.id)]))
-		const taskBySource = new Map(tasks.map((task) => [String(task.sourceRowId), task]))
+		const projectBySource = new Map(
+			projects.map((project) => [
+				String(project.sourceRowId),
+				String(project['@self']?.id ?? project.id),
+			]),
+		)
+		const taskBySource = new Map(
+			tasks.map((task) => [String(task.sourceRowId), task]),
+		)
 		expect(taskBySource.get('1')?.project).toBe(projectBySource.get('1'))
 		expect(taskBySource.get('2')?.project).toBe(projectBySource.get('2'))
 		expect(taskBySource.get('3')?.project ?? null).toBeNull()
@@ -166,10 +214,16 @@ test.describe('a whole base becomes a register in one job', () => {
  * import is a trial import, so the run stays small; what it wrote is removed.
  */
 test.describe('the whole-base screen follows its board', () => {
-	test.use({ storageState: join(__dirname, '..', '.auth', 'admin.json'), viewport: { width: 1440, height: 1100 } })
+	test.use({
+		storageState: join(__dirname, '..', '.auth', 'admin.json'),
+		viewport: { width: 1440, height: 1100 },
+	})
 
 	let admin: APIRequestContext
-	let written: { register: number | null, schemas: Record<string, number> } = { register: null, schemas: {} }
+	let written: { register: number | null; schemas: Record<string, number> } = {
+		register: null,
+		schemas: {},
+	}
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
@@ -180,11 +234,17 @@ test.describe('the whole-base screen follows its board', () => {
 			if (written.register === null) {
 				continue
 			}
-			const listing = await admin.get(`${API}/objects/${written.register}/${schemaId}?_limit=200`)
+			const listing = await admin.get(
+				`${API}/objects/${written.register}/${schemaId}?_limit=200`,
+			)
 			if (listing.ok()) {
-				for (const object of ((await listing.json()).results ?? []) as Array<Record<string, any>>) {
+				for (const object of ((await listing.json()).results ?? []) as Array<
+					Record<string, any>
+				>) {
 					const uuid = String(object['@self']?.id ?? object.id)
-					await admin.delete(`${API}/objects/${written.register}/${schemaId}/${uuid}`)
+					await admin.delete(
+						`${API}/objects/${written.register}/${schemaId}/${uuid}`,
+					)
 					await admin.delete(`${API}/deleted/${uuid}?force=true`)
 				}
 			}
@@ -196,75 +256,152 @@ test.describe('the whole-base screen follows its board', () => {
 		await admin.dispose()
 	})
 
-	test('tiles, what is created, the options and the task per table', async ({ page }) => {
+	test('tiles, what is created, the options and the task per table', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
-		await page.goto('/index.php/apps/openregister/registers', { waitUntil: 'domcontentloaded' })
-		await page.getByRole('button', { name: /^Actions$/ }).first().click()
+		await page.goto('/index.php/apps/openregister/registers', {
+			waitUntil: 'domcontentloaded',
+		})
+		await page
+			.getByRole('button', { name: /^Actions$/ })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: 'Import' }).click()
 		await page.getByText('Import a whole base', { exact: true }).click()
 
 		const tiles = page.locator('.wholeBaseTile')
-		await expect(tiles).toHaveText(['Airtable', 'Baserow', 'NocoDB', 'Nextcloud Tables', 'Microsoft Lists', 'File (CSV, Excel, JSON)'])
+		await expect(tiles).toHaveText([
+			'Airtable',
+			'Baserow',
+			'NocoDB',
+			'Nextcloud Tables',
+			'Microsoft Lists',
+			'File (CSV, Excel, JSON)',
+		])
 
 		await page.locator('[data-test="base-product-baserow"]').click()
-		await page.locator('[data-test="base-file"]').setInputFiles({ name: 'projectbeheer.json', mimeType: 'application/json', buffer: FIXTURE })
+		await page.locator('[data-test="base-file"]').setInputFiles({
+			name: 'projectbeheer.json',
+			mimeType: 'application/json',
+			buffer: FIXTURE,
+		})
 		await page.locator('[data-test="base-read"]').click()
 
-		await expect(page.locator('[data-test="base-summary"]')).toContainText('Tables: 2, rows: 5, link fields: 1')
+		await expect(page.locator('[data-test="base-summary"]')).toContainText(
+			'Tables: 2, rows: 5, link fields: 1',
+		)
 		// One row per source table: the type it becomes and its row count.
-		await expect(page.locator('[data-test="base-table-Projecten"] td').nth(1)).toHaveText('Projecten (new)')
-		await expect(page.locator('[data-test="base-table-Projecten"] td').nth(2)).toHaveText('2')
-		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText('Taken (new)')
-		await expect(page.locator('[data-test="base-table-Taken"] td').nth(2)).toHaveText('3')
-		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText('link field Project becomes a relation')
-		await expect(page.locator('[data-test="base-proposal"]')).not.toContainText('upsert')
-		await expect(page.getByText('Take over the views from Baserow as saved views (2)', { exact: true })).toBeVisible()
+		await expect(
+			page.locator('[data-test="base-table-Projecten"] td').nth(1),
+		).toHaveText('Projecten (new)')
+		await expect(
+			page.locator('[data-test="base-table-Projecten"] td').nth(2),
+		).toHaveText('2')
+		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText(
+			'Taken (new)',
+		)
+		await expect(
+			page.locator('[data-test="base-table-Taken"] td').nth(2),
+		).toHaveText('3')
+		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText(
+			'link field Project becomes a relation',
+		)
+		await expect(page.locator('[data-test="base-proposal"]')).not.toContainText(
+			'upsert',
+		)
+		await expect(
+			page.getByText('Take over the views from Baserow as saved views (2)', {
+				exact: true,
+			}),
+		).toBeVisible()
 		await expect(page.locator('[data-test="base-take-views"]')).toBeChecked()
-		await page.screenshot({ path: test.info().outputPath('whole-base-step-2.png') })
+		await page.screenshot({
+			path: test.info().outputPath('whole-base-step-2.png'),
+		})
 
-		await page.getByText('First a trial import of 100 rows', { exact: true }).click()
-		const confirmed = page.waitForResponse((response) => response.url().includes('/import-previews/base/confirm'))
+		await page
+			.getByText('First a trial import of 100 rows', { exact: true })
+			.click()
+		const confirmed = page.waitForResponse((response) =>
+			response.url().includes('/import-previews/base/confirm'),
+		)
 		await page.locator('[data-test="base-confirm"]').click()
 		const job = await (await confirmed).json()
 		expect(job.parameters.trial).toBe(true)
-		await expect(page.locator('[data-test="base-outcome"]')).toContainText('Import task: base')
+		await expect(page.locator('[data-test="base-outcome"]')).toContainText(
+			'Import task: base',
+		)
 
 		// The job runs on cron; advance it until the panel says the task finished.
 		const deadline = Date.now() + 120_000
-		while (Date.now() < deadline && !(await page.locator('[data-test="base-progress"]').innerText()).includes('Completed')) {
+		while (
+			Date.now() < deadline
+			&& !(
+				await page.locator('[data-test="base-progress"]').innerText()
+			).includes('Completed')
+		) {
 			await admin.get('/cron.php')
 			await page.waitForTimeout(2_000)
 		}
-		await expect(page.locator('[data-test="base-progress"]')).toContainText('Completed')
-		await expect(page.locator('[data-test="base-progress"]')).toContainText('Tables: 2 of 2. Rows: 5 of 5.')
-		await expect(page.locator('[data-test="base-outcome-Projecten"]')).toContainText('2 records')
-		await expect(page.locator('[data-test="base-outcome-Taken"]')).toContainText('3 records')
-		await page.screenshot({ path: test.info().outputPath('whole-base-task.png') })
+		await expect(page.locator('[data-test="base-progress"]')).toContainText(
+			'Completed',
+		)
+		await expect(page.locator('[data-test="base-progress"]')).toContainText(
+			'Tables: 2 of 2. Rows: 5 of 5.',
+		)
+		await expect(
+			page.locator('[data-test="base-outcome-Projecten"]'),
+		).toContainText('2 records')
+		await expect(page.locator('[data-test="base-outcome-Taken"]')).toContainText(
+			'3 records',
+		)
+		await page.screenshot({
+			path: test.info().outputPath('whole-base-task.png'),
+		})
 
 		const done = await (await admin.get(`${API}/bulk-jobs/${job.id}`)).json()
 		written = { register: done.report.register, schemas: done.report.schemas }
 
 		// The base's two record views became saved views over the new type (task 3.1); remove them again.
-		await expect(page.locator('[data-test="base-views-saved"]')).toHaveText('Saved views: 2')
+		await expect(page.locator('[data-test="base-views-saved"]')).toHaveText(
+			'Saved views: 2',
+		)
 		expect(done.report.views).toMatchObject({ saved: 2, failed: 0 })
 		for (const viewId of done.report.views.ids as number[]) {
 			const view = await (await admin.get(`${API}/views/${viewId}`)).json()
-			expect((view.view ?? view).query.schemas).toEqual([done.report.schemas.Taken])
+			expect((view.view ?? view).query.schemas).toEqual([
+				done.report.schemas.Taken,
+			])
 			await admin.delete(`${API}/views/${viewId}`)
 		}
 
 		// Rolling back removes the five objects the import created; the register and its types stay.
-		await expect(page.locator('.wholeBaseFootnote')).toContainText('Rolling back is possible until 7 days after the task finished.')
+		await expect(page.locator('.wholeBaseFootnote')).toContainText(
+			'Rolling back is possible until 7 days after the task finished.',
+		)
 		await page.locator('[data-test="base-rollback"]').click()
-		await expect(page.locator('[data-test="base-rollback-confirm"]')).toBeVisible()
+		await expect(
+			page.locator('[data-test="base-rollback-confirm"]'),
+		).toBeVisible()
 		await page.locator('[data-test="base-rollback-do"]').click()
-		await expect(page.locator('[data-test="base-rolled-back"]')).toContainText('Records removed: 5')
-		await page.screenshot({ path: test.info().outputPath('whole-base-rolled-back.png') })
+		await expect(page.locator('[data-test="base-rolled-back"]')).toContainText(
+			'Records removed: 5',
+		)
+		await page.screenshot({
+			path: test.info().outputPath('whole-base-rolled-back.png'),
+		})
 		for (const schemaId of Object.values(written.schemas)) {
-			const listing = await (await admin.get(`${API}/objects/${written.register}/${schemaId}?_limit=50`)).json()
+			const listing = await (
+				await admin.get(
+					`${API}/objects/${written.register}/${schemaId}?_limit=50`,
+				)
+			).json()
 			expect(listing.results ?? []).toHaveLength(0)
 		}
-		const again = await admin.post(`${API}/import-previews/base/${job.id}/rollback`)
+		const again = await admin.post(
+			`${API}/import-previews/base/${job.id}/rollback`,
+		)
 		expect(again.status()).toBe(400)
 	})
 })
@@ -276,11 +413,19 @@ test.describe('the whole-base screen follows its board', () => {
  * The instance needs files_antivirus with a working scanner (tests/integration/ci/files-antivirus.sh).
  */
 test.describe('attachments in a base become files', () => {
-	test.use({ storageState: join(__dirname, '..', '.auth', 'admin.json'), viewport: { width: 1440, height: 1100 } })
+	test.use({
+		storageState: join(__dirname, '..', '.auth', 'admin.json'),
+		viewport: { width: 1440, height: 1100 },
+	})
 
-	const ZIP = readFileSync(join(__dirname, '../../Fixtures/import/baserow-dossiers-bijlagen.zip'))
+	const ZIP = readFileSync(
+		join(__dirname, '../../Fixtures/import/baserow-dossiers-bijlagen.zip'),
+	)
 	let admin: APIRequestContext
-	let written: { register: number | null, schemas: Record<string, number> } = { register: null, schemas: {} }
+	let written: { register: number | null; schemas: Record<string, number> } = {
+		register: null,
+		schemas: {},
+	}
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
@@ -291,11 +436,17 @@ test.describe('attachments in a base become files', () => {
 			if (written.register === null) {
 				continue
 			}
-			const listing = await admin.get(`${API}/objects/${written.register}/${schemaId}?_limit=200`)
+			const listing = await admin.get(
+				`${API}/objects/${written.register}/${schemaId}?_limit=200`,
+			)
 			if (listing.ok()) {
-				for (const object of ((await listing.json()).results ?? []) as Array<Record<string, any>>) {
+				for (const object of ((await listing.json()).results ?? []) as Array<
+					Record<string, any>
+				>) {
 					const uuid = String(object['@self']?.id ?? object.id)
-					await admin.delete(`${API}/objects/${written.register}/${schemaId}/${uuid}`)
+					await admin.delete(
+						`${API}/objects/${written.register}/${schemaId}/${uuid}`,
+					)
 					await admin.delete(`${API}/deleted/${uuid}?force=true`)
 				}
 			}
@@ -307,47 +458,96 @@ test.describe('attachments in a base become files', () => {
 		await admin.dispose()
 	})
 
-	test('step 2 names the attachments, the task names the files, the object holds them', async ({ page }) => {
+	test('step 2 names the attachments, the task names the files, the object holds them', async ({
+		page,
+	}) => {
 		test.setTimeout(180_000)
-		await page.goto('/index.php/apps/openregister/registers', { waitUntil: 'domcontentloaded' })
-		await page.getByRole('button', { name: /^Actions$/ }).first().click()
+		await page.goto('/index.php/apps/openregister/registers', {
+			waitUntil: 'domcontentloaded',
+		})
+		await page
+			.getByRole('button', { name: /^Actions$/ })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: 'Import' }).click()
 		await page.getByText('Import a whole base', { exact: true }).click()
 		await page.locator('[data-test="base-product-baserow"]').click()
-		await page.locator('[data-test="base-file"]').setInputFiles({ name: 'dossierbeheer.zip', mimeType: 'application/zip', buffer: ZIP })
+		await page.locator('[data-test="base-file"]').setInputFiles({
+			name: 'dossierbeheer.zip',
+			mimeType: 'application/zip',
+			buffer: ZIP,
+		})
 		await page.locator('[data-test="base-read"]').click()
 
-		await expect(page.locator('[data-test="base-attachments-Projectdossiers"]')).toHaveText(/attachments become files \(200(\.0)? MB\)/)
-		await expect(page.locator('[data-test="base-attachments-Dossiertaken"]')).toHaveCount(0)
-		await page.screenshot({ path: test.info().outputPath('whole-base-attachments-step-2.png') })
+		await expect(
+			page.locator('[data-test="base-attachments-Projectdossiers"]'),
+		).toHaveText(/attachments become files \(200(\.0)? MB\)/)
+		await expect(
+			page.locator('[data-test="base-attachments-Dossiertaken"]'),
+		).toHaveCount(0)
+		await page.screenshot({
+			path: test.info().outputPath('whole-base-attachments-step-2.png'),
+		})
 
-		const confirmed = page.waitForResponse((response) => response.url().includes('/import-previews/base/confirm'))
+		const confirmed = page.waitForResponse((response) =>
+			response.url().includes('/import-previews/base/confirm'),
+		)
 		await page.locator('[data-test="base-confirm"]').click()
 		const job = await (await confirmed).json()
 		const deadline = Date.now() + 120_000
-		while (Date.now() < deadline && !(await page.locator('[data-test="base-progress"]').innerText()).includes('Completed')) {
+		while (
+			Date.now() < deadline
+			&& !(
+				await page.locator('[data-test="base-progress"]').innerText()
+			).includes('Completed')
+		) {
 			await admin.get('/cron.php')
 			await page.waitForTimeout(2_000)
 		}
-		await expect(page.locator('[data-test="base-progress"]')).toContainText('Completed')
+		await expect(page.locator('[data-test="base-progress"]')).toContainText(
+			'Completed',
+		)
 		const outcome = page.locator('[data-test="base-outcome-Projectdossiers"]')
 		await expect(outcome).toContainText('2 records')
 		await expect(outcome).toContainText('1 file')
 		await expect(outcome).toContainText('1 attachment too large (skipped)')
-		await page.screenshot({ path: test.info().outputPath('whole-base-attachments-task.png') })
+		await page.screenshot({
+			path: test.info().outputPath('whole-base-attachments-task.png'),
+		})
 
 		const done = await (await admin.get(`${API}/bulk-jobs/${job.id}`)).json()
 		written = { register: done.report.register, schemas: done.report.schemas }
-		const projects = done.report.tables.find((table: Record<string, any>) => table.table === 'Projectdossiers' && table.pass === 'rows')
-		expect(projects).toMatchObject({ files: 1, fileBytes: 24, filesSkipped: 1, filesTooLarge: 1 })
-		expect(projects.fileSkips[0]).toMatchObject({ file: 'film.mp4', reason: 'too-large' })
+		const projects = done.report.tables.find(
+			(table: Record<string, any>) =>
+				table.table === 'Projectdossiers' && table.pass === 'rows',
+		)
+		expect(projects).toMatchObject({
+			files: 1,
+			fileBytes: 24,
+			filesSkipped: 1,
+			filesTooLarge: 1,
+		})
+		expect(projects.fileSkips[0]).toMatchObject({
+			file: 'film.mp4',
+			reason: 'too-large',
+		})
 
 		// The file is in the object's folder and the object keeps the file names.
-		const listing = await (await admin.get(`${API}/objects/${written.register}/${written.schemas.Projectdossiers}?_limit=50`)).json()
-		const withFile = (listing.results as Array<Record<string, any>>).find((object) => object.naam === 'Riolering')
+		const listing = await (
+			await admin.get(
+				`${API}/objects/${written.register}/${written.schemas.Projectdossiers}?_limit=50`,
+			)
+		).json()
+		const withFile = (listing.results as Array<Record<string, any>>).find(
+			(object) => object.naam === 'Riolering',
+		)
 		expect(withFile?.bijlagen).toEqual(['begroting.txt'])
 		const uuid = String(withFile?.['@self']?.id ?? withFile?.id)
-		const files = await (await admin.get(`${API}/objects/${written.register}/${written.schemas.Projectdossiers}/${uuid}/files`)).json()
+		const files = await (
+			await admin.get(
+				`${API}/objects/${written.register}/${written.schemas.Projectdossiers}/${uuid}/files`,
+			)
+		).json()
 		const stored = (files.results ?? files) as Array<Record<string, any>>
 		expect(stored.map((file) => file.title)).toEqual(['begroting.txt'])
 		expect(stored[0].size).toBe(24)

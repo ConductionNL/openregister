@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\AppHost\Repair\GenericInitializeActions
  * @uses \OCA\OpenRegister\AppHost\Service\GenericActionAuthService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericInitializeActionsTest extends TestCase {
 
 	/**

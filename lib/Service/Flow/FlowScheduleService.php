@@ -94,6 +94,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
 	 */
+	#[\Override]
 	public function fireDueFlows(DateTimeInterface $now): array {
 		try {
 			$candidates = $this->resolvers->scheduledFlows();

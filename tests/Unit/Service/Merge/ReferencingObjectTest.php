@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * ReferencingObject carries the uuid, register, schema and data unchanged.
  */
 #[CoversClass(ReferencingObject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Merge\ReferenceMove::class)]
 final class ReferencingObjectTest extends TestCase {
 	public function testCarriesEveryPart(): void {
 		$object = new ReferencingObject(uuid: 'u-1', register: '3', schema: null, data: ['a' => 1]);
@@ -36,5 +37,18 @@ final class ReferencingObjectTest extends TestCase {
 		self::assertSame('3', $object->register);
 		self::assertNull($object->schema);
 		self::assertSame(['a' => 1], $object->data);
+	}
+
+	public function testMoveOfCarriesTheObjectsIdentityAndTheFieldChange(): void {
+		$object = new ReferencingObject(uuid: 'u-1', register: '3', schema: '7', data: ['ref' => 'old']);
+
+		$move = $object->moveOf(path: 'ref', before: 'old', after: ['new']);
+
+		self::assertSame('u-1', $move->objectUuid);
+		self::assertSame('3', $move->register);
+		self::assertSame('7', $move->schema);
+		self::assertSame('ref', $move->path);
+		self::assertSame('old', $move->before);
+		self::assertSame(['new'], $move->after);
 	}
 }

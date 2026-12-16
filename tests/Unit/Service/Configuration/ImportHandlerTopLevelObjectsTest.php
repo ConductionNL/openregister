@@ -125,15 +125,17 @@ class ImportHandlerTopLevelObjectsTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new SchemaImportSteps(),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new SchemaImportSteps(),
+				objectService: $this->objectService,
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end setUp()
 

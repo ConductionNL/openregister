@@ -82,6 +82,7 @@ final class WidgetAnnotationValidator implements WidgetAnnotationValidatorInterf
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-widgets']) === false) {
 			return [];

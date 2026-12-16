@@ -54,7 +54,7 @@ class MagicTableSelection {
 			return [$this->catalog->registers()->find($registerRef, _multitenancy: false)];
 		}
 
-		return $this->catalog->registers()->findAll(_rbac: false, _multitenancy: false);
+		return $this->catalog->registers()->findAll(_multitenancy: false);
 	}//end registers()
 
 	/**

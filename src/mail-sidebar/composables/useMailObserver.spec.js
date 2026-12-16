@@ -9,14 +9,20 @@
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
-import { parseMailUrl, resetMailboxAccounts, resolveAccountId, useMailObserver } from './useMailObserver.js'
+import {
+	parseMailUrl,
+	resetMailboxAccounts,
+	resolveAccountId,
+	useMailObserver,
+} from './useMailObserver.js'
 
 jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn() },
 }))
 jest.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params = {}) => path.replace(/{(\w+)}/g, (m, key) => params[key]),
+	generateUrl: (path, params = {}) =>
+		path.replace(/{(\w+)}/g, (m, key) => params[key]),
 }))
 
 // Mail as the API answers it: account 1 holds mailboxes 2 and 7, account 5
@@ -33,17 +39,33 @@ const MAIL_MESSAGE_BOXES = { 6: 7, 42: 3 }
  */
 function mailApi(url, config = {}) {
 	if (url === '/apps/mail/api/accounts') {
-		return Promise.resolve({ data: Object.keys(MAIL_MAILBOXES).map((id) => ({ id: +id, accountId: +id })) })
+		return Promise.resolve({
+			data: Object.keys(MAIL_MAILBOXES).map((id) => ({
+				id: +id,
+				accountId: +id,
+			})),
+		})
 	}
 	if (url === '/apps/mail/api/mailboxes') {
 		const accountId = config.params.accountId
 		return Promise.resolve({
-			data: { id: accountId, mailboxes: MAIL_MAILBOXES[accountId].map((databaseId) => ({ databaseId, accountId })) },
+			data: {
+				id: accountId,
+				mailboxes: MAIL_MAILBOXES[accountId].map((databaseId) => ({
+					databaseId,
+					accountId,
+				})),
+			},
 		})
 	}
 	const message = url.match(/^\/apps\/mail\/api\/messages\/(\d+)$/)
 	if (message) {
-		return Promise.resolve({ data: { databaseId: +message[1], mailboxId: MAIL_MESSAGE_BOXES[message[1]] } })
+		return Promise.resolve({
+			data: {
+				databaseId: +message[1],
+				mailboxId: MAIL_MESSAGE_BOXES[message[1]],
+			},
+		})
 	}
 	return Promise.reject(new Error(`unexpected ${url}`))
 }
@@ -65,33 +87,56 @@ describe('parseMailUrl', () => {
 		['/apps/files/', null, null, null],
 		['', null, null, null],
 		[null, null, null, null],
-	])('reads %s as account %s, mailbox %s, message %s', (url, accountId, mailboxId, messageId) => {
-		expect(parseMailUrl(url)).toEqual({ accountId, mailboxId, messageId, sender: null })
-	})
+	])(
+		'reads %s as account %s, mailbox %s, message %s',
+		(url, accountId, mailboxId, messageId) => {
+			expect(parseMailUrl(url)).toEqual({
+				accountId,
+				mailboxId,
+				messageId,
+				sender: null,
+			})
+		},
+	)
 })
 
 describe('resolveAccountId', () => {
-	it('finds the account through the message\'s mailbox, not the URL\'s box', async () => {
-		await expect(resolveAccountId({ mailboxId: 2, messageId: 42 })).resolves.toBe(5)
+	it("finds the account through the message's mailbox, not the URL's box", async () => {
+		await expect(
+			resolveAccountId({ mailboxId: 2, messageId: 42 }),
+		).resolves.toBe(5)
 	})
 
 	it('finds the account of a unified-box message', async () => {
-		await expect(resolveAccountId({ mailboxId: null, messageId: 6 })).resolves.toBe(1)
+		await expect(
+			resolveAccountId({ mailboxId: null, messageId: 6 }),
+		).resolves.toBe(1)
 	})
 
 	it('finds the account of a mailbox without an open message', async () => {
-		await expect(resolveAccountId({ mailboxId: 8, messageId: null })).resolves.toBe(5)
-		expect(axios.get).not.toHaveBeenCalledWith(expect.stringMatching(/messages/), expect.anything())
+		await expect(
+			resolveAccountId({ mailboxId: 8, messageId: null }),
+		).resolves.toBe(5)
+		expect(axios.get).not.toHaveBeenCalledWith(
+			expect.stringMatching(/messages/),
+			expect.anything(),
+		)
 	})
 
 	it('reads the mailbox list once while it knows the mailbox', async () => {
 		await resolveAccountId({ mailboxId: 3, messageId: null })
 		await resolveAccountId({ mailboxId: 7, messageId: null })
-		expect(axios.get.mock.calls.filter(([url]) => url === '/apps/mail/api/accounts')).toHaveLength(1)
+		expect(
+			axios.get.mock.calls.filter(
+				([url]) => url === '/apps/mail/api/accounts',
+			),
+		).toHaveLength(1)
 	})
 
 	it('answers null for a mailbox Mail does not know', async () => {
-		await expect(resolveAccountId({ mailboxId: 99, messageId: null })).resolves.toBeNull()
+		await expect(
+			resolveAccountId({ mailboxId: 99, messageId: null }),
+		).resolves.toBeNull()
 	})
 })
 
@@ -133,9 +178,13 @@ describe('useMailObserver', () => {
 
 	it('publishes the message only together with its account', async () => {
 		let answer
-		axios.get.mockImplementation((url, config) => (url === '/apps/mail/api/messages/42'
-			? new Promise((resolve) => { answer = resolve })
-			: mailApi(url, config)))
+		axios.get.mockImplementation((url, config) =>
+			url === '/apps/mail/api/messages/42'
+				? new Promise((resolve) => {
+						answer = resolve
+					})
+				: mailApi(url, config),
+		)
 		const { state } = observe()
 		await flushPromises()
 		expect(state.messageId.value).toBeNull()
@@ -158,7 +207,9 @@ describe('useMailObserver', () => {
 		axios.get.mockImplementation((url, config) => {
 			const message = url.match(/messages\/(\d+)$/)
 			return message
-				? new Promise((resolve) => { answers[message[1]] = resolve })
+				? new Promise((resolve) => {
+						answers[message[1]] = resolve
+					})
 				: mailApi(url, config)
 		})
 		const onChange = jest.fn()
@@ -199,7 +250,11 @@ describe('useMailObserver', () => {
 		const onChange = jest.fn()
 		const { state } = observe({ onChange })
 		await flushPromises()
-		window.history.replaceState(null, '', '/x#/accounts/3/folders/INBOX/messages/8')
+		window.history.replaceState(
+			null,
+			'',
+			'/x#/accounts/3/folders/INBOX/messages/8',
+		)
 		window.dispatchEvent(new Event('hashchange'))
 		jest.advanceTimersByTime(300)
 		await flushPromises()
@@ -231,7 +286,9 @@ describe('useMailObserver', () => {
 		jest.advanceTimersByTime(300)
 		await flushPromises()
 		expect(onChange).toHaveBeenCalledTimes(1)
-		expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ accountId: 5, mailboxId: 8 }))
+		expect(onChange).toHaveBeenCalledWith(
+			expect.objectContaining({ accountId: 5, mailboxId: 8 }),
+		)
 	})
 
 	it('stops listening and polling once unmounted', async () => {

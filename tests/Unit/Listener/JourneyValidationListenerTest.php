@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
  * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
 class JourneyValidationListenerTest extends TestCase {
 
 	/**

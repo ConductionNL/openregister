@@ -38,7 +38,14 @@ export function shellQuote(value) {
  * @return {string} The literal.
  */
 function jsString(value) {
-	return "'" + String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n') + "'"
+	return (
+		"'"
+		+ String(value)
+			.replace(/\\/g, '\\\\')
+			.replace(/'/g, "\\'")
+			.replace(/\n/g, '\\n')
+		+ "'"
+	)
 }
 
 /**
@@ -56,7 +63,12 @@ function jsString(value) {
 export function operationUrl(instanceUrl, { path, pathParams = {}, query = {} }) {
 	const filled = fillPath(path, pathParams)
 	const queryString = queryStringOf(query)
-	return String(instanceUrl).replace(/\/+$/, '') + '/' + filled.replace(/^\/+/, '') + (queryString === '' ? '' : '?' + queryString)
+	return (
+		String(instanceUrl).replace(/\/+$/, '')
+		+ '/'
+		+ filled.replace(/^\/+/, '')
+		+ (queryString === '' ? '' : '?' + queryString)
+	)
 }
 
 /**
@@ -77,7 +89,11 @@ function isBlank(value) {
  * @return {string} The filled path.
  */
 function fillPath(path, pathParams) {
-	return String(path).replace(/{(\w+)}/g, (whole, name) => isBlank(pathParams[name]) ? whole : encodeURIComponent(String(pathParams[name])))
+	return String(path).replace(/{(\w+)}/g, (whole, name) =>
+		isBlank(pathParams[name])
+			? whole
+			: encodeURIComponent(String(pathParams[name])),
+	)
 }
 
 /**
@@ -108,10 +124,16 @@ function queryStringOf(query) {
  * @param {string} instanceUrl The instance's base URL.
  * @return {{url: string, curl: string, fetch: string}} The URL and both samples.
  */
-export function apiSamples({ method, path, pathParams = {}, query = {}, body }, instanceUrl) {
+export function apiSamples(
+	{ method, path, pathParams = {}, query = {}, body },
+	instanceUrl,
+) {
 	const verb = String(method).toUpperCase()
 	const url = operationUrl(instanceUrl, { path, pathParams, query })
-	const json = BODY_METHODS.includes(verb) && body !== undefined ? JSON.stringify(body, null, 2) : null
+	const json =
+		BODY_METHODS.includes(verb) && body !== undefined
+			? JSON.stringify(body, null, 2)
+			: null
 	const credentials = USER_PLACEHOLDER + ':' + APP_PASSWORD_PLACEHOLDER
 	const call = { verb, url, json, credentials }
 
@@ -163,7 +185,12 @@ function fetchHeaders(json, credentials) {
  * @return {string} The snippet.
  */
 function fetchSample({ verb, url, json, credentials }) {
-	const options = ['\tmethod: ' + jsString(verb) + ',', '\theaders: {', ...fetchHeaders(json, credentials), '\t},']
+	const options = [
+		'\tmethod: ' + jsString(verb) + ',',
+		'\theaders: {',
+		...fetchHeaders(json, credentials),
+		'\t},',
+	]
 	if (json !== null) {
 		options.push('\tbody: JSON.stringify(' + json.replace(/\n/g, '\n\t') + '),')
 	}

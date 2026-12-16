@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The caller and the part carry what they are given.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(UploadCaller::class)]
 #[CoversClass(UploadPart::class)]
 #[UsesClass(ObjectEntity::class)]

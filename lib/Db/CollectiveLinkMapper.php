@@ -52,6 +52,7 @@ class CollectiveLinkMapper extends QBMapper implements CollectiveLinkMapperInter
 	 *
 	 * @return CollectiveLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndPage(string $objectUuid, int $pageId): ?CollectiveLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'page_id', value: $pageId));
 		if ($link instanceof CollectiveLink) {
@@ -72,6 +73,7 @@ class CollectiveLinkMapper extends QBMapper implements CollectiveLinkMapperInter
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndPage(string $objectUuid, int $pageId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'page_id', value: $pageId));
 	}//end deleteByObjectAndPage()

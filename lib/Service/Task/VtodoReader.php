@@ -65,13 +65,36 @@ final class VtodoReader {
 		return [
 			'summary' => ($this->text(vtodo: $vtodo, property: 'SUMMARY') ?? ''),
 			'description' => ($this->text(vtodo: $vtodo, property: 'DESCRIPTION') ?? ''),
-			'status' => strtolower(($this->text(vtodo: $vtodo, property: 'STATUS') ?? 'needs-action')),
+			'status' => $this->statusOf(vtodo: $vtodo),
 			'priority' => (int)($this->text(vtodo: $vtodo, property: 'PRIORITY') ?? 0),
 			'due' => $this->date(vtodo: $vtodo, property: 'DUE'),
 			'completed' => $this->date(vtodo: $vtodo, property: 'COMPLETED'),
 			'created' => $this->date(vtodo: $vtodo, property: 'CREATED'),
 		];
 	}//end vtodoFields()
+
+	/**
+	 * The task status, lower-cased. Without a STATUS property a to-do that carries a COMPLETED
+	 * stamp or PERCENT-COMPLETE:100 is completed (a client that only ticks the box writes those),
+	 * so a status filter does not list it as open.
+	 *
+	 * @param mixed $vtodo The VTODO component.
+	 *
+	 * @return string The status.
+	 */
+	private function statusOf(mixed $vtodo): string {
+		$status = $this->text(vtodo: $vtodo, property: 'STATUS');
+		if ($status !== null && trim($status) !== '') {
+			return strtolower(trim($status));
+		}
+
+		$percent = $this->text(vtodo: $vtodo, property: 'PERCENT-COMPLETE');
+		if ($this->date(vtodo: $vtodo, property: 'COMPLETED') !== null || ($percent !== null && (int)$percent >= 100)) {
+			return 'completed';
+		}
+
+		return 'needs-action';
+	}//end statusOf()
 
 	/**
 	 * Extract X-OPENREGISTER-* properties from a VTODO component.

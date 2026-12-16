@@ -15,13 +15,19 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { patch: jest.fn() },
 }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => '/index.php' + path,
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
 		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({
-	CnCellRenderer: { name: 'CnCellRenderer', props: ['value'], template: '<span class="shown">{{ value }}</span>' },
+	CnCellRenderer: {
+		name: 'CnCellRenderer',
+		props: ['value'],
+		template: '<span class="shown">{{ value }}</span>',
+	},
 }))
 jest.mock('@nextcloud/vue', () => ({
 	NcSelect: {
@@ -34,7 +40,8 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcTextField',
 		props: ['modelValue', 'label', 'type', 'disabled'],
 		emits: ['update:modelValue', 'blur'],
-		template: '<input class="field" :type="type" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')">',
+		template:
+			'<input class="field" :type="type" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @blur="$emit(\'blur\')">',
 	},
 }))
 
@@ -50,7 +57,10 @@ const URL = '/index.php/apps/openregister/api/v1/objects/3/7/u-1'
 function mountCell(props = {}, canUpdate = true) {
 	return mount(EditableCell, {
 		props: {
-			row: { id: 'u-1', '@self': { register: 3, schema: 7, can: { update: canUpdate } } },
+			row: {
+				id: 'u-1',
+				'@self': { register: 3, schema: 7, can: { update: canUpdate } },
+			},
 			field: 'status',
 			value: 'open',
 			property: { type: 'string', title: 'Status' },
@@ -107,7 +117,9 @@ describe('EditableCell mounted', () => {
 
 	it('offers the enum as a select and saves the choice straight away', async () => {
 		axios.patch.mockResolvedValue({})
-		const wrapper = mountCell({ property: { type: 'string', enum: ['open', 'closed'] } })
+		const wrapper = mountCell({
+			property: { type: 'string', enum: ['open', 'closed'] },
+		})
 		await wrapper.trigger('dblclick')
 		const select = wrapper.findComponent({ name: 'NcSelect' })
 		expect(select.props('modelValue')).toEqual({ value: 'open', label: 'open' })
@@ -121,7 +133,9 @@ describe('EditableCell mounted', () => {
 		axios.patch.mockResolvedValue({})
 		const wrapper = mountCell({ property: { type: 'string', enum: ['open'] } })
 		await wrapper.trigger('dblclick')
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', null)
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', null)
 		await flushPromises()
 		expect(axios.patch).toHaveBeenCalledWith(URL, { status: null })
 	})
@@ -144,14 +158,18 @@ describe('EditableCell mounted', () => {
 
 	it('uses the server error, or its own message', async () => {
 		const wrapper = mountCell()
-		axios.patch.mockRejectedValueOnce({ response: { data: { error: 'Locked' } } })
+		axios.patch.mockRejectedValueOnce({
+			response: { data: { error: 'Locked' } },
+		})
 		wrapper.vm.draft = 'x'
 		await wrapper.vm.save()
 		expect(wrapper.find('[role="alert"]').text()).toBe('Locked')
 		axios.patch.mockRejectedValueOnce(new Error('net'))
 		wrapper.vm.draft = 'y'
 		await wrapper.vm.save()
-		expect(wrapper.find('[role="alert"]').text()).toBe('The value could not be saved')
+		expect(wrapper.find('[role="alert"]').text()).toBe(
+			'The value could not be saved',
+		)
 	})
 
 	it('does not save twice at once', async () => {

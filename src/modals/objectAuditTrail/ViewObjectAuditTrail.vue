@@ -9,7 +9,10 @@ import {
 </script>
 
 <template>
-	<CnDialog :name="t('openregister', 'Audit trail ID: {id}', { id: auditTrail.id })" size="normal" @closing="closeDialog">
+	<CnDialog
+		:name="t('openregister', 'Audit trail ID: {id}', { id: auditTrail.id })"
+		size="normal"
+		@closing="closeDialog">
 		<div class="modal__content">
 			<div class="audit-item">
 				<div class="audit-item-details">
@@ -18,12 +21,17 @@ import {
 						{{ auditTrail.action }}
 					</p>
 					<p>
-						<strong>{{ t('openregister', 'User') }}:</strong> {{ auditTrail.userName }} ({{
-							auditTrail.user
-						}})
+						<strong>{{ t('openregister', 'User') }}:</strong>
+						{{ auditTrail.userName }} ({{ auditTrail.user }})
 					</p>
-					<p><strong>{{ t('openregister', 'Session') }}:</strong> {{ auditTrail.session }}</p>
-					<p><strong>{{ t('openregister', 'IP address') }}:</strong> {{ auditTrail.ipAddress }}</p>
+					<p>
+						<strong>{{ t('openregister', 'Session') }}:</strong>
+						{{ auditTrail.session }}
+					</p>
+					<p>
+						<strong>{{ t('openregister', 'IP address') }}:</strong>
+						{{ auditTrail.ipAddress }}
+					</p>
 					<p>
 						<strong>{{ t('openregister', 'Created:') }}</strong>
 						{{ new Date(auditTrail.created).toLocaleString() }}
@@ -112,7 +120,9 @@ import {
 				</div>
 			</div>
 
-			<CloseCancelButton :label="t('openregister', 'Close')" @click="closeDialog" />
+			<CloseCancelButton
+				:label="t('openregister', 'Close')"
+				@click="closeDialog" />
 		</div>
 	</CnDialog>
 </template>
@@ -125,6 +135,23 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import OpenInApp from 'vue-material-design-icons/OpenInApp.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
+
+/**
+ * A change value that is set, for display: an object as indented JSON, a
+ * boolean as True or False, anything else as it is.
+ *
+ * @param {unknown} value The value
+ * @return {unknown} The displayed value
+ */
+function formatPresentValue(value) {
+	if (typeof value === 'object') {
+		return JSON.stringify(value, null, 2)
+	}
+	if (typeof value === 'boolean') {
+		return value ? 'True' : 'False'
+	}
+	return value
+}
 
 export default {
 	name: 'ViewObjectAuditTrail',
@@ -164,18 +191,17 @@ export default {
 		},
 
 		/**
-		 * @param {unknown} value
+		 * A change value for display: N/A when unset.
+		 *
+		 * @param {unknown} value The value
+		 * @return {unknown} The displayed value
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 		 */
 		formatValue(value) {
 			if (value === null || value === undefined) {
-				return 'N/A' // Handle null or undefined
-			} else if (typeof value === 'object') {
-				return JSON.stringify(value, null, 2) // Format JSON objects
-			} else if (typeof value === 'boolean') {
-				return value ? 'True' : 'False' // Format booleans
+				return 'N/A'
 			}
-			return value // Return the value as is for other types
+			return formatPresentValue(value)
 		},
 
 		/**

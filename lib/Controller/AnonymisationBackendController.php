@@ -86,7 +86,7 @@ class AnonymisationBackendController extends Controller {
 	 *
 	 * @return JSONResponse The serialised BackendState, or 403 for non-admins.
 	 *
-	 * @psalm-return JSONResponse<200|403, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|403, array, array{}>
 	 */
 	public function getBackendState(): JSONResponse {
 		$forbidden = $this->requireAdmin();
@@ -107,7 +107,7 @@ class AnonymisationBackendController extends Controller {
 	 *
 	 * @return JSONResponse The serialised ProbeResult, 400 for an invalid method, or 403 for non-admins.
 	 *
-	 * @psalm-return JSONResponse<200|400|403, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403, array, array{}>
 	 *
 	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
 	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
@@ -137,7 +137,7 @@ class AnonymisationBackendController extends Controller {
 	 *
 	 * @return JSONResponse|null A forbidden response, or null when the user is an admin.
 	 *
-	 * @psalm-return JSONResponse<403, array{error: string}, array<never, never>>|null
+	 * @psalm-return JSONResponse<403, array{error: string}, array{}>|null
 	 */
 	private function requireAdmin(): ?JSONResponse {
 		$user = $this->userSession->getUser();

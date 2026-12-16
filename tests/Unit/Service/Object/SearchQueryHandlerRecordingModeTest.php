@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup
  * @uses \OCA\OpenRegister\Service\Object\SearchQueryTermServices
  * @uses \OCA\OpenRegister\Service\Object\SearchTrailServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SearchQueryHandlerRecordingModeTest extends TestCase {
 	/**

@@ -128,6 +128,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function discover(string $dialect, string $query): array {
 		$importer = $this->importerFor(dialect: $dialect);
 		return [
@@ -148,6 +149,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function snapshotInfo(string $dialect): array {
 		$importer = $this->importerFor(dialect: $dialect);
 		return [
@@ -169,6 +171,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function import(string $dialect, string $reference, ImportOptions $options): ImportedSchema {
 		return $this->importerFor(dialect: $dialect)->import($reference, $options);
 	}//end import()
@@ -187,6 +190,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) GgmSnapshot is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function importGgmUpload(GgmUpload $upload, ImportOptions $options): ImportedSchema {
 		$importer = new GgmImporter(GgmSnapshot::fromNormalised($upload->normalised), $upload->sourceLabel);
 		return $importer->import($upload->reference, $options);
@@ -208,6 +212,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) DialectDetector is a stateless helper over its arguments; there is nothing to inject.
 	 * SchemaImportException is built through its named constructor.
 	 */
+	#[\Override]
 	public function resolveUploadDialect(array $document, ?string $explicitDialect): string {
 		if ($explicitDialect !== null && $explicitDialect !== '') {
 			return $this->supportedExplicitDialect(explicitDialect: $explicitDialect);
@@ -253,6 +258,7 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function previewUpdateFromSource(SourceUpdate $update): array {
 		$fresh = $this->freshImport(importSource: $update->importSource);
 		$baseline = $this->baselineOf(importSource: $update->importSource);

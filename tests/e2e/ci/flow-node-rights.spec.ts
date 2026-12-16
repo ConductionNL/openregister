@@ -49,7 +49,10 @@ test.describe.configure({ mode: 'serial' })
  * @param user The user id.
  * @param password The password.
  */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -66,7 +69,11 @@ function mailFlow(): Record<string, unknown> {
 		name: `e2e mail flow ${RUN}`,
 		nodes: [
 			{ id: 'start', type: 'openregister.trigger-manual', config: {} },
-			{ id: 'mail', type: STEP, config: { recipients: ADMIN, subject: `Hello ${RUN}` } },
+			{
+				id: 'mail',
+				type: STEP,
+				config: { recipients: ADMIN, subject: `Hello ${RUN}` },
+			},
 			{ id: 'end', type: 'openregister.end', config: {} },
 		],
 		edges: [
@@ -86,7 +93,9 @@ test.describe('a powerful flow step needs a right', () => {
 	/** Whether the e-mail step is locked for the author in the editor's catalogue. */
 	async function mailLockedForAuthor(): Promise<boolean | undefined> {
 		const catalog = await (await author.get(`${API}/flow/node-catalog`)).json()
-		const entries = (Array.isArray(catalog) ? catalog : (catalog.results ?? [])) as Array<Record<string, unknown>>
+		const entries = (
+			Array.isArray(catalog) ? catalog : (catalog.results ?? [])
+		) as Array<Record<string, unknown>>
 		const mail = entries.find((entry) => entry.id === STEP)
 		expect(mail, 'the catalogue offers no e-mail step at all').toBeTruthy()
 
@@ -97,12 +106,20 @@ test.describe('a powerful flow step needs a right', () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 		author = await contextFor(AUTHOR, AUTHOR_PASS)
 
-		const rights = await (await admin.get(`${API}/settings/action-rights`)).json()
-		const entry = (rights.actions as Array<Record<string, unknown>>).find((row) => row.action === RIGHT)
+		const rights = await (
+			await admin.get(`${API}/settings/action-rights`)
+		).json()
+		const entry = (rights.actions as Array<Record<string, unknown>>).find(
+			(row) => row.action === RIGHT,
+		)
 		groupsBefore = (entry?.groups as string[] | undefined) ?? []
 
-		const made = await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: GROUP } })
-		const joined = await admin.post(`/ocs/v2.php/cloud/users/${AUTHOR}/groups`, { form: { groupid: GROUP } })
+		const made = await admin.post('/ocs/v2.php/cloud/groups', {
+			form: { groupid: GROUP },
+		})
+		const joined = await admin.post(`/ocs/v2.php/cloud/users/${AUTHOR}/groups`, {
+			form: { groupid: GROUP },
+		})
 		ready = made.status() !== 404 && joined.status() !== 404
 	})
 
@@ -111,7 +128,10 @@ test.describe('a powerful flow step needs a right', () => {
 		const restored = await admin.put(`${API}/settings/action-rights`, {
 			data: { groups: { [RIGHT]: groupsBefore } },
 		})
-		expect(restored.ok(), `the action rights could not be restored: ${await restored.text()}`).toBeTruthy()
+		expect(
+			restored.ok(),
+			`the action rights could not be restored: ${await restored.text()}`,
+		).toBeTruthy()
 		for (const uuid of created) {
 			await author.delete(`${API}/flows/${uuid}`)
 		}
@@ -121,54 +141,102 @@ test.describe('a powerful flow step needs a right', () => {
 	})
 
 	test('without the right, the e-mail step is locked and a flow with it is refused', async () => {
-		test.skip(ready === false, 'the provisioning API is absent, so the author group could not be made')
+		test.skip(
+			ready === false,
+			'the provisioning API is absent, so the author group could not be made',
+		)
 
-		expect(await mailLockedForAuthor(), 'the e-mail step must be locked for an author without the right').toBe(true)
+		expect(
+			await mailLockedForAuthor(),
+			'the e-mail step must be locked for an author without the right',
+		).toBe(true)
 
 		const refused = await author.post(`${API}/flows`, { data: mailFlow() })
-		expect(refused.status(), `a flow with an e-mail step was not refused: ${await refused.text()}`).toBe(403)
+		expect(
+			refused.status(),
+			`a flow with an e-mail step was not refused: ${await refused.text()}`,
+		).toBe(403)
 		const message = JSON.stringify(await refused.json())
 		expect(message, 'the refusal names the step type').toContain(STEP)
 		expect(message, 'the refusal names the right').toContain(RIGHT)
 	})
 
 	test.describe('the administrator grants it on the settings screen', () => {
-		test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+		test.use({
+			storageState: STORAGE_STATE,
+			viewport: { width: 1600, height: 1000 },
+		})
 
 		test('and then the same flow saves', async ({ page }) => {
-			test.skip(ready === false, 'the provisioning API is absent, so the author group could not be made')
+			test.skip(
+				ready === false,
+				'the provisioning API is absent, so the author group could not be made',
+			)
 
-			await page.goto('/index.php/settings/admin/openregister#access', { waitUntil: 'domcontentloaded' })
-			const row = page.locator('.action-rights__right').filter({ hasText: RIGHT })
-			await expect(row, 'the Action rights section does not list the e-mail step right').toBeVisible({ timeout: 30_000 })
+			await page.goto('/index.php/settings/admin/openregister#access', {
+				waitUntil: 'domcontentloaded',
+			})
+			const row = page
+				.locator('.action-rights__right')
+				.filter({ hasText: RIGHT })
+			await expect(
+				row,
+				'the Action rights section does not list the e-mail step right',
+			).toBeVisible({ timeout: 30_000 })
 
 			const groups = row.getByRole('combobox')
 			await groups.click()
 			await groups.fill(GROUP)
-			await expect(page.locator('.vs__dropdown-option', { hasText: GROUP }).first()).toBeVisible({ timeout: 15_000 })
+			await expect(
+				page.locator('.vs__dropdown-option', { hasText: GROUP }).first(),
+			).toBeVisible({ timeout: 15_000 })
 			await groups.press('Enter')
-			await expect(row.locator('.vs__selected', { hasText: GROUP })).toBeVisible()
+			await expect(
+				row.locator('.vs__selected', { hasText: GROUP }),
+			).toBeVisible()
 
 			const saved = page.waitForResponse(
-				(response) => response.request().method() === 'PUT'
+				(response) =>
+					response.request().method() === 'PUT'
 					// The screen calls the versioned alias (`/api/v1/...`); either address is the same route.
-				&& /\/apps\/openregister\/api(\/v1)?\/settings\/action-rights$/.test(new URL(response.url()).pathname),
+					&& /\/apps\/openregister\/api(\/v1)?\/settings\/action-rights$/.test(
+						new URL(response.url()).pathname,
+					),
 				{ timeout: 15_000 },
 			)
-			await page.locator('.action-rights').getByRole('button', { name: 'Save', exact: true }).dispatchEvent('click')
-			expect((await saved).status(), 'the grant was not saved').toBeLessThan(300)
-			await expect(page.locator('.action-rights')).toContainText('The action rights are saved.')
+			await page
+				.locator('.action-rights')
+				.getByRole('button', { name: 'Save', exact: true })
+				.dispatchEvent('click')
+			expect((await saved).status(), 'the grant was not saved').toBeLessThan(
+				300,
+			)
+			await expect(page.locator('.action-rights')).toContainText(
+				'The action rights are saved.',
+			)
 
 			// Stored as chosen, and the administrators the right already had are kept.
-			const rights = await (await admin.get(`${API}/settings/action-rights`)).json()
-			const entry = (rights.actions as Array<Record<string, unknown>>).find((r) => r.action === RIGHT)
-			expect(entry?.groups).toEqual(expect.arrayContaining([...groupsBefore, GROUP]))
+			const rights = await (
+				await admin.get(`${API}/settings/action-rights`)
+			).json()
+			const entry = (rights.actions as Array<Record<string, unknown>>).find(
+				(r) => r.action === RIGHT,
+			)
+			expect(entry?.groups).toEqual(
+				expect.arrayContaining([...groupsBefore, GROUP]),
+			)
 
 			// An open entry carries no `locked` at all, rather than `false`.
-			expect(await mailLockedForAuthor(), 'the e-mail step is still locked after the grant').not.toBe(true)
+			expect(
+				await mailLockedForAuthor(),
+				'the e-mail step is still locked after the grant',
+			).not.toBe(true)
 
 			const accepted = await author.post(`${API}/flows`, { data: mailFlow() })
-			expect(accepted.status(), `the flow was still refused: ${await accepted.text()}`).toBe(201)
+			expect(
+				accepted.status(),
+				`the flow was still refused: ${await accepted.text()}`,
+			).toBe(201)
 			created.push(String((await accepted.json()).id))
 		})
 	})

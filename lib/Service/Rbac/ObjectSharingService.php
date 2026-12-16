@@ -150,6 +150,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function setScope(RegisterSchema $table, ScopeChange $change): array {
 		$object = $change->object;
 		$this->requireOwnerOrAdmin(object: $object);
@@ -208,6 +209,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function listGrants(ObjectEntity $object): array {
 		$this->requireMayManageGrants(object: $object);
 
@@ -287,6 +289,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function grant(ObjectEntity $object, string $type, string $shareWith, int $permissions = 1): array {
 		$request = new GrantRequest(type: $type, shareWith: $shareWith, terms: new GrantTerms(permissions: $permissions));
 
@@ -312,6 +315,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
+	#[\Override]
 	public function grantWithTerms(ObjectEntity $object, GrantRequest $request): array {
 		$admittedAs = $this->requireMayManageGrants(object: $object, grantee: $this->principalOf(request: $request));
 		$this->assertGrantRequest(request: $request);
@@ -501,6 +505,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function createLink(ObjectEntity $object, LinkInvitation $invitation): array {
 		$created = $this->createProtectedShare(object: $object, invitation: $invitation);
 
@@ -539,6 +544,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function inviteByEmail(ObjectEntity $object, LinkInvitation $invitation): array {
 		if (filter_var(trim((string)$invitation->recipient), FILTER_VALIDATE_EMAIL) === false) {
 			throw new InvalidArgumentException('A valid email address is required');
@@ -740,6 +746,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function revoke(ObjectEntity $object, string $shareId): void {
 		$admittedAs = $this->requireMayManageGrants(object: $object);
 		$share = $this->shareOnObject(object: $object, shareId: $shareId);

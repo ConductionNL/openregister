@@ -69,6 +69,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
  * @SuppressWarnings(PHPMD.TooManyFields)
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationHandlerLookupsGoldenTest extends TestCase {
 

@@ -193,31 +193,58 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function rows(RematerialiseRun $run, RecomputeSelection $selection): array {
-		$table = new RegisterSchema(register: $run->register, schema: $run->schema);
 		if ($selection->ids === null) {
-			return $this->storage->magicMapper->findAllInRegisterSchemaTable(
-				table: $table,
-				listing: new ListQuery(limit: 100000, filters: $selection->filters)
-			);
+			return $this->filteredRows(run: $run, filters: $selection->filters);
 		}
 
 		$rows = [];
 		foreach ($selection->ids as $id) {
-			try {
-				$rows[] = $this->storage->magicMapper->find(
-					identifier: $id,
-					register: $run->register,
-					schema: $run->schema,
-					_rbac: false,
-					_multitenancy: false
-				);
-			} catch (\Throwable $e) {
-				$run->fail(id: $id, reason: RecomputeResult::REASON_NOT_FOUND);
+			$row = $this->findRow(run: $run, id: $id);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * The rows of the run's table that match the object list filters (none: every row).
+	 *
+	 * @param RematerialiseRun     $run     The run.
+	 * @param array<string, mixed> $filters The object list filters.
+	 *
+	 * @return ObjectEntity[] The rows.
+	 */
+	private function filteredRows(RematerialiseRun $run, array $filters): array {
+		return $this->storage->magicMapper->findAllInRegisterSchemaTable(
+			table: new RegisterSchema(register: $run->register, schema: $run->schema),
+			listing: new ListQuery(limit: 100000, filters: $filters)
+		);
+	}//end filteredRows()
+
+	/**
+	 * One selected row, or null (failed as not found) when the id names no row of the table.
+	 *
+	 * @param RematerialiseRun $run The run.
+	 * @param string           $id  The object id.
+	 *
+	 * @return ObjectEntity|null The row.
+	 */
+	private function findRow(RematerialiseRun $run, string $id): ?ObjectEntity {
+		try {
+			return $this->storage->magicMapper->find(
+				identifier: $id,
+				register: $run->register,
+				schema: $run->schema,
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\Throwable $e) {
+			$run->fail(id: $id, reason: RecomputeResult::REASON_NOT_FOUND);
+			return null;
+		}
+	}//end findRow()
 
 	/**
 	 * Whether the run may write a row: always as the system, else when the actor holds its update right.
@@ -252,18 +279,11 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function rematerialiseRow(RematerialiseRun $run, ObjectEntity $entity): void {
-		if ($this->mayUpdate(run: $run, entity: $entity) === false) {
-			$run->fail(id: (string)$entity->getUuid(), reason: RecomputeResult::REASON_FORBIDDEN);
+		$row = $this->changedRow(run: $run, entity: $entity);
+		if ($row === null) {
 			return;
 		}
 
-		$payload = $this->evaluationPayload(run: $run, entity: $entity);
-		if ($payload === null) {
-			return;
-		}
-
-		$row = ['entity' => $entity, 'data' => ($entity->getObject()), 'payload' => $payload];
-		$row['expected'] = $this->changedValues(run: $run, row: $row);
 		if ($row['expected'] === []) {
 			$run->unchanged++;
 			return;
@@ -276,6 +296,33 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 
 		$this->saveChangedRow(run: $run, row: $row);
 	}//end rematerialiseRow()
+
+	/**
+	 * The row with the values its materialised calculations now give, or null when it is not to be recomputed.
+	 *
+	 * A row the actor may not update is failed as forbidden; a row without an
+	 * evaluation payload is skipped.
+	 *
+	 * @param RematerialiseRun $run    The run.
+	 * @param ObjectEntity     $entity The row.
+	 *
+	 * @return array<string, mixed>|null The row: entity, stored data, payload and the changed values.
+	 */
+	private function changedRow(RematerialiseRun $run, ObjectEntity $entity): ?array {
+		if ($this->mayUpdate(run: $run, entity: $entity) === false) {
+			$run->fail(id: (string)$entity->getUuid(), reason: RecomputeResult::REASON_FORBIDDEN);
+			return null;
+		}
+
+		$payload = $this->evaluationPayload(run: $run, entity: $entity);
+		if ($payload === null) {
+			return null;
+		}
+
+		$row = ['entity' => $entity, 'data' => ($entity->getObject()), 'payload' => $payload];
+		$row['expected'] = $this->changedValues(run: $run, row: $row);
+		return $row;
+	}//end changedRow()
 
 	/**
 	 * Build the payload the calculations evaluate: the row with `@self`, `@ref` and `@aggregate`.
@@ -513,10 +560,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	private function saveChangedRow(RematerialiseRun $run, array $row): void {
 		$row = $this->withCurrentState(run: $run, row: $row);
 		if ($row['expected'] === []) {
-			$run->output->writeln(
-				sprintf('  <comment>%s already materialised by an earlier save in this run</comment>', (string)$row['entity']->getUuid()),
-				OutputInterface::VERBOSITY_VERBOSE
-			);
+			self::reportAlreadyMaterialised(run: $run, entity: $row['entity']);
 			$run->touched++;
 			return;
 		}
@@ -530,6 +574,21 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 
 		$run->fail(id: (string)$row['entity']->getUuid(), reason: RecomputeResult::REASON_SAVE);
 	}//end saveChangedRow()
+
+	/**
+	 * Say (verbose) that an earlier save in this run already materialised the row.
+	 *
+	 * @param RematerialiseRun $run    The run, for its output.
+	 * @param ObjectEntity     $entity The row.
+	 *
+	 * @return void
+	 */
+	private static function reportAlreadyMaterialised(RematerialiseRun $run, ObjectEntity $entity): void {
+		$run->output->writeln(
+			sprintf('  <comment>%s already materialised by an earlier save in this run</comment>', (string)$entity->getUuid()),
+			OutputInterface::VERBOSITY_VERBOSE
+		);
+	}//end reportAlreadyMaterialised()
 
 	/**
 	 * Replace the row's data with what is stored now, and drop the values it already holds.
@@ -605,20 +664,8 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function saveForMaterialisation(RematerialiseRun $run, array $row): bool {
-		$entity = $row['entity'];
-		try {
-			// No user session under occ: write as the system (live pass O7).
-			$saved = $this->storage->objectService->saveObject(
-				object: $row['data'],
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
-					uuid: $entity->getUuid()
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (\Throwable $e) {
-			$run->output->writeln(sprintf('  <error>save failed on %s: %s</error>', (string)$entity->getUuid(), $e->getMessage()));
+		$saved = $this->resave(run: $run, row: $row);
+		if ($saved === null) {
 			return false;
 		}
 
@@ -628,14 +675,48 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 		}
 
 		$run->output->writeln(
-			sprintf(
-				'  <error>saved %s but the save did not materialise: %s</error>',
-				(string)$entity->getUuid(),
-				implode(', ', $missing)
-			)
+			sprintf('  <error>saved %s but the save did not materialise: %s</error>', (string)$row['entity']->getUuid(), implode(', ', $missing))
 		);
 		return false;
 	}//end saveForMaterialisation()
+
+	/**
+	 * Save the row's data back as the system, or say why it failed.
+	 *
+	 * @param RematerialiseRun     $run The run, for its output.
+	 * @param array<string, mixed> $row The row: its entity and the data to save.
+	 *
+	 * @return ObjectEntity|null The saved row, or null when the save failed.
+	 */
+	private function resave(RematerialiseRun $run, array $row): ?ObjectEntity {
+		$entity = $row['entity'];
+		try {
+			// No user session under occ: write as the system (live pass O7).
+			return $this->storage->objectService->saveObject(
+				object: $row['data'],
+				options: self::saveOptions(entity: $entity),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (\Throwable $e) {
+			$run->output->writeln(sprintf('  <error>save failed on %s: %s</error>', (string)$entity->getUuid(), $e->getMessage()));
+			return null;
+		}
+	}//end resave()
+
+	/**
+	 * The options that save a row in place: its register, schema and uuid.
+	 *
+	 * @param ObjectEntity $entity The row.
+	 *
+	 * @return ObjectSaveOptions
+	 */
+	private static function saveOptions(ObjectEntity $entity): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
+			uuid: $entity->getUuid()
+		);
+	}//end saveOptions()
 
 	/**
 	 * The expected values the save left as they were stored.

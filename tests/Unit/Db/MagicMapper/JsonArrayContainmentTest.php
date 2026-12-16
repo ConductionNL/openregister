@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Pins the operand reading and the SQL of the `contains` operator.
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class JsonArrayContainmentTest extends TestCase {
 

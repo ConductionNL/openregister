@@ -29,7 +29,9 @@
 			:show="createDialog.show"
 			:schema="createDialog.schema"
 			:initialData="createDialog.data"
-			:register="createDialog.schema ? registerCache[createDialog.schema.id] : null"
+			:register="
+				createDialog.schema ? registerCache[createDialog.schema.id] : null
+			"
 			:saving="createSaving"
 			@cancel="closeCreate"
 			@confirm="submitCreate" />
@@ -83,6 +85,41 @@ function isMailLinked(schema) {
 /** The most matches shown per kind of item. */
 export const PER_KIND = 5
 
+/**
+ * The search state of the tab: the typed words, the matches per schema id,
+ * and the words of the last finished search (for "nothing matches").
+ *
+ * @return {object} Fresh search state
+ */
+function searchState() {
+	return {
+		term: '',
+		searchResults: {},
+		searchingAll: false,
+		searchedTerm: '',
+		searchRun: 0,
+	}
+}
+
+/**
+ * The connect and create state of the tab: lookups, the object being
+ * connected (shown as the row's busy line), handler display names by user id
+ * ('' while being read), and the create-object dialog.
+ *
+ * @return {object} Fresh connect state
+ */
+function connectState() {
+	return {
+		registerCache: {},
+		creating: {},
+		linking: null,
+		names: {},
+		envelopeCache: {},
+		createDialog: { show: false, schema: null, data: {} },
+		createSaving: false,
+	}
+}
+
 export default {
 	name: 'ActionsTab',
 	components: {
@@ -99,23 +136,8 @@ export default {
 		return {
 			schemas: [],
 			loading: true,
-			// The typed words, the matches per schema id, and the words of the
-			// last finished search (for "nothing matches").
-			term: '',
-			searchResults: {},
-			searchingAll: false,
-			searchedTerm: '',
-			searchRun: 0,
-			registerCache: {},
-			creating: {},
-			// The object being connected, shown as the row's busy line.
-			linking: null,
-			// Display names of handlers by user id, '' while being read.
-			names: {},
-			envelopeCache: {},
-			// Create-object dialog state.
-			createDialog: { show: false, schema: null, data: {} },
-			createSaving: false,
+			...searchState(),
+			...connectState(),
 		}
 	},
 
@@ -156,7 +178,9 @@ export default {
 				.filter((schema) => this.hasCreateTemplate(schema))
 				.map((schema) => ({
 					schema,
-					label: t('openregister', 'New {name}', { name: itemName(schema, this.offeredDialog(schema)) }),
+					label: t('openregister', 'New {name}', {
+						name: itemName(schema, this.offeredDialog(schema)),
+					}),
 				}))
 		},
 
@@ -168,10 +192,16 @@ export default {
 		 */
 		busyText() {
 			if (this.linking) {
-				return t('openregister', 'Connecting to {name}…', { name: String(this.objectName(this.linking)) })
+				return t('openregister', 'Connecting to {name}…', {
+					name: String(this.objectName(this.linking)),
+				})
 			}
 			const schema = this.schemas.find((s) => this.creating[s.id])
-			return schema ? t('openregister', 'Creating {name}…', { name: itemName(schema, this.offeredDialog(schema)) }) : ''
+			return schema
+				? t('openregister', 'Creating {name}…', {
+						name: itemName(schema, this.offeredDialog(schema)),
+					})
+				: ''
 		},
 	},
 
@@ -194,7 +224,7 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		nameOf(uid) {
-			return uid ? (this.names[uid] || '') : ''
+			return uid ? this.names[uid] || '' : ''
 		},
 
 		/**
@@ -204,7 +234,9 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		resolveNames(objects) {
-			for (const uid of new Set((objects || []).map(objectHandler).filter(Boolean))) {
+			for (const uid of new Set(
+				(objects || []).map(objectHandler).filter(Boolean),
+			)) {
 				if (this.names[uid] !== undefined) continue
 				this.names[uid] = ''
 				displayNameOf(uid).then((name) => {
@@ -251,10 +283,14 @@ export default {
 				// narrows the list to linkedType=mail, so one page holds them),
 				// then only the registers that hold them. No mail schema: no
 				// register read at all.
-				const mailSchemas = (await this.fetchAllSchemas()).filter(isMailLinked)
+				const mailSchemas = (await this.fetchAllSchemas()).filter(
+					isMailLinked,
+				)
 				if (mailSchemas.length > 0) {
 					const regResponse = await fetchRegisters(mailSchemas)
-					this.cacheRegisters(regResponse.data?.results || regResponse.data || [])
+					this.cacheRegisters(
+						regResponse.data?.results || regResponse.data || [],
+					)
 				}
 				this.showMailSchemas(mailSchemas)
 			} catch (err) {
@@ -286,9 +322,8 @@ export default {
 		 * @return {void}
 		 */
 		showMailSchemas(allSchemas) {
-			this.schemas = offeredFirst(
-				allSchemas.filter(isMailLinked),
-				(s) => this.offeredDialog(s),
+			this.schemas = offeredFirst(allSchemas.filter(isMailLinked), (s) =>
+				this.offeredDialog(s),
 			)
 			this.emitSectionTitles()
 		},
@@ -377,12 +412,25 @@ export default {
 			if (words === '') return
 			const run = ++this.searchRun
 			this.searchingAll = true
-			const searchable = this.schemas.filter((schema) => this.registerCache[schema.id])
-			const answers = await Promise.all(searchable.map((schema) =>
-				this.fetchResults(this.registerCache[schema.id], schema, words).catch((err) => {
-					console.error('[ActionsTab] Search failed for', schema.title, err)
-					return []
-				})))
+			const searchable = this.schemas.filter(
+				(schema) => this.registerCache[schema.id],
+			)
+			const answers = await Promise.all(
+				searchable.map((schema) =>
+					this.fetchResults(
+						this.registerCache[schema.id],
+						schema,
+						words,
+					).catch((err) => {
+						console.error(
+							'[ActionsTab] Search failed for',
+							schema.title,
+							err,
+						)
+						return []
+					}),
+				),
+			)
 			if (run !== this.searchRun) return
 			const results = {}
 			searchable.forEach((schema, i) => {
@@ -520,7 +568,10 @@ export default {
 					schema.configuration.mailObjectTemplate,
 					this.buildPlaceholders(envelope),
 				)
-				const offered = createDialogFor(this.registerCache[schema.id], schema)
+				const offered = createDialogFor(
+					this.registerCache[schema.id],
+					schema,
+				)
 				if (offered) {
 					this.creating[schema.id] = false
 					await this.createWithOfferedDialog(offered, schema, data)
@@ -554,7 +605,11 @@ export default {
 					mail: { accountId: this.accountId, messageId: this.messageId },
 				})
 			} catch {
-				showError(t('openregister', 'Failed to create {name} from email', { name: itemName(schema, this.offeredDialog(schema)) }))
+				showError(
+					t('openregister', 'Failed to create {name} from email', {
+						name: itemName(schema, this.offeredDialog(schema)),
+					}),
+				)
 				return
 			}
 			if (created && (created.id || created.uuid)) {
@@ -661,7 +716,11 @@ export default {
 				this.searchResults = {}
 				this.searchedTerm = ''
 
-				this.$emit('linked', { schema, object: obj, name: itemName(schema, this.offeredDialog(schema)) })
+				this.$emit('linked', {
+					schema,
+					object: obj,
+					name: itemName(schema, this.offeredDialog(schema)),
+				})
 			} catch (err) {
 				showError(t('openregister', 'Failed to connect'))
 				console.error('[ActionsTab] Link failed:', err)

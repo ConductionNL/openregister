@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
  * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
  * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  * @uses \OCA\OpenRegister\Service\Object\WriteConstraintCheck
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ValidateObjectImmutableTest extends TestCase {
 

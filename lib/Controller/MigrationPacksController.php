@@ -298,25 +298,63 @@ class MigrationPacksController extends Controller {
 		}
 
 		$userId = (string)$this->resolveUserId();
+		$result = $this->importedDefinition(userId: $userId);
+		if ($result instanceof JSONResponse) {
+			return $result;
+		}
 
+		$this->logImport(result: $result, userId: $userId);
+
+		return new JSONResponse(data: $result->pack->jsonSerialize(), statusCode: self::importStatus(result: $result));
+	}//end import()
+
+	/**
+	 * Import the uploaded definition; a refusal or failure is answered.
+	 *
+	 * @param string $userId Who imports it
+	 *
+	 * @return MigrationPackImportResult|JSONResponse The result, or the error answer
+	 */
+	private function importedDefinition(string $userId): MigrationPackImportResult|JSONResponse {
 		try {
 			$definition = $this->requestReader->uploadedDefinition(request: $this->request);
-			$result     = $this->service->importDefinition(definition: $definition, ownerUid: $userId);
+			return $this->service->importDefinition(definition: $definition, ownerUid: $userId);
 		} catch (MigrationPackRefusedException $e) {
 			return $this->errors->refused(exception: $e);
 		} catch (Throwable $e) {
 			return $this->errors->unexpected(action: 'import', exception: $e);
 		}
+	}//end importedDefinition()
 
-		$this->logImport(result: $result, userId: $userId);
-
-		$status = 200;
+	/**
+	 * The status of an import: 201 for a pack created, 200 for one replaced.
+	 *
+	 * @param MigrationPackImportResult $result The import result
+	 *
+	 * @return int The status
+	 */
+	private static function importStatus(MigrationPackImportResult $result): int {
 		if ($result->created === true) {
-			$status = 201;
+			return 201;
 		}
 
-		return new JSONResponse(data: $result->pack->jsonSerialize(), statusCode: $status);
-	}//end import()
+		return 200;
+	}//end importStatus()
+
+	/**
+	 * Whether an import created or replaced its pack, for the log.
+	 *
+	 * @param MigrationPackImportResult $result The import result
+	 *
+	 * @return string `created` or `replaced`
+	 */
+	private static function importOutcome(MigrationPackImportResult $result): string {
+		if ($result->created === true) {
+			return 'created';
+		}
+
+		return 'replaced';
+	}//end importOutcome()
 
 	/**
 	 * Record who imported which pack, and whether it was created or replaced.
@@ -327,12 +365,8 @@ class MigrationPacksController extends Controller {
 	 * @return void
 	 */
 	private function logImport(MigrationPackImportResult $result, string $userId): void {
-		$outcome = 'replaced';
-		if ($result->created === true) {
-			$outcome = 'created';
-		}
-
-		$pack = $result->pack;
+		$outcome = self::importOutcome(result: $result);
+		$pack    = $result->pack;
 		$this->session->logger->info(
 			message: '[MigrationPacksController] Migration pack "{packSlug}" (id {packId}) imported by {userId}: {outcome}',
 			context: [
@@ -365,20 +399,49 @@ class MigrationPacksController extends Controller {
 		}
 
 		$userId = (string)$this->resolveUserId();
-
-		try {
-			$definition = $this->requestReader->definition(request: $this->request);
-			$pack       = $this->service->create(definition: $definition, ownerUid: $userId);
-		} catch (MigrationPackRefusedException $e) {
-			return $this->errors->refused(exception: $e);
-		} catch (Throwable $e) {
-			return $this->errors->unexpected(action: 'create', exception: $e);
+		$pack   = $this->createdPack(userId: $userId);
+		if ($pack instanceof JSONResponse) {
+			return $pack;
 		}
 
 		$this->logCreated(pack: $pack, userId: $userId);
 
 		return new JSONResponse(data: $pack->jsonSerialize(), statusCode: 201);
 	}//end create()
+
+	/**
+	 * Create a pack from the request's definition; a refusal or failure is answered.
+	 *
+	 * @param string $userId Who creates it
+	 *
+	 * @return MigrationPack|JSONResponse The pack, or the error answer
+	 */
+	private function createdPack(string $userId): MigrationPack|JSONResponse {
+		try {
+			$definition = $this->requestReader->definition(request: $this->request);
+			return $this->service->create(definition: $definition, ownerUid: $userId);
+		} catch (MigrationPackRefusedException $e) {
+			return $this->errors->refused(exception: $e);
+		} catch (Throwable $e) {
+			return $this->errors->unexpected(action: 'create', exception: $e);
+		}
+	}//end createdPack()
+
+	/**
+	 * Record who updated or deleted which pack.
+	 *
+	 * @param MigrationPack $pack The pack
+	 * @param int           $id   The pack id the route named
+	 * @param string        $verb `updated` or `deleted`
+	 *
+	 * @return void
+	 */
+	private function logChanged(MigrationPack $pack, int $id, string $verb): void {
+		$this->session->logger->info(
+			message: '[MigrationPacksController] Migration pack "{packSlug}" (id {packId}) ' . $verb . ' by {userId}',
+			context: ['packSlug' => $pack->getPackSlug(), 'packId' => $id, 'userId' => $this->resolveUserId()]
+		);
+	}//end logChanged()
 
 	/**
 	 * Record who created which pack.
@@ -424,10 +487,27 @@ class MigrationPacksController extends Controller {
 			return $refusal;
 		}
 
-		$id = $this->requestReader->routeId(request: $this->request, dispatchedId: $id);
+		$id   = $this->requestReader->routeId(request: $this->request, dispatchedId: $id);
+		$pack = $this->revisedOrAnswered(id: $id);
+		if ($pack instanceof JSONResponse) {
+			return $pack;
+		}
 
+		$this->logChanged(pack: $pack, id: $id, verb: 'updated');
+
+		return new JSONResponse(data: $pack->jsonSerialize());
+	}//end update()
+
+	/**
+	 * Revise a pack; a missing pack, a refusal or a failure is answered.
+	 *
+	 * @param int $id The pack
+	 *
+	 * @return MigrationPack|JSONResponse The revised pack, or the error answer
+	 */
+	private function revisedOrAnswered(int $id): MigrationPack|JSONResponse {
 		try {
-			$pack = $this->revisedPack(id: $id);
+			return $this->revisedPack(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->errors->notFound();
 		} catch (MigrationPackRefusedException $e) {
@@ -435,14 +515,7 @@ class MigrationPacksController extends Controller {
 		} catch (Throwable $e) {
 			return $this->errors->unexpected(action: 'update', exception: $e, context: ['id' => $id]);
 		}
-
-		$this->session->logger->info(
-			message: '[MigrationPacksController] Migration pack "{packSlug}" (id {packId}) updated by {userId}',
-			context: ['packSlug' => $pack->getPackSlug(), 'packId' => $id, 'userId' => $this->resolveUserId()]
-		);
-
-		return new JSONResponse(data: $pack->jsonSerialize());
-	}//end update()
+	}//end revisedOrAnswered()
 
 	/**
 	 * Revise a pack with the request's definition, guarded by the updated-at the caller last saw.
@@ -483,23 +556,33 @@ class MigrationPacksController extends Controller {
 			return $refusal;
 		}
 
-		$id = $this->requestReader->routeId(request: $this->request, dispatchedId: $id);
+		$id   = $this->requestReader->routeId(request: $this->request, dispatchedId: $id);
+		$pack = $this->deletedOrAnswered(id: $id);
+		if ($pack instanceof JSONResponse) {
+			return $pack;
+		}
 
+		$this->logChanged(pack: $pack, id: $id, verb: 'deleted');
+
+		return new JSONResponse(data: null, statusCode: 204);
+	}//end destroy()
+
+	/**
+	 * Delete a pack; a missing pack or a failure is answered.
+	 *
+	 * @param int $id The pack
+	 *
+	 * @return MigrationPack|JSONResponse The deleted pack, or the error answer
+	 */
+	private function deletedOrAnswered(int $id): MigrationPack|JSONResponse {
 		try {
-			$pack = $this->service->delete(id: $id);
+			return $this->service->delete(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->errors->notFound();
 		} catch (Throwable $e) {
 			return $this->errors->unexpected(action: 'delete', exception: $e, context: ['id' => $id]);
 		}
-
-		$this->session->logger->info(
-			message: '[MigrationPacksController] Migration pack "{packSlug}" (id {packId}) deleted by {userId}',
-			context: ['packSlug' => $pack->getPackSlug(), 'packId' => $id, 'userId' => $this->resolveUserId()]
-		);
-
-		return new JSONResponse(data: null, statusCode: 204);
-	}//end destroy()
+	}//end deletedOrAnswered()
 
 	/**
 	 * Map sample rows through an unsaved pack definition. Admin only.

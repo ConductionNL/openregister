@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFieldRules
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowShape
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetCasePlansBehaviourTest extends TestCase {
 

@@ -32,9 +32,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditExportFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -99,9 +100,9 @@ class LogService {
 	/**
 	 * Masks explicit-reveal values in the change sets this service hands out.
 	 *
-	 * @var ExplicitRevealTrailMasker
+	 * @var ExplicitRevealTrailMaskerInterface
 	 */
-	private readonly ExplicitRevealTrailMasker $revealMasker;
+	private readonly ExplicitRevealTrailMaskerInterface $revealMasker;
 
 	/**
 	 * Looks the object of a history request up in its register+schema table.
@@ -113,9 +114,9 @@ class LogService {
 	/**
 	 * Shapes and renders the audit export.
 	 *
-	 * @var LogExportFormatter
+	 * @var AuditExportFormatterInterface
 	 */
-	private readonly LogExportFormatter $exportFormatter;
+	private readonly AuditExportFormatterInterface $exportFormatter;
 
 	/**
 	 * Constructor for LogService
@@ -123,19 +124,26 @@ class LogService {
 	 * Initializes the LogService with required mapper dependencies for handling
 	 * audit trail logs and related entities.
 	 *
-	 * @param AuditTrailMapperInterface $auditTrailMapper Mapper for audit trail database operations.
-	 * @param SchemaCatalogInterface    $catalog          The register, schema and unified object (magic) mappers.
+	 * @param AuditTrailMapperInterface          $auditTrailMapper Mapper for audit trail database operations.
+	 * @param SchemaCatalogInterface             $catalog          The register, schema and unified object (magic) mappers.
+	 * @param ExplicitRevealTrailMaskerInterface $revealMasker     Core's explicit-reveal masking of change sets.
+	 * @param AuditExportFormatterInterface      $exportFormatter  Core's audit export shaping and rendering.
 	 *
 	 * @return void
 	 */
-	public function __construct(AuditTrailMapperInterface $auditTrailMapper, SchemaCatalogInterface $catalog) {
+	public function __construct(
+		AuditTrailMapperInterface $auditTrailMapper,
+		SchemaCatalogInterface $catalog,
+		ExplicitRevealTrailMaskerInterface $revealMasker,
+		AuditExportFormatterInterface $exportFormatter
+	) {
 		$this->auditTrailMapper = $auditTrailMapper;
 		$this->unifiedObjectMapper = $catalog->tables();
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper = $catalog->schemas();
-		$this->revealMasker = new ExplicitRevealTrailMasker(schemaMapper: $this->schemaMapper);
+		$this->revealMasker = $revealMasker;
 		$this->objectInTable = new LogObjectInTable(objectMapper: $this->unifiedObjectMapper);
-		$this->exportFormatter = new LogExportFormatter();
+		$this->exportFormatter = $exportFormatter;
 	}//end __construct()
 
 	/**

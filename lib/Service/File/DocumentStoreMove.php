@@ -982,7 +982,7 @@ class DocumentStoreMove {
 	 * @return list<Register>
 	 */
 	private function allRegisters(): array {
-		return array_values($this->records->registers->findAll(_rbac: false, _multitenancy: false));
+		return array_values($this->records->registers->findAll(_multitenancy: false));
 	}//end allRegisters()
 
 	/**

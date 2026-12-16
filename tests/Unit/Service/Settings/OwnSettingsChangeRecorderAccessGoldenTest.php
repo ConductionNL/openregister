@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
+use OCA\OpenRegister\Service\Audit\AuditSettings;
 use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
 use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
@@ -87,7 +88,11 @@ class OwnSettingsChangeRecorderAccessGoldenTest extends TestCase {
 
 		return new OwnSettingsChangeRecorder(
 			$appConfig,
-			new SettingsAuditTrail($auditor, new SecuritySettingRegistry($appConfig), $announcer),
+			new SettingsAuditTrail(
+				$auditor,
+				new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), new SecuritySettingRegistry($appConfig)),
+				$announcer === null ? null : new AuditSettings($announcer, new SecuritySettingRegistry($appConfig))
+			),
 			$logger
 		);
 	}//end recorder()

@@ -53,6 +53,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Flow\TriggerLookup
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Flow\FlowLocatorStores
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowLocatorTriggerCutoverTest extends TestCase {
 

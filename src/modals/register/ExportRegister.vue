@@ -39,7 +39,9 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="t('openregister', 'Cancel')" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				@click="closeModal" />
 			<BusyButton
 				:busy="loading"
 				:disabled="loading"
@@ -56,10 +58,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcNoteCard, NcSelect } from '@nextcloud/vue'
 import Export from 'vue-material-design-icons/Export.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
@@ -111,7 +110,9 @@ const EXPORT_FORMATS = [
  * @spec openspec/changes/archive/2026-11-30-export-open-formats-and-public-download/tasks.md#3.1
  */
 export function exportExtension(format) {
-	return (EXPORT_FORMATS.find((entry) => entry.value === format) || EXPORT_FORMATS[0]).extension
+	return (
+		EXPORT_FORMATS.find((entry) => entry.value === format) || EXPORT_FORMATS[0]
+	).extension
 }
 
 /**
@@ -192,7 +193,10 @@ export default {
 			loading: false,
 			error: null,
 			exportFormat: 'excel',
-			exportFormats: EXPORT_FORMATS.map(({ label, value }) => ({ label, value })),
+			exportFormats: EXPORT_FORMATS.map(({ label, value }) => ({
+				label,
+				value,
+			})),
 		}
 	},
 

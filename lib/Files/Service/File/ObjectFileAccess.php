@@ -162,6 +162,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same read with or without the organisation filter.
 	 */
+	#[\Override]
 	public function mayRead(ObjectEntity $object, bool $multitenancy = true): bool {
 		$identifier = ($object->getUuid() ?? (string)$object->getId());
 		if ($identifier === '') {
@@ -224,6 +225,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function mayChangeFiles(ObjectEntity $object, string $verb = self::ADD_FILES): bool {
 		$schema = $this->schemaOf(object: $object);
 		if ($schema === null) {

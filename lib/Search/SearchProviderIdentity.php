@@ -110,6 +110,7 @@ final class SearchProviderIdentity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return ['id' => $this->id, 'name' => $this->name, 'order' => $this->order];
 	}//end jsonSerialize()

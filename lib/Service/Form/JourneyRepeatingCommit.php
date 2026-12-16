@@ -128,20 +128,7 @@ final class JourneyRepeatingCommit {
 
 		$lists   = $this->listsOf(repeating: $repeating, answers: $step->answers);
 		$first   = $this->commitOnce(once: $once, step: $step);
-		$ids     = self::idsOf(objects: $first['objects']);
-
-		$items = [];
-		foreach ($repeating as $name => $write) {
-			foreach ($lists[$name] as $index => $item) {
-				$items[] = array_merge(
-					['write' => $name, 'index' => $index],
-					$this->commitItem(
-						repeat: new JourneyRepeatItem(name: $name, write: $write, item: new JourneyListItem(index: $index, values: $item), ids: $ids),
-						step: $step
-					)
-				);
-			}
-		}
+		$items   = $this->commitItems(repeating: $repeating, lists: $lists, ids: self::idsOf(objects: $first['objects']), step: $step);
 
 		$complete = in_array(self::REFUSED, array_column($items, 'status'), true) === false;
 
@@ -222,12 +209,23 @@ final class JourneyRepeatingCommit {
 			)
 		);
 
+		return self::onceOutcome(answer: $answer);
+	}//end commitOnce()
+
+	/**
+	 * The outcome of the first commit from its submit's answer.
+	 *
+	 * @param array<string, mixed> $answer The submit's answer.
+	 *
+	 * @return array{reference: string|null, id: string|null, objects: list<array<string, mixed>>} The outcome.
+	 */
+	private static function onceOutcome(array $answer): array {
 		return [
 			'reference' => ($answer['reference'] ?? null),
 			'id' => ($answer['id'] ?? null),
 			'objects' => array_values((array)($answer['objects'] ?? [])),
 		];
-	}//end commitOnce()
+	}//end onceOutcome()
 
 	/**
 	 * The stamped uuid of each write committed once, by name; none without a run reference.
@@ -278,6 +276,28 @@ final class JourneyRepeatingCommit {
 	}//end keptOutcome()
 
 	/**
+	 * Commit every item of every repeating write, each on its own.
+	 *
+	 * @param array<string, array<string, mixed>>          $repeating The repeating writes by name.
+	 * @param array<string, list<array<string, mixed>>>    $lists     The items by write name.
+	 * @param array<string, string>                        $ids       The first commit's ids by write name.
+	 * @param JourneyStepCommit                            $step      The step.
+	 *
+	 * @return list<array<string, mixed>> The outcome of each item, with its write and index.
+	 */
+	private function commitItems(array $repeating, array $lists, array $ids, JourneyStepCommit $step): array {
+		$items = [];
+		foreach ($repeating as $name => $write) {
+			foreach ($lists[$name] as $index => $item) {
+				$repeat  = new JourneyRepeatItem(name: $name, write: $write, item: new JourneyListItem(index: $index, values: $item), ids: $ids);
+				$items[] = array_merge(['write' => $name, 'index' => $index], $this->commitItem(repeat: $repeat, step: $step));
+			}
+		}
+
+		return $items;
+	}//end commitItems()
+
+	/**
 	 * Commit one item, all or none on its own; a refusal is its outcome, not a throw.
 	 *
 	 * @param JourneyRepeatItem $repeat The repeating write, its name, the item and the first commit's ids.
@@ -297,26 +317,32 @@ final class JourneyRepeatingCommit {
 			return ['status' => self::KEPT, 'id' => $uuid, 'reference' => $uuid];
 		}
 
-		$uuids = [];
-		if ($uuid !== null) {
-			$uuids[$name] = $uuid;
-		}
+		$submission = new FormSubmission(
+			writes: [self::itemWrite(repeat: $repeat, target: $target)],
+			payload: array_merge(self::withoutItemFields(answers: $step->answers), self::itemFields(item: $repeat->item->values)),
+			submitter: $step->submitter,
+			uuids: array_filter([$name => $uuid], static fn (?string $stamped): bool => $stamped !== null)
+		);
 
+		return $this->submitItem(submission: $submission);
+	}//end commitItem()
+
+	/**
+	 * Submit one item; a refusal is its outcome, not a throw.
+	 *
+	 * @param FormSubmission $submission The item's submission.
+	 *
+	 * @return array<string, mixed> The outcome: status, and id and reference, or code, message and findings.
+	 */
+	private function submitItem(FormSubmission $submission): array {
 		try {
-			$answer = $this->submits->submit(
-				submission: new FormSubmission(
-					writes: [self::itemWrite(repeat: $repeat, target: $target)],
-					payload: array_merge(self::withoutItemFields(answers: $step->answers), self::itemFields(item: $repeat->item->values)),
-					submitter: $step->submitter,
-					uuids: $uuids
-				)
-			);
+			$answer = $this->submits->submit(submission: $submission);
 		} catch (FormSubmitRefusedException $refused) {
 			return self::refusedOutcome(refused: $refused);
 		}
 
 		return ['status' => self::WRITTEN, 'id' => ($answer['id'] ?? null), 'reference' => ($answer['reference'] ?? null)];
-	}//end commitItem()
+	}//end submitItem()
 
 	/**
 	 * The outcome of an item its submit refused.
@@ -372,28 +398,56 @@ final class JourneyRepeatingCommit {
 	 * @return array<string, mixed> The write `{ register, schema, mapping, as }`.
 	 */
 	private static function itemWrite(JourneyRepeatItem $repeat, array $target): array {
+		$out = array_diff_key($repeat->write, array_flip(self::REPEAT_KEYS));
+		$out['register'] = $target['register'];
+		$out['schema']   = $target['schema'];
+		$out['mapping']  = self::itemMapping(repeat: $repeat, target: $target);
+		$out['as']       = $repeat->name;
+
+		return $out;
+	}//end itemWrite()
+
+	/**
+	 * One item's mapping: the write's mapping with the bundle's ids and the type value fixed in.
+	 *
+	 * @param JourneyRepeatItem    $repeat The repeating write and the first commit's ids.
+	 * @param array<string, mixed> $target The item's target.
+	 *
+	 * @return array<string, mixed> The mapping.
+	 */
+	private static function itemMapping(JourneyRepeatItem $repeat, array $target): array {
 		$write   = $repeat->write;
 		$mapping = (array)($write['mapping'] ?? []);
-		$fixed   = self::withBundleIds(fixed: (array)($mapping['fixed'] ?? []), ids: $repeat->ids);
-
-		$typeProperty = trim((string)($target['typeProperty'] ?? ($write['typeProperty'] ?? '')));
-		$typeValue    = (string)($target['typeValue'] ?? '');
-		if ($typeProperty !== '' && $typeValue !== '') {
-			$fixed[$typeProperty] = $typeValue;
-		}
+		$fixed   = array_replace(
+			self::withBundleIds(fixed: (array)($mapping['fixed'] ?? []), ids: $repeat->ids),
+			self::typeValueOf(write: $write, target: $target)
+		);
 
 		if ($fixed !== []) {
 			$mapping['fixed'] = $fixed;
 		}
 
-		$out = array_diff_key($write, array_flip(self::REPEAT_KEYS));
-		$out['register'] = $target['register'];
-		$out['schema']   = $target['schema'];
-		$out['mapping']  = $mapping;
-		$out['as']       = $repeat->name;
+		return $mapping;
+	}//end itemMapping()
 
-		return $out;
-	}//end itemWrite()
+	/**
+	 * The target's type value to fix in, keyed by its type property; empty when the
+	 * target or write names no type property or the target no type value.
+	 *
+	 * @param array<string, mixed> $write  The repeating write.
+	 * @param array<string, mixed> $target The item's target.
+	 *
+	 * @return array<string, string> The type property mapped to the type value, or nothing.
+	 */
+	private static function typeValueOf(array $write, array $target): array {
+		$typeProperty = trim((string)($target['typeProperty'] ?? ($write['typeProperty'] ?? '')));
+		$typeValue    = (string)($target['typeValue'] ?? '');
+		if ($typeProperty === '' || $typeValue === '') {
+			return [];
+		}
+
+		return [$typeProperty => $typeValue];
+	}//end typeValueOf()
 
 	/**
 	 * The fixed values with each `{ "$write": "<as>" }` that names a write of the first commit replaced by its id.
@@ -500,17 +554,43 @@ final class JourneyRepeatingCommit {
 			$field = trim((string)$write['forEach']);
 			$list  = ($answers[$field] ?? []);
 			if (self::isListOfItems(list: $list) === false) {
-				$findings[$field] = [
-					'field' => $field,
-					'code' => 'not-a-list',
-					'message' => $this->l10n->t('The answer %s has to be a list of items.', [$field]),
-				];
+				$findings[$field] = $this->notAListFinding(field: $field);
 				continue;
 			}
 
 			$lists[$name] = $list;
 		}
 
+		$this->refuseNonLists(findings: $findings);
+
+		return $lists;
+	}//end listsOf()
+
+	/**
+	 * The finding for a list answer that is not a list of items.
+	 *
+	 * @param string $field The answer's field.
+	 *
+	 * @return array<string, string> The finding: field, code and message.
+	 */
+	private function notAListFinding(string $field): array {
+		return [
+			'field' => $field,
+			'code' => 'not-a-list',
+			'message' => $this->l10n->t('The answer %s has to be a list of items.', [$field]),
+		];
+	}//end notAListFinding()
+
+	/**
+	 * Refuse the step when any list answer is not a list of items.
+	 *
+	 * @param array<string, array<string, string>> $findings The not-a-list findings by field.
+	 *
+	 * @return void
+	 *
+	 * @throws FormSubmitRefusedException 422 naming each list answer that is not a list of items.
+	 */
+	private function refuseNonLists(array $findings): void {
 		if ($findings !== []) {
 			throw new FormSubmitRefusedException(
 				message: $this->l10n->t('Some answers are not lists of items.'),
@@ -518,9 +598,7 @@ final class JourneyRepeatingCommit {
 				findings: array_values($findings)
 			);
 		}
-
-		return $lists;
-	}//end listsOf()
+	}//end refuseNonLists()
 
 	/**
 	 * Whether a list answer is a list of items (each an array).
@@ -559,12 +637,22 @@ final class JourneyRepeatingCommit {
 			implode("\n", ['journey-item', $step->journeyId, $step->stepId, self::identityOf(submitter: $step->submitter), $step->reference, $name, $item])
 		);
 
-		// RFC 9562 version 8 (custom), variant 10.
+		return self::uuidV8(hex: $hex);
+	}//end stamp()
+
+	/**
+	 * An RFC 9562 version 8 (custom), variant 10 uuid from a hex digest.
+	 *
+	 * @param string $hex A hex digest of at least 32 characters.
+	 *
+	 * @return string The uuid.
+	 */
+	private static function uuidV8(string $hex): string {
 		$hex[12] = '8';
 		$hex[16] = dechex((hexdec($hex[16]) & 0x3) | 0x8);
 
 		return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-' . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
-	}//end stamp()
+	}//end uuidV8()
 
 	/**
 	 * Who runs it, as the stamp reads it: the user, the asserted owner, or anonymous.

@@ -57,20 +57,23 @@ class ExportValueRenderer {
 			return '';
 		}
 
-		if (is_bool($value) === true) {
-			if ($value === true) {
-				return 'true';
-			}
-
-			return 'false';
-		}
-
-		if (is_array($value) === true || is_object($value) === true) {
+		if ($this->isStoredAsJson(value: $value) === true) {
 			return (string)json_encode($value);
 		}
 
 		return (string)$value;
 	}//end stored()
+
+	/**
+	 * Whether a stored value is written as JSON: a boolean (`true` or `false`), a list or a structure.
+	 *
+	 * @param mixed $value The raw value.
+	 *
+	 * @return bool True when the value is JSON encoded.
+	 */
+	private function isStoredAsJson($value): bool {
+		return is_bool($value) === true || is_array($value) === true || is_object($value) === true;
+	}//end isStoredAsJson()
 
 	/**
 	 * A value written as a surface would show it.
@@ -168,9 +171,30 @@ class ExportValueRenderer {
 	 * @return string|null The label, or null when there is none.
 	 */
 	private function enumLabel(string $value, array $property): ?string {
+		$index = $this->enumIndex(value: $value, property: $property);
+		if ($index === null) {
+			return null;
+		}
+
+		$label = ($this->enumLabels(property: $property)[$index] ?? null);
+		if (is_string($label) === false) {
+			return null;
+		}
+
+		return $label;
+	}//end enumLabel()
+
+	/**
+	 * The position of a stored value in the schema property's `enum`.
+	 *
+	 * @param string               $value    The stored value.
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return int|string|null The position, or null when there is no enum or the value is not in it.
+	 */
+	private function enumIndex(string $value, array $property): int|string|null {
 		$enum = ($property['enum'] ?? null);
-		$labels = ($property['enumNames'] ?? ($property['enumLabels'] ?? null));
-		if (is_array($enum) === false || is_array($labels) === false) {
+		if (is_array($enum) === false) {
 			return null;
 		}
 
@@ -179,13 +203,24 @@ class ExportValueRenderer {
 			return null;
 		}
 
-		$label = ($labels[$index] ?? null);
-		if (is_string($label) === false) {
-			return null;
+		return $index;
+	}//end enumIndex()
+
+	/**
+	 * The labels parallel to the schema property's `enum`: `enumNames`, else `enumLabels`.
+	 *
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return array<int|string, mixed> The labels, empty when the schema names none.
+	 */
+	private function enumLabels(array $property): array {
+		$labels = ($property['enumNames'] ?? ($property['enumLabels'] ?? null));
+		if (is_array($labels) === false) {
+			return [];
 		}
 
-		return $label;
-	}//end enumLabel()
+		return $labels;
+	}//end enumLabels()
 
 	/**
 	 * An ISO 8601 timestamp as a surface would show it, or the value unchanged.

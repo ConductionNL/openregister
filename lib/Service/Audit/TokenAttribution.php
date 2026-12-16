@@ -102,6 +102,7 @@ class TokenAttribution implements TokenAttributionInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function apply(AuditTrail $auditTrail): void {
 		$this->applyActorVia(auditTrail: $auditTrail);
 		$this->applyActingHuman(auditTrail: $auditTrail);

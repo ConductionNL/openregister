@@ -110,7 +110,12 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 						<Plus v-if="row.action === 'create'" :size="16" />
 						<Pencil v-else-if="row.action === 'update'" :size="16" />
 						<Delete v-else-if="row.action === 'delete'" :size="16" />
-						<Eye v-else-if="row.action === 'read' || row.action === 'property.revealed'" :size="16" />
+						<Eye
+							v-else-if="
+								row.action === 'read'
+								|| row.action === 'property.revealed'
+							"
+							:size="16" />
 					</template>
 				</CnStatusBadge>
 			</template>
@@ -367,7 +372,11 @@ function settingsChangeOf(row) {
  * @return {boolean} Whether its action is a `settings.` action
  */
 function isSettingsRow(row) {
-	return Boolean(row) && typeof row.action === 'string' && row.action.startsWith('settings.')
+	return (
+		Boolean(row)
+		&& typeof row.action === 'string'
+		&& row.action.startsWith('settings.')
+	)
 }
 
 /**
@@ -702,7 +711,9 @@ export default {
 			if (change === null) {
 				return '-'
 			}
-			return change.key ? `${change.app} ${change.key}` : String(change.app || '-')
+			return change.key
+				? `${change.app} ${change.key}`
+				: String(change.app || '-')
 		},
 
 		/**
@@ -720,7 +731,9 @@ export default {
 				return '-'
 			}
 			if (row.action === 'settings.imported') {
-				return t('openregister', 'Import, keys overwritten: {count}', { count: change.keysOverwritten ?? 0 })
+				return t('openregister', 'Import, keys overwritten: {count}', {
+					count: change.keysOverwritten ?? 0,
+				})
 			}
 			return `${settingValueText(change.old)} → ${settingValueText(change.new)}`
 		},
@@ -736,7 +749,10 @@ export default {
 		 */
 		setCategory(category) {
 			auditTrailStore.setAuditTrailCategory(category)
-			auditTrailStore.setAuditTrailPagination({ ...auditTrailStore.auditTrailPagination, page: 1 })
+			auditTrailStore.setAuditTrailPagination({
+				...auditTrailStore.auditTrailPagination,
+				page: 1,
+			})
 			this.selectedAuditTrails = []
 			this.loadAuditTrails()
 		},

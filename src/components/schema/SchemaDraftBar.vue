@@ -61,14 +61,21 @@ import { schemaStore } from '../../store/store.js'
  */
 function publishRefusal(error, acknowledgeBreaking) {
 	const body = error?.response?.data || {}
-	if (
-		error?.response?.status === 409
-		&& Array.isArray(body.changes)
-		&& !acknowledgeBreaking
-	) {
+	if (!acknowledgeBreaking && namesBreakingChanges(error, body)) {
 		return { breakingChanges: body.changes }
 	}
 	return { errorMessage: body.error || error.message }
+}
+
+/**
+ * Whether a refused publish is the server's 409 that lists breaking changes.
+ *
+ * @param {Error} error What went wrong
+ * @param {object} body The answer's body
+ * @return {boolean} True when it names breaking changes
+ */
+function namesBreakingChanges(error, body) {
+	return error?.response?.status === 409 && Array.isArray(body.changes)
 }
 
 export default {

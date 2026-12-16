@@ -48,7 +48,10 @@ export function operationsFromOas(oas) {
 	const listed = Object.entries(oas?.paths ?? {})
 		.filter(([path, item]) => isObjectPathItem(path, item))
 		.flatMap(([path, item]) => pathOperations(path, item))
-	return [...groupByTag(listed).entries()].map(([tag, operations]) => ({ tag, operations }))
+	return [...groupByTag(listed).entries()].map(([tag, operations]) => ({
+		tag,
+		operations,
+	}))
 }
 
 /**
@@ -76,7 +79,11 @@ function groupByTag(listed) {
  * @return {boolean} True for an object path item.
  */
 function isObjectPathItem(path, item) {
-	return path.startsWith(OBJECT_PATH_PREFIX) && item !== null && typeof item === 'object'
+	return (
+		path.startsWith(OBJECT_PATH_PREFIX)
+		&& item !== null
+		&& typeof item === 'object'
+	)
 }
 
 /**

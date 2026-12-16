@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SeedDirectoryImporter::class)]
 #[UsesClass(SeedReport::class)]
 #[UsesClass(WriteCause::class)]

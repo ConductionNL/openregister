@@ -67,9 +67,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcSelect } from '@nextcloud/vue'
 import AvgFormFooter from './AvgFormFooter.vue'
 import { resolveTemplateRef } from '../../store/modules/avg.js'
 import { avgStore } from '../../store/store.js'

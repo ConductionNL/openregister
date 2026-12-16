@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite;
  * @covers \OCA\OpenRegister\Service\Configuration\GitHubHandler
  * @covers \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GitHubHandlerPublishGoldenTest extends TestCase {
 

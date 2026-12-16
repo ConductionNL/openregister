@@ -79,6 +79,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerUniqueHintWarningsTest extends TestCase {
 	use AdminFollowsGroups;

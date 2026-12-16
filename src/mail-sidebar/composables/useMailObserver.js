@@ -26,17 +26,25 @@ let mailboxAccounts = null
  * @return {Promise<Map<number, number>>} Mailbox id to account id
  */
 async function loadMailboxAccounts() {
-	const { data: accounts } = await axios.get(generateUrl('/apps/mail/api/accounts'), MAIL_REQUEST)
+	const { data: accounts } = await axios.get(
+		generateUrl('/apps/mail/api/accounts'),
+		MAIL_REQUEST,
+	)
 	const map = new Map()
-	await Promise.all((accounts || []).map(async (account) => {
-		const { data } = await axios.get(generateUrl('/apps/mail/api/mailboxes'), {
-			...MAIL_REQUEST,
-			params: { accountId: account.accountId },
-		})
-		for (const mailbox of data?.mailboxes || []) {
-			map.set(mailbox.databaseId, mailbox.accountId ?? account.accountId)
-		}
-	}))
+	await Promise.all(
+		(accounts || []).map(async (account) => {
+			const { data } = await axios.get(
+				generateUrl('/apps/mail/api/mailboxes'),
+				{
+					...MAIL_REQUEST,
+					params: { accountId: account.accountId },
+				},
+			)
+			for (const mailbox of data?.mailboxes || []) {
+				map.set(mailbox.databaseId, mailbox.accountId ?? account.accountId)
+			}
+		}),
+	)
 	return map
 }
 
@@ -47,7 +55,10 @@ async function loadMailboxAccounts() {
  * @return {Promise<number|null>} The mailbox id, or null when Mail does not name one
  */
 async function mailboxOfMessage(messageId) {
-	const { data } = await axios.get(generateUrl('/apps/mail/api/messages/{id}', { id: messageId }), MAIL_REQUEST)
+	const { data } = await axios.get(
+		generateUrl('/apps/mail/api/messages/{id}', { id: messageId }),
+		MAIL_REQUEST,
+	)
 	return data?.mailboxId ?? null
 }
 
@@ -89,7 +100,10 @@ export async function resolveAccountId({ mailboxId, messageId }) {
  * @return {boolean} True when the account is to be resolved
  */
 function needsAccount(parsed) {
-	return parsed.accountId === null && (parsed.mailboxId !== null || parsed.messageId !== null)
+	return (
+		parsed.accountId === null
+		&& (parsed.mailboxId !== null || parsed.messageId !== null)
+	)
 }
 
 /**
@@ -141,6 +155,20 @@ function watchUrl(onUrl, debounceMs) {
 }
 
 /**
+ * The reactive ids the observer publishes: the account, the message, and
+ * whether a single message is open.
+ *
+ * @return {{accountId: import('vue').Ref<number|null>, messageId: import('vue').Ref<number|null>, isMessageView: import('vue').Ref<boolean>}}
+ */
+function createMailIds() {
+	return {
+		accountId: ref(null),
+		messageId: ref(null),
+		isMessageView: ref(false),
+	}
+}
+
+/**
  * Composable for observing Mail app URL changes.
  *
  * Uses a combination of hashchange, popstate, and polling to detect SPA
@@ -156,9 +184,7 @@ export function useMailObserver(options = {}) {
 	const debounceMs = options.debounceMs || 300
 	const onChange = options.onChange || null
 
-	const accountId = ref(null)
-	const messageId = ref(null)
-	const isMessageView = ref(false)
+	const ids = createMailIds()
 
 	let stopWatching = null
 	let generation = 0
@@ -198,12 +224,12 @@ export function useMailObserver(options = {}) {
 	 */
 	function publish(parsed, notify) {
 		const changed =
-			parsed.accountId !== accountId.value
-			|| parsed.messageId !== messageId.value
+			parsed.accountId !== ids.accountId.value
+			|| parsed.messageId !== ids.messageId.value
 
-		accountId.value = parsed.accountId
-		messageId.value = parsed.messageId
-		isMessageView.value = parsed.messageId !== null
+		ids.accountId.value = parsed.accountId
+		ids.messageId.value = parsed.messageId
+		ids.isMessageView.value = parsed.messageId !== null
 		if (notify && changed && onChange) {
 			onChange(parsed)
 		}
@@ -221,9 +247,5 @@ export function useMailObserver(options = {}) {
 		}
 	})
 
-	return {
-		accountId,
-		messageId,
-		isMessageView,
-	}
+	return ids
 }

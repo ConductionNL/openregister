@@ -176,6 +176,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function types(): array {
 		$out = [];
 		foreach ($this->registry->all() as $type) {
@@ -201,6 +202,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function bundle(string $typeId, array $selection): array {
 		return $this->typeOrFail(typeId: $typeId)->serialise(selection: $selection);
 	}//end bundle()
@@ -222,6 +224,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
+	#[\Override]
 	public function install(string $typeId, array $bundle, string $source = '', ?callable $prepare = null): array {
 		// An install writes registers, schemas, objects or flows as the system,
 		// so who installed what, from where, is logged whether it lands or not.
@@ -380,6 +383,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function publish(
 		string $typeId,
 		array $selection,
@@ -440,9 +444,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$target = $request->destination->target;
 		$result = $this->brokerCall(
 			destination: $request->destination,
-			method: 'PUT',
-			path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
-			body: $this->contentsBody(request: $request, bundle: $bundle)
+			call: GitHubApiCall::put(
+				path: sprintf('/repos/%s/contents/%s', $target->repo, ltrim($target->path, '/')),
+				body: $this->contentsBody(request: $request, bundle: $bundle)
+			)
 		);
 
 		$status = (int)($result['status'] ?? 0);
@@ -493,6 +498,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/store-through-federated-config
 	 */
+	#[\Override]
 	public function publishFiles(RepoFilesPublish $request): array {
 		$destination = $request->destination();
 		$this->prepareRepository(request: $request, destination: $destination);
@@ -539,20 +545,18 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * One GitHub call through the credential broker, as the destination's app and user.
 	 *
 	 * @param BrokeredPublishTarget $destination The broker credential and the identity to call as.
-	 * @param string                $method      The HTTP method.
-	 * @param string                $path        The GitHub API path.
-	 * @param string|null           $body        The request body, null for none.
+	 * @param GitHubApiCall         $call        The method, path and body of the request.
 	 *
 	 * @return array{status: int, headers: array<string, mixed>, body: string} The broker's answer.
 	 */
-	private function brokerCall(BrokeredPublishTarget $destination, string $method, string $path, ?string $body=null): array {
+	private function brokerCall(BrokeredPublishTarget $destination, GitHubApiCall $call): array {
 		return $this->transport->broker->request(
 			credentialId: $destination->credentialId,
 			appId: $destination->identity->appId,
-			method: $method,
-			path: $path,
+			method: $call->method,
+			path: $call->path,
 			headers: ['Accept' => 'application/vnd.github+json'],
-			body: $body,
+			body: $call->body,
 			actingUserId: $destination->identity->actingUserId
 		);
 	}//end brokerCall()
@@ -608,7 +612,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private function repoExists(BrokeredPublishTarget $destination): bool {
 		[$owner, $name] = $destination->ownerAndName();
 		try {
-			$existing = $this->brokerCall(destination: $destination, method: 'GET', path: sprintf('/repos/%s/%s', $owner, $name));
+			$existing = $this->brokerCall(destination: $destination, call: GitHubApiCall::get(path: sprintf('/repos/%s/%s', $owner, $name)));
 			return (int)($existing['status'] ?? 0) === 200;
 		} catch (Throwable $e) {
 			// Fall through to creation.
@@ -650,7 +654,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function tryCreateRepo(string $createPath, BrokeredPublishTarget $destination): bool {
 		try {
-			$created = $this->brokerCall(destination: $destination, method: 'POST', path: $createPath, body: $destination->createBody());
+			$created = $this->brokerCall(destination: $destination, call: GitHubApiCall::post(path: $createPath, body: $destination->createBody()));
 			$status = (int)($created['status'] ?? 0);
 			return $status >= 200 && $status < 300;
 		} catch (Throwable $e) {
@@ -703,9 +707,10 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$merged = self::mergedTopics(topics: $names, existing: $this->existingTopics(destination: $destination));
 		$this->brokerCall(
 			destination: $destination,
-			method: 'PUT',
-			path: sprintf('/repos/%s/topics', $destination->target->repo),
-			body: (string)json_encode(['names' => $merged])
+			call: GitHubApiCall::put(
+				path: sprintf('/repos/%s/topics', $destination->target->repo),
+				body: (string)json_encode(['names' => $merged])
+			)
 		);
 	}//end putTopics()
 
@@ -718,7 +723,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function existingTopics(BrokeredPublishTarget $destination): array {
 		try {
-			$answer = $this->brokerCall(destination: $destination, method: 'GET', path: sprintf('/repos/%s/topics', $destination->target->repo));
+			$answer = $this->brokerCall(destination: $destination, call: GitHubApiCall::get(path: sprintf('/repos/%s/topics', $destination->target->repo)));
 		} catch (Throwable $e) {
 			return [];
 		}
@@ -772,6 +777,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function discover(string $topic, ?string $credentialId = null, ?string $appId = null, ?string $actingUserId = null): array {
 		$topic = trim($topic);
 		if ($topic === '') {
@@ -819,6 +825,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/store-through-federated-config
 	 */
+	#[\Override]
 	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
 		$topic = trim($topic);
 		if ($topic === '') {
@@ -1090,6 +1097,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function fetchBundle(
 		string $repo,
 		string $path,
@@ -1132,6 +1140,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/store-through-federated-config
 	 */
+	#[\Override]
 	public function fetchPackage(
 		string $repo,
 		?string $ref = null,
@@ -1223,6 +1232,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function publicKey(): string {
 		return $this->transport->signer->publicKey();
 	}//end publicKey()
@@ -1234,6 +1244,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function getTrustConfig(): array {
 		$out = [];
 		foreach (self::TRUST_KEYS as $field => $key) {
@@ -1255,6 +1266,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function setTrustValue(string $field, string $value): void {
 		if (isset(self::TRUST_KEYS[$field]) === false) {
 			throw new UnexpectedValueException(sprintf('Unknown trust setting "%s".', $field));
@@ -1297,6 +1309,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function trustPublisherKey(string $publicKey): void {
 		$publicKey = trim($publicKey);
 		if ($publicKey === '') {
@@ -1324,6 +1337,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function isSourceAllowed(string $source): bool {
 		$raw = trim($this->appConfig->getValueString(self::APP_ID, self::ALLOWLIST_KEY, ''));
 		if ($raw === '' || $source === '') {

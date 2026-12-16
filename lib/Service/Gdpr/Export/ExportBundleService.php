@@ -85,6 +85,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
+	#[\Override]
 	public function generate(string $caseUuid): array {
 		$case = $this->requireCase(caseUuid: $caseUuid);
 		$data = $case->getObject();
@@ -117,6 +118,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
+	#[\Override]
 	public function download(string $caseUuid, string $token): ?SignedBundle {
 		// Case scope is enforced twice: the token is bound to the case, and the
 		// case is loaded under the caller's RBAC. Both must pass, and the case
@@ -147,6 +149,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
+	#[\Override]
 	public function assembleRegulatorDossier(string $caseUuid): array {
 		$case = $this->requireCase(caseUuid: $caseUuid);
 		$data = $case->getObject();

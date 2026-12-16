@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\GroupByMember
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\JoinClause
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AggregationAnnotationValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/aggregation-annotation-golden.json';

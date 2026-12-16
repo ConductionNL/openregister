@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(PublicPageResolver::class)]
 #[UsesClass(PublicPageManifests::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PublicPageResolverMissingAppTest extends TestCase {
 
 	public function testAnAppWithoutAnInstallPathDeclaresNothing(): void {

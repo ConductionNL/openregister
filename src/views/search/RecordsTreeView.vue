@@ -18,13 +18,27 @@
 <template>
 	<div class="records-tree" data-testid="records-tree">
 		<NcNoteCard v-if="!parentField" type="warning">
-			<p>{{ t('openregister', 'This schema declares no hierarchy, so its objects cannot be shown as a tree.') }}</p>
+			<p>
+				{{
+					t(
+						'openregister',
+						'This schema declares no hierarchy, so its objects cannot be shown as a tree.',
+					)
+				}}
+			</p>
 		</NcNoteCard>
 		<NcNoteCard v-else-if="error" type="error">
 			<p>{{ error }}</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="hasHiddenParents" type="info">
-			<p>{{ t('openregister', 'Some objects are shown at the top because you cannot see their parent.') }}</p>
+			<p>
+				{{
+					t(
+						'openregister',
+						'Some objects are shown at the top because you cannot see their parent.',
+					)
+				}}
+			</p>
 		</NcNoteCard>
 
 		<p v-if="loadingRoots" class="records-tree__loading">
@@ -48,9 +62,7 @@
 				</span>
 				<span v-else class="records-tree__node">
 					<span class="records-tree__label">{{ node.label }}</span>
-					<span
-						v-if="node.childCount > 0"
-						class="records-tree__count">
+					<span v-if="node.childCount > 0" class="records-tree__count">
 						{{ node.childCount }}
 					</span>
 					<span
@@ -168,7 +180,11 @@ export default {
 		 * @return {boolean}
 		 */
 		ready() {
-			return Boolean(this.parentField) && this.register !== '' && this.register !== null
+			return (
+				Boolean(this.parentField)
+				&& this.register !== ''
+				&& this.register !== null
+			)
 		},
 	},
 
@@ -220,17 +236,32 @@ export default {
 			this.loadingMore = !first
 			this.error = ''
 			try {
-				const objects = await this.list(rootParams(page))
-				const nodes = treeNodes(objects, this.config)
-				this.nodes = first ? nodes : [...this.nodes, ...nodes]
-				this.rootPage = page
-				this.hasMoreRoots = objects.length === LEVEL_LIMIT
+				this.applyRoots(await this.list(rootParams(page)), page)
 			} catch {
-				this.error = t('openregister', 'Part of the tree could not be loaded.')
+				this.error = t(
+					'openregister',
+					'Part of the tree could not be loaded.',
+				)
 			} finally {
 				this.loadingRoots = false
 				this.loadingMore = false
 			}
+		},
+
+		/**
+		 * Show one loaded page of roots: the first replaces the tree, a later one
+		 * extends it, and a full page means there may be more.
+		 *
+		 * @param {Array<object>} objects The root records of this page.
+		 * @param {number} page The page, from 1.
+		 * @return {void}
+		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 */
+		applyRoots(objects, page) {
+			const nodes = treeNodes(objects, this.config)
+			this.nodes = page === 1 ? nodes : [...this.nodes, ...nodes]
+			this.rootPage = page
+			this.hasMoreRoots = objects.length === LEVEL_LIMIT
 		},
 
 		/**
@@ -246,10 +277,19 @@ export default {
 				return
 			}
 			try {
-				const objects = await this.list(branchParams(this.parentField, id, 1))
-				this.nodes = withChildren(this.nodes, id, treeNodes(objects, this.config))
+				const objects = await this.list(
+					branchParams(this.parentField, id, 1),
+				)
+				this.nodes = withChildren(
+					this.nodes,
+					id,
+					treeNodes(objects, this.config),
+				)
 			} catch {
-				this.error = t('openregister', 'Part of the tree could not be loaded.')
+				this.error = t(
+					'openregister',
+					'Part of the tree could not be loaded.',
+				)
 			}
 		},
 
@@ -291,10 +331,17 @@ export default {
 		async list(params) {
 			const schemaId = this.schema?.id ?? this.schema?.slug
 			const { data } = await axios.get(
-				generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}', { register: this.register, schema: schemaId }),
+				generateUrl(
+					'/apps/openregister/api/v1/objects/{register}/{schema}',
+					{ register: this.register, schema: schemaId },
+				),
 				{ params },
 			)
-			const results = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : [])
+			const results = Array.isArray(data?.results)
+				? data.results
+				: Array.isArray(data)
+					? data
+					: []
 			return results.filter((object) => recordId(object) !== '')
 		},
 	},
@@ -306,7 +353,8 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: calc(var(--default-grid-baseline) * 2);
-	padding: calc(var(--default-grid-baseline) * 2) calc(var(--default-grid-baseline) * 4);
+	padding: calc(var(--default-grid-baseline) * 2)
+		calc(var(--default-grid-baseline) * 4);
 }
 
 .records-tree__node {

@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Party;
 
 use Exception;
-use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
@@ -53,13 +53,13 @@ interface PartyRoleServiceInterface {
 	 * @param int|string|null $schemaId The object's schema id.
 	 * @param array<string, mixed> $payload `partyUuid`, `role`, `validFrom`, `validUntil`, `note`, `primary`.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return ContactLinkInterface The link as stored.
 	 *
 	 * @throws Exception 400 for an undeclared kind or role, 404 for an unknown party.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
-	public function addParty(string $objectUuid, int $registerId, int|string|null $schemaId, array $payload): ContactLink;
+	public function addParty(string $objectUuid, int $registerId, int|string|null $schemaId, array $payload): ContactLinkInterface;
 
 	/**
 	 * Take a party off an object: every role, or the one named.
@@ -86,11 +86,11 @@ interface PartyRoleServiceInterface {
 	 * @param string $partyUuid The party that becomes primary.
 	 * @param string|null $role The role the new primary party holds.
 	 *
-	 * @return ContactLink The new primary link.
+	 * @return ContactLinkInterface The new primary link.
 	 *
 	 * @throws Exception 400 for an undeclared kind or role, 404 for an unknown party.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
-	public function replacePrimaryParty(ObjectEntity $object, string $partyUuid, ?string $role = null): ContactLink;
+	public function replacePrimaryParty(ObjectEntity $object, string $partyUuid, ?string $role = null): ContactLinkInterface;
 }//end interface

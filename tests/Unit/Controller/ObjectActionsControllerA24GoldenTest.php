@@ -84,6 +84,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
  * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectActionsControllerA24GoldenTest extends TestCase {
 

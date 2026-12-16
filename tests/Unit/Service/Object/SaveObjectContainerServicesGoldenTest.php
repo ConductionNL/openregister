@@ -80,6 +80,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SaveObjectContainerServicesGoldenTest extends TestCase {
 

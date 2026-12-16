@@ -163,6 +163,19 @@ final class ReferenceCardDeclaration {
 			$faults[] = self::ANNOTATION . '.summary names more than ' . self::MAX_SUMMARY . ' properties.';
 		}
 
+		return array_merge($faults, self::unknownSummaryNames(summary: $summary, properties: $properties));
+	}//end summaryFaults()
+
+	/**
+	 * One fault per summary entry the schema does not have.
+	 *
+	 * @param list<mixed>          $summary    The declared summary.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function unknownSummaryNames(array $summary, array $properties): array {
+		$faults = [];
 		foreach ($summary as $named) {
 			if (self::names(property: $named, properties: $properties) === false) {
 				$faults[] = self::ANNOTATION . '.summary "' . (string)json_encode($named) . '" is not a property of this schema.';
@@ -170,7 +183,7 @@ final class ReferenceCardDeclaration {
 		}
 
 		return $faults;
-	}//end summaryFaults()
+	}//end unknownSummaryNames()
 
 	/**
 	 * The card's title from an object, or null when the declaration names none or the value is empty.
@@ -301,12 +314,8 @@ final class ReferenceCardDeclaration {
 	 * @return string|null The text.
 	 */
 	private static function text(mixed $value): ?string {
-		if ($value === true) {
-			return 'true';
-		}
-
-		if ($value === false) {
-			return 'false';
+		if (is_bool($value) === true) {
+			return var_export($value, true);
 		}
 
 		if (is_scalar($value) === false) {

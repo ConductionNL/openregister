@@ -172,12 +172,8 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
-		$types = ($this->context['_types'] ?? []);
-		if (is_array($types) === false) {
-			$types = [];
-		}
-
-		if (array_key_exists('field', $filter) === false && $filter !== []) {
+		$types = $this->contextTypes();
+		if (self::isClauseFilter(filter: $filter) === true) {
 			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
 
 			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
@@ -185,6 +181,32 @@ final class NotificationTriggerMatcher {
 
 		return self::createdFilterMatches(filter: $filter, data: $data, types: $types);
 	}//end createdTriggerMatches()
+
+	/**
+	 * The declared property types the context carries, or an empty map.
+	 *
+	 * @return array<string, string>
+	 */
+	private function contextTypes(): array {
+		$types = ($this->context['_types'] ?? []);
+		if (is_array($types) === false) {
+			return [];
+		}
+
+		return $types;
+	}//end contextTypes()
+
+	/**
+	 * Whether a filter is in the scheduled grammar (a field map, a clause list, `all`/`any`)
+	 * rather than the single `field`/`operator`/`value` form.
+	 *
+	 * @param array<int|string, mixed> $filter The `trigger.filter` sub-document.
+	 *
+	 * @return bool
+	 */
+	private static function isClauseFilter(array $filter): bool {
+		return array_key_exists('field', $filter) === false && $filter !== [];
+	}//end isClauseFilter()
 
 	/**
 	 * Apply an `updated` trigger's optional non-numeric field-change `condition`.
@@ -295,16 +317,31 @@ final class NotificationTriggerMatcher {
 				return false;
 			}
 
-			$present = false;
-			foreach ($values as $value) {
-				$present = $present || $compare->same(actual: $actual, expected: $value, type: $type);
-			}
+			$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type));
 
 			return $present === ($operator === 'in');
 		}
 
 		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
 	}//end createdFilterMatches()
+
+	/**
+	 * Whether any of the values matches, stopping at the first that does.
+	 *
+	 * @param array<int|string, mixed> $values The listed values.
+	 * @param callable(mixed): bool    $same   Whether one value matches.
+	 *
+	 * @return bool
+	 */
+	private static function anySame(array $values, callable $same): bool {
+		foreach ($values as $value) {
+			if ($same($value) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end anySame()
 
 
 	/**

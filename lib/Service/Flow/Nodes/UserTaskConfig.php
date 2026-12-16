@@ -213,16 +213,33 @@ final class UserTaskConfig {
 		$config = $step->config;
 		$items  = $step->items;
 		$json   = $this->common->representativeJson(items: $items);
-		$assignee = $this->assignee(config: $config);
+		$data   = [
+			'title' => $this->renderedTitle(config: $config, items: $items),
+			'description' => $this->common->renderedOrNull(value: ($config['description'] ?? null), json: $json),
+		]
+			+ $this->assignmentFields(config: $config, assignee: $this->assignee(config: $config))
+			+ $this->timingFields(config: $config, json: $json)
+			+ ['metadata' => $this->taskMetadata(step: $step, nodeType: $nodeType)];
 
+		return array_merge($data, $this->common->subjectAnchor(json: $json));
+	}//end taskData()
+
+	/**
+	 * Who performs the task: the state its assignee implies, the performer kind, the priority,
+	 * the assignee, the candidates and the routing.
+	 *
+	 * @param array<string, mixed> $config   The step configuration.
+	 * @param string               $assignee The resolved assignee, empty for none.
+	 *
+	 * @return array<string, mixed> The fields from state to routingFallback, in payload order.
+	 */
+	private function assignmentFields(array $config, string $assignee): array {
 		$state = Task::STATE_ENABLED;
 		if ($assignee !== '') {
 			$state = Task::STATE_ACTIVE;
 		}
 
-		$data = [
-			'title' => $this->renderedTitle(config: $config, items: $items),
-			'description' => $this->common->renderedOrNull(value: ($config['description'] ?? null), json: $json),
+		return [
 			'state' => $state,
 			'performerType' => UserTaskPerformers::kindFor(config: $config, performers: $this->performers(config: $config)),
 			'priority' => trim((string)($config['priority'] ?? 'normal')),
@@ -232,21 +249,45 @@ final class UserTaskConfig {
 			'candidateRole' => $this->nullIfEmpty(value: trim((string)($config['candidateRole'] ?? ''))),
 			'routingStrategy' => $this->nullIfEmpty(value: trim((string)($config['routingStrategy'] ?? ''))),
 			'routingFallback' => $this->nullIfEmpty(value: PrincipalReference::storedString(value: ($config['routingFallback'] ?? ''))),
+		];
+	}//end assignmentFields()
+
+	/**
+	 * When the task is due or expires (templated), what happens on timeout or rejection,
+	 * and the mandate it requires.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 * @param array<string, mixed> $json   The representative item, for templating.
+	 *
+	 * @return array<string, mixed> The fields from dueAt to requiredMandate, in payload order.
+	 */
+	private function timingFields(array $config, array $json): array {
+		return [
 			'dueAt' => $this->common->renderedOrNull(value: ($config['dueAt'] ?? null), json: $json),
 			'expiresAt' => $this->common->renderedOrNull(value: ($config['expiresAt'] ?? null), json: $json),
 			'onTimeout' => $this->nullIfEmpty(value: trim((string)($config['onTimeout'] ?? ''))),
 			'onReject' => $this->nullIfEmpty(value: trim((string)($config['onReject'] ?? ''))),
 			'requiredMandate' => $this->nullIfEmpty(value: trim((string)($config['requiredMandate'] ?? ''))),
-			'metadata' => [
-				'flowNodeType' => $nodeType,
-				'flowNode' => $step->nodeId,
-				'outcomes' => $this->common->listOf(value: ($config['outcomes'] ?? null)),
-				'outcomeKey' => $this->outcomeKey(config: $config),
-			],
 		];
+	}//end timingFields()
 
-		return array_merge($data, $this->common->subjectAnchor(json: $json));
-	}//end taskData()
+	/**
+	 * The metadata the task service carries without interpreting: the node, the outcome
+	 * vocabulary and the item key.
+	 *
+	 * @param UserTaskStep $step     The step configuration and the node raising the task.
+	 * @param string       $nodeType The node's catalogue id.
+	 *
+	 * @return array<string, mixed> The metadata.
+	 */
+	private function taskMetadata(UserTaskStep $step, string $nodeType): array {
+		return [
+			'flowNodeType' => $nodeType,
+			'flowNode' => $step->nodeId,
+			'outcomes' => $this->common->listOf(value: ($step->config['outcomes'] ?? null)),
+			'outcomeKey' => $this->outcomeKey(config: $step->config),
+		];
+	}//end taskMetadata()
 
 	/**
 	 * What the node remembers in its resume slot once the task exists.

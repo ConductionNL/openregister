@@ -77,22 +77,27 @@ class EmailProvider extends AbstractIntegrationProvider {
 	) {
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'email';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Emails');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'Email';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'comms';
 	}//end getGroup()
 
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->emailLinkService->isMailAvailable();
 	}//end isEnabled()
@@ -232,6 +237,7 @@ class EmailProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour;
 	 *              the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->emailLinkService->isMailAvailable(), missing: 'NC Mail app is not installed');
 	}//end health()

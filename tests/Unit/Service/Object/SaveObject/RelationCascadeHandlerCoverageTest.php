@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\RelationScan
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationCascadeHandlerCoverageTest extends TestCase {
 

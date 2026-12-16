@@ -60,6 +60,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
  * @uses \OCA\OpenRegister\Service\Audit\AuditTrailExport
  * @uses \OCA\OpenRegister\Service\Audit\TrailPageOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AuditTrailControllerMaskAndRefusalsTest extends TestCase {
 

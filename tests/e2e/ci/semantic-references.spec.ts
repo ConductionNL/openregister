@@ -37,7 +37,10 @@ const IRI = `https://example.org/e2e/ns#Supplier-${RUN}`
 const ABSENT_IRI = `https://example.org/e2e/ns#Nobody-${RUN}`
 
 /** An API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -49,19 +52,31 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 }
 
 /** The resolve-by-implements answer for one IRI. */
-async function resolve(ctx: APIRequestContext, uri: string): Promise<Record<string, unknown>> {
-	const response = await ctx.get(`${API}/schemas/resolve-by-implements?uri=${encodeURIComponent(uri)}`)
+async function resolve(
+	ctx: APIRequestContext,
+	uri: string,
+): Promise<Record<string, unknown>> {
+	const response = await ctx.get(
+		`${API}/schemas/resolve-by-implements?uri=${encodeURIComponent(uri)}`,
+	)
 	expect(response.status(), await response.text()).toBe(200)
 	return response.json()
 }
 
 /** The semantic provider rows the capabilities list for one IRI. */
-async function providersOf(ctx: APIRequestContext, uri: string): Promise<Array<Record<string, unknown>>> {
+async function providersOf(
+	ctx: APIRequestContext,
+	uri: string,
+): Promise<Array<Record<string, unknown>>> {
 	const response = await ctx.get('/ocs/v2.php/cloud/capabilities?format=json')
 	expect(response.status(), await response.text()).toBe(200)
 	const body = await response.json()
-	const rows = body.ocs?.data?.capabilities?.openregister?.integrations?.semanticProviders
-	expect(Array.isArray(rows), 'the capabilities carry a semanticProviders list').toBe(true)
+	const rows =
+		body.ocs?.data?.capabilities?.openregister?.integrations?.semanticProviders
+	expect(
+		Array.isArray(rows),
+		'the capabilities carry a semanticProviders list',
+	).toBe(true)
 	return (rows as Array<Record<string, unknown>>).filter((row) => row.uri === uri)
 }
 
@@ -91,12 +106,17 @@ test.describe('semantic provider discovery', () => {
 		previousOrganisation = await activeOrganisation(admin)
 
 		const created = await admin.post(`${API}/organisations`, {
-			data: { name: `E2E semantic provider ${RUN}`, description: 'e2e semantic references fixture' },
+			data: {
+				name: `E2E semantic provider ${RUN}`,
+				description: 'e2e semantic references fixture',
+			},
 		})
 		expect(created.ok(), await created.text()).toBeTruthy()
 		organisation = String((await created.json()).organisation?.uuid ?? '')
 		expect(organisation, 'the organisation create returned no uuid').toBeTruthy()
-		const activated = await admin.post(`${API}/organisations/${encodeURIComponent(organisation)}/set-active`)
+		const activated = await admin.post(
+			`${API}/organisations/${encodeURIComponent(organisation)}/set-active`,
+		)
 		expect(activated.ok(), await activated.text()).toBeTruthy()
 
 		const schema = await admin.post(`${API}/schemas`, {
@@ -111,7 +131,11 @@ test.describe('semantic provider discovery', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Suppliers ${RUN}`, slug: `suppliers-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Suppliers ${RUN}`,
+				slug: `suppliers-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -125,10 +149,14 @@ test.describe('semantic provider discovery', () => {
 			await admin.delete(`${API}/schemas/${schemaId}`)
 		}
 		if (previousOrganisation) {
-			await admin.post(`${API}/organisations/${encodeURIComponent(previousOrganisation)}/set-active`)
+			await admin.post(
+				`${API}/organisations/${encodeURIComponent(previousOrganisation)}/set-active`,
+			)
 		}
 		if (organisation) {
-			await admin.delete(`${API}/organisations/${encodeURIComponent(organisation)}`)
+			await admin.delete(
+				`${API}/organisations/${encodeURIComponent(organisation)}`,
+			)
 		}
 		await Promise.all([admin.dispose(), other.dispose()])
 	})
@@ -144,7 +172,10 @@ test.describe('semantic provider discovery', () => {
 		expect(rows, 'the provider is listed once').toHaveLength(1)
 		expect(String(rows[0].schema)).toBe(schemaId)
 		expect(String(rows[0].register)).toBe(registerId)
-		expect(rows[0].available, 'an OpenRegister-owned provider is available').toBe(true)
+		expect(
+			rows[0].available,
+			'an OpenRegister-owned provider is available',
+		).toBe(true)
 	})
 
 	test('an IRI nobody implements answers resolved false and is not listed', async () => {
@@ -154,7 +185,10 @@ test.describe('semantic provider discovery', () => {
 
 	test('a provider in an organisation the caller is not in is invisible to them', async () => {
 		const otherOrganisation = await activeOrganisation(other)
-		expect(otherOrganisation, 'the second user works in another organisation than the provider').not.toBe(organisation)
+		expect(
+			otherOrganisation,
+			'the second user works in another organisation than the provider',
+		).not.toBe(organisation)
 
 		expect(await resolve(other, IRI)).toEqual({ resolved: false })
 		expect(await providersOf(other, IRI)).toEqual([])

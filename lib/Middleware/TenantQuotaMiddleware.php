@@ -118,6 +118,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-a-terminated-organisation-must-be-able-to-keep-its-data-in-the-retained-state
 	 */
+	#[\Override]
 	public function beforeController(string|Controller $controller, string $methodName): void {
 		// Skip for non-authenticated requests (public endpoints).
 		$user = $this->call->userSession->getUser();
@@ -176,6 +177,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-request-quota-must-be-enforced-via-middleware-before-controller-execution
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	public function afterController(string|Controller $controller, string $methodName, Response $response): Response {
 		// The body is measured in beforeOutput(), once Nextcloud has rendered it:
 		// encoding the data here as well cost a second json_encode of every
@@ -202,6 +204,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
 	 */
+	#[\Override]
 	public function beforeOutput(string|Controller $controller, string $methodName, string $output): string {
 		$orgUuid = $this->bandwidthOrg;
 		$this->bandwidthOrg = null;
@@ -225,6 +228,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	public function afterException(string|Controller $controller, string $methodName, \Exception $exception): ?Response {
 		return $this->refusalResponse(exception: $exception);
 	}//end afterException()

@@ -42,6 +42,7 @@ use Throwable;
 
 /**
  * Serves a fixed request body on php://input.
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ChatStreamGoldenInput {
 	/** @var string The body php://input returns. */

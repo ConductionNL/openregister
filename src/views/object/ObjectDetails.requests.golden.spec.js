@@ -10,7 +10,13 @@
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 
-jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => ({ __esModule: true, default: { name: 'CnTasksTab', render: () => null } }))
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js',
+	() => ({
+		__esModule: true,
+		default: { name: 'CnTasksTab', render: () => null },
+	}),
+)
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/CubeOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({}))
@@ -47,7 +53,6 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: {},
 	objectStore: {},
 }))
-
 
 /**
  * A view context with the view's methods bound to it.
@@ -163,27 +168,28 @@ describe('ObjectDetails requests golden', () => {
 		expect(contents.fetchAuditTrails?.mock.calls ?? []).toEqual([])
 	})
 
-	it.each([
-		['answers', () => Promise.resolve([{ id: 't1' }])],
-	])('asks for the audit trail page and %s', async (name, answer) => {
-		const calls = []
-		store({
-			objectItem: { id: 'o1' },
-			currentType: 'person',
-			fetchAuditTrails: (...args) => {
-				calls.push(args)
-				return answer()
-			},
-		})
-		const ctx = view(PAGES)
-		const pending = ctx.getAuditTrails()
-		expect(pending).toBeUndefined()
-		expect(ctx.auditTrailLoading).toBe(true)
-		await new Promise((res) => setTimeout(res, 0))
-		expect({
-			calls,
-			auditTrails: ctx.auditTrails,
-			loading: ctx.auditTrailLoading,
-		}).toMatchSnapshot()
-	})
+	it.each([['answers', () => Promise.resolve([{ id: 't1' }])]])(
+		'asks for the audit trail page and %s',
+		async (name, answer) => {
+			const calls = []
+			store({
+				objectItem: { id: 'o1' },
+				currentType: 'person',
+				fetchAuditTrails: (...args) => {
+					calls.push(args)
+					return answer()
+				},
+			})
+			const ctx = view(PAGES)
+			const pending = ctx.getAuditTrails()
+			expect(pending).toBeUndefined()
+			expect(ctx.auditTrailLoading).toBe(true)
+			await new Promise((res) => setTimeout(res, 0))
+			expect({
+				calls,
+				auditTrails: ctx.auditTrails,
+				loading: ctx.auditTrailLoading,
+			}).toMatchSnapshot()
+		},
+	)
 })

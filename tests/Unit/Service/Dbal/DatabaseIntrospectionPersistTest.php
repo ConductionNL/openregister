@@ -243,7 +243,7 @@ class DatabaseIntrospectionPersistTest extends TestCase {
 		$mapper = $this->createMock(RegisterMapper::class);
 		$mapper->method('findAll')->willReturnCallback(
 			function (...$args) use ($existing): array {
-				$this->assertSame(['source' => '00000000-0000-0000-0000-000000000000'], $args[2]);
+				$this->assertSame(['source' => '00000000-0000-0000-0000-000000000000'], $args[0]);
 				$this->calls[] = 'registers.findAll';
 				return $existing;
 			}

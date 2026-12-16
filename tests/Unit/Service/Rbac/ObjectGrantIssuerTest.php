@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
  * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantRun
  * @uses   \OCA\OpenRegister\Service\Rbac\StoredFolderShares
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectGrantIssuerTest extends TestCase {
 

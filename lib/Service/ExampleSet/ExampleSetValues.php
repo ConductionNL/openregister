@@ -416,6 +416,7 @@ class ExampleSetValues {
 			'object' => $this->objectField(objects: $this->entries(context: $context, key: 'objects'), reference: $parts['rest']),
 			'file'   => $this->fileId(files: $this->entries(context: $context, key: 'files'), reference: $parts['rest']),
 			'date', 'datetime' => $this->moment->dayOrMoment(parts: $parts, today: ($context['today'] ?? null)),
+			'month'  => $this->moment->month(rest: $parts['rest'], today: ($context['today'] ?? null)),
 			'runtime' => $this->runtimeTemplate(expression: $parts['rest'], context: $context),
 			default  => null,
 		};

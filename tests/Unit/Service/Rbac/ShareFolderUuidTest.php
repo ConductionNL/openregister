@@ -39,6 +39,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
  * @covers \OCA\OpenRegister\Controller\ObjectShareLinkController
  * @uses   \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ShareFolderUuidTest extends TestCase {
 

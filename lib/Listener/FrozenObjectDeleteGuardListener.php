@@ -75,6 +75,7 @@ class FrozenObjectDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent && $event->getObject()->isFrozen() === true) {
 			$this->refuseFrozen(event: $event);

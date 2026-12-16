@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
  * @uses \OCA\OpenRegister\Service\Object\RenderRun
  * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RenderObjectSoftFailuresDirectTest extends TestCase {
 

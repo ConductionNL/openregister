@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface;
 
 /**
  * The collaborators of EmailLinksController, wired by DI autowiring.
@@ -37,14 +37,14 @@ final class EmailLinksControllerServices {
 	 *
 	 * @param EmailLinkServiceInterface $emailLinkService Backing service.
 	 * @param ObjectOperationsInterface $objectService OR object resolver.
-	 * @param PermissionHandlerInterface $permissions Answers the object update right
+	 * @param ObjectPermissionCheckInterface $permissions Answers the object update right
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function __construct(
 		public readonly EmailLinkServiceInterface $emailLinkService,
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly PermissionHandlerInterface $permissions,
+		public readonly ObjectPermissionCheckInterface $permissions,
 	) {
 	}//end __construct()
 }//end class

@@ -28,6 +28,7 @@ use UnexpectedValueException;
 /**
  * A numeric id the mapper cannot find is refused as an unknown set.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ConfigSetShareableConfigType::class)]
 #[UsesClass(ConfigurationRecords::class)]
 final class ConfigSetShareableConfigTypeTailTest extends TestCase {

@@ -81,6 +81,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
  * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
+ * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
  */
 class ExportKeyServiceTest extends TestCase {
 	use BrokerOverCredentialObjects;
@@ -158,7 +159,7 @@ class ExportKeyServiceTest extends TestCase {
 		};
 
 		$keys          = new BrokeredKeys($this->broker, $logger);
-		$this->service = new ExportKeyService($keys, $this->audit, $logger);
+		$this->service = new ExportKeyService($keys, new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($this->audit), $logger);
 	}//end setUp()
 
 	private static function entity(string $uuid, string $provider): ObjectEntity {
@@ -332,7 +333,7 @@ class ExportKeyServiceTest extends TestCase {
 		};
 		$service = new ExportKeyService(
 			new BrokeredKeys($this->broker, $logger),
-			$audit,
+			new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($audit),
 			$logger
 		);
 

@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
 /**
  * The trail target over an in-memory audit table.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AuditTrailAnonymisationTarget::class)]
 #[CoversClass(AnonymisationAuthority::class)]
 #[CoversClass(AuditDiffStore::class)]

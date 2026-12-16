@@ -48,12 +48,19 @@ function modal(state = {}) {
 		ctx[name] = typeof method === 'function' ? method.bind(ctx) : method
 	}
 	for (const [name, getter] of Object.entries(UploadFiles.computed)) {
-		Object.defineProperty(ctx, name, { get: getter.bind(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: getter.bind(ctx),
+			configurable: true,
+		})
 	}
 	return ctx
 }
 
-const { reset: mockReset, setTags: mockSetTags, files: mockFiles } = useFileSelection.selection
+const {
+	reset: mockReset,
+	setTags: mockSetTags,
+	files: mockFiles,
+} = useFileSelection.selection
 
 beforeEach(() => {
 	mockReset.mockClear()
@@ -78,8 +85,14 @@ describe('upload files helpers', () => {
 	it('splits a file name at its last dot', () => {
 		const ctx = modal()
 
-		expect(ctx.getFileNameAndExtension('report.final.pdf')).toEqual({ name: 'report.final', extension: 'pdf' })
-		expect(ctx.getFileNameAndExtension('.env')).toEqual({ name: '', extension: 'env' })
+		expect(ctx.getFileNameAndExtension('report.final.pdf')).toEqual({
+			name: 'report.final',
+			extension: 'pdf',
+		})
+		expect(ctx.getFileNameAndExtension('.env')).toEqual({
+			name: '',
+			extension: 'env',
+		})
 	})
 
 	it('treats only files above 512MB as too big', () => {
@@ -144,7 +157,10 @@ describe('upload files helpers', () => {
 
 describe('upload files object context', () => {
 	it('reads ids from the object @self, plain or as objects', () => {
-		objectStore.objectItem = { id: 'fallback', '@self': { register: { id: 4 }, schema: 7, id: 'o-1' } }
+		objectStore.objectItem = {
+			id: 'fallback',
+			'@self': { register: { id: 4 }, schema: 7, id: 'o-1' },
+		}
 		const ctx = modal()
 
 		expect(ctx.objectItem).toBe(objectStore.objectItem)
@@ -155,7 +171,10 @@ describe('upload files object context', () => {
 	})
 
 	it('falls back to the object id and reads plain ids', () => {
-		objectStore.objectItem = { id: 'fallback', '@self': { register: 2, schema: { id: 9 } } }
+		objectStore.objectItem = {
+			id: 'fallback',
+			'@self': { register: 2, schema: { id: 9 } },
+		}
 		const ctx = modal()
 
 		expect(ctx.registerId).toBe(2)
@@ -220,7 +239,7 @@ describe('upload files watchers', () => {
 })
 
 describe('upload files outcome of one upload', () => {
-	it('marks a file uploaded with the store\'s answer', () => {
+	it("marks a file uploaded with the store's answer", () => {
 		const ctx = modal()
 		const file = { status: 'uploading' }
 
@@ -233,7 +252,10 @@ describe('upload files outcome of one upload', () => {
 		const file = { status: 'uploading' }
 		objectStore.filesError = { message: 'refused' }
 
-		expect(ctx.uploadOutcome(file, null)).toEqual([false, { message: 'refused' }])
+		expect(ctx.uploadOutcome(file, null)).toEqual([
+			false,
+			{ message: 'refused' },
+		])
 		expect(file.status).toBe('failed')
 		delete objectStore.filesError
 	})

@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectFavouriteControllerTest extends TestCase {
 

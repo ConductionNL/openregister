@@ -40,6 +40,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\ValidateObject
  * @uses \OCA\OpenRegister\Service\Object\ValidationErrorMessages
  * @uses   \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ErrorEntryIdentityTest extends TestCase {
 

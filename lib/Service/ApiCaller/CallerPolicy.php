@@ -120,6 +120,7 @@ class CallerPolicy implements CallerPolicyInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function limitFor(string $principal): ?array {
 		$limits = $this->read(key: self::LIMITS_KEY);
 		if ($limits === []) {
@@ -194,6 +195,7 @@ class CallerPolicy implements CallerPolicyInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function allowsAddress(string $principal, string $address): bool {
 		$allowed = $this->addressesFor(principal: $principal);
 		if ($allowed === null) {

@@ -68,6 +68,7 @@ class TablesSyncCommand extends Command {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tables:sync')
 			->setDescription(
@@ -92,6 +93,7 @@ class TablesSyncCommand extends Command {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($this->reader->isAvailable() === false) {
 			$output->writeln('<comment>Nextcloud Tables app is not enabled — nothing to sync.</comment>');

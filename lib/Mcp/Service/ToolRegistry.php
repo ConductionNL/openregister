@@ -146,6 +146,7 @@ class ToolRegistry implements ToolRegistryInterface {
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function registerTool(string $id, ToolInterface $tool, array $metadata): void {
 		$this->assertRegistrable(id: $id, metadata: $metadata);
 		$this->tools[$id] = ['tool' => $tool, 'metadata' => $metadata];
@@ -234,6 +235,7 @@ class ToolRegistry implements ToolRegistryInterface {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function getAllTools(): array {
 		$this->loadTools();
 

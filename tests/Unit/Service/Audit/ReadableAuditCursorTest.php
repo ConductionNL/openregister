@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditCursor
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ReadableAuditCursorTest extends TestCase {
 	use BuildsAuditCursors;

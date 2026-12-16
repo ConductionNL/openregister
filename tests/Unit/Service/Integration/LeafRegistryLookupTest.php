@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Integration\LeafDescriptor
  * @uses \OCA\OpenRegister\Service\Integration\LeafIdentity
  * @uses \OCA\OpenRegister\Service\Integration\LeafRendering
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
  */
 class LeafRegistryLookupTest extends TestCase {
 

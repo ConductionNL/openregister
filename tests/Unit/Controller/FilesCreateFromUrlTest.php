@@ -38,6 +38,7 @@ use OCA\OpenRegister\Files\Controller\Support\FileStore;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
@@ -98,6 +99,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Event\AbstractObjectFileEvent
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilesCreateFromUrlTest extends TestCase {
 
@@ -324,10 +326,23 @@ class FilesCreateFromUrlTest extends TestCase {
 
 	public function testTheCeilingStopsTheReadNotTheWrite(): void {
 		$this->mayChange();
-		$this->serve(200, str_repeat('x', UrlFileSource::ceilingBytes() + 1));
-		$this->fileService->expects($this->never())->method('addFile');
+		// In the Nextcloud container upload_max_filesize and post_max_size are about 1 GiB, so
+		// serving ceiling + 1 bytes exhausts the 2 GiB test memory limit. PHP_INI_PERDIR
+		// directives cannot be lowered with ini_set, so the ceiling is pinned to 1 MiB here.
+		FunctionShadow::override(
+			'ini_get',
+			static fn (array $args, callable $real): mixed => in_array($args[0] ?? null, ['upload_max_filesize', 'post_max_size'], true) ? '1M' : $real(...$args)
+		);
 
-		$response = $this->controller(['name' => 'a.pdf', 'source' => ['url' => self::PUBLIC_URL]])->create('reg', 'sch', 'obj');
+		try {
+			$this->assertSame(1048576, UrlFileSource::ceilingBytes());
+			$this->serve(200, str_repeat('x', UrlFileSource::ceilingBytes() + 1));
+			$this->fileService->expects($this->never())->method('addFile');
+
+			$response = $this->controller(['name' => 'a.pdf', 'source' => ['url' => self::PUBLIC_URL]])->create('reg', 'sch', 'obj');
+		} finally {
+			FunctionShadow::reset();
+		}
 
 		$this->assertSame(422, $response->getStatus());
 		$this->assertSame('too-large', $response->getData()['reason']);

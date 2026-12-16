@@ -263,6 +263,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
+	#[\Override]
 	public function referenceOf(mixed $value): ?string {
 		return $this->firstReference(value: $value);
 	}//end referenceOf()

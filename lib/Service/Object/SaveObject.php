@@ -69,6 +69,7 @@ use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
@@ -497,16 +498,7 @@ class SaveObject implements SaveObjectInterface {
 			return;
 		}
 
-		$activeOrgUuids = [];
-		try {
-			$activeOrgUuids = $this->tenancy->organisationService->getUserActiveOrganisations();
-		} catch (\Throwable $e) {
-			// No resolvable organisation means no share can be consumed, so
-			// there is nothing for this guard to refuse. The ordinary tenancy
-			// checks downstream still apply.
-			return;
-		}
-
+		$activeOrgUuids = $this->shareGuardOrganisations();
 		if ($activeOrgUuids === []) {
 			return;
 		}
@@ -529,6 +521,25 @@ class SaveObject implements SaveObjectInterface {
 			throw $refusal;
 		}//end try
 	}//end refuseSharedMasterDataWrite()
+
+	/**
+	 * The caller's active organisations, as the shared master data guard reads them.
+	 *
+	 * No resolvable organisation means no share can be consumed, so there is
+	 * nothing for the guard to refuse: an unreadable answer is an empty list.
+	 * The ordinary tenancy checks downstream still apply.
+	 *
+	 * @return array The active organisation uuids, or an empty list.
+	 *
+	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 */
+	private function shareGuardOrganisations(): array {
+		try {
+			return $this->tenancy->organisationService->getUserActiveOrganisations();
+		} catch (\Throwable $e) {
+			return [];
+		}
+	}//end shareGuardOrganisations()
 
 	/**
 	 * Record one refused cross-entity write, on the audit trail and in the log.
@@ -714,6 +725,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function getCreatedSubObjects(): array {
 		return $this->cascade()->createdSubObjects;
 	}//end getCreatedSubObjects()
@@ -728,6 +740,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function clearCreatedSubObjects(): void {
 		$this->cascade()->createdSubObjects = [];
 	}//end clearCreatedSubObjects()
@@ -746,6 +759,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function clearAllCaches(): void {
 		$this->cascade()->createdSubObjects = [];
 		$this->lookups()->clear();
@@ -972,6 +986,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function trackCreatedSubObject(string $uuid, array $objectData): void {
 		$this->cascade()->createdSubObjects[$uuid] = $objectData;
 	}//end trackCreatedSubObject()
@@ -1016,6 +1031,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function scanForRelations(array $data, string $prefix = '', ?Schema $schema = null): array {
 		return $this->relationScanner()->scan(data: $data, scan: new RelationScanRun(prefix: $prefix, schema: $schema));
 	}//end scanForRelations()
@@ -1061,6 +1077,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function hydrateObjectMetadata(ObjectEntity $entity, Schema $schema): void {
 		$field = ($schema->getConfiguration()['objectImageField'] ?? null);
 		$objectData = $entity->getObject();
@@ -1089,6 +1106,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function applyAlwaysDefaults(Schema $schema, array $data): array {
 		return $this->propertyDefaults()->always(schema: $schema, data: $data);
 	}//end applyAlwaysDefaults()
@@ -1120,6 +1138,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function applyExpressionDefaults(Schema $schema, array $data): array {
 		if ($this->runtime->container === null) {
 			return $data;
@@ -1160,6 +1179,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function seedLifecycleFieldOnCreate(Schema $schema, array $data): array {
 		return (new LifecycleSeed(mapper: $this->unifiedObjectMapper, logger: $this->logger))->apply(schema: $schema, data: $data);
 	}//end seedLifecycleFieldOnCreate()
@@ -1178,6 +1198,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function applyPropertyDefaults(Schema $schema, array $data): array {
 		return $this->propertyDefaults()->applying(schema: $schema, data: $data);
 	}//end applyPropertyDefaults()
@@ -1748,9 +1769,7 @@ class SaveObject implements SaveObjectInterface {
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $register, schema: $schemaId),
 				policy: new SavePolicy(silent: true)
-			),
-			_rbac: true,
-			_multitenancy: true
+			)
 		);
 	}//end saveNestedObject()
 
@@ -2104,9 +2123,8 @@ class SaveObject implements SaveObjectInterface {
 	 *                                         duplicate override) and the actor (acting user, owner, unowned).
 	 *                                         Its `extend` list and the policy's `validation` choice are not
 	 *                                         read here: this handler neither renders nor skips validation.
-	 * @param bool              $_rbac         Whether to apply RBAC checks (default: true).
-	 * @param bool              $_multitenancy Whether to apply multitenancy filtering (default: true).
-	 * @param bool              $persist       Whether to persist the object to database (default: true).
+	 * @param ObjectSaveGuards  $guards        Whether RBAC and multitenancy apply and whether the object is
+	 *                                         persisted (default: all three, a normal write).
 	 *
 	 * @return ObjectEntity The saved object entity.
 	 *
@@ -2116,17 +2134,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws DuplicateBlockedException When the schema declares `onCreate: "block"`, the candidate
 	 *         strongly matches a stored object, and the caller may not override.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The named guard flags and the persist switch default to a normal write.
-	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	public function saveObject(
-		array $data,
-		ObjectSaveOptions $options,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $persist = true,
-	): ObjectEntity {
+	#[\Override]
+	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity {
 		$schema = $options->target->schema;
 		if ($schema === null) {
 			throw new InvalidArgumentException('An object save names the schema it validates against');
@@ -2141,9 +2152,9 @@ class SaveObject implements SaveObjectInterface {
 		$call->data = $data;
 		$call->selfData = $selfData;
 		$call->uuid = $uuid;
-		$call->flags->rbac = $_rbac;
-		$call->flags->multitenancy = $_multitenancy;
-		$call->flags->persist = $persist;
+		$call->flags->rbac = $guards->rbac;
+		$call->flags->multitenancy = $guards->multitenancy;
+		$call->flags->persist = $guards->persist;
 		$call->flags->silent = $options->policy->silent;
 		$call->flags->currentUser = $options->actor->currentUser;
 		$call->flags->failIfExists = $options->policy->failIfExists;
@@ -2558,13 +2569,9 @@ class SaveObject implements SaveObjectInterface {
 		// (x-openregister-object-source) is read-only unless its provider opts
 		// in to write-through (dbal-virtual-registers-crud), which re-verifies
 		// its backing source's writable flag live and fails closed.
-		$objectSource = $call->schema->getObjectSource();
-		if ($this->previewing === true && $objectSource !== null) {
-			throw new Exception('A dry run cannot preview a write to a schema served from an external source.');
-		}
-
-		if ($call->flags->persist === true && $objectSource !== null) {
-			return $this->delegateObjectSourceWrite(call: $call, objectSource: $objectSource);
+		$delegated = $this->objectSourceWrite(call: $call);
+		if ($delegated !== null) {
+			return $delegated;
 		}
 
 		$this->normalizeCallTranslations(call: $call);
@@ -2578,6 +2585,35 @@ class SaveObject implements SaveObjectInterface {
 
 		return $this->createNewForSave(call: $call);
 	}//end saveResolvedObject()
+
+	/**
+	 * Hand a persisting write on a schema served from an external source to that source.
+	 *
+	 * A dry run cannot preview such a write, so it is refused. Without persist the
+	 * save goes on locally, as before.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return ObjectEntity|null The entity the source wrote, or null when the save goes on locally.
+	 *
+	 * @throws Exception When a dry run would write to an external source.
+	 */
+	private function objectSourceWrite(ObjectSaveCall $call): ?ObjectEntity {
+		$objectSource = $call->schema->getObjectSource();
+		if ($objectSource === null) {
+			return null;
+		}
+
+		if ($this->previewing === true) {
+			throw new Exception('A dry run cannot preview a write to a schema served from an external source.');
+		}
+
+		if ($call->flags->persist === true) {
+			return $this->delegateObjectSourceWrite(call: $call, objectSource: $objectSource);
+		}
+
+		return null;
+	}//end objectSourceWrite()
 
 	/**
 	 * Refuse a persisting, multitenant write to a register or schema this organisation only consumes.
@@ -2663,11 +2699,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
 	private function storedDataForTranslationTarget(ObjectSaveCall $call): array {
-		if ($call->uuid === null || $call->schema === null) {
-			return [];
-		}
-
-		if ($this->values->translationHandler->getTranslatableProperties(schema: $call->schema) === []) {
+		if ($this->hasTranslatableTarget(call: $call) === false) {
 			return [];
 		}
 
@@ -2683,6 +2715,21 @@ class SaveObject implements SaveObjectInterface {
 
 		return $existing->getObject();
 	}//end storedDataForTranslationTarget()
+
+	/**
+	 * Whether the call names an object of a schema with translatable properties.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return bool True when there is a stored target whose translations can be lost.
+	 */
+	private function hasTranslatableTarget(ObjectSaveCall $call): bool {
+		if ($call->uuid === null || $call->schema === null) {
+			return false;
+		}
+
+		return $this->values->translationHandler->getTranslatableProperties(schema: $call->schema) !== [];
+	}//end hasTranslatableTarget()
 
 	/**
 	 * Refuse properties the caller may not write, when RBAC applies and the schema guards properties.
@@ -2873,32 +2920,19 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function refuseExistingWhenInsertOnly(ObjectSaveCall $call, ObjectEntity $existingObject): void {
+		$context = ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $call->uuid, 'objectId' => $existingObject->getId()];
 		if ($call->flags->failIfExists === true) {
 			$this->logger->debug(
 				message: '[SaveObject] Existing object found and failIfExists is set, refusing the write',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $call->uuid,
-					'objectId' => $existingObject->getId(),
-				]
+				context: $context
 			);
-
 			throw new ObjectExistsException(
 				message: sprintf('An object with identifier "%s" already exists.', (string)$call->uuid),
 				uuid: (string)$call->uuid
 			);
 		}
 
-		$this->logger->debug(
-			message: '[SaveObject] Existing object found, proceeding with UPDATE',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $call->uuid,
-				'objectId' => $existingObject->getId(),
-			]
-		);
+		$this->logger->debug(message: '[SaveObject] Existing object found, proceeding with UPDATE', context: $context);
 	}//end refuseExistingWhenInsertOnly()
 
 	/**
@@ -3060,6 +3094,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function enterCascadeScope(bool $_rbac): void {
 		$this->cascade()->cascadeScopes[] = $_rbac;
 	}//end enterCascadeScope()
@@ -3071,6 +3106,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function leaveCascadeScope(): void {
 		array_pop($this->cascade()->cascadeScopes);
 	}//end leaveCascadeScope()
@@ -3092,6 +3128,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function assertMayCascadeCreate(Schema $schema, ?string $register = null): void {
 		$this->permissionHandler->checkPermission(
 			schema: $schema,
@@ -3113,6 +3150,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
+	#[\Override]
 	public function assertMayUpdateRelated(ObjectEntity $target): void {
 		$register = $target->getRegister();
 		if ($register !== null) {
@@ -3234,12 +3272,21 @@ class SaveObject implements SaveObjectInterface {
 	 * @param array $selfData The `@self` block.
 	 * @param array $data     The object data.
 	 *
-	 * @return mixed The identifier, or null.
+	 * @return string|null The identifier as text (a number is read as its text), or null when absent or not a scalar.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private static function embeddedIdentifier(array $selfData, array $data): mixed {
-		return $selfData['id'] ?? $data['id'] ?? null;
+	private static function embeddedIdentifier(array $selfData, array $data): ?string {
+		$identifier = ($selfData['id'] ?? $data['id'] ?? null);
+		if (is_int($identifier) === true || is_float($identifier) === true) {
+			return (string) $identifier;
+		}
+
+		if (is_string($identifier) === false) {
+			return null;
+		}
+
+		return $identifier;
 	}//end embeddedIdentifier()
 
 	/**
@@ -3513,11 +3560,9 @@ class SaveObject implements SaveObjectInterface {
 		$this->recordUpdateUniqueHints(call: $call, existingObject: $existingObject);
 
 		// Capture the old state BEFORE prepareObjectForUpdate modifies the entity:
-		// event dispatching needs the old status, and the data array is copied to
-		// prevent reference issues.
-		$oldObjectData = $existingObject->getObject();
-		$oldObject = clone $existingObject;
-		$oldObject->setObject($oldObjectData);
+		// event dispatching needs the old status.
+		$oldObject = self::snapshotOf(object: $existingObject);
+		$oldObjectData = $oldObject->getObject();
 
 		$preparedObject = $this->prepareUpdatedObject(call: $call, existingObject: $existingObject);
 
@@ -3541,11 +3586,7 @@ class SaveObject implements SaveObjectInterface {
 
 		// Not persisting: nothing reached storage, so for a batching caller the row changed nothing.
 		if ($call->flags->persist === false) {
-			$this->lastSaveOutcome = 'unchanged';
-			if ($this->previewing === true) {
-				$this->lastSaveOutcome = self::previewUpdateOutcome(prepared: $preparedObject->getObject(), stored: $oldObjectData);
-			}
-
+			$this->recordUnpersistedOutcome(prepared: $preparedObject, stored: $oldObjectData);
 			return $preparedObject;
 		}
 
@@ -3565,6 +3606,40 @@ class SaveObject implements SaveObjectInterface {
 
 		return $updatedObject;
 	}//end handleObjectUpdate()
+
+	/**
+	 * A copy of an object whose data array is copied too, so later changes
+	 * to the original cannot reach it through a shared reference.
+	 *
+	 * @param ObjectEntity $object The object as stored.
+	 *
+	 * @return ObjectEntity The snapshot.
+	 */
+	private static function snapshotOf(ObjectEntity $object): ObjectEntity {
+		$data = $object->getObject();
+		$snapshot = clone $object;
+		$snapshot->setObject($data);
+
+		return $snapshot;
+	}//end snapshotOf()
+
+	/**
+	 * Record the outcome of an update that was not persisted.
+	 *
+	 * Nothing reached storage, so for a batching caller the row changed
+	 * nothing; a preview compares the prepared data with what is stored.
+	 *
+	 * @param ObjectEntity         $prepared The prepared object.
+	 * @param array<string, mixed> $stored   The stored data before the update.
+	 *
+	 * @return void
+	 */
+	private function recordUnpersistedOutcome(ObjectEntity $prepared, array $stored): void {
+		$this->lastSaveOutcome = 'unchanged';
+		if ($this->previewing === true) {
+			$this->lastSaveOutcome = self::previewUpdateOutcome(prepared: $prepared->getObject(), stored: $stored);
+		}
+	}//end recordUnpersistedOutcome()
 
 	/**
 	 * Refuse to modify a destroyed or transferred object.
@@ -3702,22 +3777,11 @@ class SaveObject implements SaveObjectInterface {
 
 		// If not persisting, return the prepared object. A dry run says what the write would have been.
 		if ($call->flags->persist === false) {
-			if ($this->previewing === true) {
-				$this->lastSaveOutcome = 'created';
-			}
-
-			return $preparedObject;
+			return $this->unsavedCreation(preparedObject: $preparedObject);
 		}
 
 		// Save the object to database FIRST (so it gets an ID).
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
-		$savedEntity = $this->unifiedObjectMapper->insert(
-			entity: $preparedObject,
-			register: $call->register,
-			schema: $call->schema,
-			failIfExists: $call->flags->failIfExists
-		);
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
+		$savedEntity = $this->insertCreated(call: $call, preparedObject: $preparedObject);
 
 		// Capture the MAPPER's verdict for this row NOW: file-property processing
 		// and inverse-relation maintenance below write OTHER objects, after which
@@ -3733,13 +3797,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
 
-		// Bidirectional relations. Skipped in silent mode (cascaded sub-objects):
-		// the parent handles the relationship, and cascadeSingleObject already set
-		// the inversedBy property before saving.
-		if ($call->flags->silent === false) {
-			$this->inverseRelations()->update(saved: $savedEntity, write: new InverseRelationWrite(register: $call->register, schema: $call->schema));
-			\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INVERSE-RELATIONS');
-		}
+		$this->updateInverseRelationsOfCreated(call: $call, savedEntity: $savedEntity);
 
 		// Published last, from the verdict captured right after THIS row's insert,
 		// so the cascade and inverse-relation saves above cannot be mistaken for it.
@@ -3750,6 +3808,67 @@ class SaveObject implements SaveObjectInterface {
 
 		return $savedEntity;
 	}//end handleObjectCreation()
+
+	/**
+	 * A create that is not persisted: the prepared object, and on a dry run the outcome it would have had.
+	 *
+	 * @param ObjectEntity $preparedObject The prepared, unsaved object.
+	 *
+	 * @return ObjectEntity The same object.
+	 */
+	private function unsavedCreation(ObjectEntity $preparedObject): ObjectEntity {
+		if ($this->previewing === true) {
+			$this->lastSaveOutcome = 'created';
+		}
+
+		return $preparedObject;
+	}//end unsavedCreation()
+
+	/**
+	 * Insert a prepared new object.
+	 *
+	 * @param ObjectSaveCall $call           The save call.
+	 * @param ObjectEntity   $preparedObject The prepared object.
+	 *
+	 * @return ObjectEntity The inserted object, with its id.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
+	 */
+	private function insertCreated(ObjectSaveCall $call, ObjectEntity $preparedObject): ObjectEntity {
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
+		$savedEntity = $this->unifiedObjectMapper->insert(
+			entity: $preparedObject,
+			register: $call->register,
+			schema: $call->schema,
+			failIfExists: $call->flags->failIfExists
+		);
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
+
+		return $savedEntity;
+	}//end insertCreated()
+
+	/**
+	 * Maintain the bidirectional relations of a created object.
+	 *
+	 * Skipped in silent mode (cascaded sub-objects): the parent handles the
+	 * relationship, and cascadeSingleObject already set the inversedBy property
+	 * before saving.
+	 *
+	 * @param ObjectSaveCall $call        The save call.
+	 * @param ObjectEntity   $savedEntity The created object.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
+	 */
+	private function updateInverseRelationsOfCreated(ObjectSaveCall $call, ObjectEntity $savedEntity): void {
+		if ($call->flags->silent === true) {
+			return;
+		}
+
+		$this->inverseRelations()->update(saved: $savedEntity, write: new InverseRelationWrite(register: $call->register, schema: $call->schema));
+		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INVERSE-RELATIONS');
+	}//end updateInverseRelationsOfCreated()
 
 	/**
 	 * A new object entity for a create, prepared and with its archival metadata, not yet persisted.
@@ -4035,12 +4154,12 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
 	private function applyNewObjectOrganisation(ObjectEntity $objectEntity, ?string $trusted): void {
-		if ($trusted !== null && $trusted !== '') {
+		if ((string) $trusted !== '') {
 			$objectEntity->setOrganisation($trusted);
 			return;
 		}
 
-		if ($objectEntity->getOrganisation() === null || $objectEntity->getOrganisation() === '') {
+		if ((string) $objectEntity->getOrganisation() === '') {
 			$objectEntity->setOrganisation($this->tenancy->organisationService->getOrganisationForNewEntity());
 		}
 	}//end applyNewObjectOrganisation()
@@ -4362,6 +4481,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
+	#[\Override]
 	public function getSlugHandler(): ObjectSlugHandler {
 		return $this->slugHandler;
 	}//end getSlugHandler()
@@ -4855,6 +4975,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[\Override]
 	public function clearReferenceValidationCache(): void {
 		$this->referenceExistence()->forget();
 	}//end clearReferenceValidationCache()
@@ -4923,6 +5044,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[\Override]
 	public function saveObjectsStreaming(StreamingSave $save): BatchOperationStatus {
 		$status = ($save->status ?? new BatchOperationStatus());
 		$status->start();
@@ -5007,7 +5129,11 @@ class SaveObject implements SaveObjectInterface {
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->previewing = $run->dryRun;
 		try {
-			return $this->saveObject(data: $data, options: new ObjectSaveOptions(target: $target), persist: $run->dryRun === false);
+			return $this->saveObject(
+				data: $data,
+				options: new ObjectSaveOptions(target: $target),
+				guards: new ObjectSaveGuards(persist: $run->dryRun === false)
+			);
 		} finally {
 			$this->previewing = false;
 		}
@@ -5141,18 +5267,9 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function prepareCascadeData(CascadeRun $run, Schema $schema): array {
 		$objectEntity = $run->parent;
-		$data = $run->data;
 		// Sanitize empty strings after validation but before cascading operations.
 		// This prevents empty values from causing issues in downstream processing.
-		try {
-			$data = $this->emptyValues()->sanitize(data: $data, schema: $schema);
-		} catch (Exception $e) {
-			// CRITICAL FIX: Sanitization failures indicate serious data problems - don't suppress!
-			$part1 = 'Object data sanitization failed: ' . $e->getMessage();
-			$part2 = '. This indicates invalid or corrupted object data that cannot be processed safely.';
-			$errorMessage = $part1 . $part2;
-			throw new Exception($errorMessage, 0, $e);
-		}
+		$data = $this->sanitizedForCascade(data: $run->data, schema: $schema);
 
 		// An image is stored in its object form, whichever form it was sent in.
 		$data = (new ImageObjectForm())->apply(data: $data, properties: $schema->getProperties());
@@ -5186,14 +5303,7 @@ class SaveObject implements SaveObjectInterface {
 			context: DefaultValueContext::ofSave(objectEntity: $objectEntity, data: $data)
 		);
 
-		// Evaluate computed fields with evaluateOn: 'save'.
-		// This computes values from Twig expressions and stores them in the object data.
-		if ($this->properties->computedFieldHandler->hasComputedProperties($schema) === true) {
-			$data = $this->properties->computedFieldHandler->evaluateComputedFields(
-				data: $data,
-				pass: new ComputedPass(schema: $schema, evaluateOn: 'save')
-			);
-		}
+		$data = $this->computedOnSave(data: $data, schema: $schema);
 
 		// Encrypt properties flagged `x-openregister-encrypted: true` (field-level-
 		// object-encryption). This is the LAST step before the entity is persisted —
@@ -5209,6 +5319,48 @@ class SaveObject implements SaveObjectInterface {
 
 		return $data;
 	}//end prepareCascadeData()
+
+	/**
+	 * The object data with empty values sanitized, before any cascading.
+	 *
+	 * @param array  $data   The object data.
+	 * @param Schema $schema The schema of the object.
+	 *
+	 * @return array The sanitized data.
+	 *
+	 * @throws Exception When sanitization fails: that means invalid data, never suppressed.
+	 */
+	private function sanitizedForCascade(array $data, Schema $schema): array {
+		try {
+			return $this->emptyValues()->sanitize(data: $data, schema: $schema);
+		} catch (Exception $e) {
+			// CRITICAL FIX: Sanitization failures indicate serious data problems - don't suppress!
+			$part1 = 'Object data sanitization failed: ' . $e->getMessage();
+			$part2 = '. This indicates invalid or corrupted object data that cannot be processed safely.';
+			throw new Exception($part1 . $part2, 0, $e);
+		}
+	}//end sanitizedForCascade()
+
+	/**
+	 * The object data with its computed fields of evaluateOn 'save' evaluated.
+	 *
+	 * Computes values from Twig expressions and stores them in the object data.
+	 *
+	 * @param array  $data   The object data.
+	 * @param Schema $schema The schema of the object.
+	 *
+	 * @return array The data with its computed fields.
+	 */
+	private function computedOnSave(array $data, Schema $schema): array {
+		if ($this->properties->computedFieldHandler->hasComputedProperties($schema) === false) {
+			return $data;
+		}
+
+		return $this->properties->computedFieldHandler->evaluateComputedFields(
+			data: $data,
+			pass: new ComputedPass(schema: $schema, evaluateOn: 'save')
+		);
+	}//end computedOnSave()
 
 	/**
 	 * Pre-populate the name cache with the parent object's name before cascading.
@@ -5360,6 +5512,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function updateObject(
 		StoredObjectUpdate $update,
 		ObjectUpdateOptions $options = new ObjectUpdateOptions(),

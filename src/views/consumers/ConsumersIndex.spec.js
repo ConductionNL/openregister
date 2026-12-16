@@ -26,12 +26,21 @@ jest.mock('@nextcloud/vue', () => {
 	const { h } = require('vue')
 	return {
 		__esModule: true,
-		NcAppContent: { name: 'NcAppContent', render() { return h('div', this.$slots.default?.()) } },
+		NcAppContent: {
+			name: 'NcAppContent',
+			render() {
+				return h('div', this.$slots.default?.())
+			},
+		},
 		NcButton: {
 			name: 'NcButton',
 			emits: ['click'],
 			render() {
-				return h('button', { onClick: () => this.$emit('click') }, this.$slots.default?.())
+				return h(
+					'button',
+					{ onClick: () => this.$emit('click') },
+					this.$slots.default?.(),
+				)
 			},
 		},
 	}
@@ -44,10 +53,24 @@ jest.mock('@conduction/nextcloud-vue', () => {
 			name: 'CnDataTable',
 			props: { columns: Array, rows: Array },
 			render() {
-				return h('table', this.rows.map((row) => h('tr', { 'data-row': row.id }, [
-					...this.columns.map((column) => h('td', this.$slots[`column-${column.key}`] ? this.$slots[`column-${column.key}`]({ row }) : row[column.key])),
-					h('td', this.$slots['row-actions']({ row })),
-				])))
+				return h(
+					'table',
+					this.rows.map((row) =>
+						h('tr', { 'data-row': row.id }, [
+							...this.columns.map((column) =>
+								h(
+									'td',
+									this.$slots[`column-${column.key}`]
+										? this.$slots[`column-${column.key}`]({
+												row,
+											})
+										: row[column.key],
+								),
+							),
+							h('td', this.$slots['row-actions']({ row })),
+						]),
+					),
+				)
 			},
 		},
 	}
@@ -60,7 +83,9 @@ jest.mock('../ListTableStates.vue', () => {
 			name: 'ListTableStates',
 			props: { loading: Boolean, empty: Boolean, emptyName: String },
 			render() {
-				return this.empty ? h('p', { class: 'empty' }, this.emptyName) : h('div', this.$slots.default?.())
+				return this.empty
+					? h('p', { class: 'empty' }, this.emptyName)
+					: h('div', this.$slots.default?.())
 			},
 		},
 	}
@@ -74,14 +99,28 @@ jest.mock('../../modals/consumers/ConsumerGrantModal.vue', () => {
 			props: { consumer: Object },
 			emits: ['close', 'saved'],
 			render() {
-				return h('div', { class: 'grant-modal', 'data-consumer': this.consumer.id })
+				return h('div', {
+					class: 'grant-modal',
+					'data-consumer': this.consumer.id,
+				})
 			},
 		},
 	}
 })
 
 const consumers = [
-	{ id: 1, name: 'Supplier', userId: 'supplier', authorizationConfiguration: { grant: { verbs: ['read', 'update'], schemas: ['case'], expiresAt: '2027-03-01T23:59:59+00:00' } } },
+	{
+		id: 1,
+		name: 'Supplier',
+		userId: 'supplier',
+		authorizationConfiguration: {
+			grant: {
+				verbs: ['read', 'update'],
+				schemas: ['case'],
+				expiresAt: '2027-03-01T23:59:59+00:00',
+			},
+		},
+	},
 	{ id: 2, name: 'Legacy', userId: 'legacy', authorizationConfiguration: [] },
 ]
 
@@ -103,9 +142,13 @@ describe('ConsumersIndex', () => {
 	it('lists each consumer with its grant and end date', async () => {
 		const wrapper = await mountList()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/consumers')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/consumers',
+		)
 		expect(wrapper.find('[data-grant="1"]').text()).toBe('read, update · case')
-		expect(wrapper.find('[data-row="1"]').text()).toContain(new Date('2027-03-01T23:59:59+00:00').toLocaleDateString())
+		expect(wrapper.find('[data-row="1"]').text()).toContain(
+			new Date('2027-03-01T23:59:59+00:00').toLocaleDateString(),
+		)
 		expect(wrapper.find('[data-grant="2"]').text()).toBe('—')
 	})
 
@@ -122,7 +165,9 @@ describe('ConsumersIndex', () => {
 		await wrapper.find('[data-edit="1"]').trigger('click')
 		expect(wrapper.find('.grant-modal').attributes('data-consumer')).toBe('1')
 
-		wrapper.findComponent({ name: 'ConsumerGrantModal' }).vm.$emit('saved', 'Grant saved')
+		wrapper
+			.findComponent({ name: 'ConsumerGrantModal' })
+			.vm.$emit('saved', 'Grant saved')
 		await flushPromises()
 
 		expect(wrapper.find('.grant-modal').exists()).toBe(false)

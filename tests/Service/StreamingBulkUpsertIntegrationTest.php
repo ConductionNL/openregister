@@ -28,6 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -159,12 +162,9 @@ class StreamingBulkUpsertIntegrationTest extends TestCase {
 		// referencing the same target reuses the cached verdict
 		// (cache hit).
 		$target = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->targetSchema,
-			['title' => 'Single target'],
-			null,
-			false,
-			false
+			data: ['title' => 'Single target'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->targetSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		$rows = [];
@@ -203,12 +203,9 @@ class StreamingBulkUpsertIntegrationTest extends TestCase {
 		// target UUID. The valid rows MUST be persisted; the broken
 		// rows MUST be reported on the failed list.
 		$target = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->targetSchema,
-			['title' => 'Valid target'],
-			null,
-			false,
-			false
+			data: ['title' => 'Valid target'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->targetSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		$rows = [

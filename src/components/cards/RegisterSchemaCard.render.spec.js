@@ -25,7 +25,10 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one, many) => many,
 }))
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnFormDialog: {} }))
 jest.mock('../../store/store.js', () => ({
 	configurationStore: { configurationList: [] },
@@ -59,7 +62,15 @@ function mockLibrary() {
 	const slotted = (name, tag) => ({
 		name,
 		inheritAttrs: false,
-		props: ['disabled', 'title', 'variant', 'primary', 'menuName', 'closeAfterClick', 'ariaLabel'],
+		props: [
+			'disabled',
+			'title',
+			'variant',
+			'primary',
+			'menuName',
+			'closeAfterClick',
+			'ariaLabel',
+		],
 		emits: ['click'],
 		render() {
 			return h(
@@ -83,24 +94,78 @@ function mockLibrary() {
 	}
 }
 
-jest.mock('vue-material-design-icons/Api.vue', () => ({ name: 'ApiIcon', render: () => null }))
-jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({ name: 'CheckCircleIcon', render: () => null }))
-jest.mock('vue-material-design-icons/ChevronDown.vue', () => ({ name: 'ChevronDownIcon', render: () => null }))
-jest.mock('vue-material-design-icons/ChevronUp.vue', () => ({ name: 'ChevronUpIcon', render: () => null }))
-jest.mock('vue-material-design-icons/CloudUploadOutline.vue', () => ({ name: 'CloudUploadOutlineIcon', render: () => null }))
-jest.mock('vue-material-design-icons/CogOutline.vue', () => ({ name: 'CogOutlineIcon', render: () => null }))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({ name: 'DatabaseOutlineIcon', render: () => null }))
-jest.mock('vue-material-design-icons/DeleteOutline.vue', () => ({ name: 'DeleteOutlineIcon', render: () => null }))
-jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({ name: 'DotsHorizontalIcon', render: () => null }))
-jest.mock('vue-material-design-icons/Download.vue', () => ({ name: 'DownloadIcon', render: () => null }))
-jest.mock('vue-material-design-icons/Export.vue', () => ({ name: 'ExportIcon', render: () => null }))
-jest.mock('vue-material-design-icons/FileTreeOutline.vue', () => ({ name: 'FileTreeOutlineIcon', render: () => null }))
-jest.mock('vue-material-design-icons/InformationOutline.vue', () => ({ name: 'InformationOutlineIcon', render: () => null }))
-jest.mock('vue-material-design-icons/Pencil.vue', () => ({ name: 'PencilIcon', render: () => null }))
-jest.mock('vue-material-design-icons/Sync.vue', () => ({ name: 'SyncIcon', render: () => null }))
-jest.mock('vue-material-design-icons/Table.vue', () => ({ name: 'TableIcon', render: () => null }))
-jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({ name: 'TrashCanOutlineIcon', render: () => null }))
-jest.mock('vue-material-design-icons/Upload.vue', () => ({ name: 'UploadIcon', render: () => null }))
+jest.mock('vue-material-design-icons/Api.vue', () => ({
+	name: 'ApiIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({
+	name: 'CheckCircleIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/ChevronDown.vue', () => ({
+	name: 'ChevronDownIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/ChevronUp.vue', () => ({
+	name: 'ChevronUpIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/CloudUploadOutline.vue', () => ({
+	name: 'CloudUploadOutlineIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/CogOutline.vue', () => ({
+	name: 'CogOutlineIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({
+	name: 'DatabaseOutlineIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/DeleteOutline.vue', () => ({
+	name: 'DeleteOutlineIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/DotsHorizontal.vue', () => ({
+	name: 'DotsHorizontalIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	name: 'DownloadIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Export.vue', () => ({
+	name: 'ExportIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/FileTreeOutline.vue', () => ({
+	name: 'FileTreeOutlineIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/InformationOutline.vue', () => ({
+	name: 'InformationOutlineIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	name: 'PencilIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Sync.vue', () => ({
+	name: 'SyncIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Table.vue', () => ({
+	name: 'TableIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	name: 'TrashCanOutlineIcon',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Upload.vue', () => ({
+	name: 'UploadIcon',
+	render: () => null,
+}))
 
 const push = jest.fn()
 
@@ -143,7 +208,12 @@ function action(wrapper, label) {
  * @return {object} The schema
  */
 function schemaRow(id, extra = {}) {
-	return { id, title: `Schema ${id}`, stats: { objects: { total: 0, deleted: 0 } }, ...extra }
+	return {
+		id,
+		title: `Schema ${id}`,
+		stats: { objects: { total: 0, deleted: 0 } },
+		...extra,
+	}
 }
 
 beforeEach(() => {
@@ -169,7 +239,9 @@ describe('managing configuration', () => {
 	})
 
 	it('treats a configuration with isLocal false as external', () => {
-		configurationStore.configurationList = [{ title: 'C', isLocal: false, registers: [7] }]
+		configurationStore.configurationList = [
+			{ title: 'C', isLocal: false, registers: [7] },
+		]
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register')
 		expect(wrapper.classes()).toContain('registerSchemaCard--managed')
 	})
@@ -198,7 +270,9 @@ describe('managing configuration', () => {
 	})
 
 	it('shows no badge for an item without an id', () => {
-		configurationStore.configurationList = [{ title: 'X', sourceType: 'url', registers: [undefined] }]
+		configurationStore.configurationList = [
+			{ title: 'X', sourceType: 'url', registers: [undefined] },
+		]
 		const wrapper = mountCard({ title: 'New', schemas: [] }, 'register')
 		expect(wrapper.find('.managedBadge').exists()).toBe(false)
 	})
@@ -229,7 +303,10 @@ describe('register card', () => {
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas }, 'register')
 
 		expect(wrapper.vm.displayedItems).toEqual(schemas)
-		expect(mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register').vm.displayedItems).toEqual([])
+		expect(
+			mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register').vm
+				.displayedItems,
+		).toEqual([])
 	})
 
 	it('says so when the register has no schemas', () => {
@@ -248,15 +325,22 @@ describe('register card', () => {
 		const rows = wrapper.findAll('.schemaNameCell')
 		expect(rows[0].findComponent({ name: 'TableIcon' }).exists()).toBe(true)
 		expect(rows[1].findComponent({ name: 'TableIcon' }).exists()).toBe(false)
-		expect(rows[1].findComponent({ name: 'DatabaseOutlineIcon' }).exists()).toBe(true)
+		expect(rows[1].findComponent({ name: 'DatabaseOutlineIcon' }).exists()).toBe(
+			true,
+		)
 		expect(rows[2].findComponent({ name: 'TableIcon' }).exists()).toBe(false)
 	})
 
 	it('disables delete while the register holds objects', () => {
-		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [], stats: { total: 3 } }, 'register')
+		const wrapper = mountCard(
+			{ id: 7, title: 'Reg', schemas: [], stats: { total: 3 } },
+			'register',
+		)
 		const del = action(wrapper, 'Delete')
 		expect(del.attributes('disabled')).toBeDefined()
-		expect(del.attributes('title')).toBe('Cannot delete: objects are still attached')
+		expect(del.attributes('title')).toBe(
+			'Cannot delete: objects are still attached',
+		)
 	})
 
 	it('opens its own edit dialog and refreshes after a save', async () => {
@@ -273,7 +357,9 @@ describe('register card', () => {
 
 		dialog.vm.$emit('close')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'EditRegisterFormDialog' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'EditRegisterFormDialog' }).exists(),
+		).toBe(false)
 	})
 
 	it('selects the register before opening the delete dialog', async () => {
@@ -286,14 +372,19 @@ describe('register card', () => {
 
 	it('routes to the register detail page', () => {
 		// The card is mounted without a router, so the handler runs on a bare context.
-		RegisterSchemaCard.methods.viewRegisterDetails.call({ item: { id: 7, title: 'Reg' }, $router: { push } })
+		RegisterSchemaCard.methods.viewRegisterDetails.call({
+			item: { id: 7, title: 'Reg' },
+			$router: { push },
+		})
 		expect(registerStore.setRegisterItem).toHaveBeenCalledWith({ id: 7 })
 		expect(push).toHaveBeenCalledWith('/registers/7')
 	})
 
 	it('offers the register-only actions', () => {
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register')
-		const labels = wrapper.findAll('button.NcActionButton').map((b) => b.text().trim())
+		const labels = wrapper
+			.findAll('button.NcActionButton')
+			.map((b) => b.text().trim())
 		expect(labels).toEqual([
 			'Edit',
 			'Publish OAS',
@@ -326,7 +417,9 @@ describe('register card', () => {
 		const wrapper = mountCard({ id: 7, title: 'Reg', schemas: [] }, 'register')
 		await action(wrapper, 'Download API specification').trigger('click')
 		await flushPromises()
-		expect(showError).toHaveBeenCalledWith('Failed to download API specification')
+		expect(showError).toHaveBeenCalledWith(
+			'Failed to download API specification',
+		)
 		spy.mockRestore()
 	})
 })
@@ -345,7 +438,9 @@ describe('schema card', () => {
 			},
 		}
 		const wrapper = mountCard(item, 'schema')
-		const rows = wrapper.findAll('tbody tr').map((r) => r.findAll('td').map((td) => td.text()))
+		const rows = wrapper
+			.findAll('tbody tr')
+			.map((r) => r.findAll('td').map((td) => td.text()))
 		expect(rows).toEqual([
 			['d', 'number'],
 			['b (required)', 'integer'],
@@ -368,15 +463,33 @@ describe('schema card', () => {
 		}
 		const wrapper = mountCard(item, 'schema')
 
-		expect(Object.keys(wrapper.vm.sortedProperties)).toEqual(['x', 'v', 'z', 'y', 'w'])
-		expect(Object.keys(wrapper.vm.displayedItems)).toEqual(['x', 'v', 'z', 'y', 'w'])
+		expect(Object.keys(wrapper.vm.sortedProperties)).toEqual([
+			'x',
+			'v',
+			'z',
+			'y',
+			'w',
+		])
+		expect(Object.keys(wrapper.vm.displayedItems)).toEqual([
+			'x',
+			'v',
+			'z',
+			'y',
+			'w',
+		])
 	})
 
 	it('counts only the objects that are not soft-deleted, and none without stats', () => {
 		const wrapper = mountCard({ id: 5, title: 'S', properties: {} }, 'schema')
 
-		expect(wrapper.vm.getSchemaObjectCount({ stats: { objects: { total: 5, deleted: 2 } } })).toBe(3)
-		expect(wrapper.vm.getSchemaObjectCount({ stats: { objects: { deleted: 2 } } })).toBe(-2)
+		expect(
+			wrapper.vm.getSchemaObjectCount({
+				stats: { objects: { total: 5, deleted: 2 } },
+			}),
+		).toBe(3)
+		expect(
+			wrapper.vm.getSchemaObjectCount({ stats: { objects: { deleted: 2 } } }),
+		).toBe(-2)
 		expect(wrapper.vm.getSchemaObjectCount({ stats: { objects: {} } })).toBe(0)
 		expect(wrapper.vm.getSchemaObjectCount({ stats: {} })).toBe(0)
 		expect(wrapper.vm.getSchemaObjectCount({})).toBe(0)
@@ -402,17 +515,28 @@ describe('schema card', () => {
 
 	it('shows extended and in-use pills and disables delete while objects exist', () => {
 		const wrapper = mountCard(
-			{ id: 5, title: 'S', extend: 'base', properties: {}, stats: { objects: { total: 2 } } },
+			{
+				id: 5,
+				title: 'S',
+				extend: 'base',
+				properties: {},
+				stats: { objects: { total: 2 } },
+			},
 			'schema',
 		)
 		expect(wrapper.classes()).toContain('registerSchemaCard--in-use')
-		expect(wrapper.findAll('.statusPill').map((p) => p.text())).toEqual(['Extended', 'In use'])
+		expect(wrapper.findAll('.statusPill').map((p) => p.text())).toEqual([
+			'Extended',
+			'In use',
+		])
 		expect(action(wrapper, 'Delete').attributes('disabled')).toBeDefined()
 	})
 
 	it('offers no register-only actions', () => {
 		const wrapper = mountCard({ id: 5, title: 'S', properties: {} }, 'schema')
-		const labels = wrapper.findAll('button.NcActionButton').map((b) => b.text().trim())
+		const labels = wrapper
+			.findAll('button.NcActionButton')
+			.map((b) => b.text().trim())
 		expect(labels).toEqual(['Edit', 'Delete'])
 	})
 
@@ -422,7 +546,9 @@ describe('schema card', () => {
 		await action(wrapper, 'Edit').trigger('click')
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith(item)
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editSchema')
-		expect(wrapper.findComponent({ name: 'EditRegisterFormDialog' }).exists()).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'EditRegisterFormDialog' }).exists(),
+		).toBe(false)
 	})
 
 	it('selects the schema before opening the delete dialog', async () => {
@@ -436,26 +562,39 @@ describe('schema card', () => {
 
 describe('description', () => {
 	it('toggles an existing description by click and keyboard', async () => {
-		const wrapper = mountCard({ id: 5, title: 'S', description: 'Long text', properties: {} }, 'schema')
+		const wrapper = mountCard(
+			{ id: 5, title: 'S', description: 'Long text', properties: {} },
+			'schema',
+		)
 		const text = wrapper.find('.registerDescription')
 		const toggle = text.element.parentElement
 		expect(text.classes()).not.toContain('registerDescription--expanded')
 
 		await toggle.dispatchEvent(new Event('click'))
 		await flushPromises()
-		expect(wrapper.find('.registerDescription').classes()).toContain('registerDescription--expanded')
-
-		await wrapper.find('.registerDescription').element.parentElement.dispatchEvent(
-			new KeyboardEvent('keydown', { key: 'Enter' }),
+		expect(wrapper.find('.registerDescription').classes()).toContain(
+			'registerDescription--expanded',
 		)
-		await flushPromises()
-		expect(wrapper.find('.registerDescription').classes()).not.toContain('registerDescription--expanded')
 
-		await wrapper.find('.registerDescription').element.parentElement.dispatchEvent(
-			new KeyboardEvent('keydown', { key: ' ' }),
-		)
+		await wrapper
+			.find('.registerDescription')
+			.element.parentElement.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'Enter' }),
+			)
 		await flushPromises()
-		expect(wrapper.find('.registerDescription').classes()).toContain('registerDescription--expanded')
+		expect(wrapper.find('.registerDescription').classes()).not.toContain(
+			'registerDescription--expanded',
+		)
+
+		await wrapper
+			.find('.registerDescription')
+			.element.parentElement.dispatchEvent(
+				new KeyboardEvent('keydown', { key: ' ' }),
+			)
+		await flushPromises()
+		expect(wrapper.find('.registerDescription').classes()).toContain(
+			'registerDescription--expanded',
+		)
 	})
 
 	it('shows a placeholder and does not expand without a description', async () => {
@@ -464,10 +603,16 @@ describe('description', () => {
 		expect(text.text()).toBe('No description found')
 		expect(text.classes()).toContain('registerDescription--empty')
 		await text.element.parentElement.dispatchEvent(new Event('click'))
-		await text.element.parentElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
-		await text.element.parentElement.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }))
+		await text.element.parentElement.dispatchEvent(
+			new KeyboardEvent('keydown', { key: 'Enter' }),
+		)
+		await text.element.parentElement.dispatchEvent(
+			new KeyboardEvent('keydown', { key: ' ' }),
+		)
 		await flushPromises()
-		expect(wrapper.find('.registerDescription').classes()).not.toContain('registerDescription--expanded')
+		expect(wrapper.find('.registerDescription').classes()).not.toContain(
+			'registerDescription--expanded',
+		)
 	})
 })
 
@@ -490,7 +635,9 @@ describe('schema row menus on demand', () => {
 		const wrapper = mountRows()
 		// No action menu yet: the header and each row have a stand-in.
 		expect(wrapper.findAll('.NcActions')).toHaveLength(0)
-		const triggers = wrapper.findAll('.tableColumnActions button.rowActionsTrigger')
+		const triggers = wrapper.findAll(
+			'.tableColumnActions button.rowActionsTrigger',
+		)
 		expect(triggers).toHaveLength(3)
 		expect(triggers[0].attributes('aria-label')).toBe('Actions')
 		expect(triggers[0].attributes('aria-haspopup')).toBe('menu')
@@ -502,7 +649,9 @@ describe('schema row menus on demand', () => {
 
 	it('draws the header menu as a primary stand-in until the card is pointed at', async () => {
 		const wrapper = mountRows()
-		const standIn = wrapper.find('.cardHeaderTitleRow .headerActionsStandIn button')
+		const standIn = wrapper.find(
+			'.cardHeaderTitleRow .headerActionsStandIn button',
+		)
 		expect(standIn.exists()).toBe(true)
 		expect(standIn.classes()).toContain('NcButton')
 		expect(standIn.text()).toBe('Actions')
@@ -516,7 +665,10 @@ describe('schema row menus on demand', () => {
 
 	it('draws a schema card header stand-in too', async () => {
 		const wrapper = mount(RegisterSchemaCard, {
-			props: { item: { id: 3, title: 'Schema', properties: {} }, type: 'schema' },
+			props: {
+				item: { id: 3, title: 'Schema', properties: {} },
+				type: 'schema',
+			},
 		})
 		expect(wrapper.find('.headerActionsStandIn').exists()).toBe(true)
 		expect(wrapper.findAll('.NcActions')).toHaveLength(0)
@@ -531,7 +683,9 @@ describe('schema row menus on demand', () => {
 			standIn.element.focus()
 			await flushPromises()
 
-			const menuTrigger = wrapper.find('.cardHeaderTitleRow .NcActions button').element
+			const menuTrigger = wrapper.find(
+				'.cardHeaderTitleRow .NcActions button',
+			).element
 			expect(wrapper.find('.headerActionsStandIn').exists()).toBe(false)
 			expect(document.activeElement).toBe(menuTrigger)
 		} finally {
@@ -539,14 +693,16 @@ describe('schema row menus on demand', () => {
 		}
 	})
 
-	it('moves keyboard focus from a row stand-in to that row\'s menu trigger', async () => {
+	it("moves keyboard focus from a row stand-in to that row's menu trigger", async () => {
 		const wrapper = mountRows({ attachTo: document.body })
 		try {
 			wrapper.findAll('.rowActionsTrigger')[2].element.focus()
 			await flushPromises()
 
 			const cell = wrapper.findAll('.tableColumnActions')[2]
-			expect(document.activeElement).toBe(cell.find('.NcActions button').element)
+			expect(document.activeElement).toBe(
+				cell.find('.NcActions button').element,
+			)
 		} finally {
 			wrapper.unmount()
 		}

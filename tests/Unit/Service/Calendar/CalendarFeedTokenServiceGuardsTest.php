@@ -37,6 +37,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService
  * @uses   \OCA\OpenRegister\Db\CalendarFeedToken
  * @uses \OCA\OpenRegister\Service\Calendar\FeedTokenMint
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CalendarFeedTokenServiceGuardsTest extends TestCase
 {

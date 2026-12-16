@@ -143,6 +143,7 @@ class ConnectionReporter implements ConnectionReporterInterface {
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
+	#[\Override]
 	public function report(string $key, string $status, string $message = ''): bool {
 		return $this->reportStatus(report: new ConnectionStatusReport(key: $key, status: $status, message: $message));
 	}//end report()
@@ -247,6 +248,7 @@ class ConnectionReporter implements ConnectionReporterInterface {
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
+	#[\Override]
 	public function reportLlmProviders(mixed $chatProvider, mixed $embeddingProvider): bool {
 		$chat      = $this->chosenProvider(value: $chatProvider);
 		$embedding = $this->chosenProvider(value: $embeddingProvider);
@@ -314,6 +316,7 @@ class ConnectionReporter implements ConnectionReporterInterface {
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
+	#[\Override]
 	public function refreshFromSave(array $savedKeys): array {
 		$eventClass = $this->resolveEventClass(eventClass: self::REFRESH_EVENT);
 		if ($eventClass === null) {

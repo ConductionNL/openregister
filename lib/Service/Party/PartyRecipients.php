@@ -26,8 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Party;
 
-use OCA\OpenRegister\Db\ContactLink;
-use OCA\OpenRegister\Db\ContactLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPartyLinksInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\PartyRecipientsInterface;
 
@@ -41,12 +41,12 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContactLinkMapperInterface $links      The link rows, for the parties on an object.
+	 * @param ObjectPartyLinksInterface  $links      The link rows, for the parties on an object.
 	 * @param PartyServiceInterface      $parties    The party records and their addresses.
 	 * @param PartySendRefusalInterface  $indicators The indicator that may refuse a send.
 	 */
 	public function __construct(
-		private readonly ContactLinkMapperInterface $links,
+		private readonly ObjectPartyLinksInterface $links,
 		private readonly PartyServiceInterface $parties,
 		private readonly PartySendRefusalInterface $indicators,
 	) {
@@ -65,6 +65,7 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function recipientsForObject(string $objectUuid, ?string $role = null): array {
 		$recipients = [];
 		foreach ($this->linksInRole(objectUuid: $objectUuid, role: $role) as $link) {
@@ -83,7 +84,7 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	 * @param string      $objectUuid The object.
 	 * @param string|null $role       Only the parties in this role, or null for all of them.
 	 *
-	 * @return array<int, ContactLink> The links, in the order the mapper returned them.
+	 * @return array<int, ContactLinkInterface> The links, in the order the mapper returned them.
 	 */
 	private function linksInRole(string $objectUuid, ?string $role): array {
 		$links = [];
@@ -101,12 +102,12 @@ final class PartyRecipients implements PartyRecipientsInterface {
 	/**
 	 * One link's recipient, or null when the link names no party.
 	 *
-	 * @param ContactLink $link The link.
+	 * @param ContactLinkInterface $link The link.
 	 *
 	 * @return array<string, string|false|null>|null The recipient: party, role, displayName, address, refusedBy,
 	 *                                             and addressVerified false for an address marked unverified.
 	 */
-	private function recipientOf(ContactLink $link): ?array {
+	private function recipientOf(ContactLinkInterface $link): ?array {
 		$partyUuid = (string)($link->getPartyUuid() ?? '');
 		if ($partyUuid === '') {
 			return null;

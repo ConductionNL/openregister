@@ -121,6 +121,7 @@ class CorrectionService implements CorrectionServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function correct(CorrectionTarget $target, array $values, ?string $reason): array {
 		$user = $this->correctingUser();
 

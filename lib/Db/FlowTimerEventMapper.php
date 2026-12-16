@@ -61,6 +61,7 @@ class FlowTimerEventMapper extends QBMapper implements FlowTimerEventMapperInter
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-suspended-deadline-holds-elapsed-time-not-a-moment
 	 */
+	#[\Override]
 	public function insert(Entity $entity): FlowTimerEvent {
 		if ($entity instanceof FlowTimerEvent === false) {
 			throw new InvalidArgumentException('FlowTimerEventMapper persists FlowTimerEvent entities only.');
@@ -95,6 +96,7 @@ class FlowTimerEventMapper extends QBMapper implements FlowTimerEventMapperInter
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-suspended-deadline-holds-elapsed-time-not-a-moment
 	 */
+	#[\Override]
 	public function update(Entity $entity): FlowTimerEvent {
 		throw new LogicException('The timer history is append-only; event ' . (string)$entity->getId() . ' cannot be updated.');
 	}//end update()
@@ -110,6 +112,7 @@ class FlowTimerEventMapper extends QBMapper implements FlowTimerEventMapperInter
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-suspended-deadline-holds-elapsed-time-not-a-moment
 	 */
+	#[\Override]
 	public function delete(Entity $entity): FlowTimerEvent {
 		throw new LogicException('The timer history is append-only; event ' . (string)$entity->getId() . ' cannot be deleted.');
 	}//end delete()
@@ -123,6 +126,7 @@ class FlowTimerEventMapper extends QBMapper implements FlowTimerEventMapperInter
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-suspended-deadline-holds-elapsed-time-not-a-moment
 	 */
+	#[\Override]
 	public function findByTimer(string $timerUuid): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'timer_uuid', value: $timerUuid));
 		$qb->orderBy('created', 'ASC')

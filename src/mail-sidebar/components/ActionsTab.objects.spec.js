@@ -88,14 +88,22 @@ describe('ActionsTab objects requests', () => {
 
 	it('searches with the term, five per kind, and keeps a bare array result', async () => {
 		serve([{ id: 'b' }])
-		const wrapper = mount(ActionsTab, { global: { stubs: { ConnectRow: true } } })
+		const wrapper = mount(ActionsTab, {
+			global: { stubs: { ConnectRow: true } },
+		})
 		await flushPromises()
 		axios.get.mockClear()
 
 		await wrapper.vm.searchAll('acme')
 
 		expect(objectCalls()).toEqual([
-			[OBJECTS, { params: { _search: 'acme', _limit: 5, _extend: 'status' }, timeout: 10000 }],
+			[
+				OBJECTS,
+				{
+					params: { _search: 'acme', _limit: 5, _extend: 'status' },
+					timeout: 10000,
+				},
+			],
 		])
 		expect(Object.keys(objectCalls()[0][1].params)).toEqual([
 			'_search',
@@ -108,7 +116,9 @@ describe('ActionsTab objects requests', () => {
 
 	it('posts a new object to the objects endpoint', async () => {
 		serve({ results: [] })
-		const wrapper = mount(ActionsTab, { global: { stubs: { ConnectRow: true } } })
+		const wrapper = mount(ActionsTab, {
+			global: { stubs: { ConnectRow: true } },
+		})
 		await flushPromises()
 		axios.post.mockRejectedValue(new Error('refused'))
 		jest.spyOn(console, 'error').mockImplementation(() => {})

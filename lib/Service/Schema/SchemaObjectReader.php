@@ -66,6 +66,7 @@ class SchemaObjectReader implements SchemaObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function canReadValues(): bool {
 		return true;
 	}//end canReadValues()
@@ -80,6 +81,7 @@ class SchemaObjectReader implements SchemaObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function storedValues(int $schemaId, string $property): array {
 		$registerId = $this->resolveRegisterId(schemaId: $schemaId);
 		if ($registerId === null) {
@@ -141,6 +143,7 @@ class SchemaObjectReader implements SchemaObjectReaderInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function resolveRegisterId(int $schemaId): ?int {
 		$explicit = $this->request->getParam('registerId');
 		if ($explicit !== null && is_numeric($explicit) === true) {
@@ -158,7 +161,7 @@ class SchemaObjectReader implements SchemaObjectReaderInterface {
 	 * @return int|null The register id, or null when none lists it.
 	 */
 	private function registerHolding(int $schemaId): ?int {
-		foreach ($this->catalog->registers()->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->catalog->registers()->findAll(_multitenancy: false) as $register) {
 			$schemas = array_map('strval', ($register->getSchemas() ?? []));
 			if (in_array((string)$schemaId, $schemas, true) === true) {
 				return (int)$register->getId();

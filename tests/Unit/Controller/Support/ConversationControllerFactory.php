@@ -39,7 +39,7 @@ final class ConversationControllerFactory {
 		\OCA\OpenRegister\Service\OrganisationService $organisationService,
 		\OCA\OpenRegister\Mcp\Service\ChatService $chatService,
 		\Psr\Log\LoggerInterface $logger,
-		string $userId,
+		?string $userId,
 	): array {
 		return [
 			$request,

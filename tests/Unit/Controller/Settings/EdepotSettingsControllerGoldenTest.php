@@ -52,6 +52,7 @@ use TypeError;
  * @uses \OCA\OpenRegister\Controller\Support\ConnectionReporting
  * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsDomain
  * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EdepotSettingsControllerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/edepot-settings-golden.json';

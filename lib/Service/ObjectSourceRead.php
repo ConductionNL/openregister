@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
 
 /**
  * What ObjectService passes between the steps of an object-source page read.
@@ -39,7 +39,7 @@ final class ObjectSourceRead {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectSourceProvider|null $provider The resolved provider, null when it is not registered.
+	 * @param ObjectSourceProviderInterface|null $provider The resolved provider, null when it is not registered.
 	 * @param Schema                    $schema   The sourced schema.
 	 * @param array                     $query    The search query in the provider contract shape.
 	 * @param array                     $config   The object-source config block.
@@ -47,7 +47,7 @@ final class ObjectSourceRead {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function __construct(
-		public readonly ?ObjectSourceProvider $provider,
+		public readonly ?ObjectSourceProviderInterface $provider,
 		public readonly Schema $schema,
 		public readonly array $query,
 		public readonly array $config,

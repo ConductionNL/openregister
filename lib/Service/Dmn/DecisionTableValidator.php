@@ -77,6 +77,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
 	 */
+	#[\Override]
 	public function validate(array $table): array {
 		$run = new TableValidationRun(table: $table);
 

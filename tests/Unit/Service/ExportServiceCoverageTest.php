@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -57,11 +59,16 @@ class ExportServiceCoverageTest extends TestCase {
 		$this->propertyRbacHandler = $this->createMock(PropertyRbacHandler::class);
 
 		$this->service = new ExportService(
-			$this->registerMapper,
-			$this->groupManager,
-			$this->objectService,
-			$this->cacheHandler,
-			$this->propertyRbacHandler);
+			new ExportServiceReaders(
+				$this->registerMapper,
+				$this->objectService,
+				$this->cacheHandler
+			),
+			new ExportServiceAccess(
+				$this->groupManager,
+				$this->propertyRbacHandler
+			)
+		);
 	}
 
 	private function invokeMethod(object $obj, string $method, array $args = []): mixed {

@@ -104,8 +104,22 @@ class LocalStoreRegistry {
 			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
 		}
 
+		$results = $this->withRequestedSlug(rows: $this->asArrays(found: $found), params: $params);
+
+		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => array_slice($results, 0, $limit)];
+	}//end read()
+
+	/**
+	 * The rows whose slug is the requested `slug`, or every row when no slug was asked for.
+	 *
+	 * @param array<int, array<string, mixed>> $rows   The rows found.
+	 * @param array<string, mixed>             $params The query.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function withRequestedSlug(array $rows, array $params): array {
 		$results = [];
-		foreach ($this->asArrays(found: $found) as $object) {
+		foreach ($rows as $object) {
 			if (isset($params['slug']) === true && (string) ($object['slug'] ?? '') !== (string) $params['slug']) {
 				continue;
 			}
@@ -113,8 +127,8 @@ class LocalStoreRegistry {
 			$results[] = $object;
 		}
 
-		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => array_slice($results, 0, $limit)];
-	}//end read()
+		return $results;
+	}//end withRequestedSlug()
 
 	/**
 	 * Write a published item into the register: the object that carries the
@@ -197,15 +211,31 @@ class LocalStoreRegistry {
 
 		$rows = [];
 		foreach ($found as $object) {
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$object = $object->jsonSerialize();
-			}
-
-			if (is_array($object) === true) {
-				$rows[] = $object;
+			$row = $this->asArray(object: $object);
+			if ($row !== null) {
+				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end asArrays()
+
+	/**
+	 * One search answer item as an array: an entity serialised, an array as is, anything else null.
+	 *
+	 * @param mixed $object The item.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function asArray(mixed $object): ?array {
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			$object = $object->jsonSerialize();
+		}
+
+		if (is_array($object) === true) {
+			return $object;
+		}
+
+		return null;
+	}//end asArray()
 }//end class

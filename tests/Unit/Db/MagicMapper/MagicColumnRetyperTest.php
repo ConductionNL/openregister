@@ -38,6 +38,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
  * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicColumnRetyperTest extends TestCase {
 

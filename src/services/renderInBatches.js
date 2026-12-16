@@ -27,7 +27,10 @@ export const BATCH = 24
  * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
  */
 export function whenIdle(then) {
-	if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+	if (
+		typeof window !== 'undefined'
+		&& typeof window.requestIdleCallback === 'function'
+	) {
 		const handle = window.requestIdleCallback(then, { timeout: 200 })
 		return () => window.cancelIdleCallback?.(handle)
 	}
@@ -50,7 +53,13 @@ export function whenIdle(then) {
  * @return {function(): void} Stops the batches.
  * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
  */
-export function renderInBatches({ total, onCount, first = FIRST_BATCH, step = BATCH, schedule = whenIdle }) {
+export function renderInBatches({
+	total,
+	onCount,
+	first = FIRST_BATCH,
+	step = BATCH,
+	schedule = whenIdle,
+}) {
 	let count = Math.min(total, Math.max(first, 0))
 	let cancel = null
 	let stopped = false

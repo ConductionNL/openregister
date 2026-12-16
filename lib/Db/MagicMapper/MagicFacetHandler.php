@@ -432,26 +432,31 @@ class MagicFacetHandler {
 	 * @throws \OCP\DB\Exception If a database error occurs.
 	 */
 	private function referenceTermsFacet(TermsFacetTable $table, array $entry): ?array {
-		if ($this->searchHandler === null) {
-			// Without the search handler there is no filtered query to join through,
-			// and a count that ignores the list's filters answers another question.
-			throw new InvalidArgumentException('A facet through a reference is not available on this route.');
-		}
-
-		$queryBuilder = $this->searchHandler->referenceFacetQuery(
-			query: $table->baseQuery,
-			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $table->tableName),
-			property: $entry['property'],
-			field: $entry['field']
-		);
+		$queryBuilder = $this->referenceFacetQuery(table: $table, entry: $entry);
 		if ($queryBuilder === null) {
 			return null;
 		}
 
+		return $this->withConfiguredTitle(
+			facet: $this->referenceTermsResult(queryBuilder: $queryBuilder),
+			config: (array)($entry['config'] ?? [])
+		);
+	}//end referenceTermsFacet()
+
+	/**
+	 * Run the grouped query of a facet through a reference: the biggest buckets, labelled by their key, and the missing count.
+	 *
+	 * @param IQueryBuilder $queryBuilder The grouped query.
+	 *
+	 * @return array{type: string, buckets: array<int, mixed>, missing: array{results: int}}
+	 *
+	 * @throws \OCP\DB\Exception If a database error occurs.
+	 */
+	private function referenceTermsResult(IQueryBuilder $queryBuilder): array {
 		$queryBuilder->orderBy('doc_count', 'DESC')->setMaxResults(self::MAX_FACET_BUCKETS);
 		[$rawBuckets, $missingCount] = $this->splitTermsRows(rows: $queryBuilder->executeQuery());
 
-		$facet = [
+		return [
 			'type' => 'terms',
 			'buckets' => $this->labelledBuckets(
 				buckets: $this->normalizeArrayFacetBuckets(rawBuckets: $rawBuckets),
@@ -459,12 +464,48 @@ class MagicFacetHandler {
 			),
 			'missing' => ['results' => $missingCount],
 		];
-		if (isset($entry['config']['title']) === true) {
-			$facet['title'] = $entry['config']['title'];
+	}//end referenceTermsResult()
+
+	/**
+	 * The grouped query of a facet through a reference, joined through the list's filtered query.
+	 *
+	 * @param TermsFacetTable                                                 $table The table and filters.
+	 * @param array{property: string, field: string, config: array<mixed>} $entry The facet asked for.
+	 *
+	 * @return IQueryBuilder|null The query; null when the caller may not read the referenced objects.
+	 *
+	 * @throws InvalidArgumentException When this route has no search handler, or a name is unusable.
+	 */
+	private function referenceFacetQuery(TermsFacetTable $table, array $entry): ?IQueryBuilder {
+		if ($this->searchHandler === null) {
+			// Without the search handler there is no filtered query to join through,
+			// and a count that ignores the list's filters answers another question.
+			throw new InvalidArgumentException('A facet through a reference is not available on this route.');
+		}
+
+		return $this->searchHandler->referenceFacetQuery(
+			query: $table->baseQuery,
+			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $table->tableName),
+			property: $entry['property'],
+			field: $entry['field']
+		);
+	}//end referenceFacetQuery()
+
+	/**
+	 * The facet with the configured title, when the configuration gives one.
+	 *
+	 * @param array<string, mixed> $facet  The facet result.
+	 * @param array<mixed>         $config The facet's configuration.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withConfiguredTitle(array $facet, array $config): array {
+		if (isset($config['title']) === true) {
+			$facet['title'] = $config['title'];
 		}
 
 		return $facet;
-	}//end referenceTermsFacet()
+	}//end withConfiguredTitle()
 
 	/**
 	 * Expand a facet configuration given as a string or a list of names.
@@ -1919,23 +1960,38 @@ class MagicFacetHandler {
 	 * @return array<int, array{key: mixed, results: int, label: string}> The buckets.
 	 */
 	private function referenceTermsBuckets(TableTermsFacet $facet, array $normalizedBuckets): array {
-		$batchKeys = $this->tableBatchKeys(facet: $facet, normalizedBuckets: $normalizedBuckets);
-		$labelMap  = $this->tableLabelMap(facet: $facet, batchKeys: $batchKeys);
+		$labels = $this->referenceLabels(facet: $facet, normalizedBuckets: $normalizedBuckets);
 		return $this->labelledBuckets(
 			buckets: $normalizedBuckets,
-			labelOf: function (mixed $key) use ($labelMap, $batchKeys, $facet): string {
-				if (is_string($key) === true && isset($labelMap[$key]) === true) {
-					return $labelMap[$key];
-				}
-
-				if (is_string($key) === true && isset($batchKeys[$key]) === true) {
-					return $this->unnamedReferenceLabel(key: $key);
+			labelOf: function (mixed $key) use ($labels, $facet): string {
+				if (is_string($key) === true && isset($labels[$key]) === true) {
+					return $labels[$key];
 				}
 
 				return $this->getFieldLabel(field: $facet->field, value: $key);
 			}
 		);
 	}//end referenceTermsBuckets()
+
+	/**
+	 * The label of every bucket key that names an object: its name, or a short form of an unnamed one.
+	 *
+	 * @param TableTermsFacet $facet             The table, column and filters of the facet.
+	 * @param array           $normalizedBuckets Buckets of ['key' => value, 'count' => int].
+	 *
+	 * @return array<string, string> Label by object key.
+	 */
+	private function referenceLabels(TableTermsFacet $facet, array $normalizedBuckets): array {
+		$batchKeys = $this->tableBatchKeys(facet: $facet, normalizedBuckets: $normalizedBuckets);
+		$labels    = $this->tableLabelMap(facet: $facet, batchKeys: $batchKeys);
+		foreach (array_keys($batchKeys) as $key) {
+			if (isset($labels[$key]) === false) {
+				$labels[$key] = $this->unnamedReferenceLabel(key: (string)$key);
+			}
+		}
+
+		return $labels;
+	}//end referenceLabels()
 
 	/**
 	 * The UUID keys of an object field facet, to look up in one batch; none for a metadata facet.
@@ -2481,17 +2537,30 @@ class MagicFacetHandler {
 	 * @return void
 	 */
 	private function applySearchFilter(IQueryBuilder $queryBuilder, TableTermsFacet $facet): void {
+		$orConditions = $this->searchConditions(queryBuilder: $queryBuilder, facet: $facet);
+		if ($orConditions->count() > 0) {
+			$queryBuilder->andWhere($orConditions);
+		}
+	}//end applySearchFilter()
+
+	/**
+	 * One ILIKE condition per searchable column the table has, any one matching.
+	 *
+	 * @param IQueryBuilder   $queryBuilder The query builder.
+	 * @param TableTermsFacet $facet        The table, schema and base query of the facet.
+	 *
+	 * @return \OCP\DB\QueryBuilder\ICompositeExpression The OR of the conditions; empty when no column qualifies.
+	 */
+	private function searchConditions(IQueryBuilder $queryBuilder, TableTermsFacet $facet): \OCP\DB\QueryBuilder\ICompositeExpression {
 		$searchTerm   = trim($facet->baseQuery['_search']);
 		$orConditions = $queryBuilder->expr()->orX();
-
-		$searchableColumns = $this->searchableColumns(facet: $facet);
 
 		// Build search conditions (matching MagicMapper's ACTUAL behavior, not intended).
 		// NOTE: Even though MagicMapper's applyFuzzySearch() includes trigram % operator,
 		// in practice it seems to only use ILIKE. We match the actual behavior for consistency.
 		$platform = $this->db->getDatabasePlatform();
 
-		foreach ($searchableColumns as $column) {
+		foreach ($this->searchableColumns(facet: $facet) as $column) {
 			if ($this->columnExists(tableName: $facet->tableName, columnName: $column) === false) {
 				continue;
 			}
@@ -2500,10 +2569,8 @@ class MagicFacetHandler {
 			$orConditions->add($filter->searchCondition(pattern: '%' . $searchTerm . '%', platform: $platform));
 		}
 
-		if ($orConditions->count() > 0) {
-			$queryBuilder->andWhere($orConditions);
-		}
-	}//end applySearchFilter()
+		return $orConditions;
+	}//end searchConditions()
 
 	/**
 	 * The columns a facet search looks in: the string properties of the schema

@@ -127,6 +127,7 @@ class WebhookRetryJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now = new DateTime();
 		$this->logCheckStarted(now: $now);

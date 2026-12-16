@@ -67,6 +67,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException
 	 */
+	#[\Override]
 	public function find(int $id): WebhookLog {
 		$qb = $this->db->getQueryBuilder();
 
@@ -87,6 +88,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\WebhookLog>
 	 */
+	#[\Override]
 	public function findByWebhook(int $webhookId, ListQuery $page=new ListQuery(limit: ListQuery::UNBOUNDED)): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -109,6 +111,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function countByWebhook(int $webhookId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(*)'))
@@ -131,6 +134,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\WebhookLog>
 	 */
+	#[\Override]
 	public function findFailedForRetry(DateTime $before): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -158,6 +162,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function countPendingRetries(DateTime $now): int {
 		$qb = $this->db->getQueryBuilder();
 
@@ -187,6 +192,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function deliveryDurationStats(array $boundsMs): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('COUNT(duration_ms)'), 'timed')
@@ -232,6 +238,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function outcomesSince(DateTime $since): array {
 		$qb   = $this->db->getQueryBuilder();
 		$sums = $this->outcomeSums(qb: $qb);
@@ -260,6 +267,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		if ($entity instanceof WebhookLog) {
 			// Always set created timestamp to ensure it's properly marked for insertion.
@@ -278,6 +286,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	 *
 	 * @psalm-return array{total: int, successful: int, failed: int}
 	 */
+	#[\Override]
 	public function getStatistics(int $webhookId): array {
 		$qb = $this->db->getQueryBuilder();
 		$sums = $this->outcomeSums(qb: $qb);

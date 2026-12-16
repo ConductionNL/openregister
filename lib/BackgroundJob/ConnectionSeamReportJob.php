@@ -82,6 +82,7 @@ class ConnectionSeamReportJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->reportSeam(key: 'translation', describe: fn (): array => $this->container->get(TranslationBindingInterface::class)->describe());
 		$this->reportSeam(key: 'dsar-identity', describe: fn (): array => $this->describeIdentity());

@@ -24,11 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every fault of a block, in order, and the names a sound block is read with.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(RelationshipGrantDeclaration::class)]
 final class RelationshipGrantDeclarationFaultsTest extends TestCase {
 

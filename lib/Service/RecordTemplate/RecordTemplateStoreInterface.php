@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\RecordTemplate;
 
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 
 /**
  * The record-template operations the record-templates endpoints run.

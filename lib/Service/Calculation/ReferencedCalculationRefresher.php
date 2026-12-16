@@ -106,7 +106,8 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @param ContainerInterface     $container Hands out the object service on first use.
 	 * @param LoggerInterface        $logger    The logger.
 	 * @param CalculationRecomputeQueueInterface|null $recomputeQueue Queues the recompute of a set larger than SYNC_LIMIT; null only logs it.
-	 * @param StringTypedValuesRestorerInterface|null $types          Restores the stored form of `type: string` values; null reads it from the container on first use.
+	 * @param StringTypedValuesRestorerInterface|null $types          Restores the stored form of `type: string` values;
+	 *                                                                null reads it from the container on first use.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,

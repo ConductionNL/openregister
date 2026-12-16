@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
  * The container the ImportHandler is built from, where an absent optional
  * service is noted, and the app data path it imports into.
  *
- * Built by ConfigurationServiceRegistrar::buildImportHandler() and never
+ * Built by ConfigurationServiceFactories::buildImportHandler() and never
  * leaves that class.
  *
  * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md

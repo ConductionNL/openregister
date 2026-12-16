@@ -12,7 +12,8 @@ import OrganisationMembers from './OrganisationMembers.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) => String(vars[key] ?? match)),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -20,10 +21,15 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: ['variant', 'disabled'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" :data-variant="variant" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+		template:
+			'<button :disabled="disabled" :data-variant="variant" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
 	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<i class="loading-icon" />' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note" :data-type="type"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note" :data-type="type"><slot /></div>',
+	},
 }))
 
 const idle = { loading: false, loadingUsers: false, removingUser: null }
@@ -53,7 +59,10 @@ describe('OrganisationMembers', () => {
 		const wrapper = open()
 
 		expect(wrapper.find('h3').text()).toBe('Members (2)')
-		expect(rows(wrapper).map((row) => row.find('.user-id').text())).toEqual(['alice', 'bob'])
+		expect(rows(wrapper).map((row) => row.find('.user-id').text())).toEqual([
+			'alice',
+			'bob',
+		])
 	})
 
 	it('badges the owner and offers no remove for them', () => {
@@ -74,7 +83,10 @@ describe('OrganisationMembers', () => {
 	})
 
 	it('disables and spins the remove of the member being removed only', () => {
-		const wrapper = open({ members: ['alice', 'bob', 'carol'], state: { ...idle, removingUser: 'bob' } })
+		const wrapper = open({
+			members: ['alice', 'bob', 'carol'],
+			state: { ...idle, removingUser: 'bob' },
+		})
 		const [, bob, carol] = rows(wrapper)
 
 		expect(removeButton(bob).attributes('disabled')).toBeDefined()
@@ -86,7 +98,11 @@ describe('OrganisationMembers', () => {
 	it('disables every button while the organisation saves', () => {
 		const wrapper = open({ state: { ...idle, loading: true } })
 
-		expect(wrapper.findAll('button').every((button) => button.attributes('disabled') !== undefined)).toBe(true)
+		expect(
+			wrapper
+				.findAll('button')
+				.every((button) => button.attributes('disabled') !== undefined),
+		).toBe(true)
 	})
 
 	it('emits add from the add button of a saved organisation', async () => {
@@ -112,7 +128,9 @@ describe('OrganisationMembers', () => {
 	it('says so when the organisation has no members', () => {
 		const wrapper = open({ members: [] })
 
-		expect(wrapper.find('.no-users').text()).toBe('No users in this organisation.')
+		expect(wrapper.find('.no-users').text()).toBe(
+			'No users in this organisation.',
+		)
 		expect(wrapper.find('.users-list').exists()).toBe(false)
 	})
 
@@ -121,6 +139,8 @@ describe('OrganisationMembers', () => {
 
 		expect(wrapper.find('.users-header button').exists()).toBe(false)
 		expect(wrapper.find('.note').attributes('data-type')).toBe('warning')
-		expect(wrapper.find('.note').text()).toBe('Save the organisation first to manage users.')
+		expect(wrapper.find('.note').text()).toBe(
+			'Save the organisation first to manage users.',
+		)
 	})
 })

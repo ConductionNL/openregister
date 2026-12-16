@@ -62,6 +62,7 @@ final class FileScopeReader implements FileScopeInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
+	#[\Override]
 	public function fileIdsOfObjects(array $uuids): array {
 		return $this->files->getFileIdsForObjects(uuids: $uuids);
 	}//end fileIdsOfObjects()
@@ -75,6 +76,7 @@ final class FileScopeReader implements FileScopeInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
+	#[\Override]
 	public function fileIdsInFolder(int $folderId): array {
 		$ids = [];
 		foreach ($this->files->getFiles(node: $folderId) as $row) {
@@ -95,6 +97,7 @@ final class FileScopeReader implements FileScopeInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
+	#[\Override]
 	public function mayReadFile(int $fileId): bool {
 		return $this->readScope->mayReadFile(fileId: $fileId);
 	}//end mayReadFile()
