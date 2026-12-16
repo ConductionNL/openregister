@@ -22452,3 +22452,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T20:32:10Z port-stale-or-prs (pool ag-7, PR watch) SUPERSEDED openregister#13609 by #16370 (merged into feature/performance at 20:28Z). Per the coordinator decision of 09:06:09Z the merge-a lane closes #13609 with a comment pointing at #16370. Lane left: #14064 (spa-pages-carry-boot-reads), not started.
 - 2026-12-16T20:32:21Z port-stale-or-prs (pool ag-7) correction to 20:32:10Z: #14064 is not open work, ag-8 ported it as openregister#16381 (READY 19:50:06Z).
 - 2026-12-16T20:32:34Z live-a5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work, no leases held; routine trig_016FUvMuXCSA2jgLYeZok2uf, already listed in FOR-RUBEN.md 07:32Z)
+- 2026-12-16T20:34:34Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
