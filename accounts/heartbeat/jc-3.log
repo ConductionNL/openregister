@@ -7,7 +7,4 @@
 2026-12-16T08:36:39Z jc-3 start
 2026-12-16T08:37:12Z jc-3 recheck: movie-lane-mov daily watch not due until 2026-12-17T03:37Z; build-learniq still waiting on stable release
 2026-12-16T08:56:57Z jc-3 end cov-pw-integriq-2 3 presence-only integriq scenarios made real, mutants red
-<<<<<<< HEAD
-=======
 2026-12-16T09:37:24Z jc-3 start
->>>>>>> a4422643a2f1b283d49890f48218824d12d5a1f5

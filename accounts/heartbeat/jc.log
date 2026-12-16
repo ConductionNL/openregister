@@ -326,15 +326,12 @@
 2026-12-16T07:45:20Z jc-8 end run: env-sweep-shared-r1 pin bumps (5 PRs), merge-b launchpad#4378 VERIFIED + portaliq#4519 closed; main-green filinq/openregister/hermiq wait on queued main runs
 2026-12-16T07:54:04Z jc-5 start
 2026-12-16T07:54:22Z jc-5 lane cov-pw-thematiq
-<<<<<<< HEAD
 2026-12-16T08:40:18Z jc-5 end cov-pw-thematiq 4 scenarios in thematiq#3498 (unmerged)
-=======
 2026-12-16T08:05:17Z jc-7 start
 2026-12-16T08:12:35Z jc-8 start
 2026-12-16T08:34:23Z jc-7 end merge-c VERIFIED planninq#1658 opencatalogi#3744 filinq#2899 learniq#3431 (own lint/format/CodeQL red fixed on feature/test-coverage), thematiq#3493 conflict resolved, READY thematiq#3497 (main test red since #3492)
 2026-12-16T08:36:37Z jc-7 end build-keepiq merged main into keepiq#2281 (03b34287; tasks.md conflict after #2280 landed, kept #2281's 1.4 text and main's 1.5). Next for client-admin-handover 1.4: People-area admin section for the deposit folder per client on GET/PUT /api/admin/handover-deposit-folders (stack on #2281; client list via handover organisations needs handover staff, team folders via /api/v1/team-folders are per user, so keep a text fallback; new strings need all 37 catalogues for test:l10n parity). Not started this run (time).
 2026-12-16T08:36:37Z jc-7 end run (~45 min): merge-c (4 promotion PRs' own reds fixed, thematiq#3493 unconflicted, READY thematiq#3497), build-keepiq (#2281 unconflicted)
->>>>>>> 8a24eee2233b85a24263c0ce44d02d65d2e6337c
 2026-12-16T09:00:50Z jc-8 end thematiq-inheritance thematiq#3495 27d8da2 browser proof (9 sets byte-identical CSS, frankendesk 0 custom-property diffs and identical axe over 20 states), phpmd/cs fix; READY; part 2 after merge
 2026-12-16T09:10:06Z jc-7 start
 2026-12-16T09:14:04Z jc-8 start
