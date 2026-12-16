@@ -1556,6 +1556,7 @@
 2026-12-15T23:22:21Z cb-8 integriq-d1 still waiting (.github#1058 open); taking unit-lane-u14-interfacing
 2026-12-15T23:31:47Z cb-1 start
 2026-12-15T23:32:32Z cb-7 end unit-lane-u03-complexity PR 16232 merged to feature/refactoring: SetupController 60, TimeseriesDateRangeFilter 32, RelativeTimeCalendarCheck 31 -> 0 lines above McCabe 5 (php complexity>5 3.05% -> 3.02%); baseline rows are stale, rank by measured rows not unit-baseline.json
+2026-12-15T23:49:54Z cb-1 end cov-pw-pipelinq-2 no test added, findings logged (spec drift on pipeline #4/#42/#45, client delete warning)
 2026-12-15T23:33:38Z cb-7 end merge-b VERIFIED keepiq#2269
 2026-12-15T23:33:56Z cb-7 start env-portal-pages-r3
 2026-12-15T23:34:36Z cb-7 end env-portal-pages-r3 handoff notes only
@@ -1569,3 +1570,18 @@
 2026-12-15T23:46:03Z cb-3 start
 2026-12-15T23:46:41Z cb-7 end main-green-shillinq shillinq#3981
 2026-12-16T00:19:35Z cb-3 end cov-pw-thematiq thematiq#3483, #3484, #3485, #3487 merged into feature/test-coverage: 9 scenarios in custom-token-sets (oversize paste, catalogue refresh failure, hostile bundle origin, save edits as new theme, name in use refused, change Nextcloud theme saves overrides, no new-theme question on a set, dangerous value refused in CSS and W3C JSON), all mutation-checked red
+2026-12-15T23:50:22Z cb-2 end cov-newman-1 openregister#16245 merged (deleted depth, 70 asserts)
+2026-12-15T23:46:03Z cb-3 start
+2026-12-15T23:46:41Z cb-7 end main-green-shillinq shillinq#3981
+2026-12-15T23:49:26Z cb-7 end unit-lane-u11-complexity PR 16244 merged to feature/refactoring: UrlFileFetcher 30, RegisterQualifiedNames 30 -> 0 lines above McCabe 5 (FlowStepFailure::of left: 4 params, needs a parameter object first)
+2026-12-15T23:54:31Z cb-2 end cov-newman-1 2 PRs merged (#16242 #16245); third (journey runs) not pushed: auto-mode denied
+2026-12-15T23:52:52Z cb-4 start
+2026-12-16T00:00:53Z cb-4 end cov-pw-integriq no PR, remaining scenarios unmounted/backend
+2026-12-15T23:55:24Z cb-8 end unit-lane-u14-interfacing PR 16246 merged to feature/refactoring: TransitionEngine ctor 5->1 params (TransitionEngineServices), withEdgeVerdicts 4->3, FilesController officeUrlOf 3->2
+2026-12-15T23:59:55Z cb-5 start
+2026-12-16T00:17:24Z cb-5 end cov-pw-stackiq 1 scenario anchored+merged to feature/test-coverage (stackiq#2782), gate-19 43.8; findings: catalogue-connection-pages BRP picker queries register 28 schema element which does not exist (provision scenarios cannot pass), fe-organizations ChangeOrganisatieStatusDialog has no opener in src (dead code, scenario needs exclude or removal). Hint: PLAYWRIGHT_BROWSERS_PATH shim + STACKIQ_E2E_ALLOW_SHARED_INSTANCE needed
+2026-12-16T00:06:40Z cb-6 start
+2026-12-16T00:07:24Z cb-6 end main-green-launchpad waiting on PR 4417 CI queue
+2026-12-16T00:07:33Z cb-6 end run: week 89%, remaining lanes need heavy stacks or were just worked by cc-5
+2026-12-16T00:13:42Z cb-7 start
+2026-12-16T00:16:47Z cb-7 end merge-c VERIFIED shillinq#3980

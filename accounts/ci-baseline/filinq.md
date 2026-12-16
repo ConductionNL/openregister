@@ -32,3 +32,4 @@ Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzz
 
 ## 2026-12-15T02:24:53Z cb-7
 - Newman reach-read GET /final 404: test expectation fixed in filinq#2886 (unknown file answers 404 since the controller resolves the file first). #2885 #2883 #2880 merged; #2884 #2882 #2878 #2877 #2876 open with no failing checks; main run 49431808537 in progress.
+- 2026-12-15T23:53:23Z cc-8: format red on main 084a80c = 387 files, all covered by filinq#2879 (VERIFIED). Rest unchanged since cc-7 21:49Z (#2873 bypass, gate-57 PRs).
