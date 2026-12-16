@@ -1,1 +1,1 @@
-2026-12-15T06:41:00Z environment lacks /opt/nextcloud-34 and download.nextcloud.com is blocked by network policy (403); playwright/newman lanes cannot build a stack
+2026-12-16T08:50:15Z facets list all enum values on sqlite sandbox; redo on a PG stack: request-list-filters.spec.ts inline expect() in test bodies

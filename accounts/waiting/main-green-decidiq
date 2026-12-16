@@ -1,1 +1,1 @@
-2026-12-16T08:28:09Z ag-2 waits on decidiq#3063 merge, then next main run
+2026-12-16T08:53:31Z waiting on main's next full code-quality run after the 11 merges (decidiq#3042-#3057); then QuorumDeclarativeTest 2 failures
