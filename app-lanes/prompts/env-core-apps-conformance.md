@@ -73,3 +73,5 @@ GO CONTACTS (coordinator, 16 Dec): design-system#1552 MERGED, 8 Contacts boards 
 GO MAIL (coordinator, 16 Dec): design-system#1554 MERGED, 8 Mail boards light+dark axe clean, build map MailApp.buildmap.md (Mail 6 / NC 35). CAVEAT: drawn from the Mail sources, not a live dump (the demo has no mail account). Before building, give the sandbox a real mailbox (e.g. a GreenMail or Dovecot container with a seeded inbox of 20+ messages, connected in Mail), dump the real DOM, and correct the build map in a small design-system PR where it differs (say what differed in the queue). Then build after Contacts, same rules.
 
 GO TASKS (coordinator, 16 Dec): design-system#1555 MERGED, 8 Tasks boards light+dark axe clean, build map TasksApp.buildmap.md (Tasks 0.18 / NC 35). Build after Mail, same rules.
+
+GO SETTINGS (coordinator, 16 Dec): design-system#1556 MERGED, 8 Settings boards light+dark axe clean (/settings/user, /security, /theming), build map SettingsApp.buildmap.md. #1543 closed as superseded. Build after Tasks, same rules. All ten classic apps now have boards: Talk, Files, Calendar, Notes, Tables, Deck, Contacts, Mail, Tasks, Settings.
