@@ -1,1 +1,1 @@
-2026-12-16T09:51:02Z #3497 (pinned-nav test fix, the only PHPUnit red on main 0caccc24 locally) waiting on its queued check and the merge routine; then confirm on main's next completed code-quality run
+2026-12-16T11:55:21Z thematiq#3497 (non-draft, fixes the only red PHPUnit failure) waiting on merge and composer lock bump (#3500)
