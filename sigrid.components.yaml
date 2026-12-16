@@ -1628,6 +1628,8 @@ components:
       - ".*/lib/Service/Rbac/ObjectGrantsReport[.]php"
       - ".*/lib/Service/Rbac/ObjectGrantsReportInterface[.]php"
       - ".*/lib/Service/Rbac/ObjectLookup[.]php"
+      - ".*/lib/Service/Rbac/ObjectOwnerGroupInterface[.]php"
+      - ".*/lib/Service/Rbac/ObjectOwnerTransferInterface[.]php"
       - ".*/lib/Service/Rbac/ObjectOwnerWriter[.]php"
       - ".*/lib/Service/Rbac/ObjectOwnershipService[.]php"
       - ".*/lib/Service/Rbac/ObjectOwnershipServiceInterface[.]php"
