@@ -244,3 +244,5 @@
 2026-12-16T03:37:18Z jc-3 end main-green-hermiq waiting on merge of #2387,#2409-#2414
 2026-12-16T03:43:27Z jc-4 start
 2026-12-16T03:54:17Z jc-5 start
+2026-12-16T04:00:45Z jc-5 cov-pw-dossiq-2: stack building (OR ok, dossiq in progress)
+2026-12-16T04:18:51Z jc-5 end cov-pw-dossiq-2 covered +5 on dossiq feature/test-coverage 1ac52902
