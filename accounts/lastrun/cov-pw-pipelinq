@@ -1,1 +1,1 @@
-2026-12-16T09:42:25Z jc-1 cov-pw-pipelinq: gate-19 thin 35->31 on feature/test-coverage (pipelinq#5310, #5311, insights retag merged); app gap: dashboard Refresh button not disabled/spinning while loading (spec MUST)
+2026-12-16T16:01:45Z jc-4 cov-pw-pipelinq: 1 scenario covered and mutation-checked (find-client widget keyboard) on feature/test-coverage f3bbd67; other keyboard/notes/dashboard scenarios are spec drift, see log
