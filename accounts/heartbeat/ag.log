@@ -814,3 +814,4 @@
 2026-12-16T10:21:39Z ag-7 end main-green-launchpad READY launchpad#4438; PHPUnit main locally green but for a local artefact
 2026-12-16T10:25:11Z ag-7 end main-green-stackiq READY stackiq#2799 #2800
 2026-12-16T10:26:47Z ag-2 start
+2026-12-16T10:27:20Z ag-7 end ci-consolidate bootstrap.py on .github#1082
