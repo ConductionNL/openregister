@@ -453,3 +453,14 @@
 2026-12-16T16:12:18Z jc-8 start
 2026-12-16T16:18:41Z jc-8 end vng-d6 archiefmeta#17 opened, D6 docs
 2026-12-16T16:19:02Z jc-8 start
+2026-12-16T16:22:51Z jc-7 end build-core-c Contacts WIP: thematiq#3514 draft (19196de8, feature/build-contacts): contacts.css from build map, axe color-contrast fixed (23->0); next: diff vs screens-src Ct boards (identity.conduction.nl renders look stale vs build map), settings dialog, dark, check:strict; then Tasks, Settings, Mail
+2026-12-16T16:29:44Z jc-8 end build-core-a thematiq#3513 local gates green on the diff, recorded in PR body
+2026-12-16T16:30:04Z jc-8 start merge-a
+2026-12-16T16:33:54Z jc-8 end merge-a merged integriq#4812
+2026-12-16T16:34:03Z jc-8 start merge-c
+2026-12-16T16:38:20Z jc-8 end vng-d5 archiefmeta#16 ready, D5 acceptance 7/7 green
+2026-12-16T16:38:21Z jc-3 start
+2026-12-16T16:38:49Z jc-3 end main-green-launchpad no new work, open PRs pending
+2026-12-16T16:39:06Z jc-3 idle: only exhausted/gated lanes free (CI queue saturated by pending main-green PRs)
+2026-12-16T16:41:13Z jc-8 end merge-c merged shillinq#3969 #3967 #3965 #3968 #3971
+2026-12-16T16:41:25Z jc-8 start merge-b
