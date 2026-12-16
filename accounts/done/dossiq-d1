@@ -1,0 +1,1 @@
+2026-12-16T03:31:32Z ag-7: finished. The coordinator kept this lane open (DECIDED 2026-12-15T19:04:47Z) only for product gaps 3-5; cc-7 verified all three on main d6648f65 at 2026-12-16T01:20:01Z and found its own scope empty. Delete this file to reopen.
