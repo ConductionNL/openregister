@@ -1,1 +1,1 @@
-2026-12-16T10:25:11Z ag-7 READY stackiq#2799 (gate 25) #2800 (gate 101 19->5); 106 slug rename and @ref demo relations left
+2026-12-16T12:46:41Z jc-8 local hydra-gates on main 14d209b1: open reds beyond the PRs are gate-26 (AskView, AssistantActionsView, FeaturesRoadmapTabs: the e2e specs drive them but never name the component in code, and comments do not count; needs a visual spec under a collected Playwright project or a data hook the specs assert) and gate-106 (slug environment owned by integriq: rename needs a data decision). No PR this run.

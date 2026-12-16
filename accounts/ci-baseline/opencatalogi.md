@@ -63,3 +63,7 @@ Read main push run 49470957723 (9a2cf90c, after #3742/#3743 merged). Red jobs: H
 ## 2026-12-16T04:59:11Z jc-4
 - Main run 49702438844 (56b0c06, after #3756/#3760/#3769): red = Hydra (maintainability floor unit_complexity 4.90 -> 4.87; php component_independence already below its limit at the base), Newman (one [budget]: dcat donl-validate 1163 ms vs 600, exception present; run predates nothing, #3760 cache was in), Quality Report.
 - opencatalogi#3771 (MERGE PLEASE): lizard against the commit nearest the floor date shows 13 units above complexity 5 that were not above it before; all split into helpers (PHP and JS), behaviour unchanged (phpunit-unit 441+183 tests pass, phpcs clean, JS checked in node). Left: fetchNewestPerStatus (7) and slugOf (6) stay above 5 because lizard counts default params and ??; component_independence (php) untouched; donl-validate budget needs a stack run (cold 1163 ms even with the version cache).
+
+## 2026-12-16T12:44:56Z ag-4
+- Main run 49762358202 (19056ec1): the only red Hydra gate is gate-123 (floor on php component_independence, 0.8638 vs 0.8641 on development; reproduced locally with check_sig_floor.py against development). opencatalogi#3778 (non-draft): the two Diwoo jobs depend on StandardsVersionServiceInterface (constants moved onto it), so the service is no longer exposed to BackgroundJob; independence 0.8665, floor check passes locally. Not run: phpunit (no vendor tree).
+- Still open: Newman [budget] reds (ooapi courses 300 ms, others), Playwright shard, PHPUnit, Quality Report.
