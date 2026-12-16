@@ -22,13 +22,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Service\RecordUpdate;
 use Throwable;
@@ -50,13 +51,15 @@ class RecordCategoryWrite {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface           $objectMapper Loads and stores the record.
+	 * @param ObjectReaderFindInterface      $objectMapper Loads the record.
+	 * @param ObjectWriterInterface          $objectWriter Stores the record.
 	 * @param SchemaMapperInterface          $schemaMapper Loads the record's schema.
 	 * @param RecordRetentionStampsInterface $retention    Validates and re-derives the category.
 	 * @param EventRecorderInterface         $auditMapper  Records the act on the record.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly ObjectReaderFindInterface $objectMapper,
+		private readonly ObjectWriterInterface $objectWriter,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly RecordRetentionStampsInterface $retention,
 		private readonly EventRecorderInterface $auditMapper,
@@ -96,7 +99,7 @@ class RecordCategoryWrite {
 			return $stamped;
 		}
 
-		$this->objectMapper->update($stamped);
+		$this->objectWriter->update($stamped);
 		$this->audit(
 			object: $stamped,
 			context: ['from' => $override->requested(property: $property, data: $previous), 'to' => $category, 'reason' => $reason]
