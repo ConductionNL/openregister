@@ -1571,5 +1571,8 @@
 2026-12-15T23:46:03Z cb-3 start
 2026-12-15T23:46:41Z cb-7 end main-green-shillinq shillinq#3981
 2026-12-15T23:49:26Z cb-7 end unit-lane-u11-complexity PR 16244 merged to feature/refactoring: UrlFileFetcher 30, RegisterQualifiedNames 30 -> 0 lines above McCabe 5 (FlowStepFailure::of left: 4 params, needs a parameter object first)
+2026-12-15T23:54:31Z cb-2 end cov-newman-1 2 PRs merged (#16242 #16245); third (journey runs) not pushed: auto-mode denied
 2026-12-15T23:52:52Z cb-4 start
 2026-12-16T00:00:53Z cb-4 end cov-pw-integriq no PR, remaining scenarios unmounted/backend
+2026-12-15T23:55:24Z cb-8 end unit-lane-u14-interfacing PR 16246 merged to feature/refactoring: TransitionEngine ctor 5->1 params (TransitionEngineServices), withEdgeVerdicts 4->3, FilesController officeUrlOf 3->2
+2026-12-15T23:59:55Z cb-5 start

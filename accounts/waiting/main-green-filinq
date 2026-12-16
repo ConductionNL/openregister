@@ -1,1 +1,1 @@
-2026-12-15T21:49:41Z waiting on merge of filinq#2873 (bypass), then #2876-#2879 and #2898 (gate-57), and main's next code-quality run
+2026-12-15T23:53:23Z waiting on merge of filinq#2879 (format, VERIFIED), #2873 and the gate-57 PRs, then main's next code-quality run
