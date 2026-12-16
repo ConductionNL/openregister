@@ -918,7 +918,9 @@
 2026-12-16T13:36:51Z ag-8 end merge-c VERIFIED thematiq#3500
 2026-12-16T13:38:00Z ag-1 end main-green-versioniq versioniq#1125 #1126 psalm
 2026-12-16T13:37:13Z ag-3 start
+2026-12-16T13:42:15Z ag-3 end thematiq-inheritance flagged #3503 for READY decision (NC35 installed, no new proof)
 2026-12-16T13:38:13Z ag-8 end merge-b nothing to fix
 2026-12-16T13:39:13Z ag-8 end red-pr-c fixed 0, closed 0, withdrawn 0
 2026-12-16T13:41:47Z ag-4 start
 2026-12-16T13:42:45Z ag-4 end main-green-pipelinq pipelinq#5323 http-foundation lock bump
+2026-12-16T13:41:58Z ag-8 end php84-humaniq #1583 READY queued
