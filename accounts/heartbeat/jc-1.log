@@ -13,3 +13,4 @@
 2026-12-16T12:24:19Z jc-1 end red-pr-a fixed 0, closed 0, withdrawn 0 (no merge-holds.txt)
 2026-12-16T12:24:19Z jc-1 idle (all other free lanes wait on a queued CI queue or need opus)
 2026-12-16T14:24:57Z jc-1 start
+2026-12-16T14:31:52Z jc-1 end main-green-launchpad no new work, PRs queued in CI, waiting file written
