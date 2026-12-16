@@ -306,7 +306,7 @@ describe('ObjectDetails follow and read state', () => {
 		await wrapper.vm.markReadAfterRender()
 
 		expect(sendReadState).toHaveBeenCalledTimes(1)
-		expect(sendReadState).toHaveBeenCalledWith({ register: 'r', schema: 's', id: 'o1' }, 'PUT')
+		expect(sendReadState).toHaveBeenCalledWith({ address: { register: 'r', schema: 's', id: 'o1' }, method: 'PUT' })
 	})
 
 	it('sends nothing and shows no toggle without a loaded record', async () => {
@@ -324,7 +324,7 @@ describe('ObjectDetails follow and read state', () => {
 
 		await wrapper.vm.markUnread()
 
-		expect(sendReadState).toHaveBeenCalledWith({ register: 'r', schema: 's', id: 'o1' }, 'DELETE')
+		expect(sendReadState).toHaveBeenCalledWith({ address: { register: 'r', schema: 's', id: 'o1' }, method: 'DELETE' })
 		expect(objectStore.setObjectItem).toHaveBeenCalledWith(null)
 	})
 

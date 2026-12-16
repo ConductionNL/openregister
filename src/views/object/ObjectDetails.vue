@@ -1696,7 +1696,7 @@ export default {
 
 			this.readMarkedFor = address.id
 			await this.$nextTick()
-			await sendReadState(address, 'PUT')
+			await sendReadState({ address, method: 'PUT' })
 		},
 
 		/**
@@ -1813,7 +1813,7 @@ export default {
 			}
 
 			// On a failure the user stays on the record, which is still read.
-			if (await sendReadState(address, 'DELETE') === false) {
+			if (await sendReadState({ address, method: 'DELETE' }) === false) {
 				return
 			}
 
