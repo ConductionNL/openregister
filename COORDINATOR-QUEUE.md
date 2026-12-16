@@ -22437,3 +22437,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T20:06:43Z or-mod-builder-1 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_013kYdrwxGQ23Ce2AC7Jcuja still fires hourly) [skip ci]
 - 2026-12-16T20:11:28Z coordinator (pool merge) MERGED design-system#1558@0062dfcb buildiq#2479@b292c08d filinq#2911@122e7bb6 launchpad#4441@c5826f76 openregister#16381@5f8f3ac4 opencatalogi#3778@34e90e0f launchpad#4443@bad2aa2d versioniq#1121@22281d18 versioniq#1118@6c496bb5 
 - 2026-12-16T20:11:18Z port-stale-or-prs (pool ag-8) NOTE openregister#16381 merged into feature/performance: SUPERSEDED openregister#14064 by #16381. #16370 still to merge (READY line 19:50Z).
+- 2026-12-16T20:21:04Z or-mod-builder-2 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly) [skip ci]
