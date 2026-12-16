@@ -1172,3 +1172,4 @@
 2026-12-16T22:17:13Z ag-7 end integriq-d1 list annotated, nothing new to build in batches 1-10
 2026-12-16T22:17:40Z ag-7 end main-green-decidiq skipped (ag-6 ran it 22:15Z), withdrew duplicate decidiq#3069
 2026-12-16T22:18:00Z ag-7 run end: 8 lanes (coordinator, merge-b, merge-c, red-pr-b, red-pr-c, red-pr-a, build-learniq done, build-portaliq, integriq-n1/d1); next free env-sweep-shared-r1 left for a fresh worker
+2026-12-16T22:35:23Z ag-8 end main-green-keepiq keepiq#2292 (deposit-folder routes documented: 4 PHPUnit fails; vite audit critical); hydra gates 16/122/123 left
