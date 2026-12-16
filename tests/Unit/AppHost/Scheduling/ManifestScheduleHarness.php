@@ -25,6 +25,7 @@ use OCA\OpenRegister\AppHost\Scheduling\ApplicationRegister;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStore;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowSync;
+use OCA\OpenRegister\AppHost\Scheduling\ScheduleManifestReader;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleReleaseReader;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
@@ -187,7 +188,8 @@ abstract class ManifestScheduleHarness extends TestCase {
 			new ScheduleFlowStore($flowMapper, $versions, $flowService, new FlowTriggerValidator($container, $this->logger)),
 			$membership,
 			new ScheduleAuditTrail(new AuditEntryWriter(mapper: $this->auditMapper())),
-			$this->refusals
+			$this->refusals,
+			new ScheduleManifestReader()
 		);
 		$listenerContainer = $this->createConfiguredMock(ContainerInterface::class, ['get' => $sync]);
 		$this->listener = new ApplicationPublishListener($this->reader($session), $listenerContainer, $this->logger);

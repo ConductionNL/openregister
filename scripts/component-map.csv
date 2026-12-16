@@ -44,11 +44,11 @@ AppHost/Repair/GenericInitializeSettings.php,118,AppHost,Platform,Platform/AppHo
 AppHost/Routes.php,114,AppHost,Platform,Platform/AppHost/Routes.php,48,,Integrations
 AppHost/Scheduling/CronScheduleEvaluator.php,24,AppHost,Platform,Platform/AppHost/Scheduling/CronScheduleEvaluator.php,0,,Integrations
 AppHost/Scheduling/ScheduleActionAllowList.php,25,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleActionAllowList.php,0,,Platform
-AppHost/Scheduling/ScheduleDescriptor.php,68,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleDescriptor.php,0,,Integrations
+AppHost/Scheduling/ScheduleDescriptor.php,68,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleDescriptor.php,0,,Kernel
 AppHost/Scheduling/ScheduleManifest.php,37,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleManifest.php,0,,Integrations
 AppHost/Scheduling/ScheduleManifestLoader.php,65,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleManifestLoader.php,0,,Integrations
 AppHost/Scheduling/ScheduleReconciler.php,433,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleReconciler.php,0,,Platform
-AppHost/Scheduling/ScheduleValidationException.php,6,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleValidationException.php,0,,Integrations
+AppHost/Scheduling/ScheduleValidationException.php,6,AppHost,Platform,Platform/AppHost/Scheduling/ScheduleValidationException.php,0,,Kernel
 AppHost/Search/AbstractSchemaSearchProvider.php,149,AppHost,Platform,Platform/AppHost/Search/AbstractSchemaSearchProvider.php,0,,Integrations
 AppHost/Service/AppHostSettingsService.php,203,AppHost,Platform,Platform/AppHost/Service/AppHostSettingsService.php,0,,Integrations
 AppHost/Service/FeatureToggleService.php,157,AppHost,Platform,Platform/AppHost/Service/FeatureToggleService.php,0,,Integrations
@@ -6068,3 +6068,7 @@ Search/Service/Vectorization/HybridSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/SemanticSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface.php,,Search,,,,,Kernel
 Service/Lifecycle/TransitionEngineServices.php,,Service,,,,,Processes
+AppHost/Scheduling/ScheduleCall.php,,AppHost,,,,,Kernel
+AppHost/Scheduling/ScheduleCadence.php,,AppHost,,,,,Kernel
+AppHost/Scheduling/IntervalCron.php,,AppHost,,,,,Kernel
+AppHost/Scheduling/ScheduleManifestReader.php,,AppHost,,,,,Integrations
