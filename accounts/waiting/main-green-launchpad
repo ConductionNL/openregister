@@ -1,1 +1,1 @@
-2026-12-16T04:10:45Z cc-6: PRs 4417/4397/4395/4394/4385/4378/4370 open to main, main run 49708867494 pending; waiting on coordinator merges
+2026-12-16T06:31:31Z waits on nextcloud-vue#3595 release + .github#1080 merge (gate-70 marker), launchpad#4378 #4395 #4397 merges, and a completed main code-quality run; gate-7 computePath unclaimed (ag-7)
