@@ -1,1 +1,1 @@
-2026-12-16T10:27:29Z hermiq main run 49762652285 queued; fix PR #2439 open, nothing new
+2026-12-16T12:41:23Z waits on merge of hermiq#2443 (phpstan/psalm/gate-58) and #2440 (symfony/cache); left: phpmd debt, gate-7, openai-php/client advisory, 12 PHPUnit errors, Newman budgets
