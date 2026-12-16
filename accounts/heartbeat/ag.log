@@ -961,3 +961,4 @@
 2026-12-16T14:48:04Z ag-5 start
 2026-12-16T14:52:14Z ag-8 end merge-b none conflicting, keepiq latent go/govulncheck/mobile reds noted
 2026-12-16T14:51:50Z ag-1 end cov-pw-versioniq 7 PRs merged (versioniq#1128-1134), 9 scenarios
+2026-12-16T14:54:24Z ag-8 end merge-a nothing to fix (main has no finished run)
