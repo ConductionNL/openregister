@@ -1,1 +1,1 @@
-2026-12-16T16:42:46Z jc-2 Files thematiq#3513 @7d015b4: filter chips on NC35 markup, row hex 32px, 44px toggle/grid, filters centred (vitest 3696 pass); open: header margin-left, sidebar/picker capture, composer check:strict; Calendar blocked here (nextcloud-releases download refused by proxy)
+2026-12-16T17:28:02Z ag-2 build-core-a waiting: nothing buildable (Files PR awaits CI, Calendar blocked by proxy)
