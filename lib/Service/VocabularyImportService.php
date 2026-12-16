@@ -109,6 +109,7 @@ class VocabularyImportService implements VocabularyImporterInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
+	#[\Override]
 	public function importJsonLd(array $jsonLd): array {
 		$nodes = $this->partitionGraph(graph: $this->graphOf(jsonLd: $jsonLd));
 		$schemeNode = $nodes['scheme'];
@@ -128,6 +129,7 @@ class VocabularyImportService implements VocabularyImporterInterface {
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/tasks.md#3-the-dictionary
 	 */
+	#[\Override]
 	public function ensureScheme(array $schemeMeta): array {
 		$uri  = (string)$schemeMeta['uri'];
 		$data = [
@@ -161,6 +163,7 @@ class VocabularyImportService implements VocabularyImporterInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
+	#[\Override]
 	public function importCsvValueList(string $csvPath, array $schemeMeta): array {
 		$schemeNode = $this->csvReader->schemeNode(schemeMeta: $schemeMeta);
 		$conceptNodes = $this->csvReader->conceptNodes(csvPath: $csvPath);

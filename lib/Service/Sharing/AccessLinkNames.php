@@ -49,6 +49,7 @@ class AccessLinkNames implements AccessLinkNamesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
+	#[\Override]
 	public function linkName(string $principal): ?string {
 		if (str_starts_with($principal, AccessLink::PRINCIPAL_PREFIX) === false) {
 			return null;

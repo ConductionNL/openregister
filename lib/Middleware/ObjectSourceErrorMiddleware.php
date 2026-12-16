@@ -72,6 +72,7 @@ class ObjectSourceErrorMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		return $this->renderOrRethrow(exception: $exception, where: $controller::class . '::' . $methodName);
 	}//end afterException()

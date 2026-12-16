@@ -105,6 +105,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function inbox(TaskInboxCriteria $criteria, ?TaskInboxPage $page = null): array {
 		return $this->page(criteria: $criteria, page: $page, forms: null);
 	}//end inbox()
@@ -127,6 +128,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
 	 */
+	#[\Override]
 	public function inboxWithForms(TaskInboxCriteria $criteria, ?TaskInboxPage $page, TaskFormResolverInterface $forms): array {
 		return $this->page(criteria: $criteria, page: $page, forms: $forms);
 	}//end inboxWithForms()
@@ -212,6 +214,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function count(TaskInboxCriteria $criteria): int {
 		if (trim($criteria->uid) === '') {
 			return 0;
@@ -447,6 +450,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
+	#[\Override]
 	public function enrich(TaskInterface $task, ?string $caller = null): array {
 		$listing = new InboxListing(
 			subjects: $this->subjectContexts(tasks: [$task]),

@@ -94,6 +94,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
+	#[\Override]
 	public function findByEndpoint(int $endpointId, ?int $limit = null, ?int $offset = null): array {
 		return $this->findByEndpoints(endpointIds: [$endpointId], query: self::page(limit: $limit, offset: $offset));
 	}//end findByEndpoint()
@@ -107,6 +108,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function countByEndpoints(array $endpointIds): int {
 		if ($endpointIds === []) {
 			return 0;
@@ -213,6 +215,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
+	#[\Override]
 	public function findPageWithin(EndpointLogScope $scope, ListQuery $query): array {
 		return $this->findPage(endpointIds: $scope->endpointIds(), query: $query);
 	}//end findPageWithin()
@@ -227,6 +230,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
+	#[\Override]
 	public function findPage(array $endpointIds, ListQuery $query): array {
 		return [
 			$this->findByEndpoints(endpointIds: $endpointIds, query: $query),
@@ -270,6 +274,7 @@ class EndpointLogMapper extends QBMapper implements EndpointLogMapperInterface {
 	 *
 	 * @psalm-return array{total: int, success: int, failed: int}
 	 */
+	#[\Override]
 	public function getStatistics(?int $endpointId = null): array {
 		$total   = $this->countLogs(endpointId: $endpointId);
 		$success = $this->countSuccessful(endpointId: $endpointId);

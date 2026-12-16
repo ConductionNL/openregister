@@ -87,6 +87,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		$this->reads?->forget();
 		$inserted = parent::insert(entity: $entity);
@@ -104,6 +105,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		$this->reads?->forget();
 		$updated = parent::update(entity: $entity);
@@ -121,6 +123,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Entity {
 		$this->reads?->forget();
 		$deleted = parent::delete(entity: $entity);
@@ -171,6 +174,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): Flow {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -194,6 +198,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-macro-can-name-a-flow-its-schema-declares
 	 */
+	#[\Override]
 	public function findDeclared(string $name, string $schemaSlug): ?Flow {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -241,6 +246,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function findAllFlows(
 		FlowSelection|string|null $selection = new FlowSelection(),
 		ListQuery|string|null $query = new ListQuery(limit: 100, offset: 0),
@@ -463,6 +469,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function countFlows(FlowSelection $selection=new FlowSelection()): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'total'))
@@ -492,6 +499,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function findByTrigger(TriggerLookup $lookup): array {
 		$qb = $this->enabledWithTrigger(trigger: $lookup->trigger);
 
@@ -522,6 +530,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function findScheduled(?string $organisation = null): array {
 		$qb = $this->enabledWithTrigger(trigger: Flow::TRIGGER_SCHEDULE);
 		$qb->andWhere($qb->expr()->isNotNull('cron'))
@@ -578,6 +587,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-like-matches-percent-underscore-and-backslash-literally
 	 * @spec openspec/specs/file-actions/spec.md#requirement-swapping-the-store-is-proven-end-to-end-req-rds-005
 	 */
+	#[\Override]
 	public function findWithNodeType(string $nodeType): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -607,6 +617,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function findIdsOwnedBy(string $uid): array {
 		if (trim($uid) === '') {
 			return [];
@@ -649,6 +660,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
+	#[\Override]
 	public function findWithRetentionOverride(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

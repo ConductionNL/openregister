@@ -97,6 +97,7 @@ class ConflictReport implements ConflictReportInterface {
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
+	#[\Override]
 	public function build(RefusedWrite $write, array $intervening): array {
 		$run = new ConflictRun(
 			schema: $write->schema,

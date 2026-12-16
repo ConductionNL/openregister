@@ -104,6 +104,7 @@ class XwikiProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'xwiki';
 	}//end getId()
@@ -113,6 +114,7 @@ class XwikiProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Articles');
 	}//end getLabel()
@@ -122,6 +124,7 @@ class XwikiProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'FileDocumentMultiple';
 	}//end getIcon()
@@ -138,6 +141,7 @@ class XwikiProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/specs/integration-xwiki/spec.md
 	 */
+	#[\Override]
 	public function authRequirements(): array {
 		return [
 			'type' => 'external',

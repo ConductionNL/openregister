@@ -122,6 +122,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
+	#[\Override]
 	public function fire(string $event, array $subject = [], ?string $user = null, array $context = []): int {
 		return $this->trigger(trigger: new FlowTrigger(event: $event, subject: $subject, user: $user, context: $context));
 	}//end fire()
@@ -135,6 +136,7 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-triggers/spec.md
 	 */
+	#[\Override]
 	public function trigger(FlowTrigger $trigger): int {
 		try {
 			return $this->queueAll(trigger: $trigger);

@@ -63,6 +63,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
+	#[\Override]
 	public function record(RunObjectLock $lock): void {
 		if ($this->insertUnlessRecorded(lock: $lock) === true) {
 			return;
@@ -118,6 +119,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @return array<int, RunObjectLock> The run's locks.
 	 */
+	#[\Override]
 	public function findByRun(string $runUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -134,6 +136,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @return int Rows deleted.
 	 */
+	#[\Override]
 	public function forgetRun(string $runUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -150,6 +153,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @return int Rows deleted.
 	 */
+	#[\Override]
 	public function forget(string $runUuid, string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -189,6 +193,7 @@ class RunObjectLockMapper extends QBMapper implements RunObjectLockMapperInterfa
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-every-lock-a-run-holds-is-released-when-the-run-ends
 	 */
+	#[\Override]
 	public function findOrphaned(DateTime $now, int $limit = 100): array {
 		$byRun = $this->findNotHeldByAnActiveRun(limit: $limit);
 		$byExpiry = $this->findExpired(now: $now, limit: $limit);

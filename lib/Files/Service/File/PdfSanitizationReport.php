@@ -122,6 +122,7 @@ final class PdfSanitizationReport implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The counts and the preserved attachments.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'metadataFieldsScrubbed' => $this->metadataFieldsScrubbed,

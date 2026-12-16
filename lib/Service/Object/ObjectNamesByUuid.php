@@ -48,6 +48,7 @@ final class ObjectNamesByUuid implements ObjectNamesByUuidInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
 	 */
+	#[\Override]
 	public function namesByUuid(array $uuids): array {
 		$names = array_fill_keys($uuids, '');
 		if ($uuids === []) {

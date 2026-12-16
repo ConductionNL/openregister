@@ -34,6 +34,7 @@ class AuthenticationExtension extends AbstractExtension {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getFunctions(): array {
 		return [
 			new TwigFunction('oauthToken', [AuthenticationRuntime::class, 'oauthToken']),

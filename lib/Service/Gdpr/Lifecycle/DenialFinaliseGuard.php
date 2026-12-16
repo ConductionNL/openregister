@@ -84,6 +84,7 @@ final class DenialFinaliseGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/dsar-denial-guard/spec.md
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		// The gate applies ONLY at finalise. draftDenial (and any other
 		// action) is never blocked by this guard — drafting a denialGround

@@ -85,6 +85,7 @@ class GroupReconciler implements GroupReconcilerInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function reconcile(): array {
 		try {
 			return $this->sweep();

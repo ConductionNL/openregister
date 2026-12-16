@@ -197,6 +197,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
+	#[\Override]
 	public function eventsFor(IUser $user, string $scopeType, string $scopeId): ?ObjectDateEvents {
 		return $this->asUserOrNull(
 			user: $user,
@@ -530,6 +531,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-a-date-property-declares-what-kind-of-date-it-is-req-odf-002
 	 */
+	#[\Override]
 	public function declaresDates(array $calendarConfig): bool {
 		return ObjectDateDeclaration::allFromConfig(calendarConfig: $calendarConfig) !== [];
 	}//end declaresDates()

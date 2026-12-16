@@ -319,6 +319,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function matchContact(ContactDetails $contact): array {
 		// Email matching (highest confidence), then name (medium), then organization (lowest).
 		$allMatches = $this->byUuid(matches: $this->matchByEmail(email: $contact->email));
@@ -410,6 +411,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function getRelatedObjectCounts(array $matches): array {
 		$counts = [];
 		foreach ($matches as $match) {
@@ -456,6 +458,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 *
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
+	#[\Override]
 	public function invalidateCacheForObject(array $object): void {
 		if ($this->cache === null) {
 			return;

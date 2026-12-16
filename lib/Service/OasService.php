@@ -444,6 +444,7 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @return OasValidationReport The current report
 	 */
+	#[\Override]
 	public function getLastValidationReport(): OasValidationReport {
 		return $this->report;
 	}//end getLastValidationReport()
@@ -466,6 +467,7 @@ class OasService implements OasServiceInterface {
 	 * @spec openspec/specs/oas-generation/spec.md
 	 * @spec openspec/specs/oas-validation/spec.md#requirement-server-url-is-absolute
 	 */
+	#[\Override]
 	public function createOas(?string $registerId = null): array {
 		return $this->generateOas(registerId: $registerId, strict: false);
 	}//end createOas()
@@ -482,6 +484,7 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
+	#[\Override]
 	public function createStrictOas(?string $registerId = null): array {
 		return $this->generateOas(registerId: $registerId, strict: true);
 	}//end createStrictOas()

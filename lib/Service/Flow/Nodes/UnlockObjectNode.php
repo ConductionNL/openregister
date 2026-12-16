@@ -119,6 +119,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @return string The node id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -128,6 +129,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Unlock an object');
 	}//end getDisplayName()
@@ -139,6 +141,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Release an object this run is holding, so others can change it again. The run releases its locks when it ends anyway; this frees them sooner.'
@@ -152,6 +155,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-node-the-engine-registers-is-offered-in-the-palette
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		// The APP's icon: see LockObjectNode::getIcon(). `actions/unlock.svg`
 		// is not part of NC 33's or 34's core icon set either.
@@ -165,6 +169,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @return bool True when available.
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -176,6 +181,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['uuid'];
 	}//end configKeys()
@@ -187,6 +193,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -209,6 +216,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-step-takes-a-lock-or-parks-the-run-and-retries
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (array_key_exists('uuid', $config) === true
 			&& is_string($config['uuid']) === false
@@ -308,6 +316,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 
@@ -320,6 +329,7 @@ class UnlockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfi
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_OBJECTS;
 

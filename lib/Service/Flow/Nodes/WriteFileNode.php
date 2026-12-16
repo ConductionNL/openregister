@@ -122,6 +122,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -133,6 +134,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Write a file');
 	}//end getDisplayName()
@@ -144,6 +146,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Save content from the item as a file on the object. A file with the same name is replaced.');
 	}//end getDescription()
@@ -155,6 +158,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'filetypes/text.svg');
 	}//end getIcon()
@@ -168,6 +172,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -179,6 +184,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['fileName', 'content', 'encoding', 'uuid', 'share'];
 	}//end configKeys()
@@ -190,6 +196,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			$this->fileNameField(),
@@ -262,6 +269,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-a-node-that-cannot-run-says-so
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['fileName'] ?? '')) === '') {
 			throw new InvalidArgumentException('A write-file step needs a "fileName".');
@@ -603,6 +611,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()
@@ -614,6 +623,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_OBJECTS;
 	}//end getCategory()

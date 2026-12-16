@@ -518,6 +518,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[\Override]
 	public function attachLightweightFilesToRows(array &$rows): void {
 		if (empty($rows) === true) {
 			return;
@@ -576,6 +577,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function resolveTranslationsForRows(array &$rows): void {
 		if (empty($rows) === true) {
 			return;
@@ -787,6 +789,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/specs/object-lenses/spec.md
 	 */
+	#[\Override]
 	public function applyLensesToRows(array &$rows, bool $_rbac=true): void {
 		if ($this->runtime->extensions->lensResolver === null) {
 			return;
@@ -871,6 +874,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
 	 * design.
 	 */
+	#[\Override]
 	public function redactWriteOnlyFromRows(array &$rows, bool $_rbac = true): void {
 		if (empty($rows) === true) {
 			return;
@@ -5675,6 +5679,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function renderEntities(
 		array $entities,
 		array|string|null $_extend = [],
@@ -5707,6 +5712,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function renderRows(array $entities, RenderSelection $selection, bool $_rbac = true, bool $_multitenancy = true): array {
 		$page = new PageRender();
 		$page->extend = self::extendList(extend: $selection->extend);

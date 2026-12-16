@@ -105,6 +105,7 @@ class ChunkVectorizationJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#5.2
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$startTime = microtime(true);
 

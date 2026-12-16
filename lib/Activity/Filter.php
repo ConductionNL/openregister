@@ -54,6 +54,7 @@ class Filter implements IFilter {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getIdentifier(): string {
 		return AppIdentity::APP_ID;
 	}//end getIdentifier()
@@ -65,6 +66,7 @@ class Filter implements IFilter {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l->t('Open Register');
 	}//end getName()
@@ -76,6 +78,7 @@ class Filter implements IFilter {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 50;
 	}//end getPriority()
@@ -87,6 +90,7 @@ class Filter implements IFilter {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg')
@@ -104,6 +108,7 @@ class Filter implements IFilter {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function filterTypes(array $types): array {
 		return ['openregister_objects', 'openregister_registers', 'openregister_schemas'];
 	}//end filterTypes()
@@ -115,6 +120,7 @@ class Filter implements IFilter {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function allowedApps(): array {
 		return [AppIdentity::APP_ID];
 	}//end allowedApps()

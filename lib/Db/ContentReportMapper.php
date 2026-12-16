@@ -62,6 +62,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ContentReport {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -75,6 +76,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ?ContentReport {
 		$found = $this->findOneByFilledColumn(name: 'uuid', value: $uuid);
 		if ($found instanceof ContentReport) {
@@ -96,6 +98,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function findByObjectUuid(string $objectUuid): array {
 		if ($objectUuid === '') {
 			return [];
@@ -120,6 +123,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function findAll(ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -150,6 +154,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function insert($entity): ContentReport {
 		(new NewRowStamps())->onInsert(entity: $entity);
 
@@ -165,6 +170,7 @@ class ContentReportMapper extends QBMapper implements ContentReportMapperInterfa
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function update($entity): ContentReport {
 		$entity->setUpdated(new DateTime());
 

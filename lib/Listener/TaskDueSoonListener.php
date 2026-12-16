@@ -63,6 +63,7 @@ class TaskDueSoonListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof FlowTimerFiredEvent) === false) {
 			return;

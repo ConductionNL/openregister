@@ -80,6 +80,7 @@ class OrganisationUsageService implements OrganisationUsageServiceInterface, Org
 	 * @spec openspec/specs/organisation-usage-measured/spec.md
 	 * @spec openspec/specs/organisation-quota/spec.md#requirement-an-organisation-quota-limits-its-users-and-its-objects
 	 */
+	#[\Override]
 	public function measure(Organisation $organisation): array {
 		return [
 			'storage' => $this->measureStorage(organisation: $organisation),
@@ -170,6 +171,7 @@ class OrganisationUsageService implements OrganisationUsageServiceInterface, Org
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
+	#[\Override]
 	public function countOrganisationObjects(string $organisationUuid): int {
 		return $this->catalog->tables()->countObjectsByOrganisation(organisationUuid: $organisationUuid);
 	}//end countOrganisationObjects()

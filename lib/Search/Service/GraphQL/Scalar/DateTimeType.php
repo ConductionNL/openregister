@@ -55,6 +55,7 @@ class DateTimeType extends FormattedStringType {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
 	 */
+	#[\Override]
 	public function serialize(mixed $value): string {
 		if ($value instanceof \DateTimeInterface) {
 			return $value->format(\DateTimeInterface::ATOM);
@@ -75,6 +76,7 @@ class DateTimeType extends FormattedStringType {
 	 *
 	 * @return string The noun.
 	 */
+	#[\Override]
 	protected function formatNoun(): string {
 		return 'date-time';
 	}//end formatNoun()
@@ -86,6 +88,7 @@ class DateTimeType extends FormattedStringType {
 	 *
 	 * @return bool True when it is.
 	 */
+	#[\Override]
 	protected function isWellFormed(string $value): bool {
 		foreach ([\DateTimeInterface::ATOM, 'Y-m-d\TH:i:s', 'Y-m-d'] as $format) {
 			if (\DateTimeImmutable::createFromFormat($format, $value) !== false) {

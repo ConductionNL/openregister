@@ -84,6 +84,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isDeckAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser('deck');
 	}//end isDeckAvailable()
@@ -105,6 +106,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkCard(LinkTarget $target, int $cardId): DeckLink {
 		$user = $this->runtime->userSession()->getUser();
 		if ($user === null) {
@@ -262,6 +264,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkCard(string $objectUuid, int $cardId): void {
 		$deleted = $this->deckLinkMapper->deleteByObjectAndCard($objectUuid, $cardId);
 		if ($deleted === 0) {
@@ -283,6 +286,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedCards(string $objectUuid): array {
 		$links = $this->deckLinkMapper->findByObjectUuid($objectUuid);
 		$cardService = $this->resolveCardService();
@@ -375,6 +379,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function createAndLinkCard(LinkTarget $target, CardDraft $card): DeckLink {
 		$user = $this->runtime->userSession()->getUser();
 		if ($user === null) {
@@ -493,6 +498,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailableBoards(): array {
 		$boardService = $this->resolveBoardService();
 		if ($boardService === null) {
@@ -542,6 +548,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 * @spec openspec/specs/integration-deck/spec.md
 	 */
+	#[\Override]
 	public function getStacksForBoard(int $boardId): array {
 		$stackService = $this->resolveStackService();
 		if ($stackService === null) {

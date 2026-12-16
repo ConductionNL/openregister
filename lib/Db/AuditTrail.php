@@ -630,6 +630,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 *     flowStep: int|null
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new AuditTrailSealedForm())->serialise(values: get_object_vars($this));
 	}//end jsonSerialize()

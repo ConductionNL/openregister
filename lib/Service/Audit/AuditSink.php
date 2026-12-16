@@ -168,6 +168,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function path(): ?string {
 		try {
 			$path = trim($this->appConfig->getValueString(self::APP, self::CONFIG_PATH, ''));
@@ -193,6 +194,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function format(): string {
 		try {
 			$format = strtolower(trim($this->appConfig->getValueString(self::APP, self::CONFIG_FORMAT, '')));
@@ -214,6 +216,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function isConfigured(): bool {
 		return $this->path() !== null;
 	}//end isConfigured()
@@ -279,6 +282,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function shipMany(array $entries): int {
 		$failed = 0;
 		foreach ($entries as $entry) {
@@ -435,6 +439,7 @@ class AuditSink implements AuditSinkInterface, AuditSinkShipperInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function setFailureRecorder(callable $recorder): void {
 		$this->failureRecorder = $recorder;
 	}//end setFailureRecorder()

@@ -60,6 +60,7 @@ class DelegationConsentRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		if ($notification->getSubject() !== 'delegation_consent_requested') {
 			return null;

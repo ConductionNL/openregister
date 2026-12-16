@@ -78,6 +78,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function rightFor(string $type, array $config): ?string {
 		$map = $this->adminMap();
 		if (array_key_exists($type, $map) === true) {
@@ -108,6 +109,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
+	#[\Override]
 	public function assertMayAuthor(IUser $user, array $document, ?array $stored=null): void {
 		$this->assertHolds(user: $user, document: $document, stored: $stored);
 	}//end assertMayAuthor()
@@ -127,6 +129,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
+	#[\Override]
 	public function assertCallerMayAuthor(array $document, ?array $stored=null): void {
 		$user = $this->access->currentUser();
 		if ($user === null && PHP_SAPI === 'cli') {
@@ -154,6 +157,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
+	#[\Override]
 	public function assertCallerMayDeclareActionSteps(array $configuration, array $stored=[]): void {
 		$before = ObjectActionDefinition::declarations(configuration: $stored);
 		foreach (ObjectActionDefinition::declarations(configuration: $configuration) as $key => $definition) {
@@ -240,6 +244,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function annotatePalette(IUser $user, array $palette): array {
 		$map = $this->adminMap();
 		foreach ($palette as $index => $entry) {
@@ -267,6 +272,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function nodeRights(): array {
 		$map    = $this->adminMap();
 		$rights = self::withMappedRights(rights: $this->declaredRights(map: $map), map: $map);
@@ -349,6 +355,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function adminMap(): array {
 		$decoded = json_decode($this->appConfig->getValueString(self::APP_ID, self::CONFIG_KEY, '{}'), true);
 		if (is_array($decoded) === false) {
@@ -397,6 +404,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function setAdminMap(array $map): void {
 		$this->appConfig->setValueString(self::APP_ID, self::CONFIG_KEY, (string) json_encode((object) $map, JSON_UNESCAPED_SLASHES));
 	}//end setAdminMap()

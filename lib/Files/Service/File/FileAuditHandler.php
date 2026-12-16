@@ -76,6 +76,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
 	 */
+	#[\Override]
 	public function logBulkDownload(ObjectEntity $object, BulkDownloadArchive $archive): ?AuditTrail {
 		$fileIds = $archive->fileIds;
 		$fileNames = $archive->fileNames;
@@ -136,6 +137,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
 	 */
+	#[\Override]
 	public function logFileAction(ObjectEntity $object, int $fileId, string $action, array $data=[]): ?AuditTrail {
 		try {
 			$auditTrail = $this->newAuditRow(object: $object, action: $action);

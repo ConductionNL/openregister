@@ -70,6 +70,7 @@ class LeanListenerManifestMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The Middleware signature; every controller is recorded alike.
 	 */
+	#[\Override]
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if (defined('OPENREGISTER_LEAN') === true) {
 			return;

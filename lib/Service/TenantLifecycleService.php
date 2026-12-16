@@ -117,6 +117,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-organisation-entities-must-have-a-lifecycle-status-field-with-defined-state-transitions
 	 */
+	#[\Override]
 	public function getValidTransitions(string $status): array {
 		return self::STATE_TRANSITIONS[$status] ?? [];
 	}//end getValidTransitions()
@@ -136,6 +137,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
+	#[\Override]
 	public function provision(Organisation $organisation, string $adminUserId): Organisation {
 		$this->assertProvisionable(organisation: $organisation);
 		$slug = $organisation->getSlug() ?? 'org';
@@ -303,6 +305,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function suspend(Organisation $organisation): Organisation {
 		$currentStatus = $organisation->getStatus() ?? self::STATUS_ACTIVE;
 		$this->validateTransition(currentStatus: $currentStatus, targetStatus: self::STATUS_SUSPENDED);
@@ -332,6 +335,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function reactivate(Organisation $organisation): Organisation {
 		$currentStatus = $organisation->getStatus() ?? self::STATUS_ACTIVE;
 		$this->validateTransition(currentStatus: $currentStatus, targetStatus: self::STATUS_ACTIVE);
@@ -361,6 +365,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function deprovision(Organisation $organisation): Organisation {
 		$currentStatus = $organisation->getStatus() ?? self::STATUS_ACTIVE;
 		$this->validateTransition(currentStatus: $currentStatus, targetStatus: self::STATUS_DEPROVISIONING);
@@ -396,6 +401,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-a-terminated-organisation-must-be-able-to-keep-its-data-in-the-retained-state
 	 */
+	#[\Override]
 	public function retain(Organisation $organisation): Organisation {
 		$currentStatus = $organisation->getStatus() ?? self::STATUS_ACTIVE;
 		$this->validateTransition(currentStatus: $currentStatus, targetStatus: self::STATUS_RETAINED);
@@ -425,6 +431,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function archive(Organisation $organisation): Organisation {
 		$currentStatus = $organisation->getStatus() ?? self::STATUS_DEPROVISIONING;
 		$this->validateTransition(currentStatus: $currentStatus, targetStatus: self::STATUS_ARCHIVED);

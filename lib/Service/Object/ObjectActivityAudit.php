@@ -59,6 +59,7 @@ final class ObjectActivityAudit implements ObjectActivityAuditInterface {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
+	#[\Override]
 	public function record(string $objectUuid, string $action, array $context = []): void {
 		$object = $this->objects->find(identifier: $objectUuid, _rbac: false, _multitenancy: false);
 		$this->auditTrail->recordObjectEvent(

@@ -59,6 +59,7 @@ class SealAuditBacklogCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:audit:seal-backlog')
 			->setDescription(
@@ -79,6 +80,7 @@ class SealAuditBacklogCommand extends Command {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$limit = $this->limitOf(value: $input->getOption('limit'));
 		if ($limit === null) {

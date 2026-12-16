@@ -293,7 +293,7 @@ class DeletedController extends Controller {
 	 *     results?: list<array<string, mixed>>, total?: int,
 	 *     page?: int, pages?: 1|float, limit?: int|null, offset?: int|null,
 	 *     destroyedCoverageFrom?: string|null},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004

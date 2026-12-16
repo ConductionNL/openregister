@@ -296,6 +296,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function schemeByReference(string $reference): ?array {
 		$cached = $this->cachedSchemeWithUuid(reference: $reference);
 		if ($cached !== null) {

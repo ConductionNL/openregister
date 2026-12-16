@@ -133,6 +133,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
 	 */
+	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		if ($this->applies(controller: $controller) === false || array_key_exists($methodName, self::WRITES) === false) {
 			return;
@@ -160,6 +161,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-an-internal-note-stays-off-the-portal
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		if ($this->isPortalRead(controller: $controller, methodName: $methodName) === false
 			|| self::isSuccessfulJson(response: $response) === false
@@ -219,6 +221,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		if (($exception instanceof PortalPropertyRefusedException) === false) {
 			throw $exception;

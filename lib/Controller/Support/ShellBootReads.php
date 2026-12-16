@@ -91,6 +91,7 @@ final class ShellBootReads implements ShellBootReadsInterface {
 	 *
 	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
+	#[\Override]
 	public function provide(): void {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

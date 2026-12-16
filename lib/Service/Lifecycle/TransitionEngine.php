@@ -277,6 +277,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function transition(string $objectId, string $action, array $data = [], ?IUser $actor = null): ObjectEntity {
 		// OPEN THE AUTOMATIC-TRANSITION BOUNDARY around the whole transition,
 		// not around its save: this transition's own `ObjectTransitionedEvent`
@@ -967,6 +968,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-the-available-actions-response-must-publish-each-actions-declared-inputs
 	 */
+	#[\Override]
 	public function availableActions(string $objectId): array {
 		$object = $this->findVisibleSubject(objectId: $objectId);
 

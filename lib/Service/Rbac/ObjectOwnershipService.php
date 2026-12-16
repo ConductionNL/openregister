@@ -152,6 +152,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function claim(OwnedRecord $record, bool $cascade = false): array {
 		$actor = $this->callerUid();
 		if ($actor === null) {
@@ -386,6 +387,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function assign(OwnedRecord $record, OwnershipHandover $handover): array {
 		$this->requireAssignRight(record: $record, cascade: $handover->cascade);
 		$this->requireExistingUser(uid: $handover->newOwner);
@@ -412,6 +414,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function releaseToSystem(OwnedRecord $record): array {
 		if (SystemOperationContext::isActive() === false) {
 			throw new NotAuthorizedException(message: 'Only a system operation can hand a record to the system');
@@ -512,6 +515,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function reassign(array $identifiers, OwnershipReassignment $reassignment): array {
 		$this->requireAdmin();
 		$this->requireExistingUser(uid: $reassignment->newOwner);
@@ -660,6 +664,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function setOwnerGroup(Register $register, Schema $schema, ObjectEntity $object, ?string $group): array {
 		$record = new OwnedRecord(register: $register, schema: $schema, object: $object);
 
@@ -683,6 +688,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function setOwnerGroupFor(OwnedRecord $record, ?string $group): array {
 		$object = $record->object;
 		$this->requireMayNameOwnerGroup(object: $object, group: $group);

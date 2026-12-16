@@ -97,6 +97,7 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function listFor(string $principal): array {
 		$principal = trim($principal);
 		$entries   = $this->entriesFor(principal: $principal);

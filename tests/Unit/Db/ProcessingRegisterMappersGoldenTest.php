@@ -287,6 +287,11 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		foreach (Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY as $basis) {
 			$activity = $this->validActivity();
 			$activity->setLegalBasis($basis);
+			if ($basis === 'legitimate_interest') {
+				// AVG Art 6(1)(f): this basis needs its balancing test on record.
+				$activity->setLegitimateInterestAssessment('Belangenafweging vastgelegd in het register.');
+			}
+
 			$this->assertSame($basis, $this->activities->insert($activity)->getLegalBasis());
 		}
 	}//end testKnownStatusIsAccepted()
@@ -294,7 +299,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	/**
 	 * The refusals, each with its message, on insert and on update, before any query.
 	 *
-	 * @return array<string, array{0: array<string, string|null>, 1: string}>
+	 * @return array<string, array{0: array<string, string|bool|null>, 1: string}>
 	 */
 	public static function refusals(): array {
 		$vocabulary = 'consent, contract, legal_obligation, vital_interests, public_task, legitimate_interest';
@@ -309,6 +314,8 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 			'unknown legal basis' => [['legalBasis' => 'whim'], 'Invalid legalBasis "whim"; expected one of: ' . $vocabulary . ' (AVG Art 6)'],
 			'legal basis before status' => [['legalBasis' => 'whim', 'status' => 'bogus'], 'Invalid legalBasis "whim"; expected one of: ' . $vocabulary . ' (AVG Art 6)'],
 			'unknown status' => [['status' => 'bogus'], 'Invalid status "bogus"; expected one of: concept, published, archived'],
+			'legitimate interest without an assessment' => [['legalBasis' => 'legitimate_interest'], 'legitimateInterestAssessment is required when legalBasis is legitimate_interest (AVG Art 6(1)(f))'],
+			'special categories without an Art 9 basis' => [['specialCategories' => true], 'specialCategoriesBasis is required when specialCategories is set (AVG Art 9(2))'],
 		];
 	}//end refusals()
 

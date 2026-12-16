@@ -132,6 +132,7 @@ class FlowTimerFire extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$names = array_diff(array_keys($this->getFieldTypes()), ['created']);
 

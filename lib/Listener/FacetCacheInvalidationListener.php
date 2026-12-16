@@ -72,6 +72,7 @@ class FacetCacheInvalidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-an-object-write-must-invalidate-the-facet-response-derived-from-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = $this->extractObject(event: $event);
 		if ($object !== null) {

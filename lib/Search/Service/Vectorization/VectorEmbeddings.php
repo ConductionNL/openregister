@@ -88,6 +88,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function generateEmbedding(string $text, ?string $provider = null): array {
 		$config = $this->getEmbeddingConfig(provider: $provider);
 		$this->logGenerating(text: $text, config: $config);
@@ -175,6 +176,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function generateEmbeddingWithCustomConfig(string $text, array $config): array {
 		$this->logCustomConfigStart(text: $text, config: $config);
 
@@ -305,6 +307,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function testEmbedding(EmbeddingProbe $probe): array {
 		return $this->probe(probe: $probe);
 	}//end testEmbedding()
@@ -445,6 +448,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function generateBatchEmbeddings(array $texts, ?string $provider = null): array {
 		$config = $this->getEmbeddingConfig(provider: $provider);
 		$this->logBatchStart(count: count($texts), config: $config);
@@ -578,6 +582,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function storeVector(StoredVector $vector): int {
 		return $this->handlers->storage->storeVector(vector: $vector);
 	}//end storeVector()
@@ -597,6 +602,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function semanticSearch(SemanticSearchRequest $request): array {
 		$embedding = $this->generateEmbedding(text: $request->query, provider: $request->provider)['embedding'];
 		return $this->handlers->search->semanticSearch(query: new VectorQuery(embedding: $embedding, limit: $request->limit, filters: $request->filters));
@@ -617,6 +623,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function hybridSearch(HybridSearchRequest $request): array {
 		// The query embedding comes from the configured provider.
 		$vectorQuery = new VectorQuery(
@@ -642,6 +649,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function getVectorStats(): array {
 		return $this->handlers->stats->getStats();
 	}//end getVectorStats()
@@ -661,6 +669,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function checkEmbeddingModelMismatch(): array {
 		try {
 			return $this->modelMismatchReport();
@@ -842,6 +851,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function clearAllEmbeddings(): array {
 		try {
 			if ($this->countVectors() === 0) {

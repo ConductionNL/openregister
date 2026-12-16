@@ -59,6 +59,7 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
 	 */
+	#[\Override]
 	public function applyAll(array $rows, array $filters): array {
 		if (count($filters) === 0) {
 			return $rows;

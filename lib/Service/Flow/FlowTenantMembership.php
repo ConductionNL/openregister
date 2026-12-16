@@ -57,6 +57,7 @@ class FlowTenantMembership implements FlowTenantMembershipInterface {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function isMember(string $uid, string $organisation): bool {
 		try {
 			return $this->tenancy->isMemberOfOrganisation(organisationUuid: $organisation, userId: $uid);

@@ -81,6 +81,7 @@ class TenantUsageMapper extends QBMapper implements TenantUsageMapperInterface {
 	 *
 	 * @return TenantUsage[] Array of usage records
 	 */
+	#[\Override]
 	public function findByOrgAndDateRange(string $organisationUuid, UsageRange $range): array {
 		$qb = $this->organisationRowsQuery(organisationUuid: $organisationUuid);
 		$this->wherePeriodFrom(qb: $qb, from: $range->from);
@@ -154,6 +155,7 @@ class TenantUsageMapper extends QBMapper implements TenantUsageMapperInterface {
 	 *
 	 * @return TenantUsage The upserted entity
 	 */
+	#[\Override]
 	public function upsertUsage(UsageBucket $bucket, UsageMeasurement $measurement): TenantUsage {
 		$existing = $this->findByOrgAndPeriod(organisationUuid: $bucket->organisationUuid, period: $bucket->period);
 
@@ -189,6 +191,7 @@ class TenantUsageMapper extends QBMapper implements TenantUsageMapperInterface {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-a-purge-must-touch-only-the-organisation-it-purges
 	 */
+	#[\Override]
 	public function deleteByOrganisation(string $organisationUuid): int {
 		if (trim($organisationUuid) === '') {
 			throw new InvalidArgumentException('Refusing to delete usage records without an organisation uuid');

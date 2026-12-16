@@ -89,6 +89,7 @@ class ActingHumanContext implements ActingHumanRecordInterface {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 * @spec openspec/specs/delegation-grants/spec.md#requirement-every-delegated-execution-must-be-auditable
 	 */
+	#[\Override]
 	public function toArray(): ?array {
 		if ($this->actingUser === null || $this->actorVia === null) {
 			return null;

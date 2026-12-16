@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Search\Service\DashboardSizes;
 use OCA\OpenRegister\Search\Service\RegisterSchemaLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -38,6 +39,7 @@ use Psr\Log\NullLogger;
  * Pins that DashboardSizes is built from the two Core ports alone and re-saves through them.
  */
 #[CoversClass(DashboardSizes::class)]
+#[UsesClass(AuditTrail::class)]
 final class DashboardSizesThroughPortsTest extends TestCase {
 
 	/**

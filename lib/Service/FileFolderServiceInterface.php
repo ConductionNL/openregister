@@ -48,5 +48,6 @@ interface FileFolderServiceInterface extends EntityFolderInterface, ObjectFolder
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectFolder(ObjectEntity|string $objectEntity, int|string|null $registerId = null): ?Folder;
 }//end interface

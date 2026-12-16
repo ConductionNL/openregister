@@ -147,6 +147,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isTimeManagerAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isTimeManagerAvailable()
@@ -209,6 +210,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
+	#[\Override]
 	public function linkEntry(LinkTarget $target, TimeEntry $entry): TimeTrackerLink {
 		$uid   = $this->runtime->requireUid();
 		$entry = new TimeEntry(type: $this->normaliseEntryType(entryType: $entry->type), id: $this->requireEntryId(id: $entry->id));
@@ -274,6 +276,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link-client contract is
 	 *       owned by the integration-time-tracker capability.
 	 */
+	#[\Override]
 	public function createAndLinkClient(LinkTarget $target, string $name): TimeTrackerLink {
 		$uid  = $this->runtime->requireUid();
 		$name = trim($name);
@@ -426,6 +429,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink contract is owned by the integration-time-tracker capability.
 	 */
+	#[\Override]
 	public function unlink(string $objectUuid, string $entryId): void {
 		$this->runtime->requireUid();
 
@@ -447,6 +451,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-entries listing contract is
 	 *       owned by the integration-time-tracker capability.
 	 */
+	#[\Override]
 	public function getLinkedEntries(string $objectUuid): array {
 		$links = $this->timeTrackerLinkMapper->findByObjectUuid($objectUuid);
 		$uid   = $this->refreshingUid();
@@ -558,6 +563,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-time-tracker capability.
 	 */
+	#[\Override]
 	public function getAvailableClients(?string $search = null): array {
 		$clientMapper = $this->resolveMapper(class: self::CLIENT_MAPPER);
 		$uid          = $this->runtime->userSession()->getUser()?->getUID();
@@ -705,6 +711,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
+	#[\Override]
 	public function reconcileAllLinks(?string $objectUuid, bool $dryRun): array {
 		if ($this->isTimeManagerAvailable() === false) {
 			return self::RECONCILE_STATS;

@@ -79,6 +79,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function readable(string $register, string $schema, string $id): ?ObjectEntity {
 		try {
 			return $this->readableAt(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -105,6 +106,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
+	#[\Override]
 	public function readableUnlogged(string $register, string $schema, string $id): ?ObjectEntity {
 		try {
 			return $this->findReadable(ref: new ObjectRef(register: $register, schema: $schema, id: $id), audit: false);
@@ -122,6 +124,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/mail-sidebar/spec.md#requirement-reverse-lookup-api-to-find-objects-by-mail-message-id
 	 */
+	#[\Override]
 	public function isReadable(ObjectRef $ref): bool {
 		return $this->readable(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id) !== null;
 	}//end isReadable()
@@ -142,6 +145,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function readableOrAmbiguous(string $register, string $schema, string $id): ?ObjectEntity {
 		return $this->readableAt(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
 	}//end readableOrAmbiguous()
@@ -218,6 +222,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-export-is-its-own-permission-verb-req-exp-001
 	 */
+	#[\Override]
 	public function schemaOf(ObjectEntity $object): ?Schema {
 		try {
 			return $this->schemaMapper->find($object->getSchema());
@@ -235,6 +240,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function schemaById(string|int|null $schemaId): ?Schema {
 		if ($schemaId === null || $schemaId === '') {
 			return null;
@@ -256,6 +262,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function registerIdOf(ObjectEntity $object): ?int {
 		$register = $object->getRegister();
 
@@ -276,6 +283,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function notReadable(): JSONResponse {
 		return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
 	}//end notReadable()

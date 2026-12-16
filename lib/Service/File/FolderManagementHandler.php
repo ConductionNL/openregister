@@ -147,6 +147,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @psalm-return   void
 	 * @phpstan-return void
 	 */
+	#[\Override]
 	public function setFileService(FileAccountInterface $fileService): void {
 		$this->fileService = $fileService;
 	}//end setFileService()
@@ -275,6 +276,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $currentUser stays for callers; nobody gets a share any more.
 	 */
+	#[\Override]
 	public function createRegisterFolderById(Register $register, ?IUser $currentUser = null): Folder {
 		// Try to get existing folder by ID.
 		$existingFolder = $this->existingRegisterFolder(folderProperty: $register->getFolder());
@@ -353,6 +355,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md#requirement-reading-an-objects-files-never-saves-the-object-req-ofib-002
 	 */
+	#[\Override]
 	public function createObjectFolderById(ObjectEntity|string $objectEntity, ?ObjectFolderOptions $options=null): Folder {
 		$currentUser    = $options?->currentUser;
 		$existingFolder = $this->findExistingObjectFolder(objectEntity: $objectEntity, currentUser: $currentUser);
@@ -485,6 +488,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getRegisterFolderById(Register $register): Folder|null {
 		$folderId = $this->storedRegisterFolderId(register: $register);
 		if ($folderId === null) {
@@ -602,6 +606,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function deleteRegisterFolder(Register $register): bool {
 		$folder = $this->removableRegisterFolder(register: $register);
 		if ($folder === null) {
@@ -678,6 +683,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectFolder(ObjectEntity|string $objectEntity, int|string|null $registerId = null): Folder|null {
 		$folderProperty = self::storedObjectFolder(objectEntity: $objectEntity);
 
@@ -790,6 +796,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function createObjectFolderWithoutUpdate(ObjectEntity $objectEntity, ?IUser $currentUser = null): int {
 		// Ensure register folder exists first.
 		$register = $this->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
@@ -974,6 +981,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function createFolder(string $folderPath): Folder {
 		return $this->createFolderPath(folderPath: $folderPath);
 	}//end createFolder()
@@ -1045,6 +1053,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getOpenRegisterUserFolder(): Folder {
 		try {
 			// Always the openregister account's home, whoever is signed in. An
@@ -1074,6 +1083,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getNodeById(int $nodeId): Node|null {
 		// First try via the current user's folder (handles most authenticated cases).
 		$node = $this->nodeFromUserFolder(nodeId: $nodeId);
@@ -1150,6 +1160,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getManagedNodeById(int $nodeId): ?Node {
 		try {
 			$node = $this->getOpenRegisterUserFolder()->getFirstNodeById($nodeId);
@@ -1173,6 +1184,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function isManagedNode(Node $node): bool {
 		try {
 			return $this->isManagedFolderPath(path: $node->getPath());
@@ -1197,6 +1209,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectForFile(Node $file): ?ObjectEntity {
 		try {
 			return (new ManagedFileOwnerLookup(objects: $this->objectEntityMapper))->find(file: $file);
@@ -1323,6 +1336,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
+	#[\Override]
 	final public function assertFolderIsAccessible(FolderAccessCheck $check): Folder {
 		$bind = new FolderBindRun(
 			folderId: $check->folderId,
@@ -1532,6 +1546,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
+	#[\Override]
 	final public function assertManagedFolderIsAccessible(FolderAccessCheck $check): void {
 		// The managed-tree question is asked FIRST, and not only because it is
 		// the cheaper one. `assertFolderIsAccessible()` writes a

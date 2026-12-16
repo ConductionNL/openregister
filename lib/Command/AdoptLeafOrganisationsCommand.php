@@ -152,6 +152,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:organisations:adopt')
 			->setDescription(
@@ -174,6 +175,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$dryRun = ((bool)$input->getOption('apply') === false);
 

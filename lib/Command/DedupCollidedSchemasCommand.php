@@ -134,6 +134,7 @@ class DedupCollidedSchemasCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:schemas:dedup')
 			->setDescription(
@@ -349,6 +350,7 @@ class DedupCollidedSchemasCommand extends Command {
 	 *
 	 * @return int Exit code.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$apply = (bool)$input->getOption('apply');
 		$register = $input->getOption('register');

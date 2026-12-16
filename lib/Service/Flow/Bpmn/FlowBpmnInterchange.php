@@ -40,6 +40,7 @@ final class FlowBpmnInterchange implements FlowBpmnInterchangeInterface {
 	 *
 	 * @return string The XML.
 	 */
+	#[\Override]
 	public function export(Flow $flow): string {
 		return (new FlowBpmnExporter(vocabulary: new BpmnVocabulary(), validator: new BpmnSchemaValidator()))->export(flow: $flow);
 	}//end export()
@@ -51,6 +52,7 @@ final class FlowBpmnInterchange implements FlowBpmnInterchangeInterface {
 	 *
 	 * @return array{flow: array<string, mixed>, report: BpmnMappingReport} The result.
 	 */
+	#[\Override]
 	public function import(string $xml): array {
 		return $this->importer()->import(xml: $xml);
 	}//end import()
@@ -62,6 +64,7 @@ final class FlowBpmnInterchange implements FlowBpmnInterchangeInterface {
 	 *
 	 * @return array{flow: array<string, mixed>, report: BpmnMappingReport} The result.
 	 */
+	#[\Override]
 	public function importStrictly(string $xml): array {
 		return $this->importer()->importStrictly(xml: $xml);
 	}//end importStrictly()

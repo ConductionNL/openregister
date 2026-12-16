@@ -70,6 +70,7 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function isCurrentUserAdmin(): bool {
 		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
@@ -99,6 +100,7 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function userMayActOnDeletedObject(ObjectEntity $object, string $action): bool {
 		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
@@ -177,6 +179,7 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function readableDestructionRecords(array $records): array {
 		return array_values(
 			array_filter(
@@ -195,6 +198,7 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function resolveSchema(ObjectEntity $object): ?Schema {
 		$schemaId = $object->getSchema();
 		if ($schemaId === null || $schemaId === '') {
@@ -229,6 +233,7 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	public function archivalRefusal(ObjectEntity $object): ?ArchivalImmutableException {
 		$schema = $this->resolveSchema(object: $object);
 		if ($schema === null) {

@@ -1016,7 +1016,7 @@ class AuditTrailController extends Controller {
 	 *     array{error?: string,
 	 *     results?: array<array|\OCA\OpenRegister\Db\AuditTrail>,
 	 *     total?: int<0, max>, page?: int|null, pages?: float, limit?: int,
-	 *     offset?: int|null}, array<never, never>>
+	 *     offset?: int|null}, array{}>
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
@@ -1181,7 +1181,7 @@ class AuditTrailController extends Controller {
 	 *     page?: float|int<1, max>, pages?: 1|float, limit?: int<1, max>,
 	 *     offset?: int<0, max>, next?: string, prev?: string,
 	 *     message?: string, error?: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */

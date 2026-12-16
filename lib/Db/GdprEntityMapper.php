@@ -66,6 +66,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 *
 	 * @return list<GdprEntity> Array of entities.
 	 */
+	#[\Override]
 	public function findEntitiesPublic(IQueryBuilder $query): array {
 		return parent::findEntities(query: $query);
 	}//end findEntitiesPublic()
@@ -80,6 +81,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If entity not found.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple entities found.
 	 */
+	#[\Override]
 	public function find(int $id): GdprEntity {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -109,6 +111,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 *
 	 * @return GdprEntity|null The matching entity, or null when no row matches.
 	 */
+	#[\Override]
 	public function findOneByValueAndType(string $value, string $type): ?GdprEntity {
 		$matches = $this->findEntities(query: $this->selectByValueAndType(value: $value, type: $type));
 		if (empty($matches) === true) {
@@ -134,6 +137,7 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 *
 	 * @return GdprEntity|null The matching entity, or null when no row matches.
 	 */
+	#[\Override]
 	public function findOneInOrganisation(string $value, string $type, ?string $organisation): ?GdprEntity {
 		$qb = $this->selectByValueAndType(value: $value, type: $type);
 		$organisationMatch = $qb->expr()->isNull('organisation');

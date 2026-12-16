@@ -445,6 +445,7 @@ class SearchTrail extends Entity implements JsonSerializable {
 	 *     size: int|null
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		// Every stored field except publishedOnly, in registration order.
 		$names = array_diff(array_keys($this->getFieldTypes()), ['publishedOnly']);

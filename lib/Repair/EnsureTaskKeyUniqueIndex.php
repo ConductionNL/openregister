@@ -89,6 +89,7 @@ class EnsureTaskKeyUniqueIndex implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-key-is-unique
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Make the task key unique once no two tasks share one';
 	}//end getName()
@@ -102,6 +103,7 @@ class EnsureTaskKeyUniqueIndex implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-key-is-unique
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->alreadySettled() === true) {
 			return;
