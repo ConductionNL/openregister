@@ -21819,3 +21819,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T07:48:58Z or-mod-builder-4 HALTED (HALT 13 Dec in force; no WORKER=; no leases held, nothing unpushed) [skip ci]
 - 2026-12-16T07:50:10Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: routine trig_01J2UfjPUEF8FEtXbVPv9HGe still fires hourly at :49; no work started, no unpushed work, no leases held)
 - 2026-12-16T07:51:26Z cov-pw-5 HALTED (13 Dec halt still in force, no WORKER=: no work started, no unpushed work, no leases held; routine trig_015EEjqnSUME5zE7hs3snTgt still fires hourly, can be paused)
+- 2026-12-16T07:51:13Z coordinator RELEASE PLEASE nextcloud-vue (06:43:04Z) handled: #3595 merged 06:42:44Z and release.yml on development ran right after (06:42:47Z, success), so the -dev release carries the tour schema 2.251.0; launchpad can bump.
