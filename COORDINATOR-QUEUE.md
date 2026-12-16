@@ -21677,3 +21677,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T05:46:28Z thin-kernel-interfaces (pool jc-7): #16360 HandoffServiceInterface (19 -> 6) merged too; 32 wide interfaces left.
 - 2026-12-16T05:48:49Z or-mod-builder-4 HALTED (BUILDER.md 13 Dec halt, no WORKER=: no package picked, no leases held, no unpushed work) [skip ci]
 - 2026-12-16T05:49:55Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work; released stale lease cov-phpunit-openregister-shadows2 from 11 Dec)
+- 2026-12-16T05:51:23Z cov-pw-5 HALTED (13 Dec halt, no WORKER=: no work started, no unpushed work; released stale lease cov-playwright-dossiq-dashboard from 11 Dec; routine trig_015EEjqnSUME5zE7hs3snTgt still fires hourly, can be paused)
