@@ -1,0 +1,14 @@
+# PRs the pool merge held at 2026-12-16T12:45:27Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+decidiq#2801 not mergeable (CONFLICTING)
+decidiq#3036 new red: CodeQL;
+keepiq#2283 new red: Security (composer);
+opencatalogi#3744 new red: Frontend Check (format) Security (composer) Vue Quality (eslint);
+openregister#13609 not mergeable (CONFLICTING)
+openregister#13820 not mergeable (CONFLICTING)
+openregister#14064 not mergeable (CONFLICTING)
+openregister#16366 new red: PHP Quality (phpcs);
+planninq#1661 new red: Security (composer);
+portaliq#1365 not mergeable (CONFLICTING)
+shillinq#3884 new red: check-branch;
+thematiq#3480 new red: PHPUnit (PHP 8.3, NC stable35, shard 3) Security (composer);
+versioniq#659 not mergeable (CONFLICTING)
