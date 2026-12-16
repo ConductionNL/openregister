@@ -36,7 +36,15 @@ describe('FilesIndex row actions', () => {
 	 * @return {{action: object, context: object}} The action and its context
 	 */
 	function shareAction(file) {
-		const context = { sharingFile: null, retryExtraction: jest.fn(), showError: jest.fn() }
+		const { retryEntry, viewErrorEntry, shareEntry } = FilesIndex.methods
+		const context = {
+			sharingFile: null,
+			retryExtraction: jest.fn(),
+			showError: jest.fn(),
+			retryEntry,
+			viewErrorEntry,
+			shareEntry,
+		}
 		const actions = FilesIndex.methods.fileActions.call(context, file)
 		return { action: actions.find((a) => a.label === 'Share by link'), context }
 	}
