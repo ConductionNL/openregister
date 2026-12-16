@@ -274,3 +274,4 @@ ci-matrix-split	2	app-lanes/prompts/ci-matrix-split.md	LANE=ci-matrix-split	opus
 thematiq-inheritance	1	app-lanes/prompts/thematiq-inheritance.md	LANE=thematiq-inheritance	any
 thematiq-css-consolidation	1	app-lanes/prompts/thematiq-css-consolidation.md	LANE=thematiq-css-consolidation	any
 port-stale-or-prs	10	app-lanes/prompts/port-stale-or-prs.md	LANE=port-stale-or-prs	opus
+ci-pr-light	1	app-lanes/prompts/ci-pr-light.md	LANE=ci-pr-light	any
