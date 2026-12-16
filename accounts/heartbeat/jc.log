@@ -368,3 +368,5 @@
 2026-12-16T11:15:56Z jc-7 end main-green-openregister #16373 format + eslint suppressions
 2026-12-16T11:12:09Z jc-8 start
 2026-12-16T11:13:11Z jc-8 end env-green-launchpad-frontend recheck #4436, still waiting on CI
+2026-12-16T11:37:22Z jc-3 start
+2026-12-16T11:38:55Z jc-7 end main-green-versioniq six psalm PRs #1116-#1121 (204 -> ~105)
