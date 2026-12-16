@@ -1,1 +1,1 @@
-2026-12-16T00:18:03Z main Code Quality run after shillinq#3981 (merged 00:17Z); then phpmd 81 findings left
+2026-12-16T02:28:56Z main Code Quality run 49681998855 still queued since 00:17Z; composer install fails in ag sandbox (github auth), so phpmd cannot be reproduced locally
