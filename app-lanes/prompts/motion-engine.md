@@ -35,3 +35,6 @@ Make design-system board conduction-SignInAnimated (design-system#1553, screens-
 ## Verify
 Nextcloud 35 sandbox, login page on conduction-new, zuiddrecht and one municipal set, light and dark, 1440 and 390, with and without reduced motion; axe AA; a frame strip (5 screenshots over one cycle) in the PR body.
 Hand back: `READY thematiq#N <sha8> motion <stripe|grid>` in COORDINATOR-QUEUE.md.
+
+## UPDATE (coordinator, 16 Dec 19:55Z)
+PR 2 (Conduction heartbeat grid) is ALREADY BUILT by lane LOGIN-HEXWAVE as thematiq#3518 (feat(login): a set may draw the hex wave behind its login page, READY). Do NOT rebuild it. Do PR 1 (engine + stripe fill) and make the hex wave of #3518 one kind of the engine (--brand-motion-kind: grid) once #3518 is on main, with its reduced-motion still and the gates, without changing how it looks.
