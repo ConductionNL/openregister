@@ -1,1 +1,1 @@
-2026-12-16T19:22:09Z thematiq#3516 CI (quality jobs still queued; main Code Quality runs keep being cancelled by newer merges, last complete none since 17:22Z)
+2026-12-16T21:13:50Z thematiq#3516 READY 639324ac, CI blocked by the Docker Hub login outage (re-read by jc-7)
