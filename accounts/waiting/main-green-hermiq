@@ -1,1 +1,1 @@
-2026-12-16T15:01:24Z waits on hermiq#2443 CI (now also carries the PHPUnit fixes) and merge; left: openai-php audit ignore (Ruben), gate-7 product decision, phpmd structural, Playwright, 3 unread PHPUnit failures
+2026-12-16T19:10:10Z hermiq#2443 @74f0530 CI queued on runners (full PHPUnit green locally per jc-3); waits on CI + merge. Remaining main red needs Ruben (openai-php advisory, gate-7) or big phpmd/Playwright work
