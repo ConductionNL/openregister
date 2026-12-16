@@ -1,1 +1,1 @@
-2026-12-16T10:07:05Z jc-6 thematiq#3493 162d5de35: T3 avatar initials read main text colour, T2 composer start offset (both CSS + unit asserts, NOT rendered: no Talk in sandbox, composer install blocked); T1/T4 already on branch; still open: rijkshuisstijl light error pages, kvk+rijkshuisstijl dark sign-in, laptop RENDER CHECK
+2026-12-16T10:36:22Z ag-8 thematiq#3493 READY at 9319690d: main merged, full PHPUnit no new red, guest 48/48 six sets; open: laptop RENDER CHECK, calendar clip and notes aria (separate)

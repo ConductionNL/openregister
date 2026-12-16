@@ -1,1 +1,1 @@
-2026-12-16T07:23:07Z jc-7 main c7763f62 locally: npm run lint 0 errors, vitest green, phpunit-unit-only 2 failures only from running as root (ExternalReleaseInstallGoldenTest 'root not writable'); 15 Dec pgsql-leg reds (mapper doubles, OC::$server stand-ins, ITable mocks) all have fixes on main (#1063 #1064 #1097); waiting on main run 49732464836
+2026-12-16T10:35:54Z jc-2 main-green-versioniq opened #1114 (Frontend Build fix); other reds psalm PRs open, Newman/E2E unread
