@@ -880,3 +880,4 @@
 2026-12-16T12:21:42Z ag-1 end main-green-dossiq waiting on fresh main run, no code change
 2026-12-16T12:27:41Z ag-2 start
 2026-12-16T12:28:08Z ag-2 end env-green-thematiq-quality waiting on main CI; no fix needed in focus
+2026-12-16T12:29:46Z ag-7 end env-core-apps-conformance thematiq#3506 READY (T4); T2 via #3501; T3 upstream
