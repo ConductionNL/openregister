@@ -1,1 +1,1 @@
-2026-12-16T21:32:01Z keepiq#2287: coordinator decision on inherited mobile-e2e reds (queue 2026-12-16T21:32:01Z)
+2026-12-16T23:42:32Z keepiq#2287: its PHPUnit reds (AdminApiContractTest/OpenApiDocumentTest: deposit-folder admin routes undocumented) come from main and are fixed by keepiq#2292; Security (npm) advisories are main's too; mobile jobs inherited per coordinator DECIDED 22:02Z. Waits on #2292 merging (then merge main into feature/php84) or no-new-red

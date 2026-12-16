@@ -1,1 +1,1 @@
-2026-12-16T21:28:14Z jc-8 buildiq#2482 vite critical fix (READY); gates 14/16 + SBOM left
+2026-12-16T23:36:29Z ag-3 buildiq#2482 vite fix still open (non-draft); gates 14 (scaffold scope) and 53 (not reproducible) need a decision, no new PR
