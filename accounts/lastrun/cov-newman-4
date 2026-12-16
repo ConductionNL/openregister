@@ -1,1 +1,1 @@
-2026-12-16T05:58:39Z jc-3 cov-newman-4 shillinq: collections 35,37,38,39 merged into feature/test-coverage; PR shillinq#3991 (fix suppletie prepare 500 + collection 36, draft on main); gaps/notes in app-lanes/log/cov-newman-4.md
+2026-12-16T19:31:36Z jc-1 shillinq#4006 widget key revoke fix + collection -40 (175 routes lack 2xx before)

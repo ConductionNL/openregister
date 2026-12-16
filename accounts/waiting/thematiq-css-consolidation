@@ -1,1 +1,1 @@
-2026-12-16T16:28:03Z item 1 (login logo tokens) is ALREADY on main: tokens --thematiq-login-logo-top/-box-width/-height/-image/-image-dark in css/systems/nldesign/theme.css, no per-set ::after rules left in token-overrides. Open drafts: #3509 (item 2 nav width token) and #3511 (item 4-ext header menus), both need browser measurement + core-apps/axe before ready. Next free: item 2 components, 3 (files sheet), 4 (dialogs), 6-8
+2026-12-16T18:42:19Z thematiq#3509 draft: own app, test:core-apps 390/dark and screenshots still to measure; #3511 draft

@@ -1,1 +1,1 @@
-2026-12-16T16:27:45Z needs a stack with Contacts 8.10 on NC35: release hosts (nextcloud-releases, App Store) refused in the sandbox; needs a lane/account that can fetch the tarball or a laptop render
+2026-12-16T19:10:19Z jc-4 settings: NC35 selectors retargeted on thematiq#3519 (axe clean 16 runs); still needs design-system buildmap correction, pixel diffs, check:strict + lint; then Contacts/Tasks/Mail

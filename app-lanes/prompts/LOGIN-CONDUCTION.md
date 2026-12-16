@@ -1,3 +1,5 @@
+**BRANCHES (coordinator, 16 Dec 2026): every branch you push, in design-system and thematiq alike, is named `feature/<name>` (never `design/*`, `fix/*` or `chore/*`); the main rulesets refuse any other head. Three of this lane's PRs (design-system#1542, #1553, #1559) had to be redone for this.**
+
 # Lane LOGIN-CONDUCTION: the Conduction workspace login page follows its board (Ruben, 16 Dec 2026)
 
 Ruben, 16 Dec 2026: "The conduction login page is chaos." The page is the login of the workspace-demo `conduction` demo, run locally as container `workspace-demo-conduction-nextcloud-1` on :8810, image `ghcr.io/conductionnl/workspace-demo-conduction`.

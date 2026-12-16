@@ -1,1 +1,1 @@
-2026-12-16T11:10:37Z decidiq#3065 (draft, same change, PHPUnit 8.4 green) open; blocked on Dockerfile base image decision (ag-6)
+2026-12-16T19:12:25Z decidiq#3065 READY queued, waits on CI + merge
