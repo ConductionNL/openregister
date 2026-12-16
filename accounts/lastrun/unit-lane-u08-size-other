@@ -1,1 +1,1 @@
-2026-12-16T01:02:26Z cc-8 PR 16269 merged to feature/refactoring: ExpirySweepCommand::execute 30 -> 12 lines; next measured non-service: CredentialProviderApprovalController::decide, FileAuditHandler::logBulkDownload, TimelineVisibilityService::holds, OpenSpecialRightsToEveryone::run (30 each)
+2026-12-16T03:48:31Z cc-7 PR 16332 merged to feature/refactoring: 12 units in SchemasController + DocumentProcessingHandler within 15 lines
