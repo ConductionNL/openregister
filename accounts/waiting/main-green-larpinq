@@ -1,1 +1,1 @@
-2026-12-16T17:41:34Z larpinq#1366 CI (gates 53/58 + Newman budget); E2E 6 reds open, need a stack
+2026-12-16T17:49:41Z larpinq#1366 CI; E2E: store bundle row + care-erasure destroyed copy still 200 reproduce in sandbox, need a fix run
