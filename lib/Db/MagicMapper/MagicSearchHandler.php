@@ -589,7 +589,7 @@ class MagicSearchHandler {
 			query: $query,
 			table: new MagicReadTable(schema: $table->schema, registerId: $table->register->getId(), tableName: $tableSearch->tableName)
 		);
-		$this->applyRootScope(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
+		$this->applyRootScope(qb: $queryBuilder, read: new TableQuery(query: $query, tableSearch: $tableSearch));
 
 		return $this->countSelect(queryBuilder: $queryBuilder);
 	}//end countQueryBuilder()
@@ -653,11 +653,12 @@ class MagicSearchHandler {
 		// A `_roots=true` read of a hierarchy: the roots, plus the readable
 		// records whose parent the caller may not read (records-tree-view).
 		// Applied before the count branch, so the total matches the page.
-		$hiddenParents = $this->applyRootScope(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
+		$read          = new TableQuery(query: $query, tableSearch: $tableSearch);
+		$hiddenParents = $this->applyRootScope(qb: $queryBuilder, read: $read);
 
 		// Relevance column and sorting, BEFORE pagination so the query optimizer
 		// can use indexes for ORDER BY … LIMIT instead of sorting the full result set.
-		$this->selectAndOrderPage(qb: $queryBuilder, query: $query, tableSearch: $tableSearch);
+		$this->selectAndOrderPage(qb: $queryBuilder, read: $read);
 
 		$queryBuilder->setMaxResults($limit)
 			->setFirstResult($offset);
@@ -675,18 +676,15 @@ class MagicSearchHandler {
 	/**
 	 * Select the page's columns, with a relevance score when fuzzy search asks for one, and apply its order.
 	 *
-	 * @param IQueryBuilder        $qb          The filtered query.
-	 * @param array<string, mixed> $query       The search query.
-	 * @param TableSearch          $tableSearch The table being searched.
+	 * @param IQueryBuilder $qb   The filtered query.
+	 * @param TableQuery    $read The search query and the table being searched.
 	 *
 	 * @return void
 	 */
-	private function selectAndOrderPage(IQueryBuilder $qb, array $query, TableSearch $tableSearch): void {
-		$sort       = new SortRequest(order: (new OrderParameter(order: $query['_order'] ?? []))->fields(), schema: $tableSearch->table->schema);
+	private function selectAndOrderPage(IQueryBuilder $qb, TableQuery $read): void {
+		$query      = $read->query;
+		$sort       = new SortRequest(order: (new OrderParameter(order: $query['_order'] ?? []))->fields(), schema: $read->tableSearch->table->schema);
 		$searchTerm = $this->searchTermOf(query: $query);
-
-		// Check if fuzzy search is enabled for relevance scoring.
-		$fuzzyEnabled = $this->fuzzyEnabled(query: $query);
 
 		// A count returned before this (countQueryBuilder()); this is a search.
 		$qb->select('t.*');
@@ -696,15 +694,15 @@ class MagicSearchHandler {
 
 		// Add relevance score column when fuzzy search is enabled.
 		// This allows us to return the similarity score as a percentage in @self.relevance.
-		if ($fuzzyEnabled === true && $searchTerm !== null) {
+		if ($this->fuzzyEnabled(query: $query) === true && $searchTerm !== null) {
 			$score = $this->relevanceScore(termParameter: (string)$qb->createNamedParameter($searchTerm), folding: $sort->folding);
 			$qb->addSelect($qb->createFunction('ROUND(' . $score . ' * 100)::integer AS _relevance'));
 		}
 
 		$sort->recentViews     = ($query['_recentViews'] ?? null);
-		$sort->dateTimeColumns = $tableSearch->dateTimeColumns;
-		$sort->sortLanguages   = $this->sortLanguageChain(register: $tableSearch->table->register);
-		$sort->referenceOrder  = $this->referenceOrderJoin(qb: $qb, query: $query, tableSearch: $tableSearch);
+		$sort->dateTimeColumns = $read->tableSearch->dateTimeColumns;
+		$sort->sortLanguages   = $this->sortLanguageChain(register: $read->tableSearch->table->register);
+		$sort->referenceOrder  = $this->referenceOrderJoin(qb: $qb, read: $read);
 		$this->applyResultOrder(qb: $qb, sort: $sort);
 	}//end selectAndOrderPage()
 
@@ -840,27 +838,26 @@ class MagicSearchHandler {
 	 * "hidden" means exactly "not listable by this caller". A failed read is
 	 * logged and leaves only the records with no parent.
 	 *
-	 * @param IQueryBuilder        $qb          The page query.
-	 * @param array<string, mixed> $query       The page's query.
-	 * @param TableSearch          $tableSearch The table read.
+	 * @param IQueryBuilder $qb   The page query.
+	 * @param TableQuery    $read The page's query and the table read.
 	 *
 	 * @return array<int, string>|null The hidden parent uuids, or null when this is no root read.
 	 *
 	 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-record-under-an-unreadable-parent-stays-visible
 	 */
-	private function applyRootScope(IQueryBuilder $qb, array $query, TableSearch $tableSearch): ?array {
-		if ($this->isExplicitlyTrue(value: ($query['_roots'] ?? null)) === false) {
+	private function applyRootScope(IQueryBuilder $qb, TableQuery $read): ?array {
+		if ($this->isExplicitlyTrue(value: ($read->query['_roots'] ?? null)) === false) {
 			return null;
 		}
 
-		$schema = $tableSearch->table->schema;
+		$schema = $read->tableSearch->table->schema;
 		$parent = AccessDeclarationValidators::hierarchyParentOf(schema: $schema);
 		if ($parent === null) {
 			return null;
 		}
 
 		$column = 't.' . $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $parent), isPostgres: $this->isPostgresPlatform());
-		$hidden = $this->rootScopeHiddenParents(scope: new HierarchyParentScope(column: $column, tableSearch: $tableSearch), query: $query);
+		$hidden = $this->rootScopeHiddenParents(scope: new HierarchyParentScope(column: $column, tableSearch: $read->tableSearch), query: $read->query);
 		$this->addRootScope(qb: $qb, column: $column, hidden: $hidden);
 
 		return $hidden;
@@ -6935,27 +6932,27 @@ class MagicSearchHandler {
 	/**
 	 * The join a dotted `_order[<property>.<field>]` key orders through, bound to one search.
 	 *
-	 * @param IQueryBuilder        $qb          The search's query.
-	 * @param array<string, mixed> $query       The request query, for the related organisation scope.
-	 * @param TableSearch          $tableSearch The register and schema searched.
+	 * @param IQueryBuilder $qb   The search's query.
+	 * @param TableQuery    $read The request query, for the related organisation scope, and the register and
+	 *                            schema searched.
 	 *
 	 * @return \Closure(string, string, string): string Joins the referenced row and names its field.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-field-of-a-referenced-object
 	 */
-	private function referenceOrderJoin(IQueryBuilder $qb, array $query, TableSearch $tableSearch): \Closure {
+	private function referenceOrderJoin(IQueryBuilder $qb, TableQuery $read): \Closure {
 		$target = new RelatedRowFilterTarget(
 			qb: $qb,
-			register: $tableSearch->table->register,
+			register: $read->tableSearch->table->register,
 			organisationScopeFor: fn (Schema $related, ?int $relatedRegisterId): array => $this->organisationScopeForRelated(
-				query: $query,
+				query: $read->query,
 				related: new MagicReadTable(schema: $related, registerId: $relatedRegisterId)
 			)
 		);
 
 		return fn (string $property, string $field, string $alias): string => $this->relatedRows->joinReferenceForOrder(
 			target: $target,
-			reference: new ReferencedField(schema: $tableSearch->table->schema, property: $property, field: $field),
+			reference: new ReferencedField(schema: $read->tableSearch->table->schema, property: $property, field: $field),
 			alias: $alias
 		);
 	}//end referenceOrderJoin()

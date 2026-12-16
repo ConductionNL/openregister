@@ -689,15 +689,10 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function staticMoveData(TransitionRun $run, array $spec): array {
-		$request     = $run->request;
 		$field       = $run->field();
 		$targetState = (string)($spec['to'] ?? '');
 
-		$objectData = $this->withAcceptedInputs(
-			objectData: $request->object->getObject(),
-			inputs: (array)($spec['inputs'] ?? []),
-			submission: new TransitionSubmission(action: $request->action, data: $request->data)
-		);
+		$objectData = $this->withAcceptedInputs(run: $run, spec: $spec);
 
 		$objectData[$field] = $targetState;
 
@@ -2235,9 +2230,9 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	/**
 	 * Accept a submission against the transition's `inputs` and merge it into the object data.
 	 *
-	 * @param array<string, mixed> $objectData The stored object data.
-	 * @param array<int, mixed>    $inputs     The transition's declared `inputs` list.
-	 * @param TransitionSubmission $submission The action and the caller-supplied payload.
+	 * @param TransitionRun        $run  The object (whose stored data the values go into), the action and the
+	 *                                   caller-supplied payload.
+	 * @param array<string, mixed> $spec The declared static transition, whose `inputs` list bounds the payload.
 	 *
 	 * @return array<string, mixed> The object data with the accepted values in.
 	 *
@@ -2245,10 +2240,13 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function withAcceptedInputs(array $objectData, array $inputs, TransitionSubmission $submission): array {
+	private function withAcceptedInputs(TransitionRun $run, array $spec): array {
+		$request = $run->request;
+		$inputs  = (array)($spec['inputs'] ?? []);
+
 		return $this->inputPaths->merge(
-			objectData: $objectData,
-			accepted: $this->acceptInputs(inputs: $inputs, submission: $submission),
+			objectData: $request->object->getObject(),
+			accepted: $this->acceptInputs(inputs: $inputs, submission: new TransitionSubmission(action: $request->action, data: $request->data)),
 			declared: $this->normaliseDeclaredInputs(inputs: $inputs)
 		);
 	}//end withAcceptedInputs()
