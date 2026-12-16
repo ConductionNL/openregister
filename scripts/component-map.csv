@@ -3991,6 +3991,8 @@ Service/Integration/ExternalRegisterLookupAccess.php,,Service,,,,,Integrations
 Service/Integration/ExternalRegisterLookupSource.php,,Service,,,,,Integrations
 Service/Interaction/,,Service,,,,,Processes
 Service/Interaction/WatcherServiceInterface.php,,Service,,,,,Notifications
+Service/Interaction/WatchSelfInterface.php,,Service,,,,,Notifications
+Service/Interaction/WatcherAdminInterface.php,,Service,,,,,Notifications
 Service/Interaction/WatcherStore.php,,Service,,,,,Notifications
 Service/Interaction/WatcherCaller.php,,Service,,,,,Notifications
 Service/JsonLd/,,Service,,,,,Core
