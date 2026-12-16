@@ -50,6 +50,9 @@ use OCA\OpenRegister\Service\Export\ExportScope;
 #[UsesClass(RuleRefusedException::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportCompletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportRefusal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportScope::class)]
 final class PublicExportServiceTest extends TestCase {
 
 	/**

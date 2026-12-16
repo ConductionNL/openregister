@@ -47,6 +47,15 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 #[CoversClass(AggregationRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationPresentation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\JoinedAggregation::class)]
 class AggregationRunnerJoinFilterLogTest extends TestCase {
 
 	public function testUndeclaredKeysAreDroppedFromTheJoinAndLogged(): void {
