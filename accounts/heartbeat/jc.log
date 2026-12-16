@@ -341,3 +341,4 @@
 2026-12-16T09:23:58Z jc-1 start
 2026-12-16T09:24:33Z jc-1 end main-green-humaniq main run 49751849606 all green but E2E in progress; waiting
 2026-12-16T09:31:51Z jc-2 start
+2026-12-16T10:00:26Z jc-2 end cov-pw-opencatalogi opencatalogi#3774 merged, 2 UI scenarios + dialog covered; integriq-3 released (no UI scenarios left)
