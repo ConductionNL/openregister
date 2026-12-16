@@ -648,6 +648,7 @@
 2026-12-16T04:42:26Z ag-3 end cov-pw-dossiq no coverable scenario found (spec-ahead), logged
 2026-12-16T04:40:22Z ag-4 start
 2026-12-16T04:41:00Z ag-4 end main-green-keepiq no new PR, waiting on open PRs
+2026-12-16T05:08:13Z ag-4 end cov-pw-dossiq-3 no PR: rig too slow, see waiting note
 2026-12-16T04:43:31Z ag-7 end unit-lane-u14-interfacing branch pushed unmerged (arch suite unverified); run end
 2026-12-16T04:44:46Z ag-8 end main-green-opencatalogi reds read (Newman budgets + Hydra), no PR
 2026-12-16T04:47:26Z ag-5 start
@@ -655,3 +656,8 @@
 2026-12-16T04:54:47Z ag-6 start
 2026-12-16T04:55:23Z ag-6 end main-green-portaliq waiting on pending main run + merges, nothing new to fix
 2026-12-16T04:55:35Z ag-6 idle (portaliq/dossiq/learniq main-green wait on queued main runs + merges; n1 lanes exhausted; cov lanes need Nextcloud stack, not attempted)
+2026-12-16T05:01:30Z ag-7 start
+2026-12-16T05:04:32Z ag-7 end coordinator cc OUT, 2 accounts left
+2026-12-16T05:09:29Z ag-8 start
+2026-12-16T05:10:46Z ag-7 end merge-a VERIFIED or#15927 #15977, or#15978 mergeable
+2026-12-16T05:11:17Z ag-7 end env-portal-pages-r3 closed as done

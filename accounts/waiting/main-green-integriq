@@ -1,1 +1,1 @@
-2026-12-16T03:04:48Z fix PRs integriq#4857-4862 open awaiting coordinator merge (MERGE PLEASE); last main run 49655829870 predates them, needs a fresh dispatch after the merge
+2026-12-16T05:10:58Z integriq#4858-4862 still open (4857/4847/4856 merged); fresh main dispatch needed after merge
