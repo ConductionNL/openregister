@@ -561,3 +561,4 @@
 2026-12-16T22:23:57Z jc-1 end integriq-n1 nothing free; pool saturated, idle
 2026-12-16T22:36:49Z jc-3 start
 2026-12-16T22:37:44Z jc-3 end env-sweep-shared-r1 waiting on pin PR merges, no stack
+2026-12-16T22:39:00Z jc-3 end run: env-sweep-shared-r1 waiting on pin merges; main-green-thematiq queue-bound; env stack installed (nc35 ok, playwright install fails), cov lanes not started for lack of time
