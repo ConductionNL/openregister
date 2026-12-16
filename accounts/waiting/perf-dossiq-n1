@@ -1,1 +1,1 @@
-2026-12-15T22:31:20Z waiting on merge of openregister#16187 (proxy stops on isPropagationStopped); then the dossiq pre-save block move
+2026-12-16T01:21:39Z openregister#16187 (proxy slot stopPropagation) open, not merged; block move resumes after it lands

@@ -1,1 +1,1 @@
-2026-12-15T22:55:49Z waiting on perf/coverage lanes with a stack: remaining dossiq (3) and launchpad (2) branches all KEPT with reasons in app-lanes/log/branch-triage-rest.md; other repos have no triage files
+2026-12-16T01:20:29Z kept launchpad/dossiq branches wait on a perf lane re-measuring on feature/performance (and dossiq#9998 merge)
