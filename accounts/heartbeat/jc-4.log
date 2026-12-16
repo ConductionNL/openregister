@@ -33,3 +33,4 @@
 2026-12-16T21:45:34Z jc-4 end main-green-integriq integriq#4879 gate-10 fix opened non-draft
 2026-12-16T23:10:17Z jc-4 integriq#4879: only gate-119 red (inherited, .github#1070); CodeQL fixed by constant Office.js URL
 2026-12-16T23:43:40Z jc-4 start
+2026-12-16T23:44:23Z jc-4 end main-green-stackiq no PR, reds unchanged (phpmd, gates 106/122/123)
