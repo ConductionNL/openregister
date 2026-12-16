@@ -444,5 +444,6 @@
 2026-12-16T15:44:39Z jc-4 start
 2026-12-16T15:45:23Z jc-4 end thematiq-inheritance waiting on #3503 CI queue
 2026-12-16T15:45:14Z jc-8 end vng-d2 archiefmeta#15 ready, D2 acceptance 8/8 green
+2026-12-16T16:01:45Z jc-4 end cov-pw-pipelinq 1 scenario merged to pipelinq feature/test-coverage, rest are spec drift
 2026-12-16T15:49:40Z jc-7 end merge-b no conflicting PRs
 2026-12-16T15:58:03Z jc-6 start
