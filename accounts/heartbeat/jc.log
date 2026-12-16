@@ -166,3 +166,4 @@
 2026-12-16T00:28:36Z jc-8 end modularity-builder-b2 Y11 1/2 #16249 merged to feature/refactoring
 2026-12-16T00:29:42Z jc-2 start
 2026-12-16T00:34:59Z jc-8 end env-green-launchpad-frontend waiting on #4417
+2026-12-16T00:35:49Z jc-4 end cov-pw-learniq-3 4 scenarios + 2 composer fixes merged (learniq#3453-3455)

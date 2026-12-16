@@ -1600,3 +1600,5 @@
 2026-12-16T00:23:40Z cc-8 start
 2026-12-16T00:34:43Z cc-1 start
 2026-12-16T00:34:40Z cc-8 end unit-lane-u09-size-other PR 16252 merged, 3 ObjectsController units within 15 lines
+2026-12-16T00:35:44Z cc-1 end env-sweep-shared-r1 no stack, nothing new
+2026-12-16T00:36:01Z cc-1 idle: session GitHub scope is openregister only, other-repo lanes (main-green, env-sweep) cannot open PRs or read CI
