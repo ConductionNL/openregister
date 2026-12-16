@@ -98,6 +98,7 @@ class LanguageMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		// Query-parameter overrides take precedence over Accept-Language.
 		$resolvedFromQuery = $this->resolveFromQueryParams();
@@ -188,6 +189,7 @@ class LanguageMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		return $this->withLanguageHeaders(response: $response);
 	}//end afterController()

@@ -79,6 +79,7 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function normalize(mixed $value, ?DateTimeZone $assumeTimezone = null): ?DateTimeImmutable {
 		if (is_string($value) === true) {
 			return $this->parseString(value: trim($value), assumeTimezone: $assumeTimezone);
@@ -192,6 +193,7 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function formatForDatabase(mixed $value): ?string {
 		$datetime = $this->normalize(value: $value, assumeTimezone: $this->databaseTimezone());
 		if ($datetime === null) {
@@ -223,6 +225,7 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function formatDateForDatabase(mixed $value): ?string {
 		$datetime = $this->normalize(value: $value, assumeTimezone: $this->databaseTimezone());
 		if ($datetime === null) {
@@ -250,6 +253,7 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	 *
 	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
+	#[\Override]
 	public function formatDatabaseValueForIso8601(mixed $value): ?string {
 		$datetime = $this->normalize(value: $value, assumeTimezone: $this->databaseTimezone());
 		if ($datetime === null) {

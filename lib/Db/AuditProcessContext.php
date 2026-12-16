@@ -59,6 +59,7 @@ final class AuditProcessContext implements AuditProcessContextInterface {
 	 *
 	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	public function stampFlowFrame(AuditTrail $auditTrail): void {
 		(new AuditFlowAttribution(db: $this->db, container: $this->container))->apply(auditTrail: $auditTrail);
 	}//end stampFlowFrame()
@@ -70,6 +71,7 @@ final class AuditProcessContext implements AuditProcessContextInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function automaticTransition(): ?string {
 		try {
 			return $this->container->get(AutoTransitionPassInterface::class)->applyingAction();
@@ -87,6 +89,7 @@ final class AuditProcessContext implements AuditProcessContextInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-declared-reopen-is-the-only-move-out-of-a-terminal-state
 	 */
+	#[\Override]
 	public function transitionKindFor(string $uuid): ?string {
 		if ($uuid === '') {
 			return null;

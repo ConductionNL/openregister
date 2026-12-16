@@ -85,6 +85,7 @@ class AccessLinkMintGuard implements AccessLinkMintGuardInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function mayMint(string $subjectType, string $subjectId): bool {
 		if (trim($subjectId) === '') {
 			return false;

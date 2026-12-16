@@ -171,6 +171,7 @@ class TaskAudit extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-task-audit-is-append-only-and-names-the-performer-type
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

@@ -79,6 +79,7 @@ class BackfillTaskSubjectLocation implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Record the register and schema of each task\'s subject';
 	}//end getName()
@@ -93,6 +94,7 @@ class BackfillTaskSubjectLocation implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$backfill = $this->prepare(output: $output);
 		if ($backfill === null) {

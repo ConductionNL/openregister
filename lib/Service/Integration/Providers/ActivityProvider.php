@@ -93,6 +93,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'activity';
 	}//end getId()
@@ -104,6 +105,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Activity');
 	}//end getLabel()
@@ -115,6 +117,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Timeline';
 	}//end getIcon()
@@ -126,6 +129,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'workflow';
 	}//end getGroup()
@@ -137,6 +141,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getRequiredApp(): ?string {
 		return self::REQUIRED_APP;
 	}//end getRequiredApp()
@@ -148,6 +153,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'query-time';
 	}//end getStorageStrategy()
@@ -159,6 +165,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-2
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->appManager->isInstalled(self::REQUIRED_APP);
 	}//end isEnabled()
@@ -299,6 +306,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-4
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->isEnabled(), missing: 'NC Activity app is not installed');
 	}//end health()

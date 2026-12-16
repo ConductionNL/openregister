@@ -402,7 +402,7 @@ class DashboardController extends Controller {
 	 *     results?: array{objects: array, logs: array,
 	 *     total: array{processed: mixed, failed: mixed}},
 	 *     summary?: array{total_processed: mixed, total_failed: mixed,
-	 *     success_rate: float}}, array<never, never>>
+	 *     success_rate: float}}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-7
 	 */
@@ -462,7 +462,7 @@ class DashboardController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @psalm-return JSONResponse<500, array{status: 'error', message: string, timestamp: string}, array<never, never>>
+	 * @psalm-return JSONResponse<500, array{status: 'error', message: string, timestamp: string}, array{}>
 	 */
 	private static function calculationFailure(\Exception $error): JSONResponse {
 		return new JSONResponse(
@@ -490,7 +490,7 @@ class DashboardController extends Controller {
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, labels?: list<array-key>,
 	 *     series?: list<array{data: list<int>, name: string}>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -530,7 +530,7 @@ class DashboardController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, labels?: array<'Unknown'|mixed>, series?: array<int>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -561,7 +561,7 @@ class DashboardController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, labels?: array<'Unknown'|mixed>, series?: array<int>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -594,7 +594,7 @@ class DashboardController extends Controller {
 	 *     array{error?: string,
 	 *     labels?: list<'0-1 KB'|'1-10 KB'|'10-100 KB'|'100 KB-1 MB'|'> 1 MB'>,
 	 *     series?: list<int>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -626,7 +626,7 @@ class DashboardController extends Controller {
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, total?: int, creates?: int,
 	 *     updates?: int, deletes?: int, reads?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -664,7 +664,7 @@ class DashboardController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, actions?: list<array{count: int, name: mixed}>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */
@@ -702,7 +702,7 @@ class DashboardController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|403|500,
 	 *     array{error?: string, objects?: list<array{count: int, id: mixed, name: string}>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-8
 	 */

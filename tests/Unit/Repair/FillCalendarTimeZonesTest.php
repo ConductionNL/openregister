@@ -191,7 +191,7 @@ class FillCalendarTimeZonesTest extends TestCase {
 		);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[FillCalendarTimeZones] Working calendar not given a time zone: validation failed',
-			['calendar' => 'c-1', 'slug' => 'broken']
+			['calendar' => 'c-1', 'register' => null, 'schema' => null]
 		);
 		$this->output->expects($this->once())->method('info')->with('1 of 2 working calendars without a time zone now use Europe/Amsterdam.');
 

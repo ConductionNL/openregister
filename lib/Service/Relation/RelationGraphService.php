@@ -184,6 +184,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function graph(string $rootUuid, GraphExportOptions $options = new GraphExportOptions()): array {
 		// Every graph reads the objects as they are now, not as an earlier walk saw them.
 		$this->loaded = [];
@@ -479,6 +480,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function rowsOf(array $graph): array {
 		$titles = self::titlesOf(graph: $graph);
 

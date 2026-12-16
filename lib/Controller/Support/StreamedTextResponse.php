@@ -65,6 +65,7 @@ class StreamedTextResponse extends Response implements ICallbackResponse {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
+	#[\Override]
 	public function callback(IOutput $output): void {
 		foreach ($this->chunks as $chunk) {
 			$output->setOutput($chunk);

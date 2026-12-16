@@ -207,6 +207,7 @@ class AutomationRecord extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/automation-run-records/design.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id'         => $this->id,

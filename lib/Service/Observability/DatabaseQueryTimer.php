@@ -89,6 +89,7 @@ class DatabaseQueryTimer implements QueryTimerInterface {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
+	#[\Override]
 	public function measure(string $operation, callable $run, ?callable $table=null): mixed {
 		$started = hrtime(true);
 		try {

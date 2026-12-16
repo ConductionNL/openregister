@@ -130,6 +130,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-talk/spec.md
 	 */
+	#[\Override]
 	public function isTalkAvailable(): bool {
 		return $this->talk->isAvailable();
 	}//end isTalkAvailable()
@@ -146,6 +147,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-talk/spec.md
 	 */
+	#[\Override]
 	public function linkRoom(LinkedObject $object, string $roomToken): TalkLink {
 		$userUid = $this->requireUserUid();
 		if ($this->talkLinkMapper->findByObjectAndRoom($object->objectUuid, $roomToken) !== null) {
@@ -225,6 +227,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function unlinkRoom(string $objectUuid, string $roomToken): void {
 		$deleted = $this->talkLinkMapper->deleteByObjectAndRoom($objectUuid, $roomToken);
 		if ($deleted === 0) {
@@ -427,6 +430,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getLinkedRooms(string $objectUuid): array {
 		$links = $this->talkLinkMapper->findByObjectUuid($objectUuid);
 		$run = $this->refreshRun();
@@ -537,6 +541,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-talk/spec.md
 	 */
+	#[\Override]
 	public function createAndLinkRoom(RoomCreation $creation): TalkLink {
 		$userUid = $this->requireUserUid();
 		if (in_array($creation->roomType, [2, 3], true) === false) {
@@ -636,6 +641,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailableRoomsForUser(?string $search = null): array {
 		$userUid = $this->pickerUserUid();
 		if ($userUid === null) {

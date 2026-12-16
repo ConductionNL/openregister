@@ -113,6 +113,7 @@ class UploadService implements UploadServiceInterface {
 	 *
 	 * @spec exclude Source-dispatch helper routing to per-source (file/url/json) processors; no business rule of its own.
 	 */
+	#[\Override]
 	public function getUploadedJson(array $data): array|JSONResponse {
 		// Remove internal parameters (starting with '_').
 		$data = $this->removeInternalParameters(data: $data);
@@ -164,7 +165,7 @@ class UploadService implements UploadServiceInterface {
 	 *
 	 * @psalm-return JSONResponse<400,
 	 *     array{error: 'Missing one of these keys in your POST body: file, url or json.'},
-	 *     array<never, never>>|null
+	 *     array{}>|null
 	 */
 	private function validateUploadSource(array $data): ?JSONResponse {
 		$allowedKeys = ['file', 'url', 'json'];

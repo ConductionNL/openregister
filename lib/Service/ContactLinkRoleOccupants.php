@@ -54,6 +54,7 @@ final class ContactLinkRoleOccupants implements ObjectRoleOccupantsInterface {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
+	#[\Override]
 	public function activeUserRoles(string $objectUuid, string $userId): array {
 		$roles = [];
 		foreach ($this->links->findByObjectUuid($objectUuid) as $link) {

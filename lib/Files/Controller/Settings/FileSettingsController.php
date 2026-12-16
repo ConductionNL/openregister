@@ -156,7 +156,7 @@ class FileSettingsController extends Controller {
 	 *
 	 * @return JSONResponse File settings
 	 *
-	 * @psalm-return JSONResponse<200|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 * @spec openspec/specs/file-actions/spec.md
@@ -270,7 +270,7 @@ class FileSettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @psalm-return JSONResponse<200|400|500, array{success: bool, error?: string,
-	 *     message?: 'Dolphin connection successful'}, array<never, never>>
+	 *     message?: 'Dolphin connection successful'}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 *
@@ -317,7 +317,7 @@ class FileSettingsController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @psalm-return JSONResponse<200|400|500, array{success: bool, error?: string,
-	 *     message?: string, capabilities?: array}, array<never, never>>
+	 *     message?: string, capabilities?: array}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 *
@@ -376,7 +376,7 @@ class FileSettingsController extends Controller {
 	 *     parameter so existing callers still match; the probe no longer needs it.
 	 *
 	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string,
-	 *     message?: string}, array<never, never>>
+	 *     message?: string}, array{}>
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md#task-4.4
 	 *
@@ -440,7 +440,7 @@ class FileSettingsController extends Controller {
 	 *     completed: int, failed: 0, indexed: int,
 	 *     processing: 0, vectorized: int, totalChunks?: int,
 	 *     totalEntities?: int, error?: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-2
 	 */

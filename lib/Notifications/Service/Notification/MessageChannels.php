@@ -58,6 +58,7 @@ final class MessageChannels implements MessageChannelsInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
 	 */
+	#[\Override]
 	public function isChannelEnabled(string $channel): bool {
 		return $this->channelPolicy->isChannelEnabled(channel: $channel);
 	}//end isChannelEnabled()
@@ -73,6 +74,7 @@ final class MessageChannels implements MessageChannelsInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function send(string $uid, string $subject, string $body): string {
 		return $this->emailSender->send(uid: $uid, subject: $subject, body: $body);
 	}//end send()
@@ -87,6 +89,7 @@ final class MessageChannels implements MessageChannelsInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function sendMailTo(MailAddressee $addressee, MailContent $content): string {
 		return $this->emailSender->sendMailTo(addressee: $addressee, content: $content);
 	}//end sendMailTo()
@@ -100,6 +103,7 @@ final class MessageChannels implements MessageChannelsInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function notify(InAppNotice $notice): string {
 		return $this->inAppSender->notify(notice: $notice);
 	}//end notify()
@@ -113,6 +117,7 @@ final class MessageChannels implements MessageChannelsInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function enqueuePush(PushRideAlong $push): void {
 		$this->inAppSender->enqueuePush(push: $push);
 	}//end enqueuePush()
@@ -127,6 +132,7 @@ final class MessageChannels implements MessageChannelsInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
 	 */
+	#[\Override]
 	public function postAsUser(TalkMessage $talkMessage, string $actorUid): string {
 		return $this->talkSender->postAsUser(talkMessage: $talkMessage, actorUid: $actorUid);
 	}//end postAsUser()
@@ -141,6 +147,7 @@ final class MessageChannels implements MessageChannelsInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function render(string $template, PlaceholderValues $values): string {
 		return $this->templating->render(template: $template, values: $values);
 	}//end render()

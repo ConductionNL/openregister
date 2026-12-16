@@ -76,6 +76,7 @@ class FormDefinitionResolver implements FormDefinitionResolverInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
+	#[\Override]
 	public function resolve(string $formId): array {
 		$body = $this->bodyOf(formId: $formId);
 		$writes = $this->writesOf(body: $body);

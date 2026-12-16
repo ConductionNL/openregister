@@ -96,6 +96,7 @@ class FlowDefinition extends Entity implements \JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),

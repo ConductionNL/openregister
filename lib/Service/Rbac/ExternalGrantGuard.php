@@ -127,6 +127,7 @@ class ExternalGrantGuard implements ExternalGrantGuardInterface {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(?array $authorization): ?array {
 		$offending = $this->endlessExternalGrants(authorization: $authorization);
 		if ($offending === []) {
@@ -156,6 +157,7 @@ class ExternalGrantGuard implements ExternalGrantGuardInterface {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function lapsingWithin(?array $authorization, ?LapseWindow $window = null): array {
 		$window ??= new LapseWindow(now: new DateTimeImmutable(), days: self::DEFAULT_WARNING_DAYS);
 		return $this->lapsingIn(authorization: $authorization, window: $window);

@@ -85,6 +85,7 @@ class FlowTriggerSlugs implements FlowTriggerSlugsInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function registerSlug(string $identifier): string {
 		return $this->slugOf(identifier: $identifier, kind: 'register');
 	}//end registerSlug()
@@ -103,6 +104,7 @@ class FlowTriggerSlugs implements FlowTriggerSlugsInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function schemaSlug(string $identifier): string {
 		return $this->slugOf(identifier: $identifier, kind: 'schema');
 	}//end schemaSlug()

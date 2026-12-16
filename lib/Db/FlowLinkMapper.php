@@ -48,6 +48,7 @@ class FlowLinkMapper extends QBMapper implements FlowLinkMapperInterface {
 	 *
 	 * @return FlowLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndOperation(string $objectUuid, int $operationId): ?FlowLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'operation_id', value: $operationId));
 		if ($link instanceof FlowLink) {
@@ -68,6 +69,7 @@ class FlowLinkMapper extends QBMapper implements FlowLinkMapperInterface {
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndOperation(string $objectUuid, int $operationId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'operation_id', value: $operationId));
 	}//end deleteByObjectAndOperation()

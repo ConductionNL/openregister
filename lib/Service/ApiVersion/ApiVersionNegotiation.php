@@ -109,6 +109,7 @@ class ApiVersionNegotiation implements ApiVersionNegotiationInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function requestedIdentifier(): ?string {
 		return $this->requestedId;
 
@@ -121,6 +122,7 @@ class ApiVersionNegotiation implements ApiVersionNegotiationInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function answeringVersion(): ?ApiVersion {
 		return $this->version;
 
@@ -145,6 +147,7 @@ class ApiVersionNegotiation implements ApiVersionNegotiationInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function isUnknown(): bool {
 		return ($this->requestedId !== null && $this->version === null);
 

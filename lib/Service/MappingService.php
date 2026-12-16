@@ -254,6 +254,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function executeMapping(Mapping $mapping, array $input): array {
 		$run      = new MappingRun(mapping: $mapping, input: $input);
 		$dotArray = $this->startOutput(run: $run);
@@ -282,6 +283,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function runMapping(object $mapping, array $input): array {
 		if (($mapping instanceof Mapping) === false) {
 			throw new InvalidArgumentException('Not a mapping: ' . $mapping::class);
@@ -321,6 +323,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md#requirement-one-mapping-engine
 	 */
+	#[\Override]
 	public function renderTemplateString(string $template, array $context = []): string {
 		return html_entity_decode($this->getCachedTemplate(templateString: $template)->render($context));
 	}//end renderTemplateString()
@@ -337,6 +340,7 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function executeListMapping(Mapping $mapping, array $input): array {
 		$listResult  = [];
 		$extraValues = [];

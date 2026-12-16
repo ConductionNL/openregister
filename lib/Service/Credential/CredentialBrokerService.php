@@ -219,6 +219,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function request(
 		string $credentialId,
 		string $appId,
@@ -633,6 +634,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
+	#[\Override]
 	public function resolveInjectable(
 		string $credentialId,
 		string $appId,
@@ -690,6 +692,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
 	 */
+	#[\Override]
 	public function rewriteInjectable(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
 		$credential = $this->loadAdmittedCredential(
 			credentialId: $request->credentialId,
@@ -992,6 +995,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
 	 */
+	#[\Override]
 	public function mintCredential(CredentialMint $mint, #[\SensitiveParameter] CredentialMintOptions $options): ObjectEntity {
 		$data = $this->mintData(mint: $mint, options: $options);
 
@@ -1195,6 +1199,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function providerOf(string $credentialId): ?string {
 		try {
 			$entity = (new OAuth2CredentialObjects(objectService: $this->sources->objectService))->find(credentialId: $credentialId);
@@ -1222,6 +1227,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function forget(string $credentialId, string $scope): void {
 		$failed = [];
 		try {

@@ -81,6 +81,7 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
 	 */
+	#[\Override]
 	public function clearForObject(string $objectUuid, ?string $userId = null): int {
 		$cleared = $this->clear(subject: new NoticeSubject(objectUuid: $objectUuid, subjectId: null), userId: $userId);
 		$this->dismissInApp(objectUuid: $objectUuid, userId: $userId);
@@ -155,6 +156,7 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
 	 */
+	#[\Override]
 	public function clearForSubResource(string $objectUuid, string $subjectId): int {
 		if ($subjectId === '') {
 			return 0;
@@ -243,6 +245,7 @@ class NotificationClearingService implements NotificationClearingServiceInterfac
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
 	 */
+	#[\Override]
 	public function archiveOrphaned(string $objectUuid): int {
 		if ($objectUuid === '') {
 			return 0;

@@ -76,6 +76,7 @@ class ExampleSetDailyRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			// A refresh may act as a cast account (a set's grants), also when cron runs inside a web request.

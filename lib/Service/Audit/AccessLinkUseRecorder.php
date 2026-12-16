@@ -61,6 +61,7 @@ final class AccessLinkUseRecorder implements AccessLinkUseRecorderInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
+	#[\Override]
 	public function recordLinkUse(AccessLink $link, AccessLinkUse $use): void {
 		if ($use->object === null) {
 			return;

@@ -98,6 +98,7 @@ class PublicApiCorsMiddleware extends Middleware {
 	 *
 	 * @return Response The response, with reflect-Origin CORS headers when public
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		return $this->withCorsHeaders(method: new DispatchedMethod(controller: $controller, methodName: $methodName), response: $response);
 	}//end afterController()

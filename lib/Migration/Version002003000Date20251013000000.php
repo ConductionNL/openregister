@@ -52,6 +52,7 @@ class Version002003000Date20251013000000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 

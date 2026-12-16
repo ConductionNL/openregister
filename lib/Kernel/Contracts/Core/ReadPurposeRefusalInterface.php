@@ -41,6 +41,7 @@ interface ReadPurposeRefusalInterface extends ReadPurposeRefusalReaderInterface 
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function getStatusCode(): int;
 
 	/**
@@ -50,5 +51,6 @@ interface ReadPurposeRefusalInterface extends ReadPurposeRefusalReaderInterface 
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function toResponseBody(): array;
 }//end interface

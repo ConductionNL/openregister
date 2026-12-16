@@ -92,6 +92,7 @@ class OriginalRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$now    = DateTime::createFromInterface($this->time->getDateTime());
 		$report = ['deleted' => [], 'held' => [], 'gone' => [], 'failed' => []];

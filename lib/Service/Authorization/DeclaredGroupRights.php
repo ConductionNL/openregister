@@ -67,6 +67,7 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
+	#[\Override]
 	public function fromDocument(array $document): array {
 		return [
 			'schemas'   => $this->fromOwners(owners: ($document['components']['schemas'] ?? [])),

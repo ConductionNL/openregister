@@ -103,6 +103,7 @@ final class StateFieldRules implements JsonSerializable, StateFieldRulesInterfac
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function getHidden(): array {
 		return $this->hidden;
 	}//end getHidden()
@@ -114,6 +115,7 @@ final class StateFieldRules implements JsonSerializable, StateFieldRulesInterfac
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function getReadOnly(): array {
 		return $this->readOnly;
 	}//end getReadOnly()
@@ -125,6 +127,7 @@ final class StateFieldRules implements JsonSerializable, StateFieldRulesInterfac
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function getRequired(): array {
 		return $this->required;
 	}//end getRequired()
@@ -178,6 +181,7 @@ final class StateFieldRules implements JsonSerializable, StateFieldRulesInterfac
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function messageFor(string $property): ?string {
 		return ($this->messages[$property] ?? null);
 	}//end messageFor()
@@ -194,6 +198,7 @@ final class StateFieldRules implements JsonSerializable, StateFieldRulesInterfac
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'state' => $this->state,

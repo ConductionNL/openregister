@@ -1410,6 +1410,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return mixed The property value, or [] for unset array fields
 	 */
+	#[\Override]
 	protected function getter(string $name): mixed {
 		// Array fields that should return [] instead of null when unset.
 		$arrayEmptyDefaults = [
@@ -1446,6 +1447,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-return array{id: mixed|null|string,...}
 	 */
+	#[\Override]
 	public function getObject(): array {
 		// Initialize the object data with an empty array if null.
 		$objectData = $this->object ?? [];
@@ -1485,6 +1487,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getUuid(): ?string {
 		return $this->uuid;
 	}//end getUuid()
@@ -1494,6 +1497,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getRegister(): ?string {
 		return $this->register;
 	}//end getRegister()
@@ -1503,6 +1507,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getSchema(): ?string {
 		return $this->schema;
 	}//end getSchema()
@@ -1512,6 +1517,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getOrganisation(): ?string {
 		return $this->organisation;
 	}//end getOrganisation()
@@ -1521,6 +1527,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getOwner(): ?string {
 		return $this->owner;
 	}//end getOwner()
@@ -1579,6 +1586,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *     updated: null|string, created: null|string,
 	 *     deleted: array|null},...}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		// Backwards compatibility for old objects.
 		$object = [];
@@ -2842,6 +2850,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'objects';
 	}//end configurationMemberKind()

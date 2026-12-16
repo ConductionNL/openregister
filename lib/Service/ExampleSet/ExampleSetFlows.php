@@ -96,6 +96,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'flows';
 	}//end part()
@@ -107,6 +108,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'flow';
 	}//end noun()
@@ -122,6 +124,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-quote-its-own-uuid
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-the-templates-it-fills-when-it-runs
 	 */
+	#[\Override]
 	protected function fillContext(array $context): array {
 		$context['flows'] = (['self' => ['uuid' => self::OWN_UUID]] + (array) ($context['flows'] ?? []));
 		$context[ExampleSetValues::RUNTIME] = true;
@@ -142,6 +145,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The example-set row contract passes the users;
 	 *     this row kind refuses on the data alone.
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$refusal = $this->fieldsRefusal(data: $data);
 		if ($refusal !== '') {
@@ -315,6 +319,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function checkFragment(array $fragment, ExampleSetFragmentCheck $check): array {
 		return array_merge(
 			parent::checkFragment(fragment: $fragment, check: $check),
@@ -335,6 +340,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-name-its-application-and-be-switched-on
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data      = $row->data;
 		$uuid      = $this->newUuid();
@@ -380,6 +386,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-updates-a-held-flow-to-its-declaration
 	 */
+	#[\Override]
 	public function updatesInPlace(): bool {
 		return true;
 	}//end updatesInPlace()
@@ -397,6 +404,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-updates-a-held-flow-to-its-declaration
 	 */
+	#[\Override]
 	public function update(array $entry, ExampleSetRow $row): array {
 		$data = $row->data;
 		$uuid = (string) ($entry['uuid'] ?? '');
@@ -489,6 +497,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->definitions()->isStored(uuid: (string) $entry['uuid']) === false;
@@ -506,6 +515,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		if ($this->definitions()->remove(uuid: (string) $entry['uuid']) === false) {
 			return 'failed';

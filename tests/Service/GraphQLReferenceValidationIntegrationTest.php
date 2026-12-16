@@ -19,6 +19,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use GraphQL\Error\Error;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
@@ -214,12 +217,9 @@ class GraphQLReferenceValidationIntegrationTest extends TestCase {
 		// through, proving we did not break the GraphQL write path while
 		// adding the rejection contract above.
 		$target = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->targetSchema,
-			['title' => 'GraphQL valid target'],
-			null,
-			false,
-			false
+			data: ['title' => 'GraphQL valid target'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->targetSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $target->getUuid();
 
@@ -247,22 +247,16 @@ class GraphQLReferenceValidationIntegrationTest extends TestCase {
 		// create but with an existing object, making sure the unified
 		// write path applies validation on update too.
 		$target = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->targetSchema,
-			['title' => 'GraphQL update target'],
-			null,
-			false,
-			false
+			data: ['title' => 'GraphQL update target'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->targetSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $target->getUuid();
 
 		$referrer = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->referrerSchema,
-			['title' => 'GraphQL referrer V1', 'targetUuid' => $target->getUuid()],
-			null,
-			false,
-			false
+			data: ['title' => 'GraphQL referrer V1', 'targetUuid' => $target->getUuid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->referrerSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $referrer->getUuid();
 

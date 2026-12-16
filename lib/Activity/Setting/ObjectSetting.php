@@ -35,6 +35,7 @@ class ObjectSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getIdentifier(): string {
 		return 'openregister_objects';
 	}//end getIdentifier()
@@ -46,6 +47,7 @@ class ObjectSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l->t('Object changes');
 	}//end getName()
@@ -57,6 +59,7 @@ class ObjectSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 51;
 	}//end getPriority()

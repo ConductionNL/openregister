@@ -76,6 +76,7 @@ class FlowAccess implements FlowAccessInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
+	#[\Override]
 	public function currentUser(): ?IUser {
 		return $this->userSession->getUser();
 	}//end currentUser()
@@ -90,6 +91,7 @@ class FlowAccess implements FlowAccessInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
+	#[\Override]
 	public function may(IUser $user, string $action): bool {
 		return $this->actionAuth->can(user: $user, action: $action);
 	}//end may()
@@ -105,6 +107,7 @@ class FlowAccess implements FlowAccessInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
+	#[\Override]
 	public function callerIsAdmin(): bool {
 		$user = $this->currentUser();
 		if ($user === null) {
@@ -123,6 +126,7 @@ class FlowAccess implements FlowAccessInterface {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
+	#[\Override]
 	public function groupIdsOf(IUser $user): array {
 		return array_values(array_map('strval', $this->groupManager->getUserGroupIds($user)));
 	}//end groupIdsOf()

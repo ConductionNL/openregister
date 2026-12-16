@@ -130,6 +130,7 @@ final class ReviewPolicy implements ReviewPolicyInterface {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function isDeciderOwned(): bool {
 		return $this->deciderOwned;
 	}//end isDeciderOwned()
@@ -141,6 +142,7 @@ final class ReviewPolicy implements ReviewPolicyInterface {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function getSupervisors(): array {
 		return $this->supervisors;
 	}//end getSupervisors()
@@ -152,6 +154,7 @@ final class ReviewPolicy implements ReviewPolicyInterface {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function hidesOthers(): bool {
 		return $this->hideOthers;
 	}//end hidesOthers()
@@ -163,6 +166,7 @@ final class ReviewPolicy implements ReviewPolicyInterface {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function toArray(): array {
 		$ownership = self::OWNERSHIP_OPEN;
 		if ($this->deciderOwned === true) {

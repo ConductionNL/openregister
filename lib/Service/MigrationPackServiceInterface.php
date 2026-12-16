@@ -71,6 +71,7 @@ interface MigrationPackServiceInterface extends BuiltinMigrationPacksInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function findByPackSlug(string $packSlug): MigrationPack;
 
 	/**
@@ -107,6 +108,7 @@ interface MigrationPackServiceInterface extends BuiltinMigrationPacksInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function seedBuiltin(array $definition): MigrationPack;
 
 	/**

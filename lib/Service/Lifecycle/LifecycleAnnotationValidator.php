@@ -99,6 +99,7 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-lifecycle']) === false) {
 			return [];

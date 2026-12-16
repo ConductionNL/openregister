@@ -102,6 +102,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -113,6 +114,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->presentation->l10n->t('Extend references');
 	}//end getDisplayName()
@@ -124,6 +126,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->presentation->l10n->t('Replace the object references in chosen fields of the item with the objects they name.');
 	}//end getDescription()
@@ -135,6 +138,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->presentation->urls->imagePath('core', 'actions/external.svg');
 	}//end getIcon()
@@ -149,6 +153,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['properties'];
 	}//end configKeys()
@@ -160,6 +165,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function configForm(): array {
 		$l10n = $this->presentation->l10n;
 
@@ -185,6 +191,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->properties(config: $config);
 	}//end validateConfig()
@@ -267,6 +274,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()

@@ -125,6 +125,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function file(ContentReportFiling $filing): ContentReport {
 		return $this->fileReport(filing: $filing);
 	}//end file()
@@ -202,6 +203,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function mayReadCopy(ContentReport $report, ?IUser $user): bool {
 		if ($user === null) {
 			return false;
@@ -248,6 +250,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function readCopy(ContentReport $report, ?IUser $user): ?array {
 		if ($this->mayReadCopy(report: $report, user: $user) === false) {
 			return null;
@@ -272,6 +275,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function noteRemoval(string $objectUuid, ?string $auditUuid = null): array {
 		if ($objectUuid === '') {
 			return [];
@@ -377,6 +381,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function reviewerGroup(): string {
 		try {
 			$group = trim(

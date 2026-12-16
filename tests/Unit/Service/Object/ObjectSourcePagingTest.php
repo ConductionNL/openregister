@@ -31,13 +31,13 @@ class ObjectSourcePagingTest extends TestCase {
 		$this->assertSame(0, (new ObjectSourceWindow(['offset' => -5]))->offset);
 	}//end testANegativeOffsetCountsAsZero()
 
-	public function testOnlyScalarFieldsBecomeFilters(): void {
+	public function testOnlyScalarAndListFieldsBecomeFilters(): void {
 		$query = (new ObjectSourceQuery())->forProvider(
-			['status' => 'open', 'tags' => ['a'], '@self' => 'x', '_search' => 'y', 'extend' => 'z']
+			['status' => 'open', 'tags' => ['a'], 'range' => ['gte' => 1], '@self' => 'x', '_search' => 'y', 'extend' => 'z']
 		);
 
-		$this->assertSame(['status' => 'open'], $query['filters']);
-	}//end testOnlyScalarFieldsBecomeFilters()
+		$this->assertSame(['status' => 'open', 'tags' => ['a']], $query['filters']);
+	}//end testOnlyScalarAndListFieldsBecomeFilters()
 
 	public function testAnEnabledProviderIsNotAskedWithoutARegister(): void {
 		$provider = $this->createMock(ObjectSourceProvider::class);

@@ -61,6 +61,7 @@ final class BrokerSessionNonceListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof BeforeTemplateRenderedEvent === false || $event->isLoggedIn() === false) {
 			return;

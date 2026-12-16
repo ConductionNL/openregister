@@ -66,6 +66,7 @@ class ObjectActionDefinitions implements ObjectActionDefinitionsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
 	 */
+	#[\Override]
 	public function forSchema(Schema $schema, Register|int|string|null $register = null): array {
 		return self::resolve(
 			schemaConfig: ($schema->getConfiguration() ?? []),

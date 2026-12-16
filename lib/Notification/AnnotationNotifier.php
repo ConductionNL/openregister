@@ -103,6 +103,7 @@ class AnnotationNotifier implements INotifier {
 	 *
 	 * @return string Notifier identifier consumed by Nextcloud.
 	 */
+	#[\Override]
 	public function getID(): string {
 		return 'openregister';
 	}//end getID()
@@ -112,6 +113,7 @@ class AnnotationNotifier implements INotifier {
 	 *
 	 * @return string Notifier display name.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'OpenRegister';
 	}//end getName()
@@ -132,6 +134,7 @@ class AnnotationNotifier implements INotifier {
 	 * @spec openspec/specs/activity-provider/spec.md#requirement-a-canonical-object-notification-does-not-print-a-register-id
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-object-notification-must-link-to-the-object
 	 */
+	#[\Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		$owned = $this->ownedSubject(notification: $notification);
 		$l = $this->factory->get('openregister', $languageCode);

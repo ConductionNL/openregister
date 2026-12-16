@@ -210,6 +210,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return array<int, array{text: string, type: string, id: string}> Residual records.
 	 */
+	#[\Override]
 	public function getLastResidualEntities(): array {
 		return $this->lastResidualEntities;
 	}//end getLastResidualEntities()
@@ -226,6 +227,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md#every-pdf-redaction-must-return-the-structurepreservation-result-block-with-the-exact-contracted-fields-req-ortpr-003
 	 */
+	#[\Override]
 	public function getLastStructurePreservation(): ?StructurePreservation {
 		return $this->lastStructure;
 	}//end getLastStructurePreservation()
@@ -238,6 +240,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function getLastVerification(): ?array {
 		return $this->lastVerification;
 	}//end getLastVerification()
@@ -253,6 +256,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return array<string, string> Map of global entity id → emitted placeholder.
 	 */
+	#[\Override]
 	public function getLastPlaceholderMap(): array {
 		return $this->lastPlaceholderMap;
 	}//end getLastPlaceholderMap()
@@ -279,6 +283,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
+	#[\Override]
 	public function replaceWords(WordReplacementRequest $request): File {
 		$file = $this->requireFile(node: $request->node);
 		$job = new DocumentReplacement(
@@ -387,6 +392,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
+	#[\Override]
 	public function anonymize(DocumentAnonymisationRequest $request): File {
 		$node = $request->node;
 		$this->resetRunState();

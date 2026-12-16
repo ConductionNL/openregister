@@ -92,6 +92,7 @@ class ForeignIdentifier extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-an-object-carries-foreign-identifiers-that-name-their-issuer-req-gid-005
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'issuer'  => $this->issuer,

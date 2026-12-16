@@ -485,6 +485,34 @@ class UnitReader:
         return out
 
 
+
+class ScanUnitReader(UnitReader):
+    """UnitReader with the PHP unit counting of the external maintainability scan,
+    as fitted on the reference snapshot (tools/sig/estimator-fit-2026-12.md):
+      * a unit's size is every line from its signature to its closing brace
+        (blank and comment lines inside the body included), not lizard's code lines;
+      * the file's code outside every unit is one more unit, named "<file>",
+        McCabe 1, no parameters (the scan lists appinfo/routes.php and interface
+        files as units);
+      * each `??` or `??=` is one more decision point (lizard counts none; McCabe
+        counts a short-circuit operator).
+    The unit ratchet keeps the plain UnitReader, so its baseline stays comparable."""
+
+    def units(self, rel, lang, code):
+        base = super().units(rel, lang, code)
+        if lang != "php":
+            return base
+        lines = code.split("\n")
+        out = []
+        for u in base:
+            body = "\n".join(lines[u["start"] - 1:u["end"]])
+            out.append(dict(u, nloc=u["end"] - u["start"] + 1, ccn=u["ccn"] + body.count("??")))
+        rest = len(code_lines(code, lang)) - sum(u["nloc"] for u in base)
+        if rest > 0:
+            out.append({"file": rel, "lang": lang, "name": "<file>", "start": 1, "end": len(lines),
+                        "nloc": rest, "ccn": 1, "params": 0})
+        return out
+
 def read_text(path):
     with open(path, encoding="utf-8", errors="replace") as fh:
         return fh.read()
@@ -737,6 +765,73 @@ def php_dependencies(app, files):
     return deps
 
 
+def strip_php(src):
+    """PHP source without comments and string contents (for call-site counting)."""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    src = re.sub(r"(?m)(^|[^:])//[^\n]*", r"\1", src)
+    src = re.sub(r"(?m)^\s*#(?!\[)[^\n]*", "", src)
+    src = re.sub(r"'(?:\\.|[^'\\])*'", "''", src)
+    return re.sub(r'"(?:\\.|[^"\\])*"', '""', src)
+
+
+def php_call_fan_in(app, files, mode="props", consts=True):
+    """{module: fan-in} counted per incoming call site, as the external scan counts
+    module coupling (tools/sig/estimator-fit-2026-12.md): every `new X(`, `X::m(`,
+    `X::CONST` (consts), `parent::m(`, `$this->m(` into an inherited method, and
+    `$this->prop->m(` where prop is a typed property or promoted parameter and m is
+    a method X (or a parent of X) declares, in another file. mode "declared" also
+    resolves typed parameters and `$x = new X` locals; "magic" also counts calls to
+    undeclared (magic) methods. A class name declared in two files resolves to none."""
+    src = {f: strip_php(read_text(os.path.join(app, f))) for f in files}
+    by_name = collections.defaultdict(list)
+    for f in files:
+        by_name[os.path.basename(f)[:-4]].append(f)
+    unique = {c: fs[0] for c, fs in by_name.items() if len(fs) == 1}
+    own = {f: {m.lower() for m in re.findall(r"function\s+&?(\w+)\s*\(", s)} for f, s in src.items()}
+    parent = {}
+    for f, s in src.items():
+        m = re.search(r"\bclass\s+\w+\s+extends\s+\\?(?:[\w\\]*\\)?(\w+)", s)
+        if m and m.group(1) in unique:
+            parent[f] = unique[m.group(1)]
+
+    def declaring(f, name):
+        for _ in range(10):
+            if not f:
+                return None
+            if name in own.get(f, ()):
+                return f
+            f = parent.get(f)
+        return None
+
+    fan = collections.Counter()
+    member = r"\$this->(\w+)\??->(\w+)\s*\(" if mode == "props" else r"\$(?:this->)?(\w+)\??->(\w+)\s*\("
+    for f, s in src.items():
+        def hit(t):
+            if t and t != f:
+                fan[t] += 1
+        typed = {v: unique[t] for t, v in re.findall(r"\\?(?:[\w\\]*\\)?([A-Z]\w*)\s+\$(\w+)", s) if t in unique}
+        if mode != "props":
+            typed.update({v: unique[t] for v, t in re.findall(r"\$(\w+)\s*=\s*new\s+\\?(?:[\w\\]*\\)?([A-Z]\w*)", s)
+                          if t in unique})
+        for c in re.findall(r"\bnew\s+\\?(?:[\w\\]*\\)?([A-Z]\w*)\b", s):
+            hit(unique.get(c))
+        for c, m in re.findall(r"\b([A-Z]\w*)::(\w+)\s*\(", s):
+            if c in unique:
+                hit(declaring(unique[c], m.lower()) or unique[c])
+        if consts:
+            for c in re.findall(r"\b([A-Z]\w*)::(?!class\b)[A-Z_][A-Z0-9_]*\b(?!\s*\()", s):
+                hit(unique.get(c))
+        for m in re.findall(r"\bparent::(\w+)\s*\(", s):
+            hit(declaring(parent.get(f), m.lower()))
+        for m in re.findall(r"\$this->(\w+)\s*\(", s):
+            if m.lower() not in own[f]:
+                hit(declaring(parent.get(f), m.lower()))
+        for v, m in re.findall(member, s):
+            if v != "this" and v in typed:
+                hit(declaring(typed[v], m.lower()) or (typed[v] if mode == "magic" else None))
+    return fan
+
+
 def python_dependencies(app, files):
     """{module: set(modules it imports)} for Python files, resolving absolute
     imports against the repository root and every `src`-style parent, and
@@ -965,8 +1060,10 @@ def violation_degree(lines):
     return round(degree, 4), dict(kinds), sorted(f"{a} -> {b} ({kind})" for (a, b), (kind, _w) in violated.items())
 
 
-def structure(app, files, deps, prof=PROFILES[DEFAULT_PROFILE]):
-    """Module coupling, component independence and entanglement for one language."""
+def structure(app, files, deps, prof=PROFILES[DEFAULT_PROFILE], fan_in=None):
+    """Module coupling, component independence and entanglement for one language.
+    Module coupling uses fan_in ({module: count}) when given, else the number of
+    other modules that depend on a module."""
     if not deps:
         return None
     modules = sorted(deps)
@@ -976,9 +1073,12 @@ def structure(app, files, deps, prof=PROFILES[DEFAULT_PROFILE]):
         for t in targets:
             incoming[t].add(src)
     total = sum(loc.values()) or 1
+
+    def fan(m):
+        return fan_in.get(m, 0) if fan_in is not None else len(incoming[m])
     coupling = []
     for i, (bound, cap) in enumerate(prof["limits"]["module_coupling"]):
-        above = sum(loc[m] for m in modules if len(incoming[m]) > bound)
+        above = sum(loc[m] for m in modules if fan(m) > bound)
         share = above / total
         coupling.append({"above": bound, "share": round(share, 4), "loc": above, "limit": cap, "ok": share <= cap,
                          "stars": stars_of("module_coupling", round(share, 4), i)})
@@ -1000,8 +1100,9 @@ def structure(app, files, deps, prof=PROFILES[DEFAULT_PROFILE]):
         "modules": len(modules),
         "module_loc": total,
         "module_coupling": coupling,
-        "highest_fan_in": [f"{m} (fan-in {len(incoming[m])}, {loc[m]} loc)"
-                           for m in sorted(modules, key=lambda m: (-len(incoming[m]), m))[:10]],
+        "fan_in": "call sites" if fan_in is not None else "modules",
+        "highest_fan_in": [f"{m} (fan-in {fan(m)}, {loc[m]} loc)"
+                           for m in sorted(modules, key=lambda m: (-fan(m), m))[:10]],
         "component_root": root or ".",
         "components": dict(comp_loc.most_common()),
         "component_independence": {"hidden_share": round(independence, 4), "hidden_loc": hidden,
@@ -1028,12 +1129,12 @@ def structure(app, files, deps, prof=PROFILES[DEFAULT_PROFILE]):
 
 def build_report(app, lizard, jscpd, profile_name=DEFAULT_PROFILE, reader=None):
     """The risk profile of one app. `jscpd` None skips the jscpd cross-check
-    (duplication_jscpd is then None); `reader` replaces the plain UnitReader,
-    for a caller that caches units."""
+    (duplication_jscpd is then None); `reader` replaces the ScanUnitReader,
+    for a caller that caches units or counts differently."""
     prof = PROFILES[profile_name]
     scope = Scope(app)
     files = production_files(app, scope)
-    reader = reader or UnitReader(lizard)
+    reader = reader or ScanUnitReader(lizard)
     units = []
     for rel, lang in sorted(files.items()):
         units.extend(reader.units(rel, lang, read_text(os.path.join(app, rel))))
@@ -1073,7 +1174,8 @@ def build_report(app, lizard, jscpd, profile_name=DEFAULT_PROFILE, reader=None):
     py = {f: lg for f, lg in files.items() if lg == "python"}
     report["structure"] = {}
     if php:
-        report["structure"]["php"] = structure(app, php, php_dependencies(app, php), prof)
+        report["structure"]["php"] = structure(app, php, php_dependencies(app, php), prof,
+                                               fan_in=php_call_fan_in(app, php))
     if py:
         report["structure"]["python"] = structure(app, py, python_dependencies(app, py), prof)
     report["rating"] = rating_estimate(report)

@@ -96,6 +96,7 @@ class ImportPreviewRunner extends QueuedJob {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->phase(argument: $argument) === self::PHASE_BASE) {
 			$this->runBase(argument: $argument);

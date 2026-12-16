@@ -103,6 +103,7 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
+	#[\Override]
 	public function extractText(int $sourceId, array $sourceMeta): array {
 		return $this->extractObject(sourceId: $sourceId);
 	}//end extractText()
@@ -359,6 +360,7 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
+	#[\Override]
 	public function getSourceMetadata(int $sourceId): array {
 		$object = $this->objectFinder()->find($sourceId);
 

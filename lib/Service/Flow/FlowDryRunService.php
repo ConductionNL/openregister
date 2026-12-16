@@ -67,6 +67,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
+	#[\Override]
 	public function dryRun(string $flowId, string $register, string $schema, string $objectId): array {
 		return $this->dryRunObject(flowId: $flowId, ref: new ObjectRef(register: $register, schema: $schema, id: $objectId));
 	}//end dryRun()
@@ -117,6 +118,7 @@ class FlowDryRunService implements FlowDryRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
+	#[\Override]
 	public function dryRunPayload(string $flowId, array $payload): array {
 		$object = new ObjectEntity();
 		$object->setObject($payload);

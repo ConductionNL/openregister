@@ -111,6 +111,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
+	#[\Override]
 	public function advance(FlowRun $run, bool $rethrow = false): FlowRun {
 		try {
 			$pass = $this->resolvedPass(run: $run);

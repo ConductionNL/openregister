@@ -42,6 +42,7 @@ final class LifecycleStatesKeeper implements LifecycleStatesKeeperInterface {
 	 *
 	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
+	#[\Override]
 	public function keepingStates(callable $operation): mixed {
 		return KeepLifecycleStatesScope::run($operation);
 	}//end keepingStates()

@@ -50,6 +50,7 @@ final class PreviewSize implements PreviewSizeInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function width(): int {
 		return $this->width;
 	}//end width()
@@ -61,6 +62,7 @@ final class PreviewSize implements PreviewSizeInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function height(): int {
 		return $this->height;
 	}//end height()
@@ -72,6 +74,7 @@ final class PreviewSize implements PreviewSizeInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function label(): string {
 		return $this->width . 'x' . $this->height;
 	}//end label()

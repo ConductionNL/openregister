@@ -98,6 +98,7 @@ class ShareableConfigTypeRegistry implements ShareableConfigTypeRegistryInterfac
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function get(string $id): ?IShareableConfigType {
 		$this->load();
 		return ($this->types[$id] ?? null);

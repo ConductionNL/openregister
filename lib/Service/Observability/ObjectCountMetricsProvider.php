@@ -89,6 +89,7 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
 	 */
+	#[\Override]
 	public function metrics(): array {
 		return [
 			new MetricSample(

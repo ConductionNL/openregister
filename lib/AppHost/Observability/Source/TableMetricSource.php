@@ -93,6 +93,7 @@ class TableMetricSource implements MetricSourceInterface {
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
 	 */
+	#[\Override]
 	public function kind(): string {
 		return 'tableCount';
 	}//end kind()
@@ -107,6 +108,7 @@ class TableMetricSource implements MetricSourceInterface {
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
 	 */
+	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		$table = (string)($descriptor->source['table'] ?? '');
 		$help  = $descriptor->help ?? sprintf('Row count of %s', $table);

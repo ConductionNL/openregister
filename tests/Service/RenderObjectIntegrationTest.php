@@ -15,6 +15,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -172,12 +175,9 @@ class RenderObjectIntegrationTest extends TestCase {
 	 */
 	private function createObject(array $data): ObjectEntity {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 		return $result;
@@ -188,12 +188,9 @@ class RenderObjectIntegrationTest extends TestCase {
 	 */
 	private function createObjectWithSchema(array $data, Schema $schema): ObjectEntity {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 		return $result;
@@ -1746,23 +1743,17 @@ class RenderObjectIntegrationTest extends TestCase {
 
 		// Create a parent object.
 		$parent = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$parentSchema,
-			['title' => 'phpunit-inv-parent-obj-' . uniqid()],
-			null,
-			false,
-			false
+			data: ['title' => 'phpunit-inv-parent-obj-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $parentSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $parent->getUuid();
 
 		// Create a child object that references the parent.
 		$child = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$childSchema,
-			['name' => 'Child Object', 'parent' => $parent->getUuid()],
-			null,
-			false,
-			false
+			data: ['name' => 'Child Object', 'parent' => $parent->getUuid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $childSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $child->getUuid();
 

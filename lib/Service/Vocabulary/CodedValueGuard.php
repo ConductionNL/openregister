@@ -79,6 +79,7 @@ class CodedValueGuard implements CodedValueGuardInterface {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function enforce(CodedValueWrite $write): void {
 		$this->refuse(errors: $this->collectViolations(write: $write));
 	}//end enforce()

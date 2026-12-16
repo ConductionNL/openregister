@@ -65,6 +65,7 @@ class TagsProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Stable provider identifier.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'tags';
 	}//end getId()
@@ -74,6 +75,7 @@ class TagsProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Translated, human-readable provider label.
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Tags');
 	}//end getLabel()
@@ -83,6 +85,7 @@ class TagsProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string MDI icon name for the provider.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'TagOutline';
 	}//end getIcon()
@@ -92,6 +95,7 @@ class TagsProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Storage strategy hint for the registry.
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'link-table';
 	}//end getStorageStrategy()

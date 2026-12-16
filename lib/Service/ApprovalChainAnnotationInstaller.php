@@ -110,6 +110,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#req-006
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$schema = $this->savedSchema(event: $event);
 		if ($schema === null) {

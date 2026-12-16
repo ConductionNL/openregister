@@ -91,6 +91,7 @@ class TenantUsageSyncJob extends TimedJob {
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-usage-counters-must-be-persisted-via-background-job
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		if (function_exists('apcu_enabled') === false || apcu_enabled() === false) {
 			return;

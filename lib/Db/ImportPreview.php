@@ -381,6 +381,7 @@ class ImportPreview extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised preview.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge($this->sourceJson(), $this->progressJson());
 	}//end jsonSerialize()

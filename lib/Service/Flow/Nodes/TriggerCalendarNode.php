@@ -72,6 +72,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.trigger-calendar';
 	}//end getId()
@@ -83,6 +84,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('At a date on a record');
 	}//end getDisplayName()
@@ -94,6 +96,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Start the flow at a date on each record plus an offset, such as thirty days before a contract ends. '
@@ -108,6 +111,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'places/calendar.svg');
 	}//end getIcon()
@@ -119,6 +123,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['register', 'schema', 'dateProperty', 'offset', 'workingCalendar', 'runAs'];
 	}//end configKeys()
@@ -130,6 +135,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			['key' => 'register', 'label' => $this->l10n->t('Register'), 'type' => 'text', 'required' => true],
@@ -219,6 +225,7 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$register = trim((string)($config['register'] ?? ''));
 		$schema = trim((string)($config['schema'] ?? ''));

@@ -96,6 +96,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-6
 	 */
+	#[\Override]
 	public function listTools(): array {
 		$tools = [];
 		foreach ($this->providers as $provider) {

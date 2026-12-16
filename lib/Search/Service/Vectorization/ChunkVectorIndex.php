@@ -60,6 +60,7 @@ final class ChunkVectorIndex implements VectorIndexInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function vectorizeBatch(string $entityType, array $options = []): array {
 		return $this->vectorization->vectorizeBatch(entityType: $entityType, options: $options);
 	}//end vectorizeBatch()
@@ -74,6 +75,7 @@ final class ChunkVectorIndex implements VectorIndexInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function storeChunk(ChunkVectorSourceInterface $chunk, array $embedding): int {
 		return $this->storage->storeVector(vector: $this->vectors->forChunk(source: $chunk, embeddingData: $embedding));
 	}//end storeChunk()
@@ -88,6 +90,7 @@ final class ChunkVectorIndex implements VectorIndexInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function backfill(int $batchSize, int $afterId): array {
 		return $this->storage->backfillEmbeddingVectors(batchSize: $batchSize, afterId: $afterId);
 	}//end backfill()

@@ -106,6 +106,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
+	#[\Override]
 	public function handleWrite(string $calendarData, ?string $actor): ?string {
 		$taskUuid = $this->engineTaskOf(calendarData: $calendarData);
 		if ($taskUuid === null) {
@@ -183,6 +184,7 @@ class TaskVtodoWriteBackGate implements TaskVtodoWriteBackGateInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
 	 */
+	#[\Override]
 	public function isProjected(string $calendarData): bool {
 		return TaskCalendarProjector::taskUuidOf(calendarData: $calendarData) !== null;
 	}//end isProjected()

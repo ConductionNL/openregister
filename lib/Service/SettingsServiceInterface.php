@@ -69,6 +69,7 @@ interface SettingsServiceInterface extends FileSettingsReaderInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getFileSettingsOnly(): array;
 
 	/**
@@ -89,6 +90,7 @@ interface SettingsServiceInterface extends FileSettingsReaderInterface {
 	 *
 	 * @spec exclude credential plumbing for the external OpenAnonymiser transport
 	 */
+	#[\Override]
 	public function getOpenAnonymiserPassword(): string;
 
 	/**

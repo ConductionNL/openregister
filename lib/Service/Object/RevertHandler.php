@@ -84,6 +84,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
+	#[\Override]
 	public function revert(string $register, string $schema, string $id, RevertPoint $point): ObjectEntity {
 		return $this->revertAt(ref: new ObjectRef(register: $register, schema: $schema, id: $id), point: $point);
 	}//end revert()
