@@ -41,3 +41,6 @@
 - Not anchored, no mutation possible in this repo: editor scenarios (publicationDate authorization lives in the register JSON, needs re-import) and publications::adding-an-english-summary (behaviour is OpenRegister's).
 - Red in sandbox: schedule-guards page-offers-no-lift, schema-added-field case number, translations Languages card, publish-rights page editor (UI boots Dashboard on path URLs).
 - Stack from scratch ~12 min; ENV-INSTALL.sh ran first (playwright step failed, link chromium_headless_shell-1243 as -1234 in PLAYWRIGHT_BROWSERS_PATH).
+
+## 2026-12-16T02:46:26Z jc-3 (pool) run
+- OPEN opencatalogi#3770 (MERGE PLEASE; auto mode refused my merge): dashboard::spa-renders-through-the-manifest-driven-shell, green, red under a menu-label mutation. Stack ~15 min (composer-cloud, npm ci/build, :8095). Opencatalogi UI scenarios left are mostly sandbox-blocked; prefer another app next.
