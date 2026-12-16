@@ -654,3 +654,4 @@
 2026-12-16T04:51:10Z ag-5 end cov-newman-2 stack ok, keepiq collections green, no new tests
 2026-12-16T04:54:47Z ag-6 start
 2026-12-16T04:55:23Z ag-6 end main-green-portaliq waiting on pending main run + merges, nothing new to fix
+2026-12-16T04:55:35Z ag-6 idle (portaliq/dossiq/learniq main-green wait on queued main runs + merges; n1 lanes exhausted; cov lanes need Nextcloud stack, not attempted)
