@@ -1,1 +1,1 @@
-2026-12-16T01:08:07Z ag-5 portaliq guardian collection 128 req/231 assertions: seeded threads and activities, 4 mutations red, pushed to portaliq feature/test-coverage 7a3fb1b; guardian routes fully seeded
+2026-12-16T04:17:06Z ag-5 launchpad: group dashboards + translations (65 req/129 assertions) and reactions-off (15 req/27) collections on feature/test-coverage (fc94817, 6581eb0), 8 mutations red; next: sharees delete (shareType names), save-as-template route, templates preview-image, demo-showcases happy paths
