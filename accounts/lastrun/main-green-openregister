@@ -1,1 +1,1 @@
-2026-12-16T18:28:57Z jc-8 #16373 +4 commits (deptrac areas, UsesClass, alias autoloader, archival ports); 2 component edges need a decision
+2026-12-16T23:00:17Z ag-6 checked, #16368 merged, CI still queued on #16373/#16380
