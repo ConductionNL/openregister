@@ -307,8 +307,11 @@ final class SaveObjectCreateObjectTest extends TestCase {
 		});
 		$unified = $this->createMock(MagicMapper::class);
 		$unified->method('find')->willThrowException(new DoesNotExistException('none'));
-		$unified->method('insert')->willReturnCallback(function (ObjectEntity $entity, $register = null, $schema = null, bool $failIfExists = false, bool $deferAnnouncement = false): ObjectEntity {
-			$this->trace[] = ['insert', $entity->getRegister(), $entity->getSchema(), $entity->getFolder(), $entity->getOwner(), $failIfExists, $deferAnnouncement];
+		$unified->method('deferNextInsertAnnouncement')->willReturnCallback(function (): void {
+			$this->trace[] = ['defer'];
+		});
+		$unified->method('insert')->willReturnCallback(function (ObjectEntity $entity, $register = null, $schema = null, bool $failIfExists = false): ObjectEntity {
+			$this->trace[] = ['insert', $entity->getRegister(), $entity->getSchema(), $entity->getFolder(), $entity->getOwner(), $failIfExists];
 			$entity->setName('Saved name');
 			$entity->setOrganisation('org-9');
 			$entity->setImage('img.png');
@@ -442,6 +445,7 @@ final class SaveObjectCreateObjectTest extends TestCase {
 
 			$this->assertNotFalse($inserted, $name . ': only an insert is announced');
 			$this->assertLessThan($announced, $inserted, $name . ': the insert deferred its announcement');
+			$this->assertSame($inserted - 1, array_search('defer', $trace, true), $name . ': the deferral is asked right before the insert');
 		}
 	}
 

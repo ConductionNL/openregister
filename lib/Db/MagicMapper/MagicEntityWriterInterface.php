@@ -41,8 +41,6 @@ interface MagicEntityWriterInterface {
 	 * @param Register|null $register Optional register for routing.
 	 * @param Schema|null $schema Optional schema for routing.
 	 * @param bool $failIfExists Insert-only: refuse instead of updating when the identifier is taken.
-	 * @param bool $deferAnnouncement Hold the created/updated event back until announceDeferredInsert() is called,
-	 *                                so the caller writes its audit row before a listener writes this object.
 	 *
 	 * @return ObjectEntity Inserted entity.
 	 *
@@ -51,16 +49,23 @@ interface MagicEntityWriterInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Every parameter after $entity must stay optional: the method
 	 *                                             overrides QBMapper::insert(Entity) and AbstractObjectMapper::insert().
 	 */
-	public function insert(
-		Entity $entity,
-		?Register $register = null,
-		?Schema $schema = null,
-		bool $failIfExists = false,
-		bool $deferAnnouncement = false
-	): Entity;
+	public function insert(Entity $entity, ?Register $register = null, ?Schema $schema = null, bool $failIfExists = false): Entity;
 
 	/**
-	 * Announce an insert made with $deferAnnouncement, once the caller is done with the row.
+	 * Hold back the created/updated event of the next insert until announceDeferredInsert() is called.
+	 *
+	 * One-shot: it applies to the next insert only, not to inserts that insert makes on its way
+	 * (cascaded sub-objects). The caller writes its audit row first, so a listener that saves this
+	 * same object cannot put its row in the trail ahead of the create row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function deferNextInsertAnnouncement(): void;
+
+	/**
+	 * Announce an insert held back by deferNextInsertAnnouncement(), once the caller is done with the row.
 	 *
 	 * Silent for an object that was not deferred, so the caller can call it from a `finally`.
 	 *

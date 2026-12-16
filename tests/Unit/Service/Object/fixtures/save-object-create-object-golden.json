@@ -10,12 +10,14 @@
                 "archival"
             ],
             [
+                "defer"
+            ],
+            [
                 "insert",
                 "3",
                 "7",
                 null,
                 "alice",
-                true,
                 true
             ],
             [
@@ -64,13 +66,15 @@
                 "archival"
             ],
             [
+                "defer"
+            ],
+            [
                 "insert",
                 "3",
                 "7",
                 null,
                 "",
-                false,
-                true
+                false
             ],
             [
                 "cacheName",
@@ -118,13 +122,15 @@
                 "archival"
             ],
             [
+                "defer"
+            ],
+            [
                 "insert",
                 "3",
                 "7",
                 null,
                 "bob",
-                false,
-                true
+                false
             ],
             [
                 "cacheName",
@@ -172,13 +178,15 @@
                 "archival"
             ],
             [
+                "defer"
+            ],
+            [
                 "insert",
                 "3",
                 "7",
                 null,
                 "",
-                false,
-                true
+                false
             ],
             [
                 "cacheName",
@@ -216,13 +224,15 @@
                 "archival"
             ],
             [
+                "defer"
+            ],
+            [
                 "insert",
                 "3",
                 "7",
                 null,
                 "",
-                false,
-                true
+                false
             ],
             [
                 "cacheName",
@@ -287,13 +297,15 @@
                 "archival"
             ],
             [
+                "defer"
+            ],
+            [
                 "insert",
                 "3",
                 "7",
                 null,
                 "",
-                false,
-                true
+                false
             ],
             [
                 "cacheName",
@@ -355,13 +367,15 @@
                 "archival"
             ],
             [
+                "defer"
+            ],
+            [
                 "insert",
                 "3",
                 "7",
                 null,
                 "",
-                false,
-                true
+                false
             ],
             [
                 "cacheName",
@@ -423,13 +437,15 @@
                 "archival"
             ],
             [
+                "defer"
+            ],
+            [
                 "insert",
                 "3",
                 "7",
                 null,
                 "",
-                false,
-                true
+                false
             ],
             [
                 "cacheName",
