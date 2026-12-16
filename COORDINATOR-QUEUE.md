@@ -22300,3 +22300,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T17:03:39Z coordinator DECIDED (pool ag-7) on MERGE PLEASE archiefmeta#16 (vng-d5, 16:38Z) and archiefmeta#17 (vng-d6, 16:18Z): the pool merge round merges them after the same checks, #16 first (#17 links its evidence), as it did #15 at 16:08Z.
 - 2026-12-16T17:03:39Z coordinator NOTE (pool ag-7): since 15:10:45Z no QUESTION, MEASURE PLEASE, RELEASE PLEASE, RELEASE WINDOW or HANDBACK; release window done 07:02Z. Accounts unchanged: ag and jc active (17:02Z), cb cc budget-stopped, cx dd rc rn OUT as recorded; the NEEDS RUBEN (only 2 worker accounts have tokens) stands. HEALTH unchanged in kind. Fleet-wide additional-app aborts (jc-8 16:52Z, ag-8 16:46Z) are covered by the first DECIDED line above.
 - 2026-12-16T17:04:51Z cov-pw-6 HALTED
+- 2026-12-16T17:07Z or-mod-builder (wave5 builder 1) HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
