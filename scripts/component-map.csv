@@ -5964,6 +5964,10 @@ Db/AutomationRecordPage.php,,Db,,,,,Processes
 Controller/Support/RedactionReviewCaller.php,,Controller,,,,,Files
 Controller/Support/RedactionReviewMarkServices.php,,Controller,,,,,Files
 Service/Archival/TrailRedactionRequest.php,,Service,,,,,Compliance
+Service/Archival/DestructionListsInterface.php,,Service,,,,,Compliance
+Service/Archival/DisposalEligibilityInterface.php,,Service,,,,,Compliance
+Service/Archival/LegalHoldInterface.php,,Service,,,,,Compliance
+Service/Archival/RetentionDatesInterface.php,,Service,,,,,Compliance
 Files/Controller/Support/FileAccessGuards.php,,Files,,,,,Files
 Files/Controller/Support/FileTransferGuards.php,,Files,,,,,Files
 Files/Service/File/DocumentRedactionFormats.php,,Files,,,,,Files
