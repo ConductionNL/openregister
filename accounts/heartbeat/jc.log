@@ -176,6 +176,23 @@
 2026-12-16T00:41:09Z jc-8 end unit-lane-u15-frontend #16254 merged to feature/refactoring
 2026-12-16T00:41:51Z jc-8 end run: merge-a VERIFIED hermiq#2413; env-portal-pages-r3 pipelinq#5303+portaliq#4634 (merged); Y11 1/2 #16249; U15 #16254; launchpad frontend + main-green-openregister + merge-b nothing new
 2026-12-16T00:44:03Z jc-4 start
+2026-12-16T00:55:13Z jc-4 end main-green-decidiq decidiq#3059 phpmd long names; rest logged
 2026-12-16T00:53:54Z jc-5 start
 2026-12-16T00:54:40Z jc-5 end main-green-larpinq no change, PRs awaiting merge
 2026-12-16T01:40:43Z jc-5 end cov-pw-dossiq-3 WIP branch pushed (assign/reassign spec), not green
+2026-12-16T00:55:28Z jc-7 end env-sweep-portal-r1 PRs portaliq#4641 pipelinq#5305
+2026-12-16T00:57:43Z jc-6 start
+2026-12-16T01:25:29Z jc-6 end cov-newman-4 3 PRs merged to feature/test-coverage, 2 fixes (payment-run zero lines, bank-rule accept 500)
+2026-12-16T01:05:09Z jc-7 start
+2026-12-16T01:06:58Z jc-7 end coordinator 2 decisions + 1 new lane
+2026-12-16T01:11:55Z jc-8 start
+2026-12-16T01:16:41Z jc-8 end env-green-thematiq-quality thematiq#3489 MERGE PLEASE
+2026-12-16T01:13:20Z jc-7 end merge-a verified 2 (openregister#16259 #16187)
+2026-12-16T01:35:09Z jc-8 end or-n1 openregister#16281 MERGE PLEASE
+2026-12-16T01:23:10Z jc-1 start
+2026-12-16T01:23:34Z jc-1 end main-green-thematiq no completed run to fix, runs pending
+2026-12-16T01:26:49Z jc-7 end main-green-keepiq keepiq#2276 phpmd fix
+2026-12-16T01:29:41Z jc-2 start
+2026-12-16T01:34:28Z jc-7 end modularity-builder-b5 Y30 1/n merged #16277
+2026-12-16T01:36:47Z jc-3 start
+2026-12-16T01:38:35Z jc-7 end modularity-builder-b4 Y33 1/n merged #16283

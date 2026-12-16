@@ -1,1 +1,1 @@
-2026-12-15T23:22:04Z waiting on main code-quality run 49668912063 (28f2c3d3, #3481 re-recorded goldens + shell catalogue = fix for the PHPUnit shard 1/6 reds of run 49661613009); #3426 merged 22:18Z; other jobs queued on runners
+2026-12-16T01:23:34Z waiting on main code-quality run 49690724269 (4253a7f6), pending on runners; earlier runs 49668912063 and 49677417689 were cancelled, nothing red to fix

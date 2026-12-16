@@ -1,1 +1,1 @@
-2026-12-15T23:17:53Z jc-5 PRs shillinq#3978 (fix period-checklist null + success-paths-29, MERGE PLEASE) and #3979 (success-paths-30 payment plans, merged to feature/test-coverage)
+2026-12-16T01:25:29Z jc-6 newman-4 shillinq: #3988 #3989 #3990 merged into feature/test-coverage (2 bug fixes: payment-run zero lines, bank-rule accept 500; collections 31-33)

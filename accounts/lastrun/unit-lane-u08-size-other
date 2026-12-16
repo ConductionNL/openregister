@@ -1,1 +1,1 @@
-2026-12-15T23:35:39Z jc-7 PR 16236 merged to feature/refactoring: ObjectsController::counts 26 -> 14 lines
+2026-12-16T01:02:26Z cc-8 PR 16269 merged to feature/refactoring: ExpirySweepCommand::execute 30 -> 12 lines; next measured non-service: CredentialProviderApprovalController::decide, FileAuditHandler::logBulkDownload, TimelineVisibilityService::holds, OpenSpecialRightsToEveryone::run (30 each)
