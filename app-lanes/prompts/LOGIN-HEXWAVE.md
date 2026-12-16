@@ -34,3 +34,14 @@ Lane LOGIN-CONDUCTION is fixing the same login page's board gaps in thematiq (ri
 - Never touch ConductionNL/.github.
 - Kill processes by PID only.
 - Brand material only from the design-system repo, never redrawn.
+
+## Board gaps taken over from LOGIN-CONDUCTION (coordinator, 16 Dec 2026)
+LOGIN-CONDUCTION ended DONE after workspace-demo#335 (thematiq pin) with these board `conduction/SignIn` gaps still open in thematiq's sign-in split. Fix them in step 2, in the same thematiq PRs as the animation, so one lane owns the login theming:
+- the form is a white right column, not a white card on grey;
+- the panel is ~840 px at 1600, not ~930;
+- the heading reads "Log in op je werkplek", with the "INLOGGEN" kicker above it;
+- the "Werkplek · Conduction" kicker and the trust row (Nextcloud · Open source, EUPL-1.2 · Gehost in Nederland) are drawn;
+- the logo shows its emblem;
+- "Wachtwoord vergeten?" sits beside the password label;
+- the 390 px layout follows the board, not a short bar.
+LOGIN-CONDUCTION's screenshots are in `log/LOGIN-CONDUCTION/` on kvk-demo/state.
