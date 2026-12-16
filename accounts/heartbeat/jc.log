@@ -479,3 +479,4 @@
 2026-12-16T17:37:06Z jc-7 end LOGIN-HEXWAVE nextcloud-vue#3600 (CnHexWaveBackground + mountHexWave, READY/MERGE PLEASE) and thematiq#3518 (draft: hex wave behind conduction-new sign-in, board well/brand column, proof in kvk-demo/state log/LOGIN-HEXWAVE/build); next: reset link + narrow origin, then pin bump after nc-vue release, launchpad banner
 2026-12-16T17:41:33Z jc-7 end LOGIN-HEXWAVE thematiq#3518 draft now has the board's brand column, card kicker, heading and the 390 origin (narrow origin pair); nextcloud-vue#3600 READY/MERGE PLEASE; open: reset link beside the password label, nc-vue pin bump after release, launchpad banner, workspace-demo pin
 2026-12-16T17:42:42Z jc-8 end main-green-keepiq keepiq#2283 vitest+format fix
+2026-12-16T17:43:53Z jc-8 end main-green-opencatalogi no PR (Newman budget-only red noted)
