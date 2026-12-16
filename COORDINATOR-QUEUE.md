@@ -22009,3 +22009,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T10:50:10Z cov-unit-5 HALTED (13 Dec halt, no WORKER=: routine trig_01J2UfjPUEF8FEtXbVPv9HGe still fires hourly at :49; no work started, no unpushed work, no leases held)
 - 2026-12-16T10:50:40Z merge-b NOTE (pool jc-7): launchpad Security (composer) now fails on every PR: two new advisories against symfony/cache 7.4.24 in main's composer.lock; fix is launchpad#4439 (7.4.27, non-draft). After it merges, launchpad#4437 needs main merged in.
 - 2026-12-16T10:51:17Z cov-pw-5 HALTED (13 Dec halt still in force, no WORKER=: no work started, no unpushed work, no leases held; routine trig_015EEjqnSUME5zE7hs3snTgt still fires hourly, can be paused)
+- 2026-12-16T10:53:51Z cov-newman-5 HALTED (13 Dec halt still in force, no WORKER=: no work started, no unpushed work, no leases held; routine trig_0197bCh387ru3LXeLVphJaxU still fires hourly at :53, listed in accounts/FOR-RUBEN.md)
