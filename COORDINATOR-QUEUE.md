@@ -21839,3 +21839,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T08:19:21Z dossiq-a5 HALTED (13 Dec halt, no WORKER=; fourth firing since halt): no lease held, nothing unpushed. Routine trig_01SxEtTaXuUhZJvmMx2Zdoes still fires hourly.
 - 2026-12-16T08:20:26Z or-mod-builder-2 HALTED (HALT 13 Dec in force; no WORKER=; no leases held, nothing unpushed; routine trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly, can be paused) [skip ci]
 - 2026-12-16T08:26:36Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
+- 2026-12-16T08:28:24Z integriq-a5 HALTED (no unpushed work, no leases held)
