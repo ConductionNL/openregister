@@ -557,3 +557,4 @@
 2026-12-16T01:18:03Z ag-8 end integriq-n1 nothing to do
 2026-12-16T01:19:58Z ag-1 start
 2026-12-16T01:21:17Z ag-7 end merge-c VERIFIED 4 (shillinq#3952 conflict fixed)
+2026-12-16T01:28:01Z ag-7 end unit-lane-u11-complexity PR 16275 merged (3 units McCabe 10 -> <=6)
