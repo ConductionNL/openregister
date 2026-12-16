@@ -1055,3 +1055,4 @@
 2026-12-16T18:36:13Z ag-3 end build-learniq nothing buildable (5.2 awaits stable release)
 2026-12-16T18:36:28Z ag-3 end build-portaliq nothing buildable (gated)
 2026-12-16T18:36:28Z ag-3 idle
+2026-12-16T18:39:53Z ag-7 end build-core-c NC35 settings DOM mismatch recorded on #3519

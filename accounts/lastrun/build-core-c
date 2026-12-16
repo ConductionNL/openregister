@@ -1,1 +1,1 @@
-2026-12-16T18:38:25Z ag-7 thematiq#3519 draft Settings sheet (St*), tests green; pixel diffs/axe still open
+2026-12-16T18:39:53Z ag-7 thematiq#3519 draft; NC 35.0.4 settings DOM differs from the build map (needs re-dump + map fix before pixel diffs)
