@@ -981,3 +981,4 @@
 2026-12-16T15:37:21Z ag-3 idle (remaining free lanes recently checked as gated/nothing buildable)
 2026-12-16T15:41:53Z ag-4 start
 2026-12-16T15:46:36Z ag-4 end cov-newman-2 no change (remaining work needs PG16, sqlite sandbox gives false reds)
+2026-12-16T15:48:15Z ag-5 start
