@@ -1,1 +1,1 @@
-2026-12-15T22:59:52Z thematiq#3481 merged 22:58Z; waits on main PHPUnit run for its merge commit
+2026-12-16T01:12:03Z thematiq#3488 open; waits on its CI and merge, then main PHPUnit coverage leg
