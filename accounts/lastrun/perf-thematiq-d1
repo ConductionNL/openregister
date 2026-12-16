@@ -1,1 +1,1 @@
-2026-12-16T00:48:57Z cc-7 CHECK: thematiq main f58e1d4, no lib/ or appinfo/ change since 37e9601d
+2026-12-16T03:09:26Z ag-8 CHECK: thematiq main a86b993f, since f58e1d4 lib/ change is DarkPaletteService header band (dark palette CSS build only); nothing on the objects API path, no PR

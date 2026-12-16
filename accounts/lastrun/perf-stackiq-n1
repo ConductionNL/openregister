@@ -1,1 +1,1 @@
-2026-12-16T00:48:57Z cc-7 CHECK: stackiq main eff35fd, no lib/ or appinfo/ change since 408b82a7
+2026-12-16T03:09:06Z ag-8 CHECK: stackiq main 2a3107fb, since eff35fd only phpmd static-to-instance calls in listeners (same early returns) and own endpoints; nothing on the objects API path, no PR
