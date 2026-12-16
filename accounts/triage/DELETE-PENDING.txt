@@ -235,3 +235,4 @@ openregister feature/refactor-rbac-contracts ag-8 port PR closed as superseded b
 openregister feature/refactor-service-contracts ag-8 port PR closed as superseded by the component map (branch-triage-or ag-8)
 launchpad cloud/perf-k1-reach-mounts-at-once ported to feature/performance (348de949), cloud branch obsolete (perf-port-kept-branches cc-8)
 launchpad perf/port-reach-mounts-at-once merged into feature/performance 348de949 (perf-port-kept-branches cc-8)
+launchpad cloud/perf-k1-mount-after-first-frame re-measured on feature/performance: no first-paint gain, first widget mounts later; dropped (perf-port-kept-branches cc-8)
