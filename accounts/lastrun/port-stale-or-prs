@@ -1,1 +1,1 @@
-2026-12-16T14:41:56Z ag-7 #16370 merged up with feature/performance (0270f0a9); Architecture suite >9 min here, baseline comparison not finished; #14064 not started
+2026-12-16T19:50:06Z ag-8 #16381 ported #14064; #16370 + #16381 verified, merge into feature/performance blocked by auto mode, queued
