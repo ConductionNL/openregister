@@ -802,3 +802,4 @@
 2026-12-16T09:54:59Z ag-6 start
 2026-12-16T09:59:35Z ag-5 end env-sweep-shared-r1 nextcloud-vue#3597; items 2,5 not reproducible in harness
 2026-12-16T09:57:38Z ag-6 end main-green-stackiq PRs stackiq#2797 #2798
+2026-12-16T09:59:49Z ag-5 idle after env-sweep-shared-r1; main-green-dossiq/thematiq only cancelled runs
