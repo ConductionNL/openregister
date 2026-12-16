@@ -393,3 +393,4 @@
 2026-12-16T12:44:43Z jc-4 start
 2026-12-16T12:50:23Z jc-4 end main-green-keepiq waiting on queued main run, no new PR
 2026-12-16T12:46:41Z jc-8 end main-green-stackiq analysed, no PR (gate-26/106 need a spec or decision)
+2026-12-16T12:50:45Z jc-8 end main-green-learniq main run queued, no PR
