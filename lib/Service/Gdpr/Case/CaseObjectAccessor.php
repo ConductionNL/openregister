@@ -74,6 +74,7 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function load(string $caseUuid): ?ObjectEntity {
 		try {
 			return WriteCause::asLookup(fn () => $this->objectService->find(
@@ -176,6 +177,7 @@ class CaseObjectAccessor implements CaseObjectAccessorInterface {
 	 *
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 */
+	#[\Override]
 	public function save(ObjectEntity $case, array $data): ObjectEntity {
 		$case->setObject($data);
 

@@ -180,6 +180,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$this->route(event: $event, subscriptions: ObjectEventSubscription::subscriptionsFor($event::class));
 

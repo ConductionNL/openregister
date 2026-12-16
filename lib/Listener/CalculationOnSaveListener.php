@@ -96,6 +96,7 @@ class CalculationOnSaveListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->process(object: $event->getObject(), isUpdate: false);

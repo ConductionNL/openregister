@@ -142,6 +142,7 @@ class QualityAuditRun extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The run.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

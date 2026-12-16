@@ -313,6 +313,7 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
+	#[\Override]
 	public function buildSchema(): Schema {
 		$schema = new Schema();
 		$schema->setSlug(self::SLUG);

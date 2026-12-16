@@ -231,6 +231,7 @@ class FederatedShare extends Entity implements JsonSerializable, FederatedShareI
 	 *
 	 * @return array<string, mixed> The serialized share.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		// Every stored field except the owner, in registration order.
 		$names = array_diff(array_keys($this->getFieldTypes()), ['owner']);

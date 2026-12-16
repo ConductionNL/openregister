@@ -130,6 +130,7 @@ class WebhookDeliveryJob extends QueuedJob {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-delivery-must-support-async-processing-via-background-jobs
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if (($argument['webhook_id'] ?? null) === null || ($argument['event_name'] ?? null) === null) {
 			$this->logInvalidArguments(argument: $argument);

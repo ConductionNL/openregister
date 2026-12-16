@@ -72,6 +72,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -83,6 +84,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Change status';
 	}//end getLabel()
@@ -94,6 +96,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Moves every selected object through one lifecycle action, each as if it was moved on its own. Cannot be undone.';
 	}//end getDescription()
@@ -105,6 +108,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -116,6 +120,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [self::GUARD_HOMOGENEITY];
 	}//end getGuards()
@@ -131,6 +136,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		if (is_string($parameters['action'] ?? null) === false || trim((string)$parameters['action']) === '') {
 			throw new InvalidArgumentException('The action '.self::ID.' needs the lifecycle action in "action".');

@@ -89,6 +89,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
+	#[\Override]
 	public function name(): string {
 		return self::APP_ID;
 	}//end name()
@@ -100,6 +101,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
+	#[\Override]
 	public function isInstalled(): bool {
 		return $this->externalEndpoint() !== null || $this->exAppEnabled() === true;
 	}//end isInstalled()
@@ -265,6 +267,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
+	#[\Override]
 	public function detect(string $imageBytes, ?int $page): array {
 		$params   = ['image' => base64_encode($imageBytes), 'page' => $page];
 		$answer   = $this->answerFor(params: $params);

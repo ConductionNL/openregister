@@ -94,6 +94,7 @@ abstract class AbstractTextExtractionJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/search-index/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->isEnabled() === false) {
 			$this->logger->info(message: $this->prefix() . static::DISABLED_MESSAGE, context: ['file' => static::SOURCE_FILE, 'line' => __LINE__]);

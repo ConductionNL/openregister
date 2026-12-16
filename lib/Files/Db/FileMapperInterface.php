@@ -147,6 +147,7 @@ interface FileMapperInterface extends FileSizeTotalsInterface, ObjectFileRecords
 	 * @phpstan-param  int $fileId
 	 * @phpstan-return FilecacheRow|null
 	 */
+	#[\Override]
 	public function getFile(int $fileId): ?array;
 
 	/**
@@ -165,6 +166,7 @@ interface FileMapperInterface extends FileSizeTotalsInterface, ObjectFileRecords
 	 * @phpstan-param  array<int, int|string> $fileIds
 	 * @phpstan-return array<int|string, FilecacheRow>
 	 */
+	#[\Override]
 	public function getFilesByIds(array $fileIds): array;
 
 	/**
@@ -181,6 +183,7 @@ interface FileMapperInterface extends FileSizeTotalsInterface, ObjectFileRecords
 	 * @phpstan-param  ObjectEntity $object
 	 * @phpstan-return list<FilecacheRow>
 	 */
+	#[\Override]
 	public function getFilesForObject(ObjectEntity $object): array;
 
 	/**
@@ -201,6 +204,7 @@ interface FileMapperInterface extends FileSizeTotalsInterface, ObjectFileRecords
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Two-step batched lookup with input
 	 *                                               validation; complexity is intrinsic.
 	 */
+	#[\Override]
 	public function getFileIdsForObjects(array $uuids): array;
 
 	/**
@@ -242,6 +246,7 @@ interface FileMapperInterface extends FileSizeTotalsInterface, ObjectFileRecords
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function findOwningObjectUuid(int $fileId): ?string;
 
 	/**

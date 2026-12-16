@@ -62,6 +62,7 @@ class SearchIndexCommand extends Command {
 	 *
 	 * @spec openspec/specs/search-index/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tables:search-index')
 			->setDescription(
@@ -131,6 +132,7 @@ class SearchIndexCommand extends Command {
 	 *
 	 * @spec openspec/specs/search-index/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$action = (string)$input->getArgument('action');
 		$run = new IndexMaintenanceRun(input: $input, output: $output);

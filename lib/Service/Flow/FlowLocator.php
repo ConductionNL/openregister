@@ -113,6 +113,7 @@ class FlowLocator implements FlowLocatorInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function resolveFlow(string $flowId): ?array {
 		if (array_key_exists($flowId, $this->flowMemo) === true) {
 			return $this->flowMemo[$flowId];

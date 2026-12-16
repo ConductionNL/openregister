@@ -94,6 +94,7 @@ class GenericSettingsService extends AppHostSettingsService {
 	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md
 	 *   — Requirement: Generic settings surface (Scenario: Foundation missing is explicit)
 	 */
+	#[\Override]
 	public function loadConfiguration(bool $force = false): array {
 		if ($this->isOpenRegisterAvailable() === false) {
 			throw $this->foundationUnavailable();

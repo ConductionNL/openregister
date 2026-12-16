@@ -82,6 +82,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'view';
 	}//end getId()
@@ -93,6 +94,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()
@@ -110,6 +112,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return ($this->findAll(source: $source, query: ['_ids' => [$id], 'limit' => 1])[0] ?? null);
 	}//end find()
@@ -126,6 +129,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->readRows(request: new ViewRowsRequest(schema: $source->table->schema, query: $query, config: $source->config));
 	}//end findAll()
@@ -142,6 +146,7 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
+	#[\Override]
 	public function count(SourcedTable $source, array $query = []): int {
 		return $this->countRows(request: new ViewRowsRequest(schema: $source->table->schema, query: $query, config: $source->config));
 	}//end count()

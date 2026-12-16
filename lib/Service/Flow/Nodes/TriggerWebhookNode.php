@@ -87,6 +87,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -98,6 +99,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('When another system calls');
 	}//end getDisplayName()
@@ -109,6 +111,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Start the flow when another system posts a signed call to the flow\'s own address. '
@@ -123,6 +126,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/share.svg');
 	}//end getIcon()
@@ -134,6 +138,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['runAs', 'token', 'rotateSecret', 'authentication', FlowWebhookResponse::KEY];
 	}//end configKeys()
@@ -145,6 +150,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [$this->runAsField(), $this->authenticationField(), $this->rotateSecretField()];
 	}//end configForm()
@@ -223,6 +229,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$runAs = $this->declaredRunAs(config: $config);
 		$this->assertKnownAuthentication(config: $config);

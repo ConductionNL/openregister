@@ -254,6 +254,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function exportToExcel(ObjectExportRequest $request): Spreadsheet {
 		return $this->spreadsheetFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToExcel()
@@ -295,6 +296,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function exportToCsv(ObjectExportRequest $request): string {
 		return $this->csvFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToCsv()
@@ -338,6 +340,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function exportToTsv(ObjectExportRequest $request): string {
 		return $this->tsvFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToTsv()
@@ -386,6 +389,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec exclude Retrofit — JSON object export added alongside the existing Excel/CSV exporters; no dedicated openspec change.
 	 */
+	#[\Override]
 	public function exportToJson(ObjectExportRequest $request): string {
 		return $this->jsonFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToJson()
@@ -427,6 +431,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-system-must-support-structured-export-to-csv-excel-xlsx-json-xml-and-ods-formats
 	 */
+	#[\Override]
 	public function exportToXml(ObjectExportRequest $request): string {
 		return $this->xmlFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToXml()
@@ -509,6 +514,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function exportToPdf(ObjectExportRequest $request): string {
 		$this->assertPdfAvailable();
 
@@ -630,6 +636,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
+	#[\Override]
 	public function renderRowsToPdf(string $title, array $columns, array $rows, bool $wholeCells=false): string {
 		return $this->renderTableToPdf(table: new RowsTable(title: $title, columns: $columns, rows: $rows, wholeCells: $wholeCells));
 	}//end renderRowsToPdf()
@@ -912,6 +919,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function isPdfAvailable(): bool {
 		return $this->officeConverter?->isAvailable() === true;
 	}//end isPdfAvailable()
@@ -975,6 +983,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @spec openspec/specs/data-import-export/spec.md#import-templates-must-be-downloadable-per-schema (builds a header-only
 	 *       template spreadsheet from a schema's properties, with register-context per-language column expansion)
 	 */
+	#[\Override]
 	public function buildTemplateSpreadsheet(ObjectExportRequest $request): Spreadsheet {
 		return $this->templateSpreadsheetFor(request: $this->templateRequest(request: $request));
 	}//end buildTemplateSpreadsheet()
@@ -1023,6 +1032,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @spec openspec/specs/data-import-export/spec.md#import-templates-must-be-downloadable-per-schema (renders the per-schema
 	 *       import template as a UTF-8 BOM-prefixed CSV so Excel opens it correctly)
 	 */
+	#[\Override]
 	public function buildTemplateCsv(ObjectExportRequest $request): string {
 		return $this->templateCsvFor(request: $this->templateRequest(request: $request));
 	}//end buildTemplateCsv()
@@ -1113,6 +1123,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function countExportRows(ObjectExportRequest $request): int {
 		return count($this->fetchObjectsForExport(request: ExportRequest::fromContract(request: $request)));
 	}//end countExportRows()

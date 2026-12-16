@@ -52,6 +52,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.filter';
 	}//end getId()
@@ -61,6 +62,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Filter');
 	}//end getDisplayName()
@@ -70,6 +72,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Keep only the items matching a condition.');
 	}//end getDescription()
@@ -79,6 +82,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/filter.svg');
 	}//end getIcon()
@@ -90,6 +94,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['condition'];
 	}//end configKeys()
@@ -101,6 +106,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -132,6 +138,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$condition = ($config['condition'] ?? null);
 		if ($condition === null || $condition === []) {
@@ -288,6 +295,7 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

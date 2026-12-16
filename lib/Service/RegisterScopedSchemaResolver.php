@@ -117,6 +117,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function resolveRegister(int|string $registerRef): Register {
 		try {
 			return $this->registerMapper->find(id: $registerRef, _rbac: false, _multitenancy: false);
@@ -136,6 +137,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function resolveSchema(int|string $schemaRef): Schema {
 		return $this->schemaMapper->find(id: $schemaRef, _rbac: false, _multitenancy: false);
 	}//end resolveSchema()
@@ -185,6 +187,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function resolveSchemaWithin(Register $register, int|string $schemaRef): Schema {
 		$registerSchemaIds = $register->getSchemas();
 
@@ -298,6 +301,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function resolvePair(int|string $registerRef, int|string $schemaRef): array {
 		$register = $this->resolveRegister(registerRef: $registerRef);
 

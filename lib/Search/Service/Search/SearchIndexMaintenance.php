@@ -109,6 +109,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function supportsConcurrentRebuild(): bool {
 		return stripos($this->stores->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 	}//end supportsConcurrentRebuild()
@@ -122,6 +123,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function tablesInScope(?int $registerId = null): array {
 		return array_keys($this->schemaSlugsByTable(registerId: $registerId));
 	}//end tablesInScope()
@@ -136,6 +138,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-search-index-status-names-how-many-rows-it-covers
 	 */
+	#[\Override]
 	public function rowCounts(): array {
 		$slugs  = $this->schemaSlugsByTable(registerId: null);
 		$counts = new SearchIndexRowCounts();
@@ -342,6 +345,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function indexNamesFor(array $tableNames): array {
 		$names = array_fill_keys(array_map(static fn (mixed $name): string => (string)$name, $tableNames), []);
 
@@ -546,6 +550,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function lastRun(): array {
 		$stored = $this->appConfig->getValueString('openregister', self::LAST_RUN_KEY, '');
 		if ($stored === '') {

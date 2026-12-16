@@ -66,6 +66,7 @@ class Version1Date20261114100009 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

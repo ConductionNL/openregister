@@ -52,6 +52,7 @@ final class RecordArchivalReading implements RecordArchivalReadingInterface {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	public function retentionAnnotation(array $annotation, ObjectEntity $entity): array {
 		$createdAt = $entity->getCreated();
 		if ($createdAt === null) {
@@ -74,6 +75,7 @@ final class RecordArchivalReading implements RecordArchivalReadingInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function archivalDecision(ObjectEntity $entity): ?array {
 		return (new ArchivalDecisionResolver())->resolve(entity: $entity);
 	}//end archivalDecision()

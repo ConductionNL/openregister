@@ -55,6 +55,7 @@ class ParameterRangeMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Throwable $exception): Response {
 		if ($exception instanceof ParameterOutOfRangeException === false) {
 			throw $exception;

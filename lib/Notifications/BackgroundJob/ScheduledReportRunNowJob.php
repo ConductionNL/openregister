@@ -69,6 +69,7 @@ class ScheduledReportRunNowJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$reportId = self::reportId(argument: $argument);
 		if ($reportId <= 0) {

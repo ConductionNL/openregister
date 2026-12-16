@@ -83,6 +83,7 @@ class DocumentStoreMoveCommand extends Command {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:document-store:move')
 			->setDescription(description: 'Move OpenRegister\'s documents to a folder on another storage, or purge the old one.');
@@ -101,6 +102,7 @@ class DocumentStoreMoveCommand extends Command {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($input->getOption('purge-source') === true) {
 			return $this->purge(output: $output);

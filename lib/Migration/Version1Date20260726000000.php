@@ -77,6 +77,7 @@ class Version1Date20260726000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-no-database-level-uniqueness-constraint-scopes-schema-slugs
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

@@ -88,6 +88,7 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function present(EntityRelation $relation, string $userId, ?array $serialised=null): array {
 		$data = ($serialised ?? $relation->jsonSerialize());
 		if ($this->isHidden(relation: $relation, userId: $userId) === false) {
@@ -126,6 +127,7 @@ class DecisionVisibility implements DecisionVisibilityInterface {
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function presentAll(array $relations, string $userId): array {
 		$presented = [];
 		foreach ($relations as $relation) {

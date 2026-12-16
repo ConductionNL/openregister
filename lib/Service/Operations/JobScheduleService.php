@@ -203,6 +203,7 @@ class JobScheduleService implements JobScheduleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
+	#[\Override]
 	public function mayRun(string $jobClass, DateTime $moment): bool {
 		$schedule = $this->read(jobClass: $jobClass);
 

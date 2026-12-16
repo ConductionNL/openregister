@@ -112,6 +112,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function listForSubject(PortalSubject $subject, int $limit = 25, int $offset = 0): array {
 		return $this->listPage(subject: $subject, query: new ListQuery(limit: max(1, min($limit, 500)), offset: max(0, $offset)));
 	}//end listForSubject()
@@ -184,6 +185,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function show(PortalSubject $subject, string $uuid): Task {
 		$task = $this->sources->tasks->get(uuid: $uuid);
 		if ((string)$task->getPerformerType() !== Task::PERFORMER_EXTERNAL
@@ -207,6 +209,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function row(Task $task): array {
 		return $this->sources->inbox->enrich(task: $task);
 	}//end row()
@@ -234,6 +237,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
+	#[\Override]
 	public function complete(
 		PortalSubject $subject,
 		string $uuid,

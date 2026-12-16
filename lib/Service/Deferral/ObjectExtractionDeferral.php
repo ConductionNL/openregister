@@ -60,6 +60,7 @@ final class ObjectExtractionDeferral implements ObjectExtractionDeferralInterfac
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
+	#[\Override]
 	public function isDeferralEnabled(): bool {
 		return $this->deferral->isDeferralEnabled();
 	}//end isDeferralEnabled()
@@ -73,6 +74,7 @@ final class ObjectExtractionDeferral implements ObjectExtractionDeferralInterfac
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
+	#[\Override]
 	public function deferObjectExtraction(int $objectId): void {
 		$this->deferral->defer(
 			jobClass: JobHandles::OBJECT_TEXT_EXTRACTION_CHUNK,

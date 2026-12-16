@@ -64,6 +64,7 @@ final class OpenRegisterMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		return [
 			...$this->jobs->tasks->metrics(),

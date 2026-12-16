@@ -78,6 +78,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give every working calendar without a time zone the instance default_timezone';
 	}//end getName()
@@ -91,6 +92,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$calendars = $this->calendarsWithoutZone();

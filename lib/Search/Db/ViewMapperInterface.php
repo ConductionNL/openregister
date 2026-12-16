@@ -82,6 +82,7 @@ interface ViewMapperInterface extends ViewFinderInterface {
 	 *
 	 * @spec openspec/specs/mariadb-ci-matrix/spec.md#requirement-a-text-identifier-is-never-bound-as-an-integer
 	 */
+	#[\Override]
 	public function find($id, bool $_rbac = true, bool $_multitenancy = true): View;
 
 	/**

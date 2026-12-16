@@ -98,6 +98,7 @@ class GenericSettingsSection implements IIconSection {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getID(): string {
 		return $this->sectionId;
 	}//end getID()
@@ -107,6 +108,7 @@ class GenericSettingsSection implements IIconSection {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->name;
 	}//end getName()
@@ -116,6 +118,7 @@ class GenericSettingsSection implements IIconSection {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return $this->priority;
 	}//end getPriority()
@@ -125,6 +128,7 @@ class GenericSettingsSection implements IIconSection {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath(appName: $this->appId, file: $this->iconFile);
 	}//end getIcon()

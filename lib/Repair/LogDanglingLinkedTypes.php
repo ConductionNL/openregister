@@ -76,6 +76,7 @@ class LogDanglingLinkedTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Log schemas with linkedTypes referencing unregistered integrations';
 	}//end getName()
@@ -89,6 +90,7 @@ class LogDanglingLinkedTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('[OpenRegister] Scanning schemas for dangling linkedTypes...');
 

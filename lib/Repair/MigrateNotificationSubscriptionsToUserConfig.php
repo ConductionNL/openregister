@@ -90,6 +90,7 @@ class MigrateNotificationSubscriptionsToUserConfig implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Migrate deprecated notification subscriptions to user-config overrides';
 	}//end getName()
@@ -101,6 +102,7 @@ class MigrateNotificationSubscriptionsToUserConfig implements IRepairStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info('[OpenRegister] Migrating legacy notification subscriptions to user-config...');
 

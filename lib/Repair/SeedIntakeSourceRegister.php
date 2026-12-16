@@ -68,6 +68,7 @@ class SeedIntakeSourceRegister implements IRepairStep, IntakeSourceRegisterSlugs
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed the intake-sources register (one object per watched folder, mailbox or endpoint)';
 	}//end getName()
@@ -81,6 +82,7 @@ class SeedIntakeSourceRegister implements IRepairStep, IntakeSourceRegisterSlugs
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$descriptor = new AppRegisterDescriptor(descriptors: $this->descriptors, label: 'Intake-sources');

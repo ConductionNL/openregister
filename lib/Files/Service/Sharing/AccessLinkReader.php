@@ -163,6 +163,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function subjectObject(AccessLinkInterface $link): ?ObjectEntity {
 		if ($link->getSubjectType() === AccessLinkInterface::SUBJECT_VIEW) {
 			return null;
@@ -266,6 +267,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-never-sees-past-the-objects-own-rules-req-abl-004
 	 */
+	#[\Override]
 	public function read(AccessLinkInterface $link, ?ObjectEntityInterface $object = null): ?array {
 		if ($link->getSubjectType() === AccessLinkInterface::SUBJECT_VIEW) {
 			return $this->readView(link: $link);
@@ -573,6 +575,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
 	 */
+	#[\Override]
 	public function publish(ObjectEntityInterface $object): array {
 		return $this->project(object: self::storedRow(object: $object));
 	}//end publish()
@@ -885,6 +888,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-publication-link-opens-one-object-view-or-file-as-its-own-principal-req-abl-001
 	 */
+	#[\Override]
 	public function file(AccessLinkInterface $link, ?ObjectEntityInterface $object = null): ?File {
 		if ($link->getSubjectType() !== AccessLinkInterface::SUBJECT_FILE) {
 			return null;

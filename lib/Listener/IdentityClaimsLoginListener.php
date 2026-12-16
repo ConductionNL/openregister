@@ -75,6 +75,7 @@ class IdentityClaimsLoginListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof UserLoggedInEvent) === false) {
 			return;

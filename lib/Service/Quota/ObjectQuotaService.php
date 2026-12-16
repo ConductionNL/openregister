@@ -75,6 +75,7 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	public function limitFor(Schema $schema): ?int {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$annotation = ($configuration[self::ANNOTATION] ?? null);
@@ -106,6 +107,7 @@ class ObjectQuotaService implements ObjectQuotaServiceInterface {
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
+	#[\Override]
 	public function count(int $registerId, Schema $schema, string $organisationUuid): int {
 		$register = $this->registers->find($registerId, _multitenancy: false, _rbac: false);
 

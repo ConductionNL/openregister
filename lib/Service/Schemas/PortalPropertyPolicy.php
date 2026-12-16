@@ -118,6 +118,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-an-internal-note-stays-off-the-portal
 	 */
+	#[\Override]
 	public function readable(array $properties, array $object): array {
 		$visible = [];
 		foreach ($object as $key => $value) {
@@ -151,6 +152,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
+	#[\Override]
 	public function refusedChanges(array $properties, array $incoming, ?array $existing, bool $replace = false): array {
 		$stored     = ($existing ?? []);
 		$candidates = array_keys($incoming);

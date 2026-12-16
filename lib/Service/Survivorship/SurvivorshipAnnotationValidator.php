@@ -76,6 +76,7 @@ class SurvivorshipAnnotationValidator implements SurvivorshipAnnotationValidator
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#3.2
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$annotation = ($schema['x-openregister-survivorship'] ?? null);
 		$shapeErrors = (new MdmAnnotationChecks(annotation: 'survivorship'))->shapeErrors(annotation: $annotation);

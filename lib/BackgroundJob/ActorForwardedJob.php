@@ -179,6 +179,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$context = $this->withEntriesStoredAside(context: DeferredListenerContext::fromJobArguments($argument));
 		if (count($context->getEntries()) === 0) {

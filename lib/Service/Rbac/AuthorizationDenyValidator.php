@@ -119,6 +119,7 @@ class AuthorizationDenyValidator implements AuthorizationDenyValidatorInterface 
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function assertStorable(?array $authorization, string $subject): void {
 		$findings = $this->findings(authorization: $authorization, subject: $subject);
 		if ($findings === []) {

@@ -103,6 +103,7 @@ class ScheduleRefusals implements ScheduleRefusalReportInterface {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function all(): array {
 		return $this->refusals;
 	}//end all()

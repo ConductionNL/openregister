@@ -66,6 +66,7 @@ class QualityAuditScheduleJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$ran = $this->audits->runDue(now: new DateTimeImmutable('@'.$this->time->getTime()));

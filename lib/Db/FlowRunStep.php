@@ -250,6 +250,7 @@ class FlowRunStep extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge($this->positionJson(), $this->outcomeJson());
 

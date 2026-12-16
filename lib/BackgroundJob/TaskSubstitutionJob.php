@@ -95,6 +95,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->process(argument: $argument);
 	}//end run()

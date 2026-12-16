@@ -119,6 +119,7 @@ class StateFieldRuleListener implements IEventListener {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->enforce(event: $event, newObject: $event->getObject());

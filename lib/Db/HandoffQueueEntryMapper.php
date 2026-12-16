@@ -91,6 +91,7 @@ class HandoffQueueEntryMapper extends QBMapper implements HandoffQueueEntryMappe
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
+	#[\Override]
 	public function findParked(?int $limit = null): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'status', value: HandoffQueueEntry::STATUS_PARKED));
 		$qb->orderBy('created', 'ASC');
@@ -112,6 +113,7 @@ class HandoffQueueEntryMapper extends QBMapper implements HandoffQueueEntryMappe
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
+	#[\Override]
 	public function findParkedByKind(string $kindUri): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'status', value: HandoffQueueEntry::STATUS_PARKED));
 		$qb->andWhere($qb->expr()->eq('target_kind', $qb->createNamedParameter($kindUri)))
@@ -130,6 +132,7 @@ class HandoffQueueEntryMapper extends QBMapper implements HandoffQueueEntryMappe
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Handoff REST surface)
 	 */
+	#[\Override]
 	public function findParkedForObject(string $sourceObjectUuid): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'status', value: HandoffQueueEntry::STATUS_PARKED));
 		$qb->andWhere($qb->expr()->eq('source_object_uuid', $qb->createNamedParameter($sourceObjectUuid)))

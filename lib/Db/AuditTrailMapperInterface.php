@@ -240,6 +240,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\AuditTrail>
 	 */
+	#[\Override]
 	public function findTrail(ListQuery $query): array;
 
 	/**
@@ -374,6 +375,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function applyRetentionExpiry(AuditTrail $auditTrail, ?ObjectEntity $objectEntity): AuditTrail;
 
 	/**
@@ -455,6 +457,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @return ObjectEntity The reverted object (unsaved)
 	 */
+	#[\Override]
 	public function revertObjectWith(mixed $identifier, AuditTrail\RevertOptions $options): ObjectEntity;
 
 	/**
@@ -503,6 +506,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function update(Entity $entity): AuditTrail;
 
 	/**
@@ -630,6 +634,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function countObjectTrail(string $objectUuid, ActionScope $scope): int;
 
 	/**
@@ -646,6 +651,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function findObjectActions(string $objectUuid, AuditTrail\ActionLookupOptions $options): array;
 
 	/**
@@ -721,6 +727,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function tombstoneObjectTrail(string $objectUuid, ActionScope $scope): int;
 
 	/**
@@ -820,6 +827,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
 	 */
+	#[\Override]
 	public function recordToolInvocation(ToolInvocation $invocation): AuditTrail;
 
 	/**
@@ -1093,6 +1101,7 @@ interface AuditTrailMapperInterface extends
 	 *
 	 * @return AuditTrail The stored entity.
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity;
 
 	/**

@@ -78,6 +78,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'deckCards';
 	}//end part()
@@ -89,6 +90,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'deck card';
 	}//end noun()
@@ -114,6 +116,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -142,6 +145,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$store = $this->store();
@@ -186,6 +190,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->store()->cardExists(card: (int) $entry['card']) === false;
@@ -203,6 +208,7 @@ class ExampleSetDeckCards extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-deck-cards-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$this->deleteCard(store: $this->store(), entry: $entry);

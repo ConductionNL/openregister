@@ -133,6 +133,7 @@ final class ScheduledNotificationJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		// One logical "now" per scan pass so every entry sees the same window
 		// (Phase 1 — filter operator evaluator).

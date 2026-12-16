@@ -82,6 +82,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-13
 	 */
+	#[\Override]
 	public function convertValue(mixed $value, string $schemaType): mixed {
 		// Null is preserved across all schema types - see spec scenario "Null integer column".
 		if ($value === null) {
@@ -211,6 +212,7 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-patch-leaves-an-untouched-translatable-property-as-it-is
 	 */
+	#[\Override]
 	public function restoreStringTypedValues(array $data, array $properties): array {
 		foreach ($data as $key => $value) {
 			$data[$key] = $this->restoredValue(value: $value, property: ($properties[$key] ?? null));

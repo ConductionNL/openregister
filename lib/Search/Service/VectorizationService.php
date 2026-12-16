@@ -115,6 +115,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function registerStrategy(string $entityType, VectorizationStrategyInterface $strategy): void {
 		$this->strategies[$entityType] = $strategy;
 		$this->logger->debug(
@@ -143,6 +144,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function vectorizeBatch(string $entityType, array $options = []): array {
 		$this->logger->info(
 			message: '[VectorizationService] Starting batch vectorization',
@@ -595,6 +597,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function generateEmbedding(string $text, ?string $provider = null): array {
 		return $this->vectorService->generateEmbedding(text: $text, provider: $provider);
 	}//end generateEmbedding()
@@ -612,6 +615,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec exclude One-line facade delegation to VectorEmbeddings::semanticSearch; no logic of its own.
 	 */
+	#[\Override]
 	public function semanticSearch(SemanticSearchRequest $request): array {
 		return $this->vectorService->semanticSearch(request: $request);
 	}//end semanticSearch()
@@ -631,6 +635,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec exclude One-line facade delegation to VectorEmbeddings::hybridSearch; no logic of its own.
 	 */
+	#[\Override]
 	public function hybridSearch(HybridSearchRequest $request): array {
 		return $this->vectorService->hybridSearch(request: $request);
 	}//end hybridSearch()
@@ -644,6 +649,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function getVectorStats(): array {
 		return $this->vectorService->getVectorStats();
 	}//end getVectorStats()
@@ -664,6 +670,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function testEmbedding(EmbeddingProbe $probe): array {
 		return $this->vectorService->testEmbedding(probe: $probe);
 	}//end testEmbedding()
@@ -682,6 +689,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function checkEmbeddingModelMismatch(): array {
 		return $this->vectorService->checkEmbeddingModelMismatch();
 	}//end checkEmbeddingModelMismatch()
@@ -697,6 +705,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function clearAllEmbeddings(): array {
 		return $this->vectorService->clearAllEmbeddings();
 	}//end clearAllEmbeddings()

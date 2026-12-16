@@ -60,6 +60,7 @@ class GeoFilterParser implements GeoFilterParserInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
 	 */
+	#[\Override]
 	public function fromQueryParams(array $params): array {
 		$property = $this->propertyOf(value: ($params['geo.property'] ?? null));
 		$filters = [];
@@ -149,6 +150,7 @@ class GeoFilterParser implements GeoFilterParserInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
 	 */
+	#[\Override]
 	public function fromGeoSearchBody(array $body): array {
 		$geometry = ($body['geometry'] ?? null);
 		if (is_array($geometry) === false) {

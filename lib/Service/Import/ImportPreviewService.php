@@ -126,6 +126,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function createPreview(array $params, ?IUser $currentUser = null): ImportPreview {
 		$source = $this->sourceOf(params: $params);
 		$settings = $this->previewSettings(params: $params);
@@ -269,6 +270,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function runPreview(ImportPreview $preview): ImportPreview {
 		$preview->setState(ImportPreview::STATE_PREVIEWING);
 		$this->store->previewMapper->persist(preview: $preview);
@@ -427,6 +429,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function preview(array $params, ?IUser $currentUser = null): ImportPreview {
 		return $this->runPreview(preview: $this->createPreview(params: $params, currentUser: $currentUser));
 	}//end preview()
@@ -448,6 +451,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function commit(ImportPreview $preview, ImportCommit $commit): ImportPreview {
 		$this->assertCommittable(preview: $preview, sourceHash: $commit->sourceHash);
 		$run = $this->commitRun(preview: $preview, currentUser: $commit->currentUser);

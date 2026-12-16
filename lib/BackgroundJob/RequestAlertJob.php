@@ -76,6 +76,7 @@ class RequestAlertJob extends TimedJob {
 	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP TimedJob::run(); this job takes no argument.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->evaluator->evaluate();

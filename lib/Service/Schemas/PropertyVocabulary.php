@@ -249,6 +249,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 *                                       once. Re-merging them here would be the second list
 	 *                                       this whole change exists to remove.
 	 */
+	#[\Override]
 	public function keys(): array {
 		return PropertyValidatorHandler::vocabularyKeys();
 	}//end keys()
@@ -318,6 +319,7 @@ final class PropertyVocabulary implements PropertyVocabularyInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function all(): array {
 		$sections = $this->sections();
 

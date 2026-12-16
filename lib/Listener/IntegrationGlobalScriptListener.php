@@ -68,6 +68,7 @@ class IntegrationGlobalScriptListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/universal-shared-integration-registry/tasks.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof BeforeTemplateRenderedEvent) === false) {
 			return;

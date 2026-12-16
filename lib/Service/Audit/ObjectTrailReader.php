@@ -54,6 +54,7 @@ final class ObjectTrailReader implements ObjectTrailReaderInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function objectTrail(string $objectUuid, int $limit): array {
 		$rows = $this->mapper->findObjectActions(
 			objectUuid: $objectUuid,

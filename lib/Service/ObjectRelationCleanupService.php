@@ -81,6 +81,7 @@ class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterf
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function cleanup(string $objectUuid): void {
 		// (a) Delete all notes (comments).
 		$this->cleanupNotes(objectUuid: $objectUuid);
@@ -116,6 +117,7 @@ class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterf
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function countTimelineLinks(string $objectUuid): int {
 		$total = 0;
 		foreach ($this->timelineLinkReaders(objectUuid: $objectUuid) as $label => $read) {
@@ -174,6 +176,7 @@ class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterf
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function destroyTimelineLinks(string $objectUuid): void {
 		$this->cleanupEmails(objectUuid: $objectUuid);
 		$this->cleanupCalendarEvents(objectUuid: $objectUuid);

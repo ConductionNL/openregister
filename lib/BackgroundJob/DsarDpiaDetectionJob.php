@@ -180,6 +180,7 @@ class DsarDpiaDetectionJob extends TimedJob {
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
 	 *   (Scenario: Threshold crossing flags the group)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->isEnabled() === false) {
 			$this->logger->info(

@@ -73,6 +73,7 @@ class SeedZgwZakenMigrationPack implements IRepairStep {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Seed OpenRegister built-in reference migration pack (zgw-zaken-json)';
 	}//end getName()
@@ -89,6 +90,7 @@ class SeedZgwZakenMigrationPack implements IRepairStep {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$this->migrationPackService->findByPackSlug(packSlug: 'zgw-zaken-json');

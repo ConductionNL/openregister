@@ -66,6 +66,7 @@ final class PlaceholderResolver implements PlaceholderResolverInterface {
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 */
+	#[\Override]
 	public function resolve(mixed $value): mixed {
 		if (is_string($value) === false || str_starts_with($value, '$') === false) {
 			return $value;
@@ -87,6 +88,7 @@ final class PlaceholderResolver implements PlaceholderResolverInterface {
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 */
+	#[\Override]
 	public function resolveArray(array $values): array {
 		$resolved = [];
 		foreach ($values as $key => $value) {

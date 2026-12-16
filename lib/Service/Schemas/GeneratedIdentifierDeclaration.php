@@ -277,6 +277,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
+	#[\Override]
 	public function getPartitionBy(): ?string {
 		return $this->partitionBy;
 	}//end getPartitionBy()
@@ -288,6 +289,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
+	#[\Override]
 	public function isRandom(): bool {
 		return $this->random !== null;
 	}//end isRandom()
@@ -302,6 +304,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
 	 */
+	#[\Override]
 	public function sequence(): string {
 		return $this->sequence;
 
@@ -333,6 +336,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
+	#[\Override]
 	public function periodAt(DateTimeInterface $moment): string {
 		if ($this->resetOn === self::RESET_YEAR) {
 			return $moment->format('Y');
@@ -360,6 +364,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
+	#[\Override]
 	public function render(int $sequenceValue, DateTimeInterface $moment, ?string $randomKey=null): string {
 		$number = (string)$sequenceValue;
 		$code = $this->randomCode(sequenceValue: $sequenceValue, randomKey: $randomKey);
@@ -428,6 +433,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
+	#[\Override]
 	public function parse(string $value): ?array {
 		// A random code does not read back to its number without the key, and the
 		// counter behind it is not ordered by code, so there is nothing to advance.
@@ -460,6 +466,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
+	#[\Override]
 	public function isReserved(string $value): bool {
 		foreach ($this->reserved as $entry) {
 			if (self::isPattern(entry: $entry) === true && preg_match($entry, $value) === 1) {

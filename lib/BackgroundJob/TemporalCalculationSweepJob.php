@@ -128,6 +128,7 @@ class TemporalCalculationSweepJob extends TimedJob {
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Untouched case crosses the reminder tier)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->isSweepEnabled() === false) {
 			$this->logDisabled();

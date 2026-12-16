@@ -141,6 +141,7 @@ class Application extends App implements IBootstrap {
 	 * @SuppressWarnings(PHPMD.StaticAccess) The 33 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
 	 * runs before the container can inject. WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		include_once __DIR__ . '/../../vendor/autoload.php';
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.in');
@@ -283,6 +284,7 @@ class Application extends App implements IBootstrap {
 	 * AppDeclaredVerbs holds the process-wide verb catalogue source set at boot. WritePhase is a stateless helper over its arguments; there
 	 * is nothing to inject.
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.in');
 		// The deep link registry asks the apps for their links on its first

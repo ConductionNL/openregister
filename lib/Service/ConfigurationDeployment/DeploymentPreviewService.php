@@ -95,6 +95,7 @@ class DeploymentPreviewService implements DeploymentPreviewServiceInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function preview(ConfigurationDraftSet $set): array {
 		$groups = ['changes' => [], 'unchanged' => [], 'refusals' => []];
 		foreach ($this->drafts->draftsIn(setUuid: (string)$set->getUuid()) as $draft) {

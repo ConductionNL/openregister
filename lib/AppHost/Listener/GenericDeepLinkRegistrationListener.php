@@ -92,6 +92,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DeepLinkRegistrationEvent === false) {
 			return;

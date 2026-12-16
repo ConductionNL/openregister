@@ -82,6 +82,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		$durationMs = $this->elapsedMs();
 		try {
@@ -159,6 +160,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		$type = self::errorTypeOf(exception: $exception);
 		try {

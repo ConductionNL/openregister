@@ -118,6 +118,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function findRuns(RuleRunSelection $selection, ListQuery $page): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName())
@@ -148,6 +149,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function findRecent(?DateTime $since = null, int $limit = self::DEFAULT_LIMIT): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -168,6 +170,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function countRuns(RuleRunSelection $selection): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('COUNT(*)'), 'run_count')->from($this->getTableName())
@@ -233,6 +236,7 @@ class RuleRunMapper extends QBMapper implements RuleRunMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function pruneBefore(DateTime $before, int $batches = 25): int {
 		$deleted = 0;
 		for ($pass = 0; $pass < max(1, $batches); $pass++) {

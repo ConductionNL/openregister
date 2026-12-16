@@ -68,6 +68,7 @@ class CacheMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
+	#[\Override]
 	public function metrics(): array {
 		try {
 			$totals = $this->store->cacheTotals();

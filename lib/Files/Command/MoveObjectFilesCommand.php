@@ -57,6 +57,7 @@ class MoveObjectFilesCommand extends Command {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:files:move-to-account')
 			->setDescription(description: 'Move object files from people\'s homes into the OpenRegister account, keeping file ids')
@@ -73,6 +74,7 @@ class MoveObjectFilesCommand extends Command {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($input->getOption('dry-run') === true) {
 			$output->writeln((new ObjectFileMoveCounts())->planSentence(plan: $this->migration->plan()));

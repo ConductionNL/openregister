@@ -93,6 +93,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		$this->startedAt = null;
 		if ($this->pressure === null) {
@@ -118,6 +119,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterController().
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		$this->recordRequest(error: null);
 		return $response;
@@ -155,6 +157,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		$this->recordRequest(error: $exception);
 

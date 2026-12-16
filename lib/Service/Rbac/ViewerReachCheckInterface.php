@@ -45,6 +45,7 @@ interface ViewerReachCheckInterface extends ViewerReachInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function currentUid(): string;
 
 	/**
@@ -60,6 +61,7 @@ interface ViewerReachCheckInterface extends ViewerReachInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function reachOf(string $userId): ViewerReach;
 
 	/**
@@ -72,6 +74,7 @@ interface ViewerReachCheckInterface extends ViewerReachInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function reaches(array $view, ViewerReach $reach): bool;
 
 	/**
@@ -85,6 +88,7 @@ interface ViewerReachCheckInterface extends ViewerReachInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function accessOf(array $view, ViewerReach $reach): ?string;
 
 	/**
@@ -103,6 +107,7 @@ interface ViewerReachCheckInterface extends ViewerReachInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function refusedFields(ReachedView $reached, array $update): array;
 
 	/**
@@ -123,6 +128,7 @@ interface ViewerReachCheckInterface extends ViewerReachInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function assertMayNameRecipients(ReachedView $reached, array $data): void;
 
 	/**
@@ -135,6 +141,7 @@ interface ViewerReachCheckInterface extends ViewerReachInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function recipientReads(array $view, string $recipient): bool;
 
 	/**
@@ -146,5 +153,6 @@ interface ViewerReachCheckInterface extends ViewerReachInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function shareFindings(mixed $sharedWith): array;
 }//end interface

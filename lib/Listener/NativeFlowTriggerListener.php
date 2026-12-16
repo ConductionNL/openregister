@@ -82,6 +82,7 @@ class NativeFlowTriggerListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-native-triggers/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		[$eventId, $payload] = $this->describe(event: $event);
 		if ($eventId === null) {

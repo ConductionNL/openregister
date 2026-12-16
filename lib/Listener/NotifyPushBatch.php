@@ -56,6 +56,7 @@ final class NotifyPushBatch implements NotifyPushBatchInterface {
 	 *
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-4
 	 */
+	#[\Override]
 	public function setBatchMode(bool $enabled): void {
 		NotifyPushListener::setBatchMode(enabled: $enabled);
 	}//end setBatchMode()
@@ -67,6 +68,7 @@ final class NotifyPushBatch implements NotifyPushBatchInterface {
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
+	#[\Override]
 	public function hasBatchedCollections(): bool {
 		return NotifyPushListener::hasBatchedCollections();
 	}//end hasBatchedCollections()
@@ -81,6 +83,7 @@ final class NotifyPushBatch implements NotifyPushBatchInterface {
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
+	#[\Override]
 	public function addBatchedCollection(string $registerSlug, string $schemaSlug): void {
 		NotifyPushListener::addBatchedCollection(registerSlug: $registerSlug, schemaSlug: $schemaSlug);
 	}//end addBatchedCollection()
@@ -94,6 +97,7 @@ final class NotifyPushBatch implements NotifyPushBatchInterface {
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
+	#[\Override]
 	public function flushBatch(object $queue): void {
 		NotifyPushListener::flushBatch(queue: $queue, hint: $this->hint);
 	}//end flushBatch()

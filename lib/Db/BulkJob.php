@@ -369,6 +369,7 @@ class BulkJob extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised job.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$values = get_object_vars($this);
 		$values['fieldTypes'] = $this->getFieldTypes();

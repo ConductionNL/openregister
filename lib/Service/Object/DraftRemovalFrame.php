@@ -48,6 +48,7 @@ final class DraftRemovalFrame implements DraftRemovalFrameInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-removing-a-draft-must-leave-one-audit-trail-entry-without-its-content
 	 */
+	#[\Override]
 	public function asJob(string $job, callable $operation): mixed {
 		return DraftRemovalRecord::asJob(job: $job, operation: $operation);
 	}//end asJob()

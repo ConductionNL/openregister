@@ -82,6 +82,7 @@ class ContentReportRemovalListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
+	#[\Override]
 	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
 		$copies = $this->reports->noteRemoval(objectUuid: $uuid);
 		if ($copies === []) {
@@ -117,6 +118,7 @@ class ContentReportRemovalListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
+	#[\Override]
 	private function onDeletionFailure(Throwable $error): void {
 		$this->logger->warning(
 			message: '[ContentReportRemovalListener] Could not name the copies on a removal',

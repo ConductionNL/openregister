@@ -69,6 +69,7 @@ class AnonymousEnvelopeMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		return $this->redactedForAnonymous(response: $response, configuration: $this->answersConfiguration(controller: $controller));
 	}//end afterController()
