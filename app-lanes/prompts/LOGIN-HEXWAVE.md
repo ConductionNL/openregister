@@ -5,6 +5,13 @@ Ruben, 16 Dec 2026: "can we for the background of our login page do an hex grid 
 ## Decision (coordinator, on Ruben's request)
 The cobalt brand panel of the login page (board `conduction/SignIn`; built by thematiq's sign-in split) already draws a hex pattern. Animate it: slow, soft waves of light run across the hexagons, cell by cell. It's the same motif as the Conduction opening film, where a current runs through a cobalt honeycomb (design-system `preview/films/opening/`, `preview/films/current-motif/`, `preview/films/BIBLE.md`). It's generic, so every thematiq theme with a hex brand panel can use it. The colours come from the theme's tokens (CSS variables), so Conduction's cobalt is configuration, not code.
 
+
+## Review gate (Ruben, 16 Dec 2026: "can we do a design of the login page with the animation so that I can review a screen?")
+Step 1 ends in a REVIEW, not a build:
+- Draw the animated design as a board on identity.conduction.nl/screens (design-system, `screens-src/conduction/`). Name it `conduction/SignInAnimated` or `SignIn` with an animated variant. Merge it to design-system main and deploy it (identity-worker), so Ruben can open the live, moving screen at its URL. Also put a short GIF or frame strip of the animation in `log/LOGIN-HEXWAVE/`.
+- Then write `- <UTC> NEEDS RUBEN review: <board URL>, <GIF path>` in log/LOGIN-HEXWAVE.md, and a QUESTION line in COORDINATOR-QUEUE.md on sig-pipeline/state. Write accounts/waiting/LOGIN-HEXWAVE, and do NOT start step 2 (thematiq) until a coordinator line says Ruben approved it (or asks for changes).
+- Design quality: this is a design task. Follow the film bible and the board's visual language exactly, and check the moving board in a real browser at 1600 and 390 px before asking for review.
+
 ## Do, board first (the drawn boards are the UI canon)
 1. **Design.** In design-system, add the animated background to board `conduction/SignIn` (`screens-src/conduction/SignIn.dc.html`, built to `preview/screens/boards/conduction-SignIn.html`), or as a documented variant beside it. It's live on identity.conduction.nl/screens after the merge, and the identity-worker deploy runs on push to main; after a `[skip ci]` merge, run `gh workflow run identity-worker.yml -R ConductionNL/design-system --ref main`.
    - **Waves:** brighten hex cells along a moving front, 6 to 10 s per wave, low contrast, so the copy on the panel stays readable (WCAG AA for the text on every frame).
