@@ -17,3 +17,5 @@
 2026-12-16T12:01:34Z jc-4 start-lane php84-learniq
 2026-12-16T12:14:41Z jc-4 end php84-learniq learniq#3471 draft
 2026-12-16T12:14:51Z jc-4 start-lane php84-planninq
+2026-12-16T12:15:10Z jc-4 yielded php84-planninq to ag-5 (lease race, restored their lease)
+2026-12-16T12:15:10Z jc-4 end session: main-green-filinq filinq#2914, php84-keepiq keepiq#2287, php84-learniq learniq#3471
