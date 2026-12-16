@@ -1,6 +1,8 @@
-# Lane vng-d5: durable object identity, finish for acceptance (deadline 19 December 2026)
+# Lane vng-d5: durable object identity, finish for acceptance (deadline TODAY, 16 December 2026)
 
 Finish deliverable D5 of the VNG Common Ground assignment "Nextcloud archiefwaardige opslag" so the client can accept it this year. The work goes into the public repo https://github.com/ConductionNL/archiefmeta (AGPL-3.0, base branch `development`; it is NOT a fleet app, so no merge lock and no cm_land: you open the PR, the coordinator reviews and merges).
+
+**Urgency (Ruben, 16 Dec): this must be finished today.** Build the whole lane in one go; open the PR as soon as the first criterion is green and keep pushing to it. If something cannot be finished today, push what works, say exactly what is left in the PR body and in COORDINATOR-QUEUE.md, and still finish the lane.
 
 ## What exists (read first)
 - The record id is built and merged (archiefmeta PR #11): a UUIDv7 per record, kept in the files metadata API, written as an S3 object tag (`record-id`) on every new version, a lookup table, `occ archiefmeta:resolve <id>`, a read-only OCS resolve endpoint, and re-linking when Nextcloud gives a file a new fileid. Read `docs/evidence/record-id-live.md`, the record-id docs page, and the code under `lib/` (search for RecordId / record-id) and `src/views/ArchiveTab.vue`.

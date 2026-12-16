@@ -1,8 +1,10 @@
-# Lane vng-d6: documentation for acceptance (deadline 22 December 2026)
+# Lane vng-d6: documentation for acceptance (deadline TODAY, 16 December 2026)
 
 Write deliverable D6 of the VNG Common Ground assignment "Nextcloud archiefwaardige opslag": the documentation the client accepts. The site is the Docusaurus docs in the public repo https://github.com/ConductionNL/archiefmeta (`docs/`, published at https://archiefmeta.conduction.nl, base branch `development`; not a fleet app: open the PR, the coordinator merges).
 
 The client said: the notes, test results and video are public, but together they are not yet the requested documentation. Needed are two documents, plus an acceptance overview.
+
+**Urgency (Ruben, 16 Dec): this must be finished today.** Build the whole lane in one go; open the PR as soon as the first criterion is green and keep pushing to it. If something cannot be finished today, push what works, say exactly what is left in the PR body and in COORDINATOR-QUEUE.md, and still finish the lane.
 
 ## Read first
 All of `docs/` (project pages in Dutch under `docs/project/`, app pages in English, evidence under `docs/evidence/`), the README, `appinfo/info.xml`, and the code layout under `lib/`.
