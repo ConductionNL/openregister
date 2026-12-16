@@ -401,4 +401,9 @@ class ObjectEventProxyListenerBehaviourTest extends TestCase {
 		$this->assertCount(1, $this->spy->seen);
 		$this->assertCount(1, $stopper->seen);
 	}
+
+	public function testTheSubscriptionAdvertisesThatASlotStopsOnPropagation(): void {
+		// Apps read this marker before moving refusing guards into a shared slot.
+		$this->assertTrue(ObjectEventSubscription::STOPS_ON_PROPAGATION);
+	}
 }
