@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
@@ -60,10 +61,9 @@ use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
-use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
-use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Symfony\Component\Uid\Uuid;
@@ -166,9 +166,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	/**
 	 * Cache handler for UUID-to-name resolution
 	 *
-	 * @var CacheHandlerInterface
+	 * @var ObjectNameCacheInterface
 	 */
-	private readonly CacheHandlerInterface $cacheHandler;
+	private readonly ObjectNameCacheInterface $cacheHandler;
 
 	/**
 	 * Property RBAC handler for property-level authorization checks

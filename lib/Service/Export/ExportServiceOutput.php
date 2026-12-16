@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Export;
 
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
-use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
 
 /**
  * The optional output services of an export. Each may be absent: PDF output then
