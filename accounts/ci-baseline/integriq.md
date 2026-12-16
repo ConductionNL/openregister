@@ -28,3 +28,6 @@
 - 2026-12-15T13:32:40Z cc-7: #4861 VERIFIED by its own Playwright shard 1 (348 passed; all 8 app-chrome specs green; only objecten-api-facade, also red on main). Still unread on main: objecten-api-facade (shard 1).
 - 2026-12-16T06:30:04Z cc-7: integriq#4859 (gate-46 stub anchors) MERGED.
 - 2026-12-16T06:30:28Z cc-7: integriq#4860 (Newman jwks 429), #4861 (app-chrome lazy nav), #4862 (mcp limit window) MERGED. Open: .github#1070-#1073 (Ruben).
+
+## 2026-12-16T14:18:16Z ag-6 (main-green-integriq)
+- Read only, no change. #4871 (symfony/cache advisories) is merged. Last completed non-cancelled main run 49773338262 (10:18Z, 9ba88566) was red in Security (composer), Hydra Gates, PHP Quality (phpmd), Newman, both Playwright shards; later main runs (13:11-13:12Z) cancelled or pending in the runner queue, so there is no fresher failure list to work from. Open non-dependabot PRs: #4872 php84 (draft), #4873-#4875 CI changes, #4874 hotfix sync. Local re-run not possible here: plain composer install fails ('lock file does not contain a compatible set of packages', PHP 8.3.6 in the sandbox vs the PHP 8.4 the app is moving to), so phpmd needs the php84 lane or a PHP 8.4 environment.

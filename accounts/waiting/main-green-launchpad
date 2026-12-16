@@ -1,1 +1,1 @@
-2026-12-16T12:23:56Z PRs launchpad#4438/#4436/#4395 open non-draft, main run 49788943395 queued after cancellation wave
+2026-12-16T14:31:52Z open PRs #4395 #4436 #4438 (gates 51, 70, e2e quiet window) all queued in CI; remaining reds need decisions/stack: format (1253 files), sig-floor js unit_complexity, PHPUnit DB legs

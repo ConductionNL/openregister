@@ -1,1 +1,1 @@
-2026-12-16T12:01:46Z jc-5 jc-5 integriq: waiting on #4871 merge; phpmd needs composer auth
+2026-12-16T14:18:16Z ag-6 read-only: no fresh main run to work from (runs pending); phpmd needs PHP 8.4 locally

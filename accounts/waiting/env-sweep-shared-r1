@@ -1,1 +1,1 @@
-2026-12-16T11:22:07Z nextcloud-vue Release run for b918a64d (#3597) still queued, newest dev build is dev.137 (10:07Z, without #3597); apps already pin dev.136+ with #3594; pin bump to the build carrying #3597 once published; items 2,4,5,7 and round 4 need a live stack
+2026-12-16T14:14:29Z nextcloud-vue#3598 (round 4 stacking fix) open non-draft, mergeable blocked on checks; pins follow its merge

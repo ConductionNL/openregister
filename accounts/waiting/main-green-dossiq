@@ -1,1 +1,1 @@
-2026-12-16T12:21:42Z waiting on dossiq main run 49794092138 (pending; the 03:10Z dispatch is stale: many fixes merged since) and PR #10017 symfony/cache; reread failing jobs once it completes
+2026-12-16T14:29:30Z dossiq#10022 open (format/lint/colour); main run 49794092138 still queued; reread PHP/E2E/Newman once it completes

@@ -1,1 +1,1 @@
-2026-12-16T04:18:51Z jc-5 cov-pw-dossiq-2: dossiq feature/test-coverage 1ac52902, gate-19 covered 1285 -> 1290 (DASH-V1-004c/004d, 015b, V1-001b, admin-settings deadline format), all mutation-checked
+2026-12-16T14:19:56Z jc-6 cov-pw-dossiq-2: no tests landed; dossiq uncovered scenarios are mostly unbuilt/stale spec text, details in app-lanes/log/cov-pw-dossiq-2.md; suggest spec-amend lane
