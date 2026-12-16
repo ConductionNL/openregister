@@ -757,3 +757,11 @@
 2026-12-16T08:08:12Z ag-4 end env-core-apps-conformance other sets Talk clean, kvk timestamp fixed
 2026-12-16T08:02:08Z ag-7 start
 2026-12-16T08:03:05Z ag-7 end coordinator decided cancelled-E2E gate question
+2026-12-16T08:09:41Z ag-8 start
+2026-12-16T08:26:35Z ag-2 start
+2026-12-16T08:26:58Z ag-2 end env-portal-overview-r4 waiting on render
+2026-12-16T08:28:21Z ag-7 end merge-a VERIFIED integriq#4869 openregister#15978
+2026-12-16T08:28:09Z ag-2 end main-green-decidiq decidiq#3063
+2026-12-16T08:28:36Z ag-2 end main-green-learniq waiting on run 49751863673
+2026-12-16T08:30:56Z ag-7 end main-green-pipelinq pipelinq#5308 READY
+2026-12-16T08:30:46Z ag-2 idle: main-green lanes wait on queued main runs, build lanes gated or taken (jc-4 on keepiq), overview-r4 needs laptop render; filed decidiq#3063
