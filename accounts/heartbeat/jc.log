@@ -431,4 +431,70 @@
 2026-12-16T14:50:04Z jc-8 end or-phpunit-failures openregister#16379, 5 test groups fixed; LOGIN-HEXWAVE design-system#1547 awaits review (identity-worker deploy still queued at 2026-12-16T14:50:04Z)
 2026-12-16T15:09:07Z jc-7 start
 2026-12-16T15:10:45Z jc-7 end coordinator #1086 drafted, 3 decisions
+2026-12-16T15:39:52Z jc-7 end thematiq-css-consolidation #3509 divider aligned, draft
 2026-12-16T15:15:21Z jc-8 start
+2026-12-16T15:30:43Z jc-2 start
+2026-12-16T15:31:48Z jc-2 end php84-keepiq merged main into keepiq#2287, still blocked on Dockerfile template; learniq/hermiq waiting refreshed
+2026-12-16T15:32:07Z jc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-16T15:32:24Z jc-2 end integriq-n1 nothing safe to start
+2026-12-16T15:32:36Z jc-2 end build-keepiq nothing buildable; run ended (php84-keepiq#2287 merged main in, red-pr-a no holds, integriq-n1 nothing safe)
+2026-12-16T15:37:29Z jc-3 start
+2026-12-16T15:38:07Z jc-3 end or-n1 nothing free
+2026-12-16T15:45:33Z jc-3 end cov-pw-dossiq env install only, no spec covered
+2026-12-16T15:44:39Z jc-4 start
+2026-12-16T15:45:23Z jc-4 end thematiq-inheritance waiting on #3503 CI queue
+2026-12-16T15:45:14Z jc-8 end vng-d2 archiefmeta#15 ready, D2 acceptance 8/8 green
+2026-12-16T16:01:45Z jc-4 end cov-pw-pipelinq 1 scenario merged to pipelinq feature/test-coverage, rest are spec drift
+2026-12-16T15:49:40Z jc-7 end merge-b no conflicting PRs
+2026-12-16T15:58:03Z jc-6 start
+2026-12-16T16:07:24Z jc-6 end build-core-a Files draft thematiq#3513, diff/axe/strict open
+2026-12-16T16:02:50Z jc-4 end cov-pw-shillinq survey only, remaining uncovered specs are backend-only; run ended
+2026-12-16T16:05:11Z jc-7 start
+2026-12-16T16:12:18Z jc-8 start
+2026-12-16T16:18:41Z jc-8 end vng-d6 archiefmeta#17 opened, D6 docs
+2026-12-16T16:19:02Z jc-8 start
+2026-12-16T16:22:51Z jc-7 end build-core-c Contacts WIP: thematiq#3514 draft (19196de8, feature/build-contacts): contacts.css from build map, axe color-contrast fixed (23->0); next: diff vs screens-src Ct boards (identity.conduction.nl renders look stale vs build map), settings dialog, dark, check:strict; then Tasks, Settings, Mail
+2026-12-16T16:29:44Z jc-8 end build-core-a thematiq#3513 local gates green on the diff, recorded in PR body
+2026-12-16T16:30:04Z jc-8 start merge-a
+2026-12-16T16:33:54Z jc-8 end merge-a merged integriq#4812
+2026-12-16T16:34:03Z jc-8 start merge-c
+2026-12-16T16:38:20Z jc-8 end vng-d5 archiefmeta#16 ready, D5 acceptance 7/7 green
+2026-12-16T16:38:21Z jc-3 start
+2026-12-16T16:38:49Z jc-3 end main-green-launchpad no new work, open PRs pending
+2026-12-16T16:39:06Z jc-3 idle: only exhausted/gated lanes free (CI queue saturated by pending main-green PRs)
+2026-12-16T16:41:13Z jc-8 end merge-c merged shillinq#3969 #3967 #3965 #3968 #3971
+2026-12-16T16:41:25Z jc-8 start merge-b
+2026-12-16T16:49:42Z jc-8 end merge-b merged pipelinq#5290 #5289 #5287 #5285 #5309
+2026-12-16T16:49:42Z jc-8 run end: vng-d6 done (archiefmeta#17), build-core-a gates on thematiq#3513, merged integriq#4812, shillinq x5, pipelinq x5
+2026-12-16T16:58:27Z jc-6 start
+2026-12-16T16:58:55Z jc-6 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-16T17:21:07Z jc-6 end cov-pw-learniq-2 diagnosed mock miss on curriculum-coverage-matrix, no PR
+2026-12-16T17:05:53Z jc-7 start
+2026-12-16T17:12:48Z jc-8 start
+2026-12-16T17:30:09Z jc-2 start
+2026-12-16T17:29:52Z jc-8 end merge-c merged 12 dependabot, VERIFIED design-system#1557
+2026-12-16T17:31:43Z jc-2 end env-green-launchpad-frontend cause of red E2E/Newman = integriq needs PHP 8.4, launchpad CI 8.3 (#4440 draft); waiting
+2026-12-16T17:31:48Z jc-8 end env-green-launchpad-frontend launchpad#4447 php 8.4 for newman/playwright
+2026-12-16T17:32:19Z jc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-16T17:37:06Z jc-7 end LOGIN-HEXWAVE nextcloud-vue#3600 (CnHexWaveBackground + mountHexWave, READY/MERGE PLEASE) and thematiq#3518 (draft: hex wave behind conduction-new sign-in, board well/brand column, proof in kvk-demo/state log/LOGIN-HEXWAVE/build); next: reset link + narrow origin, then pin bump after nc-vue release, launchpad banner
+2026-12-16T17:41:33Z jc-7 end LOGIN-HEXWAVE thematiq#3518 draft now has the board's brand column, card kicker, heading and the 390 origin (narrow origin pair); nextcloud-vue#3600 READY/MERGE PLEASE; open: reset link beside the password label, nc-vue pin bump after release, launchpad banner, workspace-demo pin
+2026-12-16T17:42:42Z jc-8 end main-green-keepiq keepiq#2283 vitest+format fix
+2026-12-16T17:43:53Z jc-8 end main-green-opencatalogi no PR (Newman budget-only red noted)
+2026-12-16T17:45:43Z jc-8 end merge-a ncv#2679 superseded, noted
+2026-12-16T17:46:36Z jc-8 end main-green-pipelinq nothing new (runs cancelled, PRs open)
+2026-12-16T17:47:12Z jc-8 end main-green-integriq nothing readable
+2026-12-16T17:47:12Z jc-8 run end: merge-c 12 dependabot merged + design-system#1557 conflicts resolved; launchpad#4447 (integration jobs on PHP 8.4); keepiq#2283 vitest draft-condition fix; notes on opencatalogi budget reds and ncv#2679
+2026-12-16T17:58:50Z jc-6 start
+2026-12-16T17:59:30Z jc-6 end main-green-dossiq no new fix: dossiq main-green PRs already open, main runs still queued
+2026-12-16T18:05:45Z jc-7 start
+2026-12-16T18:20:20Z jc-7 end LOGIN-HEXWAVE thematiq#3518 reset beside password; launchpad#4448 draft banner; waiting nc-vue npm release
+2026-12-16T18:12:52Z jc-8 start
+2026-12-16T18:28:57Z jc-8 end main-green-openregister #16373 +4 fixes, 2 component edges queued as QUESTION
+2026-12-16T18:29:52Z jc-8 end env-sweep-shared-r1 waiting, nothing to build
+2026-12-16T18:39:42Z jc-7 end main-green-portaliq portaliq#4651 gate-119 rename + gate-60 icon; lease was taken over by jc-2 mid-run (left in place)
+2026-12-16T18:40:37Z jc-7 end merge-b nothing conflicting
+2026-12-16T18:42:19Z jc-8 end thematiq-css-consolidation #3509 measured, still draft
+2026-12-16T18:42:19Z jc-7 end LOGIN-HEXWAVE pins dev.139; thematiq#3518 READY; launchpad#4448 draft needs board proof
+2026-12-16T18:43:20Z jc-7 end merge-c nothing conflicting; run done (LOGIN-HEXWAVE, main-green-portaliq, merge-b, merge-c)
+2026-12-16T18:44:24Z jc-4 start
+2026-12-16T18:44:56Z jc-4 lane build-core-c (env install)

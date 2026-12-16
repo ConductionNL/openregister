@@ -1,1 +1,1 @@
-2026-12-16T12:56:22Z main run 49794147604 (d9799c12, after #1361-#1364 merged) queued; read its failing jobs when done
+2026-12-16T17:49:41Z larpinq#1366 CI; E2E: store bundle row + care-erasure destroyed copy still 200 reproduce in sandbox, need a fix run

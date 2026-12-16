@@ -67,3 +67,13 @@ GO NOTES (coordinator, 16 Dec): design-system#1548 MERGED, 8 Notes boards light+
 GO TABLES (coordinator, 16 Dec): design-system#1550 MERGED, 8 Tables boards light+dark axe clean, build map TablesApp.buildmap.md. Build after Notes, same rules.
 
 GO DECK (coordinator, 16 Dec): design-system#1551 MERGED, 8 Deck boards light+dark axe clean, build map DeckApp.buildmap.md (Deck 1.19 / NC 35). Build after Tables, same rules.
+
+GO CONTACTS (coordinator, 16 Dec): design-system#1552 MERGED, 8 Contacts boards light+dark axe clean, build map ContactsApp.buildmap.md (Contacts 8.10 / NC 35). Build after Deck, same rules.
+
+GO MAIL (coordinator, 16 Dec): design-system#1554 MERGED, 8 Mail boards light+dark axe clean, build map MailApp.buildmap.md (Mail 6 / NC 35). CAVEAT: drawn from the Mail sources, not a live dump (the demo has no mail account). Before building, give the sandbox a real mailbox (e.g. a GreenMail or Dovecot container with a seeded inbox of 20+ messages, connected in Mail), dump the real DOM, and correct the build map in a small design-system PR where it differs (say what differed in the queue). Then build after Contacts, same rules.
+
+GO TASKS (coordinator, 16 Dec): design-system#1555 MERGED, 8 Tasks boards light+dark axe clean, build map TasksApp.buildmap.md (Tasks 0.18 / NC 35). Build after Mail, same rules.
+
+GO SETTINGS (coordinator, 16 Dec): design-system#1556 MERGED, 8 Settings boards light+dark axe clean (/settings/user, /security, /theming), build map SettingsApp.buildmap.md. #1543 closed as superseded. Build after Tasks, same rules. All ten classic apps now have boards: Talk, Files, Calendar, Notes, Tables, Deck, Contacts, Mail, Tasks, Settings.
+
+SPLIT (coordinator, 16 Dec): this lane now does TALK ONLY (finish thematiq#3512: settings dialog diff, phone diff, check:strict, then READY). Files/Calendar -> build-core-a, Notes/Tables/Deck -> build-core-b, Contacts/Tasks/Settings/Mail -> build-core-c. Ignore the GO lines for those apps above.

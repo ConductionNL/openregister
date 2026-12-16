@@ -1,1 +1,1 @@
-2026-12-16T14:21:34Z ag-1 red-pr-c holds are planninq#1661/1664/1665 red on Security (composer): new symfony/cache advisory (CVE-2026-149635/149637, v7.4.27 in dev lock), also on main, owned by lane fix-symfony-cache-1216; nothing to fix in PRs
+2026-12-16T16:37:30Z ag-3 merged main into filinq#2909/2910/2911, opencatalogi#3777, shillinq#4003 (Security composer red was stale lock); fixed 5, closed 0, withdrawn 0

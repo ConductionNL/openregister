@@ -1,1 +1,1 @@
-2026-12-16T12:56:47Z main run 49789001475 still in progress (E2E, Newman, PHPUnit); psalm cause is CI-side, see queue
+2026-12-16T17:37:20Z shillinq#4005 CI (RecordFinder uses + phpstan modify); then main's next full run

@@ -1,1 +1,1 @@
-2026-12-16T13:17:32Z waits on opencatalogi#3779 (non-draft: app passwords in read-errors + OOAPI Newman collections; clears 9 of the [budget] reds) and #3778 (floor gate); still open after those: donl-validate 1162ms vs 600 exception, settings/load 480 vs 450, woo/batches zero-uuid 400s at 300-333ms, core POST/DELETE cloud/users setup calls; E2E job was cancelled on 49762358202
+2026-12-16T17:43:53Z run 49843442846 E2E result, and a perf lane for the 13 Newman [budget] overruns (no functional failures)

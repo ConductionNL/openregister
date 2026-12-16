@@ -1,1 +1,1 @@
-2026-12-16T14:45:39Z main Code Quality run on b59e5ea3 still pending; no completed main run since 14:18Z queue; focus jobs locally clean (format, lint, phpmd); psalm cannot run on sandbox PHP 8.3.6; hydra gate 123 (JS unit size/complexity floor) needs a refactor lane, not a fix here; Newman/Playwright unverified
+2026-12-16T17:17:16Z thematiq#3516 CI and main Code Quality run (ag-6 lastrun); gate 123 needs a refactor lane

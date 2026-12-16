@@ -1,1 +1,1 @@
-2026-12-16T04:51:10Z ag-5 stack built (env-install + NC34 sqlite + keepiq with local php min-version patch 8.3.37->8.3.0 since sandbox php is 8.3.6); keepiq flows collection 118 req/235 assert green locally; no depth gap added, no code pushed. Next: planninq/dossiq leftovers need dossiq installed
+2026-12-16T15:46:36Z ag-4 env-install ok (NC34/35 present); no code pushed: dossiq/keepiq/planninq routes all reached, remaining item is 126 dossiq DELETE read-backs which need a PG16 stack (sqlite seed cascade gives 183 false reds), not available here
