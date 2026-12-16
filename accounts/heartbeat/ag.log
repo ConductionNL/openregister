@@ -836,3 +836,4 @@
 2026-12-16T11:03:06Z ag-7 start merge-b
 2026-12-16T11:08:39Z ag-7 end merge-b VERIFIED keepiq#2281, no-new-red fix
 2026-12-16T11:08:39Z ag-7 start merge-c
+2026-12-16T11:08:48Z ag-7 lost merge-c (jc-7 holds it), restored its lease
