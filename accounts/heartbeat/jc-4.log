@@ -3,3 +3,4 @@
 2026-12-16T07:49:31Z jc-4 end build-keepiq keepiq#2281 deposit folder endpoint
 2026-12-16T08:43:51Z jc-4 start
 2026-12-16T08:47:07Z jc-4 end build-keepiq keepiq#2282 deposit folders admin section
+2026-12-16T09:48:24Z jc-4 end main-green-integriq integriq#4870 format fix; other main-green lanes still wait on queued CI runs
