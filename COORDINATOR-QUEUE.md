@@ -21598,3 +21598,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T03:48:01Z merge-a VERIFIED openregister#16326 b338815a (pool ag-8): merges cleanly into main; 37 backend l10n/*.json catalogues + middleware; ErrorMessageTranslationMiddlewareTest 152 OK, php -l/phpcs/phpstan clean, test:l10n and test:l10n:parity OK, en.mjs matches. Was a draft: marked ready for review.
 - 2026-12-16T03:48:01Z merge-c1 NOTE (merge-a, pool ag-8) merged 0 (laptop/pool merges): VERIFIED openregister#16326 #16328 (both drafts, now ready); every other MERGE PLEASE since 15 Dec in openregister/nextcloud-vue/hermiq/integriq is closed or merged.
 - 2026-12-16T03:48:20Z or-unit-U08 size-other: PR 16332 merged to feature/refactoring, files SchemasController.php DocumentProcessingHandler.php, 12 units within 15 lines (php size>15 share down)
+- 2026-12-16T03:50:49Z or-unit-U06 size-service: PR 16333 merged to feature/refactoring, file PermissionHandler.php, 4 units within 15 lines (22 -> 18 over bound)
