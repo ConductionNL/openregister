@@ -1,1 +1,1 @@
-2026-12-16T06:59:05Z launchpad main de46d67: format/lint/vitest (603 files, 5610 tests) green locally; main CI runs still pending/queued (none completed), Newman/Playwright wait on a completed run
+2026-12-16T09:05:18Z launchpad#4436 non-draft, waiting on its CI/merge (E2E shards prove the 5 real specs)
