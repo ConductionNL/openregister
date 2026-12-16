@@ -1,1 +1,1 @@
-2026-12-16T08:53:31Z waiting on main's next full code-quality run after the 11 merges (decidiq#3042-#3057); then QuorumDeclarativeTest 2 failures
+2026-12-16T10:50:03Z all waited-on decidiq PRs merged (#3030 #3032-#3034 #3042-#3057 #3060, last at 10:39Z); next: check main's code-quality run after 10:39Z (PHPUnit expected green; phpmd + Newman budget still open, see ci-baseline/decidiq.md) (cb-7)
