@@ -1,1 +1,1 @@
-2026-12-16T18:39:42Z jc-7 portaliq#4651 +gate-119 (registerMijnWidgets.js -> mijnWidgetRegistration.js, 'termijn' false match) and gate-60 ViewGridOutline (same fix as df60b60, merged); gate-40 three hits are id-labelled inputs (false positive); gate-7 signIn needs a decision
+2026-12-16T19:06:53Z jc-6 notes only (gate 49 = false positive of find-name heuristic; gate 26 needs stack); no PR
