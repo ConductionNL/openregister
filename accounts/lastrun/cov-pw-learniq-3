@@ -1,1 +1,1 @@
-2026-12-15T21:58:45Z cov-pw-learniq-3 jc-3 learniq#3450 +1 scenario (admin Book a conversation); findings in log (guardian/learner cannot see Book a conversation)
+2026-12-16T00:35:49Z jc-4 learniq#3453-3455 merged: 4 scenarios, 2 composer bugs fixed (picker cancel error, no confirm button)
