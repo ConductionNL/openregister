@@ -1,1 +1,1 @@
-2026-12-16T00:47:49Z cc-8 PR 16258 merged to feature/refactoring: ConnectionHealthReportBuilder::attentionRow 6 -> 1 params; ExportAuditRecorder::recordCompleted/recordRefused (7/6) can go to recordCompletion/recordRefusal but ~10 mock tests need rewriting
+2026-12-16T03:10:28Z cb-8 PR 16320 merged to feature/refactoring: TableQuery for applyRootScope/selectAndOrderPage/referenceOrderJoin, withAcceptedInputs(run, spec); next: MagicSearchHandler::__construct 14 params (nested bundles, 64 test sites), SchemaMapper findAll 8 / findBySlug 7, FileService addFile 10
