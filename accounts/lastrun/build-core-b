@@ -1,1 +1,1 @@
-2026-12-16T20:06:21Z jc-6 Notes phone toggle fix pushed to thematiq#3515 (a489211), still draft
+2026-12-16T20:42:01Z ag-8 Notes thematiq#3515 aa338647 draft: !important overrides fixed (caption, nav names, search 40px+magnifier, h1/h2/p, th, 760px text centred, details icons), same-content re-measure in body, vitest 3709 + lint green; open: dark table action column black, Tables region diffs, Deck phone card half
