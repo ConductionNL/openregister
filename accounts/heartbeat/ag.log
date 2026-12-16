@@ -932,3 +932,4 @@
 2026-12-16T13:51:30Z ag-5 idle (remaining free lanes just worked by ag-4/ag-8; ended early)
 2026-12-16T13:54:53Z ag-6 start
 2026-12-16T14:02:00Z ag-7 start
+2026-12-16T14:03:09Z ag-7 end coordinator withdrawn .github#1085/#1086 (merge order), READY thematiq#3503
