@@ -124,10 +124,13 @@ describe('ImportRegister import', () => {
 		const ctx = context()
 		ctx.selectedFile = file('r.json')
 		await ctx.importRegister()
-		expect(registerStore.importRegister).toHaveBeenCalledWith(ctx.selectedFile, expect.any(Function), {
-			includeObjects: ctx.includeObjects,
-			validation: ctx.validation,
-			events: ctx.events,
+		expect(registerStore.importRegister).toHaveBeenCalledWith(ctx.selectedFile, {
+			onHeartbeat: expect.any(Function),
+			options: {
+				includeObjects: ctx.includeObjects,
+				validation: ctx.validation,
+				events: ctx.events,
+			},
 		})
 		expect(ctx.importSummary).toEqual(summary)
 		expect(ctx.importResults).toEqual(summary)
@@ -150,7 +153,7 @@ describe('ImportRegister import', () => {
 	it('shows the heartbeat for a large file while the import runs and passes its status on', async () => {
 		const ctx = context()
 		let during = null
-		registerStore.importRegister.mockImplementation(async (picked, onStatus) => {
+		registerStore.importRegister.mockImplementation(async (picked, { onHeartbeat: onStatus }) => {
 			during = ctx.isHeartbeatActive
 			onStatus({ healthy: true })
 			return {}

@@ -279,7 +279,7 @@ describe('scope pickers golden', () => {
 	for (const [label, [chosen, reply]] of Object.entries(IMPORTS)) {
 		it(`import: submit ${label}`, async () => {
 			jest.spyOn(console, 'error').mockImplementation(() => {})
-			registerStore.importRegister = (f, onStatus) => {
+			registerStore.importRegister = (f, { onHeartbeat: onStatus }) => {
 				mockLog.push(['importRegister', f.name, f.size])
 				onStatus('beat')
 				return reply instanceof Error

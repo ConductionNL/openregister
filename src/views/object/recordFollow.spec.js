@@ -153,22 +153,22 @@ describe('read state', () => {
 	it('sends the verb to that URL and reports whether it was accepted', async () => {
 		const fetchFn = jest.fn().mockResolvedValue({ ok: true })
 
-		await expect(sendReadState(address, 'DELETE', fetchFn)).resolves.toBe(true)
+		await expect(sendReadState({ address, method: 'DELETE' }, fetchFn)).resolves.toBe(true)
 		expect(fetchFn).toHaveBeenCalledWith(readStateUrl(address), expect.objectContaining({ method: 'DELETE' }))
 	})
 
 	it('reads the answer\'s body, so the browser can close the request; a body that fails to read keeps the answer', async () => {
 		const text = jest.fn().mockResolvedValue('{}')
-		await expect(sendReadState(address, 'PUT', jest.fn().mockResolvedValue({ ok: true, text }))).resolves.toBe(true)
+		await expect(sendReadState({ address, method: 'PUT' }, jest.fn().mockResolvedValue({ ok: true, text }))).resolves.toBe(true)
 		expect(text).toHaveBeenCalledTimes(1)
 
 		const broken = jest.fn().mockRejectedValue(new Error('aborted'))
-		await expect(sendReadState(address, 'PUT', jest.fn().mockResolvedValue({ ok: true, text: broken }))).resolves.toBe(true)
+		await expect(sendReadState({ address, method: 'PUT' }, jest.fn().mockResolvedValue({ ok: true, text: broken }))).resolves.toBe(true)
 	})
 
 	it('reports a refusal and a network failure as false', async () => {
-		await expect(sendReadState(address, 'PUT', jest.fn().mockResolvedValue({ ok: false }))).resolves.toBe(false)
-		await expect(sendReadState(address, 'PUT', jest.fn().mockRejectedValue(new Error('offline')))).resolves.toBe(false)
+		await expect(sendReadState({ address, method: 'PUT' }, jest.fn().mockResolvedValue({ ok: false }))).resolves.toBe(false)
+		await expect(sendReadState({ address, method: 'PUT' }, jest.fn().mockRejectedValue(new Error('offline')))).resolves.toBe(false)
 	})
 })
 
