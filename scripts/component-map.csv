@@ -4227,6 +4227,8 @@ Db/TenantUsageMapperInterface.php,,Db,,,,,Core
 Db/TimeTrackerLinkMapperInterface.php,,Db,,,,,Integrations
 Db/TrailRetentionTrait.php,,Db,,,,,Compliance
 Db/Translation/LanguageCoverageCheck.php,,Db,,,,,Core
+Db/Translation/TranslationCoverageInterface.php,,Db,,,,,Core
+Db/Translation/TranslationRowsInterface.php,,Db,,,,,Core
 Db/TranslationBackfillScope.php,,Db,,,,,Core
 Db/TranslationEdit.php,,Db,,,,,Core
 Db/TranslationFilter.php,,Db,,,,,Core
