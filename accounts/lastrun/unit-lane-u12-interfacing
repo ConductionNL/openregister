@@ -1,1 +1,1 @@
-2026-12-15T23:28:07Z ag-8 PR 16225 closed as duplicate: U13 #16222 landed applyAccessControlToQuery 6->3 params first; follow-up 3->2 (TableFilterRun+ReadPosture) open for a later run
+2026-12-16T00:56:08Z cc-8 PR 16264 merged to feature/refactoring: ExportAuditRecorder 7/6-param wrappers removed (value objects at the 8 callers), php interfacing >4 0.84% -> 0.83%
