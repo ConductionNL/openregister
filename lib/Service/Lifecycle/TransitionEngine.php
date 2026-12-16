@@ -779,22 +779,32 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		// Name the transition for the listeners. They see only object data and
 		// would otherwise pick the first transition with this from/to pair,
 		// judging and acting on a twin rather than the action asked for.
-		$saved = $this->writeBoundary->declaringAction(
+		return $this->writeBoundary->declaringAction(
 			request: $request,
 			write: fn (): ObjectEntity => $this->objectService->saveObject(
 				object: $objectData,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $request->object->getRegister(), schema: $request->object->getSchema()),
-					uuid: $request->object->getUuid(),
-					actor: new SaveActor(currentUser: $actingUser)
-				),
+				options: self::saveOptions(request: $request, actingUser: $actingUser),
 				_rbac: ($request->asSystem === false),
 				_multitenancy: ($request->asSystem === false)
 			)
 		);
-
-		return $saved;
 	}//end saveTransitionedData()
+
+	/**
+	 * The save options for a transitioned object: its own register, schema and uuid, saved as the acting user.
+	 *
+	 * @param TransitionRequest $request    The requested action and the object.
+	 * @param IUser|null        $actingUser The session user snapshotted at the transition boundary.
+	 *
+	 * @return ObjectSaveOptions The save options.
+	 */
+	private static function saveOptions(TransitionRequest $request, ?IUser $actingUser): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $request->object->getRegister(), schema: $request->object->getSchema()),
+			uuid: $request->object->getUuid(),
+			actor: new SaveActor(currentUser: $actingUser)
+		);
+	}//end saveOptions()
 
 	/**
 	 * Apply the transition through a delegating mode, when the annotation declares one.
@@ -1953,21 +1963,33 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function buildGraphAction(ObjectEntity $sibling): array {
 		$uuid = (string)$sibling->getUuid();
-		$data = $sibling->getObject();
-		$name = $sibling->getName();
-		if ($name === null || trim((string)$name) === '') {
-			$name = (string)($data['name'] ?? ($data['title'] ?? $uuid));
-		}
 
 		return [
 			'action' => 'move-to-' . $uuid,
 			'to' => $uuid,
-			'label' => (string)$name,
+			'label' => self::siblingLabel(sibling: $sibling),
 			'requires' => null,
 			'description' => null,
 			'inputs' => [],
 		];
 	}//end buildGraphAction()
+
+	/**
+	 * The label of a sibling state: its name, else its data's name or title, else its uuid.
+	 *
+	 * @param ObjectEntity $sibling The sibling state object.
+	 *
+	 * @return string The label.
+	 */
+	private static function siblingLabel(ObjectEntity $sibling): string {
+		$name = $sibling->getName();
+		if ($name !== null && trim((string)$name) !== '') {
+			return (string)$name;
+		}
+
+		$data = $sibling->getObject();
+		return (string)($data['name'] ?? ($data['title'] ?? (string)$sibling->getUuid()));
+	}//end siblingLabel()
 
 	/**
 	 * A transition's declared `inputs`, normalised to the contract's shape.
@@ -2162,19 +2184,33 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		$published = [];
 		foreach ($options as $option) {
-			$value = self::optionValue(option: $option);
-			if ($value === null) {
-				continue;
+			$entry = self::publishedOption(option: $option);
+			if ($entry !== null) {
+				$published[] = $entry;
 			}
-
-			$published[] = [
-				'value' => $value,
-				'label' => self::optionLabel(option: $option, value: $value),
-			];
 		}
 
 		return $published;
 	}//end publishedOptions()
+
+	/**
+	 * One published option, or null when the option has no usable value.
+	 *
+	 * @param mixed $option A declared option.
+	 *
+	 * @return array{value: mixed, label: mixed}|null The option's value and label.
+	 */
+	private static function publishedOption(mixed $option): ?array {
+		$value = self::optionValue(option: $option);
+		if ($value === null) {
+			return null;
+		}
+
+		return [
+			'value' => $value,
+			'label' => self::optionLabel(option: $option, value: $value),
+		];
+	}//end publishedOption()
 
 	/**
 	 * An option's value as a string, or null when it has no usable (non-blank string or int) value.
@@ -2490,21 +2526,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function saveGraphMove(TransitionRequest $request, array $objectData): ObjectEntity {
-		$actingUser = $this->userSession->getUser();
-
-		return $this->writeBoundary->declaringAction(
-			request: $request,
-			write: fn (): ObjectEntity => $this->objectService->saveObject(
-				object: $objectData,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $request->object->getRegister(), schema: $request->object->getSchema()),
-					uuid: $request->object->getUuid(),
-					actor: new SaveActor(currentUser: $actingUser)
-				),
-				_rbac: ($request->asSystem === false),
-				_multitenancy: ($request->asSystem === false)
-			)
-		);
+		return $this->saveTransitionedData(request: $request, objectData: $objectData);
 	}//end saveGraphMove()
 
 	/**
