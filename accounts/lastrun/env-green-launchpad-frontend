@@ -1,1 +1,1 @@
-2026-12-16T06:59:05Z jc-4 env-green-launchpad-frontend frontend focus green on de46d67 (prettier, lint 0 errors, vitest 5610); waiting on a completed main CI run
+2026-12-16T09:05:18Z ag-7 fix-forward for #4378 opened as launchpad#4436 (holdsFor quiet window at 5 negative asserts; stub mutation check fails late read, passes quiet)
