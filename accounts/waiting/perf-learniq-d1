@@ -1,0 +1,1 @@
+2026-12-16T04:37:36Z recheck jc-7: learniq main 26e05018; only lib/Listener change since d9723d71 is GuardianConsentHold (0cc1386, phpmd renames, a helper not on the boot or event path); waits on a boot-path change
