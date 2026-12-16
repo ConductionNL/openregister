@@ -548,6 +548,7 @@
 2026-12-16T00:48:03Z ag-5 end or-n1 nothing free
 2026-12-16T01:08:07Z ag-5 end cov-newman-6 portaliq guardian threads+activities seeded
 2026-12-16T00:55:39Z ag-6 start
+2026-12-16T01:15:58Z ag-6 end cov-pw-dossiq-2 dossiq#10003 merged (2 scenarios), or#16273 opened
 2026-12-16T01:01:28Z ag-7 start
 2026-12-16T01:08:48Z ag-8 start
 2026-12-16T01:12:03Z ag-7 end env-green-thematiq-phpunit thematiq#3488 MERGE PLEASE (coverage-leg risky tests)
