@@ -1,1 +1,1 @@
-2026-12-15T22:35:29Z cb-1 not worked: issue batches carry many or-issues leases, no clean free batch found without a full triage
+2026-12-16T00:46:55Z cb-3 pipelinq quote locking (editableWhen/lockedNote/addActions in 82-quotes.json) is not implemented by nextcloud-vue object-list (only CnBoardView mentions it); needs a library change first, not a small pipelinq PR. Issue batches still need triage. Nothing pushed.
