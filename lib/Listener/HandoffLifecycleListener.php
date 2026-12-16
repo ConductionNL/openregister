@@ -36,7 +36,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Exception\HandoffException;
-use OCA\OpenRegister\Service\Handoff\HandoffServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LifecycleHandoffsInterface;
 use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -53,11 +53,11 @@ class HandoffLifecycleListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param HandoffServiceInterface $handoffService The handoff engine.
+	 * @param LifecycleHandoffsInterface $handoffService The handoff engine.
 	 * @param EventSchemaLookup $lookup Resolves the object's schema and logs a failure.
 	 */
 	public function __construct(
-		private readonly HandoffServiceInterface $handoffService,
+		private readonly LifecycleHandoffsInterface $handoffService,
 		private readonly EventSchemaLookup $lookup,
 	) {
 

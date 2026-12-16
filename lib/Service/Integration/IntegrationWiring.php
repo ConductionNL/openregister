@@ -245,6 +245,7 @@ final class IntegrationWiring {
 			=> \OCA\OpenRegister\Service\Handoff\HandoffContractBindingValidator::class,
 		\OCA\OpenRegister\Service\Handoff\HandoffServiceInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\LifecycleHandoffsInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface::class => \OCA\OpenRegister\Service\Handoff\HandoffService::class,
 		\OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface::class => \OCA\OpenRegister\Service\Sync\HarvestPipelineService::class,
 		\OCA\OpenRegister\Service\MappingServiceInterface::class => \OCA\OpenRegister\Service\MappingService::class,
