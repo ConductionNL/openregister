@@ -482,3 +482,5 @@
 2026-12-16T17:43:53Z jc-8 end main-green-opencatalogi no PR (Newman budget-only red noted)
 2026-12-16T17:45:43Z jc-8 end merge-a ncv#2679 superseded, noted
 2026-12-16T17:46:36Z jc-8 end main-green-pipelinq nothing new (runs cancelled, PRs open)
+2026-12-16T17:47:12Z jc-8 end main-green-integriq nothing readable
+2026-12-16T17:47:12Z jc-8 run end: merge-c 12 dependabot merged + design-system#1557 conflicts resolved; launchpad#4447 (integration jobs on PHP 8.4); keepiq#2283 vitest draft-condition fix; notes on opencatalogi budget reds and ncv#2679
