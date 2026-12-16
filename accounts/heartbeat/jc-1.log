@@ -29,3 +29,4 @@
 2026-12-16T18:46:17Z jc-1 end cov-pw-buildiq 3 scenarios merged buildiq#2480
 2026-12-16T20:23:28Z jc-1 start
 2026-12-16T20:24:00Z jc-1 end main-green-opencatalogi waiting on queued main run
+2026-12-16T20:26:52Z jc-1 end red-pr-c fixed 1, closed 1, withdrawn 0
