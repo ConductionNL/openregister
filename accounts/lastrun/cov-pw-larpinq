@@ -1,1 +1,1 @@
-2026-12-16T03:20:02Z ag-5 4 larpinq PRs merged to feature/test-coverage (flows, roadmap, tour, override tag); more uncovered scenarios need app work or other axes
+2026-12-16T09:33:32Z ag-1 larpinq#1359 merged to feature/test-coverage (4 pdf-export specs without DocuDesk, mutation red); larpinq#1360 non-draft fix: requirement report evaluates stored skills + 3 specs; dropped 2 specs that did not fail under mutation; rest of larpinq needs DocuDesk or the docker stat harness

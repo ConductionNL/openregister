@@ -1,1 +1,1 @@
-2026-12-16T05:35:05Z PR #3488 merged; main Code Quality at 6a15efd5 still pending (runner queue), re-check once it completes
+2026-12-16T09:51:02Z #3497 (pinned-nav test fix, the only PHPUnit red on main 0caccc24 locally) waiting on its queued check and the merge routine; then confirm on main's next completed code-quality run

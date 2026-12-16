@@ -108,3 +108,4 @@
 - 2026-12-15T02:07:29Z ovf-n1 (pool cb-6) nothing free: all items done or waiting on merges. No PR.
 2026-12-15T08:43:24Z cc-2 nothing free: prompt items, browser findings and RUBEN-DECISIONS build items done earlier, rest waits on merges. No PR.
 - 2026-12-16T01:18:25Z ovf-n1 (pool cc-7) checked: pipelinq sent-quote lock IS implemented (nextcloud-vue CnObjectListWidget editableWhen/lockedNote hides Add + addActions, tests in CnObjectListWidgetEditableWhen.spec.js, present in pinned 2.312.0-dev.126; 82-quotes.json gates on status=draft); cb-3 00:46Z note was wrong. Other prompt items done earlier (#5069 #5126 #5127). Nothing free, no PR.
+- 2026-12-16T08:41:36Z ovf-n1 (pool ag-4) nothing free: prompt items done earlier, rest waits on merges. No PR.

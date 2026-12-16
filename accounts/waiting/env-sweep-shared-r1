@@ -1,1 +1,1 @@
-2026-12-16T05:10:18Z nextcloud-vue#3594 (items 4 and 6) merge; items 1-3,5,7 still need a render stack: 2 title under toggle, 3 support dialog CSS, 5 toolbar wrap, 7 commonground dark header band (portaliq site-theme.css header uses tokens not in dark file, measure first)
+2026-12-16T11:22:07Z nextcloud-vue Release run for b918a64d (#3597) still queued, newest dev build is dev.137 (10:07Z, without #3597); apps already pin dev.136+ with #3594; pin bump to the build carrying #3597 once published; items 2,4,5,7 and round 4 need a live stack

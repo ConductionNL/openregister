@@ -1,1 +1,1 @@
-2026-12-16T04:04:13Z cc-5 main-green-pipelinq: no code change; three fix PRs merged, new main run pending, 3 PRs still open
+2026-12-16T10:48:46Z jc-7 READY pipelinq#5315 (phpstan keepiq stub); frontend checks green on main locally; psalm via #5308; phpmd/gates/Newman/E2E left

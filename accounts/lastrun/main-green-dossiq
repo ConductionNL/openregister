@@ -1,1 +1,1 @@
-2026-12-16T05:45:34Z jc-8 dossiq#10008 #10009 phpmd coupling fixes MERGE PLEASE; left: coupling-14 DrcFile, Setup, Termijn, TermijnDefinitie controllers, CaseType/Workflow registrars, AdvisoryCommitteeService (+#10007 StatusTypeUniqueName), 6 ExcessiveClassComplexity; flags/else in #10006
+2026-12-16T06:46:13Z jc-8 dossiq#10011 MERGE PLEASE (phpmd: TermijnController coupling + 5 class complexity); with #10006-10010 the phpmd list is empty; one unrelated unit red seen: StatusTypePaletteTest Nieuw board colour

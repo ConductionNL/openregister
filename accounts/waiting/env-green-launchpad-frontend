@@ -1,1 +1,1 @@
-2026-12-16T04:43:31Z launchpad main Code Quality run 49716491191 (2bdb8dac) pending; frontend focus green locally on 589b59f; waits on a completed main run for Newman/Playwright
+2026-12-16T11:13:11Z launchpad#4436 non-draft, E2E/Newman/PHPUnit still queued on runners; its only reds (Security composer symfony/cache -> launchpad#4439, gates 4/51/70) are not from its diff

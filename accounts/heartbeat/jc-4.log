@@ -1,0 +1,12 @@
+2026-12-16T07:44:18Z jc-4 start
+2026-12-16T07:47:32Z jc-4 end build-keepiq keepiq#2280 env-login in handover form
+2026-12-16T07:49:31Z jc-4 end build-keepiq keepiq#2281 deposit folder endpoint
+2026-12-16T08:43:51Z jc-4 start
+2026-12-16T08:47:07Z jc-4 end build-keepiq keepiq#2282 deposit folders admin section
+2026-12-16T09:48:24Z jc-4 end main-green-integriq integriq#4870 format fix; other main-green lanes still wait on queued CI runs
+2026-12-16T10:44:11Z jc-4 start
+2026-12-16T10:44:49Z jc-4 end main-green-learniq waiting on main run 49777384809
+2026-12-16T10:59:34Z jc-4 end php84-buildiq buildiq#2474 draft
+2026-12-16T11:03:20Z jc-4 end php84-decidiq decidiq#3065 draft
+2026-12-16T11:16:35Z jc-4 end php84-dossiq dossiq#10018 draft; run ends (50 min)
+2026-12-16T11:21:08Z jc-4 end php84-filinq already covered by filinq#2913; run ends

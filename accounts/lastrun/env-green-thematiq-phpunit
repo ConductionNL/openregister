@@ -1,1 +1,1 @@
-2026-12-16T01:12:03Z ag-7 thematiq#3488 MERGE PLEASE: UsesClass for 6 risky tests failing coverage-leg shards 1+5
+2026-12-16T09:51:02Z jc-7 local NC34 PHPUnit on main 0caccc24: only red is fixed by thematiq#3497 (waiting); root-only false failure noted

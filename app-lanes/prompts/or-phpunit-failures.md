@@ -16,3 +16,6 @@ All five PRs (#15868 #15869 #15870 #15871 #15874) are merged; the coordinator di
 
 ## Branch model (from 14 Dec 11:07Z, accounts/BRANCH-MODEL.md wins over anything above)
 This lane's work is a FIX: branch from `main` as `feature/fix-<short-name>`, PR to `main`, NO `[skip ci]` in the PR title or head commit (the required checks must run), write `MERGE PLEASE`; the coordinator merges when CI is green. Test-only coverage additions go to `feature/test-coverage` instead (you merge those yourself, merge commit). Do not open PRs to main from any other branch prefix: main rejects them.
+
+## Current run to read (coordinator, 2026-12-16T10:30Z)
+Run 49269708579 is STALE: its 96 failures are the HierarchyOnlyAccess fatal (ObjectAccessInterface::matrixWithAppRows/admitsUnconditionally), fixed on main 14 Dec 10:18Z. Push runs on main keep getting cancelled by newer pushes, so the coordinator dispatched run 49775457833 (workflow_dispatch, its own concurrency group) on current main. Read THAT run once when finished; do not dispatch another while it is queued.

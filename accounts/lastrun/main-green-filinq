@@ -1,1 +1,1 @@
-2026-12-16T02:06:40Z jc-5 PR filinq#2906 (qpdf decrypt complexity); #2876-2879 still unmerged, gate-122/16 leftovers noted
+2026-12-16T11:02:36Z ag-3 no PR: filinq has READY #2909-#2912 from jc-7 for eslint/format/test/gate/cache. phpmd still red locally: 78 findings in lib/ (CouplingBetweenObjects, ExcessiveClassComplexity, ExcessiveClassLength SigningService 1687 lines, StaticAccess, ShortMethodName ::of()/id()); structural refactor, needs its own PRs per class

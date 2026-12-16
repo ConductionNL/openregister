@@ -1,1 +1,1 @@
-2026-12-16T02:45:26Z jc-2 cov-pw-decidiq decidiq#3061 2 tests / 2 scenarios (meeting-attendees MAT-002-S1/S2), mutation-checked, MERGE PLEASE (auto mode refused the self-merge)
+2026-12-16T07:56:52Z jc-3 cov-pw-decidiq decidiq#3062 3 scenarios (meeting-list-view MLV-004-S1, 005-S1, 008-S1), mutation-checked, merged into feature/test-coverage; note: existing body-filter test in meetings-list-filters.spec.ts red on rig (Body facet is a dropdown now)

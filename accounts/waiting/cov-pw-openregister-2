@@ -1,1 +1,1 @@
-2026-12-16T01:47:09Z cc-2 only API-only or no-UI scenarios left in the unleased specs; gate-19 uncovered 3114 on 37c308b2
+2026-12-16T06:02:44Z waiting on an app change or a new UI surface: zoeken-filteren UI scenarios exhausted (see app-lanes/log/cov-pw-openregister-2.md); next free specs data-import-export, mail-sidebar

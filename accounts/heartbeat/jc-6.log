@@ -1,0 +1,16 @@
+2026-12-16T06:57:59Z jc-6 start
+2026-12-16T06:59:38Z jc-6 end-partial main-green-stackiq opened stackiq#2788
+2026-12-16T06:59:55Z jc-6 end main-green-stackiq PR stackiq#2788; other free lanes waiting on pending main runs / nothing buildable
+2026-12-16T07:57:45Z jc-6 start
+2026-12-16T07:58:12Z jc-6 picked cov-pw-shillinq
+2026-12-16T08:09:28Z jc-6 end cov-pw-shillinq 1 scenario, shillinq#3997 open
+2026-12-16T08:58:00Z jc-6 start
+2026-12-16T08:58:44Z jc-6 end ovf-n1 nothing free
+2026-12-16T08:58:53Z jc-6 idle (bands 10-25 nothing free; coverage lanes not started this run)
+2026-12-16T09:58:02Z jc-6 start
+2026-12-16T10:07:05Z jc-6 end env-core-apps-conformance T2/T3 pushed to thematiq#3493, unrendered
+2026-12-16T10:57:37Z jc-6 start
+2026-12-16T11:09:55Z jc-6 end main-green-buildiq PRs #2475 #2476
+2026-12-16T11:10:14Z jc-6 start php84-filinq
+2026-12-16T11:20:25Z jc-6 end php84-filinq PR filinq#2913
+2026-12-16T11:22:41Z jc-6 start php84-larpinq

@@ -1,1 +1,1 @@
-2026-12-16T04:10:45Z cc-6 waiting on merges (PRs open, main run pending), nothing new to fix
+2026-12-16T10:21:39Z ag-7 READY launchpad#4438 gate-70 opt-out; main PHPUnit locally 7913/1 (local-only ocp artefact)

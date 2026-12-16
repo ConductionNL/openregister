@@ -1,1 +1,1 @@
-2026-12-16T03:56:20Z cc-4 main buildiq 4e763bda unchanged since last run, no new main run; failures still covered by open PRs #2442 #2446-#2449 #2458 awaiting merge, no code change
+2026-12-16T11:09:55Z jc-6 PR buildiq#2475 (golden, ready) + #2476 (draft, 5 NC-tree PHPUnit fixes)

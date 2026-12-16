@@ -1,1 +1,1 @@
-2026-12-16T02:44:11Z jc-4 waiting: main run pending, no failure to fix yet
+2026-12-16T10:39:31Z jc-7 (and jc-2) Frontend Build fix: versioniq#1114 kept and verified under npm 11, my duplicate #1115 closed; floor/psalm/e2e/newman left

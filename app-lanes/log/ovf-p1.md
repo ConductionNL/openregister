@@ -26,3 +26,4 @@
 - 2026-12-07T17:12:55Z PR OVERFLOW openregister#13967: legacy-quality-cleanup 4.2/4.3, phpstan-baseline.neon 4 -> 0, file deleted; full phpstan exit 0. Merge refused -> MERGE PLEASE queued.
 - 2026-12-07T17:12:55Z OVERFLOW run end: openregister#13967 open (MERGE PLEASE). Lease released. Merges still refused for this lane's session.
 - 2026-12-14T04:50:26Z HALTED (13 Dec halt); routine paused; no leases, nothing unpushed.
+- 2026-12-16T06:09:42Z openregister#13967 CLOSED by Ruben as stale (conflicts with main after 8 Dec merges); phpstan-baseline 4 -> 0 not landed, branch left to the weekly sweep.

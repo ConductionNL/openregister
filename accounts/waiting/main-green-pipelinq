@@ -1,1 +1,1 @@
-2026-12-16T04:04:13Z main code-quality run 49708997558 (after merges of #5249 #5282 #5296 at ~03:19Z) pending; open fix PRs #5233 #5239 #5241 await merge
+2026-12-16T08:30:56Z waiting on main run 49720437744 (45b2fc6f) and pipelinq#5308; hydra gates and Newman left

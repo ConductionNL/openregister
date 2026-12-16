@@ -1,1 +1,1 @@
-2026-12-16T04:59:55Z jc-5 main-green-opencatalogi: no OOAPI-specific cost found locally (all OR/OC routes share ~280ms floor in sandbox); waiting on run 49707793084. No PR
+2026-12-16T10:32:41Z jc-2 main-green-opencatalogi: #3771 merged, remaining reds are budget noise + sub-0.1% independence erosion; waiting on E2E of run 49762358202

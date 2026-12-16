@@ -10,15 +10,20 @@ runs() { gh api --paginate "repos/$R/commits/$1/check-runs?per_page=100" --jq '.
   | sort -t$'\t' -k2,2 -k1,1nr | awk -F'\t' '!seen[$2]++{print $2"\t"$3"\t"$4}'; }
 head=$(gh api repos/$R/pulls/$n --jq .head.sha) || { echo "pr not readable"; exit 2; }
 c=$(runs $head)
-[ -z "$(echo "$c" | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
-fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|cancelled|action_required|startup_failure)$/{print $1}' | grep -vE "Codeberg|Analyze \(" | norm | sed '/^$/d')
+[ -z "$(echo "$c" | grep -vF '${{' | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
+# Cancelled runs are not red: a superseded run is cancelled, and its jobs keep unexpanded matrix names (${{ ... }})
+# that no newer run ever reports again.
+fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|action_required|startup_failure)$/{print $1}' | grep -vF '${{' | grep -vE "Codeberg|Analyze \(" | norm | sed '/^$/d')
 [ -z "$fails" ] && exit 0
 cache=${TMPDIR:-/tmp}/no-new-red/${R//\//_}; mkdir -p ${cache%/*}
 if [ -n "$(find $cache -mmin -10 2>/dev/null)" ]; then mainfails=$(cat $cache); else
 # A cancelled or skipped run lists no failed jobs, so it would make every red on main look new: take the latest run that finished.
-rid=$(gh api "repos/$R/actions/workflows/code-quality.yml/runs?branch=main&status=completed&per_page=20" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")][0].id // empty' 2>/dev/null)
+# Every workflow on main counts, not only code-quality.yml: keepiq's 'Federation (two instances)' fails on main too
+# (ag-7, 16 Dec), so its two-instances job is no new red on a PR. Latest finished run per workflow among main's last 100.
+rids=$(gh api "repos/$R/actions/workflows/code-quality.yml/runs?branch=main&status=completed&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")][0]|select(.conclusion=="failure")|.id' 2>/dev/null)
+rids="$rids $(gh api "repos/$R/actions/runs?branch=main&status=completed&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="failure" or .conclusion=="success")]|group_by(.workflow_id)|.[]|max_by(.run_number)|select(.conclusion=="failure")|.id' 2>/dev/null)"
 sha=$(gh api repos/$R/commits/main --jq .sha)
-mainfails=$( { [ -n "$rid" ] && gh api --paginate "repos/$R/actions/runs/$rid/jobs?per_page=100" --jq '.jobs[]|select(.conclusion=="failure")|.name' 2>/dev/null; runs $sha | awk -F'\t' '$3=="failure"{print $1}'; } | norm | sed '/^$/d')
+mainfails=$( { for rid in $rids; do gh api --paginate "repos/$R/actions/runs/$rid/jobs?per_page=100" --jq '.jobs[]|select(.conclusion=="failure")|.name' 2>/dev/null; done; runs $sha | awk -F'\t' '$3=="failure"{print $1}'; } | norm | sed '/^$/d')
 echo "$mainfails" > $cache.$$ && mv $cache.$$ $cache; fi
 new=$(comm -23 <(echo "$fails") <(echo "$mainfails") | sed '/^$/d')
 [ -z "$new" ] && exit 0

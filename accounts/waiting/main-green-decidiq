@@ -1,1 +1,1 @@
-2026-12-16T04:12:52Z coordinator merging decidiq PRs into main right now (12 merged 04:10-04:11Z, 15 MERGE PLEASE PRs still open); waits on the main code-quality run of 4ac83089 and the remaining merges
+2026-12-16T11:05:00Z main-green-decidiq run 49777276723 (post-merge main, afb3f84e) still queued since 10:39Z; then phpmd+Newman budget remain (ag-6)
