@@ -1044,6 +1044,7 @@
 2026-12-16T18:20:16Z ag-1 start
 2026-12-16T18:21:48Z ag-1 end main-green-buildiq risky tests fixed on buildiq#2479
 2026-12-16T18:21:57Z ag-1 start main-green-portaliq
+2026-12-16T18:28:58Z ag-1 end main-green-portaliq gate-60 icon fixed on portaliq#4651
 2026-12-16T18:26:24Z ag-2 start
 2026-12-16T18:26:44Z ag-2 end red-pr-a no held PRs in repos
 2026-12-16T18:27:51Z ag-2 end red-pr-b fixed 0, closed 0, withdrawn 0 (merged main into launchpad#4395,4436,4438; CI rerun pending)
