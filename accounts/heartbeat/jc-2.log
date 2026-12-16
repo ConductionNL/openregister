@@ -8,3 +8,4 @@
 2026-12-16T07:30:25Z jc-2 idle (free lanes rechecked within 4h, nothing new)
 2026-12-16T08:30:27Z jc-2 start
 2026-12-16T08:31:02Z jc-2 end main-green-buildiq waiting on main run 49751815168
+2026-12-16T08:31:55Z jc-2 idle: only waiting build lanes and cov lanes needing the 10+ min Nextcloud install; stopped early
