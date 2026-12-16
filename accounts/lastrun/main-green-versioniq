@@ -1,2 +1,1 @@
-2026-12-16T10:37:54Z jc-7 READY versioniq#1115 (Frontend Build: @nextcloud/dialogs optional-peer under npm 11); floor/psalm/e2e/newman left
-2026-12-16T10:35:54Z jc-2 main-green-versioniq opened #1114 (Frontend Build fix); other reds psalm PRs open, Newman/E2E unread
+2026-12-16T10:39:31Z jc-7 (and jc-2) Frontend Build fix: versioniq#1114 kept and verified under npm 11, my duplicate #1115 closed; floor/psalm/e2e/newman left
