@@ -589,3 +589,5 @@
 2026-12-16T02:42:32Z ag-8 end unit-lane-u03-complexity PR 16308 merged
 2026-12-16T02:43:15Z ag-8 end unit-lane-u12-interfacing no PR (scan only, next targets in lastrun)
 2026-12-16T02:43:15Z ag-8 run end: merge-a (VERIFIED openregister#16273 #16281, #15977 conflict resolved), u09 PR 16306, u03 PR 16308
+2026-12-16T02:48:03Z ag-5 start
+2026-12-16T02:50:20Z ag-7 end main-green-dossiq #10004 psalm fix
