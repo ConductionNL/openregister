@@ -1,1 +1,1 @@
-2026-12-16T09:54:04Z ag-5 item 3 (CnSupportDialog title/close/strip) fixed in nextcloud-vue#3597 (development, e2e 19 pass); items 2,5,7 still open, need pin bumps after merge
+2026-12-16T09:59:35Z ag-5 item 3 fixed in nextcloud-vue#3597; items 2,5 not reproducible in harness (see waiting file); 7 untouched
