@@ -143,6 +143,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 

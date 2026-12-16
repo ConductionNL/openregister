@@ -41,6 +41,7 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RedactionIrreversibilityVerifierTest extends TestCase {
 

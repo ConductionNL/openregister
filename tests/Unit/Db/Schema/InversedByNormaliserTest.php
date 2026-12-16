@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\Schema\InversedByNormaliser
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class InversedByNormaliserTest extends TestCase {
 

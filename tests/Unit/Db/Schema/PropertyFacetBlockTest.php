@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Db\Schema\PropertyFacetBlock
  * @uses \OCA\OpenRegister\Db\Schema\FacetBlockStamp
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PropertyFacetBlockTest extends TestCase {
 

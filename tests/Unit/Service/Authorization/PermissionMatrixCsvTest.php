@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv
  * @covers \OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class PermissionMatrixCsvTest extends TestCase {
 

@@ -36,6 +36,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\AuditHandler
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuditHandlerTest extends TestCase {
 

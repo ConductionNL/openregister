@@ -65,6 +65,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskTables
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation
+ * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
 class TaskServiceDelegationMandateTest extends TestCase {
 

@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AggregateVisibilityRevealTest extends TestCase {
 

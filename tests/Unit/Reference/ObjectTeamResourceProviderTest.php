@@ -65,6 +65,12 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\MagicMapper
  * @uses \OCA\OpenRegister\Reference\TeamResourceQuery
  * @uses \OCA\OpenRegister\Reference\TeamResourceSlice
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 final class ObjectTeamResourceProviderTest extends TestCase {
 

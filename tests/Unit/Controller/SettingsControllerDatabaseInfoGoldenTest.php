@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\SettingsStore
  * @uses \OCA\OpenRegister\Controller\Support\SettingsRuntime
  * @uses \OCA\OpenRegister\Controller\Support\SettingsControllerServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SettingsControllerDatabaseInfoGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/settings-database-info-golden.json';

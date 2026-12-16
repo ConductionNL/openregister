@@ -44,6 +44,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkDomain
  * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
  * @uses   \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AccessLinkControllerParamsTest extends TestCase {
 

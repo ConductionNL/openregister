@@ -60,6 +60,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Configuration\FirstPassWrites
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Configuration\UnenforcedRbacDeclarations
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerOrphanCleanupCompareTest extends TestCase {
 

@@ -192,6 +192,7 @@ class ReportingNode implements IFlowNode {
  * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalk
  * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits
  * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkParts
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowRunServiceUncoveredBranchesTest extends TestCase {
 	use PublishedVersionDouble;

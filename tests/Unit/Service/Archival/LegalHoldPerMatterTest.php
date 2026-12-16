@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\HoldOrder;
  * @uses \OCA\OpenRegister\Service\Archival\HoldStamp
  * @uses \OCA\OpenRegister\Service\Archival\LegalHoldRecords
  * @uses \OCA\OpenRegister\Service\HoldOrder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LegalHoldPerMatterTest extends TestCase {
 

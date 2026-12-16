@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\NewRowStamps
  * @uses \OCA\OpenRegister\Db\ProcessingPurpose
  * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	use RecordsQueries;

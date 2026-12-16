@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PromotionLanding::class)]
 #[UsesClass(ConfigurationAddress::class)]
 #[UsesClass(ConfigurationDraftTarget::class)]

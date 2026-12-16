@@ -47,6 +47,9 @@ use RuntimeException;
 /**
  * The disclosure recorder and the outbound sites that call it.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 #[CoversClass(TextDisclosureRecorder::class)]
 #[CoversClass(TextDisclosureSource::class)]
 #[UsesClass(TextDisclosure::class)]

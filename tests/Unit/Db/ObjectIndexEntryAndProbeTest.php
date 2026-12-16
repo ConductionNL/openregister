@@ -19,8 +19,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\ObjectIndexEntry;
 use OCA\OpenRegister\Db\ObjectIndexProbe;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ObjectIndexEntry::class)]
 #[CoversClass(ObjectIndexProbe::class)]
 class ObjectIndexEntryAndProbeTest extends TestCase

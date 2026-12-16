@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rbac\DenyRowTest
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyRowTest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DenyResolverTest extends TestCase {
 

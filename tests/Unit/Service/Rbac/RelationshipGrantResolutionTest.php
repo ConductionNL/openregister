@@ -120,6 +120,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationshipGrantResolutionTest extends TestCase {
 

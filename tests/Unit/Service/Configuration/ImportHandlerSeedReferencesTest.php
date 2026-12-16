@@ -89,6 +89,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  *
  * @spec openspec/changes/archive/2026-11-30-aggregation-dialect-repair/tasks.md#6-adjacent-repair-a--seed-ref-resolution
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 final class ImportHandlerSeedReferencesTest extends TestCase {
 

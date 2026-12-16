@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowProgressPeriodTest extends TestCase {
 

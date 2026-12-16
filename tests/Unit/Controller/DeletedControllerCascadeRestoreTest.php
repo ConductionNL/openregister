@@ -71,6 +71,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DeletedControllerCascadeRestoreTest extends TestCase {
 	private const ROOT = 'lead-0000-0000-0000-000000000001';

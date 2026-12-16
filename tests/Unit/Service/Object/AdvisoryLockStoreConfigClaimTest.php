@@ -33,6 +33,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Object\AdvisoryLockStore
  * @uses   \OCA\OpenRegister\Contract\LockRequest
  * @uses   \OCA\OpenRegister\Contract\LockRunStep
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AdvisoryLockStoreConfigClaimTest extends TestCase {
 

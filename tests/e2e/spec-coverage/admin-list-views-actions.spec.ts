@@ -145,6 +145,7 @@ test.describe('admin list views — action menus mount on demand', () => {
 	})
 
 	/**
+	 * @e2e admin-list-views::the-registers-page-renders-its-cards
 	 * @e2e admin-list-views::a-user-points-at-a-register-card-and-its-schema-rows-get-menus
 	 * @e2e admin-list-views::a-user-points-at-a-card-and-its-header-gets-a-menu
 	 */
@@ -307,6 +308,26 @@ test.describe('admin list views — action menus mount on demand', () => {
 		await expect
 			.poll(async () => (await holdsFocus(row)) || (await holdsFocus(menu)))
 			.toBe(true)
+	})
+
+	/**
+	 * @e2e admin-list-views::the-registers-page-renders-its-cards
+	 */
+	test('a register card with three schemas renders one header stand-in, three row triggers and no action menu', async ({
+		page,
+	}) => {
+		const card = await registerCard(page)
+
+		// The card is rendered and not yet pointed at: no menu is mounted, the
+		// header has its one stand-in and each of the three schema rows a trigger.
+		await expect(card.locator('.action-item')).toHaveCount(0)
+		await expect(page.getByRole('menu')).toHaveCount(0)
+		const headerStandIn = card.locator('.headerActionsStandIn button')
+		await expect(headerStandIn).toHaveCount(1)
+		await expect(headerStandIn).toHaveText(/^\s*Actions\s*$/)
+		await expect(headerStandIn).toHaveAttribute('aria-haspopup', 'menu')
+		await expect(card.locator('[data-schema-row]')).toHaveCount(3)
+		await expect(card.locator('.rowActionsTrigger')).toHaveCount(3)
 	})
 
 	/**

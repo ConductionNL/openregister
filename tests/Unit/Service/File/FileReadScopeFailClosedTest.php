@@ -44,6 +44,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Files\Service\File\FileReadScope
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FileReadScopeFailClosedTest extends TestCase {
 

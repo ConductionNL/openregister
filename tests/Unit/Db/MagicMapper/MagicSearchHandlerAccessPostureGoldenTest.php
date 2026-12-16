@@ -76,6 +76,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  * @uses \OCA\OpenRegister\Db\MagicMapper\RegistryLens
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MagicSearchHandlerAccessPostureGoldenTest extends TestCase {
 

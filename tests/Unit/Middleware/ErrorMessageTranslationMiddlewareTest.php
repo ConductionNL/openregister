@@ -24,6 +24,14 @@ use RuntimeException;
  * REQ-I18N-BE-001 (openregister#1904).
  *
  * @covers \OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware
+ *
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
+ * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
+ * @uses \OCA\OpenRegister\Exception\SchemaImportException
+ * @uses \OCA\OpenRegister\Service\CapturedTime
+ * @uses \OCA\OpenRegister\Db\Flow\FlowShares
+ * @uses \OCA\OpenRegister\Exception\ObjectExistsException
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
  */
 class ErrorMessageTranslationMiddlewareTest extends TestCase {
 

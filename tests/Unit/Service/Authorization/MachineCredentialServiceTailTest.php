@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A createUser that answers false refuses the provisioning and adds nobody to a group.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(MachineCredentialService::class)]
 #[UsesClass(ServiceAccountRequest::class)]
 final class MachineCredentialServiceTailTest extends TestCase {

@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(MagicColumnDefaults::class)]
 #[UsesClass(MagicColumnDrift::class)]
 #[UsesClass(MagicDdlRunner::class)]

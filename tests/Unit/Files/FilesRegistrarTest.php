@@ -81,6 +81,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * @uses \OCA\OpenRegister\Service\FilesServiceBindings
  * @uses \OCA\OpenRegister\Files\Service\NoteTimeline
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class FilesRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void

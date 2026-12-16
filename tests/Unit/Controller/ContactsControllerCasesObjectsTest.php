@@ -50,6 +50,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Support\ContactsDomain
  * @uses \OCA\OpenRegister\Controller\Support\ContactsPlatform
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ContactsControllerCasesObjectsTest extends TestCase {
 	/**

@@ -70,6 +70,7 @@ use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
  * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerImportJobTest extends TestCase {
 	/**

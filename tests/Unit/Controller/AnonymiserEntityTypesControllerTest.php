@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\AnonymiserEntityTypesController
  * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
  * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymiserEntityTypesControllerTest extends TestCase {
 

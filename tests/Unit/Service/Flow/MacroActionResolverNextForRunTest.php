@@ -27,6 +27,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNextHint
  * @uses   \OCA\OpenRegister\Db\Flow
  * @uses   \OCA\OpenRegister\Db\FlowRun
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MacroActionResolverNextForRunTest extends TestCase {
 

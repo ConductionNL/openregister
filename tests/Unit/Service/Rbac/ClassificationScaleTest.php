@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  * The comparator over a schema's own ordered vocabulary.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ClassificationScale
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ClassificationScaleTest extends TestCase {
 

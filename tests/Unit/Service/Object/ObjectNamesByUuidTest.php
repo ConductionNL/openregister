@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @spec openspec/changes/archive/2026-12-11-audit-report-names-in-one-read/tasks.md
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ObjectNamesByUuid::class)]
 #[UsesClass(ObjectEntity::class)]
 final class ObjectNamesByUuidTest extends TestCase {

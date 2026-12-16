@@ -905,11 +905,12 @@ import {
 															!== attachment.id
 														"
 														class="fileLabelsContainer">
-														<NcCounterBubble
+														<span
 															v-for="label of attachment.labels"
-															:key="label">
+															:key="label"
+															class="fileLabel">
 															{{ label }}
-														</NcCounterBubble>
+														</span>
 													</div>
 													<div
 														v-else
@@ -1160,7 +1161,6 @@ import {
 	NcActions,
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcCounterBubble,
 	NcDateTimePickerNative,
 	NcEmptyContent,
 	NcLoadingIcon,
@@ -1845,7 +1845,6 @@ export default {
 		CnDialog,
 		NcButton,
 		NcNoteCard,
-		NcCounterBubble,
 		NcTextField,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,

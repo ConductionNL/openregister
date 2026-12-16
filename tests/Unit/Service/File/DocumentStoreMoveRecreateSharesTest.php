@@ -32,6 +32,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\DocumentColumnRewriter
  * @covers \OCA\OpenRegister\Service\File\DocumentMoveLedger
  * @covers \OCA\OpenRegister\Service\File\DocumentShareCarrier
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DocumentStoreMoveRecreateSharesTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;

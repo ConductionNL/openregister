@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A malformed hold or marker on a due record reads as none.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AnonymisationCandidates::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]

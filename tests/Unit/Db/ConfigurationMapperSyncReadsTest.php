@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Configuration
  * @uses   \OCA\OpenRegister\Db\ConfigurationSyncResult
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ConfigurationMapperSyncReadsTest extends TestCase {
 	use RecordsQueries;

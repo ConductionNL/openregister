@@ -55,6 +55,7 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestRun
  * @covers \OCA\OpenRegister\Service\Sync\SourceHarvester
  * @uses   \OCA\OpenRegister\Kernel\Contracts\SourceHarvestRefused
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class HarvestSourceNodeTest extends TestCase {
 

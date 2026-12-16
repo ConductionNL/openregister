@@ -30,6 +30,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\PatchDataMerge
  * @covers \OCA\OpenRegister\Service\Object\SavedObjectScope
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class PatchDataMergeTest extends TestCase {
 

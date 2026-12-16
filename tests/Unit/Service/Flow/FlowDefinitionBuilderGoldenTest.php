@@ -38,6 +38,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
  * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowDefinitionBuilderGoldenTest extends TestCase {
 

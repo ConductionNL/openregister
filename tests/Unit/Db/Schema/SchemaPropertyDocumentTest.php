@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemaPropertyDocumentTest extends TestCase {
 

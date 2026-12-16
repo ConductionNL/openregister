@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\CorrectionTargets
  * @covers \OCA\OpenRegister\Service\Object\CorrectionTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CorrectionTargetsTest extends TestCase {
 

@@ -1074,7 +1074,19 @@
 /* File Labels */
 .fileLabelsContainer {
 	display: inline-flex;
+	flex-wrap: wrap;
 	gap: 3px;
+}
+
+/* A file label is text; NcCounterBubble formats its content as a number and showed NaN. */
+.fileLabel {
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: var(--default-font-size);
+	line-height: 22px;
+	white-space: nowrap;
 }
 
 /* ========================================

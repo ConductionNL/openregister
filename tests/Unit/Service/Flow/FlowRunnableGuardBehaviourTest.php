@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
  * @uses   \OCA\OpenRegister\Exception\FlowRunRefused
  * @uses   \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowRunnableGuardBehaviourTest extends TestCase {
 	/**

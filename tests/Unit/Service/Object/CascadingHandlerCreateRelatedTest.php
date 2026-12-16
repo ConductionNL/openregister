@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The save handler as the cascade sees it: the interface plus the URL generator it reads by reflection.
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 abstract class CascadeSaveHandlerDouble implements SaveObjectInterface {
 
@@ -71,6 +72,7 @@ abstract class CascadeSaveHandlerDouble implements SaveObjectInterface {
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 class CascadingHandlerCreateRelatedTest extends TestCase {
 

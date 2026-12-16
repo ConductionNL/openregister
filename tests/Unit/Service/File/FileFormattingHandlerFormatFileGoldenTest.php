@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\File\FileSession
  * @uses   \OCA\OpenRegister\Service\File\FileLockEnvelope
  * @uses   \OCA\OpenRegister\Service\File\FileSession
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FileFormattingHandlerFormatFileGoldenTest extends TestCase {
 

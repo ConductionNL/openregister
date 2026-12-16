@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesValidator
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesOptionsCheck
  */
 final class LifecycleEdgesValidatorMessagesTest extends TestCase {
 

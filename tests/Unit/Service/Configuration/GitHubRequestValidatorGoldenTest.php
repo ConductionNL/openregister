@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Compared with fixtures/github-request-validator-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
  *
  * @covers \OCA\OpenRegister\Service\Configuration\GitHubRequestValidator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GitHubRequestValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/github-request-validator-golden.json';

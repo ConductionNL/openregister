@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
  * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ApiCapabilitiesServiceTest extends TestCase {
 

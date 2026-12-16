@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * ReferencingObject carries the uuid, register, schema and data unchanged.
  */
 #[CoversClass(ReferencingObject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Merge\ReferenceMove::class)]
 final class ReferencingObjectTest extends TestCase {
 	public function testCarriesEveryPart(): void {
 		$object = new ReferencingObject(uuid: 'u-1', register: '3', schema: null, data: ['a' => 1]);

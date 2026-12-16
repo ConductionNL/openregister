@@ -73,6 +73,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SourcesControllerHarvestFlowTest extends TestCase {
 

@@ -16,12 +16,14 @@ use OCA\OpenRegister\Service\File\ArchiveLevel;
 use OCA\OpenRegister\Service\File\ArchiveListing;
 use OCA\OpenRegister\Service\File\ArchiveWalk;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ArchiveLevel::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ArchiveWalk::class)]

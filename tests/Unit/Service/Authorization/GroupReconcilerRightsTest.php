@@ -62,6 +62,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GroupReconcilerRightsTest extends TestCase {
 

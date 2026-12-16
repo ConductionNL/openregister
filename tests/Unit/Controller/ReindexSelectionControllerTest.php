@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(OperationsReindexController::class)]
 #[UsesClass(ReindexRefusedException::class)]
 #[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]

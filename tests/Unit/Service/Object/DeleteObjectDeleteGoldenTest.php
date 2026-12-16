@@ -82,6 +82,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DeleteObjectDeleteGoldenTest extends TestCase {
 

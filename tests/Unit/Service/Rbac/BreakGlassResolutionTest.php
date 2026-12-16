@@ -110,6 +110,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassAsk
  */
 class BreakGlassResolutionTest extends TestCase {
 

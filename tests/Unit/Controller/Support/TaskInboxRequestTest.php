@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\Support\TaskInboxRequest
  * @uses \OCA\OpenRegister\Controller\Support\ActionParameters
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TaskInboxRequestTest extends TestCase {
 	public function testDefaultsAreTheAssignedScopeSortedByDueDateAscending(): void {

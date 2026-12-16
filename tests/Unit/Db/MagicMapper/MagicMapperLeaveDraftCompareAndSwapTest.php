@@ -46,6 +46,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperLeaveDraftCompareAndSwapTest extends TestCase {
 

@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\OwnFolderFiles
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class OwnFolderFilesTest extends TestCase
 {

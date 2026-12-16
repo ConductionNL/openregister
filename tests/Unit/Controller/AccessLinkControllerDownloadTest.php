@@ -62,6 +62,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkUse
  * @uses   \OCA\OpenRegister\Service\Sharing\LinkAct
  * @uses \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AccessLinkControllerDownloadTest extends TestCase {
 

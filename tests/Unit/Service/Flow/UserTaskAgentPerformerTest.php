@@ -83,6 +83,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
  */
 final class UserTaskAgentPerformerTest extends TestCase {
 

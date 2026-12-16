@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
  * @uses   \OCA\OpenRegister\Db\SchemaPropertyInheritance
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemaCompositionRefEntryTest extends TestCase {
 	private const PARENT_PROPERTIES = ['name' => ['type' => 'string', 'title' => 'Name']];

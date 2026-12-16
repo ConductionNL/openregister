@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowConnectivity
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowConnectivityGoldenTest extends TestCase {
 

@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  * @uses \OCA\OpenRegister\Db\Flow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowProgressControllerTest extends TestCase {
 

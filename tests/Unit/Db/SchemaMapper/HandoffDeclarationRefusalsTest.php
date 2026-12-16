@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Handoff\HandoffMappingChecks
  * @uses \OCA\OpenRegister\Service\Handoff\HandoffSuccessUpdateChecks
  * @uses \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class HandoffDeclarationRefusalsTest extends TestCase {
 

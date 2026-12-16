@@ -105,6 +105,7 @@ use OCA\OpenRegister\Service\File\FileRename;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilesControllerActionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/files-actions-golden.json';

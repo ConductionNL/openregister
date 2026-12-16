@@ -36,6 +36,7 @@ use RuntimeException;
  * ApiCallRecorder::isEnabled() and principal() fail-safes.
  *
  * @covers \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ApiCallRecorderFailSafeTest extends TestCase {
 

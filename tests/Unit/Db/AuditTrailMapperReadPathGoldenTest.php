@@ -66,6 +66,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

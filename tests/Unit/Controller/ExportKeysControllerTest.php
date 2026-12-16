@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyException
  * @covers \OCA\OpenRegister\Controller\Support\ExportKeysAccessServices
  * @covers \OCA\OpenRegister\Controller\Support\ExportKeysServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExportKeysControllerTest extends TestCase {
 

@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetDraftSplitTest extends TestCase {
 

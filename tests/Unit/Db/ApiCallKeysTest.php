@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\ApiCallKeys
  * @uses \OCA\OpenRegister\Db\ApiCallKey
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ApiCallKeysTest extends TestCase {
 

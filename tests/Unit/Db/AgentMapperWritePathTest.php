@@ -58,6 +58,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\QueryPage
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class AgentMapperWritePathTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\ChildrenRead
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ChildrenReadTest extends TestCase {
 

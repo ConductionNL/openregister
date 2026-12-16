@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\FederatedConfigController
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FederatedConfigControllerBundleGateTest extends TestCase {
 

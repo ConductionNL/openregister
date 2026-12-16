@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\RedactionReviewMark
  * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ReviewMarkControllerTest extends TestCase {
 

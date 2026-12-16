@@ -81,6 +81,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
  * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
  * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
+ * @uses \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder
  */
 class ExportKeyServiceTest extends TestCase {
 	use BrokerOverCredentialObjects;

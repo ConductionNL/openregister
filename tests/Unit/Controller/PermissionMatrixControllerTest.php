@@ -62,6 +62,7 @@ use ReflectionMethod;
 /**
  * The matrix route as an administrator, a non-administrator and an auditor see it.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PermissionsAuditController::class)]
 #[CoversClass(StreamedTextResponse::class)]
 #[CoversClass(PermissionMatrixSubjects::class)]

@@ -39,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BundleManageGuardLookupFailuresTest extends TestCase {
 
