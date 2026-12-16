@@ -19,3 +19,6 @@ Build a `zeeland` set from the province's PUBLIC brand guide (Beknopte huisstijl
 - Hand back: `READY thematiq#N <sha8> zeeland set` in COORDINATOR-QUEUE.md.
 
 Research: ~/memcap-work/brand-research/zeeland/REPORT.md on Ruben's laptop is not reachable from the cloud; the facts above are its relevant part.
+
+## UPDATE (Ruben, 16 Dec 2026, later): WE HAVE THE PROVINCE'S PERMISSION
+Ruben: "We already have Zeeland permission." So: ship the real logo (the province's own SVG from zeeland.nl, verbatim, not redrawn) and the lijnenspel tide-line motif, use the real name "Provincie Zeeland" without "(voorbeeld)", and do NOT put the set on the logo allowlist. The licence entry and zeeland.LICENSE.md record: brand used with the province's permission (restricted, like provincie-zuid-holland), colours/logo/motif reserved for the province. Fonts are unchanged: DIN is a foundry licence, so ship Barlow plus the admin upload block. This overrides the "Decision" and "Logo" lines above.
