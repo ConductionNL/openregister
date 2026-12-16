@@ -1,1 +1,1 @@
-2026-12-15T22:18:05Z cb-6 no UI-reachable scenarios left in dunning, portal-contribution, btw-oss-eu; gaps logged (DunningRun immutability not enforced)
+2026-12-16T00:20:26Z ag-6 shillinq#3987 merged: asset index scenario covered (mutation-checked); schedule test untagged; finding: book value column shows raw expression

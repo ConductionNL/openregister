@@ -22,3 +22,9 @@ Stack came up in about 8 min (stack tips of the previous entry still hold; port 
 - portal-contribution: provider class only, no shillinq UI (portaliq renders it); PHPUnit.
 - bookkeeping-btw-oss-eu: OssReturns pages are read-only (no submit, reject, correct or match action in the manifest), so the lifecycle scenarios cannot be driven in a browser.
 Next for this lane: other shillinq specs from the newest measure file, skipping these three.
+
+## 2026-12-16T00:20:26Z ag-6 (sonnet)
+Stack up in about 10 min (ENV-INSTALL.sh, ports 8095, PLAYWRIGHT_BROWSERS_PATH with 1255 symlinks to 1243). shillinq#3987 merged into feature/test-coverage: tests/e2e/fixed-assets-index-and-detail.spec.ts. Scenario bookkeeping-fixed-assets-depreciation::asset-index-lists-fixed-assets tagged and mutation-checked (renamed Cost column turns it red). The schedule-on-asset-page test is green but NOT tagged: two manifest mutations of the Depreciation schedule tab did not turn it red (served bundle or tab source unclear), so asset-detail-shows-depreciation-history stays uncovered.
+FINDING: the schedule tab's Book value column shows the raw text 'asset.acquisitionCost - accumulatedDepreciation' (x-openregister-calculations bookValue is not evaluated in a related list). The detail page of a current-year row shows 'Jan 1' without the year.
+Checked and skipped (no UI surface, service logic only): zzp-urencriterium-tracker, dba-compliance-marker, bookkeeping-icp-opgaaf, bookkeeping-titel-9-jaarrekening (index and detail pages only), rate-card-management (remaining scenarios excluded already).
+Next: bookkeeping-cashflow-13wk, bookkeeping-multi-currency (FX rates page), asset detail mutation via the register JSON.
