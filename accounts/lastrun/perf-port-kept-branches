@@ -1,1 +1,1 @@
-2026-12-16T03:53:23Z cc-8 launchpad: reach-mounts-at-once merged into feature/performance (faster), mount-after-first-frame dropped (no gain); dossiq boot-reads left
+2026-12-16T03:54:37Z cc-8 launchpad 2/2 decided (reach-mounts-at-once merged into feature/performance, mount-after-first-frame dropped); dossiq boot-reads still to port+measure (notes in log)
