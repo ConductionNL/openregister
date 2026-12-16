@@ -1,1 +1,1 @@
-2026-12-16T22:24:47Z jc-7 thematiq#3524 ee98717a: stripe motion moved to login-only sheet brand-motion-stripe.css; vitest 3700/3700 (layoutBudget green); PHPUnit+goldens not run (no NC tree)
+2026-12-16T22:37:19Z ag-3 thematiq#3524 a5dd8be (still DRAFT): main merged in (#3518 on main); conduction-new hex wave page sets --brand-motion-kind: grid, 3 vitest guards (19 pass). NOT run: PHPUnit/goldens/frame strip (ENV-INSTALL tarball corrupt here, no NC tree; no node_modules)
