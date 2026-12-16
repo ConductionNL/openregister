@@ -815,3 +815,4 @@
 2026-12-16T10:25:11Z ag-7 end main-green-stackiq READY stackiq#2799 #2800
 2026-12-16T10:26:47Z ag-2 start
 2026-12-16T10:27:20Z ag-7 end ci-consolidate bootstrap.py on .github#1082
+2026-12-16T10:52:15Z ag-2 end cov-pw-learniq-3 5 learniq scenarios covered on feature/test-coverage; empty-framework notice finding logged
