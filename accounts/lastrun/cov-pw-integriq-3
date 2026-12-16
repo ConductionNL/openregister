@@ -1,1 +1,1 @@
-2026-12-16T03:24:53Z cc-6 cov-pw-integriq-3: integriq cab92aa 2 mapping-editor-ui scenarios covered, red under mutation, on feature/test-coverage; mapping/jobs index scenarios are stale; rest of lane is backend (see issues/integriq-consumer-findings-jc2.md)
+2026-12-16T10:46:33Z jc-1 cov-pw-integriq-3: integriq e0317fb flow-save-validation (1 scenario, red under mutation) on feature/test-coverage; flow-orchestration Discard/untouched scenarios are spec drift (issues/integriq-consumer-findings-jc2.md)

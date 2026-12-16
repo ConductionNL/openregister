@@ -1,1 +1,1 @@
-2026-12-16T02:06:40Z jc-5 PR filinq#2906 (qpdf decrypt complexity); #2876-2879 still unmerged, gate-122/16 leftovers noted
+2026-12-16T10:28:57Z jc-7 READY filinq#2909 (eslint+format) #2910 (PHPUnit relatedCases test) #2911 (gate-58); gate-106 slug clash asked; phpmd/Newman/other gates left
