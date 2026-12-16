@@ -1,1 +1,1 @@
-2026-12-15T21:49:28Z cb-2 PR pipelinq#5295 (1 kcc-werkplek scenario), merge denied by classifier, MERGE PLEASE queued
+2026-12-15T23:49:54Z cb-1 no test added: 3 pipeline/client scenarios are spec-vs-app drift (see app-lanes/log/cov-pw-pipelinq-2.md); name-length was already merged as pipelinq#5301

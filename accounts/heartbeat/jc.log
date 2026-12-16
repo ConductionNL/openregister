@@ -131,6 +131,7 @@
 2026-12-15T23:17:09Z jc-3 end cov-pw-buildiq 8 scenarios merged buildiq#2465 #2466
 2026-12-15T23:18:45Z jc-8 end unit-lane-u05-frontend PR 16220 merged to feature/refactoring: draftsApi.js, migrationPacks.js, translations.js interfacing to 0 (js 3+ params 1.44% -> 1.11%; next: recordImport.js, fileTabFetch.js, MonitoringOverview.vue, connectedItemActions.js)
 2026-12-15T23:22:46Z jc-1 start
+2026-12-15T23:59:20Z jc-1 end cov-pw-stackiq 7 scenarios merged to feature/test-coverage, #2777 fixes 2 bugs (MERGE PLEASE), gate-19 42.5->43.7
 2026-12-15T23:24:38Z jc-8 end merge-a VERIFIED openregister#16192; merged 0 (laptop merges)
 2026-12-15T23:25:23Z jc-8 end modularity-lander-r1 no open cloud/mod-* PRs to land (workers merge their own into feature/refactoring)
 2026-12-15T23:25:15Z jc-7 end unit-lane-u13-interfacing PR 16222 merged (applyAccessControlToQuery 6->3 params)
@@ -139,12 +140,19 @@
 2026-12-15T23:17:53Z jc-5 end cov-newman-4 2 PRs shillinq#3978 #3979
 2026-12-15T23:31:33Z jc-2 end build-openregister nothing buildable (externally blocked)
 2026-12-15T23:31:10Z jc-7 end unit-lane-u11-complexity PR 16231 merged
+2026-12-15T23:50:27Z jc-2 end cov-pw-planninq planninq#1659 merged (+1 scenario)
 2026-12-15T23:33:22Z jc-7 end unit-lane-u07-size-service PR 16234 merged
 2026-12-15T23:33:33Z jc-8 end unit-lane-u01-size-service PR 16235 merged to feature/refactoring: ImportHandler resolveSeedSchema/resolveExternal* below 15 lines (file 1090 -> 992 lines in long units)
 2026-12-15T23:35:39Z jc-7 end unit-lane-u08-size-other PR 16236 merged
 2026-12-15T23:36:44Z jc-3 start
+2026-12-16T00:01:16Z jc-3 end cov-pw-shillinq-2 2 PRs merged to feature/test-coverage (#3983 #3984), 1 closed duplicate
 2026-12-15T23:38:02Z jc-7 end unit-lane-u02-size-other PR 16238 merged
 2026-12-15T23:38:49Z jc-7 end unit-lane-u09-size-other no PR (run time up; MagicSearchHandler::splitRowColumns 23 lines needs a 2-param split, left for next run); throttle is moot (0 open cloud/mod-U PRs, lanes merge to feature/refactoring themselves)
 2026-12-15T23:39:53Z jc-6 end cov-pw-keepiq 15 scenarios merged, mutation-checked
 2026-12-15T23:44:16Z jc-4 start
 2026-12-15T23:45:08Z jc-4 end main-green-pipelinq waiting on merges of open fix PRs
+2026-12-16T00:01:40Z jc-2 end cov-pw-portaliq portaliq#4633 merged (+2 scenarios)
+2026-12-15T23:53:49Z jc-5 start
+2026-12-15T23:54:53Z jc-8 end modularity-builder-b3 Y09 slice 1 pushed unmerged (cloud/mod-Y09-lifecycle-handoffs): new Kernel contract trips testPhpReaderAgreesWithTheScript, see queue
+2026-12-15T23:58:06Z jc-6 start
+2026-12-16T00:05:01Z jc-7 start
