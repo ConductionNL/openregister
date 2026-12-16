@@ -950,7 +950,9 @@
 2026-12-16T14:28:48Z ag-2 end main-green-portaliq portaliq#4651 format fix
 2026-12-16T14:41:56Z ag-7 end port-stale-or-prs #16370 merged up, Architecture compare unfinished
 2026-12-16T14:35:00Z ag-3 start
+2026-12-16T14:45:39Z ag-3 end env-green-thematiq-quality local format/lint/phpmd clean, gate 123 needs refactor, waiting on main CI
 2026-12-16T14:40:54Z ag-4 start
 2026-12-16T14:41:27Z ag-4 end env-portal-overview-r4 waiting on laptop render only
 2026-12-16T14:41:49Z ag-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
 2026-12-16T14:41:57Z ag-4 idle (remaining free lanes are blocked on laptop render, or-mod port branches, runner queue or a PHP 8.4 environment; build-band lanes need /opt/nextcloud-35 install, left to a worker with a full hour)
+2026-12-16T14:44:02Z ag-7 end merge-c no conflicting Ruben PRs; run ends (coordinator, ci-trim-apps 20 PRs, merge-a/c, humaniq#1587, dossiq#10022, measure, port-stale-or-prs progress)
