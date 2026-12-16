@@ -795,3 +795,4 @@
 2026-12-16T09:41:05Z ag-4 start
 2026-12-16T09:45:13Z ag-7 end merge-c VERIFIED shillinq#3947 thematiq#3480 (promotion lint/format fixed)
 2026-12-16T09:45:53Z ag-8 end thematiq-css-consolidation #3494 goldens fixed, no new red at 1440 light
+2026-12-16T09:46:38Z ag-8 released merge-c unworked (ag-7 ran it 09:45Z; only holds dirty); run ends
