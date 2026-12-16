@@ -1,1 +1,1 @@
-2026-12-16T23:18:28Z jc-7 launchpad#4448 switches the grid on for the conduction start page (79c3f0c); proof Image run 49930011794 dispatched; waiting on merge + run for the pin
+2026-12-16T23:41:51Z jc-7 Image run 49930011794 green (login grid OK; start page emblem broken -> fixed launchpad#4448 8a1c4fe); re-check run 49934023205
