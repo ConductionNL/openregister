@@ -3791,11 +3791,20 @@ class SaveObject implements SaveObjectInterface {
 		// UPDATE branch on what this path calls a create (#2212/#2217).
 		$mapperWriteAction = $this->unifiedObjectMapper->getLastWriteAction();
 
-		$this->cacheSavedName(savedEntity: $savedEntity);
-		$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
+		// The created event was held back by the insert: it is announced after the
+		// audit row, so a listener that saves this same object on create (an on-create
+		// flow step) cannot write its update row before the create row.
+		$inserted = $savedEntity;
+		try {
+			$this->cacheSavedName(savedEntity: $savedEntity);
+			$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
+			\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
 
-		$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
+			$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
+		} finally {
+			// A failure between the insert and the audit row must not swallow the event.
+			$this->unifiedObjectMapper->announceDeferredInsert(inserted: $inserted);
+		}
 
 		$this->updateInverseRelationsOfCreated(call: $call, savedEntity: $savedEntity);
 
@@ -3840,7 +3849,8 @@ class SaveObject implements SaveObjectInterface {
 			entity: $preparedObject,
 			register: $call->register,
 			schema: $call->schema,
-			failIfExists: $call->flags->failIfExists
+			failIfExists: $call->flags->failIfExists,
+			deferAnnouncement: true
 		);
 		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:INSERT');
 
