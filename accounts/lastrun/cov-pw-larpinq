@@ -1,1 +1,1 @@
-2026-12-15T21:43:03Z ag-1 4 larpinq scenarios (#1350 pdf-export x3, #1351 Dutch account) merged into feature/test-coverage, mutation-checked; gate-19 uncovered 178->174
+2026-12-15T23:53:04Z ag-2 4 delete scenarios + Anna lore test merged (#1353 #1354), thin 27->22; item/relations seeding blocked in sandbox
