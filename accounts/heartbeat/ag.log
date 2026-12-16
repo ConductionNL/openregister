@@ -1129,3 +1129,4 @@
 2026-12-16T21:08:52Z ag-8 start
 2026-12-16T21:13:56Z ag-6 end build-core-c checks green on settings head 40f0a6f, pixel diff blocked on map
 2026-12-16T21:19:59Z ag-1 start
+2026-12-16T21:33:18Z ag-1 end build-core-c merged main into thematiq#3514, local checks green
