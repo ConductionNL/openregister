@@ -27,7 +27,7 @@ AppHost/Observability/HealthCheckExecutor.php,180,AppHost,Platform,Platform/AppH
 AppHost/Observability/HealthResult.php,11,AppHost,Platform,Platform/AppHost/Observability/HealthResult.php,0,,Integrations
 AppHost/Observability/ManifestLoader.php,67,AppHost,Platform,Platform/AppHost/Observability/ManifestLoader.php,49,,Integrations
 AppHost/Observability/MetricDescriptor.php,170,AppHost,Platform,Platform/AppHost/Observability/MetricDescriptor.php,0,,Integrations
-AppHost/Observability/MetricSample.php,20,AppHost,Platform,Platform/AppHost/Observability/MetricSample.php,62,,Integrations
+AppHost/Observability/MetricSample.php,20,AppHost,Platform,Platform/AppHost/Observability/MetricSample.php,62,,Kernel
 AppHost/Observability/MetricSourceInterface.php,7,AppHost,Platform,Platform/AppHost/Observability/MetricSourceInterface.php,0,,Integrations
 AppHost/Observability/MetricsEngine.php,137,AppHost,Platform,Platform/AppHost/Observability/MetricsEngine.php,25,,Integrations
 AppHost/Observability/ObservabilityManifest.php,132,AppHost,Platform,Platform/AppHost/Observability/ObservabilityManifest.php,0,,Integrations
@@ -4802,7 +4802,7 @@ Calendar/ObjectDateCalendarScope.php,14,Calendar,Platform,Platform/Calendar/Obje
 Calendar/VeventSearchShape.php,202,Calendar,Platform,Platform/Calendar/VeventSearchShape.php,0,,Integrations
 Calendar/VeventComponents.php,95,Calendar,Platform,Platform/Calendar/VeventComponents.php,0,,Integrations
 Controller/ScheduledMessagesController.php,113,Controller,Integrations,Integrations/Controller/ScheduledMessagesController.php,0,,Notifications
-Service/Calendar/ObjectDateEvents.php,26,Service,Work,Work/Service/Calendar/ObjectDateEvents.php,0,,Integrations
+Service/Calendar/ObjectDateEvents.php,26,Service,Work,Work/Service/Calendar/ObjectDateEvents.php,0,,Kernel
 Notifications/Controller/NotificationRecipientAnswerController.php,52,Notifications,Notifications,Notifications/Controller/NotificationRecipientAnswerController.php,0,,Notifications
 Notifications/Service/Notification/RecipientKindAnswer.php,64,Notifications,Notifications,Notifications/Service/Notification/RecipientKindAnswer.php,0,,Notifications
 Db/MagicMapper/MagicTableIndexCatalogue.php,70,Db,Service,Service/Db/MagicMapper/MagicTableIndexCatalogue.php,0,,Core
