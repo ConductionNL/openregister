@@ -1,1 +1,1 @@
-2026-12-16T04:36:47Z jc-7 live create measured: slot path vs plain no measurable difference; dossiq adds ~a tenth to create, half slot listeners; pre-controller setup dominates and is not dossiq
+2026-12-16T05:27:53Z ag-8 profiled on/off with APCu: list/read near parity, create about a tenth, flat over listeners; rights-rows cache needs memcache on the bench stack (NOTE queued)
