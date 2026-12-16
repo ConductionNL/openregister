@@ -21,7 +21,7 @@ ARG NEXTCLOUD_IMAGE=nextcloud:33.0.10-apache@sha256:81cb09055a20142521a267cea2bc
 ARG APP_ID=openregister
 
 # ── Frontend: the same steps the release workflow runs ──
-FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS frontend
+FROM node:26-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS frontend
 WORKDIR /app
 COPY . .
 # Honour engines.npm: Node 22 bundles npm 10, several apps require npm 11.
