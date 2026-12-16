@@ -1,1 +1,1 @@
-2026-12-16T11:55:21Z thematiq#3497 (non-draft, fixes the only red PHPUnit failure) waiting on merge and composer lock bump (#3500)
+2026-12-16T13:59:58Z thematiq#3497 still open (blocked on checks; #3500 merged), waits on its merge and a finished main run

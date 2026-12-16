@@ -1,0 +1,47 @@
+# Lane LOGIN-HEXWAVE: an animated hex grid with waves on the login page (Ruben, 16 Dec 2026)
+
+Ruben, 16 Dec 2026: "can we for the background of our login page do an hex grid with waves going through it? animated".
+
+## Decision (coordinator, on Ruben's request)
+The cobalt brand panel of the login page (board `conduction/SignIn`; built by thematiq's sign-in split) already draws a hex pattern. Animate it: slow, soft waves of light run across the hexagons, cell by cell. It's the same motif as the Conduction opening film, where a current runs through a cobalt honeycomb (design-system `preview/films/opening/`, `preview/films/current-motif/`, `preview/films/BIBLE.md`). It's generic, so every thematiq theme with a hex brand panel can use it. The colours come from the theme's tokens (CSS variables), so Conduction's cobalt is configuration, not code.
+
+
+## Review gate (Ruben, 16 Dec 2026: "can we do a design of the login page with the animation so that I can review a screen?")
+Step 1 ends in a REVIEW, not a build:
+- Draw the animated design as a board on identity.conduction.nl/screens (design-system, `screens-src/conduction/`). Name it `conduction/SignInAnimated` or `SignIn` with an animated variant. Merge it to design-system main and deploy it (identity-worker), so Ruben can open the live, moving screen at its URL. Also put a short GIF or frame strip of the animation in `log/LOGIN-HEXWAVE/`.
+- Then write `- <UTC> NEEDS RUBEN review: <board URL>, <GIF path>` in log/LOGIN-HEXWAVE.md, and a QUESTION line in COORDINATOR-QUEUE.md on sig-pipeline/state. Write accounts/waiting/LOGIN-HEXWAVE, and do NOT start step 2 (thematiq) until a coordinator line says Ruben approved it (or asks for changes).
+- Design quality: this is a design task. Follow the film bible and the board's visual language exactly, and check the moving board in a real browser at 1600 and 390 px before asking for review.
+
+## Do, board first (the drawn boards are the UI canon)
+1. **Design.** In design-system, add the animated background to board `conduction/SignIn` (`screens-src/conduction/SignIn.dc.html`, built to `preview/screens/boards/conduction-SignIn.html`), or as a documented variant beside it. It's live on identity.conduction.nl/screens after the merge, and the identity-worker deploy runs on push to main; after a `[skip ci]` merge, run `gh workflow run identity-worker.yml -R ConductionNL/design-system --ref main`.
+   - **Waves:** brighten hex cells along a moving front, 6 to 10 s per wave, low contrast, so the copy on the panel stays readable (WCAG AA for the text on every frame).
+   - **Film bible rules:** pointy-top hexes are never rotated, fronts are circles not hex rings, one orange at most (better none here).
+   - **No motion for those who ask:** `prefers-reduced-motion: reduce` shows the static pattern.
+   - **Never slow the login:** CSS (keyframes on per-cell custom properties) or a single small SVG/canvas script, no library. No layout shift, nothing blocking first paint. Pause when the tab is hidden.
+2. **Build.** Implement it in thematiq's login theming, generic and named by what it does (for example a hex-wave background for the brand panel), with tokens for colour, speed and on/off. Add unit tests and a spec delta.
+3. **Prove** in a cloud run, the workspace-demo Image workflow for demo `conduction`:
+   - screenshots at 1600 and 390 px, plus a short frame strip or GIF of the animation;
+   - a check that `prefers-reduced-motion` stops it;
+   - the first-paint and Lighthouse or ADR-124 numbers, which must not get worse.
+4. **Merge:** design-system first, then thematiq, then the workspace-demo pin. Use `gh pr merge <n> -R ConductionNL/<repo> --admin --squash --subject "<title> (#<n>) [skip ci]" --body "<one line>"`. If a change is in nextcloud-vue, open a PR there and write MERGE PLEASE in COORDINATOR-QUEUE.md; never merge it yourself.
+5. **Log** in `log/LOGIN-HEXWAVE.md` on openregister branch `kvk-demo/state`. When done, end with DONE and the screenshot and GIF locations, and create accounts/done/LOGIN-HEXWAVE.
+
+## Coordinate
+Lane LOGIN-CONDUCTION is fixing the same login page's board gaps in thematiq (right column, kickers, trust row). Read its log first, build on its branch or after its merge, and don't edit the same lines in parallel.
+
+## Rules
+- No AI trailers: no Co-Authored-By, no Signed-off-by, no Assisted-by.
+- Never touch ConductionNL/.github.
+- Kill processes by PID only.
+- Brand material only from the design-system repo, never redrawn.
+
+## Board gaps taken over from LOGIN-CONDUCTION (coordinator, 16 Dec 2026)
+LOGIN-CONDUCTION ended DONE after workspace-demo#335 (thematiq pin) with these board `conduction/SignIn` gaps still open in thematiq's sign-in split. Fix them in step 2, in the same thematiq PRs as the animation, so one lane owns the login theming:
+- the form is a white right column, not a white card on grey;
+- the panel is ~840 px at 1600, not ~930;
+- the heading reads "Log in op je werkplek", with the "INLOGGEN" kicker above it;
+- the "Werkplek · Conduction" kicker and the trust row (Nextcloud · Open source, EUPL-1.2 · Gehost in Nederland) are drawn;
+- the logo shows its emblem;
+- "Wachtwoord vergeten?" sits beside the password label;
+- the 390 px layout follows the board, not a short bar.
+LOGIN-CONDUCTION's screenshots are in `log/LOGIN-CONDUCTION/` on kvk-demo/state.
