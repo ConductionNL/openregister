@@ -1,1 +1,1 @@
-2026-12-16T04:10:39Z jc-8 dossiq#10005 merged to feature/performance (pre-save block at boot, 11 stamps narrowed); openregister#16328 MERGE PLEASE gates the slot path
+2026-12-16T04:36:47Z jc-7 live create measured: slot path vs plain no measurable difference; dossiq adds ~a tenth to create, half slot listeners; pre-controller setup dominates and is not dossiq
