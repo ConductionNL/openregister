@@ -72,6 +72,7 @@ class CloudEventFormatter implements CloudEventFormatterInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function formatAsCloudEvent(CloudEventAttributes $attributes, array $payload): array {
 		// The source defaults to the app when none is given.
 		$source = ($attributes->source ?? '/apps/openregister');
@@ -100,6 +101,7 @@ class CloudEventFormatter implements CloudEventFormatterInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
+	#[\Override]
 	public function formatRequestAsCloudEvent(IRequest $request, string $eventType): array {
 		return $this->envelope(
 			attributes: $this->requestAttributes(request: $request, eventType: $eventType),

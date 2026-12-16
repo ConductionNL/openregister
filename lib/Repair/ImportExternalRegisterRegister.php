@@ -73,6 +73,7 @@ class ImportExternalRegisterRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister external-registers register (BAG, BRK and WOZ sourced schemas)';
 	}//end getName()

@@ -91,6 +91,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function normalise(?string $value): string {
 		if (is_string($value) === false) {
 			return self::INTERNAL;
@@ -138,6 +139,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function mayManage(?ObjectEntity $object): bool {
 		return $this->holds(object: $object, action: 'update');
 	}//end mayManage()
@@ -220,6 +222,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function effectiveFilter(?ObjectEntity $object, ?string $requested): ?string {
 		if ($this->mayManage(object: $object) === false) {
 			return self::PUBLIC_ENTRY;
@@ -256,6 +259,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function filterRows(array $rows, ?string $filter): array {
 		if ($filter === null) {
 			return $rows;
@@ -302,6 +306,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function isTimelineIntegration(string $integrationId): bool {
 		return in_array(strtolower(trim($integrationId)), self::TIMELINE_INTEGRATIONS, true);
 	}//end isTimelineIntegration()

@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Compared with fixtures/import-selection-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
  *
  * @covers \OCA\OpenRegister\Service\Configuration\ImportSelection
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ImportSelectionGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/import-selection-golden.json';

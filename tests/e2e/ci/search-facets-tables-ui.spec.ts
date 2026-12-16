@@ -24,13 +24,16 @@ const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 const REGISTER_TITLE = `Facetten register ${RUN}`
 const SCHEMA_TITLE = `Meldingen facetten ${RUN}`
 
 // The spec's distribution: 100 meldingen, nieuw 30, in_behandeling 45,
 // afgehandeld 25; 20 of them in wijk centrum (5, 10, 5), the rest in noord.
-const DISTRIBUTION: Array<{ status: string, centrum: number, noord: number }> = [
+const DISTRIBUTION: Array<{ status: string; centrum: number; noord: number }> = [
 	{ status: 'nieuw', centrum: 5, noord: 25 },
 	{ status: 'in_behandeling', centrum: 10, noord: 35 },
 	{ status: 'afgehandeld', centrum: 5, noord: 20 },
@@ -56,12 +59,18 @@ const created: string[] = []
 async function clearDialogs(page: Page): Promise<void> {
 	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
 	if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
-		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await wizard
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 		await support.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 }
@@ -88,15 +97,25 @@ async function optionsOf(page: Page, index: number): Promise<string[]> {
 	await select(page, index).click()
 	const options = page.getByRole('option')
 	await expect(options.first()).toBeVisible()
-	const labels = (await options.allTextContents()).map((text) => text.replace(/\s+/g, ' ').trim())
+	const labels = (await options.allTextContents()).map((text) =>
+		text.replace(/\s+/g, ' ').trim(),
+	)
 	await page.keyboard.press('Escape')
 	return labels
 }
 
 /** Wait for the list request that carries a filter, then for the table to settle. */
-async function choose(page: Page, index: number, optionText: RegExp, param: string): Promise<void> {
+async function choose(
+	page: Page,
+	index: number,
+	optionText: RegExp,
+	param: string,
+): Promise<void> {
 	const listUrl = new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}\\b`)
-	const sent = page.waitForResponse((res) => listUrl.test(res.url()) && decodeURIComponent(res.url()).includes(param))
+	const sent = page.waitForResponse(
+		(res) =>
+			listUrl.test(res.url()) && decodeURIComponent(res.url()).includes(param),
+	)
 	await select(page, index).click()
 	await page.getByRole('option').filter({ hasText: optionText }).click()
 	await sent
@@ -105,11 +124,24 @@ async function choose(page: Page, index: number, optionText: RegExp, param: stri
 
 /** The cells of one column, in the order they are shown. */
 async function shownColumn(page: Page, column: string): Promise<string[]> {
-	const names = (await page.locator('table thead th').allInnerTexts()).map((name) => name.trim())
+	const names = (await page.locator('table thead th').allInnerTexts()).map(
+		(name) => name.trim(),
+	)
 	const index = names.indexOf(column) + 1
-	expect(index, `the table has a ${column} column (${names.join(', ')})`).toBeGreaterThan(0)
-	return (await page.locator(`table tbody tr td:nth-child(${index})`).allInnerTexts())
-		.map((cell) => cell.split('\n').map((line) => line.trim()).filter((line) => line !== '').pop() ?? '')
+	expect(
+		index,
+		`the table has a ${column} column (${names.join(', ')})`,
+	).toBeGreaterThan(0)
+	return (
+		await page.locator(`table tbody tr td:nth-child(${index})`).allInnerTexts()
+	).map(
+		(cell) =>
+			cell
+				.split('\n')
+				.map((line) => line.trim())
+				.filter((line) => line !== '')
+				.pop() ?? '',
+	)
 }
 
 /** Open the Tables page on the run's schema and wait for the facet selects to be drawn. */
@@ -118,7 +150,9 @@ async function openTable(page: Page): Promise<void> {
 	await clearDialogs(page)
 	await pick(page, 0, REGISTER_TITLE)
 	await pick(page, 1, SCHEMA_TITLE)
-	await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('table tbody tr').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	await expect(select(page, WIJK)).toBeVisible()
 }
 
@@ -154,13 +188,19 @@ test.describe('facet filters on the Tables page', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `facetten-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: REGISTER_TITLE,
+				slug: `facetten-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		const make = async (data: Record<string, unknown>): Promise<void> => {
-			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+				data,
+			})
 			expect(res.status(), await res.text()).toBe(201)
 			const body = await res.json()
 			created.push(String(body['@self']?.id ?? body.id))
@@ -168,8 +208,20 @@ test.describe('facet filters on the Tables page', () => {
 
 		const rows: Array<Record<string, unknown>> = []
 		for (const { status, centrum, noord } of DISTRIBUTION) {
-			for (let i = 0; i < centrum; i++) rows.push({ title: `Melding ${status} centrum ${i}`, status, wijk: 'centrum', bron: bron(i) })
-			for (let i = 0; i < noord; i++) rows.push({ title: `Melding ${status} noord ${i}`, status, wijk: 'noord', bron: bron(i) })
+			for (let i = 0; i < centrum; i++)
+				rows.push({
+					title: `Melding ${status} centrum ${i}`,
+					status,
+					wijk: 'centrum',
+					bron: bron(i),
+				})
+			for (let i = 0; i < noord; i++)
+				rows.push({
+					title: `Melding ${status} noord ${i}`,
+					status,
+					wijk: 'noord',
+					bron: bron(i),
+				})
 		}
 		for (const cafe of CAFES) rows.push({ ...cafe, wijk: 'zuid', bron: 'web' })
 		for (let i = 0; i < rows.length; i += 10) {
@@ -186,41 +238,55 @@ test.describe('facet filters on the Tables page', () => {
 		await api.dispose()
 	})
 
-	test('the status filter offers each status with its count over all meldingen', async ({ page }) => {
+	test('the status filter offers each status with its count over all meldingen', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::display-facet-counts-for-search-results
 		await openTable(page)
 		await expect(page.getByText('Showing 20 of 103')).toBeVisible()
 
 		// The cafés add two nieuw and one afgehandeld to the spec's 30 / 45 / 25.
-		expect(await optionsOf(page, STATUS)).toEqual(expect.arrayContaining([
-			'nieuw (32)',
-			'in_behandeling (45)',
-			'afgehandeld (26)',
-		]))
-		expect(await optionsOf(page, WIJK)).toEqual(expect.arrayContaining([
-			'centrum (20)',
-			'noord (80)',
-			'zuid (3)',
-		]))
-		expect(await optionsOf(page, BRON)).toEqual(expect.arrayContaining(['telefoon (40)', 'web (63)']))
+		expect(await optionsOf(page, STATUS)).toEqual(
+			expect.arrayContaining([
+				'nieuw (32)',
+				'in_behandeling (45)',
+				'afgehandeld (26)',
+			]),
+		)
+		expect(await optionsOf(page, WIJK)).toEqual(
+			expect.arrayContaining(['centrum (20)', 'noord (80)', 'zuid (3)']),
+		)
+		expect(await optionsOf(page, BRON)).toEqual(
+			expect.arrayContaining(['telefoon (40)', 'web (63)']),
+		)
 	})
 
-	test('choosing wijk centrum recounts the status filter to the 20 meldingen left', async ({ page }) => {
+	test('choosing wijk centrum recounts the status filter to the 20 meldingen left', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::facets-recalculate-with-applied-filters
 		await openTable(page)
 
 		await choose(page, WIJK, /^\s*centrum/, 'wijk')
-		await expect.poll(async () => new Set(await shownColumn(page, 'wijk'))).toEqual(new Set(['centrum']))
+		await expect
+			.poll(async () => new Set(await shownColumn(page, 'wijk')))
+			.toEqual(new Set(['centrum']))
 		await expect(page.getByText('Showing 20 of 20')).toBeVisible()
 
-		await expect.poll(() => optionsOf(page, STATUS)).toEqual(expect.arrayContaining([
-			'nieuw (5)',
-			'in_behandeling (10)',
-			'afgehandeld (5)',
-		]))
+		await expect
+			.poll(() => optionsOf(page, STATUS))
+			.toEqual(
+				expect.arrayContaining([
+					'nieuw (5)',
+					'in_behandeling (10)',
+					'afgehandeld (5)',
+				]),
+			)
 	})
 
-	test('status in_behandeling and wijk centrum together leave the 10 that match both', async ({ page }) => {
+	test('status in_behandeling and wijk centrum together leave the 10 that match both', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::combine-multiple-facet-filters
 		await openTable(page)
 
@@ -229,27 +295,48 @@ test.describe('facet filters on the Tables page', () => {
 
 		await expect(page.getByText('Showing 10 of 10')).toBeVisible()
 		await expect(page.locator('table tbody tr')).toHaveCount(10)
-		expect(new Set(await shownColumn(page, 'status'))).toEqual(new Set(['in_behandeling']))
-		expect(new Set(await shownColumn(page, 'wijk'))).toEqual(new Set(['centrum']))
+		expect(new Set(await shownColumn(page, 'status'))).toEqual(
+			new Set(['in_behandeling']),
+		)
+		expect(new Set(await shownColumn(page, 'wijk'))).toEqual(
+			new Set(['centrum']),
+		)
 
 		// The bron filter, the one property not filtered, counts only those 10:
 		// 4 by telefoon and 6 on the web, where over all 103 it counts 40 and 63.
-		await expect.poll(() => optionsOf(page, BRON)).toEqual(expect.arrayContaining(['telefoon (4)', 'web (6)']))
+		await expect
+			.poll(() => optionsOf(page, BRON))
+			.toEqual(expect.arrayContaining(['telefoon (4)', 'web (6)']))
 	})
 
-	test('a search for cafe without the accent: the status counts add up to the three cafés shown', async ({ page }) => {
+	test('a search for cafe without the accent: the status counts add up to the three cafés shown', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::the-facet-count-matches-the-results
 		await openTable(page)
 
 		const listUrl = new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}\\b`)
-		const sent = page.waitForResponse((res) => listUrl.test(res.url()) && decodeURIComponent(res.url()).includes('cafe'))
-		await page.locator('#tab-search-tab').getByPlaceholder('Type to search...').fill('cafe')
+		const sent = page.waitForResponse(
+			(res) =>
+				listUrl.test(res.url())
+				&& decodeURIComponent(res.url()).includes('cafe'),
+		)
+		await page
+			.locator('#tab-search-tab')
+			.getByPlaceholder('Type to search...')
+			.fill('cafe')
 		await sent
 
-		await expect.poll(async () => (await shownColumn(page, 'title')).sort()).toEqual(CAFES.map((cafe) => cafe.title).sort())
+		await expect
+			.poll(async () => (await shownColumn(page, 'title')).sort())
+			.toEqual(CAFES.map((cafe) => cafe.title).sort())
 
-		const counts = (await optionsOf(page, STATUS)).map((label) => Number(/\((\d+)\)$/.exec(label)?.[1] ?? 0))
+		const counts = (await optionsOf(page, STATUS)).map((label) =>
+			Number(/\((\d+)\)$/.exec(label)?.[1] ?? 0),
+		)
 		expect(counts.reduce((sum, count) => sum + count, 0)).toBe(3)
-		expect(await optionsOf(page, STATUS)).toEqual(expect.arrayContaining(['nieuw (2)', 'afgehandeld (1)']))
+		expect(await optionsOf(page, STATUS)).toEqual(
+			expect.arrayContaining(['nieuw (2)', 'afgehandeld (1)']),
+		)
 	})
 })

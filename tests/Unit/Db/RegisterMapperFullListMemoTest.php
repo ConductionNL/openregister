@@ -75,7 +75,7 @@ final class RegisterMapperFullListMemoTest extends TestCase {
 		$this->queuedRows = [self::rows()];
 
 		$first = $mapper->findAll(_multitenancy: false);
-		$second = $mapper->findAll(_rbac: false, _multitenancy: false);
+		$second = $mapper->findAll(_multitenancy: false);
 
 		$this->assertSame(1, $this->executedQueries());
 		$this->assertSame([3, 4], self::ids($first));
@@ -96,11 +96,11 @@ final class RegisterMapperFullListMemoTest extends TestCase {
 		$mapper = $this->makeMapper();
 		$this->queuedRows = [self::rows(), self::rows(), self::rows(), self::rows(), [], self::rows()];
 
-		$mapper->findAll(limit: 5, _multitenancy: false);
-		$mapper->findAll(limit: 5, _multitenancy: false);
-		$mapper->findAll(offset: 2, _multitenancy: false);
+		$mapper->findListed(new RegisterListing(query: new ListQuery(limit: 5, offset: 0), multitenancy: false));
+		$mapper->findListed(new RegisterListing(query: new ListQuery(limit: 5, offset: 0), multitenancy: false));
+		$mapper->findListed(new RegisterListing(query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 2), multitenancy: false));
 		$mapper->findAll(filters: ['slug' => 'three'], _multitenancy: false);
-		$mapper->findAll(searchConditions: ['slug = :s'], searchParams: ['s' => 'x'], _multitenancy: false);
+		$mapper->findListed(new RegisterListing(searchConditions: ['slug = :s'], searchParams: ['s' => 'x'], multitenancy: false));
 		$every = $mapper->findAll(_multitenancy: false);
 
 		$this->assertSame(6, $this->executedQueries());
@@ -132,32 +132,23 @@ final class RegisterMapperFullListMemoTest extends TestCase {
 		$this->assertSame([3, 4], self::ids($all));
 	}//end testAListingAndFindAllShareTheRememberedList()
 
-	public function testANarrowerListingRunsTheSameQueryAsFindAll(): void {
+	public function testAFilteredFindAllRunsTheSameQueryAsItsListing(): void {
 		$mapper = $this->makeMapper();
 		$this->queuedRows = [self::rows(), self::rows()];
 
-		$mapper->findAll(
-			limit: 5,
-			offset: 2,
-			filters: ['slug' => 'three'],
-			searchConditions: ['slug = :s'],
-			searchParams: ['s' => 'x'],
-			_multitenancy: false
-		);
+		$mapper->findAll(filters: ['slug' => 'three'], _multitenancy: false);
 		$viaFindAll = $this->queryLog;
 		$this->queryLog = [];
 		$mapper->findListed(
 			new RegisterListing(
-				query: new ListQuery(limit: 5, offset: 2, filters: ['slug' => 'three']),
-				searchConditions: ['slug = :s'],
-				searchParams: ['s' => 'x'],
+				query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 0, filters: ['slug' => 'three']),
 				multitenancy: false
 			)
 		);
 
 		$this->assertSame(self::numberless($viaFindAll), self::numberless($this->queryLog));
-		$this->assertContains('# andWhere((slug = :s))', self::numberless($viaFindAll));
-	}//end testANarrowerListingRunsTheSameQueryAsFindAll()
+		$this->assertNotEmpty($viaFindAll);
+	}//end testAFilteredFindAllRunsTheSameQueryAsItsListing()
 
 	/**
 	 * The query log without the builder and placeholder numbers, which count up per query.

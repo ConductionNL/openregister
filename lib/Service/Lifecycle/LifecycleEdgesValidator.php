@@ -53,6 +53,19 @@ final class LifecycleEdgesValidator {
 	public const EDGE_KEYS = ['id', 'from', 'to', 'label', 'authorization', 'requires', 'actions', 'inputs'];
 
 	/**
+	 * The shape each `edges` key must have and the error its malformed value gets, in check order.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const MAP_SHAPES = [
+		'schema'       => ['string', 'x-openregister-lifecycle.edges.schema must be a string.'],
+		'list'         => ['string', 'x-openregister-lifecycle.edges.list must be a string.'],
+		'match'        => ['stringMap', 'x-openregister-lifecycle.edges.match must map definition properties to object property names.'],
+		'where'        => ['scalarMap', 'x-openregister-lifecycle.edges.where must map definition properties to constant values.'],
+		'matchIfEmpty' => ['scalarMap', 'x-openregister-lifecycle.edges.matchIfEmpty must map definition properties to constant values.'],
+	];
+
+	/**
 	 * The errors of an annotation that declares `edges`.
 	 *
 	 * @param array<string, mixed> $annotation The normalised annotation block.
@@ -131,27 +144,30 @@ final class LifecycleEdgesValidator {
 	 */
 	private function malformedMaps(array $edges): array {
 		$errors = [];
-		foreach (['schema', 'list'] as $key) {
-			if (isset($edges[$key]) === true && is_string($edges[$key]) === false) {
-				$message = sprintf('x-openregister-lifecycle.edges.%s must be a string.', $key);
-				$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
-			}
-		}
-
-		if (isset($edges['match']) === true && $this->isStringMap(map: $edges['match']) === false) {
-			$message = 'x-openregister-lifecycle.edges.match must map definition properties to object property names.';
-			$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
-		}
-
-		foreach (['where', 'matchIfEmpty'] as $key) {
-			if (isset($edges[$key]) === true && $this->isScalarMap(map: $edges[$key]) === false) {
-				$message = sprintf('x-openregister-lifecycle.edges.%s must map definition properties to constant values.', $key);
+		foreach (self::MAP_SHAPES as $key => [$shape, $message]) {
+			if (isset($edges[$key]) === true && $this->hasShape(value: $edges[$key], shape: $shape) === false) {
 				$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
 			}
 		}
 
 		return $errors;
 	}//end malformedMaps()
+
+	/**
+	 * Whether a value has the shape a `MAP_SHAPES` entry asks for.
+	 *
+	 * @param mixed  $value The declared value.
+	 * @param string $shape `string`, `stringMap` or `scalarMap`.
+	 *
+	 * @return bool
+	 */
+	private function hasShape(mixed $value, string $shape): bool {
+		return match ($shape) {
+			'string' => is_string($value),
+			'stringMap' => $this->isStringMap(map: $value),
+			default => $this->isScalarMap(map: $value),
+		};
+	}//end hasShape()
 
 	/**
 	 * Refuse a `keys` map that is not an object of known edge keys to non-empty strings.
@@ -196,13 +212,24 @@ final class LifecycleEdgesValidator {
 		}
 
 		foreach ($map as $value) {
-			if (is_string($value) === false || $value === '') {
+			if (self::isNonEmptyString(value: $value) === false) {
 				return false;
 			}
 		}
 
 		return true;
 	}//end isStringMap()
+
+	/**
+	 * Whether the value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyString(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isNonEmptyString()
 
 	/**
 	 * Whether the value is a non-list array of scalars.
@@ -212,7 +239,7 @@ final class LifecycleEdgesValidator {
 	 * @return bool
 	 */
 	private function isScalarMap(mixed $map): bool {
-		if (is_array($map) === false || ($map !== [] && array_is_list($map) === true)) {
+		if (self::isMapOrEmpty(value: $map) === false) {
 			return false;
 		}
 
@@ -224,4 +251,18 @@ final class LifecycleEdgesValidator {
 
 		return true;
 	}//end isScalarMap()
+
+	/**
+	 * Whether the value is an empty array or a non-list array.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $value
+	 * @phpstan-assert-if-true array $value
+	 */
+	private static function isMapOrEmpty(mixed $value): bool {
+		return is_array($value) === true && ($value === [] || array_is_list($value) === false);
+	}//end isMapOrEmpty()
 }//end class

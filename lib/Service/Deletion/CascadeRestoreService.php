@@ -220,6 +220,20 @@ class CascadeRestoreService {
 			throw CascadeRestoreRefusedException::forbidden(plan: $plan);
 		}
 
+		return $this->restoreInOneTransaction(root: $root, plan: $plan);
+	}//end restore()
+
+	/**
+	 * Restore the root, its dependants and its references in one transaction; any failure rolls all of it back.
+	 *
+	 * @param ObjectEntity       $root The soft-deleted object.
+	 * @param CascadeRestorePlan $plan Its plan, not forbidden.
+	 *
+	 * @return CascadeRestoreResult The dependants brought back and the references put back.
+	 *
+	 * @throws Throwable When a write fails; nothing is kept.
+	 */
+	private function restoreInOneTransaction(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
 		$this->store->db->beginTransaction();
 		try {
 			$this->store->objects->restoreObject(uuid: (string)$root->getUuid());
@@ -232,7 +246,7 @@ class CascadeRestoreService {
 		}
 
 		return new CascadeRestoreResult(dependants: $dependants, relinked: $relinked, plan: $plan);
-	}//end restore()
+	}//end restoreInOneTransaction()
 
 	/**
 	 * Restore every dependant the plan classes `restore`.
@@ -374,10 +388,7 @@ class CascadeRestoreService {
 			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_ALREADY, reason: 'deleted again later, by another act'));
 		}
 
-		$window = $this->windows->windowOf(
-			query: new DeletionWindowQuery(object: $object, schema: $this->authorizer->resolveSchema(object: $object), now: $now)
-		);
-		if ($window !== null && $window->destroyableFrom() <= $now) {
+		if ($this->windowPassed(object: $object, now: $now) === true) {
 			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_GONE, reason: 'its recovery window has passed'));
 		}
 
@@ -385,6 +396,22 @@ class CascadeRestoreService {
 
 		return $this->writable(item: $item, object: $object);
 	}//end classifyDependant()
+
+	/**
+	 * Whether a dependant's recovery window has passed at the moment judged.
+	 *
+	 * @param ObjectEntity      $object The dependant.
+	 * @param DateTimeImmutable $now    The moment windows are judged at.
+	 *
+	 * @return bool
+	 */
+	private function windowPassed(ObjectEntity $object, DateTimeImmutable $now): bool {
+		$window = $this->windows->windowOf(
+			query: new DeletionWindowQuery(object: $object, schema: $this->authorizer->resolveSchema(object: $object), now: $now)
+		);
+
+		return $window !== null && $window->destroyableFrom() <= $now;
+	}//end windowPassed()
 
 	/**
 	 * The class of a surviving object whose reference the delete cleared or defaulted.
@@ -399,39 +426,75 @@ class CascadeRestoreService {
 	 * @return CascadeRestoreItem Relink, or why not.
 	 */
 	private function classifySurvivor(AuditRecordInterface $row, ObjectEntity $object): CascadeRestoreItem {
-		$changed  = ($row->getChanged() ?? []);
-		$property = (string)($changed['property'] ?? '');
-		$previous = ($changed['previousValue'] ?? null);
-		if ($property === '' || $previous === null) {
-			$verdict = new CascadeVerdict(class: self::CLASS_GONE, reason: 'the entry does not record the reference', property: $property);
-
-			return $this->item(object: $object, verdict: $verdict);
+		$verdict = self::survivorVerdict(row: $row, object: $object);
+		$item    = $this->item(object: $object, verdict: $verdict);
+		if ($verdict->class !== self::CLASS_RELINK) {
+			return $item;
 		}
-
-		if ($object->isSoftDeleted() === true) {
-			return $this->item(object: $object, verdict: new CascadeVerdict(class: self::CLASS_CHANGED, reason: 'deleted since', property: $property));
-		}
-
-		$current  = ($object->getObject()[$property] ?? null);
-		$relinkTo = self::relinkValue(row: $row, current: $current);
-		if ($relinkTo === self::NOT_RELINKABLE) {
-			[$class, $reason] = self::notRelinked(current: $current, previous: $previous);
-
-			return $this->item(object: $object, verdict: new CascadeVerdict(class: $class, reason: $reason, property: $property));
-		}
-
-		$item = $this->item(
-			object: $object,
-			verdict: new CascadeVerdict(
-				class: self::CLASS_RELINK,
-				reason: 'the field still holds what the delete wrote',
-				property: $property,
-				relinkTo: $relinkTo
-			)
-		);
 
 		return $this->writable(item: $item, object: $object);
 	}//end classifySurvivor()
+
+	/**
+	 * The verdict on a survivor: gone when the entry records no reference, changed when it was deleted since, else as its field allows.
+	 *
+	 * @param AuditRecordInterface $row    The set_null or set_default entry.
+	 * @param ObjectEntity         $object The survivor as it is now.
+	 *
+	 * @return CascadeVerdict
+	 */
+	private static function survivorVerdict(AuditRecordInterface $row, ObjectEntity $object): CascadeVerdict {
+		$changed  = ($row->getChanged() ?? []);
+		$property = (string)($changed['property'] ?? '');
+		if ($property === '' || ($changed['previousValue'] ?? null) === null) {
+			return new CascadeVerdict(class: self::CLASS_GONE, reason: 'the entry does not record the reference', property: $property);
+		}
+
+		if ($object->isSoftDeleted() === true) {
+			return new CascadeVerdict(class: self::CLASS_CHANGED, reason: 'deleted since', property: $property);
+		}
+
+		return self::fieldVerdict(row: $row, object: $object);
+	}//end survivorVerdict()
+
+	/**
+	 * The verdict on a live survivor's field: relink while it still holds what the delete wrote, else already linked or changed.
+	 *
+	 * @param AuditRecordInterface $row    The entry; it records the property and the previous value.
+	 * @param ObjectEntity         $object The survivor as it is now, not deleted.
+	 *
+	 * @return CascadeVerdict
+	 */
+	private static function fieldVerdict(AuditRecordInterface $row, ObjectEntity $object): CascadeVerdict {
+		$changed  = ($row->getChanged() ?? []);
+		$property = (string)$changed['property'];
+		$current  = ($object->getObject()[$property] ?? null);
+		$relinkTo = self::relinkValue(row: $row, current: $current);
+		if ($relinkTo === self::NOT_RELINKABLE) {
+			return self::notRelinkedVerdict(current: $current, changed: $changed);
+		}
+
+		return new CascadeVerdict(
+			class: self::CLASS_RELINK,
+			reason: 'the field still holds what the delete wrote',
+			property: $property,
+			relinkTo: $relinkTo
+		);
+	}//end fieldVerdict()
+
+	/**
+	 * The verdict on a field that no longer holds what the delete wrote.
+	 *
+	 * @param mixed                $current The field's value now.
+	 * @param array<string, mixed> $changed The entry's record: the property and the previous value.
+	 *
+	 * @return CascadeVerdict Already linked, or changed.
+	 */
+	private static function notRelinkedVerdict(mixed $current, array $changed): CascadeVerdict {
+		[$class, $reason] = self::notRelinked(current: $current, previous: $changed['previousValue']);
+
+		return new CascadeVerdict(class: $class, reason: $reason, property: (string)$changed['property']);
+	}//end notRelinkedVerdict()
 
 	/**
 	 * The class and reason of a survivor whose field no longer holds what the delete wrote.
@@ -461,11 +524,7 @@ class CascadeRestoreService {
 		$changed  = ($row->getChanged() ?? []);
 		$previous = $changed['previousValue'];
 		if (is_array($current) === true) {
-			if (in_array($previous, $current, true) === true) {
-				return self::NOT_RELINKABLE;
-			}
-
-			return array_merge(array_values($current), [$previous]);
+			return self::relinkIntoList(list: $current, previous: $previous);
 		}
 
 		$written = null;
@@ -479,6 +538,22 @@ class CascadeRestoreService {
 
 		return self::NOT_RELINKABLE;
 	}//end relinkValue()
+
+	/**
+	 * A list field with the reference appended, or {@see self::NOT_RELINKABLE} when it holds it already.
+	 *
+	 * @param array<int|string, mixed> $list     The field's list now.
+	 * @param mixed                    $previous The reference the delete took out.
+	 *
+	 * @return mixed The list to write.
+	 */
+	private static function relinkIntoList(array $list, mixed $previous): mixed {
+		if (in_array($previous, $list, true) === true) {
+			return self::NOT_RELINKABLE;
+		}
+
+		return array_merge(array_values($list), [$previous]);
+	}//end relinkIntoList()
 
 	/**
 	 * Whether the field already holds the reference the delete took out.

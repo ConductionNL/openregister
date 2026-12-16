@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTimeInterface;
 use OCA\OpenRegister\Db\StateHistory\TrackedProperty;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateHistoryPruningInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectPropertyHistoryInterface;
 use OCP\AppFramework\Db\Entity;
 
@@ -33,7 +34,7 @@ use OCP\AppFramework\Db\Entity;
  * Callers type against this interface and resolve it from the container; the
  * registrar binds it to StateHistoryMapper. Guarded by C04InterfaceBindingsTest.
  */
-interface StateHistoryMapperInterface extends ObjectPropertyHistoryInterface {
+interface StateHistoryMapperInterface extends ObjectPropertyHistoryInterface, StateHistoryPruningInterface {
 
 	/**
 	 * Close the interval an object is currently in, for one declared property.
@@ -92,22 +93,6 @@ interface StateHistoryMapperInterface extends ObjectPropertyHistoryInterface {
 	 * @return int Rows removed.
 	 */
 	public function deleteForObject(string $objectUuid): int;
-
-	/**
-	 * Drop the closed intervals of one object that ended at or before a moment.
-	 *
-	 * 🔴 ONLY CLOSED INTERVALS. The open one describes the state the object is
-	 * in now, which the object itself still asserts; it is not derived from the
-	 * purged payload and removing it would make a case sitting in bezwaar for
-	 * ten years invisible to "was ever in bezwaar" the day its oldest audit row
-	 * expired.
-	 *
-	 * @param string            $objectUuid The object.
-	 * @param DateTimeInterface $horizon    The newest purged moment.
-	 *
-	 * @return int Rows removed.
-	 */
-	public function pruneClosedIntervalsBefore(string $objectUuid, DateTimeInterface $horizon): int;
 
 	/**
 	 * Insert one row.

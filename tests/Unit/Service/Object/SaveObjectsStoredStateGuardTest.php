@@ -103,6 +103,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SaveObjectsStoredStateGuardTest extends TestCase {
 

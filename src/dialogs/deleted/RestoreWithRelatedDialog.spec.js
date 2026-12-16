@@ -53,7 +53,9 @@ function mockStub(name) {
 				render(
 					`x-${name}`,
 					Object.fromEntries(
-						Object.entries(attrs).filter(([key]) => !/^on[A-Z]/.test(key)),
+						Object.entries(attrs).filter(
+							([key]) => !/^on[A-Z]/.test(key),
+						),
 					),
 					Object.values(slots).map((fill) => fill()),
 				)
@@ -69,10 +71,20 @@ const PLAN = {
 		{ reason: 'deleted with this object', schema: 'activity' },
 	],
 	relink: [
-		{ uuid: 'quote-1', reason: 'the field still holds what the delete wrote', schema: 'quote', property: 'lead' },
+		{
+			uuid: 'quote-1',
+			reason: 'the field still holds what the delete wrote',
+			schema: 'quote',
+			property: 'lead',
+		},
 	],
 	changed: [
-		{ uuid: 'quote-2', reason: 'the field was changed since the delete', schema: 'quote', property: 'lead' },
+		{
+			uuid: 'quote-2',
+			reason: 'the field was changed since the delete',
+			schema: 'quote',
+			property: 'lead',
+		},
 	],
 	gone: [],
 	already: [],
@@ -102,7 +114,9 @@ beforeEach(() => {
 
 describe('restoreGroups', () => {
 	it('keeps the display order and leaves out empty classes', () => {
-		expect(restoreGroups(PLAN).map((group) => [group.key, group.items.length])).toEqual([
+		expect(
+			restoreGroups(PLAN).map((group) => [group.key, group.items.length]),
+		).toEqual([
 			['restore', 2],
 			['relink', 1],
 			['changed', 1],
@@ -137,19 +151,27 @@ describe('RestoreWithRelatedDialog', () => {
 		expect(text).toContain('Changed since the delete (1)')
 		expect(text).not.toContain('Already restored')
 		expect(text).toContain('activity — act-1')
-		expect(wrapper.find('x-confirmdialogframe').attributes('confirmdisabled')).toBe('false')
+		expect(
+			wrapper.find('x-confirmdialogframe').attributes('confirmdisabled'),
+		).toBe('false')
 		expect(deletedStore.restoreDeleted).not.toHaveBeenCalled()
 	})
 
 	it('restores on confirmation and hands the counts to the page', async () => {
 		deletedStore.previewRestore.mockResolvedValue(PLAN)
-		deletedStore.restoreDeleted.mockResolvedValue({ success: true, restored: 3, relinked: 1 })
+		deletedStore.restoreDeleted.mockResolvedValue({
+			success: true,
+			restored: 3,
+			relinked: 1,
+		})
 		const wrapper = await opened()
 
 		await wrapper.vm.restore()
 
 		expect(deletedStore.restoreDeleted).toHaveBeenCalledWith('lead-1')
-		expect(wrapper.emitted('restored')).toEqual([[{ success: true, restored: 3, relinked: 1 }]])
+		expect(wrapper.emitted('restored')).toEqual([
+			[{ success: true, restored: 3, relinked: 1 }],
+		])
 	})
 
 	it('counts the records the user may not restore and will not confirm', async () => {
@@ -159,40 +181,62 @@ describe('RestoreWithRelatedDialog', () => {
 		})
 		const wrapper = await opened()
 
-		expect(wrapper.text()).toContain('Related records you may not restore: {count} {"count":2}')
-		expect(wrapper.find('x-confirmdialogframe').attributes('confirmdisabled')).toBe('true')
+		expect(wrapper.text()).toContain(
+			'Related records you may not restore: {count} {"count":2}',
+		)
+		expect(
+			wrapper.find('x-confirmdialogframe').attributes('confirmdisabled'),
+		).toBe('true')
 		await wrapper.vm.restore()
 		expect(deletedStore.restoreDeleted).not.toHaveBeenCalled()
 	})
 
 	it('says when the delete recorded no related records', async () => {
-		deletedStore.previewRestore.mockResolvedValue({ root: 'lead-1', cascadeKnown: false })
+		deletedStore.previewRestore.mockResolvedValue({
+			root: 'lead-1',
+			cascadeKnown: false,
+		})
 
 		const wrapper = await opened()
 
-		expect(wrapper.text()).toContain('This delete did not record its related records; only this object will be restored.')
+		expect(wrapper.text()).toContain(
+			'This delete did not record its related records; only this object will be restored.',
+		)
 	})
 
 	it('says when nothing else came with the object', async () => {
-		deletedStore.previewRestore.mockResolvedValue({ ...PLAN, restore: [], relink: [], changed: [] })
+		deletedStore.previewRestore.mockResolvedValue({
+			...PLAN,
+			restore: [],
+			relink: [],
+			changed: [],
+		})
 
 		const wrapper = await opened()
 
-		expect(wrapper.text()).toContain('Nothing else was deleted or unlinked with this object.')
+		expect(wrapper.text()).toContain(
+			'Nothing else was deleted or unlinked with this object.',
+		)
 	})
 
 	it('shows a failed preview and a failed restore', async () => {
 		deletedStore.previewRestore.mockRejectedValue(new Error('Object not found'))
 		const wrapper = await opened()
 
-		expect(wrapper.find('x-confirmdialogframe').attributes('error')).toBe('Object not found')
+		expect(wrapper.find('x-confirmdialogframe').attributes('error')).toBe(
+			'Object not found',
+		)
 
 		deletedStore.previewRestore.mockResolvedValue(PLAN)
-		deletedStore.restoreDeleted.mockRejectedValue(new Error('You may not restore 1 related object(s)'))
+		deletedStore.restoreDeleted.mockRejectedValue(
+			new Error('You may not restore 1 related object(s)'),
+		)
 		await wrapper.vm.load()
 		await wrapper.vm.restore()
 
-		expect(wrapper.find('x-confirmdialogframe').attributes('error')).toBe('You may not restore 1 related object(s)')
+		expect(wrapper.find('x-confirmdialogframe').attributes('error')).toBe(
+			'You may not restore 1 related object(s)',
+		)
 		expect(wrapper.emitted('restored')).toBeUndefined()
 	})
 

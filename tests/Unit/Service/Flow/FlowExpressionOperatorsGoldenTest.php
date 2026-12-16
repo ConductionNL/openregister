@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Flow\FlowExpression
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowExpressionOperatorsGoldenTest extends TestCase {
 

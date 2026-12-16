@@ -122,18 +122,30 @@ class ConversationManagementHandler {
 		try {
 			return $this->generateTitleWithLlm(firstMessage: $firstMessage);
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[ConversationManagementHandler] Failed to generate title, using fallback',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-
-			return $this->generateFallbackTitle(message: $firstMessage);
-		}//end try
+			return $this->fallbackTitleAfter(error: $e, firstMessage: $firstMessage);
+		}
 	}//end generateConversationTitle()
+
+	/**
+	 * Log a failed title generation and answer the fallback title.
+	 *
+	 * @param Exception $error        Why the LLM title failed.
+	 * @param string    $firstMessage First user message.
+	 *
+	 * @return string The fallback title.
+	 */
+	private function fallbackTitleAfter(Exception $error, string $firstMessage): string {
+		$this->logger->warning(
+			message: '[ConversationManagementHandler] Failed to generate title, using fallback',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'error' => $error->getMessage(),
+			]
+		);
+
+		return $this->generateFallbackTitle(message: $firstMessage);
+	}//end fallbackTitleAfter()
 
 	/**
 	 * Ask the configured LLM for a title, or fall back when none is usable.
@@ -154,21 +166,41 @@ class ConversationManagementHandler {
 			return $this->generateFallbackTitle(message: $firstMessage);
 		}
 
-		// Generate title.
+		$prompt = $this->titlePrompt(firstMessage: $firstMessage);
+		$title = trim($this->runPrompt(target: new PromptTarget(chatProvider: $chatProvider, config: $config), prompt: $prompt), '"\'');
+
+		return $this->shortenedTitle(title: $title);
+	}//end generateTitleWithLlm()
+
+	/**
+	 * The prompt asking for a title.
+	 *
+	 * @param string $firstMessage First user message.
+	 *
+	 * @return string The prompt.
+	 */
+	private function titlePrompt(string $firstMessage): string {
 		$prompt = 'Generate a short, descriptive title (max 60 characters) for a conversation ';
 		$prompt .= "that starts with this message:\n\n";
 		$prompt .= "\"{$firstMessage}\"\n\n";
-		$prompt .= 'Title:';
 
-		$title = trim($this->runPrompt(target: new PromptTarget(chatProvider: $chatProvider, config: $config), prompt: $prompt), '"\'');
+		return $prompt.'Title:';
+	}//end titlePrompt()
 
-		// Ensure title isn't too long.
+	/**
+	 * A title cut to 60 characters, with an ellipsis when it was longer.
+	 *
+	 * @param string $title The title.
+	 *
+	 * @return string The title, at most 60 characters.
+	 */
+	private function shortenedTitle(string $title): string {
 		if (strlen($title) > 60) {
-			$title = substr($title, 0, 57) . '...';
+			return substr($title, 0, 57) . '...';
 		}
 
 		return $title;
-	}//end generateTitleWithLlm()
+	}//end shortenedTitle()
 
 	/**
 	 * Build the LLM configuration used for title generation.
@@ -435,24 +467,44 @@ class ConversationManagementHandler {
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function checkAndSummarize(Conversation $conversation): void {
-		// Get metadata.
 		$metadata = $conversation->getMetadata() ?? [];
-		$tokenCount = $metadata['token_count'] ?? 0;
-
 		if ($this->needsSummary(metadata: $metadata) === false) {
 			return;
 		}
 
+		$this->logSummaryTrigger(conversation: $conversation, metadata: $metadata);
+		$this->trySummarize(conversation: $conversation, metadata: $metadata);
+	}//end checkAndSummarize()
+
+	/**
+	 * Log that the conversation is about to be summarized.
+	 *
+	 * @param Conversation $conversation Conversation entity.
+	 * @param array        $metadata     Conversation metadata.
+	 *
+	 * @return void
+	 */
+	private function logSummaryTrigger(Conversation $conversation, array $metadata): void {
 		$this->logger->info(
 			message: '[ConversationManagementHandler] Triggering conversation summarization',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'conversationId' => $conversation->getId(),
-				'tokenCount' => $tokenCount,
+				'tokenCount' => ($metadata['token_count'] ?? 0),
 			]
 		);
+	}//end logSummaryTrigger()
 
+	/**
+	 * Summarize the conversation; a failure is logged, never thrown.
+	 *
+	 * @param Conversation $conversation Conversation entity.
+	 * @param array        $metadata     Conversation metadata.
+	 *
+	 * @return void
+	 */
+	private function trySummarize(Conversation $conversation, array $metadata): void {
 		try {
 			$this->summarizeConversation(conversation: $conversation, metadata: $metadata);
 		} catch (Exception $e) {
@@ -465,7 +517,7 @@ class ConversationManagementHandler {
 				]
 			);
 		}//end try
-	}//end checkAndSummarize()
+	}//end trySummarize()
 
 	/**
 	 * Whether the token count is over the threshold and no summary ran in the last hour.
@@ -522,6 +574,18 @@ class ConversationManagementHandler {
 		$metadata['last_summary_at'] = (new DateTime())->format('c');
 		$metadata['summarized_messages'] = count($messagesToSummarize);
 
+		$this->storeSummary(conversation: $conversation, metadata: $metadata);
+	}//end summarizeConversation()
+
+	/**
+	 * Store the metadata that now carries the summary, and log it.
+	 *
+	 * @param Conversation $conversation Conversation entity.
+	 * @param array        $metadata     Conversation metadata, summary included.
+	 *
+	 * @return void
+	 */
+	private function storeSummary(Conversation $conversation, array $metadata): void {
 		$conversation->setMetadata($metadata);
 		$conversation->setUpdated(new DateTime());
 		$this->stores->conversationMapper->update($conversation);
@@ -532,10 +596,10 @@ class ConversationManagementHandler {
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'conversationId' => $conversation->getId(),
-				'summaryLength' => strlen($summary),
+				'summaryLength' => strlen($metadata['summary']),
 			]
 		);
-	}//end summarizeConversation()
+	}//end storeSummary()
 
 	/**
 	 * Generate summary of messages

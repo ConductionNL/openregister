@@ -46,6 +46,9 @@ use OCP\Files\Folder;
 use RuntimeException;
 use Throwable;
 use OCA\OpenRegister\Service\Export\ProfileProjection;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 /**
  * The built-in whole-set export.
@@ -95,6 +98,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -106,6 +110,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Export the whole set';
 	}//end getLabel()
@@ -117,6 +122,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Writes every selected object to a file per schema, in the field order the profile declares.';
 	}//end getDescription()
@@ -128,6 +134,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -142,6 +149,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [];
 	}//end getGuards()
@@ -157,6 +165,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		$profileId = ($parameters['profileId'] ?? null);
 		if (is_numeric($profileId) === false) {
@@ -165,19 +174,32 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 			);
 		}
 
+		$this->assertWholeSetProfile(profileId: (string)$profileId);
+	}//end validateParameters()
+
+	/**
+	 * Refuse a profile id that names no profile, or a profile that is not whole-set.
+	 *
+	 * @param string $profileId The numeric profile id the caller sent.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the profile does not exist or is not a whole-set profile.
+	 */
+	private function assertWholeSetProfile(string $profileId): void {
 		try {
 			$profile = $this->reads->profiles->find(id: (int)$profileId);
 		} catch (Throwable $e) {
-			throw new InvalidArgumentException('Export profile ' . (string)$profileId . ' does not exist.');
+			throw new InvalidArgumentException('Export profile ' . $profileId . ' does not exist.');
 		}
 
 		if ($profile->isWholeSet() === false) {
 			throw new InvalidArgumentException(
-				'Export profile ' . (string)$profileId . ' is not a whole-set profile. '
+				'Export profile ' . $profileId . ' is not a whole-set profile. '
 				. 'A whole-set profile carries no filter and puts every register in scope.'
 			);
 		}
-	}//end validateParameters()
+	}//end assertWholeSetProfile()
 
 	/**
 	 * Write one object into its schema's file, or say why it was not written.
@@ -247,10 +269,7 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 			return $this->refuse(run: $run, refusal: $refusal);
 		}
 
-		$line = $this->writes->writer->csvLineFor(
-			projection: new ProfileProjection(profile: $run->profile, schema: $run->schema),
-			object: $run->step->object
-		);
+		$line = $this->lineFor(run: $run);
 		if ($line === '') {
 			return BulkActionResult::skipped('The object carries none of the fields the profile declares.');
 		}
@@ -263,6 +282,20 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	}//end exportRow()
 
 	/**
+	 * The row's CSV line: the object projected through the profile and its schema.
+	 *
+	 * @param WholeSetExportRun $run The row's run.
+	 *
+	 * @return string The CSV line, newline terminated, or empty when no declared field is set.
+	 */
+	private function lineFor(WholeSetExportRun $run): string {
+		return $this->writes->writer->csvLineFor(
+			projection: new ProfileProjection(profile: $run->profile, schema: $run->schema),
+			object: $run->step->object
+		);
+	}//end lineFor()
+
+	/**
 	 * Audit a refused row and refuse it.
 	 *
 	 * @param WholeSetExportRun      $run     The row's run.
@@ -271,13 +304,9 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @return BulkActionResult The refusal, by its rule.
 	 */
 	private function refuse(WholeSetExportRun $run, ExportRefusedException $refusal): BulkActionResult {
-		$this->writes->recorder->recordRefused(
-			profile: ($run->profile->getName() ?? ''),
-			rule: $refusal->getRule(),
-			reason: $refusal->getMessage(),
-			register: $run->registerId,
-			schema: $run->schemaId,
-			actorId: $run->actor->getUID()
+		$this->writes->recorder->recordRefusal(
+			refusal: new ExportRefusal(profile: ($run->profile->getName() ?? ''), rule: $refusal->getRule(), reason: $refusal->getMessage()),
+			scope: new ExportScope(register: $run->registerId, schema: $run->schemaId, actorId: $run->actor->getUID())
 		);
 
 		return BulkActionResult::refused($refusal->getRule());
@@ -298,18 +327,29 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 			return BulkActionResult::failed('The row could not be written: ' . $e->getMessage());
 		}
 
-		$this->writes->recorder->recordCompleted(
-			profile: ($run->profile->getName() ?? ''),
-			rowCount: 1,
-			format: 'csv',
-			valueMode: ($run->profile->getValueMode() ?? ExportProfile::MODE_STORED),
-			register: $run->registerId,
-			schema: $run->schemaId,
-			actorId: $run->actor->getUID()
-		);
+		$this->recordCompleted(run: $run);
 
 		return BulkActionResult::applied('Written to ' . $this->filenameFor(profile: $run->profile, schemaId: $run->schemaId));
 	}//end commitRow()
+
+	/**
+	 * Audit one written row as a completed export.
+	 *
+	 * @param WholeSetExportRun $run The row's run.
+	 *
+	 * @return void
+	 */
+	private function recordCompleted(WholeSetExportRun $run): void {
+		$this->writes->recorder->recordCompletion(
+			completion: new ExportCompletion(
+				profile: ($run->profile->getName() ?? ''),
+				rowCount: 1,
+				format: 'csv',
+				valueMode: ($run->profile->getValueMode() ?? ExportProfile::MODE_STORED)
+			),
+			scope: new ExportScope(register: $run->registerId, schema: $run->schemaId, actorId: $run->actor->getUID())
+		);
+	}//end recordCompleted()
 
 	/**
 	 * A register or schema identifier as an int, or null when there is none.
@@ -339,6 +379,33 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 	 * @throws \OCP\Files\NotPermittedException When the Files folder refuses the write.
 	 */
 	private function append(WholeSetExportRun $run, string $line): void {
+		$filename = $this->filenameFor(profile: $run->profile, schemaId: $run->schemaId);
+		$file     = $this->exportFile(run: $run, filename: $filename);
+
+		// Append rather than rewrite. A whole-set extract rewriting the file it
+		// has already written would be quadratic in the row count, which is the
+		// one shape a datawarehouse extract cannot afford.
+		$handle = $file->fopen('a');
+		if (is_resource($handle) === false) {
+			throw new RuntimeException('The file ' . $filename . ' could not be opened for writing.');
+		}
+
+		fwrite($handle, $line);
+		fclose($handle);
+
+		$this->recordRow(run: $run, file: $file);
+	}//end append()
+
+	/**
+	 * The user's export folder, created when it is not there yet.
+	 *
+	 * @param WholeSetExportRun $run The row's run: its actor.
+	 *
+	 * @return Folder The export folder.
+	 *
+	 * @throws RuntimeException When something that is not a folder sits at its path.
+	 */
+	private function exportFolder(WholeSetExportRun $run): Folder {
 		$userFolder = $this->writes->rootFolder->getUserFolder(userId: $run->actor->getUID());
 		if ($userFolder->nodeExists(path: self::FOLDER) === false) {
 			$userFolder->newFolder(path: self::FOLDER);
@@ -354,8 +421,21 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 			);
 		}
 
-		$filename = $this->filenameFor(profile: $run->profile, schemaId: $run->schemaId);
+		return $folder;
+	}//end exportFolder()
 
+	/**
+	 * The schema's export file, created with its metadata line and header when new.
+	 *
+	 * @param WholeSetExportRun $run      The row's run: its profile and actor.
+	 * @param string            $filename The schema's file name.
+	 *
+	 * @return File The export file.
+	 *
+	 * @throws RuntimeException When the export folder or the file is not what it should be.
+	 */
+	private function exportFile(WholeSetExportRun $run, string $filename): File {
+		$folder = $this->exportFolder(run: $run);
 		if ($folder->nodeExists(path: $filename) === false) {
 			$folder->newFile(path: $filename, content: $this->writes->writer->csvOpeningFor(profile: $run->profile));
 		}
@@ -367,19 +447,8 @@ class ExportWholeSetAction implements WholeSetExportActionInterface {
 			throw new RuntimeException('The path ' . self::FOLDER . '/' . $filename . ' is not a file.');
 		}
 
-		// Append rather than rewrite. A whole-set extract rewriting the file it
-		// has already written would be quadratic in the row count, which is the
-		// one shape a datawarehouse extract cannot afford.
-		$handle = $file->fopen('a');
-		if (is_resource($handle) === false) {
-			throw new RuntimeException('The file ' . $filename . ' could not be opened for writing.');
-		}
-
-		fwrite($handle, $line);
-		fclose($handle);
-
-		$this->recordRow(run: $run, file: $file);
-	}//end append()
+		return $file;
+	}//end exportFile()
 
 	/**
 	 * Grow the export run this file is, opening it on the file's first row.

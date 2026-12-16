@@ -33,6 +33,7 @@ use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
+use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
@@ -75,6 +76,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
  * @uses \OCA\OpenRegister\Exception\ChunkMatcherException
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityContext::class)]
 class ManualEntityServiceEdgesTest extends TestCase {
 
 	/**
@@ -153,8 +155,7 @@ class ManualEntityServiceEdgesTest extends TestCase {
 				fileOwners: $owners,
 				objectFileAccess: $this->createMock(ObjectFileAccess::class)
 			),
-			logger: $logger ?? new NullLogger(),
-			entityOrganisation: $organisations
+			context: new ManualEntityContext(logger: ($logger ?? new NullLogger()), entityOrganisation: $organisations)
 		);
 	}//end service()
 

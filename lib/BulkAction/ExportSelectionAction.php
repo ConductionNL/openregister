@@ -115,6 +115,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -126,6 +127,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Export';
 	}//end getLabel()
@@ -137,6 +139,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Writes the selected records to one CSV file in your Files, under Exports.';
 	}//end getDescription()
@@ -148,6 +151,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -159,6 +163,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [];
 	}//end getGuards()
@@ -174,6 +179,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		$this->fileNameOf(parameters: $parameters);
 	}//end validateParameters()
@@ -190,6 +196,7 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
+	#[\Override]
 	public function apply(BulkStep $step): BulkActionResult {
 		if ($step->actor === null) {
 			return BulkActionResult::refused('not-authenticated');

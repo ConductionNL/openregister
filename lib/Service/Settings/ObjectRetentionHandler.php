@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IAppConfig;
 use RuntimeException;
 
@@ -41,7 +42,7 @@ use RuntimeException;
  *
  * @link https://www.OpenRegister.nl
  */
-class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, RetentionSettingsReaderInterface {
+class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSettingsReaderInterface {
 	use SettingsSectionDefaults;
 
 	/**
@@ -250,6 +251,7 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
+	#[\Override]
 	public function getRetentionSettingsOnly(): array {
 		try {
 			$retentionConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'retention', '');
@@ -309,6 +311,7 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
+	#[\Override]
 	public function getArchivalSettingsOnly(): array {
 		try {
 			$archivalConfig = $this->appConfig->getValueString(AppIdentity::APP_ID, 'archival', '');

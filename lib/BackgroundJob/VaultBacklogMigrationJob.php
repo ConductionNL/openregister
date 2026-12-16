@@ -64,6 +64,7 @@ class VaultBacklogMigrationJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-lazy-migration-of-vault-secrets-to-doriath
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$tally = $this->migrator->migrate();
 		if (($tally['migrated'] + $tally['cleared']) > 0) {

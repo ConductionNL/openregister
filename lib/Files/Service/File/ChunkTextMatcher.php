@@ -121,16 +121,28 @@ class ChunkTextMatcher {
 
 		$result = [];
 		foreach ($canonical as $hit) {
-			$result[] = [
-				'chunkId' => $hit['chunkId'],
-				'positionStart' => $hit['chunkRelativeStart'],
-				'positionEnd' => ($hit['chunkRelativeStart'] + $run->needleLength),
-				'context' => $hit['context'],
-			];
+			$result[] = $this->publicMatch(hit: $hit, needleLength: $run->needleLength);
 		}
 
 		return $result;
 	}//end matchesOf()
+
+	/**
+	 * One hit as the public output: its chunk and its position inside that chunk.
+	 *
+	 * @param array<string, mixed> $hit          The hit.
+	 * @param int                  $needleLength The needle length.
+	 *
+	 * @return array{chunkId: int, positionStart: int, positionEnd: int, context: string}
+	 */
+	private function publicMatch(array $hit, int $needleLength): array {
+		return [
+			'chunkId' => $hit['chunkId'],
+			'positionStart' => $hit['chunkRelativeStart'],
+			'positionEnd' => ($hit['chunkRelativeStart'] + $needleLength),
+			'context' => $hit['context'],
+		];
+	}//end publicMatch()
 
 	/**
 	 * Build the regex pattern from the needle + match options.
@@ -143,8 +155,6 @@ class ChunkTextMatcher {
 	 * @return string Compiled pattern ready for preg_match_all.
 	 *
 	 * @throws ChunkMatcherException On regex compile failure (malformed Unicode in needle).
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A pattern that does not compile is checked and refused; @ silences its warning.
 	 */
 	private function buildPattern(ManualEntityRequest $request): string {
 		$quoted = preg_quote($request->value, '/');
@@ -158,20 +168,31 @@ class ChunkTextMatcher {
 		}
 
 		$pattern = '/' . $quoted . '/' . $flags;
+		self::assertCompiles(pattern: $pattern);
 
-		// Probe the pattern with a zero-byte string to surface compile
-		// failures early (malformed Unicode in the needle is the realistic
-		// trigger).
-		$probe = @preg_match($pattern, '');
-		if ($probe === false) {
+		return $pattern;
+	}//end buildPattern()
+
+	/**
+	 * Probe the pattern with a zero-byte string to surface compile failures early
+	 * (malformed Unicode in the needle is the realistic trigger).
+	 *
+	 * @param string $pattern The pattern.
+	 *
+	 * @return void
+	 *
+	 * @throws ChunkMatcherException On regex compile failure.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A pattern that does not compile is checked and refused; @ silences its warning.
+	 */
+	private static function assertCompiles(string $pattern): void {
+		if (@preg_match($pattern, '') === false) {
 			throw new ChunkMatcherException(
 				reason: ChunkMatcherException::REASON_REGEX_COMPILE_FAILURE,
 				message: 'Regex pattern failed to compile (malformed needle).'
 			);
 		}
-
-		return $pattern;
-	}//end buildPattern()
+	}//end assertCompiles()
 
 	/**
 	 * Run preg_match_all against one chunk and add its hits to the run.
@@ -183,20 +204,7 @@ class ChunkTextMatcher {
 	 */
 	private function collectHits(ChunkMatchRun $run, Chunk $chunk): void {
 		$text = $chunk->getTextContent();
-		$matches = [];
-		$count = preg_match_all(
-			pattern: $run->pattern,
-			subject: $text,
-			matches: $matches,
-			flags: (PREG_OFFSET_CAPTURE | PREG_SET_ORDER)
-		);
-
-		if ($count === false || $count === 0) {
-			return;
-		}
-
-		foreach ($matches as $match) {
-			$chunkRelativeStart = (int)$match[0][1];
+		foreach ($this->matchOffsets(pattern: $run->pattern, text: $text) as $chunkRelativeStart) {
 			$absoluteStart = ($chunk->getStartOffset() + $chunkRelativeStart);
 
 			$run->hits[] = [
@@ -209,6 +217,30 @@ class ChunkTextMatcher {
 			];
 		}
 	}//end collectHits()
+
+	/**
+	 * The byte offsets of every match of the pattern in a text.
+	 *
+	 * @param string $pattern The compiled pattern.
+	 * @param string $text    The text.
+	 *
+	 * @return list<int> The offsets, in text order; none when nothing matches.
+	 */
+	private function matchOffsets(string $pattern, string $text): array {
+		$matches = [];
+		$count   = preg_match_all(
+			pattern: $pattern,
+			subject: $text,
+			matches: $matches,
+			flags: (PREG_OFFSET_CAPTURE | PREG_SET_ORDER)
+		);
+
+		if ($count === false || $count === 0) {
+			return [];
+		}
+
+		return array_map(static fn (array $match): int => (int)$match[0][1], $matches);
+	}//end matchOffsets()
 
 	/**
 	 * Collapse multiple per-chunk hits at the same absolute position

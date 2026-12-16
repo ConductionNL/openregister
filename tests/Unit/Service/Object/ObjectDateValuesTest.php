@@ -19,6 +19,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\OpenRegister\Service\Object\ObjectDateValues
  * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectDateValuesTest extends TestCase {
 	/**

@@ -9,17 +9,35 @@
 import { renderSubjectLine, subjectLineText } from './useSubjectLine.js'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, key) => vars[key] ?? m),
-	translatePlural: (app, one, many, count) => (count === 1 ? one : many).replace('%n', count),
+	translate: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, key) => vars[key] ?? m),
+	translatePlural: (app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', count),
 }))
 
 describe('subjectLineText', () => {
 	it('reads count, mailbox and the first connection', () => {
-		expect(subjectLineText(1, 'Inbox', [{ schema: 'Case', identifier: '2026-4833' }, { schema: 'Case' }]))
-			.toBe('1 message · Inbox · connected to case #2026-4833')
-		expect(subjectLineText(3, 'Inbox', [{ schema: 'Complaint' }])).toBe('3 messages · Inbox · connected to complaint')
-		expect(subjectLineText(2, '', [])).toBe('2 messages')
-		expect(subjectLineText(0, '', [])).toBe('')
+		expect(
+			subjectLineText({
+				messages: 1,
+				mailbox: 'Inbox',
+				connected: [
+					{ schema: 'Case', identifier: '2026-4833' },
+					{ schema: 'Case' },
+				],
+			}),
+		).toBe('1 message · Inbox · connected to case #2026-4833')
+		expect(
+			subjectLineText({
+				messages: 3,
+				mailbox: 'Inbox',
+				connected: [{ schema: 'Complaint' }],
+			}),
+		).toBe('3 messages · Inbox · connected to complaint')
+		expect(subjectLineText({ messages: 2, mailbox: '', connected: [] })).toBe(
+			'2 messages',
+		)
+		expect(subjectLineText({ messages: 0, mailbox: '', connected: [] })).toBe('')
 	})
 })
 
@@ -34,9 +52,13 @@ describe('renderSubjectLine', () => {
 	it('puts one line under the subject and updates it in place', () => {
 		renderSubjectLine([])
 		renderSubjectLine([{ schema: 'Case', identifier: '2026-4833' }])
-		const lines = document.querySelectorAll('#mail-thread-header-fields > .or-mail-subject-line')
+		const lines = document.querySelectorAll(
+			'#mail-thread-header-fields > .or-mail-subject-line',
+		)
 		expect(lines).toHaveLength(1)
-		expect(lines[0].textContent).toBe('1 message · Inbox · connected to case #2026-4833')
+		expect(lines[0].textContent).toBe(
+			'1 message · Inbox · connected to case #2026-4833',
+		)
 		expect(lines[0].previousElementSibling.tagName).toBe('H2')
 	})
 

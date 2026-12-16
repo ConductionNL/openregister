@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-small-units-golden.json';

@@ -35,6 +35,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class HistoryEntryRedactorRecordTest extends TestCase {
 

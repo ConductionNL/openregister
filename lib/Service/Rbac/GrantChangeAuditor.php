@@ -191,6 +191,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function recordSpecialRight(string $organisationUuid, SpecialRightChange $change): void {
 		$key = 'organisation ' . $organisationUuid . ': ' . OrganisationSpecialRights::GRANT_MANAGE;
 

@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\Schema\LinkedTypesRule
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class LinkedTypesRuleKnownTest extends TestCase {
 

@@ -53,6 +53,7 @@ class PersonLinkEvents implements PersonLinkEventsInterface {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-link-changes-are-events
 	 */
+	#[\Override]
 	public function linked(ContactLinkInterface $link): void {
 		$this->events->dispatchTyped(new PersonLinkedEvent(link: $link));
 	}//end linked()
@@ -79,6 +80,7 @@ class PersonLinkEvents implements PersonLinkEventsInterface {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-link-changes-are-events
 	 */
+	#[\Override]
 	public function unlinked(ContactLinkInterface $link): void {
 		$this->events->dispatchTyped(new PersonUnlinkedEvent(link: $link));
 	}//end unlinked()

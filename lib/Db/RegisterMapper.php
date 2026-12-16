@@ -266,6 +266,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function find(
 		string|int $id,
 		bool $_rbac = true,
@@ -305,6 +306,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
+	#[\Override]
 	public function preloadUnfiltered(array $ids): void {
 		$missing = $this->findCache->idsNotHeldUnfiltered(ids: $ids);
 		if (count($missing) < 2) {
@@ -704,6 +706,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function clearFindCache(int $registerId): void {
 		// Drop every key that points at this register.
 		$this->findCache->forget(entityId: $registerId);
@@ -726,6 +729,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function findAllByIdentifier(string $identifier, int $limit = 100): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -803,6 +807,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
+	#[\Override]
 	public function findMultiple(array $ids, bool $_rbac = true, bool $_multitenancy = true): array {
 		$result = [];
 		foreach ($ids as $id) {
@@ -873,6 +878,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @psalm-return array<Entity&Register>
 	 */
+	#[\Override]
 	public function findMultipleOptimized(array $ids): array {
 		if ($ids === []) {
 			return [];
@@ -917,39 +923,25 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	}//end registersOfChunk()
 
 	/**
-	 * Find all registers, files: with optional extension for statistics
+	 * Find all registers, optionally narrowed by column filters.
 	 *
-	 * @param int|null $limit The limit of the results
-	 * @param int|null $offset The offset of the results
-	 * @param array|null $filters The filters to apply
-	 * @param array|null $searchConditions Array of search conditions
-	 * @param array|null $searchParams Array of search parameters
-	 * @param bool $_rbac Whether to apply RBAC permission checks (default: true)
-	 * @param bool $_multitenancy Whether to apply multi-tenancy filtering (default: true)
+	 * A page, raw search conditions or search parameters go through {@see self::findListed()}.
+	 *
+	 * @param array|null $filters       The column filters to apply.
+	 * @param bool       $_multitenancy Whether to apply multi-tenancy filtering (default: true).
 	 *
 	 * @return Register[]
 	 *
 	 * @psalm-return                                list<\OCA\OpenRegister\Db\Register>
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_rbac is kept for the interface; it never narrowed the list.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag controls the organisation filter.
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
-	public function findAll(
-		int|null $limit = null,
-		int|null $offset = null,
-		array|null $filters = [],
-		array|null $searchConditions = [],
-		array|null $searchParams = [],
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-	): array {
-		// $_rbac does not narrow a register list: registers are filtered by organisation only.
+	#[\Override]
+	public function findAll(array|null $filters=[], bool $_multitenancy=true): array {
 		return $this->findListed(
 			listing: new RegisterListing(
-				query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: ($offset ?? 0), filters: ($filters ?? [])),
-				searchConditions: ($searchConditions ?? []),
-				searchParams: ($searchParams ?? []),
+				query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 0, filters: ($filters ?? [])),
 				multitenancy: $_multitenancy
 			)
 		);
@@ -969,6 +961,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
+	#[\Override]
 	public function findListed(RegisterListing $listing): array {
 		$everyRow   = $listing->asksEveryRow();
 		$remembered = $this->rememberedList(listing: $listing);
@@ -1084,6 +1077,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @throws \Exception If RBAC permission check fails
 	 * @psalm-suppress LessSpecificImplementedReturnType - Register is more specific than Entity
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		// Verify RBAC permission to create registers.
 		$this->verifyRbacPermission(action: 'create', entityType: 'register');
@@ -1326,6 +1320,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return Register The created register
 	 */
+	#[\Override]
 	public function createFromArray(array $object): Register {
 		$register = new Register();
 		$register->hydrate(object: $object);
@@ -1349,6 +1344,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @spec openspec/specs/activity-provider/spec.md#requirement-a-register-save-that-changes-nothing-publishes-nothing
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		// Verify RBAC permission to update registers.
 		$this->verifyRbacPermission(action: 'update', entityType: 'register');
@@ -1400,6 +1396,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return Register The updated register
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $object): Register {
 		// Disable multitenancy filtering for update operations.
 		// When updating by ID, we want to find the register regardless of organisation.
@@ -1431,6 +1428,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return Register The deleted register
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Register {
 		// Verify RBAC permission to delete registers.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'register');
@@ -1489,6 +1487,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
 	 */
+	#[\Override]
 	public function getSchemasOfRegister(Register $register, bool $_rbac = true): array {
 		return $this->findLinkedSchemas(schemaIds: $register->getSchemas(), _rbac: $_rbac);
 	}//end getSchemasOfRegister()
@@ -1506,6 +1505,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
+	#[\Override]
 	public function getSchemasByRegisterId(
 		int $registerId,
 		bool $_rbac = true,
@@ -1561,6 +1561,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return int|null The ID of the first matching register, files: or null if none found.
 	 */
+	#[\Override]
 	public function getFirstRegisterWithSchema(int $schemaId): ?int {
 		$matches = $this->getAllRegisterIdsWithSchema(schemaId: $schemaId);
 		return ($matches[0] ?? null);
@@ -1579,6 +1580,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * @return int[] The IDs of all matching registers (empty when none found).
 	 */
+	#[\Override]
 	public function getAllRegisterIdsWithSchema(int $schemaId): array {
 		if ($this->registersBySchema === null) {
 			$this->registersBySchema = $this->registersBySchemaAcrossRequests();

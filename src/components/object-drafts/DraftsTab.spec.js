@@ -25,18 +25,53 @@ jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => ({
-	NcButton: { name: 'NcButton', props: ['variant', 'disabled'], emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
-	NcEmptyContent: { name: 'NcEmptyContent', props: ['name', 'description'], template: '<div class="empty">{{ name }}</div>' },
+	NcButton: {
+		name: 'NcButton',
+		props: ['variant', 'disabled'],
+		emits: ['click'],
+		template: '<button @click="$emit(\'click\')"><slot /></button>',
+	},
+	NcEmptyContent: {
+		name: 'NcEmptyContent',
+		props: ['name', 'description'],
+		template: '<div class="empty">{{ name }}</div>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => null },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div :class="\'note-\' + type"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div :class="\'note-\' + type"><slot /></div>',
+	},
 }))
-jest.mock('vue-material-design-icons/FileDocumentEditOutline.vue', () => ({ name: 'FileDocumentEditOutline', render: () => null }))
-jest.mock('vue-material-design-icons/OpenInNew.vue', () => ({ name: 'OpenInNew', render: () => null }))
-jest.mock('vue-material-design-icons/Plus.vue', () => ({ name: 'Plus', render: () => null }))
-jest.mock('../../modals/object/DraftEditModal.vue', () => ({ name: 'DraftEditModal', props: ['target', 'draft', 'changes'], render: () => null }))
-jest.mock('../shared/TabErrorState.vue', () => ({ name: 'TabErrorState', props: ['name', 'description'], template: '<div class="failed">{{ name }}|{{ description }}</div>' }))
+jest.mock('vue-material-design-icons/FileDocumentEditOutline.vue', () => ({
+	name: 'FileDocumentEditOutline',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/OpenInNew.vue', () => ({
+	name: 'OpenInNew',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Plus.vue', () => ({
+	name: 'Plus',
+	render: () => null,
+}))
+jest.mock('../../modals/object/DraftEditModal.vue', () => ({
+	name: 'DraftEditModal',
+	props: ['target', 'draft', 'changes'],
+	render: () => null,
+}))
+jest.mock('../shared/TabErrorState.vue', () => ({
+	name: 'TabErrorState',
+	props: ['name', 'description'],
+	template: '<div class="failed">{{ name }}|{{ description }}</div>',
+}))
 
-const DRAFT = { key: 'status-update', name: 'Status update', createdBy: 'medewerker-1', changedFields: ['status'] }
+const DRAFT = {
+	key: 'status-update',
+	name: 'Status update',
+	createdBy: 'medewerker-1',
+	changedFields: ['status'],
+}
 const PUBLISHED = { id: 'v-1', status: 'nieuw' }
 
 /**
@@ -49,7 +84,14 @@ const PUBLISHED = { id: 'v-1', status: 'nieuw' }
 async function mountTab(drafts = [DRAFT], template = null) {
 	api.listDrafts.mockResolvedValue(drafts)
 	api.schemaPreviewUrl.mockResolvedValue(template)
-	const wrapper = mount(DraftsTab, { props: { register: 'zaken', schema: 'vergunning', objectId: 'v-1', published: PUBLISHED } })
+	const wrapper = mount(DraftsTab, {
+		props: {
+			register: 'zaken',
+			schema: 'vergunning',
+			objectId: 'v-1',
+			published: PUBLISHED,
+		},
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -62,7 +104,10 @@ async function mountTab(drafts = [DRAFT], template = null) {
  * @return {object} The button.
  */
 function button(wrapper, label) {
-	return wrapper.findAll('button').filter((b) => b.text() === label).at(0)
+	return wrapper
+		.findAll('button')
+		.filter((b) => b.text() === label)
+		.at(0)
 }
 
 beforeEach(() => {
@@ -73,7 +118,11 @@ beforeEach(() => {
 describe('DraftsTab', () => {
 	it('lists each draft with its key, creator and changed fields, for this object', async () => {
 		const wrapper = await mountTab()
-		expect(api.listDrafts).toHaveBeenCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' })
+		expect(api.listDrafts).toHaveBeenCalledWith({
+			register: 'zaken',
+			schema: 'vergunning',
+			id: 'v-1',
+		})
 		const row = wrapper.find('[data-testid="draft-status-update"]')
 		expect(row.text()).toContain('Status update')
 		expect(row.text()).toContain('status-update')
@@ -85,11 +134,17 @@ describe('DraftsTab', () => {
 		const empty = await mountTab([])
 		expect(empty.find('.empty').text()).toBe('No drafts')
 
-		api.listDrafts.mockRejectedValue({ response: { data: { error: 'Please sign in.' } } })
+		api.listDrafts.mockRejectedValue({
+			response: { data: { error: 'Please sign in.' } },
+		})
 		api.schemaPreviewUrl.mockResolvedValue(null)
-		const failed = mount(DraftsTab, { props: { register: 'zaken', schema: 'vergunning', objectId: 'v-1' } })
+		const failed = mount(DraftsTab, {
+			props: { register: 'zaken', schema: 'vergunning', objectId: 'v-1' },
+		})
 		await flushPromises()
-		expect(failed.find('.failed').text()).toBe('The drafts could not be read|Please sign in.')
+		expect(failed.find('.failed').text()).toBe(
+			'The drafts could not be read|Please sign in.',
+		)
 	})
 
 	it('compares the changed fields against the published version', async () => {
@@ -97,7 +152,10 @@ describe('DraftsTab', () => {
 		const wrapper = await mountTab()
 		await button(wrapper, 'Compare').trigger('click')
 		await flushPromises()
-		expect(api.readDraft).toHaveBeenCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, 'status-update')
+		expect(api.readDraft).toHaveBeenCalledWith(
+			{ register: 'zaken', schema: 'vergunning', id: 'v-1' },
+			'status-update',
+		)
 		const cells = wrapper.findAll('tbody td').map((td) => td.text())
 		expect(cells).toEqual(['status', 'nieuw', 'in_behandeling'])
 
@@ -110,19 +168,33 @@ describe('DraftsTab', () => {
 		const wrapper = await mountTab()
 		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
 		await flushPromises()
-		expect(api.promoteDraft).toHaveBeenCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, 'status-update', false)
-		expect(wrapper.find('[data-testid="draft-status-update"]').exists()).toBe(false)
-		expect(wrapper.emitted('promoted')).toEqual([[{ id: 'v-1', status: 'in_behandeling' }]])
+		expect(api.promoteDraft).toHaveBeenCalledWith(
+			{ register: 'zaken', schema: 'vergunning', id: 'v-1' },
+			{ key: 'status-update', force: false },
+		)
+		expect(wrapper.find('[data-testid="draft-status-update"]').exists()).toBe(
+			false,
+		)
+		expect(wrapper.emitted('promoted')).toEqual([
+			[{ id: 'v-1', status: 'in_behandeling' }],
+		])
 	})
 
 	it('lists the conflicting fields of a refused promotion and offers force only to an administrator', async () => {
-		api.promoteDraft.mockRejectedValue({ response: { status: 409, data: { conflicts: [{ field: 'status', draft: 'a', live: 'b' }] } } })
+		api.promoteDraft.mockRejectedValue({
+			response: {
+				status: 409,
+				data: { conflicts: [{ field: 'status', draft: 'a', live: 'b' }] },
+			},
+		})
 		const wrapper = await mountTab()
 		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
 		await flushPromises()
 		expect(wrapper.find('.note-error').text()).toContain('status')
 		expect(button(wrapper, 'Promote anyway')).toBeUndefined()
-		expect(wrapper.find('[data-testid="draft-status-update"]').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="draft-status-update"]').exists()).toBe(
+			true,
+		)
 		expect(wrapper.emitted('promoted')).toBeUndefined()
 
 		getCurrentUser.mockReturnValue({ uid: 'admin', isAdmin: true })
@@ -132,11 +204,16 @@ describe('DraftsTab', () => {
 		api.promoteDraft.mockResolvedValue({ id: 'v-1' })
 		await button(admin, 'Promote anyway').trigger('click')
 		await flushPromises()
-		expect(api.promoteDraft).toHaveBeenLastCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, 'status-update', true)
-		expect(admin.find('[data-testid="draft-status-update"]').exists()).toBe(false)
+		expect(api.promoteDraft).toHaveBeenLastCalledWith(
+			{ register: 'zaken', schema: 'vergunning', id: 'v-1' },
+			{ key: 'status-update', force: true },
+		)
+		expect(admin.find('[data-testid="draft-status-update"]').exists()).toBe(
+			false,
+		)
 	})
 
-	it('keeps a conflict out of the draft\'s failure and frees the draft again', async () => {
+	it("keeps a conflict out of the draft's failure and frees the draft again", async () => {
 		api.promoteDraft.mockRejectedValue({ response: { status: 409, data: {} } })
 		const wrapper = await mountTab()
 		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
@@ -146,7 +223,7 @@ describe('DraftsTab', () => {
 		expect(wrapper.vm.busy).toBe('')
 	})
 
-	it('falls back to the error\'s own message, then to none', async () => {
+	it("falls back to the error's own message, then to none", async () => {
 		api.promoteDraft.mockRejectedValue(new Error('Network down'))
 		const wrapper = await mountTab()
 		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
@@ -161,7 +238,9 @@ describe('DraftsTab', () => {
 	})
 
 	it('shows the server message of another refusal on the draft', async () => {
-		api.promoteDraft.mockRejectedValue({ response: { status: 403, data: { error: 'Forbidden.' } } })
+		api.promoteDraft.mockRejectedValue({
+			response: { status: 403, data: { error: 'Forbidden.' } },
+		})
 		const wrapper = await mountTab()
 		await wrapper.find('[data-testid="draft-promote"]').trigger('click')
 		await flushPromises()
@@ -173,12 +252,19 @@ describe('DraftsTab', () => {
 		const wrapper = await mountTab()
 		await button(wrapper, 'Discard').trigger('click')
 		expect(api.discardDraft).not.toHaveBeenCalled()
-		expect(wrapper.find('.note-warning').text()).toContain('The published object stays as it is.')
+		expect(wrapper.find('.note-warning').text()).toContain(
+			'The published object stays as it is.',
+		)
 
 		await wrapper.find('[data-testid="draft-discard-confirm"]').trigger('click')
 		await flushPromises()
-		expect(api.discardDraft).toHaveBeenCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, 'status-update')
-		expect(wrapper.find('[data-testid="draft-status-update"]').exists()).toBe(false)
+		expect(api.discardDraft).toHaveBeenCalledWith(
+			{ register: 'zaken', schema: 'vergunning', id: 'v-1' },
+			'status-update',
+		)
+		expect(wrapper.find('[data-testid="draft-status-update"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('offers Preview only when the schema declares previewUrl, and opens the filled URL with its token', async () => {
@@ -186,17 +272,34 @@ describe('DraftsTab', () => {
 		expect(without.find('[data-testid="draft-preview"]').exists()).toBe(false)
 
 		const open = jest.spyOn(window, 'open').mockImplementation(() => null)
-		api.previewDraft.mockResolvedValue({ previewUrl: 'https://www.voorbeeld.nl/preview/v-1?versie=status-update&token=abc' })
-		const wrapper = await mountTab([DRAFT], 'https://www.voorbeeld.nl/preview/{uuid}?versie={version}&token={token}')
+		api.previewDraft.mockResolvedValue({
+			previewUrl:
+				'https://www.voorbeeld.nl/preview/v-1?versie=status-update&token=abc',
+		})
+		const wrapper = await mountTab(
+			[DRAFT],
+			'https://www.voorbeeld.nl/preview/{uuid}?versie={version}&token={token}',
+		)
 		await wrapper.find('[data-testid="draft-preview"]').trigger('click')
 		await flushPromises()
-		expect(api.previewDraft).toHaveBeenCalledWith({ register: 'zaken', schema: 'vergunning', id: 'v-1' }, 'status-update')
-		expect(open).toHaveBeenCalledWith('https://www.voorbeeld.nl/preview/v-1?versie=status-update&token=abc', '_blank', 'noopener')
+		expect(api.previewDraft).toHaveBeenCalledWith(
+			{ register: 'zaken', schema: 'vergunning', id: 'v-1' },
+			'status-update',
+		)
+		expect(open).toHaveBeenCalledWith(
+			'https://www.voorbeeld.nl/preview/v-1?versie=status-update&token=abc',
+			'_blank',
+			'noopener',
+		)
 		open.mockRestore()
 	})
 
-	it('opens the editor with the draft\'s current changes, or empty for a new draft', async () => {
-		api.readDraft.mockResolvedValue({ id: 'v-1', status: 'in_behandeling', title: 'Vergunning' })
+	it("opens the editor with the draft's current changes, or empty for a new draft", async () => {
+		api.readDraft.mockResolvedValue({
+			id: 'v-1',
+			status: 'in_behandeling',
+			title: 'Vergunning',
+		})
 		const wrapper = await mountTab()
 		await button(wrapper, 'Edit').trigger('click')
 		await flushPromises()
@@ -208,6 +311,8 @@ describe('DraftsTab', () => {
 		await flushPromises()
 		await wrapper.find('[data-testid="draft-new"]').trigger('click')
 		await flushPromises()
-		expect(wrapper.findComponent({ name: 'DraftEditModal' }).props('draft')).toBeNull()
+		expect(
+			wrapper.findComponent({ name: 'DraftEditModal' }).props('draft'),
+		).toBeNull()
 	})
 })

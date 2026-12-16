@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Rbac\ProcessRevealAudit;
 use OCA\OpenRegister\Service\Rbac\PropertyReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
-use OCA\OpenRegister\Service\Rbac\RevealingProcess;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;

@@ -116,6 +116,7 @@ class FlowTriggerValidator implements FlowTriggerValidatorInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function validate(Flow $flow): void {
 		// `getNodes()` is declared `array|null`, so the null-coalesce already
 		// guarantees an array — an is_array() guard here is dead by construction

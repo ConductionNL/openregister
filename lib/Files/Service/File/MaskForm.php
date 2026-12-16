@@ -129,25 +129,55 @@ final class MaskForm {
 		$forms = [];
 		foreach ($maskForms as $entityType => $entry) {
 			$entityType = strtoupper(trim((string) $entityType));
-			if ($entityType === '') {
-				continue;
-			}
-
-			if (is_string($entry) === true && preg_match('/^(first|last)\s*(\d+)$/', trim($entry), $match) === 1) {
-				$entry = ['form' => $match[1], 'n' => (int) $match[2]];
-			} else if (is_string($entry) === true) {
-				$entry = ['form' => trim($entry)];
-			}
-
-			try {
-				$forms[$entityType] = self::normaliseEntry(entityType: $entityType, entry: $entry);
-			} catch (UnknownMaskFormException) {
-				continue;
+			$form = self::profileForm(entityType: $entityType, entry: $entry);
+			if ($form !== null) {
+				$forms[$entityType] = $form;
 			}
 		}
 
 		return $forms;
 	}//end fromProfile()
+
+	/**
+	 * One profile entry in the setting's shape, or null when the entity type
+	 * is blank or the form is unknown.
+	 *
+	 * @param string $entityType The entity type, upper-cased and trimmed.
+	 * @param mixed  $entry      The entry as the profile writes it.
+	 *
+	 * @return array{form: string, n?: int}|null The entry, or null.
+	 */
+	private static function profileForm(string $entityType, mixed $entry): ?array {
+		if ($entityType === '') {
+			return null;
+		}
+
+		try {
+			return self::normaliseEntry(entityType: $entityType, entry: self::profileEntry(entry: $entry));
+		} catch (UnknownMaskFormException) {
+			return null;
+		}
+	}//end profileForm()
+
+	/**
+	 * A profile's shorthand entry (`last4`, `email-local`) as a setting entry;
+	 * anything that is not a string is passed on unchanged.
+	 *
+	 * @param mixed $entry The entry as the profile writes it.
+	 *
+	 * @return mixed The entry in the setting's shape.
+	 */
+	private static function profileEntry(mixed $entry): mixed {
+		if (is_string($entry) === false) {
+			return $entry;
+		}
+
+		if (preg_match('/^(first|last)\s*(\d+)$/', trim($entry), $match) === 1) {
+			return ['form' => $match[1], 'n' => (int) $match[2]];
+		}
+
+		return ['form' => trim($entry)];
+	}//end profileEntry()
 
 	/**
 	 * One entry of the setting, checked.
@@ -160,6 +190,25 @@ final class MaskForm {
 	 * @throws UnknownMaskFormException When the form is unknown or n is below 1.
 	 */
 	private static function normaliseEntry(string $entityType, mixed $entry): array {
+		$form = self::knownForm(entityType: $entityType, entry: $entry);
+		if ($form !== self::FIRST && $form !== self::LAST) {
+			return ['form' => $form];
+		}
+
+		return ['form' => $form, 'n' => self::keepCount(entityType: $entityType, entry: $entry)];
+	}//end normaliseEntry()
+
+	/**
+	 * The entry's form, checked against the known forms.
+	 *
+	 * @param string $entityType The entity type the entry is for.
+	 * @param mixed  $entry      The submitted entry.
+	 *
+	 * @return string The form.
+	 *
+	 * @throws UnknownMaskFormException When the form is unknown.
+	 */
+	private static function knownForm(string $entityType, mixed $entry): string {
 		$form = null;
 		if (is_array($entry) === true) {
 			$form = ($entry['form'] ?? null);
@@ -169,17 +218,27 @@ final class MaskForm {
 			throw new UnknownMaskFormException(message: 'anonymisation.maskForms.'.$entityType.' names an unknown mask form.');
 		}
 
-		if ($form !== self::FIRST && $form !== self::LAST) {
-			return ['form' => $form];
-		}
+		return $form;
+	}//end knownForm()
 
+	/**
+	 * The n of a `first` or `last` entry: a whole number of at least 1.
+	 *
+	 * @param string $entityType The entity type the entry is for.
+	 * @param array  $entry      The submitted entry.
+	 *
+	 * @return int How many characters stay visible.
+	 *
+	 * @throws UnknownMaskFormException When n is missing, not whole or below 1.
+	 */
+	private static function keepCount(string $entityType, array $entry): int {
 		$keep = self::wholeNumber(value: ($entry['n'] ?? null));
 		if ($keep === null || $keep < 1) {
 			throw new UnknownMaskFormException(message: 'anonymisation.maskForms.'.$entityType.' needs a whole number n of at least 1.');
 		}
 
-		return ['form' => $form, 'n' => $keep];
-	}//end normaliseEntry()
+		return $keep;
+	}//end keepCount()
 
 	/**
 	 * An integer, or a string of digits as an integer; null for anything else.
@@ -219,14 +278,29 @@ final class MaskForm {
 			return null;
 		}
 
+		return self::masked(value: $value, form: $form);
+	}//end apply()
+
+	/**
+	 * The value masked with the entry's form, or null when the form is the
+	 * placeholder or does not fit the value.
+	 *
+	 * @param string                    $value The detected value, trimmed and not empty.
+	 * @param array{form?: mixed, n?: mixed} $form  The entry for the value's entity type.
+	 *
+	 * @return string|null The masked value, or null.
+	 */
+	private static function masked(string $value, array $form): ?string {
+		$keep = (int) ($form['n'] ?? 0);
+
 		return match ($form['form'] ?? null) {
-			self::FIRST => self::keep(value: $value, keep: (int) ($form['n'] ?? 0), fromStart: true),
-			self::LAST => self::keep(value: $value, keep: (int) ($form['n'] ?? 0), fromStart: false),
+			self::FIRST => self::keep(value: $value, keep: $keep, fromStart: true),
+			self::LAST => self::keep(value: $value, keep: $keep, fromStart: false),
 			self::EMAIL_LOCAL => self::maskEmailLocal(value: $value),
 			self::GENERALISE => self::generalise(value: $value),
 			default => null,
 		};
-	}//end apply()
+	}//end masked()
 
 	/**
 	 * Keep n characters at the start or the end, mask the rest.

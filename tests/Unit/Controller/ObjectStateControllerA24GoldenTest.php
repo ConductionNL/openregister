@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\Object\ObjectStateRequest
  * @uses \OCA\OpenRegister\Exception\ArchiveNotOfferedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectStateControllerA24GoldenTest extends TestCase {
 

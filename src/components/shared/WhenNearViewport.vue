@@ -13,9 +13,10 @@
  * @return {void}
  */
 function afterPageSettles(then) {
-	const whenIdle = () => (typeof window.requestIdleCallback === 'function'
-		? window.requestIdleCallback(then, { timeout: 1000 })
-		: setTimeout(then, 200))
+	const whenIdle = () =>
+		typeof window.requestIdleCallback === 'function'
+			? window.requestIdleCallback(then, { timeout: 1000 })
+			: setTimeout(then, 200)
 	if (document.readyState === 'complete') {
 		whenIdle()
 	} else {
@@ -90,12 +91,15 @@ export default {
 			if (this.unmounted) {
 				return
 			}
-			this.observer = new IntersectionObserver((entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) {
-					this.shown = true
-					this.stopWatching()
-				}
-			}, { rootMargin: this.margin })
+			this.observer = new IntersectionObserver(
+				(entries) => {
+					if (entries.some((entry) => entry.isIntersecting)) {
+						this.shown = true
+						this.stopWatching()
+					}
+				},
+				{ rootMargin: this.margin },
+			)
 			this.observer.observe(this.$el)
 		},
 

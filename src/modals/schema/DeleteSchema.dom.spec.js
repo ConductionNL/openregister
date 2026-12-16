@@ -11,21 +11,47 @@ import { mount } from '@vue/test-utils'
  */
 import DeleteSchema from './DeleteSchema.vue'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)), t: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)) }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s, vars = {}) =>
+		s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	t: (app, s, vars = {}) =>
+		s.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+}))
 jest.mock('../shared/ConfirmDialogFrame.vue', () => {
 	const { h } = jest.requireActual('vue')
 	return {
 		__esModule: true,
 		default: {
 			name: 'ConfirmDialogFrame',
-			props: ['name', 'success', 'error', 'loading', 'showConfirm', 'confirmDisabled', 'closeLabel', 'confirmLabel'],
+			props: [
+				'name',
+				'success',
+				'error',
+				'loading',
+				'showConfirm',
+				'confirmDisabled',
+				'closeLabel',
+				'confirmLabel',
+			],
 			emits: ['cancel', 'confirm'],
 			render() {
 				return h('div', { class: 'frame' }, [
 					this.$slots.default?.(),
-					h('button', { class: 'cancel', onClick: () => this.$emit('cancel') }, this.closeLabel),
+					h(
+						'button',
+						{ class: 'cancel', onClick: () => this.$emit('cancel') },
+						this.closeLabel,
+					),
 					this.showConfirm
-						? h('button', { class: 'confirm', disabled: this.confirmDisabled, onClick: () => this.$emit('confirm') }, this.confirmLabel)
+						? h(
+								'button',
+								{
+									class: 'confirm',
+									disabled: this.confirmDisabled,
+									onClick: () => this.$emit('confirm'),
+								},
+								this.confirmLabel,
+							)
 						: null,
 				])
 			},
@@ -34,9 +60,18 @@ jest.mock('../shared/ConfirmDialogFrame.vue', () => {
 })
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { dialog: 'deleteSchema', setDialog: jest.fn() },
-	objectStore: { currentType: 'object', getCollection: jest.fn(() => []), setFilters: jest.fn(), refreshObjectList: jest.fn() },
+	objectStore: {
+		currentType: 'object',
+		getCollection: jest.fn(() => []),
+		setFilters: jest.fn(),
+		refreshObjectList: jest.fn(),
+	},
 	registerStore: { registerList: [], refreshRegisterList: jest.fn() },
-	schemaStore: { schemaItem: { id: 7, title: 'Person' }, getSchemaStats: jest.fn(), deleteSchema: jest.fn() },
+	schemaStore: {
+		schemaItem: { id: 7, title: 'Person' },
+		getSchemaStats: jest.fn(),
+		deleteSchema: jest.fn(),
+	},
 }))
 
 const { navigationStore, schemaStore } = jest.requireMock('../../store/store.js')
@@ -67,15 +102,22 @@ describe('DeleteSchema as it renders', () => {
 	it('asks before deleting an empty schema, by its title', () => {
 		const wrapper = mountDialog()
 
-		expect(wrapper.text()).toContain('Are you sure you want to permanently delete Person?')
+		expect(wrapper.text()).toContain(
+			'Are you sure you want to permanently delete Person?',
+		)
 		expect(wrapper.find('.cancel').text()).toBe('Cancel')
 		expect(wrapper.find('.confirm').attributes('disabled')).toBeUndefined()
 	})
 
 	it('refuses a schema holding several objects and names their register', () => {
-		const wrapper = mountDialog({ objects: [{ id: 1 }, { id: 2 }], registerName: 'People' })
+		const wrapper = mountDialog({
+			objects: [{ id: 1 }, { id: 2 }],
+			registerName: 'People',
+		})
 
-		expect(wrapper.text()).toContain('while register People still holds its objects')
+		expect(wrapper.text()).toContain(
+			'while register People still holds its objects',
+		)
 		expect(wrapper.text()).toContain('Objects: 2')
 		expect(wrapper.text()).not.toContain('permanently delete')
 		expect(wrapper.find('.confirm').attributes('disabled')).toBeDefined()
@@ -109,6 +151,9 @@ describe('DeleteSchema as it renders', () => {
 
 		await wrapper.find('.confirm').trigger('click')
 
-		expect(schemaStore.deleteSchema).toHaveBeenCalledWith({ id: 7, title: 'Person' })
+		expect(schemaStore.deleteSchema).toHaveBeenCalledWith({
+			id: 7,
+			title: 'Person',
+		})
 	})
 })

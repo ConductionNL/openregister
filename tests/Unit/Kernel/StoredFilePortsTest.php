@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\FileReaderInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\FileWriterInterface;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 

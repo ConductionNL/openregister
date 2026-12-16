@@ -115,7 +115,7 @@ final class McpScope {
 		// VALUES into a fresh list, dropping every key; the schema then
 		// granted `read` to nobody at all. `roles` has exactly the same
 		// shape and was losing its role names the same way.
-		if (in_array($key, PermissionCatalogueInterface::CONTROL_KEYS, true) === true) {
+		if (in_array($key, PermissionVocabularyInterface::CONTROL_KEYS, true) === true) {
 			return $rules;
 		}
 

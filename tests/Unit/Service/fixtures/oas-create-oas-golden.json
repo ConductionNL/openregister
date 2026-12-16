@@ -2457,7 +2457,8 @@
                                                         "results": {
                                                             "type": "array",
                                                             "items": {
-                                                                "$ref": "#/components/schemas/UnknownSchema"
+                                                                "type": "string",
+                                                                "description": "Reference to UnknownSchema"
                                                             }
                                                         }
                                                     }
@@ -2564,7 +2565,8 @@
                             "content": {
                                 "application/json": {
                                     "schema": {
-                                        "$ref": "#/components/schemas/UnknownSchema"
+                                        "type": "string",
+                                        "description": "Reference to UnknownSchema"
                                     }
                                 }
                             }
@@ -2575,7 +2577,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/UnknownSchema"
+                                            "type": "string",
+                                            "description": "Reference to UnknownSchema"
                                         }
                                     }
                                 }
@@ -2669,7 +2672,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/UnknownSchema"
+                                            "type": "string",
+                                            "description": "Reference to UnknownSchema"
                                         }
                                     },
                                     "application/ld+json": {
@@ -2779,7 +2783,8 @@
                             "content": {
                                 "application/json": {
                                     "schema": {
-                                        "$ref": "#/components/schemas/UnknownSchema"
+                                        "type": "string",
+                                        "description": "Reference to UnknownSchema"
                                     }
                                 }
                             }
@@ -2790,7 +2795,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/UnknownSchema"
+                                            "type": "string",
+                                            "description": "Reference to UnknownSchema"
                                         }
                                     }
                                 }
@@ -2897,7 +2903,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/UnknownSchema"
+                                            "type": "string",
+                                            "description": "Reference to UnknownSchema"
                                         }
                                     }
                                 }
@@ -3083,6 +3090,12 @@
                 "severity": "error"
             },
             {
+                "path": "paths./objects/klanten/untitled.post.requestBody.$ref",
+                "message": "Dangling $ref to \"#/components/schemas/UnknownSchema\"; substituted with type=string.",
+                "code": "dangling_ref",
+                "severity": "error"
+            },
+            {
                 "path": "paths./objects/klanten/untitled.post.responses.201.$ref",
                 "message": "Dangling $ref to \"#/components/schemas/UnknownSchema\"; substituted with type=string.",
                 "code": "dangling_ref",
@@ -3090,6 +3103,12 @@
             },
             {
                 "path": "paths./objects/klanten/untitled/{id}.get.responses.200.$ref",
+                "message": "Dangling $ref to \"#/components/schemas/UnknownSchema\"; substituted with type=string.",
+                "code": "dangling_ref",
+                "severity": "error"
+            },
+            {
+                "path": "paths./objects/klanten/untitled/{id}.put.requestBody.$ref",
                 "message": "Dangling $ref to \"#/components/schemas/UnknownSchema\"; substituted with type=string.",
                 "code": "dangling_ref",
                 "severity": "error"
@@ -6660,7 +6679,8 @@
                                                         "results": {
                                                             "type": "array",
                                                             "items": {
-                                                                "$ref": "#/components/schemas/UnknownSchema"
+                                                                "type": "string",
+                                                                "description": "Reference to UnknownSchema"
                                                             }
                                                         }
                                                     }
@@ -6767,7 +6787,8 @@
                             "content": {
                                 "application/json": {
                                     "schema": {
-                                        "$ref": "#/components/schemas/UnknownSchema"
+                                        "type": "string",
+                                        "description": "Reference to UnknownSchema"
                                     }
                                 }
                             }
@@ -6778,7 +6799,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/UnknownSchema"
+                                            "type": "string",
+                                            "description": "Reference to UnknownSchema"
                                         }
                                     }
                                 }
@@ -6872,7 +6894,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/UnknownSchema"
+                                            "type": "string",
+                                            "description": "Reference to UnknownSchema"
                                         }
                                     },
                                     "application/ld+json": {
@@ -6982,7 +7005,8 @@
                             "content": {
                                 "application/json": {
                                     "schema": {
-                                        "$ref": "#/components/schemas/UnknownSchema"
+                                        "type": "string",
+                                        "description": "Reference to UnknownSchema"
                                     }
                                 }
                             }
@@ -6993,7 +7017,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/UnknownSchema"
+                                            "type": "string",
+                                            "description": "Reference to UnknownSchema"
                                         }
                                     }
                                 }
@@ -7100,7 +7125,8 @@
                                 "content": {
                                     "application/json": {
                                         "schema": {
-                                            "$ref": "#/components/schemas/UnknownSchema"
+                                            "type": "string",
+                                            "description": "Reference to UnknownSchema"
                                         }
                                     }
                                 }
@@ -7286,6 +7312,12 @@
                 "severity": "error"
             },
             {
+                "path": "paths./objects/klanten/untitled.post.requestBody.$ref",
+                "message": "Dangling $ref to \"#/components/schemas/UnknownSchema\"; substituted with type=string.",
+                "code": "dangling_ref",
+                "severity": "error"
+            },
+            {
                 "path": "paths./objects/klanten/untitled.post.responses.201.$ref",
                 "message": "Dangling $ref to \"#/components/schemas/UnknownSchema\"; substituted with type=string.",
                 "code": "dangling_ref",
@@ -7293,6 +7325,12 @@
             },
             {
                 "path": "paths./objects/klanten/untitled/{id}.get.responses.200.$ref",
+                "message": "Dangling $ref to \"#/components/schemas/UnknownSchema\"; substituted with type=string.",
+                "code": "dangling_ref",
+                "severity": "error"
+            },
+            {
+                "path": "paths./objects/klanten/untitled/{id}.put.requestBody.$ref",
                 "message": "Dangling $ref to \"#/components/schemas/UnknownSchema\"; substituted with type=string.",
                 "code": "dangling_ref",
                 "severity": "error"

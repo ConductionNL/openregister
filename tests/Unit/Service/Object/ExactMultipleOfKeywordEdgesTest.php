@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * The edges of isMultipleOf().
  *
  * @covers \OCA\OpenRegister\Service\Object\ExactMultipleOfKeyword
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExactMultipleOfKeywordEdgesTest extends TestCase {
 

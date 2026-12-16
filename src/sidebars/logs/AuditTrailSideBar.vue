@@ -119,11 +119,7 @@ import {
 /**
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
  */
-import {
-	NcAppSidebar,
-	NcCheckboxRadioSwitch,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcAppSidebar, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
@@ -299,9 +295,10 @@ export default {
 		 * @return {string} The label
 		 */
 		entriesLabel(count) {
-			return n('openregister', '{count} entry', '{count} entries', count, { count })
+			return n('openregister', '{count} entry', '{count} entries', count, {
+				count,
+			})
 		},
-
 
 		/**
 		 * Handle object filter change with debouncing
@@ -328,7 +325,6 @@ export default {
 		applyFilters() {
 			this.updateRouteQueryFromState()
 		},
-
 
 		/**
 		 * Update changes filter

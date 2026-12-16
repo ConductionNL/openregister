@@ -79,6 +79,42 @@ final class FormBodyValidator {
 	private const MAX_ERRORS = 1000;
 
 	/**
+	 * The manifest around the one form page, without its `$schema` and pages.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const MANIFEST_SHELL = ['version' => '2.0.0', 'menu' => []];
+
+	/**
+	 * The form page, without its config.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FORM_PAGE = ['id' => 'form', 'route' => '/form', 'type' => 'form', 'title' => 'Form'];
+
+	/**
+	 * Ajv's message per keyword: a sprintf template and the error argument it takes (null: none).
+	 *
+	 * @var array<string, array{0: string, 1: ?string}>
+	 */
+	private const AJV_MESSAGES = [
+		'additionalProperties' => ['must NOT have additional properties', null],
+		'minItems'             => ['must NOT have fewer than %s items', 'min'],
+		'maxItems'             => ['must NOT have more than %s items', 'max'],
+		'minLength'            => ['must NOT have fewer than %s characters', 'min'],
+		'maxLength'            => ['must NOT have more than %s characters', 'max'],
+		'minimum'              => ['must be >= %s', 'min'],
+		'maximum'              => ['must be <= %s', 'max'],
+		'enum'                 => ['must be equal to one of the allowed values', null],
+		'const'                => ['must be equal to constant', null],
+		'pattern'              => ['must match pattern "%s"', 'pattern'],
+		'format'               => ['must match format "%s"', 'format'],
+		'not'                  => ['must NOT be valid', null],
+		'oneOf'                => ['must match exactly one schema in oneOf', null],
+		'uniqueItems'          => ['must NOT have duplicate items', null],
+	];
+
+	/**
 	 * The validator, built on first use.
 	 *
 	 * @var Validator|null
@@ -113,20 +149,33 @@ final class FormBodyValidator {
 
 		$findings = [];
 		foreach (self::leavesOf(error: $error) as $leaf) {
-			$path = self::ajvPath(path: $leaf->data()->fullPath());
-			if (str_starts_with($path, self::PAGE_PATH) === false) {
-				continue;
-			}
-
-			$path = substr($path, strlen(self::PAGE_PATH));
-			foreach (self::ajvMessages(error: $leaf) as $message) {
-				$key = $path . "\n" . $message;
-				$findings[$key] = ['path' => $path, 'keyword' => $leaf->keyword(), 'message' => $path . ': ' . $message];
-			}
+			$findings = array_merge($findings, self::leafFindings(leaf: $leaf));
 		}
 
 		return array_values($findings);
 	}//end validate()
+
+	/**
+	 * The findings of one failing leaf rule under the form page, keyed by path and message.
+	 *
+	 * @param ValidationError $leaf The leaf.
+	 *
+	 * @return array<string, array{path: string, keyword: string, message: string}> The findings; empty outside the page.
+	 */
+	private static function leafFindings(ValidationError $leaf): array {
+		$path = self::ajvPath(path: $leaf->data()->fullPath());
+		if (str_starts_with($path, self::PAGE_PATH) === false) {
+			return [];
+		}
+
+		$path     = substr($path, strlen(self::PAGE_PATH));
+		$findings = [];
+		foreach (self::ajvMessages(error: $leaf) as $message) {
+			$findings[$path . "\n" . $message] = ['path' => $path, 'keyword' => $leaf->keyword(), 'message' => $path . ': ' . $message];
+		}
+
+		return $findings;
+	}//end leafFindings()
 
 	/**
 	 * The minimal manifest whose one form page carries the config.
@@ -139,16 +188,8 @@ final class FormBodyValidator {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	public static function manifestFor(array|stdClass $config, string $schemaId): stdClass {
-		$manifest = json_decode(
-			(string)json_encode(
-				[
-					'$schema' => $schemaId,
-					'version' => '2.0.0',
-					'menu' => [],
-					'pages' => [['id' => 'form', 'route' => '/form', 'type' => 'form', 'title' => 'Form', 'config' => $config]],
-				]
-			)
-		);
+		$shell    = ['$schema' => $schemaId] + self::MANIFEST_SHELL + ['pages' => [self::FORM_PAGE + ['config' => $config]]];
+		$manifest = json_decode((string)json_encode($shell));
 		if (is_array($config) === true && $config === []) {
 			$manifest->pages[0]->config = new stdClass();
 		}
@@ -168,6 +209,24 @@ final class FormBodyValidator {
 			return $this->validator;
 		}
 
+		$schema    = self::vendoredSchema();
+		$validator = new Validator(null, self::MAX_ERRORS, false);
+		$validator->setParser(new AllErrorsSchemaParser());
+		$validator->resolver()->registerRaw($schema, $schema->{'$id'});
+		$this->schemaId  = $schema->{'$id'};
+		$this->validator = $validator;
+
+		return $validator;
+	}//end validator()
+
+	/**
+	 * The vendored manifest schema, decoded.
+	 *
+	 * @return stdClass The schema, with a string `$id`.
+	 *
+	 * @throws RuntimeException When the vendored schema is missing or unreadable.
+	 */
+	private static function vendoredSchema(): stdClass {
 		$raw = false;
 		if (is_readable(self::SCHEMA_FILE) === true) {
 			$raw = file_get_contents(self::SCHEMA_FILE);
@@ -178,14 +237,8 @@ final class FormBodyValidator {
 			throw new RuntimeException('The manifest schema is missing; run scripts/sync-manifest-schema.sh.');
 		}
 
-		$validator = new Validator(null, self::MAX_ERRORS, false);
-		$validator->setParser(new AllErrorsSchemaParser());
-		$validator->resolver()->registerRaw($schema, $schema->{'$id'});
-		$this->schemaId  = $schema->{'$id'};
-		$this->validator = $validator;
-
-		return $validator;
-	}//end validator()
+		return $schema;
+	}//end vendoredSchema()
 
 	/**
 	 * The failing leaf rules under an error: the errors without sub-errors.
@@ -242,25 +295,37 @@ final class FormBodyValidator {
 	 * @return list<string> The messages.
 	 */
 	private static function ajvMessages(ValidationError $error): array {
-		$args = $error->args();
-		return match ($error->keyword()) {
-			'required' => array_map(static fn ($name): string => "must have required property '" . (string)$name . "'", (array)($args['missing'] ?? [])),
-			'additionalProperties' => ['must NOT have additional properties'],
-			'type' => ['must be ' . implode(',', (array)($args['expected'] ?? []))],
-			'minItems' => ['must NOT have fewer than ' . (string)($args['min'] ?? '') . ' items'],
-			'maxItems' => ['must NOT have more than ' . (string)($args['max'] ?? '') . ' items'],
-			'minLength' => ['must NOT have fewer than ' . (string)($args['min'] ?? '') . ' characters'],
-			'maxLength' => ['must NOT have more than ' . (string)($args['max'] ?? '') . ' characters'],
-			'minimum' => ['must be >= ' . (string)($args['min'] ?? '')],
-			'maximum' => ['must be <= ' . (string)($args['max'] ?? '')],
-			'enum' => ['must be equal to one of the allowed values'],
-			'const' => ['must be equal to constant'],
-			'pattern' => ['must match pattern "' . (string)($args['pattern'] ?? '') . '"'],
-			'format' => ['must match format "' . (string)($args['format'] ?? '') . '"'],
-			'not' => ['must NOT be valid'],
-			'oneOf' => ['must match exactly one schema in oneOf'],
-			'uniqueItems' => ['must NOT have duplicate items'],
-			default => ['must pass "' . $error->keyword() . '" keyword validation'],
-		};
+		$keyword = $error->keyword();
+		if (isset(self::AJV_MESSAGES[$keyword]) === false) {
+			return self::listedOrDefaultMessages(keyword: $keyword, args: $error->args());
+		}
+
+		[$template, $arg] = self::AJV_MESSAGES[$keyword];
+		if ($arg === null) {
+			return [$template];
+		}
+
+		return [sprintf($template, (string)($error->args()[$arg] ?? ''))];
 	}//end ajvMessages()
+
+	/**
+	 * The messages of a keyword without a fixed template: one per missing property, the expected
+	 * types joined, or Ajv's generic message.
+	 *
+	 * @param string               $keyword The failing keyword.
+	 * @param array<string, mixed> $args    The error's arguments.
+	 *
+	 * @return list<string> The messages.
+	 */
+	private static function listedOrDefaultMessages(string $keyword, array $args): array {
+		if ($keyword === 'required') {
+			return array_map(static fn ($name): string => "must have required property '" . (string)$name . "'", (array)($args['missing'] ?? []));
+		}
+
+		if ($keyword === 'type') {
+			return ['must be ' . implode(',', (array)($args['expected'] ?? []))];
+		}
+
+		return ['must pass "' . $keyword . '" keyword validation'];
+	}//end listedOrDefaultMessages()
 }//end class

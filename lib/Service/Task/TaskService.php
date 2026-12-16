@@ -99,6 +99,34 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	private const SEQUENCE_FIELDS = ['sequenceUuid', 'sequencePosition', 'legacyStepId'];
 
 	/**
+	 * Refuses a self-decision on a sequence position; null enforces no sequence policy.
+	 *
+	 * @var TaskSequenceDecisionGuard|null
+	 */
+	private readonly ?TaskSequenceDecisionGuard $sequenceGuard;
+
+	/**
+	 * Refuses a CREATE on an unreadable subject; null uses a guard that refuses every named subject.
+	 *
+	 * @var TaskSubjectAccessGuard|null
+	 */
+	private readonly ?TaskSubjectAccessGuard $subjects;
+
+	/**
+	 * Refuses a delegation without mandate; null uses a guard without collaborators.
+	 *
+	 * @var TaskMandateGuard|null
+	 */
+	private readonly ?TaskMandateGuard $mandates;
+
+	/**
+	 * Routes a task of an absent assignee to a stand-in; null substitutes nobody.
+	 *
+	 * @var TaskSubstitution|null
+	 */
+	private readonly ?TaskSubstitution $substitution;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TaskAuthorizationService $authorization The per-verb, fail-closed
@@ -108,44 +136,21 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *                                        the intake (builder, form reader,
 	 *                                        subject locator, editor) and the
 	 *                                        routing strategies.
-	 * @param TaskSequenceDecisionGuard|null $sequenceGuard Refuses a
-	 *                                                      self-decision on a
-	 *                                                      sequence position
-	 *                                                      BEFORE the performer
-	 *                                                      check, so the reason
-	 *                                                      is honest. Nullable
-	 *                                                      for hand-built test
-	 *                                                      services; absent, no
-	 *                                                      sequence policy is
-	 *                                                      enforced here.
-	 * @param TaskSubjectAccessGuard|null $subjects Refuses a CREATE whose
-	 *                                              subject object the caller
-	 *                                              may not read. Absence does
-	 *                                              NOT mean "skipped": the
-	 *                                              guard itself refuses every
-	 *                                              named subject when it has no
-	 *                                              object service to ask, so a
-	 *                                              missing collaborator denies
-	 *                                              rather than admits.
-	 * @param TaskMandateGuard|null $mandates Refuses a delegation to someone
-	 *                                        without the task's mandate.
-	 *                                        Absent, a guard without
-	 *                                        collaborators is used, which
-	 *                                        refuses every delegation that
-	 *                                        has something to check.
-	 * @param TaskSubstitution|null $substitution Routes a task assigned to an
-	 *                                            absent person to their
-	 *                                            stand-in. Absent, nobody is
-	 *                                            substituted.
+	 * @param TaskGuards|null $guards The optional guards (sequence decision,
+	 *                               subject access, mandate, substitution);
+	 *                               absent, each guard is absent, with the
+	 *                               meaning {@see TaskGuards} documents.
 	 */
 	public function __construct(
 		private readonly TaskAuthorizationService $authorization,
 		private readonly TaskLifecycleServices $services,
-		private readonly ?TaskSequenceDecisionGuard $sequenceGuard = null,
-		private readonly ?TaskSubjectAccessGuard $subjects = null,
-		private readonly ?TaskMandateGuard $mandates = null,
-		private readonly ?TaskSubstitution $substitution = null,
+		?TaskGuards $guards=null,
 	) {
+		$guards ??= new TaskGuards();
+		$this->sequenceGuard = $guards->sequenceGuard;
+		$this->subjects      = $guards->subjects;
+		$this->mandates      = $guards->mandates;
+		$this->substitution  = $guards->substitution;
 
 	}//end __construct()
 
@@ -203,6 +208,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md
 	 */
+	#[\Override]
 	public function create(array $data, ?string $actor): Task {
 		$this->refuseSequenceFields(data: $data);
 
@@ -332,6 +338,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
+	#[\Override]
 	public function import(array $data, ?string $actor): Task {
 		return $this->importTask(import: new TaskImport(data: $data, actor: $actor, completion: $data));
 	}//end import()
@@ -352,6 +359,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-task-may-carry-the-moment-it-was-created
 	 */
+	#[\Override]
 	public function importTask(TaskImport $import): Task {
 		$data = $this->locate(data: $import->data);
 		$task = $this->services->intake->builder->fromData(data: $data, actor: $import->actor);
@@ -472,6 +480,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 */
+	#[\Override]
 	public function offer(
 		TaskActorRef|string|null $ref = null,
 		array $pool = [],
@@ -609,6 +618,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
 	 */
+	#[\Override]
 	public function edit(TaskActorRef $ref, array $changes): Task {
 		$task = $this->openTaskFor(act: new TaskAct(verb: 'edit', actor: $ref->actor), uuid: $ref->uuid);
 		$changed = ($this->services->intake->editor ?? new TaskEdit())->apply(task: $task, changes: $changes);
@@ -664,6 +674,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function claim(string $uuid, ?string $actor): Task {
 		$act = new TaskAct(verb: 'claim', actor: $actor);
 		$task = $this->openTaskFor(act: $act, uuid: $uuid);
@@ -695,6 +706,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function unclaim(string $uuid, ?string $actor): Task {
 		$act = new TaskAct(verb: 'unclaim', actor: $actor, state: Task::STATE_ENABLED);
 		$task = $this->openTaskFor(act: $act, uuid: $uuid);
@@ -721,6 +733,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function assign(TaskActorRef $ref, string $assignee): Task {
 		$act = new TaskAct(verb: 'assign', actor: $ref->actor, state: Task::STATE_ACTIVE);
 
@@ -737,6 +750,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function reassign(TaskActorRef $ref, string $assignee): Task {
 		$act = new TaskAct(verb: 'reassign', actor: $ref->actor, state: Task::STATE_ACTIVE);
 
@@ -762,6 +776,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
 	 */
+	#[\Override]
 	public function delegate(TaskActorRef $ref, TaskDelegation $delegation): Task {
 		$act = new TaskAct(verb: 'delegate', actor: $ref->actor, reason: $delegation->mandate, state: Task::STATE_ACTIVE);
 		$task = $this->openTaskFor(act: $act, uuid: $ref->uuid);
@@ -838,6 +853,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function resolve(TaskActorRef $ref, TaskResolution $resolution): Task {
 		$answer = new TaskAnswer(outcome: 'resolved', resultText: $resolution->resultText, comment: $resolution->comment);
 
@@ -860,6 +876,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function completeWithAnswer(string $uuid, TaskAnswer $answer, ?string $actor): Task {
 		return $this->finish(completion: new TaskCompletion(verb: 'complete', uuid: $uuid, answer: $answer, actor: $actor));
 	}//end completeWithAnswer()
@@ -874,6 +891,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function cancel(TaskActorRef $ref, ?string $reason): Task {
 		$act = new TaskAct(verb: 'cancel', actor: $ref->actor, reason: $reason, state: Task::STATE_TERMINATED);
 		$task = $this->openTaskFor(act: $act, uuid: $ref->uuid);
@@ -907,6 +925,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-templated-task-freezes-its-template-at-creation
 	 */
+	#[\Override]
 	public function checkChecklistItem(TaskActorRef $ref, ChecklistTick $tick): Task {
 		$task = $this->openTaskFor(act: new TaskAct(verb: 'checklist', actor: $ref->actor), uuid: $ref->uuid);
 		$act = new TaskAct(verb: 'checklist', actor: $ref->actor, reason: $tick->reason());
@@ -971,6 +990,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
 	 */
+	#[\Override]
 	public function terminateForRun(string $runUuid, string $runStatus): int {
 		if (trim($runUuid) === '') {
 			return 0;
@@ -1083,6 +1103,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-that-has-become-moot-is-terminated-not-orphaned
 	 */
+	#[\Override]
 	public function terminateAsMoot(
 		string $uuid,
 		TaskTrigger|string|null $trigger = null,
@@ -1143,6 +1164,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-human-in-the-loop-semantic-is-not-retired-until-it-has-a-named-home
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-human-in-the-loop-semantic-is-not-retired-until-it-has-a-named-home
 	 */
+	#[\Override]
 	public function consume(string $uuid, TaskTrigger $trigger): Task {
 		$task = $this->unconsumedApproval(uuid: $uuid);
 		$this->markConsumed(task: $task, source: $trigger->source);
@@ -1301,6 +1323,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
+	#[\Override]
 	public function enable(string $uuid, TaskTrigger $trigger): Task {
 		$act = new TaskAct(verb: 'enable', actor: $trigger->source, reason: $trigger->reason, state: Task::STATE_ENABLED);
 
@@ -1363,6 +1386,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-advisory-due-date-notifies-an-enforcing-expiry-transitions
 	 */
+	#[\Override]
 	public function applyTimerOutcome(
 		string $uuid,
 		TimerOutcome|string $outcome,
@@ -1478,6 +1502,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function get(string $uuid): Task {
 		return $this->services->tables->tasks->findByUuid(uuid: $uuid);
 	}//end get()
@@ -1494,6 +1519,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	public function findByKey(string $key): array {
 		$key = trim($key);
 		if ($key === '') {
@@ -1524,6 +1550,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
+	#[\Override]
 	public function openFor(TaskAct $act, string $uuid): Task {
 		return $this->openTaskFor(act: $act, uuid: $uuid);
 	}//end openFor()
@@ -1541,6 +1568,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
+	#[\Override]
 	public function record(TaskAuditEntry $entry): Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $entry->uuid);
 		$act = new TaskAct(verb: $entry->action, actor: $entry->actor, reason: $entry->reason);
@@ -1609,6 +1637,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-task-audit-is-append-only-and-names-the-performer-type
 	 */
+	#[\Override]
 	public function auditTrail(string $uuid): array {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $uuid);
 
@@ -2024,6 +2053,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
 	 */
+	#[\Override]
 	public function authorizedOpenTask(TaskAct $act, string $uuid): Task {
 		return $this->openTaskFor(act: $act, uuid: $uuid);
 	}//end authorizedOpenTask()
@@ -2044,6 +2074,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
 	 */
+	#[\Override]
 	public function recordRefusedCompletion(Task $task, TaskAct $attempt): void {
 		if ($task->getId() === null) {
 			return;

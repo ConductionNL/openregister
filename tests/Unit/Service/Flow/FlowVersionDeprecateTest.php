@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\Flow\FlowGraphDiff
  * @uses   \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowVersionDeprecateTest extends TestCase {
 

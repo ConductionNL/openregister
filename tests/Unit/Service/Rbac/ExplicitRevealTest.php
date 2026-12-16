@@ -108,6 +108,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExplicitRevealTest extends TestCase {
 	use BuildsStateFieldRuleResolver;

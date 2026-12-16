@@ -73,6 +73,7 @@ class BackfillEntityOrganisation implements IRepairStep {
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give detected entities the organisation of their source';
 	}//end getName()
@@ -87,6 +88,7 @@ class BackfillEntityOrganisation implements IRepairStep {
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$this->backfill(output: $output);

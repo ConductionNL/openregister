@@ -65,6 +65,26 @@ export default {
 		}
 	},
 
+	computed: {
+		/**
+		 * The journey endpoint of this link.
+		 *
+		 * @return {string}
+		 */
+		journeyUrl() {
+			return publicLinkUrl(this.anchor, '/journey')
+		},
+
+		/**
+		 * The request options that carry the holder's password.
+		 *
+		 * @return {object}
+		 */
+		requestOptions() {
+			return passwordOptions(this.password)
+		},
+	},
+
 	mounted() {
 		this.load()
 	},
@@ -80,16 +100,26 @@ export default {
 			this.error = ''
 			try {
 				const response = await axios.get(
-					publicLinkUrl(this.anchor, '/journey'),
-					passwordOptions(this.password),
+					this.journeyUrl,
+					this.requestOptions,
 				)
-				this.run = response.data.run
-				this.answers = Object.fromEntries(
-					this.run.declared.map((field) => [field, this.run.answers[field] ?? '']),
-				)
+				this.applyRun(response.data.run)
 			} catch (e) {
 				this.error = refusalMessage(e)
 			}
+		},
+
+		/**
+		 * Show a journey run: one answer per declared field, prefilled.
+		 *
+		 * @param {object} run The run the server returned
+		 * @return {void}
+		 */
+		applyRun(run) {
+			this.run = run
+			this.answers = Object.fromEntries(
+				run.declared.map((field) => [field, run.answers[field] ?? '']),
+			)
 		},
 
 		/**
@@ -102,18 +132,28 @@ export default {
 			this.notice = ''
 			try {
 				const response = await axios.post(
-					publicLinkUrl(this.anchor, '/journey'),
+					this.journeyUrl,
 					{ answers: this.answers },
-					passwordOptions(this.password),
+					this.requestOptions,
 				)
-				this.answers = { ...this.answers, ...response.data.answers }
-				this.notice = t('openregister', 'Updated')
-				this.$emit('saved', response.data)
+				this.applySaved(response.data)
 			} catch (e) {
 				this.error = refusalMessage(e)
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Take over the answers the server kept and report the save.
+		 *
+		 * @param {object} data The server's response
+		 * @return {void}
+		 */
+		applySaved(data) {
+			this.answers = { ...this.answers, ...data.answers }
+			this.notice = t('openregister', 'Updated')
+			this.$emit('saved', data)
 		},
 	},
 }

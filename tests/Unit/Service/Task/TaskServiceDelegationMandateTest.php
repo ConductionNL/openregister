@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Task\TaskIntake;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
 use OCA\OpenRegister\Service\Task\TaskMandateGuard;
 use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
+use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\IDBConnection;
@@ -64,6 +65,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Task\TaskTables
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation
+ * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
 class TaskServiceDelegationMandateTest extends TestCase {
 
@@ -136,7 +138,7 @@ class TaskServiceDelegationMandateTest extends TestCase {
 				intake: new TaskIntake(builder: new TaskBuilder()),
 				resolver: $this->createMock(TaskPerformerResolver::class)
 			),
-			mandates: $this->guard
+			guards: new TaskGuards(mandates: $this->guard)
 		);
 	}//end service()
 

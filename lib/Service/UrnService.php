@@ -182,6 +182,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function parse(string $urn): ?array {
 		$nss = $this->openRegisterNss(urn: $urn);
 		if ($nss === null) {
@@ -237,19 +238,15 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function resolveUrl(string $urn): ?string {
 		$parts = $this->parse(urn: $urn);
-		// A cross-instance URN — resolution is out of scope for v1.
-		if ($parts === null || $parts['instance'] !== $this->getInstanceSlug()) {
+		$target = $this->localTarget(parts: $parts);
+		if ($target === []) {
 			return null;
 		}
 
-		$register = $this->findRegister(ref: $parts['register']);
-		$schema = $this->findSchema(ref: $parts['schema']);
-		if ($register === null || $schema === null) {
-			return null;
-		}
-
+		[$register, $schema] = $target;
 		$slugs = ['register' => (string)$register->getSlug(), 'schema' => (string)$schema->getSlug()];
 		// A record keeps its URN when it moves: the URN names the address it
 		// was given, and the `moved` entries on its trail say where it went.
@@ -260,6 +257,39 @@ class UrnService implements UrnServiceInterface {
 
 		return $this->objectApiUrl(slugs: $slugs, uuid: $parts['uuid']);
 	}//end resolveUrl()
+
+	/**
+	 * The register and schema a parsed URN of this instance names.
+	 *
+	 * @param array<string, string>|null $parts The parsed URN.
+	 *
+	 * @return array{0: Register, 1: Schema}|array{} Both, or none for an unparsable or cross-instance URN or an unknown register or schema.
+	 */
+	private function localTarget(?array $parts): array {
+		// A cross-instance URN — resolution is out of scope for v1.
+		if ($this->isLocal(parts: $parts) === false) {
+			return [];
+		}
+
+		$register = $this->findRegister(ref: $parts['register']);
+		$schema = $this->findSchema(ref: $parts['schema']);
+		if ($register === null || $schema === null) {
+			return [];
+		}
+
+		return [$register, $schema];
+	}//end localTarget()
+
+	/**
+	 * Whether a URN parsed and names this instance.
+	 *
+	 * @param array<string, string>|null $parts The parsed URN.
+	 *
+	 * @return bool
+	 */
+	private function isLocal(?array $parts): bool {
+		return $parts !== null && $parts['instance'] === $this->getInstanceSlug();
+	}//end isLocal()
 
 	/**
 	 * Where a record that moved away from an address lives now: the target
@@ -274,8 +304,30 @@ class UrnService implements UrnServiceInterface {
 	 * @spec openspec/specs/urn-resource-addressing/spec.md#requirement-a-record-keeps-its-urn-when-it-moves-to-another-register-or-schema
 	 */
 	private function movedTo(string $uuid, array $from): ?array {
+		$entries = $this->moveEntries(uuid: $uuid);
+		if ($entries === null || $this->movedFrom(entries: $entries, from: $from) === false) {
+			return null;
+		}
+
+		// Newest first: the first entry's target is where the record lives now.
+		$current = ($entries[0] ?? null)?->getChanged()['to'] ?? null;
+		if (is_array($current) === false) {
+			return null;
+		}
+
+		return ['register' => (string)($current['register'] ?? ''), 'schema' => (string)($current['schema'] ?? '')];
+	}//end movedTo()
+
+	/**
+	 * A record's newest `moved` trail entries, newest first.
+	 *
+	 * @param string $uuid The record.
+	 *
+	 * @return array|null The entries, or null (logged) when the lookup failed.
+	 */
+	private function moveEntries(string $uuid): ?array {
 		try {
-			$entries = $this->trail->findObjectActions(
+			return $this->trail->findObjectActions(
 				objectUuid: $uuid,
 				options: new ActionLookupOptions(actions: [MoveObject::ACTION], limit: self::MOVES_READ)
 			);
@@ -283,24 +335,39 @@ class UrnService implements UrnServiceInterface {
 			$this->logger->debug('[UrnService] moved lookup failed for "' . $uuid . '": ' . $e->getMessage());
 			return null;
 		}
+	}//end moveEntries()
 
-		$movedFromHere = false;
+	/**
+	 * Whether any `moved` entry left from the given address.
+	 *
+	 * @param array                                   $entries The `moved` entries.
+	 * @param array{register: string, schema: string} $from    The register and schema ids of the address.
+	 *
+	 * @return bool
+	 */
+	private function movedFrom(array $entries, array $from): bool {
 		foreach ($entries as $entry) {
-			$left = ($entry->getChanged()['from'] ?? null);
-			if (is_array($left) === true && (string)($left['register'] ?? '') === $from['register'] && (string)($left['schema'] ?? '') === $from['schema']) {
-				$movedFromHere = true;
-				break;
+			if ($this->sameAddress(address: ($entry->getChanged()['from'] ?? null), from: $from) === true) {
+				return true;
 			}
 		}
 
-		// Newest first: the first entry's target is where the record lives now.
-		$current = ($entries[0] ?? null)?->getChanged()['to'] ?? null;
-		if ($movedFromHere === false || is_array($current) === false) {
-			return null;
-		}
+		return false;
+	}//end movedFrom()
 
-		return ['register' => (string)($current['register'] ?? ''), 'schema' => (string)($current['schema'] ?? '')];
-	}//end movedTo()
+	/**
+	 * Whether a trail entry's address is the given register and schema.
+	 *
+	 * @param mixed                                   $address The entry's `from` value.
+	 * @param array{register: string, schema: string} $from    The register and schema ids.
+	 *
+	 * @return bool
+	 */
+	private function sameAddress(mixed $address, array $from): bool {
+		return is_array($address) === true
+			&& (string)($address['register'] ?? '') === $from['register']
+			&& (string)($address['schema'] ?? '') === $from['schema'];
+	}//end sameAddress()
 
 	/**
 	 * The absolute read-by-uuid REST url of an object.
@@ -352,6 +419,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function urnFromUrl(string $url): ?string {
 		foreach ($this->objectUrlPatterns() as $pattern) {
 			if (preg_match($pattern, $url, $matches) === 1) {
@@ -418,6 +486,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-2
 	 */
+	#[\Override]
 	public function resolveBulk(array $urns): array {
 		$out = [];
 		foreach ($urns as $urn) {
@@ -443,6 +512,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-urn-sec-edepot-view/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getInstanceSlug(): string {
 		$configured = $this->configuredInstance();
 		if ($configured !== '') {

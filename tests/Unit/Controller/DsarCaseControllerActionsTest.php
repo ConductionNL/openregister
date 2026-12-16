@@ -57,6 +57,7 @@ use RuntimeException;
 /**
  * A handler driving one case through the action endpoints.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DsarCaseController::class)]
 #[UsesClass(DsarCaseControllerServices::class)]
 #[UsesClass(DsarCaseCases::class)]

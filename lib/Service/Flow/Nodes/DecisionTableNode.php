@@ -97,6 +97,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-decision-table-step-evaluates-its-table-against-every-item
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -108,6 +109,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-node-describes-its-own-form-and-writes-an-optional-evaluation-record
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Evaluate a decision table');
 	}//end getDisplayName()
@@ -119,6 +121,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-node-describes-its-own-form-and-writes-an-optional-evaluation-record
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Apply a table of rules to each item and write the outcome onto it.');
 	}//end getDescription()
@@ -130,6 +133,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-node-describes-its-own-form-and-writes-an-optional-evaluation-record
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/checkmark.svg');
 	}//end getIcon()
@@ -141,6 +145,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-node-describes-its-own-form-and-writes-an-optional-evaluation-record
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['table', 'tableRef', 'inputMapping', 'outputMapping', 'defaultOutputs', 'resultKey'];
 	}//end configKeys()
@@ -157,82 +162,108 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-node-describes-its-own-form-and-writes-an-optional-evaluation-record
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
+	#[\Override]
 	public function configForm(): array {
-		return [...$this->tableFields(), ...$this->mappingFields(), ...$this->outcomeFields()];
+		return [
+			$this->tableField(),
+			$this->tableRefField(),
+			$this->inputMappingField(),
+			$this->outputMappingField(),
+			$this->defaultOutputsField(),
+			$this->resultKeyField(),
+		];
 	}//end configForm()
 
 	/**
-	 * The fields that name the table: inline JSON or a stored table.
+	 * The field for an inline table, as JSON.
 	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
+	 * @return array<string, mixed> The field description.
 	 */
-	private function tableFields(): array {
+	private function tableField(): array {
 		return [
-			[
-				'key' => 'table',
-				'label' => $this->l10n->t('Decision table'),
-				'type' => 'textarea',
-				'help' => $this->l10n->t(
-					'The table as JSON: hit policy, inputs, outputs and rules. Saving refuses a table the engine cannot run. Leave empty to use a stored table.'
-				),
-			],
-			[
-				'key' => 'tableRef',
-				'label' => $this->l10n->t('Stored decision table'),
-				'type' => 'select',
-				'optionsFrom' => '/apps/openregister/api/v1/objects/'.DecisionTableStore::REGISTER.'/'.DecisionTableStore::SCHEMA,
-				'help' => $this->l10n->t('A table from the decision-tables register. Use this or an inline table, not both.'),
-			],
+			'key' => 'table',
+			'label' => $this->l10n->t('Decision table'),
+			'type' => 'textarea',
+			'help' => $this->l10n->t(
+				'The table as JSON: hit policy, inputs, outputs and rules. Saving refuses a table the engine cannot run. Leave empty to use a stored table.'
+			),
 		];
-	}//end tableFields()
+	}//end tableField()
 
 	/**
-	 * The fields that map table inputs and outputs onto record fields.
+	 * The field that picks a stored table from the decision-tables register.
 	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
+	 * @return array<string, mixed> The field description.
 	 */
-	private function mappingFields(): array {
+	private function tableRefField(): array {
 		return [
-			[
-				'key' => 'inputMapping',
-				'label' => $this->l10n->t('Input fields'),
-				'type' => 'textarea',
-				'help' => $this->l10n->t(
-					'Where each table input is read from, as input name to field path. An input without an entry reads the field with its own name.'
-				),
-			],
-			[
-				'key' => 'outputMapping',
-				'label' => $this->l10n->t('Output fields'),
-				'type' => 'textarea',
-				'help' => $this->l10n->t(
-					'Where each table output is written, as output name to field path. An output without an entry writes the field with its own name.'
-				),
-			],
+			'key' => 'tableRef',
+			'label' => $this->l10n->t('Stored decision table'),
+			'type' => 'select',
+			'optionsFrom' => '/apps/openregister/api/v1/objects/'.DecisionTableStore::REGISTER.'/'.DecisionTableStore::SCHEMA,
+			'help' => $this->l10n->t('A table from the decision-tables register. Use this or an inline table, not both.'),
 		];
-	}//end mappingFields()
+	}//end tableRefField()
 
 	/**
-	 * The fields for a no-match default and the evaluation record.
+	 * The field that maps table inputs onto record fields.
 	 *
-	 * @return array<int, array<string, mixed>> The field descriptions.
+	 * @return array<string, mixed> The field description.
 	 */
-	private function outcomeFields(): array {
+	private function inputMappingField(): array {
 		return [
-			[
-				'key' => 'defaultOutputs',
-				'label' => $this->l10n->t('When no rule matches'),
-				'type' => 'textarea',
-				'help' => $this->l10n->t('Values to write when no rule matches, one per output. Leave empty to fail the step instead.'),
-			],
-			[
-				'key' => 'resultKey',
-				'label' => $this->l10n->t('Record the evaluation under'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Optional field path for the evaluation record: which rules matched and under which hit policy.'),
-			],
+			'key' => 'inputMapping',
+			'label' => $this->l10n->t('Input fields'),
+			'type' => 'textarea',
+			'help' => $this->l10n->t(
+				'Where each table input is read from, as input name to field path. An input without an entry reads the field with its own name.'
+			),
 		];
-	}//end outcomeFields()
+	}//end inputMappingField()
+
+	/**
+	 * The field that maps table outputs onto record fields.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function outputMappingField(): array {
+		return [
+			'key' => 'outputMapping',
+			'label' => $this->l10n->t('Output fields'),
+			'type' => 'textarea',
+			'help' => $this->l10n->t(
+				'Where each table output is written, as output name to field path. An output without an entry writes the field with its own name.'
+			),
+		];
+	}//end outputMappingField()
+
+	/**
+	 * The field for the values written when no rule matches.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function defaultOutputsField(): array {
+		return [
+			'key' => 'defaultOutputs',
+			'label' => $this->l10n->t('When no rule matches'),
+			'type' => 'textarea',
+			'help' => $this->l10n->t('Values to write when no rule matches, one per output. Leave empty to fail the step instead.'),
+		];
+	}//end defaultOutputsField()
+
+	/**
+	 * The field for the path the evaluation record is written under.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function resultKeyField(): array {
+		return [
+			'key' => 'resultKey',
+			'label' => $this->l10n->t('Record the evaluation under'),
+			'type' => 'text',
+			'help' => $this->l10n->t('Optional field path for the evaluation record: which rules matched and under which hit policy.'),
+		];
+	}//end resultKeyField()
 
 	/**
 	 * Refuse a configuration the evaluator could not execute, when the flow
@@ -246,6 +277,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$check = new TableConfigCheck(config: $config, table: $this->resolveTable(config: $config));
 
@@ -604,11 +636,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 */
 	private function assertMapping(TableConfigCheck $check, string $side): void {
 		$key     = $side . 'Mapping';
-		$mapping = $this->mappingOf(config: $check->config, key: $key);
-		if ($mapping === null) {
-			return;
-		}
-
+		$mapping  = ($this->mappingOf(config: $check->config, key: $key) ?? []);
 		$declared = $this->columnNames(columns: (array)($check->table[$side . 's'] ?? []));
 		foreach ($mapping as $name => $path) {
 			if (in_array((string)$name, $declared, true) === false) {
@@ -780,6 +808,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_BUSINESS_RULE_TASK;
 

@@ -256,6 +256,7 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  * @uses \OCA\OpenRegister\Service\Rules\ConditionAst
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SchemaMapperSaveGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -407,10 +407,7 @@ class TaskController extends Controller {
 		}
 
 		if ($this->isCountsList(entries: $entries) === false) {
-			return new JSONResponse(
-				['error' => 'counts must be a list of at most ' . self::MAX_COUNTS . ' inbox queries'],
-				Http::STATUS_BAD_REQUEST
-			);
+			return self::malformedCounts();
 		}
 
 		$uid = $this->uid();
@@ -420,6 +417,18 @@ class TaskController extends Controller {
 
 		return new JSONResponse(['results' => $this->countEach(uid: $uid, entries: $entries)]);
 	}//end counts()
+
+	/**
+	 * The 400 for a counts() body that is not a list of at most MAX_COUNTS entries.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private static function malformedCounts(): JSONResponse {
+		return new JSONResponse(
+			['error' => 'counts must be a list of at most ' . self::MAX_COUNTS . ' inbox queries'],
+			Http::STATUS_BAD_REQUEST
+		);
+	}//end malformedCounts()
 
 	/**
 	 * Whether a counts() body is a list of at most MAX_COUNTS entries.
@@ -524,24 +533,51 @@ class TaskController extends Controller {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
 	private function inboxSelection(ListQuery $query, TaskInboxDueWindow $due): TaskInboxSelection {
-		$filters = $query->filters;
-		$filter = new TaskInboxFilter(
+		return new TaskInboxSelection(
+			filter: $this->inboxFilter(filters: $query->filters),
+			window: $due,
+			anchor: $this->inboxAnchor(filters: $query->filters),
+			order: $this->inboxOrder(query: $query)
+		);
+	}//end inboxSelection()
+
+	/**
+	 * The inbox filter of a listing: states, terminal flag, priority, kind and search term.
+	 *
+	 * @param array<string, mixed> $filters The listing's filters.
+	 *
+	 * @return TaskInboxFilter The filter.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function inboxFilter(array $filters): TaskInboxFilter {
+		return new TaskInboxFilter(
 			states: $this->stateList(state: $filters['state']),
 			isTerminal: $this->flagOrNull(value: $filters['isTerminal']),
 			priority: $filters['priority'],
 			kind: $this->trimmedOrNull(value: $filters['kind']),
 			term: $this->trimmedOrNull(value: $filters['_search'])
 		);
-		$anchor = new TaskInboxAnchor(
+	}//end inboxFilter()
+
+	/**
+	 * The inbox anchor of a listing: the object, run, flow and node it is scoped to.
+	 *
+	 * @param array<string, mixed> $filters The listing's filters.
+	 *
+	 * @return TaskInboxAnchor The anchor.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	private function inboxAnchor(array $filters): TaskInboxAnchor {
+		return new TaskInboxAnchor(
 			objectUuid: $filters['objectUuid'],
 			runUuid: $this->trimmedOrNull(value: $filters['runUuid']),
 			includeBlocked: $this->isTrue(value: $filters['includeBlocked']),
 			flowId: $this->trimmedOrNull(value: $filters['flow']),
 			nodeId: $this->trimmedOrNull(value: $filters['node'])
 		);
-
-		return new TaskInboxSelection(filter: $filter, window: $due, anchor: $anchor, order: $this->inboxOrder(query: $query));
-	}//end inboxSelection()
+	}//end inboxAnchor()
 
 	/**
 	 * The order of an inbox listing: its sort key and direction, and
@@ -656,13 +692,22 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No such task'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse(
-			array_merge(
-				$this->inbox->enrich(task: $task, caller: $this->uid()),
-				$this->forms->describe(task: $task)
-			)
-		);
+		return new JSONResponse($this->taskBody(task: $task));
 	}//end show()
+
+	/**
+	 * One task as show() answers it: the inbox row with its form description.
+	 *
+	 * @param TaskInterface $task The task.
+	 *
+	 * @return array<string, mixed> The body.
+	 */
+	private function taskBody(TaskInterface $task): array {
+		return array_merge(
+			$this->inbox->enrich(task: $task, caller: $this->uid()),
+			$this->forms->describe(task: $task)
+		);
+	}//end taskBody()
 
 	/**
 	 * A task's audit trail, visibility-checked.
@@ -1014,17 +1059,7 @@ class TaskController extends Controller {
 	 */
 	private function refusalFor(Throwable $failure, ?string $uuid): JSONResponse {
 		if ($failure instanceof TaskFormRefusedException) {
-			// The form contract's refusal: the fields machine-readable next
-			// to the message, and the kind, so a client can flag each field
-			// and tell an undeclared key from a missing required input.
-			return new JSONResponse(
-				[
-					'error' => $failure->getMessage(),
-					'fields' => $failure->getFields(),
-					'kind' => $failure->getKind(),
-				],
-				Http::STATUS_BAD_REQUEST
-			);
+			return self::formRefusal(refused: $failure);
 		}
 
 		if ($failure instanceof TaskAccessDeniedException) {
@@ -1036,13 +1071,45 @@ class TaskController extends Controller {
 			return $known;
 		}
 
+		return $this->unexpectedFailure(failure: $failure, uuid: $uuid);
+	}//end refusalFor()
+
+	/**
+	 * Log a failure no refusal maps, and answer 500 without its details.
+	 *
+	 * @param Throwable   $failure The failure.
+	 * @param string|null $uuid    The task acted on.
+	 *
+	 * @return JSONResponse The 500.
+	 */
+	private function unexpectedFailure(Throwable $failure, ?string $uuid): JSONResponse {
 		$this->logger?->error(
 			'[TaskController] Task operation failed: ' . $failure->getMessage(),
 			['uuid' => $uuid, 'exception' => $failure]
 		);
 
 		return new JSONResponse(['error' => 'The task operation failed. The details are in the server log.'], Http::STATUS_INTERNAL_SERVER_ERROR);
-	}//end refusalFor()
+	}//end unexpectedFailure()
+
+	/**
+	 * The form contract's refusal: the fields machine-readable next to the
+	 * message, and the kind, so a client can flag each field and tell an
+	 * undeclared key from a missing required input.
+	 *
+	 * @param TaskFormRefusedException $refused The refusal.
+	 *
+	 * @return JSONResponse The 400.
+	 */
+	private static function formRefusal(TaskFormRefusedException $refused): JSONResponse {
+		return new JSONResponse(
+			[
+				'error' => $refused->getMessage(),
+				'fields' => $refused->getFields(),
+				'kind' => $refused->getKind(),
+			],
+			Http::STATUS_BAD_REQUEST
+		);
+	}//end formRefusal()
 
 	/**
 	 * The response for a failure with a fixed status (REFUSAL_STATUS), or

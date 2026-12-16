@@ -60,6 +60,7 @@ class OutboundMailLinkWriter implements OutboundMailLinkRecorderInterface {
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
+	#[\Override]
 	public function record(MailObjectBinding $object, string $rfcMessageId, string $subject, string $recipient): void {
 		$now = new DateTime();
 		$link = new EmailLink();

@@ -135,6 +135,7 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-bluesky-is-its-own-client-and-mastodon-registers-per-instance
 	 */
+	#[\Override]
 	public function ensureInstanceClient(OAuth2ClientRegistration $registration): array {
 		return $this->instanceClients->ensure(registration: $registration);
 	}//end ensureInstanceClient()
@@ -150,6 +151,7 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-starting-a-connection-returns-an-authorization-url-bound-to-the-caller
 	 */
+	#[\Override]
 	public function oauth2Provider(string $providerId): array {
 		$provider = $this->catalogue->get($providerId);
 		if ($provider === null || (string)($provider['kind'] ?? '') !== self::KIND) {
@@ -174,6 +176,7 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-starting-a-connection-returns-an-authorization-url-bound-to-the-caller
 	 */
+	#[\Override]
 	public function authorizationRequest(string $redirectUri, array $issued): OAuth2AuthorizationRequest {
 		return new OAuth2AuthorizationRequest(redirectUri: $redirectUri, state: $issued['state'], challenge: $issued['challenge']);
 	}//end authorizationRequest()
@@ -194,6 +197,7 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-starting-a-connection-returns-an-authorization-url-bound-to-the-caller
 	 */
+	#[\Override]
 	public function authorizationUrl(array $provider, array $claims, OAuth2AuthorizationRequest $request): string {
 		$flow = new OAuth2FlowClaims(claims: $claims);
 		$config = new OAuth2ProviderConfig(provider: $provider);
@@ -222,6 +226,7 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
 	 */
+	#[\Override]
 	public function complete(array $claims, OAuth2CodeGrant $grant): string {
 		return $this->connect(flow: new OAuth2FlowClaims(claims: $claims), grant: $grant);
 	}//end complete()
@@ -272,6 +277,7 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-disconnecting-revokes-upstream-where-it-can-and-disables-locally
 	 */
+	#[\Override]
 	public function revokeUpstream(OAuth2Revocation $revocation): string {
 		return $this->revoker->revoke(revocation: $revocation);
 	}//end revokeUpstream()

@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetTasksBehaviourTest extends TestCase {
 

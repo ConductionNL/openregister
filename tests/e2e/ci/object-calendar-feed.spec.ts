@@ -209,7 +209,10 @@ test.describe('object dates as a calendar feed', () => {
 		const linked = await admin.patch(`${API}/registers/${registerId}`, {
 			data: { schemas: [Number(schemaId)] },
 		})
-		expect(linked.ok(), `linking the schema failed: ${await linked.text()}`).toBeTruthy()
+		expect(
+			linked.ok(),
+			`linking the schema failed: ${await linked.text()}`,
+		).toBeTruthy()
 
 		const shared = await owner.post(`${API}/objects/${registerId}/${schemaId}`, {
 			data: { title: `Bezwaar gedeeld ${RUN}`, beslistermijn: FIRST_DEADLINE },

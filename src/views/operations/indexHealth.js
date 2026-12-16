@@ -17,7 +17,9 @@ export const REINDEX_JOB = 'OCA\\OpenRegister\\BackgroundJob\\ReindexSelectionJo
  * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
  */
 export function indexFindings(answer) {
-	return (answer?.findings || []).filter((finding) => String(finding.slug || '').startsWith('index-'))
+	return (answer?.findings || []).filter((finding) =>
+		String(finding.slug || '').startsWith('index-'),
+	)
 }
 
 /**
@@ -32,12 +34,18 @@ export function indexFindings(answer) {
  * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
  */
 export function reindexBody({ register, schema, ids }) {
-	const list = String(ids || '').split(/[\s,]+/).map((id) => id.trim()).filter((id) => id !== '')
+	const list = String(ids || '')
+		.split(/[\s,]+/)
+		.map((id) => id.trim())
+		.filter((id) => id !== '')
 	if (list.length > 0) {
 		return { ids: list }
 	}
 
-	return { register: String(register || '').trim(), schema: String(schema || '').trim() }
+	return {
+		register: String(register || '').trim(),
+		schema: String(schema || '').trim(),
+	}
 }
 
 /**

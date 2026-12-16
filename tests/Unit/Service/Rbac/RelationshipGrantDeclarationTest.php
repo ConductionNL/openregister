@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationshipGrantDeclarationTest extends TestCase {
 

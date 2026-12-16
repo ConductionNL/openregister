@@ -74,7 +74,9 @@ test.describe('a golden record is materialised on save and a steward overrides o
 
 	/** The person object, read fresh from the object API. */
 	async function stored(): Promise<Record<string, any>> {
-		const res = await admin.get(`${API}/objects/${registerId}/${schemaId}/${person}`)
+		const res = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${person}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		return res.json()
 	}
@@ -114,20 +116,33 @@ test.describe('a golden record is materialised on save and a steward overrides o
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Golden ${RUN}`, slug: REGISTER_SLUG, schemas: [Number(schemaId)] },
+			data: {
+				title: `Golden ${RUN}`,
+				slug: REGISTER_SLUG,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBeLessThan(300)
 		registerId = String((await register.json()).id)
 
-		const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
-			data: {
-				name: `person-${RUN}`,
-				sources: [
-					{ sourceSystem: 'crm', values: { name: CRM_NAME, city: 'Utrecht' } },
-					{ sourceSystem: 'brp', values: { name: BRP_NAME, city: 'Utrecht' } },
-				],
+		const created = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{
+				data: {
+					name: `person-${RUN}`,
+					sources: [
+						{
+							sourceSystem: 'crm',
+							values: { name: CRM_NAME, city: 'Utrecht' },
+						},
+						{
+							sourceSystem: 'brp',
+							values: { name: BRP_NAME, city: 'Utrecht' },
+						},
+					],
+				},
 			},
-		})
+		)
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
 		person = String(body['@self']?.id ?? body.id)
@@ -150,7 +165,9 @@ test.describe('a golden record is materialised on save and a steward overrides o
 		await admin.dispose()
 	})
 
-	test('saving the object materialised its golden record, and the page shows where each value came from', async ({ page }) => {
+	test('saving the object materialised its golden record, and the page shows where each value came from', async ({
+		page,
+	}) => {
 		const object = await stored()
 		const chosen = object.goldenRecord?.name
 		expect([CRM_NAME, BRP_NAME]).toContain(chosen)
@@ -158,33 +175,50 @@ test.describe('a golden record is materialised on save and a steward overrides o
 		const chosenSource = object.attributeProvenance?.name?.sourceSystem
 		expect(chosenSource).toBe(chosen === CRM_NAME ? 'crm' : 'brp')
 
-		await page.goto(`${APP}/master-entities?register=${registerId}&schema=${schemaId}`, {
-			waitUntil: 'domcontentloaded',
-		})
+		await page.goto(
+			`${APP}/master-entities?register=${registerId}&schema=${schemaId}`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		await dismissSetupWizard(page)
 
-		const row = page.getByTestId('mdm-master-entity-row').filter({ hasText: person })
+		const row = page
+			.getByTestId('mdm-master-entity-row')
+			.filter({ hasText: person })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await row.getByTestId('mdm-view-golden-record').click()
 
 		const provenance = page.getByTestId('provenance-table')
 		await expect(provenance).toBeVisible({ timeout: 20_000 })
-		await expect(provenance.getByRole('row').filter({ hasText: 'name' }).first()).toContainText(chosenSource)
-		await expect(provenance.getByRole('row').filter({ hasText: 'city' }).first()).toBeVisible()
+		await expect(
+			provenance.getByRole('row').filter({ hasText: 'name' }).first(),
+		).toContainText(chosenSource)
+		await expect(
+			provenance.getByRole('row').filter({ hasText: 'city' }).first(),
+		).toBeVisible()
 	})
 
-	test('a one-off choice in Resolve conflicts overrides the name and recomputes the golden record', async ({ page }) => {
+	test('a one-off choice in Resolve conflicts overrides the name and recomputes the golden record', async ({
+		page,
+	}) => {
 		const before = await stored()
-		const losing = before.goldenRecord.name === CRM_NAME
-			? { name: BRP_NAME, system: 'brp' }
-			: { name: CRM_NAME, system: 'crm' }
+		const losing =
+			before.goldenRecord.name === CRM_NAME
+				? { name: BRP_NAME, system: 'brp' }
+				: { name: CRM_NAME, system: 'crm' }
 
-		await page.goto(`${APP}/master-entities?register=${registerId}&schema=${schemaId}`, {
-			waitUntil: 'domcontentloaded',
-		})
+		await page.goto(
+			`${APP}/master-entities?register=${registerId}&schema=${schemaId}`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		await dismissSetupWizard(page)
 
-		const row = page.getByTestId('mdm-master-entity-row').filter({ hasText: person })
+		const row = page
+			.getByTestId('mdm-master-entity-row')
+			.filter({ hasText: person })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await row.getByTestId('mdm-view-golden-record').click()
 		await page.getByTestId('mdm-resolve-conflicts').click()
@@ -192,11 +226,16 @@ test.describe('a golden record is materialised on save and a steward overrides o
 		// Only the attribute the sources disagree on is offered; city is not.
 		const conflicts = page.getByTestId('conflict-row')
 		await expect(conflicts).toHaveCount(1, { timeout: 20_000 })
-		await expect(conflicts.first().getByRole('heading', { level: 4 })).toHaveText('name')
+		await expect(
+			conflicts.first().getByRole('heading', { level: 4 }),
+		).toHaveText('name')
 
 		const save = page.getByTestId('mdm-conflict-save')
 		await conflicts.first().getByTestId('mdm-conflict-source-select').click()
-		await page.locator('.vs__dropdown-menu').getByText(`${losing.name} (${losing.system})`, { exact: true }).click()
+		await page
+			.locator('.vs__dropdown-menu')
+			.getByText(`${losing.name} (${losing.system})`, { exact: true })
+			.click()
 		await conflicts.first().getByText('One-off (this record only)').click()
 		await expect(save).toBeEnabled()
 		await save.click()
@@ -204,15 +243,18 @@ test.describe('a golden record is materialised on save and a steward overrides o
 
 		// The page now says the name was set by hand, by the steward.
 		const provenance = page.getByTestId('provenance-table')
-		await expect(provenance.getByRole('row').filter({ hasText: 'name' }).first())
-			.toContainText(`Manual override (${ADMIN})`, { timeout: 20_000 })
+		await expect(
+			provenance.getByRole('row').filter({ hasText: 'name' }).first(),
+		).toContainText(`Manual override (${ADMIN})`, { timeout: 20_000 })
 
 		// Read back: the golden record holds the chosen name, the override names
 		// the steward, and the attribute the sources agree on is untouched.
 		const after = await stored()
 		expect(after.goldenRecord.name).toBe(losing.name)
 		expect(after.goldenRecord.city).toBe('Utrecht')
-		expect(after.attributeOverrides?.name?.value ?? after.attributeOverrides?.name).toBe(losing.name)
+		expect(
+			after.attributeOverrides?.name?.value ?? after.attributeOverrides?.name,
+		).toBe(losing.name)
 		expect(after.attributeOverrides?.name?.overriddenBy).toBe(ADMIN)
 	})
 })

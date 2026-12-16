@@ -67,6 +67,7 @@ class GrantableRightsInvalidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$this->index->invalidate();

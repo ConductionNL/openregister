@@ -99,6 +99,7 @@ class LifecycleFinalStateResolver implements LifecycleFinalStatesInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function isFinalState(array $final, string $state): bool {
 		if ($this->isReferenceForm(final: $final) === true) {
 			return $this->isFinalByReference(declaration: $final, state: $state);

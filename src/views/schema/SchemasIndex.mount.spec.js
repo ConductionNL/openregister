@@ -22,7 +22,10 @@ jest.mock('../../components/shared/ActionMenu.vue', () => ({
 		name: 'ActionMenu',
 		props: ['actions'],
 		render() {
-			return require('vue').h('x-ActionMenu', this.actions.map((action) => action.label).join('|'))
+			return require('vue').h(
+				'x-ActionMenu',
+				this.actions.map((action) => action.label).join('|'),
+			)
 		},
 	},
 }))
@@ -32,11 +35,17 @@ jest.mock('../../components/shared/ManagedBadge.vue', () => ({
 		name: 'ManagedBadge',
 		props: ['config'],
 		render() {
-			return require('vue').h('x-ManagedBadge', this.config ? this.config.title : '-')
+			return require('vue').h(
+				'x-ManagedBadge',
+				this.config ? this.config.title : '-',
+			)
 		},
 	},
 }))
-jest.mock('../../components/cards/RegisterSchemaCard.vue', () => ({ __esModule: true, default: mockStub('RegisterSchemaCard') }))
+jest.mock('../../components/cards/RegisterSchemaCard.vue', () => ({
+	__esModule: true,
+	default: mockStub('RegisterSchemaCard'),
+}))
 jest.mock('../IndexRowDescription.vue', () => ({
 	__esModule: true,
 	default: {
@@ -47,9 +56,14 @@ jest.mock('../IndexRowDescription.vue', () => ({
 		},
 	},
 }))
-jest.mock('../../services/listDateTime.js', () => ({ listDateTime: (value) => `at:${value}` }))
+jest.mock('../../services/listDateTime.js', () => ({
+	listDateTime: (value) => `at:${value}`,
+}))
 jest.mock('../../store/store.js', () => ({
-	configurationStore: { configurationList: [], refreshConfigurationList: jest.fn() },
+	configurationStore: {
+		configurationList: [],
+		refreshConfigurationList: jest.fn(),
+	},
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	schemaStore: {
 		schemaList: [],
@@ -62,7 +76,9 @@ jest.mock('../../store/store.js', () => ({
 	},
 }))
 
-const { configurationStore, navigationStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { configurationStore, navigationStore, schemaStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * A stand-in that renders its tag and its default slot.
@@ -75,7 +91,8 @@ function mockStub(name) {
 		name,
 		inheritAttrs: false,
 		setup(props, { slots }) {
-			return () => require('vue').h(`x-${name}`, slots.default ? slots.default() : [])
+			return () =>
+				require('vue').h(`x-${name}`, slots.default ? slots.default() : [])
 		},
 	}
 }
@@ -90,18 +107,33 @@ function mockIndexPage() {
 	return {
 		name: 'CnIndexPage',
 		props: ['objects', 'columns', 'emptyText', 'viewMode', 'addLabel'],
-		emits: ['add', 'refresh', 'pageChanged', 'pageSizeChanged', 'viewModeChange', 'select'],
+		emits: [
+			'add',
+			'refresh',
+			'pageChanged',
+			'pageSizeChanged',
+			'viewModeChange',
+			'select',
+		],
 		setup(props, { slots }) {
 			const { h } = require('vue')
-			return () => h('x-CnIndexPage', { 'data-empty': props.emptyText, 'data-add': props.addLabel }, props.objects.map((row) => h(
-				'x-row',
-				{ 'data-id': row.id },
-				[
-					...props.columns.map((column) => h(`x-cell-${column.key}`, slots[`column-${column.key}`]({ row }))),
-					h('x-actions', slots['row-actions']({ row })),
-					h('x-card', slots.card({ object: row })),
-				],
-			)))
+			return () =>
+				h(
+					'x-CnIndexPage',
+					{ 'data-empty': props.emptyText, 'data-add': props.addLabel },
+					props.objects.map((row) =>
+						h('x-row', { 'data-id': row.id }, [
+							...props.columns.map((column) =>
+								h(
+									`x-cell-${column.key}`,
+									slots[`column-${column.key}`]({ row }),
+								),
+							),
+							h('x-actions', slots['row-actions']({ row })),
+							h('x-card', slots.card({ object: row })),
+						]),
+					),
+				)
 		},
 	}
 }
@@ -117,11 +149,19 @@ function mockIndexPage() {
 function withRealSetup(component) {
 	return {
 		...component,
-		setup: (props, context) => ({ ...component.setup(props, context), ...component.components }),
+		setup: (props, context) => ({
+			...component.setup(props, context),
+			...component.components,
+		}),
 	}
 }
 
-const MANAGER = { id: 9, title: 'Remote config', sourceType: 'github', schemas: [{ id: 1 }] }
+const MANAGER = {
+	id: 9,
+	title: 'Remote config',
+	sourceType: 'github',
+	schemas: [{ id: 1 }],
+}
 
 /**
  * Mount the page and let its mount-time load settle.
@@ -166,12 +206,19 @@ describe('SchemasIndex mounted', () => {
 		const wrapper = await mounted()
 		const rows = wrapper.findAll('x-row')
 
-		expect(rows.map((row) => row.attributes('data-id')).sort()).toEqual(['1', '2'])
+		expect(rows.map((row) => row.attributes('data-id')).sort()).toEqual([
+			'1',
+			'2',
+		])
 
 		const person = wrapper.find('x-row[data-id="1"]')
 		expect(person.find('x-cell-title strong').text()).toBe('Person')
-		expect(person.find('x-cell-title .statusPill--alert').text()).toBe('Extended')
-		expect(person.find('x-cell-title .statusPill--success').text()).toBe('In use')
+		expect(person.find('x-cell-title .statusPill--alert').text()).toBe(
+			'Extended',
+		)
+		expect(person.find('x-cell-title .statusPill--success').text()).toBe(
+			'In use',
+		)
 		expect(person.find('x-ManagedBadge').text()).toBe('Remote config')
 		expect(person.find('x-IndexRowDescription').text()).toBe('A human')
 		expect(person.find('x-cell-properties').text()).toBe('2')

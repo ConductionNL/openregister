@@ -240,17 +240,43 @@ final class RuleMessageRenderer {
 	 * @return string|null
 	 */
 	private static function englishToLookUp(array $map, ?string $locale): ?string {
-		if ($locale === null || $locale === '' || $locale === 'en' || is_string($map[$locale] ?? null) === true) {
+		if (self::mapMissesLocale(map: $map, locale: $locale) === false) {
 			return null;
 		}
 
-		$english = ($map['en'] ?? null);
+		return self::lookupableEnglish(english: ($map['en'] ?? null));
+	}//end englishToLookUp()
+
+	/**
+	 * Whether the recipient has a language other than English that the map does not carry.
+	 *
+	 * @param array<mixed> $map    The map.
+	 * @param string|null  $locale The recipient's language.
+	 *
+	 * @return bool
+	 */
+	private static function mapMissesLocale(array $map, ?string $locale): bool {
+		if ($locale === null || $locale === '' || $locale === 'en') {
+			return false;
+		}
+
+		return is_string($map[$locale] ?? null) === false;
+	}//end mapMissesLocale()
+
+	/**
+	 * The English text when the catalogue can be asked for it: a non-empty string without `%`.
+	 *
+	 * @param mixed $english The map's `en` value.
+	 *
+	 * @return string|null
+	 */
+	private static function lookupableEnglish(mixed $english): ?string {
 		if (is_string($english) === false || $english === '' || str_contains($english, '%') === true) {
 			return null;
 		}
 
 		return $english;
-	}//end englishToLookUp()
+	}//end lookupableEnglish()
 
 	/**
 	 * The text of a locale map: the recipient's locale, the declared default

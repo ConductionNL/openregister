@@ -44,6 +44,15 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
  * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  */
 class ObjectSearchResultFormatterGoldenTest extends TestCase {
 

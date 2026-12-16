@@ -15,6 +15,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -172,12 +175,9 @@ class RenderObjectIntegrationTest extends TestCase {
 	 */
 	private function createObject(array $data): ObjectEntity {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 		return $result;
@@ -188,12 +188,9 @@ class RenderObjectIntegrationTest extends TestCase {
 	 */
 	private function createObjectWithSchema(array $data, Schema $schema): ObjectEntity {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			$data,
-			null,
-			false,
-			false
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 		return $result;
@@ -872,15 +869,7 @@ class RenderObjectIntegrationTest extends TestCase {
 	// =========================================================================
 
 	public function testRenderEntitiesEmpty(): void {
-		$result = $this->renderHandler->renderEntities(
-			[],
-			[],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: []), _rbac: false, _multitenancy: false);
 
 		$this->assertIsArray($result);
 		$this->assertEmpty($result);
@@ -891,15 +880,7 @@ class RenderObjectIntegrationTest extends TestCase {
 			'title' => 'phpunit-batch-single-' . uniqid(),
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			[],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: []), _rbac: false, _multitenancy: false);
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result);
@@ -915,15 +896,7 @@ class RenderObjectIntegrationTest extends TestCase {
 			]);
 		}
 
-		$result = $this->renderHandler->renderEntities(
-			$objects,
-			[],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: $objects, selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: []), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(5, $result);
 	}
@@ -933,15 +906,7 @@ class RenderObjectIntegrationTest extends TestCase {
 			'title' => 'phpunit-batch-extend-' . uniqid(),
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			'title',
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: 'title'), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 	}
@@ -953,15 +918,8 @@ class RenderObjectIntegrationTest extends TestCase {
 			'priority' => 9,
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			[],
-			null,
-			'title', // Only title.
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => 'title', '_unset' => // Only title.
+			null], extend: []), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 		$objectData = $result[0]->getObject();
@@ -976,15 +934,8 @@ class RenderObjectIntegrationTest extends TestCase {
 			'priority' => 1,
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			[],
-			null,
-			null,
-			'summary', // Unset summary.
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => 'summary'], extend: []), _rbac: // Unset summary.
+			false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 		$objectData = $result[0]->getObject();
@@ -1005,15 +956,7 @@ class RenderObjectIntegrationTest extends TestCase {
 			'category' => $related->getUuid(),
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$main],
-			['category'],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$main], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: ['category']), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 	}
@@ -1439,15 +1382,7 @@ class RenderObjectIntegrationTest extends TestCase {
 			'category' => 'test',
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			[],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: []), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 	}
@@ -1459,15 +1394,8 @@ class RenderObjectIntegrationTest extends TestCase {
 			'priority' => 5,
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			[],
-			null,
-			null,
-			'summary,priority', // String unset.
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => 'summary,priority'], extend: []), _rbac: // String unset.
+			false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 		$objectData = $result[0]->getObject();
@@ -1482,15 +1410,8 @@ class RenderObjectIntegrationTest extends TestCase {
 			'priority' => 5,
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			[],
-			null,
-			'title,summary', // String fields.
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => 'title,summary', '_unset' => // String fields.
+			null], extend: []), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 		$objectData = $result[0]->getObject();
@@ -1513,15 +1434,7 @@ class RenderObjectIntegrationTest extends TestCase {
 			'summary' => 'Second object',
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object1, $object2],
-			['all'],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object1, $object2], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: ['all']), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(2, $result);
 	}
@@ -1746,23 +1659,17 @@ class RenderObjectIntegrationTest extends TestCase {
 
 		// Create a parent object.
 		$parent = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$parentSchema,
-			['title' => 'phpunit-inv-parent-obj-' . uniqid()],
-			null,
-			false,
-			false
+			data: ['title' => 'phpunit-inv-parent-obj-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $parentSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $parent->getUuid();
 
 		// Create a child object that references the parent.
 		$child = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$childSchema,
-			['name' => 'Child Object', 'parent' => $parent->getUuid()],
-			null,
-			false,
-			false
+			data: ['name' => 'Child Object', 'parent' => $parent->getUuid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $childSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $child->getUuid();
 
@@ -1801,15 +1708,7 @@ class RenderObjectIntegrationTest extends TestCase {
 			]);
 		}
 
-		$result = $this->renderHandler->renderEntities(
-			$objects,
-			[],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: $objects, selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: []), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(10, $result);
 	}
@@ -1824,15 +1723,7 @@ class RenderObjectIntegrationTest extends TestCase {
 			'tags' => ['tag1', 'tag2'],
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			['tags'],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: ['tags']), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 		$objectData = $result[0]->getObject();
@@ -1944,15 +1835,9 @@ class RenderObjectIntegrationTest extends TestCase {
 			'category' => 'test-cat',
 		]);
 
-		$result = $this->renderHandler->renderEntities(
-			[$object],
-			[],
-			null,
-			'title,summary,category', // fields
-			'category',               // unset
-			false,
-			false
-		);
+		$result = $this->renderHandler->renderRows(entities: [$object], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => 'title,summary,category', '_unset' => // fields
+			'category'], extend: []), _rbac: // unset
+			false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 		$objectData = $result[0]->getObject();

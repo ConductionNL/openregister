@@ -108,18 +108,22 @@ class PhotosProvider extends AbstractIntegrationProvider {
 		$this->logger = $leaf->logger;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'photos';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Photos');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'Image';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'docs';
 	}//end getGroup()
@@ -162,6 +166,7 @@ class PhotosProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour;
 	 *              the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->isEnabled(), missing: 'NC Photos app is not installed');
 	}//end health()

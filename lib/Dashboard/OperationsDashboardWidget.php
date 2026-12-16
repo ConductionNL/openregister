@@ -73,6 +73,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -84,6 +85,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('OpenRegister operations');
 	}//end getTitle()
@@ -95,6 +97,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 30;
 	}//end getOrder()
@@ -106,6 +109,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getIconClass(): string {
 		return '';
 	}//end getIconClass()
@@ -117,6 +121,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getIconUrl(): string {
 		return $this->urls->getAbsoluteURL($this->urls->imagePath('openregister', 'app-dark.svg'));
 	}//end getIconUrl()
@@ -128,6 +133,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getUrl(): ?string {
 		return $this->urls->linkToRouteAbsolute('openregister.dashboard.page');
 	}//end getUrl()
@@ -139,6 +145,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function load(): void {
 	}//end load()
 
@@ -149,6 +156,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return $this->viewer->isAdministrator();
 	}//end isEnabled()
@@ -166,47 +174,77 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getItemsV2(string $userId, ?string $since=null, int $limit=7): WidgetItems {
 		if ($this->viewer->isAdmin(userId: $userId) === false) {
 			return new WidgetItems(items: [], emptyContentMessage: $this->l10n->t('Only administrators see the OpenRegister operations figures.'));
 		}
 
 		$dashboard = $this->urls->linkToRouteAbsolute('openregister.dashboard.page');
-		$items     = [];
+		$items     = array_merge($this->countItems(dashboard: $dashboard), $this->windowItems(dashboard: $dashboard));
 
-		$objects = $this->figures->objectTotal();
-		if ($objects !== null) {
-			$items[] = new WidgetItem(title: (string) $objects, subtitle: $this->l10n->t('Objects'), link: $dashboard);
-		}
+		return new WidgetItems(items: $items, emptyContentMessage: $this->l10n->t('No OpenRegister figures are available yet.'));
+	}//end getItemsV2()
+	/**
+	 * The object, register and schema totals, each only when it could be counted.
+	 *
+	 * @param string $dashboard The link to the OpenRegister dashboard.
+	 *
+	 * @return array<int, WidgetItem> The items.
+	 */
+	private function countItems(string $dashboard): array {
+		$counts = [
+			[$this->l10n->t('Objects'), $this->figures->objectTotal()],
+			[$this->l10n->t('Registers'), $this->figures->rowCount(table: 'openregister_registers')],
+			[$this->l10n->t('Schemas'), $this->figures->rowCount(table: 'openregister_schemas')],
+		];
 
-		foreach (['openregister_registers' => $this->l10n->t('Registers'), 'openregister_schemas' => $this->l10n->t('Schemas')] as $table => $label) {
-			$count = $this->figures->rowCount(table: $table);
+		$items = [];
+		foreach ($counts as [$label, $count]) {
 			if ($count !== null) {
 				$items[] = new WidgetItem(title: (string) $count, subtitle: $label, link: $dashboard);
 			}
 		}
 
-		$window = $this->figures->lastWindow();
-		if ($window !== null) {
-			$minutes  = (string) $window['minutes'];
-			$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
-			$items[]  = new WidgetItem(
-				title: (string) $window['errors'],
-				subtitle: $this->l10n->t('Server errors in the last %s minutes', [$minutes]),
-				link: $settings
-			);
-			$average  = $this->l10n->t('no requests');
-			if ($window['averageMs'] !== null) {
-				$average = $window['averageMs'].' ms';
-			}
+		return $items;
+	}//end countItems()
 
-			$items[] = new WidgetItem(
-				title: $average,
-				subtitle: $this->l10n->t('Average response time in the last %s minutes', [$minutes]),
-				link: $dashboard
-			);
+	/**
+	 * The server errors and the average response time of the last monitoring window, when one was recorded.
+	 *
+	 * @param string $dashboard The link to the OpenRegister dashboard.
+	 *
+	 * @return array<int, WidgetItem> The items.
+	 */
+	private function windowItems(string $dashboard): array {
+		$window = $this->figures->lastWindow();
+		if ($window === null) {
+			return [];
 		}
 
-		return new WidgetItems(items: $items, emptyContentMessage: $this->l10n->t('No OpenRegister figures are available yet.'));
-	}//end getItemsV2()
+		$minutes  = (string) $window['minutes'];
+		$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
+		$errors   = $this->l10n->t('Server errors in the last %s minutes', [$minutes]);
+		$average  = $this->l10n->t('Average response time in the last %s minutes', [$minutes]);
+
+		return [
+			new WidgetItem(title: (string) $window['errors'], subtitle: $errors, link: $settings),
+			new WidgetItem(title: $this->averageLabel(averageMs: $window['averageMs']), subtitle: $average, link: $dashboard),
+		];
+	}//end windowItems()
+
+	/**
+	 * The average response time as shown, or that there were no requests.
+	 *
+	 * @param int|null $averageMs The average in milliseconds, null without requests.
+	 *
+	 * @return string The label.
+	 */
+	private function averageLabel(?int $averageMs): string {
+		if ($averageMs === null) {
+			return $this->l10n->t('no requests');
+		}
+
+		return $averageMs.' ms';
+	}//end averageLabel()
 }//end class

@@ -59,6 +59,7 @@ class RegisterFilesShareCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:register:files-share')
 			->setDescription(description: "Share a register's files into Files for a group, only when its rules already let that group read them.")
@@ -77,6 +78,7 @@ class RegisterFilesShareCommand extends Command {
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$register = $this->registers->find(id: (string)$input->getArgument('register'), _rbac: false, _multitenancy: false);

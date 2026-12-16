@@ -441,6 +441,7 @@ class Configuration extends Entity implements JsonSerializable, ConfigurationMem
 	 *     updated: null|string
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));
@@ -516,6 +517,7 @@ class Configuration extends Entity implements JsonSerializable, ConfigurationMem
 	 *
 	 * @spec exclude shared entity plumbing, not a capability of its own
 	 */
+	#[\Override]
 	public function listsMember(string $kind, int|string $id): bool {
 		$members = match ($kind) {
 			'objects' => $this->objects,

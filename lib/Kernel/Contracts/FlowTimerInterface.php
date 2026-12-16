@@ -147,5 +147,6 @@ interface FlowTimerInterface extends JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-overdue-is-derived-from-the-clock-and-never-stored
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 }//end interface

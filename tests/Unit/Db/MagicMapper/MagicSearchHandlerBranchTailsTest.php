@@ -21,12 +21,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQL80Platform;
+use OCA\OpenRegister\Db\MagicMapper\ChildCountQuery;
 use OCA\OpenRegister\Db\MagicMapper\ConditionGroup;
 use OCA\OpenRegister\Db\MagicMapper\ConditionLeaf;
 use OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun;
+use OCA\OpenRegister\Db\MagicMapper\PatternedTermRun;
+use OCA\OpenRegister\Db\MagicMapper\SearchedProperty;
 use OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun;
 use OCA\OpenRegister\Db\MagicMapper\LifecycleColumns;
 use OCA\OpenRegister\Db\MagicMapper\DraftListRequest;
+use OCA\OpenRegister\Db\MagicMapper\FieldOrder;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -192,7 +196,7 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 	}//end testPropertiesThatAreNotAListYieldEmptyColumnMaps()
 
 	public function testNoParentsHaveNoChildCounts(): void {
-		$this->assertSame([], $this->call('childCountsOf', [], 'parent', [], new MagicReadTable(schema: $this->schema())));
+		$this->assertSame([], $this->call('childCountsOf', [], new ChildCountQuery(filtered: $this->createMock(IQueryBuilder::class), parentColumn: 'parent')));
 	}//end testNoParentsHaveNoChildCounts()
 
 	public function testOnlyDraftsOnATableWithoutAStatusMatchesNothing(): void {
@@ -208,7 +212,7 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 
 		$sort = new SortRequest(order: [], schema: $this->schema(['title' => ['type' => 'string']]));
 
-		$this->assertFalse($this->call('applyReferenceOrder', $qb, $sort, 'other.name', 'ASC'));
+		$this->assertFalse($this->call('applyReferenceOrder', $sort, new FieldOrder(qb: $qb, field: 'other.name', direction: 'ASC')));
 	}//end testADottedOrderOnAnUnknownPropertyIsNotAReferenceOrder()
 
 	public function testAReferenceOrderWithoutARegisterIsRefused(): void {
@@ -217,7 +221,7 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 		$this->expectException(RelatedRowFilterNotSupportedException::class);
 		$this->expectExceptionMessage('_order[owner.name] cannot be ordered on here');
 
-		$this->call('applyReferenceOrder', $this->createMock(IQueryBuilder::class), $sort, 'owner.name', 'DESC');
+		$this->call('applyReferenceOrder', $sort, new FieldOrder(qb: $this->createMock(IQueryBuilder::class), field: 'owner.name', direction: 'DESC'));
 	}//end testAReferenceOrderWithoutARegisterIsRefused()
 
 	public function testAListSearchPredicateUsesTheFoldingWhenThereIsOne(): void {
@@ -225,14 +229,14 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 
 		$this->assertSame(
 			'openregister_fold("tags"::text) LIKE openregister_fold(:p)',
-			str_replace('t.', '', $this->call('listSearchPredicate', $run, 'tags', ['type' => 'array'], ':p'))
+			str_replace('t.', '', $this->call('listSearchPredicate', new PatternedTermRun(run: $run, pattern: ':p'), new SearchedProperty(field: 'tags', config: ['type' => 'array'])))
 		);
 	}//end testAListSearchPredicateUsesTheFoldingWhenThereIsOne()
 
 	public function testAListSearchPredicateCastsToCharOnMySql(): void {
 		$run = $this->termRun(isPostgres: false, folding: null);
 
-		$this->assertSame('LOWER(CAST(t.`tags` AS CHAR)) LIKE :p', $this->call('listSearchPredicate', $run, 'tags', ['type' => 'array'], ':p'));
+		$this->assertSame('LOWER(CAST(t.`tags` AS CHAR)) LIKE :p', $this->call('listSearchPredicate', new PatternedTermRun(run: $run, pattern: ':p'), new SearchedProperty(field: 'tags', config: ['type' => 'array'])));
 	}//end testAListSearchPredicateCastsToCharOnMySql()
 
 	public function testAFuzzyLeafUsesTheFoldingSimilarity(): void {

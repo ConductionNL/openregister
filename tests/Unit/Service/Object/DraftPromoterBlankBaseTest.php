@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\DraftConflictException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftPromotionWrites;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -43,6 +44,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DraftPromoter::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(DraftService::class)]
@@ -91,7 +93,7 @@ final class DraftPromoterBlankBaseTest extends TestCase {
 		$draft->setDelta(['status' => 'in_behandeling', 'titel' => 'Dakkapel']);
 
 		try {
-			$promoter->promote(draft: $draft, object: $object, schema: new Schema(), caller: 'wendy');
+			$promoter->promote(draft: $draft, access: new DraftAccess(object: $object, schema: new Schema(), caller: 'wendy'));
 			$this->fail('A draft without a base must not promote over a differing field.');
 		} catch (DraftConflictException $conflict) {
 			$this->assertSame([['field' => 'status', 'draft' => 'in_behandeling', 'live' => 'nieuw']], $conflict->getConflicts());

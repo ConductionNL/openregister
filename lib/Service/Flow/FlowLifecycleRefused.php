@@ -170,6 +170,7 @@ class FlowLifecycleRefused extends RuntimeException implements FlowLifecycleRefu
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function getReason(): string {
 		return $this->reason;
 
@@ -182,6 +183,7 @@ class FlowLifecycleRefused extends RuntimeException implements FlowLifecycleRefu
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function getFlowId(): string {
 		return $this->flowId;
 
@@ -194,6 +196,7 @@ class FlowLifecycleRefused extends RuntimeException implements FlowLifecycleRefu
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function getState(): ?string {
 		return $this->state;
 

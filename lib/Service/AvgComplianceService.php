@@ -196,6 +196,7 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#automated-pii-detection (aggregates every compliance check
 	 *       into a single dashboard envelope with generated timestamp, per-check issues, and totals)
 	 */
+	#[\Override]
 	public function runAllChecks(): array {
 		$unannotated = $this->findUnannotatedSchemasWithPii();
 		$unclassifiedReads = $this->countUnclassifiedProcessing();

@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\CaseItem
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class CasePlanSeedsTest extends TestCase {
 

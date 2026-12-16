@@ -49,6 +49,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ChildCountTest extends TestCase {
 

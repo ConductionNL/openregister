@@ -65,6 +65,7 @@ use OCA\OpenRegister\Event\ViewCreatedEvent;
 use OCA\OpenRegister\Event\ViewDeletedEvent;
 use OCA\OpenRegister\Event\ViewUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
 use OCA\OpenRegister\Service\WebhookService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -77,7 +78,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class WebhookEventListener implements IEventListener, AppEventWebhookListenerInterface {
+class WebhookEventListener implements IEventListener, AppEventWebhookListenerInterface, WebhookDeliveryListenerInterface {
 
 	/**
 	 * Events whose payload is one serialised entity: event class => [objectType, action, getter].
@@ -172,6 +173,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-event-listener-isolation-must-prevent-cascading-failures
 	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md#requirement-test-all-backgroundjob-command-cron-and-listener-classes
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$eventClass = get_class($event);
 

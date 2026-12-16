@@ -3,7 +3,11 @@ SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<div :id="listId" class="or-connect-results" role="listbox" :aria-label="t('openregister', 'Search results')">
+	<div
+		:id="listId"
+		class="or-connect-results"
+		role="listbox"
+		:aria-label="t('openregister', 'Search results')">
 		<div
 			v-for="(group, g) in groups"
 			:key="group.schema.id"
@@ -18,7 +22,10 @@ SPDX-License-Identifier: EUPL-1.2
 				:id="optionId(offsets[g] + i)"
 				:key="entry.id"
 				class="or-connect-results__option"
-				:class="{ 'or-connect-results__option--active': offsets[g] + i === activeIndex }"
+				:class="{
+					'or-connect-results__option--active':
+						offsets[g] + i === activeIndex,
+				}"
 				role="option"
 				:aria-selected="offsets[g] + i === activeIndex ? 'true' : 'false'"
 				@mousedown.prevent

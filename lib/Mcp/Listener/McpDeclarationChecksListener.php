@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\SchemaMapper\McpDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -38,7 +39,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @spec openspec/specs/ai-mcp/spec.md
  */
-final class McpDeclarationChecksListener implements IEventListener {
+final class McpDeclarationChecksListener implements IEventListener, McpDeclarationChecksListenerInterface {
 
 	/**
 	 * Contribute the check.
@@ -49,6 +50,7 @@ final class McpDeclarationChecksListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
 			return;

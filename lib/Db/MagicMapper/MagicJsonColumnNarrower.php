@@ -82,24 +82,44 @@ class MagicJsonColumnNarrower {
 			return [];
 		}
 
+		return $this->smallestFirst(pending: $this->jsonColumnsOf(longText: $longText));
+	}//end pending()
+
+	/**
+	 * The LONGTEXT columns that carry the JSON check, grouped per table.
+	 *
+	 * @param array<int, array<string, mixed>> $longText The catalogue's LONGTEXT columns (t, c, n, d).
+	 *
+	 * @return array<string, array{columns: list<array{name: string, nullable: bool, default: ?string}>}>
+	 */
+	private function jsonColumnsOf(array $longText): array {
 		$checked = $this->jsonCheckedColumns();
 		$pending = [];
 		foreach ($longText as $row) {
 			$table = (string)$row['t'];
 			// LONGTEXT without the check was not declared as JSON; its size is not ours to cap.
-			if (isset($checked[$table][(string)$row['c']]) === false) {
-				continue;
+			if (isset($checked[$table][(string)$row['c']]) === true) {
+				$pending[$table]['columns'][] = $this->columnOf(row: $row);
 			}
-
-			$pending[$table]['columns'][] = [
-				'name' => (string)$row['c'],
-				'nullable' => ($row['n'] !== 'NO'),
-				'default' => $this->defaultOf(value: $row['d']),
-			];
 		}
 
-		return $this->smallestFirst(pending: $pending);
-	}//end pending()
+		return $pending;
+	}//end jsonColumnsOf()
+
+	/**
+	 * One JSON column as narrow() restates it.
+	 *
+	 * @param array<string, mixed> $row The catalogue row (c, n, d).
+	 *
+	 * @return array{name: string, nullable: bool, default: ?string}
+	 */
+	private function columnOf(array $row): array {
+		return [
+			'name' => (string)$row['c'],
+			'nullable' => ($row['n'] !== 'NO'),
+			'default' => $this->defaultOf(value: $row['d']),
+		];
+	}//end columnOf()
 
 	/**
 	 * Narrow the pending tables, within the given limits.
@@ -113,37 +133,82 @@ class MagicJsonColumnNarrower {
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
 	public function narrowPending(?int $maxTableBytes=null, ?float $budgetSeconds=null): array {
-		$result = ['narrowed' => [], 'failed' => [], 'left' => []];
 		$pending = $this->pending();
 		if ($pending === []) {
-			return $result;
+			return ['narrowed' => [], 'failed' => [], 'left' => []];
 		}
 
 		$started = microtime(true);
+		$leaves  = static fn (array $entry): bool => ($budgetSeconds !== null && (microtime(true) - $started) >= $budgetSeconds)
+			|| ($maxTableBytes !== null && $entry['bytes'] > $maxTableBytes);
+
+		return $this->inStrictMode(work: fn (): array => $this->narrowEach(pending: $pending, leaves: $leaves));
+	}//end narrowPending()
+
+	/**
+	 * Run work with strict SQL mode on, restoring the session's mode after.
+	 *
+	 * Without strict mode MariaDB truncates a value that does not fit, with only a warning.
+	 *
+	 * @param callable(): array $work The work.
+	 *
+	 * @return array What the work returns.
+	 */
+	private function inStrictMode(callable $work): array {
 		$this->db->executeStatement('SET @openregister_sql_mode = @@SESSION.sql_mode');
-		// Without strict mode MariaDB truncates a value that does not fit, with only a warning.
 		$this->db->executeStatement("SET SESSION sql_mode = CONCAT_WS(',', @@SESSION.sql_mode, 'STRICT_ALL_TABLES')");
 		try {
-			foreach ($pending as $table => $entry) {
-				$overBudget = ($budgetSeconds !== null && (microtime(true) - $started) >= $budgetSeconds);
-				if ($overBudget === true || ($maxTableBytes !== null && $entry['bytes'] > $maxTableBytes)) {
-					$result['left'][] = $table;
-					continue;
-				}
-
-				try {
-					$this->narrow(table: $table, columns: $entry['columns']);
-					$result['narrowed'][] = $table;
-				} catch (\Throwable $e) {
-					$result['failed'][$table] = $e->getMessage();
-				}
-			}
+			return $work();
 		} finally {
 			$this->db->executeStatement('SET SESSION sql_mode = @openregister_sql_mode');
-		}//end try
+		}
+	}//end inStrictMode()
+
+	/**
+	 * Narrow each pending table in order, leaving those the limits rule out.
+	 *
+	 * @param array<string, array{bytes: int, columns: list<array>}> $pending The pending tables, smallest first.
+	 * @param callable(array): bool                                  $leaves  Whether a table is left for a later run.
+	 *
+	 * @return array{narrowed: list<string>, failed: array<string, string>, left: list<string>}
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
+	 */
+	private function narrowEach(array $pending, callable $leaves): array {
+		$result = ['narrowed' => [], 'failed' => [], 'left' => []];
+		foreach ($pending as $table => $entry) {
+			if ($leaves($entry) === true) {
+				$result['left'][] = $table;
+				continue;
+			}
+
+			$failure            = $this->narrowFailure(table: $table, columns: $entry['columns']);
+			$result['failed'] += $failure;
+			if ($failure === []) {
+				$result['narrowed'][] = $table;
+			}
+		}
 
 		return $result;
-	}//end narrowPending()
+	}//end narrowEach()
+
+	/**
+	 * Narrow one table; the reason by table name when the database refuses.
+	 *
+	 * @param string                                                      $table   The full table name.
+	 * @param list<array{name: string, nullable: bool, default: ?string}> $columns The JSON columns.
+	 *
+	 * @return array<string, string> Empty when narrowed, else the table name => the refusal.
+	 */
+	private function narrowFailure(string $table, array $columns): array {
+		try {
+			$this->narrow(table: $table, columns: $columns);
+		} catch (\Throwable $e) {
+			return [$table => $e->getMessage()];
+		}
+
+		return [];
+	}//end narrowFailure()
 
 	/**
 	 * Restate the JSON columns of one table as checked MEDIUMTEXT, in one statement.
@@ -210,6 +275,24 @@ class MagicJsonColumnNarrower {
 			return [];
 		}
 
+		$pending = $this->withDataLength(pending: $pending);
+		foreach ($pending as $table => $entry) {
+			$pending[$table]['bytes'] = ($entry['bytes'] ?? 0);
+		}
+
+		uasort($pending, static fn (array $a, array $b): int => ($a['bytes'] <=> $b['bytes']));
+
+		return $pending;
+	}//end smallestFirst()
+
+	/**
+	 * Add the data size the catalogue reports to each pending table it lists.
+	 *
+	 * @param array<string, array{columns: list<array>}> $pending The JSON columns per full table name.
+	 *
+	 * @return array<string, array{bytes?: int, columns: list<array>}>
+	 */
+	private function withDataLength(array $pending): array {
 		$rows = $this->rows(
 			sql: 'SELECT table_name AS t, data_length AS b FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE ?'
 		);
@@ -219,14 +302,8 @@ class MagicJsonColumnNarrower {
 			}
 		}
 
-		foreach ($pending as $table => $entry) {
-			$pending[$table]['bytes'] = ($entry['bytes'] ?? 0);
-		}
-
-		uasort($pending, static fn (array $a, array $b): int => ($a['bytes'] <=> $b['bytes']));
-
 		return $pending;
-	}//end smallestFirst()
+	}//end withDataLength()
 
 	/**
 	 * A column default as the catalogue writes it, ready to restate; null when there is none.

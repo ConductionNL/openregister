@@ -24,6 +24,7 @@
 
 namespace OCA\OpenRegister\Service\GraphQL;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
 use OCA\OpenRegister\Service\Object\TranslationScope;
 use GraphQL\Deferred;
@@ -59,7 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @SuppressWarnings(PHPMD.StaticAccess)
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
-class GraphQLResolver {
+class GraphQLResolver implements GraphQLObjectResolverInterface {
 
 	/**
 	 * DataLoader buffer for batching relation UUIDs.
@@ -110,6 +111,7 @@ class GraphQLResolver {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
 	 */
+	#[\Override]
 	public function resolveSingle(Schema $schema, array $args): ?array {
 		$id = $args['id'];
 
@@ -147,6 +149,7 @@ class GraphQLResolver {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
 	 */
+	#[\Override]
 	public function resolveList(Schema $schema, array $args, ?array $context = null): array {
 		// Check schema-level RBAC.
 		$this->checkSchemaPermission(schema: $schema, action: 'read');
@@ -229,6 +232,7 @@ class GraphQLResolver {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
 	 */
+	#[\Override]
 	public function resolveCreate(Schema $schema, array $args): array {
 		$this->checkSchemaPermission(schema: $schema, action: 'create');
 
@@ -265,6 +269,7 @@ class GraphQLResolver {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
 	 */
+	#[\Override]
 	public function resolveUpdate(Schema $schema, array $args): array {
 		$this->checkSchemaPermission(schema: $schema, action: 'update');
 
@@ -336,6 +341,7 @@ class GraphQLResolver {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-log-operations-to-the-audit-trail
 	 */
+	#[\Override]
 	public function resolveDelete(Schema $schema, array $args): bool {
 		$this->checkSchemaPermission(schema: $schema, action: 'delete');
 
@@ -647,6 +653,7 @@ class GraphQLResolver {
 	 *
 	 * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-resolver-must-reset-state-between-requests
 	 */
+	#[\Override]
 	public function reset(): void {
 		$this->relationBuffer = [];
 		$this->relationCache = [];

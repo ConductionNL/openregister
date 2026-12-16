@@ -15,12 +15,16 @@ describe('configuration store — input guards', () => {
 	})
 
 	it('deleteConfiguration refuses an item without an id before any request', async () => {
-		await expect(store.deleteConfiguration({ title: 'no id' })).rejects.toThrow('No configuration item to delete')
+		await expect(store.deleteConfiguration({ title: 'no id' })).rejects.toThrow(
+			'No configuration item to delete',
+		)
 		expect(global.fetch).not.toHaveBeenCalled()
 	})
 
 	it('importConfiguration refuses a missing file before any request', async () => {
-		await expect(store.importConfiguration(null)).rejects.toThrow('No file to import')
+		await expect(store.importConfiguration(null)).rejects.toThrow(
+			'No file to import',
+		)
 		expect(global.fetch).not.toHaveBeenCalled()
 	})
 })

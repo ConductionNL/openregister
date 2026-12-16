@@ -1,0 +1,2578 @@
+{
+	"info": {
+		"name": "openregister-quality-audits-depth",
+		"description": "Depth for /api/quality-audits and /api/quality-audit-runs: admin-only access, one fault message per rule, 404s, score/verdict of a run over a seeded population, run history, failing records as json and csv. Seeds its own register, schema and objects.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create non-admin user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{mp_user}}\", \"password\": \"{{mp_pass}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created or already there\", function(){ pm.expect([200,102]).to.include(pm.response.json().ocs.meta.statuscode); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a register",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"QA depth {{qa_ts}}\",\"slug\":\"qa-depth-{{qa_ts}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set(\"qa_ts\", String(Date.now()));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set(\"qa_reg\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create a schema",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"QA depth schema {{qa_ts}}\",\"slug\":\"qa-depth-schema-{{qa_ts}}\",\"properties\":{\"name\":{\"type\":\"string\"},\"age\":{\"type\":\"integer\"}}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set(\"qa_sch\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "attach the schema",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{qa_reg}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\":\"QA depth {{qa_ts}}\",\"slug\":\"qa-depth-{{qa_ts}}\",\"schemas\":[{{qa_sch}}]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "seed Alice",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{qa_reg}}/{{qa_sch}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Alice\", \"age\": 30}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "seed Bob",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{qa_reg}}/{{qa_sch}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Bob\", \"age\": 41}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "seed an object without a name",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{qa_reg}}/{{qa_sch}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"age\": 50}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set(\"qa_nameless\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 access",
+			"item": [
+				{
+					"name": "list as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/1",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/1/run",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "runs as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/1/runs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run failures as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audit-runs/1/failures",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run failures csv as non-admin is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audit-runs/1/failures.csv",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{mp_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{mp_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 403\", function(){ pm.response.to.have.status(403); });",
+									"pm.test(\"admin setting refusal\", function(){ pm.expect(pm.response.json().message).to.include(\"must be an admin\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run failures anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audit-runs/1/failures",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 401\", function(){ pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 create",
+			"item": [
+				{
+					"name": "list as admin: results array",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"results\", function(){ pm.expect(pm.response.json().results).to.be.an(\"array\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with an empty body lists all four faults",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"four faults\", function(){ pm.expect(j.faults).to.have.lengthOf(4); pm.expect(j.faults.join(\" \")).to.include(\"name: an audit needs a name.\").and.include(\"population: an audit needs a population\").and.include(\"rules: an audit needs at least one rule.\").and.include(\"tolerance: a number from 0 to 1.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with an unknown rule type is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"population\":{\"register\":{{qa_reg}},\"schema\":{{qa_sch}}},\"rules\":[{\"type\":\"zzz\",\"field\":\"a\"}],\"tolerance\":0.5}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"fault named\", function(){ pm.expect(j.faults).to.eql([\"rules[0]: the type is one of required, format, freshness.\"]); pm.expect(j.error).to.eql(\"The quality audit cannot be saved: \"+j.faults.join(\" \")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with a rule without a field is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"population\":{\"register\":{{qa_reg}},\"schema\":{{qa_sch}}},\"rules\":[{\"type\":\"required\"}],\"tolerance\":0.5}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"fault named\", function(){ pm.expect(j.faults).to.eql([\"rules[0]: the rule names no field.\"]); pm.expect(j.error).to.eql(\"The quality audit cannot be saved: \"+j.faults.join(\" \")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with a tolerance above 1 is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"population\":{\"register\":{{qa_reg}},\"schema\":{{qa_sch}}},\"rules\":[{\"type\":\"required\",\"field\":\"a\"}],\"tolerance\":2}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"fault named\", function(){ pm.expect(j.faults).to.eql([\"tolerance: a number from 0 to 1.\"]); pm.expect(j.error).to.eql(\"The quality audit cannot be saved: \"+j.faults.join(\" \")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create with a population without a schema is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"x\",\"population\":{\"register\":{{qa_reg}}},\"rules\":[{\"type\":\"required\",\"field\":\"a\"}],\"tolerance\":0.5}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"var j = pm.response.json();",
+									"pm.test(\"fault named\", function(){ pm.expect(j.faults).to.eql([\"population.schema: the population names no schema.\"]); pm.expect(j.error).to.eql(\"The quality audit cannot be saved: \"+j.faults.join(\" \")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create an audit",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Depth audit\",\"population\":{\"register\":{{qa_reg}},\"schema\":{{qa_sch}}},\"rules\":[{\"type\":\"required\",\"field\":\"name\"}],\"tolerance\":0.9}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.collectionVariables.set(\"qa_id\", String(j.id));",
+									"pm.test(\"body shape\", function(){ pm.expect(j.name).to.eql(\"Depth audit\"); pm.expect(j.tolerance).to.eql(0.9); pm.expect(j.rules).to.eql([{type:\"required\",field:\"name\"}]); pm.expect(j.population.register).to.eql(String(pm.collectionVariables.get(\"qa_reg\"))); pm.expect(j.createdBy).to.eql(\"admin\"); pm.expect(j.lastRunAt).to.eql(null); pm.expect(j.uuid).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 read and update",
+			"item": [
+				{
+					"name": "show returns the audit",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"same audit\", function(){ var j = pm.response.json(); pm.expect(String(j.id)).to.eql(pm.collectionVariables.get(\"qa_id\")); pm.expect(j.name).to.eql(\"Depth audit\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show with a non-numeric id does not route",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/abc",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"404 not routed\", function(){ pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update changes name and tolerance",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Depth audit 2\",\"population\":{\"register\":{{qa_reg}},\"schema\":{{qa_sch}}},\"rules\":[{\"type\":\"required\",\"field\":\"name\"}],\"tolerance\":0.5}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"revised\", function(){ var j = pm.response.json(); pm.expect(j.name).to.eql(\"Depth audit 2\"); pm.expect(j.tolerance).to.eql(0.5); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update with an empty body is refused with every fault",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 400\", function(){ pm.response.to.have.status(400); });",
+									"pm.test(\"faults\", function(){ pm.expect(pm.response.json().faults).to.have.lengthOf(4); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "update an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/999999999",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Depth audit\",\"population\":{\"register\":{{qa_reg}},\"schema\":{{qa_sch}}},\"rules\":[{\"type\":\"required\",\"field\":\"name\"}],\"tolerance\":0.9}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the failed update left the audit intact",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"kept\", function(){ var j = pm.response.json(); pm.expect(j.name).to.eql(\"Depth audit 2\"); pm.expect(j.tolerance).to.eql(0.5); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "list holds the audit",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"listed once\", function(){ var m = pm.response.json().results.filter(function(x){ return String(x.id) === pm.collectionVariables.get(\"qa_id\"); }); pm.expect(m).to.have.lengthOf(1); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "04 runs",
+			"item": [
+				{
+					"name": "run an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/999999999/run",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "runs of an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/999999999/runs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run evaluates the population and passes at tolerance 0.5",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}/run",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"var j = pm.response.json();",
+									"pm.collectionVariables.set(\"qa_run\", String(j.id));",
+									"pm.test(\"score from the seeded population\", function(){ pm.expect(j.evaluated).to.eql(3); pm.expect(j.failed).to.eql(1); pm.expect(j.score).to.eql(0.6667); pm.expect(j.tolerance).to.eql(0.5); pm.expect(j.verdict).to.eql(\"pass\"); pm.expect(j.startedBy).to.eql(\"admin\"); pm.expect(String(j.auditId)).to.eql(pm.collectionVariables.get(\"qa_id\")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "raise the tolerance above the score",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\":\"Depth audit 2\",\"population\":{\"register\":{{qa_reg}},\"schema\":{{qa_sch}}},\"rules\":[{\"type\":\"required\",\"field\":\"name\"}],\"tolerance\":0.9}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the next run fails the verdict",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}/run",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 201\", function(){ pm.response.to.have.status(201); });",
+									"pm.test(\"same score, failing verdict\", function(){ var j = pm.response.json(); pm.expect(j.score).to.eql(0.6667); pm.expect(j.tolerance).to.eql(0.9); pm.expect(j.verdict).to.eql(\"fail\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "runs lists both runs of the audit",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}/runs",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"two runs, each with a verdict\", function(){ var r = pm.response.json().results; pm.expect(r).to.have.lengthOf(2); r.forEach(function(x){ pm.expect(x.verdict).to.be.oneOf([\"pass\",\"fail\"]); pm.expect(String(x.auditId)).to.eql(pm.collectionVariables.get(\"qa_id\")); }); pm.expect(r.map(function(x){ return x.verdict; }).sort()).to.eql([\"fail\",\"pass\"]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the audit now records when it last ran",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"lastRunAt set\", function(){ pm.expect(pm.response.json().lastRunAt).to.be.a(\"string\").and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run failures names the failing record and rule",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audit-runs/{{qa_run}}/failures",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"var j = pm.response.json();",
+									"pm.test(\"one failure\", function(){ pm.expect(j.total).to.eql(1); pm.expect(j.results).to.have.lengthOf(1); pm.expect(j.results[0].record).to.eql(pm.collectionVariables.get(\"qa_nameless\")); pm.expect(j.results[0].rules).to.eql([\"required:name\"]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run failures csv downloads the same rows",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audit-runs/{{qa_run}}/failures.csv",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 200\", function(){ pm.response.to.have.status(200); });",
+									"pm.test(\"csv headers\", function(){ pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.match(/attachment; filename=quality-audit-run-[0-9a-f-]{36}-failures\\.csv/); });",
+									"var t = pm.response.text();",
+									"pm.test(\"csv body\", function(){ pm.expect(t.split(\"\\n\")[0].trim()).to.eql(\"record,rules\"); pm.expect(t).to.include(pm.collectionVariables.get(\"qa_nameless\")).and.include(\"required:name\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run failures of an unknown run is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audit-runs/999999999/failures",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit run not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run failures csv of an unknown run is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audit-runs/999999999/failures.csv",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit run not found\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "05 delete",
+			"item": [
+				{
+					"name": "delete removes the audit",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 204\", function(){ pm.response.to.have.status(204); });",
+									"pm.test(\"empty body\", function(){ pm.expect(pm.response.text()).to.be.oneOf([\"\",\"[]\"]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "show after delete is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete again is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run after delete is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/{{qa_id}}/run",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete an unknown id is a 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/quality-audits/999999999",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"status 404\", function(){ pm.response.to.have.status(404); });",
+									"var j = pm.response.json();",
+									"pm.test(\"problem body status\", function(){ pm.expect(j.status).to.eql(404); });",
+									"pm.test(\"message\", function(){ pm.expect(j.error).to.eql(\"Quality audit not found\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 cleanup",
+			"item": [
+				{
+					"name": "remove the seeded register",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{qa_reg}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_pass}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed or already gone\", function(){ pm.expect(pm.response.code).to.be.oneOf([200,204,400,404,409]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_pass",
+			"value": "admin"
+		},
+		{
+			"key": "mp_user",
+			"value": "mpdepth"
+		},
+		{
+			"key": "mp_pass",
+			"value": "Mpdepth-Pass-2026!x"
+		},
+		{
+			"key": "qa_ts",
+			"value": ""
+		},
+		{
+			"key": "qa_reg",
+			"value": ""
+		},
+		{
+			"key": "qa_sch",
+			"value": ""
+		},
+		{
+			"key": "qa_id",
+			"value": ""
+		},
+		{
+			"key": "qa_run",
+			"value": ""
+		},
+		{
+			"key": "qa_nameless",
+			"value": ""
+		}
+	]
+}

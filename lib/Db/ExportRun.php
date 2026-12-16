@@ -298,6 +298,7 @@ class ExportRun extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The record.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));

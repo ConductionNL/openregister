@@ -56,9 +56,9 @@ export function usageShare(organisation, kind) {
  * @return {number|null} The percentage
  */
 export function quotaPercent(organisation) {
-	const shares = USAGE_KINDS
-		.map((kind) => usageShare(organisation, kind))
-		.filter((share) => share !== null)
+	const shares = USAGE_KINDS.map((kind) => usageShare(organisation, kind)).filter(
+		(share) => share !== null,
+	)
 	if (shares.length === 0) {
 		return null
 	}
@@ -73,7 +73,10 @@ export function quotaPercent(organisation) {
  * @return {boolean} True when a measurement is needed
  */
 export function needsMeasuredUsage(organisation) {
-	return isLimit(organisation?.quota?.objects) || isLimit(organisation?.quota?.storage)
+	return (
+		isLimit(organisation?.quota?.objects)
+		|| isLimit(organisation?.quota?.storage)
+	)
 }
 
 /**
@@ -84,9 +87,8 @@ export function needsMeasuredUsage(organisation) {
  * @return {Array<{kind: string, used: number|null, limit: number, share: number|null}>} The lines
  */
 export function usageLines(organisation) {
-	return USAGE_KINDS
-		.filter((kind) => isLimit(organisation?.quota?.[kind]))
-		.map((kind) => {
+	return USAGE_KINDS.filter((kind) => isLimit(organisation?.quota?.[kind])).map(
+		(kind) => {
 			const used = organisation?.usage?.[kind]
 			return {
 				kind,
@@ -94,7 +96,8 @@ export function usageLines(organisation) {
 				limit: organisation.quota[kind],
 				share: usageShare(organisation, kind),
 			}
-		})
+		},
+	)
 }
 
 /**
@@ -106,10 +109,15 @@ export function usageLines(organisation) {
  */
 export async function fetchMeasuredUsage(uuid, fetcher = fetch) {
 	try {
-		const response = await fetcher(generateUrl(`/apps/openregister/api/organisations/${encodeURIComponent(uuid)}`), {
-			method: 'GET',
-			headers: { Accept: 'application/json' },
-		})
+		const response = await fetcher(
+			generateUrl(
+				`/apps/openregister/api/organisations/${encodeURIComponent(uuid)}`,
+			),
+			{
+				method: 'GET',
+				headers: { Accept: 'application/json' },
+			},
+		)
 		if (!response.ok) {
 			return null
 		}
@@ -118,6 +126,38 @@ export async function fetchMeasuredUsage(uuid, fetcher = fetch) {
 	} catch {
 		return null
 	}
+}
+
+/** The binary units storage is shown in, smallest first. */
+const STORAGE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB']
+
+/**
+ * A byte count scaled to the largest binary unit it reaches, at most TB.
+ *
+ * @param {number} value The amount in bytes
+ * @return {{amount: number, unit: number}} The scaled amount and the index of its unit
+ */
+function scaleToStorageUnit(value) {
+	let amount = Number(value)
+	let unit = 0
+	while (amount >= 1024 && unit < STORAGE_UNITS.length - 1) {
+		amount /= 1024
+		unit++
+	}
+	return { amount, unit }
+}
+
+/**
+ * A storage amount in binary units, with one decimal below 10 of any unit above bytes.
+ *
+ * @param {number} value The amount in bytes
+ * @param {string} locale The reader's locale
+ * @return {string} The amount
+ */
+function formatStorageAmount(value, locale) {
+	const { amount, unit } = scaleToStorageUnit(value)
+	const digits = amount < 10 && unit > 0 ? 1 : 0
+	return `${amount.toLocaleString(locale, { maximumFractionDigits: digits })} ${STORAGE_UNITS[unit]}`
 }
 
 /**
@@ -130,16 +170,8 @@ export async function fetchMeasuredUsage(uuid, fetcher = fetch) {
  */
 export function formatUsageAmount(kind, value) {
 	const locale = getCanonicalLocale()
-	if (kind !== 'storage') {
-		return Number(value).toLocaleString(locale)
+	if (kind === 'storage') {
+		return formatStorageAmount(value, locale)
 	}
-	const units = ['B', 'KB', 'MB', 'GB', 'TB']
-	let amount = Number(value)
-	let unit = 0
-	while (amount >= 1024 && unit < units.length - 1) {
-		amount /= 1024
-		unit++
-	}
-	const digits = amount < 10 && unit > 0 ? 1 : 0
-	return `${amount.toLocaleString(locale, { maximumFractionDigits: digits })} ${units[unit]}`
+	return Number(value).toLocaleString(locale)
 }

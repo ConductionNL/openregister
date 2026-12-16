@@ -41,14 +41,21 @@ const VIEW = `Besluitenlijst ${RUN}`
 const LABEL = `Advies ${RUN}`
 
 /** An API context signed in as one user, or anonymous without a user. */
-async function contextFor(user?: string, password?: string): Promise<APIRequestContext> {
+async function contextFor(
+	user?: string,
+	password?: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
 		extraHTTPHeaders: {
 			Accept: 'application/json',
 			'OCS-APIRequest': 'true',
-			...(user ? { Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` } : {}),
+			...(user
+				? {
+						Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`,
+					}
+				: {}),
 		},
 	})
 }
@@ -57,12 +64,20 @@ async function contextFor(user?: string, password?: string): Promise<APIRequestC
 async function openView(page: Page, name: string): Promise<void> {
 	await page.goto(`${API.replace('/api', '')}/tables`)
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
-	if (await support.waitFor({ state: 'visible', timeout: 3_000 }).then(() => true, () => false)) {
+	if (
+		await support.waitFor({ state: 'visible', timeout: 3_000 }).then(
+			() => true,
+			() => false,
+		)
+	) {
 		await support.getByRole('button', { name: 'Close' }).click()
 		await support.waitFor({ state: 'hidden' })
 	}
 	await page.getByRole('tab', { name: 'Views' }).click()
-	await page.locator('.viewRow', { hasText: name }).getByRole('button', { name: 'Load view' }).click()
+	await page
+		.locator('.viewRow', { hasText: name })
+		.getByRole('button', { name: 'Load view' })
+		.click()
 }
 
 let admin: APIRequestContext
@@ -72,7 +87,7 @@ let viewId = ''
 let target: SeededTarget
 let anchor = ''
 
-test.describe('a manager sees and ends a member\'s link on a view', () => {
+test.describe("a manager sees and ends a member's link on a view", () => {
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(90_000)
 
@@ -80,8 +95,20 @@ test.describe('a manager sees and ends a member\'s link on a view', () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 		anon = await contextFor()
 
-		expect((await admin.post('/ocs/v2.php/cloud/groups?format=json', { data: { groupid: GROUP } })).ok()).toBeTruthy()
-		expect((await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: MEMBER, password: PASS, groups: [GROUP] } })).ok()).toBeTruthy()
+		expect(
+			(
+				await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+					data: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
+		expect(
+			(
+				await admin.post('/ocs/v2.php/cloud/users?format=json', {
+					data: { userid: MEMBER, password: PASS, groups: [GROUP] },
+				})
+			).ok(),
+		).toBeTruthy()
 		member = await contextFor(MEMBER, PASS)
 
 		// A view link needs a bound: a register and schema the view selects from.
@@ -92,7 +119,13 @@ test.describe('a manager sees and ends a member\'s link on a view', () => {
 				name: VIEW,
 				isPublic: false,
 				isDefault: false,
-				query: { registers: [target.register.id], schemas: [target.schema.id], searchTerms: [], facetFilters: {}, enabledFacets: {} },
+				query: {
+					registers: [target.register.id],
+					schemas: [target.schema.id],
+					searchTerms: [],
+					facetFilters: {},
+					enabledFacets: {},
+				},
 				sharedWith: [{ group: GROUP, mode: 'read' }],
 			},
 		})
@@ -114,17 +147,26 @@ test.describe('a manager sees and ends a member\'s link on a view', () => {
 
 		// Somebody without an account opens it once.
 		const opened = await anon.get(`${API}/public/links/${anchor}`)
-		expect(opened.ok(), `anonymous open: ${opened.status()} ${await opened.text()}`).toBeTruthy()
+		expect(
+			opened.ok(),
+			`anonymous open: ${opened.status()} ${await opened.text()}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
 		await admin?.delete(`${API}/views/${viewId}`).catch(() => undefined)
-		await admin?.delete(`/ocs/v2.php/cloud/users/${MEMBER}?format=json`).catch(() => undefined)
-		await admin?.delete(`/ocs/v2.php/cloud/groups/${GROUP}?format=json`).catch(() => undefined)
+		await admin
+			?.delete(`/ocs/v2.php/cloud/users/${MEMBER}?format=json`)
+			.catch(() => undefined)
+		await admin
+			?.delete(`/ocs/v2.php/cloud/groups/${GROUP}?format=json`)
+			.catch(() => undefined)
 		if (target) await teardownTarget(admin, target)
 	})
 
-	test('the owner lists the member\'s link with its maker and use, and revokes it', async ({ page }) => {
+	test("the owner lists the member's link with its maker and use, and revokes it", async ({
+		page,
+	}) => {
 		await openView(page, VIEW)
 		// The loaded view's own actions sit on the Search tab.
 		await page.getByRole('tab', { name: 'Search' }).click()
@@ -133,8 +175,12 @@ test.describe('a manager sees and ends a member\'s link on a view', () => {
 		const dialog = page.getByRole('dialog', { name: 'Access links' })
 		const item = dialog.locator('.object-access-links__item', { hasText: LABEL })
 		await expect(item).toBeVisible({ timeout: 30_000 })
-		await expect(item.locator('.object-access-links__creator')).toHaveText(`Created by: ${MEMBER}`)
-		await expect(item.locator('.object-access-links__uses')).toHaveText('Uses: 1')
+		await expect(item.locator('.object-access-links__creator')).toHaveText(
+			`Created by: ${MEMBER}`,
+		)
+		await expect(item.locator('.object-access-links__uses')).toHaveText(
+			'Uses: 1',
+		)
 		// Not the owner's link: no address to copy and no switch.
 		await expect(item.getByRole('button', { name: 'Copy link' })).toHaveCount(0)
 		await expect(item.getByRole('button', { name: 'Disable' })).toHaveCount(0)
@@ -143,6 +189,10 @@ test.describe('a manager sees and ends a member\'s link on a view', () => {
 		await expect(item).toHaveCount(0)
 
 		// The link is dead on its next use.
-		await expect.poll(async () => (await anon.get(`${API}/public/links/${anchor}`)).status()).toBe(404)
+		await expect
+			.poll(async () =>
+				(await anon.get(`${API}/public/links/${anchor}`)).status(),
+			)
+			.toBe(404)
 	})
 })

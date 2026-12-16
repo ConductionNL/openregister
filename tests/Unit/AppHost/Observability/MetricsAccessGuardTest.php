@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MetricsAccessGuardTest extends TestCase {
 
 	/** @var array<string, string> */

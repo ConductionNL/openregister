@@ -6,7 +6,12 @@
 	<fieldset class="databaseTablePicker" data-testid="database-table-picker">
 		<legend>{{ t('openregister', 'Tables') }}</legend>
 		<p class="databaseTablePicker__hint">
-			{{ t('openregister', 'Pick the tables and views to include. With none picked, every table and view is included.') }}
+			{{
+				t(
+					'openregister',
+					'Pick the tables and views to include. With none picked, every table and view is included.',
+				)
+			}}
 		</p>
 		<NcButton
 			v-if="!loaded"
@@ -25,7 +30,9 @@
 					:data-testid="`database-table-${name.name}`"
 					@update:modelValue="toggle(name.name, $event)">
 					{{ name.name }}
-					<small v-if="name.isView" class="databaseTablePicker__kind">{{ t('openregister', 'View') }}</small>
+					<small v-if="name.isView" class="databaseTablePicker__kind">{{
+						t('openregister', 'View')
+					}}</small>
 				</NcCheckboxRadioSwitch>
 			</li>
 		</ul>
@@ -107,7 +114,9 @@ export default {
 			try {
 				const { ok, body } = await fetchTables(this.sourceId)
 				if (ok) this.show(body)
-				else this.error = body?.error || t('openregister', 'The action failed')
+				else
+					this.error =
+						body?.error || t('openregister', 'The action failed')
 			} catch {
 				this.error = t('openregister', 'The action failed')
 			} finally {

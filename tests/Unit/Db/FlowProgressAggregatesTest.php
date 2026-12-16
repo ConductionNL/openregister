@@ -53,6 +53,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TaskInboxFilter
  * @uses \OCA\OpenRegister\Db\TaskInboxOrder
  * @uses \OCA\OpenRegister\Db\TaskInboxSelection
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowProgressAggregatesTest extends TestCase {
 	use FluentQueryBuilderTrait;

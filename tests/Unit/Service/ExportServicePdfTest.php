@@ -40,6 +40,9 @@ use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\RowsTable;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceOutput;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -48,6 +51,7 @@ use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use OCA\OpenRegister\Service\Export\ExportTable;
 use ReflectionMethod;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 
@@ -137,12 +141,18 @@ class ExportServicePdfTest extends TestCase {
 	 */
 	private function makeService(?NcOfficeConverterInterface $converter): ExportService {
 		return new ExportService(
-			$this->registerMapper,
-			$this->groupManager,
-			$this->objectService,
-			$this->cacheHandler,
-			$this->propertyRbacHandler,
-			$converter
+			new ExportServiceReaders(
+				$this->registerMapper,
+				$this->objectService,
+				$this->cacheHandler
+			),
+			new ExportServiceAccess(
+				$this->groupManager,
+				$this->propertyRbacHandler
+			),
+			new ExportServiceOutput(
+				$converter
+			)
 		);
 	}
 
@@ -623,14 +633,20 @@ class ExportServicePdfTest extends TestCase {
 		$reader->expects($this->once())->method('forUser')->with($expectedUid)->willReturn($profile);
 
 		return new ExportService(
-			$this->registerMapper,
-			$this->groupManager,
-			$this->objectService,
-			$this->cacheHandler,
-			$this->propertyRbacHandler,
-			$this->converter,
-			null,
-			$reader
+			new ExportServiceReaders(
+				$this->registerMapper,
+				$this->objectService,
+				$this->cacheHandler
+			),
+			new ExportServiceAccess(
+				$this->groupManager,
+				$this->propertyRbacHandler
+			),
+			new ExportServiceOutput(
+				$this->converter,
+				null,
+				$reader
+			)
 		);
 	}
 
@@ -670,14 +686,20 @@ class ExportServicePdfTest extends TestCase {
 		$reader->expects($this->once())->method('logo')->with($profile)
 			->willReturn(\OCA\OpenRegister\Service\Export\Odt\OdtLogo::fromBytes(bytes: $png));
 		$service = new ExportService(
-			$this->registerMapper,
-			$this->groupManager,
-			$this->objectService,
-			$this->cacheHandler,
-			$this->propertyRbacHandler,
-			$this->converter,
-			null,
-			$reader
+			new ExportServiceReaders(
+				$this->registerMapper,
+				$this->objectService,
+				$this->cacheHandler
+			),
+			new ExportServiceAccess(
+				$this->groupManager,
+				$this->propertyRbacHandler
+			),
+			new ExportServiceOutput(
+				$this->converter,
+				null,
+				$reader
+			)
 		);
 
 		$service->renderTableToPdf(table: new RowsTable(title: 'Vergunningen', columns: ['naam' => 'Naam'], rows: [['naam' => 'A']]));
@@ -729,14 +751,20 @@ class ExportServicePdfTest extends TestCase {
 			default => null,
 		});
 		$service = new ExportService(
-			$this->registerMapper,
-			$this->groupManager,
-			$this->objectService,
-			$this->cacheHandler,
-			$this->propertyRbacHandler,
-			$this->converter,
-			null,
-			new DocumentStyleReader($appManager, $container, new \Psr\Log\NullLogger())
+			new ExportServiceReaders(
+				$this->registerMapper,
+				$this->objectService,
+				$this->cacheHandler
+			),
+			new ExportServiceAccess(
+				$this->groupManager,
+				$this->propertyRbacHandler
+			),
+			new ExportServiceOutput(
+				$this->converter,
+				null,
+				new DocumentStyleReader($appManager, $container, new \Psr\Log\NullLogger())
+			)
 		);
 
 		$pdf = $service->renderTableToPdf(table: new RowsTable(title: 'Vergunningen', columns: ['naam' => 'Naam'], rows: [['naam' => 'A']]));
@@ -807,4 +835,17 @@ class ExportServicePdfTest extends TestCase {
 		$this->assertStringNotContainsString('geheim', $html);
 		$this->assertStringNotContainsString('Filters:', $html);
 	}
+	/**
+	 * A column header is escaped in the PDF table like every cell value.
+	 *
+	 * @return void
+	 */
+	public function testPdfTableEscapesItsHeaders(): void {
+		$method = new ReflectionMethod(ExportService::class, 'pdfTableHtml');
+		$method->setAccessible(true);
+
+		$html = $method->invoke($this->service, new ExportTable(objects: [], headers: ['A' => 'Name <b>', 'B' => 'R&D'], nameColumns: [], uuidToNameMap: []));
+
+		$this->assertSame('<table><thead><tr><th>Name &lt;b&gt;</th><th>R&amp;D</th></tr></thead><tbody></tbody></table>', $html);
+	}//end testPdfTableEscapesItsHeaders()
 }//end class

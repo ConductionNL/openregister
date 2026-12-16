@@ -58,6 +58,7 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
 	 */
+	#[\Override]
 	public function resolveTier(TrustTuple $tuple, array $trustRows, DateTimeImmutable $asOf): ?string {
 		return $this->bestTier(run: new TierResolutionRun(tuple: $tuple, asOf: $asOf), trustRows: $trustRows);
 	}//end resolveTier()
@@ -176,6 +177,7 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
 	 */
+	#[\Override]
 	public function applyFreshnessDecay(TierPosition $position, SourceFreshness $freshness): string {
 		if ($this->hasDecayed(freshness: $freshness) === false) {
 			return $position->tier;
@@ -225,6 +227,7 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
 	 */
+	#[\Override]
 	public function stepDown(string $tier, array $tierOrder): string {
 		$index = array_search($tier, $tierOrder, true);
 		if ($index === false || $index <= 0) {
@@ -245,6 +248,7 @@ class TrustTierResolver implements TrustTierResolverInterface {
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
 	 */
+	#[\Override]
 	public function tierRank(string $tier, array $tierOrder): int {
 		$index = array_search($tier, $tierOrder, true);
 		if ($index === false) {

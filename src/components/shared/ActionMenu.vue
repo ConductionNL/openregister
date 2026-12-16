@@ -62,7 +62,10 @@ function menuHostOf(event) {
  * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
  */
 function menuTriggerIn(host) {
-	return host.querySelector('.action-item__menutoggle') ?? host.querySelector('button')
+	return (
+		host.querySelector('.action-item__menutoggle')
+		?? host.querySelector('button')
+	)
 }
 
 /**
@@ -206,7 +209,10 @@ export default {
 	margin: 0 !important;
 	padding: 1px 0 0;
 	border: none;
-	border-radius: var(--border-radius-element, calc(var(--default-clickable-area) / 2));
+	border-radius: var(
+		--border-radius-element,
+		calc(var(--default-clickable-area) / 2)
+	);
 	background-color: transparent;
 	color: var(--color-main-text);
 	cursor: pointer;

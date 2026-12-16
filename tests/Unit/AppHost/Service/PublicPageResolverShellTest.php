@@ -32,6 +32,7 @@ use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\AppHost\Service\PublicPageResolver
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PublicPageResolverShellTest extends TestCase {
 

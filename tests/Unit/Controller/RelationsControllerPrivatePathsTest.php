@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Controller\Support\RelationTypeLookup
  * @uses \OCA\OpenRegister\Exception\NoVtodoCalendarException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationsControllerPrivatePathsTest extends TestCase {
 

@@ -16,9 +16,17 @@ const ALL_SHAPES = Object.freeze({ marker: true, polyline: true, polygon: true }
 /** The shapes a geo type draws, by lower-cased geo type. */
 const SHAPES_BY_TYPE = Object.freeze({
 	'geo:point': Object.freeze({ marker: true, polyline: false, polygon: false }),
-	'geo:linestring': Object.freeze({ marker: false, polyline: true, polygon: false }),
+	'geo:linestring': Object.freeze({
+		marker: false,
+		polyline: true,
+		polygon: false,
+	}),
 	'geo:polygon': Object.freeze({ marker: false, polyline: false, polygon: true }),
-	'geo:multipolygon': Object.freeze({ marker: false, polyline: false, polygon: true }),
+	'geo:multipolygon': Object.freeze({
+		marker: false,
+		polyline: false,
+		polygon: true,
+	}),
 })
 
 /**
@@ -32,7 +40,9 @@ const SHAPES_BY_TYPE = Object.freeze({
  */
 export function drawShapes(geoType) {
 	const type = String(geoType || '').toLowerCase()
-	return { ...(Object.hasOwn(SHAPES_BY_TYPE, type) ? SHAPES_BY_TYPE[type] : ALL_SHAPES) }
+	return {
+		...(Object.hasOwn(SHAPES_BY_TYPE, type) ? SHAPES_BY_TYPE[type] : ALL_SHAPES),
+	}
 }
 
 /**
@@ -49,7 +59,10 @@ export function drawnGeometry(layer, geoType) {
 	if (!isGeometry(geometry)) {
 		return null
 	}
-	if (String(geoType || '').toLowerCase() === 'geo:multipolygon' && geometry.type === 'Polygon') {
+	if (
+		String(geoType || '').toLowerCase() === 'geo:multipolygon'
+		&& geometry.type === 'Polygon'
+	) {
 		return { type: 'MultiPolygon', coordinates: [geometry.coordinates] }
 	}
 	return { type: geometry.type, coordinates: geometry.coordinates }
@@ -76,7 +89,11 @@ function layerGeometry(layer) {
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 function isGeometry(geometry) {
-	return Boolean(geometry) && typeof geometry.type === 'string' && Array.isArray(geometry.coordinates)
+	return (
+		Boolean(geometry)
+		&& typeof geometry.type === 'string'
+		&& Array.isArray(geometry.coordinates)
+	)
 }
 
 /**

@@ -85,6 +85,7 @@ class GroupReconciler implements GroupReconcilerInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function reconcile(): array {
 		try {
 			return $this->sweep();
@@ -176,7 +177,7 @@ class GroupReconciler implements GroupReconcilerInterface {
 	 */
 	private function fromLiveRegisters(): array {
 		$groups = [];
-		foreach ($this->sources->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->sources->registerMapper->findAll(_multitenancy: false) as $register) {
 			$groups = array_merge(
 				$groups,
 				$this->collector->fromAuthorizationBlock(authorization: $register->getAuthorization())

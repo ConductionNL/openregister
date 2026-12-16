@@ -95,6 +95,7 @@ class TermDiagnostic implements TermDiagnosticInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function explain(TermQuery $query): array {
 		$normalised = $this->calculator->validateSla(sla: $query->sla);
 		$roll       = $this->validateRoll(sla: $query->sla);

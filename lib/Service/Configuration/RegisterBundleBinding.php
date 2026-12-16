@@ -62,6 +62,7 @@ class RegisterBundleBinding implements RegisterBundleBindingInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-bundle-uploaded-by-a-register-manager-stays-inside-that-register
 	 */
+	#[\Override]
 	public function refusalFor(Register $register, array $bundle): ?string {
 		$components = ($bundle['components'] ?? []);
 		if (is_array($components) === false || array_diff(array_keys($components), self::ALLOWED_COMPONENTS) !== []) {

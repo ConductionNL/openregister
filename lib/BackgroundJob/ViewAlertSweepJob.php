@@ -108,6 +108,7 @@ class ViewAlertSweepJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$now = new DateTime();

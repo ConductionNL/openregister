@@ -59,6 +59,7 @@ class FilesSidebarListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		// Only handle LoadAdditionalScriptsEvent from the Files app.
 		// We check by class name string to avoid a hard dependency on the Files app.

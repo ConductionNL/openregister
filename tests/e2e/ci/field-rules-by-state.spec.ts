@@ -274,10 +274,17 @@ test.describe('field rules by state', () => {
 					`${API}/objects/${registerId}/${schemaId}/${uuid}`,
 					{
 						headers: JSON_HEADERS,
-						data: { status: from, onderwerp: `Vanuit ${from}`, bedrag: 100 },
+						data: {
+							status: from,
+							onderwerp: `Vanuit ${from}`,
+							bedrag: 100,
+						},
 					},
 				)
-				expect(placed.ok(), `placing the object in ${from}: ${await placed.text()}`).toBeTruthy()
+				expect(
+					placed.ok(),
+					`placing the object in ${from}: ${await placed.text()}`,
+				).toBeTruthy()
 			}
 
 			const move = await request.put(
@@ -342,10 +349,14 @@ test.describe('field rules by state', () => {
 
 		// Every schema declaration refusal answers 400 today (as in
 		// lifecycle-conditions); the code and the names carry the reason.
-		expect(resp.status(), 'the schema save was refused').toBeGreaterThanOrEqual(400)
-		expect(resp.status(), 'the refusal is the client\'s').toBeLessThan(500)
+		expect(resp.status(), 'the schema save was refused').toBeGreaterThanOrEqual(
+			400,
+		)
+		expect(resp.status(), "the refusal is the client's").toBeLessThan(500)
 		const refusal = await resp.text()
-		expect(refusal, 'the refusal carries its code').toContain('lifecycle-state-field-missing')
+		expect(refusal, 'the refusal carries its code').toContain(
+			'lifecycle-state-field-missing',
+		)
 		expect(refusal, 'the refusal names the field').toContain('outcome')
 		expect(refusal, 'the refusal names the status').toContain('open')
 	})

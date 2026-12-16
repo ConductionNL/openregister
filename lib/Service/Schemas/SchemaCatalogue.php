@@ -61,9 +61,9 @@ final class SchemaCatalogue {
 	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
 	 */
 	public static function violation(array $data): ?array {
-		$classification = ($data['classification'] ?? null);
-		if ($classification !== null && self::isClassification(value: $classification) === false) {
-			return self::refusal(field: 'classification', message: 'classification must be one of: ' . implode(', ', self::CLASSIFICATIONS) . '.');
+		$refusal = self::classificationViolation(classification: ($data['classification'] ?? null));
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$catalogue = ($data['catalogue'] ?? null);
@@ -71,12 +71,40 @@ final class SchemaCatalogue {
 			return null;
 		}
 
-		if (is_array($catalogue) === false || ($catalogue !== [] && array_is_list($catalogue) === true)) {
+		if (self::isCatalogueObject(catalogue: $catalogue) === false) {
 			return self::refusal(field: 'catalogue', message: 'catalogue must be an object.');
 		}
 
 		return self::catalogueViolation(catalogue: $catalogue);
 	}//end violation()
+
+	/**
+	 * The refusal of a declared classification that is not a known one.
+	 *
+	 * @param mixed $classification The declared classification, or null.
+	 *
+	 * @return array{field: string, message: string}|null The refusal, or null when it is absent or known.
+	 */
+	private static function classificationViolation(mixed $classification): ?array {
+		if ($classification !== null && self::isClassification(value: $classification) === false) {
+			return self::refusal(field: 'classification', message: 'classification must be one of: ' . implode(', ', self::CLASSIFICATIONS) . '.');
+		}
+
+		return null;
+	}//end classificationViolation()
+
+	/**
+	 * Whether a catalogue block is an object: an array that is empty or not a list.
+	 *
+	 * @param mixed $catalogue The declared catalogue block.
+	 *
+	 * @return bool True for an object.
+	 *
+	 * @phpstan-assert-if-true array<string, mixed> $catalogue
+	 */
+	private static function isCatalogueObject(mixed $catalogue): bool {
+		return is_array($catalogue) === true && ($catalogue === [] || array_is_list($catalogue) === false);
+	}//end isCatalogueObject()
 
 	/**
 	 * Whether a value is one of the classifications.
@@ -117,12 +145,36 @@ final class SchemaCatalogue {
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private static function catalogueViolation(array $catalogue): ?array {
+		return self::partsViolation(catalogue: $catalogue)
+			?? self::frequencyViolation(catalogue: $catalogue)
+			?? self::emailViolation(catalogue: $catalogue);
+	}//end catalogueViolation()
+
+	/**
+	 * The refusal of a `maintainer` or `contact` part that is not an object.
+	 *
+	 * @param array<string, mixed> $catalogue The catalogue block.
+	 *
+	 * @return array{field: string, message: string}|null The refusal, or null.
+	 */
+	private static function partsViolation(array $catalogue): ?array {
 		foreach (['maintainer', 'contact'] as $part) {
 			if (self::isObjectOrAbsent(value: ($catalogue[$part] ?? null)) === false) {
 				return self::refusal(field: 'catalogue.' . $part, message: 'catalogue.' . $part . ' must be an object.');
 			}
 		}
 
+		return null;
+	}//end partsViolation()
+
+	/**
+	 * The refusal of an update frequency that is not a known one.
+	 *
+	 * @param array<string, mixed> $catalogue The catalogue block.
+	 *
+	 * @return array{field: string, message: string}|null The refusal, or null.
+	 */
+	private static function frequencyViolation(array $catalogue): ?array {
 		$frequency = ($catalogue['updateFrequency'] ?? null);
 		if ($frequency !== null && in_array($frequency, self::UPDATE_FREQUENCIES, true) === false) {
 			return self::refusal(
@@ -131,13 +183,24 @@ final class SchemaCatalogue {
 			);
 		}
 
+		return null;
+	}//end frequencyViolation()
+
+	/**
+	 * The refusal of a contact e-mail that is not an e-mail address.
+	 *
+	 * @param array<string, mixed> $catalogue The catalogue block.
+	 *
+	 * @return array{field: string, message: string}|null The refusal, or null.
+	 */
+	private static function emailViolation(array $catalogue): ?array {
 		$email = ($catalogue['contact']['email'] ?? null);
 		if ($email !== null && (new EmailFormat())->validate(data: $email) === false) {
 			return self::refusal(field: 'catalogue.contact.email', message: 'catalogue.contact.email must be an e-mail address.');
 		}
 
 		return null;
-	}//end catalogueViolation()
+	}//end emailViolation()
 
 	/**
 	 * Whether a value is absent or a JSON object: null, an empty array or an array with keys.

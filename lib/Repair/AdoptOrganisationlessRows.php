@@ -64,6 +64,7 @@ class AdoptOrganisationlessRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Report stored objects without an organisation';
 	}//end getName()
@@ -77,28 +78,11 @@ class AdoptOrganisationlessRows implements IRepairStep {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
-		try {
-			$tables = $this->selection->tables(
-				registers: $this->selection->registers(registerRef: null),
-				schemas: $this->selection->schemas(schemaRef: null)
-			);
-		} catch (Throwable $e) {
-			$output->warning('Could not list the object tables: ' . $e->getMessage());
-			return;
-		}
-
 		$found = 0;
-		foreach ($tables as $target) {
-			try {
-				$found += $this->reportTable(target: $target, output: $output);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[AdoptOrganisationlessRows] Skipped a table',
-					context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
-				);
-				$output->warning($target->label() . ': skipped, ' . $e->getMessage());
-			}
+		foreach ($this->tables(output: $output) as $target) {
+			$found += $this->reportTableOrSkip(target: $target, output: $output);
 		}
 
 		if ($found > 0) {
@@ -110,6 +94,50 @@ class AdoptOrganisationlessRows implements IRepairStep {
 			);
 		}
 	}//end run()
+
+	/**
+	 * Every magic table, or none when they cannot be listed (with a warning).
+	 *
+	 * @param IOutput $output Upgrade output.
+	 *
+	 * @return MagicTableTarget[] The tables.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
+	 */
+	private function tables(IOutput $output): array {
+		try {
+			return $this->selection->tables(
+				registers: $this->selection->registers(registerRef: null),
+				schemas: $this->selection->schemas(schemaRef: null)
+			);
+		} catch (Throwable $e) {
+			$output->warning('Could not list the object tables: ' . $e->getMessage());
+			return [];
+		}
+	}//end tables()
+
+	/**
+	 * Report one table, or warn and count nothing when it cannot be read.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param IOutput          $output Upgrade output.
+	 *
+	 * @return int The rows without an organisation.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
+	 */
+	private function reportTableOrSkip(MagicTableTarget $target, IOutput $output): int {
+		try {
+			return $this->reportTable(target: $target, output: $output);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[AdoptOrganisationlessRows] Skipped a table',
+				context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
+			);
+			$output->warning($target->label() . ': skipped, ' . $e->getMessage());
+			return 0;
+		}
+	}//end reportTableOrSkip()
 
 	/**
 	 * Report one table's org-less rows and the organisation the command would give them.

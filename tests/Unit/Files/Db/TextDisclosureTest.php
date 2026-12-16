@@ -105,4 +105,16 @@ final class TextDisclosureTest extends TestCase {
 			$disclosure->getFieldTypes()
 		);
 	}//end testANewDisclosureIsStampedNowAndTypesItsFields()
+
+	public function testAZeroSourceIdIsStillWritten(): void {
+		// The `unknown` source of a call without a known document has id 0, the
+		// property's initial value; the magic setter skipped it, the INSERT left
+		// source_id out and the NOT NULL column refused the record.
+		$disclosure = new TextDisclosure();
+		$disclosure->setSourceType('unknown');
+		$disclosure->setSourceId(0);
+
+		$this->assertArrayHasKey('sourceId', $disclosure->getUpdatedFields());
+		$this->assertSame(0, $disclosure->getSourceId());
+	}//end testAZeroSourceIdIsStillWritten()
 }//end class

@@ -73,6 +73,7 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function translate(ObjectTranslationRequest $request, ?array $properties = null): array {
 		if ($request->fromLong === $request->toLong) {
 			return ['translated' => [], 'skipped' => ['_global' => 'fromLang === toLang']];

@@ -70,6 +70,7 @@ class Version1Date20260810120000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-engine-preserves-graph-annotations-and-never-executes-them
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

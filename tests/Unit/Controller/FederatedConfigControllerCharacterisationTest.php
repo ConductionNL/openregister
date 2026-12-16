@@ -49,6 +49,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Controller\Support\ConfigPublishRequest
  * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
  * @uses \OCA\OpenRegister\Service\Config\ConfigPublishTarget
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FederatedConfigControllerCharacterisationTest extends TestCase {
 

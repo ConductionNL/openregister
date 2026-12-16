@@ -4,8 +4,17 @@
 		:clearing="clearing"
 		:name="t('openregister', 'Clear audit trails')"
 		:heading="t('openregister', 'Clear all audit trails?')"
-		:description="t('openregister', 'All audit trails will be permanently deleted. This action cannot be undone.')"
-		:countText="t('openregister', 'Current audit trails: {count}', { count: totalAuditTrails })"
+		:description="
+			t(
+				'openregister',
+				'All audit trails will be permanently deleted. This action cannot be undone.',
+			)
+		"
+		:countText="
+			t('openregister', 'Current audit trails: {count}', {
+				count: totalAuditTrails,
+			})
+		"
 		@closing="$emit('closing')"
 		@confirm="$emit('confirm')" />
 </template>

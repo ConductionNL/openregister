@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rbac\ExternalGrantGuard
  * @uses \OCA\OpenRegister\Service\Rbac\LapseWindow
  * @uses   \OCA\OpenRegister\Service\Rbac\LapseWindow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExternalGrantGuardShapeTest extends TestCase {
 

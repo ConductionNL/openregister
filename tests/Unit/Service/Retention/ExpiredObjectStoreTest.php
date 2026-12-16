@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSources;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCP\IDBConnection;
@@ -124,7 +124,7 @@ final class ExpiredObjectStoreTest extends TestCase {
 	public function testOnlyOptedInTablesAreSwept(): void {
 		$portal = new Register();
 		$portal->setSchemas([1, 2, 3, 4, 5]);
-		$this->registers->method('findAll')->with(null, null, [], [], [], false, false)->willReturn([$portal, 'not a register']);
+		$this->registers->method('findAll')->with([], false)->willReturn([$portal, 'not a register']);
 
 		$byId = [
 			1 => self::schema(1, ['action' => 'delete']),

@@ -74,6 +74,7 @@ class StateHistoryProjectionListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent) {
 			$this->projectSafely(event: $event);

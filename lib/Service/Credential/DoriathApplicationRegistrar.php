@@ -125,6 +125,7 @@ class DoriathApplicationRegistrar implements DoriathApplicationRegistrarInterfac
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function registerApplication(string $appId, ?string $description = null): void {
 		try {
 			$skipped = $this->skipReason(appId: $appId);

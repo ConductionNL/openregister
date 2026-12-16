@@ -84,6 +84,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
  * @uses   \OCA\OpenRegister\Service\Object\NewDraft
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class VersionsControllerTest extends TestCase {
 
@@ -285,7 +286,15 @@ class VersionsControllerTest extends TestCase {
 		$saved->setUuid('melding-1');
 		$saved->setObject(['titel' => 'Kapotte lamp', 'status' => 'gesloten']);
 		$this->promoter->expects($this->once())->method('promote')
-			->with($draft, $this->object, $this->isInstanceOf(Schema::class), 'medewerker-1', true)
+			->with(
+				$draft,
+				$this->callback(
+					fn (DraftAccess $access): bool => $access->object === $this->object
+						&& $access->schema instanceof Schema
+						&& $access->caller === 'medewerker-1'
+				),
+				true
+			)
 			->willReturn($saved);
 
 		$response = $controller->promote('r', 's', 'melding-1', 'update-1');

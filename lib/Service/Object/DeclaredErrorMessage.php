@@ -87,33 +87,67 @@ final class DeclaredErrorMessage {
 	 */
 	public function forError(ValidationError $error): ?string {
 		if (in_array($error->keyword(), self::WRAPPERS, true) === true) {
-			$nested = $error->subErrors();
-			if ($nested === []) {
-				return null;
-			}
-
-			return $this->forError(error: $nested[0]);
+			return $this->forWrapped(error: $error);
 		}
 
 		if ($error->keyword() === 'required') {
 			return $this->forMissing(error: $error);
 		}
 
-		$path     = $error->data()->fullPath();
-		$property = 'root';
-		if ($path !== []) {
-			$property = (string)end($path);
-		}
 		$text = $this->declared(definition: $error->schema()->info()->data(), keyword: $error->keyword());
 		if ($text === null) {
 			return null;
 		}
 
-		return $this->substituted(
-			text: $text,
-			values: ['{value}' => self::shown(value: $error->data()->value()), '{property}' => $property, '{limit}' => $this->limit(args: $error->args())]
-		);
+		return $this->substituted(text: $text, values: $this->placeholders(error: $error));
 	}//end forError()
+
+	/**
+	 * The placeholder values of a failed rule: the value, the property and the rule's limit.
+	 *
+	 * @param ValidationError $error The error.
+	 *
+	 * @return array<string, string> The values by placeholder.
+	 */
+	private function placeholders(ValidationError $error): array {
+		return [
+			'{value}' => self::shown(value: $error->data()->value()),
+			'{property}' => self::propertyOf(error: $error),
+			'{limit}' => $this->limit(args: $error->args()),
+		];
+	}//end placeholders()
+
+	/**
+	 * The declared message of a wrapper keyword's first nested error.
+	 *
+	 * @param ValidationError $error The wrapper error (`properties`, `items`, `allOf`, ...).
+	 *
+	 * @return string|null The message, or null when there is no nested error or it declares none.
+	 */
+	private function forWrapped(ValidationError $error): ?string {
+		$nested = $error->subErrors();
+		if ($nested === []) {
+			return null;
+		}
+
+		return $this->forError(error: $nested[0]);
+	}//end forWrapped()
+
+	/**
+	 * The name of the property that failed: the last step of its path, `root` for the object itself.
+	 *
+	 * @param ValidationError $error The error.
+	 *
+	 * @return string The property name.
+	 */
+	private static function propertyOf(ValidationError $error): string {
+		$path = $error->data()->fullPath();
+		if ($path === []) {
+			return 'root';
+		}
+
+		return (string)end($path);
+	}//end propertyOf()
 
 	/**
 	 * The declared `required` message of the first missing property that has one.
@@ -155,6 +189,17 @@ final class DeclaredErrorMessage {
 			return null;
 		}
 
+		return $this->inPreferredLanguage(message: $message);
+	}//end declared()
+
+	/**
+	 * A per-language message in the first preferred language it has, else its first language.
+	 *
+	 * @param array<mixed> $message The declared texts by language tag.
+	 *
+	 * @return string|null The text, or null when the first entry is not a text.
+	 */
+	private function inPreferredLanguage(array $message): ?string {
 		foreach ($this->languages() as $language) {
 			if (is_string($message[$language] ?? null) === true) {
 				return $message[$language];
@@ -167,7 +212,7 @@ final class DeclaredErrorMessage {
 		}
 
 		return $first;
-	}//end declared()
+	}//end inPreferredLanguage()
 
 	/**
 	 * The languages to try, most preferred first.

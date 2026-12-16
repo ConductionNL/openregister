@@ -100,6 +100,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::NODE_ID;
 	}//end getId()
@@ -111,6 +112,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->presentation->l10n->t('Read audit trail');
 	}//end getDisplayName()
@@ -122,6 +124,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->presentation->l10n->t('Put the audit trail of an object, or one entry of it, on the item.');
 	}//end getDescription()
@@ -133,6 +136,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->presentation->urls->imagePath('core', 'actions/history.svg');
 	}//end getIcon()
@@ -148,6 +152,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['object', 'entry', 'output'];
 	}//end configKeys()
@@ -159,6 +164,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			$this->objectField(),
@@ -227,6 +233,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (is_string($config['object'] ?? null) === false || trim($config['object']) === '') {
 			throw new UnexpectedValueException($this->presentation->l10n->t('An audit-trail step needs an object.'));
@@ -313,6 +320,7 @@ class AuditTrailNode extends ObjectNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()

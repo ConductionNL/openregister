@@ -67,6 +67,7 @@ class ScheduleRefusalMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		return $this->withRefusals(response: $response);
 	}//end afterController()

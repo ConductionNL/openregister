@@ -54,6 +54,7 @@ use ReflectionProperty;
  * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses   \OCA\OpenRegister\Db\RedactionReviewMark
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ReviewGateTest extends TestCase {
 

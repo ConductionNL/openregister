@@ -97,9 +97,12 @@ import { setupDashboardStoreWatchers } from './store/modules/dashboard.js'
 // statically, they (through the sidebar's notes tab and its rich-text composer)
 // brought the emoji picker data and the rich-text editor of @nextcloud/vue into
 // the chunks every OpenRegister page loads.
-const UserSettings = defineAsyncComponent(() => import('./views/settings/UserSettings.vue'))
+const UserSettings = defineAsyncComponent(
+	() => import('./views/settings/UserSettings.vue'),
+)
 const CnObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js'),
+	() =>
+		import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js'),
 )
 
 /**
@@ -164,7 +167,6 @@ export default {
 			type: Object,
 			default: () => ({}),
 		},
-
 
 		/**
 		 * Page-type registry (`defaultPageTypes`) wired through to descendant

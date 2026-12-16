@@ -76,6 +76,32 @@ describe('SchemaDraftBar', () => {
 		expect(ctx.breakingChanges).toEqual([])
 	})
 
+	it('shows the error for a 409 that was acknowledged or lists no changes, and without an answer', async () => {
+		const ctx = context()
+		schemaStore.publishSchemaDraft.mockRejectedValueOnce({
+			response: {
+				status: 409,
+				data: { error: 'still breaking', changes: [{ property: 'email' }] },
+			},
+		})
+		await SchemaDraftBar.methods.publish.call(ctx, true)
+		expect(ctx.errorMessage).toBe('still breaking')
+		expect(ctx.breakingChanges).toEqual([])
+
+		schemaStore.publishSchemaDraft.mockRejectedValueOnce({
+			response: { status: 409, data: { error: 'conflict' } },
+		})
+		await SchemaDraftBar.methods.publish.call(ctx, false)
+		expect(ctx.errorMessage).toBe('conflict')
+		expect(ctx.breakingChanges).toEqual([])
+
+		schemaStore.publishSchemaDraft.mockRejectedValueOnce(
+			new Error('Network Error'),
+		)
+		await SchemaDraftBar.methods.publish.call(ctx, false)
+		expect(ctx.errorMessage).toBe('Network Error')
+	})
+
 	it('discards the draft through the store', async () => {
 		const ctx = context()
 		schemaStore.discardSchemaDraft.mockResolvedValueOnce({})

@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * ConfigurationDeploymentControllerDraftsTest.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ConfigurationDeploymentController::class)]
 #[UsesClass(ConfigDeploymentControllerServices::class)]
 #[UsesClass(ConfigurationDraftTarget::class)]

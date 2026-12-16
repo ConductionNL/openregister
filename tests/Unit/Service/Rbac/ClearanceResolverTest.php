@@ -19,6 +19,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ClearanceResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ClearanceResolverTest extends TestCase {
 

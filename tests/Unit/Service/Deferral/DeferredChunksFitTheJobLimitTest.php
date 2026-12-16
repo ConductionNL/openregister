@@ -338,6 +338,10 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 		self::assertSame(['small-1', 'small-2'], $this->enqueuedUuids());
 		self::assertCount(2, $this->errors, 'the failed write and the left-out entry');
 		self::assertSame('huge', $this->errors[1][1]['uuid']);
+		self::assertStringContainsString(needle: 'could not be stored aside', haystack: $this->errors[0][0]);
+		self::assertSame(expected: AnnotationNotificationDispatchJob::class, actual: $this->errors[0][1]['jobClass']);
+		self::assertSame(expected: 'huge', actual: $this->errors[0][1]['uuid']);
+		self::assertArrayHasKey(key: 'error', array: $this->errors[0][1]);
 	}//end testAnEntryThatCannotBeStoredAsideIsNamedAndTheRestGo()
 
 	/**

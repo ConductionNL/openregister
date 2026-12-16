@@ -72,28 +72,7 @@ class ArchivalDestructionOverview {
 	public function rows(): array {
 		$rows = [];
 		foreach ($this->lists->findLists() as $list) {
-			$data = ($list->getObject() ?? []);
-			$entryCount = count($this->reviews->entries(listData: $data));
-			$excluded = ($data['excluded'] ?? []);
-			if (is_array($excluded) === false) {
-				$excluded = [];
-			}
-
-			$status = (string) ($data['status'] ?? '');
-			$createdBy = ($data['createdBy'] ?? null);
-
-			$rows[] = [
-				'uuid' => $list->getUuid(),
-				'title' => $this->listTitle(list: $list, data: $data),
-				'summary' => $this->l10n->n('%n record', '%n records', $entryCount),
-				'createdAt' => ($data['createdAt'] ?? null),
-				'createdBy' => $createdBy,
-				'createdByName' => $this->names->displayName(userId: $createdBy),
-				'status' => $status,
-				'statusLabel' => $this->listStatusLabel(status: $status),
-				'entryCount' => $entryCount,
-				'excludedCount' => count(array_filter($excluded, 'is_array')),
-			];
+			$rows[] = $this->listRow(list: $list);
 		}
 
 		usort(
@@ -103,6 +82,64 @@ class ArchivalDestructionOverview {
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * One destruction list as an overview row.
+	 *
+	 * @param ObjectEntity $list The list object.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function listRow(ObjectEntity $list): array {
+		$data       = $list->getObject();
+		$entryCount = count($this->reviews->entries(listData: $data));
+
+		return [
+			'uuid'    => $list->getUuid(),
+			'title'   => $this->listTitle(list: $list, data: $data),
+			'summary' => $this->l10n->n('%n record', '%n records', $entryCount),
+		] + $this->listAuthorship(data: $data) + $this->listProgress(data: $data, entryCount: $entryCount);
+	}//end listRow()
+
+	/**
+	 * When a list was drawn up and by whom.
+	 *
+	 * @param array<string, mixed> $data The list's data.
+	 *
+	 * @return array{createdAt: mixed, createdBy: mixed, createdByName: string|null} The row's authorship columns.
+	 */
+	private function listAuthorship(array $data): array {
+		$createdBy = ($data['createdBy'] ?? null);
+
+		return [
+			'createdAt'     => ($data['createdAt'] ?? null),
+			'createdBy'     => $createdBy,
+			'createdByName' => $this->names->displayName(userId: $createdBy),
+		];
+	}//end listAuthorship()
+
+	/**
+	 * Where a list stands: its status, how many records it holds and how many were taken off it.
+	 *
+	 * @param array<string, mixed> $data       The list's data.
+	 * @param int                  $entryCount How many records the list holds.
+	 *
+	 * @return array{status: string, statusLabel: string, entryCount: int, excludedCount: int} The row's progress columns.
+	 */
+	private function listProgress(array $data, int $entryCount): array {
+		$status   = (string) ($data['status'] ?? '');
+		$excluded = ($data['excluded'] ?? []);
+		if (is_array($excluded) === false) {
+			$excluded = [];
+		}
+
+		return [
+			'status'        => $status,
+			'statusLabel'   => $this->listStatusLabel(status: $status),
+			'entryCount'    => $entryCount,
+			'excludedCount' => count(array_filter($excluded, 'is_array')),
+		];
+	}//end listProgress()
 
 	/**
 	 * A list's title: its own name, or the date it was drawn up.

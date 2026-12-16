@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\ExternalGrantGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ExternalGrantGuardHelpersTest extends TestCase {
 

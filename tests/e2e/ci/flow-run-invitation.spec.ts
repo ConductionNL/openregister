@@ -90,7 +90,10 @@ async function signedInAs(browser: Browser, uid: string): Promise<Page> {
 	await context.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -98,8 +101,17 @@ async function signedInAs(browser: Browser, uid: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
-	const me = await page.evaluate(() => (window as unknown as { OC?: { getCurrentUser?: () => { uid: string } } }).OC?.getCurrentUser?.().uid)
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
+	const me = await page.evaluate(
+		() =>
+			(
+				window as unknown as {
+					OC?: { getCurrentUser?: () => { uid: string } }
+				}
+			).OC?.getCurrentUser?.().uid,
+	)
 	expect(me).toBe(uid)
 
 	return page
@@ -109,7 +121,9 @@ async function signedInAs(browser: Browser, uid: string): Promise<Page> {
  * The runs stored for the flow, read by the administrator.
  */
 async function runCount(): Promise<number> {
-	const runs = await (await admin.get(`${API}/flow-runs?flowId=${flowUuid}&limit=100`)).json()
+	const runs = await (
+		await admin.get(`${API}/flow-runs?flowId=${flowUuid}&limit=100`)
+	).json()
 
 	return (runs.results ?? []).length
 }
@@ -122,12 +136,33 @@ async function runCount(): Promise<number> {
  * @param startedBy The user who pressed Run.
  * @param ranAs The identity the run must have acted as.
  */
-async function expectRunAttribution(page: Page, startedBy: string, ranAs: string): Promise<void> {
-	const runs = (await (await admin.get(`${API}/flow-runs?flowId=${flowUuid}&limit=100`)).json()).results ?? []
-	const mine = runs.find((run: Record<string, unknown>) => run.triggeredBy === startedBy)
+async function expectRunAttribution(
+	page: Page,
+	startedBy: string,
+	ranAs: string,
+): Promise<void> {
+	const runs =
+		(
+			await (
+				await admin.get(`${API}/flow-runs?flowId=${flowUuid}&limit=100`)
+			).json()
+		).results ?? []
+	const mine = runs.find(
+		(run: Record<string, unknown>) => run.triggeredBy === startedBy,
+	)
 	expect(mine, `no run started by ${startedBy}`).toBeTruthy()
-	await page.goto(`/index.php/apps/openregister/flow-runs/${mine.uuid ?? mine.id}`, { waitUntil: 'domcontentloaded' })
-	const fact = (label: string) => page.locator('dl > div', { has: page.locator('dt', { hasText: new RegExp(`^\\s*${label}\\s*$`) }) }).locator('dd')
+	await page.goto(
+		`/index.php/apps/openregister/flow-runs/${mine.uuid ?? mine.id}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
+	const fact = (label: string) =>
+		page
+			.locator('dl > div', {
+				has: page.locator('dt', {
+					hasText: new RegExp(`^\\s*${label}\\s*$`),
+				}),
+			})
+			.locator('dd')
 	await expect(fact('Started by')).toHaveText(startedBy, { timeout: 30_000 })
 	await expect(fact('Ran as')).toHaveText(ranAs)
 }
@@ -138,7 +173,9 @@ async function expectRunAttribution(page: Page, startedBy: string, ranAs: string
  * @param page The page.
  */
 async function openFlow(page: Page): Promise<void> {
-	await page.goto(`/index.php/apps/openregister/flows/${flowUuid}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(`/index.php/apps/openregister/flows/${flowUuid}`, {
+		waitUntil: 'domcontentloaded',
+	})
 }
 
 /**
@@ -147,10 +184,14 @@ async function openFlow(page: Page): Promise<void> {
  * @param page The page.
  */
 async function pressRun(page: Page): Promise<number> {
-	const run = page.getByRole('toolbar', { name: 'Flow editor' }).getByRole('button', { name: 'Run', exact: true })
+	const run = page
+		.getByRole('toolbar', { name: 'Flow editor' })
+		.getByRole('button', { name: 'Run', exact: true })
 	await expect(run).toBeEnabled({ timeout: 30_000 })
 	const answered = page.waitForResponse(
-		(response) => response.request().method() === 'POST' && new URL(response.url()).pathname.endsWith(`/flows/${flowUuid}/run`),
+		(response) =>
+			response.request().method() === 'POST'
+			&& new URL(response.url()).pathname.endsWith(`/flows/${flowUuid}/run`),
 		{ timeout: 20_000 },
 	)
 	await run.dispatchEvent('click')
@@ -167,8 +208,17 @@ async function pressRun(page: Page): Promise<number> {
  * @param page The page.
  */
 async function expectNotThere(page: Page): Promise<void> {
-	await expect(page.locator('.cn-flow-canvas-messages__text', { hasText: 'This flow could not be found.' }), 'the colleague is not told the flow is not there').toBeVisible({ timeout: 30_000 })
-	await expect(page.getByRole('toolbar', { name: 'Flow editor' }).getByRole('button', { name: 'Run', exact: true })).toBeDisabled()
+	await expect(
+		page.locator('.cn-flow-canvas-messages__text', {
+			hasText: 'This flow could not be found.',
+		}),
+		'the colleague is not told the flow is not there',
+	).toBeVisible({ timeout: 30_000 })
+	await expect(
+		page
+			.getByRole('toolbar', { name: 'Flow editor' })
+			.getByRole('button', { name: 'Run', exact: true }),
+	).toBeDisabled()
 }
 
 /**
@@ -178,7 +228,10 @@ async function expectNotThere(page: Page): Promise<void> {
  */
 async function expectRunListed(page: Page): Promise<void> {
 	await page.reload({ waitUntil: 'domcontentloaded' })
-	await expect(page.locator('[data-testid="flow-run-link"]').first(), 'the flow page lists no run').toBeVisible({ timeout: 30_000 })
+	await expect(
+		page.locator('[data-testid="flow-run-link"]').first(),
+		'the flow page lists no run',
+	).toBeVisible({ timeout: 30_000 })
 }
 
 /**
@@ -197,15 +250,23 @@ async function invite(page: Page, who: string, label: RegExp): Promise<void> {
 	await select.click()
 	await select.fill(who)
 	const option = page.locator('.vs__dropdown-option', { hasText: label }).first()
-	await expect(option, `the share search does not offer ${who}`).toBeVisible({ timeout: 20_000 })
+	await expect(option, `the share search does not offer ${who}`).toBeVisible({
+		timeout: 20_000,
+	})
 	await option.click()
 	await panel.getByTestId('flow-share-add-permission').selectOption('run')
 	const saved = page.waitForResponse(
-		(response) => response.request().method() === 'PUT' && new URL(response.url()).pathname.endsWith(`/flows/${flowUuid}/shares`),
+		(response) =>
+			response.request().method() === 'PUT'
+			&& new URL(response.url()).pathname.endsWith(
+				`/flows/${flowUuid}/shares`,
+			),
 	)
 	await panel.getByTestId('flow-share-add').click()
 	expect((await saved).status(), 'the invitation was not stored').toBeLessThan(300)
-	await expect(panel.getByTestId('flow-share-row').filter({ hasText: who })).toHaveCount(1)
+	await expect(
+		panel.getByTestId('flow-share-row').filter({ hasText: who }),
+	).toHaveCount(1)
 }
 
 /**
@@ -220,8 +281,12 @@ async function sharesSeenByOwner(): Promise<Array<Record<string, unknown>>> {
 test.beforeAll(async ({ browser }) => {
 	admin = await apiAs(ADMIN, ADMIN_PASS)
 	for (const uid of [OWNER, COLLEAGUE]) {
-		const made = await admin.post(`${OCS}/users`, { form: { userid: uid, password: PASS } })
-		expect((await made.json())?.ocs?.meta?.statuscode, `creating ${uid}`).toBe(100)
+		const made = await admin.post(`${OCS}/users`, {
+			form: { userid: uid, password: PASS },
+		})
+		expect((await made.json())?.ocs?.meta?.statuscode, `creating ${uid}`).toBe(
+			100,
+		)
 	}
 	const group = await admin.post(`${OCS}/groups`, { form: { groupid: GROUP } })
 	expect((await group.json())?.ocs?.meta?.statuscode).toBe(100)
@@ -241,7 +306,9 @@ test.beforeAll(async ({ browser }) => {
 	})
 	expect(created.status(), await created.text()).toBe(201)
 	flowUuid = String((await created.json()).id)
-	const published = await owner.post(`${API}/flows/${flowUuid}/publish`, { data: {} })
+	const published = await owner.post(`${API}/flows/${flowUuid}/publish`, {
+		data: {},
+	})
 	expect(published.status(), await published.text()).toBe(200)
 
 	ownerPage = await signedInAs(browser, OWNER)
@@ -275,17 +342,26 @@ test('a colleague who is not invited cannot open or run it, and no run is stored
 	await openFlow(colleaguePage)
 	await expectNotThere(colleaguePage)
 	const colleague = await apiAs(COLLEAGUE, PASS)
-	expect((await colleague.post(`${API}/flows/${flowUuid}/run`, { data: {} })).status()).toBe(404)
+	expect(
+		(
+			await colleague.post(`${API}/flows/${flowUuid}/run`, { data: {} })
+		).status(),
+	).toBe(404)
 	await colleague.dispose()
 	expect(await runCount()).toBe(1)
 })
 
 test('invited with "Use" in the Sharing tab, the colleague runs it', async () => {
 	await invite(ownerPage, COLLEAGUE, new RegExp(COLLEAGUE))
-	expect(await sharesSeenByOwner()).toEqual([expect.objectContaining({ type: 'user', id: COLLEAGUE, permission: 'run' })])
+	expect(await sharesSeenByOwner()).toEqual([
+		expect.objectContaining({ type: 'user', id: COLLEAGUE, permission: 'run' }),
+	])
 
 	await openFlow(colleaguePage)
-	expect(await pressRun(colleaguePage), 'the invited colleague was refused').toBeLessThan(300)
+	expect(
+		await pressRun(colleaguePage),
+		'the invited colleague was refused',
+	).toBeLessThan(300)
 	await expect.poll(runCount).toBe(2)
 	await expectRunListed(colleaguePage)
 	// A manual run acts as the caller, never as the flow's author.
@@ -302,11 +378,21 @@ test('the colleague cannot invite anyone: the Sharing tab offers no way to, and 
 
 	const colleague = await apiAs(COLLEAGUE, PASS)
 	const tried = await colleague.put(`${API}/flows/${flowUuid}/shares`, {
-		data: { sharedWith: [{ type: 'user', id: COLLEAGUE, permission: 'run' }, { type: 'user', id: ADMIN, permission: 'run' }] },
+		data: {
+			sharedWith: [
+				{ type: 'user', id: COLLEAGUE, permission: 'run' },
+				{ type: 'user', id: ADMIN, permission: 'run' },
+			],
+		},
 	})
-	expect(tried.status(), 'a colleague was allowed to change the invitations').toBeGreaterThanOrEqual(400)
+	expect(
+		tried.status(),
+		'a colleague was allowed to change the invitations',
+	).toBeGreaterThanOrEqual(400)
 	await colleague.dispose()
-	expect(await sharesSeenByOwner()).toEqual([expect.objectContaining({ type: 'user', id: COLLEAGUE, permission: 'run' })])
+	expect(await sharesSeenByOwner()).toEqual([
+		expect.objectContaining({ type: 'user', id: COLLEAGUE, permission: 'run' }),
+	])
 })
 
 test('with the invitation removed, the colleague is refused again and no run is stored', async () => {
@@ -316,7 +402,11 @@ test('with the invitation removed, the colleague is refused again and no run is 
 	const row = panel.getByTestId('flow-share-row').filter({ hasText: COLLEAGUE })
 	await expect(row).toHaveCount(1, { timeout: 30_000 })
 	const saved = ownerPage.waitForResponse(
-		(response) => response.request().method() === 'PUT' && new URL(response.url()).pathname.endsWith(`/flows/${flowUuid}/shares`),
+		(response) =>
+			response.request().method() === 'PUT'
+			&& new URL(response.url()).pathname.endsWith(
+				`/flows/${flowUuid}/shares`,
+			),
 	)
 	await row.getByTestId('flow-share-remove').click()
 	expect((await saved).status()).toBeLessThan(300)
@@ -326,19 +416,30 @@ test('with the invitation removed, the colleague is refused again and no run is 
 	await openFlow(colleaguePage)
 	await expectNotThere(colleaguePage)
 	const colleague = await apiAs(COLLEAGUE, PASS)
-	expect((await colleague.post(`${API}/flows/${flowUuid}/run`, { data: {} })).status()).toBe(404)
+	expect(
+		(
+			await colleague.post(`${API}/flows/${flowUuid}/run`, { data: {} })
+		).status(),
+	).toBe(404)
 	await colleague.dispose()
 	expect(await runCount()).toBe(2)
 })
 
 test('invited through a group, its member runs it', async () => {
-	const added = await admin.post(`${OCS}/users/${COLLEAGUE}/groups`, { form: { groupid: GROUP } })
+	const added = await admin.post(`${OCS}/users/${COLLEAGUE}/groups`, {
+		form: { groupid: GROUP },
+	})
 	expect((await added.json())?.ocs?.meta?.statuscode).toBe(100)
 	await invite(ownerPage, GROUP, new RegExp(GROUP))
-	expect(await sharesSeenByOwner()).toEqual([expect.objectContaining({ type: 'group', id: GROUP, permission: 'run' })])
+	expect(await sharesSeenByOwner()).toEqual([
+		expect.objectContaining({ type: 'group', id: GROUP, permission: 'run' }),
+	])
 
 	await openFlow(colleaguePage)
-	expect(await pressRun(colleaguePage), 'the group member was refused').toBeLessThan(300)
+	expect(
+		await pressRun(colleaguePage),
+		'the group member was refused',
+	).toBeLessThan(300)
 	await expect.poll(runCount).toBe(3)
 	await expectRunListed(colleaguePage)
 })

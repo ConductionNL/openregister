@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(TokenAttribution::class)]
 #[UsesClass(AuditRowAttribution::class)]
 #[UsesClass(TokenGrant::class)]

@@ -26,7 +26,9 @@ jest.mock('@nextcloud/l10n', () => ({
 	t: (app, text, vars) =>
 		vars ? `t:${text} ${JSON.stringify(vars)}` : `t:${text}`,
 	n: (app, one, many, count, vars) =>
-		vars ? `t:${count === 1 ? one : many} ${JSON.stringify(vars)}` : `t:${count === 1 ? one : many}`,
+		vars
+			? `t:${count === 1 ? one : many} ${JSON.stringify(vars)}`
+			: `t:${count === 1 ? one : many}`,
 	translate: (app, text) => `t:${text}`,
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -164,7 +166,11 @@ function mockTable() {
 	return {
 		name: 'CnDataTable',
 		inheritAttrs: false,
-		props: { columns: Array, rows: Array, rowKey: { type: String, default: 'id' } },
+		props: {
+			columns: Array,
+			rows: Array,
+			rowKey: { type: String, default: 'id' },
+		},
 		render() {
 			const actions = this.$slots['row-actions']
 			const head = this.columns.map((col) => render('x-th', col.label))
@@ -176,7 +182,9 @@ function mockTable() {
 					const slot = this.$slots[`column-${col.key}`]
 					return render(
 						'x-td',
-						slot ? slot({ row, value: row[col.key] }) : String(row[col.key] ?? '—'),
+						slot
+							? slot({ row, value: row[col.key] })
+							: String(row[col.key] ?? '—'),
 					)
 				})
 				if (actions) {
@@ -256,7 +264,7 @@ const PAGES = {
 }
 
 const RECORDED =
-	/^(refresh(?!Action)|retry|show|view|edit|test|toggle(?!Sidebar|Sort|Action)|delete)/
+	/^(refresh(?!Action)|retry(?!Entry)|show|view(?!ErrorEntry)|edit|test|toggle(?!Sidebar|Sort|Action)|delete)/
 const calls = []
 
 /**
@@ -481,10 +489,16 @@ describe.each(Object.keys(PAGES))('list page %s', (name) => {
 
 describe('webhook tables', () => {
 	it('lets the webhook name and log text wrap', () => {
-		const wrapping = (columns) => columns
-			.filter((column) => column.cellClass === 'cn-cell--wrap')
-			.map((column) => column.key)
-		expect(wrapping(WebhooksIndex.computed.webhookColumns.call({}))).toEqual(['name'])
-		expect(wrapping(WebhookLogsIndex.computed.logColumns.call({}))).toEqual(['webhookId', 'errorMessage'])
+		const wrapping = (columns) =>
+			columns
+				.filter((column) => column.cellClass === 'cn-cell--wrap')
+				.map((column) => column.key)
+		expect(wrapping(WebhooksIndex.computed.webhookColumns.call({}))).toEqual([
+			'name',
+		])
+		expect(wrapping(WebhookLogsIndex.computed.logColumns.call({}))).toEqual([
+			'webhookId',
+			'errorMessage',
+		])
 	})
 })

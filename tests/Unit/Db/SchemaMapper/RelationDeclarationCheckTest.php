@@ -37,6 +37,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
  * @uses \OCA\OpenRegister\Service\Relation\ExposureDeclaration
  * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RelationDeclarationCheckTest extends TestCase {
 

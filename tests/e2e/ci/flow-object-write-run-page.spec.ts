@@ -77,8 +77,13 @@ function idOf(body: Record<string, any>): string {
  * @param schema The schema key.
  * @param data The object's data.
  */
-async function create(schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await admin.post(`${API}/objects/${registerId}/${schemas[schema]}`, { data })
+async function create(
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await admin.post(`${API}/objects/${registerId}/${schemas[schema]}`, {
+		data,
+	})
 	expect(res.ok(), `create in ${schema} failed: ${await res.text()}`).toBeTruthy()
 
 	return idOf(await res.json())
@@ -90,8 +95,13 @@ async function create(schema: string, data: Record<string, unknown>): Promise<st
  * @param schema The schema key.
  * @param id The object's id.
  */
-async function read(schema: string, id: string): Promise<Record<string, any> | null> {
-	const res = await admin.get(`${API}/objects/${registerId}/${schemas[schema]}/${id}`)
+async function read(
+	schema: string,
+	id: string,
+): Promise<Record<string, any> | null> {
+	const res = await admin.get(
+		`${API}/objects/${registerId}/${schemas[schema]}/${id}`,
+	)
 	if (res.status() === 404) {
 		return null
 	}
@@ -121,12 +131,20 @@ async function softDeleted(id: string): Promise<boolean> {
  * @param key The property.
  * @param value The value.
  */
-async function find(schema: string, key: string, value: string): Promise<Array<Record<string, any>>> {
-	const res = await admin.get(`${API}/objects/${registerId}/${schemas[schema]}?${key}=${encodeURIComponent(value)}&_limit=100`)
+async function find(
+	schema: string,
+	key: string,
+	value: string,
+): Promise<Array<Record<string, any>>> {
+	const res = await admin.get(
+		`${API}/objects/${registerId}/${schemas[schema]}?${key}=${encodeURIComponent(value)}&_limit=100`,
+	)
 	expect(res.ok(), `list ${schema} failed: ${await res.text()}`).toBeTruthy()
 	const rows = ((await res.json()).results ?? []) as Array<Record<string, any>>
 
-	return rows.filter((row) => String(row[key] ?? row?.object?.[key] ?? '') === value)
+	return rows.filter(
+		(row) => String(row[key] ?? row?.object?.[key] ?? '') === value,
+	)
 }
 
 /**
@@ -135,7 +153,10 @@ async function find(schema: string, key: string, value: string): Promise<Array<R
  * @param schema The schema key.
  * @param config The rest of the step's config.
  */
-function writeTo(schema: string, config: Record<string, unknown>): Record<string, unknown> {
+function writeTo(
+	schema: string,
+	config: Record<string, unknown>,
+): Record<string, unknown> {
 	return { register: registerId, schema: schemas[schema], ...config }
 }
 
@@ -148,16 +169,30 @@ function writeTo(schema: string, config: Record<string, unknown>): Record<string
  * @param nodes The flow's nodes; consecutive nodes are connected in order.
  * @param seedItems The items the first step receives.
  */
-async function runFlow(name: string, nodes: FlowNode[], seedItems: Array<Record<string, unknown>>): Promise<RunResult> {
-	const edges = nodes.slice(1).map((node, i) => ({ id: `e${i}`, from: nodes[i].id, to: node.id }))
+async function runFlow(
+	name: string,
+	nodes: FlowNode[],
+	seedItems: Array<Record<string, unknown>>,
+): Promise<RunResult> {
+	const edges = nodes
+		.slice(1)
+		.map((node, i) => ({ id: `e${i}`, from: nodes[i].id, to: node.id }))
 	const saved = await admin.post(`${API}/flows`, {
-		data: { name: `${REGISTER} ${name}`, description: 'e2e', trigger: 'manual', nodes, edges },
+		data: {
+			name: `${REGISTER} ${name}`,
+			description: 'e2e',
+			trigger: 'manual',
+			nodes,
+			edges,
+		},
 	})
 	expect(saved.status(), await saved.text()).toBe(201)
 	const flow = await saved.json()
 	flows.push(String(flow.id))
 
-	const ran = await admin.post(`${API}/flow-runs/test`, { data: { flowId: flow.id, seedItems } })
+	const ran = await admin.post(`${API}/flow-runs/test`, {
+		data: { flowId: flow.id, seedItems },
+	})
 	expect(ran.status(), await ran.text()).toBe(200)
 	const run = await ran.json()
 	expect(String(run.uuid ?? '')).not.toBe('')
@@ -172,8 +207,14 @@ async function runFlow(name: string, nodes: FlowNode[], seedItems: Array<Record<
  * @param run The run.
  * @param label The step's label as the page names it.
  */
-async function openRun(page: Page, run: RunResult, label = 'Write an object'): Promise<Locator> {
-	await page.goto(`/index.php/apps/openregister${FlowRunPage(run.uuid)}`, { waitUntil: 'domcontentloaded' })
+async function openRun(
+	page: Page,
+	run: RunResult,
+	label = 'Write an object',
+): Promise<Locator> {
+	await page.goto(`/index.php/apps/openregister${FlowRunPage(run.uuid)}`, {
+		waitUntil: 'domcontentloaded',
+	})
 	const steps = page.getByTestId('run-detail-steps')
 	await expect(steps).toBeVisible({ timeout: 30_000 })
 	const row = steps.locator('li.runSteps__row', { hasText: label }).first()
@@ -191,7 +232,13 @@ async function outputOf(row: Locator): Promise<string> {
 	const fold = row.locator('summary', { hasText: 'Show input and output' })
 	await expect(fold, 'a succeeded step offers its input and output').toBeVisible()
 	await fold.click()
-	const output = row.locator('.runSteps__io > div', { has: row.page().locator('.runSteps__term', { hasText: /^\s*Output\s*$/ }) }).locator('pre')
+	const output = row
+		.locator('.runSteps__io > div', {
+			has: row
+				.page()
+				.locator('.runSteps__term', { hasText: /^\s*Output\s*$/ }),
+		})
+		.locator('pre')
 	await expect(output).toBeVisible()
 
 	return (await output.textContent()) ?? ''
@@ -204,7 +251,11 @@ async function outputOf(row: Locator): Promise<string> {
  */
 async function errorOf(row: Locator): Promise<string> {
 	await expect(row).toHaveClass(/runSteps__row--failed/)
-	const error = row.locator('.runSteps__io > div', { has: row.page().locator('.runSteps__term', { hasText: /^\s*Error\s*$/ }) }).locator('pre')
+	const error = row
+		.locator('.runSteps__io > div', {
+			has: row.page().locator('.runSteps__term', { hasText: /^\s*Error\s*$/ }),
+		})
+		.locator('pre')
 	await expect(error).toBeVisible()
 
 	return (await error.textContent()) ?? ''
@@ -235,7 +286,9 @@ async function foldOf(row: Locator): Promise<string> {
 async function itemsOf(row: Locator): Promise<Array<Record<string, any>>> {
 	const parsed = JSON.parse(await outputOf(row))
 
-	return (Array.isArray(parsed) ? parsed : (parsed.items ?? [parsed])) as Array<Record<string, any>>
+	return (Array.isArray(parsed) ? parsed : (parsed.items ?? [parsed])) as Array<
+		Record<string, any>
+	>
 }
 
 /** The `json` of an output item, whichever shape the page printed. */
@@ -253,13 +306,21 @@ test.beforeAll(async () => {
 		},
 	})
 
-	const reg = await admin.post(`${API}/registers`, { data: { title: REGISTER, description: 'e2e' } })
+	const reg = await admin.post(`${API}/registers`, {
+		data: { title: REGISTER, description: 'e2e' },
+	})
 	expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 	const regBody = await reg.json()
 	registerId = String(regBody.id)
 
-
-	const shapes: Record<string, { properties: Record<string, unknown>, required?: string[], appendOnly?: boolean }> = {
+	const shapes: Record<
+		string,
+		{
+			properties: Record<string, unknown>
+			required?: string[]
+			appendOnly?: boolean
+		}
+	> = {
 		item: {
 			properties: {
 				title: { type: 'string' },
@@ -271,7 +332,10 @@ test.beforeAll(async () => {
 				tags: { type: 'array', items: { type: 'string' } },
 				address: {
 					type: 'object',
-					properties: { streetName: { type: 'string' }, houseNumber: { type: 'integer' } },
+					properties: {
+						streetName: { type: 'string' },
+						houseNumber: { type: 'integer' },
+					},
 				},
 			},
 		},
@@ -289,9 +353,18 @@ test.beforeAll(async () => {
 	}
 	for (const [key, shape] of Object.entries(shapes)) {
 		const sch = await admin.post(`${API}/schemas`, {
-			data: { title: `e2e ${key} ${RUN}`, description: 'e2e', properties: shape.properties, required: shape.required ?? [], appendOnly: shape.appendOnly ?? false },
+			data: {
+				title: `e2e ${key} ${RUN}`,
+				description: 'e2e',
+				properties: shape.properties,
+				required: shape.required ?? [],
+				appendOnly: shape.appendOnly ?? false,
+			},
 		})
-		expect(sch.ok(), `schema ${key} create failed: ${await sch.text()}`).toBeTruthy()
+		expect(
+			sch.ok(),
+			`schema ${key} create failed: ${await sch.text()}`,
+		).toBeTruthy()
 		const body = await sch.json()
 		schemas[key] = String(body.id)
 		schemaSlugs[key] = String(body.slug ?? '')
@@ -300,7 +373,10 @@ test.beforeAll(async () => {
 	const linked = await admin.put(`${API}/registers/${registerId}`, {
 		data: { title: REGISTER, schemas: Object.values(schemas).map(Number) },
 	})
-	expect(linked.ok(), `linking the schemas failed: ${await linked.text()}`).toBeTruthy()
+	expect(
+		linked.ok(),
+		`linking the schemas failed: ${await linked.text()}`,
+	).toBeTruthy()
 })
 
 test.afterAll(async () => {
@@ -321,62 +397,155 @@ test.describe('flow-object-write-node: what the run page shows of a write', () =
 	// @e2e flow-object-write-node::provenance-is-preserved
 	// @e2e flow-object-write-node::the-output-item-carries-the-saved-object
 	// @e2e flow-object-write-node::a-step-under-the-cap-writes-normally
-	test('three items make three objects, each output item naming its object and its input', async ({ page }) => {
+	test('three items make three objects, each output item naming its object and its input', async ({
+		page,
+	}) => {
 		const tag = `three-${RUN}`
-		const run = await runFlow('three', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', fields: { title: '{{name}}', sourceId: tag }, maxWrites: 5 }) },
-		], [{ name: 'Alpha' }, { name: 'Bravo' }, { name: 'Charlie' }])
+		const run = await runFlow(
+			'three',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'create',
+						fields: { title: '{{name}}', sourceId: tag },
+						maxWrites: 5,
+					}),
+				},
+			],
+			[{ name: 'Alpha' }, { name: 'Bravo' }, { name: 'Charlie' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		await expect(row).toContainText('Items in: 3')
 		await expect(row).toContainText('Items out: 3')
 
 		const items = await itemsOf(row)
 		expect(items).toHaveLength(3)
-		expect(items.map((item) => jsonOf(item).title)).toEqual(['Alpha', 'Bravo', 'Charlie'])
+		expect(items.map((item) => jsonOf(item).title)).toEqual([
+			'Alpha',
+			'Bravo',
+			'Charlie',
+		])
 		for (const [index, item] of items.entries()) {
-			expect(String(jsonOf(item).uuid ?? jsonOf(item)?.['@self']?.id ?? ''), 'the output item names the saved object').toMatch(/^[0-9a-f-]{36}$/)
-			expect(item.pairedItem?.item ?? item.pairedItem, 'each output item points at its input item').toBe(index)
+			expect(
+				String(jsonOf(item).uuid ?? jsonOf(item)?.['@self']?.id ?? ''),
+				'the output item names the saved object',
+			).toMatch(/^[0-9a-f-]{36}$/)
+			expect(
+				item.pairedItem?.item ?? item.pairedItem,
+				'each output item points at its input item',
+			).toBe(index)
 		}
 
 		expect(await find('item', 'sourceId', tag)).toHaveLength(3)
 	})
 
 	// @e2e flow-object-write-node::an-address-is-written-from-case-answers
-	test('a nested address is templated from the answers, and its house number cast to the schema type', async ({ page }) => {
-		const run = await runFlow('address', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', fields: { title: `address ${RUN}`, address: { streetName: '{{answers.straat}}', houseNumber: '{{answers.nr}}' } } }) },
-		], [{ answers: { straat: 'Korenmolenstraat', nr: '8' } }])
+	test('a nested address is templated from the answers, and its house number cast to the schema type', async ({
+		page,
+	}) => {
+		const run = await runFlow(
+			'address',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'create',
+						fields: {
+							title: `address ${RUN}`,
+							address: {
+								streetName: '{{answers.straat}}',
+								houseNumber: '{{answers.nr}}',
+							},
+						},
+					}),
+				},
+			],
+			[{ answers: { straat: 'Korenmolenstraat', nr: '8' } }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		const [item] = await itemsOf(row)
-		expect(jsonOf(item).address).toEqual({ streetName: 'Korenmolenstraat', houseNumber: 8 })
+		expect(jsonOf(item).address).toEqual({
+			streetName: 'Korenmolenstraat',
+			houseNumber: 8,
+		})
 	})
 
 	// @e2e flow-object-write-node::a-missing-nested-value-fails-with-its-path
-	test('with onMissing fail, a nested value that resolves to nothing fails the step naming its path', async ({ page }) => {
-		const run = await runFlow('nested-missing', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', onMissing: 'fail', fields: { title: `nested ${RUN}`, address: { streetName: '{{answers.straat}}', houseNumber: '{{answers.nr}}' } } }) },
-		], [{ answers: { straat: 'Korenmolenstraat' } }])
+	test('with onMissing fail, a nested value that resolves to nothing fails the step naming its path', async ({
+		page,
+	}) => {
+		const run = await runFlow(
+			'nested-missing',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'create',
+						onMissing: 'fail',
+						fields: {
+							title: `nested ${RUN}`,
+							address: {
+								streetName: '{{answers.straat}}',
+								houseNumber: '{{answers.nr}}',
+							},
+						},
+					}),
+				},
+			],
+			[{ answers: { straat: 'Korenmolenstraat' } }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		expect(await errorOf(row)).toContain('address.houseNumber')
 		expect(await find('item', 'title', `nested ${RUN}`)).toHaveLength(0)
 	})
 
 	// @e2e flow-object-write-node::text-that-is-not-a-number-stays-text
-	test('text that is not a number reaches the save as text, and the validator decides', async ({ page }) => {
-		const run = await runFlow('acht', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', fields: { title: `acht ${RUN}`, count: '{{nr}}' } }) },
-		], [{ nr: 'acht' }])
+	test('text that is not a number reaches the save as text, and the validator decides', async ({
+		page,
+	}) => {
+		const run = await runFlow(
+			'acht',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'create',
+						fields: { title: `acht ${RUN}`, count: '{{nr}}' },
+					}),
+				},
+			],
+			[{ nr: 'acht' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		const error = await errorOf(row)
-		expect(error, 'the validator, not the cast, refuses "acht"').toMatch(/count/i)
+		expect(error, 'the validator, not the cast, refuses "acht"').toMatch(
+			/count/i,
+		)
 		expect(error).not.toMatch(/could not be cast|cast failed/i)
 		expect(await find('item', 'title', `acht ${RUN}`)).toHaveLength(0)
 	})
@@ -386,35 +555,55 @@ test.describe('flow-object-write-node: what the run page shows of a write', () =
 	// @e2e flow-object-write-node::a-literal-value-is-passed-through
 	// @e2e flow-object-write-node::an-unresolved-placeholder-does-not-become-an-empty-string
 	// @e2e flow-object-write-node::an-empty-nested-object-is-omitted-rather-than-sent
-	test('placeholders, whole-value templates and literals land as authored; an unresolved one is left out', async ({ page }) => {
+	test('placeholders, whole-value templates and literals land as authored; an unresolved one is left out', async ({
+		page,
+	}) => {
 		const tag = `tpl-${RUN}`
-		const run = await runFlow('templates', [
-			{
-				id: 'write',
-				type: 'openregister.object-write',
-				exit: true,
-				config: writeTo('item', {
-					operation: 'create',
-					fields: {
-						title: '{{contact.name}}',
-						tags: '{{tags}}',
-						source: 'hydra-console',
-						sourceId: tag,
-						status: '{{missing.path}}',
-						address: { streetName: '{{nowhere.street}}', houseNumber: '{{nowhere.nr}}' },
-					},
-				}),
-			},
-		], [{ contact: { name: 'Alpha' }, tags: ['a', 'b'] }])
+		const run = await runFlow(
+			'templates',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'create',
+						fields: {
+							title: '{{contact.name}}',
+							tags: '{{tags}}',
+							source: 'hydra-console',
+							sourceId: tag,
+							status: '{{missing.path}}',
+							address: {
+								streetName: '{{nowhere.street}}',
+								houseNumber: '{{nowhere.nr}}',
+							},
+						},
+					}),
+				},
+			],
+			[{ contact: { name: 'Alpha' }, tags: ['a', 'b'] }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		const json = jsonOf((await itemsOf(row))[0])
 		expect(json.title).toBe('Alpha')
-		expect(json.tags, 'a whole-value template keeps the array').toEqual(['a', 'b'])
+		expect(json.tags, 'a whole-value template keeps the array').toEqual([
+			'a',
+			'b',
+		])
 		expect(json.source).toBe('hydra-console')
-		expect(json.status ?? null, 'an unresolved placeholder never becomes ""').not.toBe('')
-		expect(json.address ?? null, 'a nested map that resolved to nothing is not sent as {}').not.toEqual({})
+		expect(
+			json.status ?? null,
+			'an unresolved placeholder never becomes ""',
+		).not.toBe('')
+		expect(
+			json.address ?? null,
+			'a nested map that resolved to nothing is not sent as {}',
+		).not.toEqual({})
 
 		const [stored] = await find('item', 'sourceId', tag)
 		expect(stored, 'the object was written').toBeTruthy()
@@ -424,25 +613,66 @@ test.describe('flow-object-write-node: what the run page shows of a write', () =
 
 	// @e2e flow-object-write-node::replacement-is-opt-in-and-honoured
 	// @e2e flow-object-write-node::replace-defaults-to-false
-	test('an update keeps the unmapped title unless replace is switched on', async ({ page }) => {
-		const kept = await create('item', { title: 'Alpha', status: 'open', sourceId: `keep-${RUN}` })
-		const replaced = await create('item', { title: 'Alpha', status: 'open', sourceId: `swap-${RUN}` })
+	test('an update keeps the unmapped title unless replace is switched on', async ({
+		page,
+	}) => {
+		const kept = await create('item', {
+			title: 'Alpha',
+			status: 'open',
+			sourceId: `keep-${RUN}`,
+		})
+		const replaced = await create('item', {
+			title: 'Alpha',
+			status: 'open',
+			sourceId: `swap-${RUN}`,
+		})
 
-		const patch = await runFlow('patch', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'update', match: [{ property: 'sourceId', value: '{{key}}' }], fields: { status: 'closed' } }) },
-		], [{ key: `keep-${RUN}` }])
+		const patch = await runFlow(
+			'patch',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'update',
+						match: [{ property: 'sourceId', value: '{{key}}' }],
+						fields: { status: 'closed' },
+					}),
+				},
+			],
+			[{ key: `keep-${RUN}` }],
+		)
 		let row = await openRun(page, patch)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		let json = jsonOf((await itemsOf(row))[0])
 		expect(json.status).toBe('closed')
 		expect(json.title, 'with no replace key the update is a patch').toBe('Alpha')
 		expect((await read('item', kept))?.title).toBe('Alpha')
 
-		const put = await runFlow('replace', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'update', replace: true, match: [{ property: 'sourceId', value: '{{key}}' }], fields: { status: 'closed', sourceId: '{{key}}' } }) },
-		], [{ key: `swap-${RUN}` }])
+		const put = await runFlow(
+			'replace',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'update',
+						replace: true,
+						match: [{ property: 'sourceId', value: '{{key}}' }],
+						fields: { status: 'closed', sourceId: '{{key}}' },
+					}),
+				},
+			],
+			[{ key: `swap-${RUN}` }],
+		)
 		row = await openRun(page, put)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		json = jsonOf((await itemsOf(row))[0])
 		expect(json.status).toBe('closed')
 		expect(json.title ?? null, 'replace sends only the mapped fields').toBeNull()
@@ -452,13 +682,30 @@ test.describe('flow-object-write-node: what the run page shows of a write', () =
 	// @e2e flow-object-write-node::a-rejected-write-surfaces-as-a-step-failure
 	// @e2e flow-object-write-node::a-validation-error-reaches-the-run-log
 	// @e2e flow-object-write-node::failure-never-yields-a-hollow-success
-	test('a payload the schema rejects fails the step with the validator message and no items out', async ({ page }) => {
-		const run = await runFlow('invalid', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, onError: 'stop', config: writeTo('strict', { operation: 'create', fields: { note: `no title ${RUN}` } }) },
-		], [{ any: 'thing' }])
+	test('a payload the schema rejects fails the step with the validator message and no items out', async ({
+		page,
+	}) => {
+		const run = await runFlow(
+			'invalid',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					onError: 'stop',
+					config: writeTo('strict', {
+						operation: 'create',
+						fields: { note: `no title ${RUN}` },
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		await expect(page.getByTestId('run-detail-failure')).toBeVisible()
 		expect(await errorOf(row)).toContain('title')
 		await expect(row).not.toContainText('Items out: 1')
@@ -466,29 +713,75 @@ test.describe('flow-object-write-node: what the run page shows of a write', () =
 	})
 
 	// @e2e flow-object-write-node::the-onerror-policy-is-honoured
-	test('the same failing step with onError continue lets the run go on and still records the failure', async ({ page }) => {
-		const run = await runFlow('continue', [
-			{ id: 'write', type: 'openregister.object-write', onError: 'continue', config: writeTo('strict', { operation: 'create', fields: { note: `continue ${RUN}` } }) },
-			{ id: 'after', type: 'openregister.set-fields', exit: true, config: { set: { after: RUN } } },
-		], [{ any: 'thing' }])
+	test('the same failing step with onError continue lets the run go on and still records the failure', async ({
+		page,
+	}) => {
+		const run = await runFlow(
+			'continue',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					onError: 'continue',
+					config: writeTo('strict', {
+						operation: 'create',
+						fields: { note: `continue ${RUN}` },
+					}),
+				},
+				{
+					id: 'after',
+					type: 'openregister.set-fields',
+					exit: true,
+					config: { set: { after: RUN } },
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(row, 'under continue the step is not reported as having stopped the run').not.toHaveClass(/runSteps__row--failed/)
-		expect(await foldOf(row), 'the failure is still on the page, with the validator naming title').toContain('title')
-		const after = page.getByTestId('run-detail-steps').locator('li.runSteps__row', { hasText: 'Edit fields' }).first()
+		await expect(
+			row,
+			'under continue the step is not reported as having stopped the run',
+		).not.toHaveClass(/runSteps__row--failed/)
+		expect(
+			await foldOf(row),
+			'the failure is still on the page, with the validator naming title',
+		).toContain('title')
+		const after = page
+			.getByTestId('run-detail-steps')
+			.locator('li.runSteps__row', { hasText: 'Edit fields' })
+			.first()
 		await expect(after, 'the run went on past the failed step').toBeVisible()
 		await expect(after).not.toContainText('Not reached')
 	})
 
 	// @e2e flow-object-write-node::a-deleted-register-fails-the-step
-	test('a register that no longer exists fails the step, naming it', async ({ page }) => {
+	test('a register that no longer exists fails the step, naming it', async ({
+		page,
+	}) => {
 		const gone = `gone-register-${RUN}`
-		const run = await runFlow('gone', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: { register: gone, schema: schemas.item, operation: 'create', fields: { title: 'x' } } },
-		], [{ any: 'thing' }])
+		const run = await runFlow(
+			'gone',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: {
+						register: gone,
+						schema: schemas.item,
+						operation: 'create',
+						fields: { title: 'x' },
+					},
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		expect(await errorOf(row)).toContain(gone)
 	})
 })
@@ -499,118 +792,288 @@ test.describe('flow-object-write-node: a guarded delete, read on the run page', 
 	// @e2e flow-object-write-node::delete-is-soft-delete-and-is-audited
 	// @e2e flow-object-write-node::the-delete-is-attributed-to-the-run-owner
 	// @e2e flow-object-write-node::the-write-is-attributed-to-the-run-owner
-	test('a delete removes the one matched object, says so, and the trail names the run owner', async ({ page }) => {
-		const target = await create('item', { title: 'Delete me', sourceId: `del-${RUN}` })
-		const bystander = await create('item', { title: 'Keep me', sourceId: `bystander-${RUN}` })
+	test('a delete removes the one matched object, says so, and the trail names the run owner', async ({
+		page,
+	}) => {
+		const target = await create('item', {
+			title: 'Delete me',
+			sourceId: `del-${RUN}`,
+		})
+		const bystander = await create('item', {
+			title: 'Keep me',
+			sourceId: `bystander-${RUN}`,
+		})
 
-		const run = await runFlow('delete', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'delete', confirmDelete: true, match: [{ property: 'sourceId', value: '{{key}}' }] }) },
-		], [{ key: `del-${RUN}` }])
+		const run = await runFlow(
+			'delete',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'delete',
+						confirmDelete: true,
+						match: [{ property: 'sourceId', value: '{{key}}' }],
+					}),
+				},
+			],
+			[{ key: `del-${RUN}` }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		await expect(page.getByText('Started by').locator('..')).toContainText(ADMIN)
 		const json = jsonOf((await itemsOf(row))[0])
 		expect(json.deleted).toBe(true)
 		expect(JSON.stringify(json)).toContain(target)
 
-		expect(await read('item', target), 'the matched object is gone from the register').toBeNull()
-		expect(await softDeleted(target), 'it was soft-deleted, not physically removed').toBe(true)
-		expect((await read('item', bystander))?.title, 'nothing else was touched').toBe('Keep me')
+		expect(
+			await read('item', target),
+			'the matched object is gone from the register',
+		).toBeNull()
+		expect(
+			await softDeleted(target),
+			'it was soft-deleted, not physically removed',
+		).toBe(true)
+		expect(
+			(await read('item', bystander))?.title,
+			'nothing else was touched',
+		).toBe('Keep me')
 
-		const trail = await admin.get(`${API}/objects/${registerId}/${schemas.item}/${target}/audit-trails`)
+		const trail = await admin.get(
+			`${API}/objects/${registerId}/${schemas.item}/${target}/audit-trails`,
+		)
 		expect(trail.ok(), await trail.text()).toBeTruthy()
-		const entries = ((await trail.json()).results ?? []) as Array<Record<string, any>>
+		const entries = ((await trail.json()).results ?? []) as Array<
+			Record<string, any>
+		>
 		const actions = entries.map((entry) => String(entry.action))
 		expect(actions, 'a soft delete leaves an audit entry').toContain('delete')
 		expect(actions).toContain('create')
 		for (const entry of entries) {
-			expect(entry.user, 'every write is attributed to the run owner').toBe(ADMIN)
+			expect(entry.user, 'every write is attributed to the run owner').toBe(
+				ADMIN,
+			)
 		}
 	})
 
 	// @e2e flow-object-write-node::an-ambiguous-delete-match-fails-rather-than-choosing
-	test('a delete whose match finds three objects fails naming the count and deletes none', async ({ page }) => {
+	test('a delete whose match finds three objects fails naming the count and deletes none', async ({
+		page,
+	}) => {
 		const ids = [
 			await create('item', { title: 'one', sourceId: `triple-${RUN}` }),
 			await create('item', { title: 'two', sourceId: `triple-${RUN}` }),
 			await create('item', { title: 'three', sourceId: `triple-${RUN}` }),
 		]
-		const run = await runFlow('ambiguous-delete', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'delete', confirmDelete: true, match: [{ property: 'sourceId', value: `triple-${RUN}` }] }) },
-		], [{ any: 'thing' }])
+		const run = await runFlow(
+			'ambiguous-delete',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'delete',
+						confirmDelete: true,
+						match: [{ property: 'sourceId', value: `triple-${RUN}` }],
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
 		expect(await errorOf(row)).toContain('3 objects')
 		for (const id of ids) {
-			expect(await read('item', id), 'none of the three was deleted').not.toBeNull()
+			expect(
+				await read('item', id),
+				'none of the three was deleted',
+			).not.toBeNull()
 		}
 	})
 
 	// @e2e flow-object-write-node::a-delete-matching-nothing-errors-by-default
 	// @e2e flow-object-write-node::a-delete-matching-nothing-can-be-configured-as-a-no-op
 	// @e2e flow-object-write-node::a-skipped-delete-is-distinguishable-from-a-performed-one
-	test('a delete matching nothing fails by default, and with onNoMatch skip emits deleted false', async ({ page }) => {
-		const strict = await runFlow('nomatch', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'delete', confirmDelete: true, match: [{ property: 'sourceId', value: `nobody-${RUN}` }] }) },
-		], [{ any: 'thing' }])
+	test('a delete matching nothing fails by default, and with onNoMatch skip emits deleted false', async ({
+		page,
+	}) => {
+		const strict = await runFlow(
+			'nomatch',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'delete',
+						confirmDelete: true,
+						match: [{ property: 'sourceId', value: `nobody-${RUN}` }],
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 		let row = await openRun(page, strict)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		expect(await errorOf(row)).toMatch(/match/i)
 
-		const skip = await runFlow('skip', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'delete', confirmDelete: true, onNoMatch: 'skip', match: [{ property: 'sourceId', value: `nobody-${RUN}` }] }) },
-		], [{ marker: `skip-${RUN}` }])
+		const skip = await runFlow(
+			'skip',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'delete',
+						confirmDelete: true,
+						onNoMatch: 'skip',
+						match: [{ property: 'sourceId', value: `nobody-${RUN}` }],
+					}),
+				},
+			],
+			[{ marker: `skip-${RUN}` }],
+		)
 		row = await openRun(page, skip)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		const json = jsonOf((await itemsOf(row))[0])
 		expect(json.deleted).toBe(false)
-		expect(json.marker, 'a skipped delete carries the input item on').toBe(`skip-${RUN}`)
+		expect(json.marker, 'a skipped delete carries the input item on').toBe(
+			`skip-${RUN}`,
+		)
 	})
 
 	// @e2e flow-object-write-node::a-delete-is-scoped-to-the-configured-register-and-schema
-	test('a delete matching a uuid that lives in another schema finds nothing and leaves it alone', async ({ page }) => {
+	test('a delete matching a uuid that lives in another schema finds nothing and leaves it alone', async ({
+		page,
+	}) => {
 		const elsewhere = await create('named', { name: `elsewhere ${RUN}` })
-		const run = await runFlow('scoped', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'delete', confirmDelete: true, match: [{ property: 'uuid', value: '{{uuid}}' }] }) },
-		], [{ uuid: elsewhere }])
+		const run = await runFlow(
+			'scoped',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'delete',
+						confirmDelete: true,
+						match: [{ property: 'uuid', value: '{{uuid}}' }],
+					}),
+				},
+			],
+			[{ uuid: elsewhere }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		expect(await errorOf(row)).toMatch(/match/i)
 		expect((await read('named', elsewhere))?.name).toBe(`elsewhere ${RUN}`)
 	})
 
 	// @e2e flow-object-write-node::no-hard-delete-or-retention-sweep-key-is-reachable
 	// @e2e flow-object-write-node::a-bypass-key-in-the-configuration-has-no-effect
-	test('hardDelete, _retentionSweep and _rbac in a step config change nothing: the delete stays soft', async ({ page }) => {
-		const target = await create('item', { title: 'soft', sourceId: `soft-${RUN}` })
-		const run = await runFlow('bypass', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'delete', confirmDelete: true, hardDelete: true, _retentionSweep: true, _rbac: false, match: [{ property: 'sourceId', value: `soft-${RUN}` }] }) },
-		], [{ any: 'thing' }])
+	test('hardDelete, _retentionSweep and _rbac in a step config change nothing: the delete stays soft', async ({
+		page,
+	}) => {
+		const target = await create('item', {
+			title: 'soft',
+			sourceId: `soft-${RUN}`,
+		})
+		const run = await runFlow(
+			'bypass',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'delete',
+						confirmDelete: true,
+						hardDelete: true,
+						_retentionSweep: true,
+						_rbac: false,
+						match: [{ property: 'sourceId', value: `soft-${RUN}` }],
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		expect(jsonOf((await itemsOf(row))[0]).deleted).toBe(true)
-		expect(await softDeleted(target), 'hardDelete had no effect: the object can still be restored').toBe(true)
+		expect(
+			await softDeleted(target),
+			'hardDelete had no effect: the object can still be restored',
+		).toBe(true)
 
-		const trail = await admin.get(`${API}/objects/${registerId}/${schemas.item}/${target}/audit-trails`)
-		const actions = (((await trail.json()).results ?? []) as Array<Record<string, any>>).map((entry) => String(entry.action))
-		expect(actions, 'the delete is still audited, so it went the ordinary soft path').toContain('delete')
+		const trail = await admin.get(
+			`${API}/objects/${registerId}/${schemas.item}/${target}/audit-trails`,
+		)
+		const actions = (
+			((await trail.json()).results ?? []) as Array<Record<string, any>>
+		).map((entry) => String(entry.action))
+		expect(
+			actions,
+			'the delete is still audited, so it went the ordinary soft path',
+		).toContain('delete')
 	})
 })
 
 test.describe('flow-object-write-node: matches, read on the run page', () => {
 	// @e2e flow-object-write-node::a-match-on-uuid-resolves-the-object-a-read-emitted
-	test('a read step hands a uuid to a delete step, which removes exactly that object', async ({ page }) => {
-		const target = await create('named', { name: `read-then-delete ${RUN}`, label: 'target' })
+	test('a read step hands a uuid to a delete step, which removes exactly that object', async ({
+		page,
+	}) => {
+		const target = await create('named', {
+			name: `read-then-delete ${RUN}`,
+			label: 'target',
+		})
 		const other = await create('named', { name: `stays ${RUN}`, label: 'other' })
-		const run = await runFlow('read-delete', [
-			{ id: 'read', type: 'openregister.object-read', config: { register: registerId, schema: schemas.named, filters: { label: 'target' }, fanOut: true } },
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('named', { operation: 'delete', confirmDelete: true, match: [{ property: 'uuid', value: '{{uuid}}' }] }) },
-		], [{ any: 'thing' }])
+		const run = await runFlow(
+			'read-delete',
+			[
+				{
+					id: 'read',
+					type: 'openregister.object-read',
+					config: {
+						register: registerId,
+						schema: schemas.named,
+						filters: { label: 'target' },
+						fanOut: true,
+					},
+				},
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('named', {
+						operation: 'delete',
+						confirmDelete: true,
+						match: [{ property: 'uuid', value: '{{uuid}}' }],
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		const json = jsonOf((await itemsOf(row))[0])
 		expect(json.deleted).toBe(true)
 		expect(JSON.stringify(json)).toContain(target)
@@ -619,65 +1082,180 @@ test.describe('flow-object-write-node: matches, read on the run page', () => {
 	})
 
 	// @e2e flow-object-write-node::a-schema-property-shadows-a-metadata-field-of-the-same-name
-	test('a match on name addresses the schema property name, not the metadata name', async ({ page }) => {
+	test('a match on name addresses the schema property name, not the metadata name', async ({
+		page,
+	}) => {
 		const id = await create('named', { name: `shadow ${RUN}`, label: 'before' })
-		const run = await runFlow('shadow', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('named', { operation: 'update', match: [{ property: 'name', value: `shadow ${RUN}` }], fields: { label: 'after' } }) },
-		], [{ any: 'thing' }])
+		const run = await runFlow(
+			'shadow',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('named', {
+						operation: 'update',
+						match: [{ property: 'name', value: `shadow ${RUN}` }],
+						fields: { label: 'after' },
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		expect(jsonOf((await itemsOf(row))[0]).label).toBe('after')
 		expect((await read('named', id))?.label).toBe('after')
 	})
 
 	// @e2e flow-object-write-node::a-match-that-could-never-resolve-is-refused
-	test('a match naming a key the schema does not have fails the item naming that key', async ({ page }) => {
-		const run = await runFlow('nonsense', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'update', match: [{ property: 'nonsense', value: 'x' }], fields: { status: 'x' } }) },
-		], [{ any: 'thing' }])
+	test('a match naming a key the schema does not have fails the item naming that key', async ({
+		page,
+	}) => {
+		const run = await runFlow(
+			'nonsense',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'update',
+						match: [{ property: 'nonsense', value: 'x' }],
+						fields: { status: 'x' },
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		expect(await errorOf(row)).toContain('nonsense')
 	})
 
 	// @e2e flow-object-write-node::two-pairs-narrow-to-one-object
 	// @e2e flow-object-write-node::pairs-are-anded-not-ored
 	// @e2e flow-object-write-node::an-ambiguous-composite-match-fails
-	test('two pairs narrow to one tenant, are ANDed, and a pair two objects share is ambiguous', async ({ page }) => {
+	test('two pairs narrow to one tenant, are ANDed, and a pair two objects share is ambiguous', async ({
+		page,
+	}) => {
 		const key = `pair-${RUN}`
-		const a = await create('item', { sourceId: key, tenant: 'A', status: 'open' })
-		const b = await create('item', { sourceId: key, tenant: 'B', status: 'open' })
-		const c = await create('item', { sourceId: `other-${RUN}`, tenant: 'A', status: 'open' })
+		const a = await create('item', {
+			sourceId: key,
+			tenant: 'A',
+			status: 'open',
+		})
+		const b = await create('item', {
+			sourceId: key,
+			tenant: 'B',
+			status: 'open',
+		})
+		const c = await create('item', {
+			sourceId: `other-${RUN}`,
+			tenant: 'A',
+			status: 'open',
+		})
 
-		const narrow = await runFlow('narrow', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'update', match: [{ property: 'sourceId', value: key }, { property: 'tenant', value: '{{tenant}}' }], fields: { status: 'closed' } }) },
-		], [{ tenant: 'A' }])
+		const narrow = await runFlow(
+			'narrow',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'update',
+						match: [
+							{ property: 'sourceId', value: key },
+							{ property: 'tenant', value: '{{tenant}}' },
+						],
+						fields: { status: 'closed' },
+					}),
+				},
+			],
+			[{ tenant: 'A' }],
+		)
 		let row = await openRun(page, narrow)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		expect(JSON.stringify(jsonOf((await itemsOf(row))[0]))).toContain(a)
 		expect((await read('item', a))?.status).toBe('closed')
-		expect((await read('item', b))?.status, 'the other tenant is not matched').toBe('open')
-		expect((await read('item', c))?.status, 'matching one pair only is not a match').toBe('open')
+		expect(
+			(await read('item', b))?.status,
+			'the other tenant is not matched',
+		).toBe('open')
+		expect(
+			(await read('item', c))?.status,
+			'matching one pair only is not a match',
+		).toBe('open')
 
 		await create('item', { sourceId: key, tenant: 'C', status: 'open' })
-		const both = await runFlow('both', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'update', match: [{ property: 'sourceId', value: key }, { property: 'status', value: '{{status}}' }], fields: { title: 'written' } }) },
-		], [{ status: 'open' }])
+		const both = await runFlow(
+			'both',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'update',
+						match: [
+							{ property: 'sourceId', value: key },
+							{ property: 'status', value: '{{status}}' },
+						],
+						fields: { title: 'written' },
+					}),
+				},
+			],
+			[{ status: 'open' }],
+		)
 		row = await openRun(page, both)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		expect(await errorOf(row)).toContain('2 objects')
-		expect((await read('item', b))?.title ?? null, 'neither object is written').toBeNull()
+		expect(
+			(await read('item', b))?.title ?? null,
+			'neither object is written',
+		).toBeNull()
 	})
 
 	// @e2e flow-object-write-node::an-unresolved-placeholder-in-a-match-value-fails-the-item
-	test('a match value that does not resolve fails the item instead of matching on the rest', async ({ page }) => {
+	test('a match value that does not resolve fails the item instead of matching on the rest', async ({
+		page,
+	}) => {
 		const key = `unresolved-${RUN}`
-		const id = await create('item', { sourceId: key, tenant: 'A', status: 'open' })
-		const run = await runFlow('unresolved-match', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'update', match: [{ property: 'sourceId', value: key }, { property: 'tenant', value: '{{missing.path}}' }], fields: { status: 'closed' } }) },
-		], [{ any: 'thing' }])
+		const id = await create('item', {
+			sourceId: key,
+			tenant: 'A',
+			status: 'open',
+		})
+		const run = await runFlow(
+			'unresolved-match',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'update',
+						match: [
+							{ property: 'sourceId', value: key },
+							{ property: 'tenant', value: '{{missing.path}}' },
+						],
+						fields: { status: 'closed' },
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
 		expect(await errorOf(row)).toContain('tenant')
@@ -688,97 +1266,227 @@ test.describe('flow-object-write-node: matches, read on the run page', () => {
 test.describe('flow-object-write-node: the write cap, read on the run page', () => {
 	// @e2e flow-object-write-node::exceeding-the-cap-fails-the-step
 	// @e2e flow-object-write-node::the-cap-is-never-silently-truncated
-	test('fifty items against a cap of ten fail the step, naming the cap and the writes done', async ({ page }) => {
+	test('fifty items against a cap of ten fail the step, naming the cap and the writes done', async ({
+		page,
+	}) => {
 		const tag = `cap-${RUN}`
 		const items = Array.from({ length: 50 }, (_, i) => ({ n: String(i) }))
-		const run = await runFlow('cap', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', maxWrites: 10, fields: { title: '{{n}}', sourceId: tag } }) },
-		], items)
+		const run = await runFlow(
+			'cap',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'create',
+						maxWrites: 10,
+						fields: { title: '{{n}}', sourceId: tag },
+					}),
+				},
+			],
+			items,
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		const error = await errorOf(row)
 		expect(error).toContain('write cap of 10')
-		expect(error, 'the error says how many writes were done').toContain('10 writes were performed')
-		expect(await find('item', 'sourceId', tag), 'writes done before the cap stay, the rest are not silently dropped as success').toHaveLength(10)
+		expect(error, 'the error says how many writes were done').toContain(
+			'10 writes were performed',
+		)
+		expect(
+			await find('item', 'sourceId', tag),
+			'writes done before the cap stay, the rest are not silently dropped as success',
+		).toHaveLength(10)
 	})
 
 	// @e2e flow-object-write-node::exceeding-the-cap-honours-onerror
-	test('a cap failure under onError continue lets the run go on', async ({ page }) => {
-		const run = await runFlow('cap-continue', [
-			{ id: 'write', type: 'openregister.object-write', onError: 'continue', config: writeTo('item', { operation: 'create', maxWrites: 1, fields: { title: '{{n}}', sourceId: `capc-${RUN}` } }) },
-			{ id: 'after', type: 'openregister.set-fields', exit: true, config: { set: { after: RUN } } },
-		], [{ n: '1' }, { n: '2' }])
+	test('a cap failure under onError continue lets the run go on', async ({
+		page,
+	}) => {
+		const run = await runFlow(
+			'cap-continue',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					onError: 'continue',
+					config: writeTo('item', {
+						operation: 'create',
+						maxWrites: 1,
+						fields: { title: '{{n}}', sourceId: `capc-${RUN}` },
+					}),
+				},
+				{
+					id: 'after',
+					type: 'openregister.set-fields',
+					exit: true,
+					config: { set: { after: RUN } },
+				},
+			],
+			[{ n: '1' }, { n: '2' }],
+		)
 
 		const row = await openRun(page, run)
-		expect(await errorOf(row), 'the cap failure is recorded on the step').toContain('write cap of 1')
-		const after = page.getByTestId('run-detail-steps').locator('li.runSteps__row', { hasText: 'Edit fields' }).first()
+		expect(
+			await errorOf(row),
+			'the cap failure is recorded on the step',
+		).toContain('write cap of 1')
+		const after = page
+			.getByTestId('run-detail-steps')
+			.locator('li.runSteps__row', { hasText: 'Edit fields' })
+			.first()
 		await expect(after).toBeVisible()
 		await expect(after).not.toContainText('Not reached')
 	})
 
 	// @e2e flow-object-write-node::deletes-count-against-the-cap
-	test('deletes count against the cap: two deletes under a cap of one stop after the first', async ({ page }) => {
+	test('deletes count against the cap: two deletes under a cap of one stop after the first', async ({
+		page,
+	}) => {
 		const first = await create('item', { sourceId: `capdel-1-${RUN}` })
 		const second = await create('item', { sourceId: `capdel-2-${RUN}` })
-		const run = await runFlow('cap-delete', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'delete', confirmDelete: true, maxWrites: 1, match: [{ property: 'sourceId', value: '{{key}}' }] }) },
-		], [{ key: `capdel-1-${RUN}` }, { key: `capdel-2-${RUN}` }])
+		const run = await runFlow(
+			'cap-delete',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'delete',
+						confirmDelete: true,
+						maxWrites: 1,
+						match: [{ property: 'sourceId', value: '{{key}}' }],
+					}),
+				},
+			],
+			[{ key: `capdel-1-${RUN}` }, { key: `capdel-2-${RUN}` }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		expect(await errorOf(row)).toContain('write cap of 1')
 		expect(await read('item', first)).toBeNull()
-		expect(await read('item', second), 'the second delete was over the cap').not.toBeNull()
+		expect(
+			await read('item', second),
+			'the second delete was over the cap',
+		).not.toBeNull()
 	})
 })
 
 test.describe('flow-object-write-node: guards that hold whatever the step says', () => {
 	// @e2e flow-object-write-node::an-append-only-schema-refuses-the-delete
-	test('a guarded delete on an append-only schema fails with the append-only refusal and the entry stays', async ({ page }) => {
+	test('a guarded delete on an append-only schema fails with the append-only refusal and the entry stays', async ({
+		page,
+	}) => {
 		const entry = await create('ledger', { entry: `kept ${RUN}` })
-		const run = await runFlow('append-only', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('ledger', { operation: 'delete', confirmDelete: true, match: [{ property: 'uuid', value: '{{uuid}}' }] }) },
-		], [{ uuid: entry }])
+		const run = await runFlow(
+			'append-only',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('ledger', {
+						operation: 'delete',
+						confirmDelete: true,
+						match: [{ property: 'uuid', value: '{{uuid}}' }],
+					}),
+				},
+			],
+			[{ uuid: entry }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).not.toContainText(
+			'Completed',
+		)
 		expect(await errorOf(row)).toMatch(/append-only/i)
-		expect((await read('ledger', entry))?.entry, 'the entry is unchanged').toBe(`kept ${RUN}`)
+		expect((await read('ledger', entry))?.entry, 'the entry is unchanged').toBe(
+			`kept ${RUN}`,
+		)
 	})
 
 	// @e2e flow-object-write-node::a-silent-key-does-not-suppress-the-audit-trail
-	test('silent true in a step config still leaves the audit entry', async ({ page }) => {
+	test('silent true in a step config still leaves the audit entry', async ({
+		page,
+	}) => {
 		const tag = `silent-${RUN}`
-		const run = await runFlow('silent', [
-			{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', silent: true, fields: { title: 'quiet', sourceId: tag } }) },
-		], [{ any: 'thing' }])
+		const run = await runFlow(
+			'silent',
+			[
+				{
+					id: 'write',
+					type: 'openregister.object-write',
+					exit: true,
+					config: writeTo('item', {
+						operation: 'create',
+						silent: true,
+						fields: { title: 'quiet', sourceId: tag },
+					}),
+				},
+			],
+			[{ any: 'thing' }],
+		)
 
 		const row = await openRun(page, run)
-		await expect(page.getByTestId('run-detail-status')).toContainText('Completed')
+		await expect(page.getByTestId('run-detail-status')).toContainText(
+			'Completed',
+		)
 		const json = jsonOf((await itemsOf(row))[0])
 		const id = String(json.uuid ?? json?.['@self']?.id ?? '')
 		expect(id).toMatch(/^[0-9a-f-]{36}$/)
 
-		const trail = await admin.get(`${API}/objects/${registerId}/${schemas.item}/${id}/audit-trails`)
+		const trail = await admin.get(
+			`${API}/objects/${registerId}/${schemas.item}/${id}/audit-trails`,
+		)
 		expect(trail.ok(), await trail.text()).toBeTruthy()
-		const actions = (((await trail.json()).results ?? []) as Array<Record<string, any>>).map((entry) => String(entry.action))
-		expect(actions, 'silent did not suppress the audit trail').toContain('create')
+		const actions = (
+			((await trail.json()).results ?? []) as Array<Record<string, any>>
+		).map((entry) => String(entry.action))
+		expect(actions, 'silent did not suppress the audit trail').toContain(
+			'create',
+		)
 	})
 
 	// @e2e flow-object-write-node::the-default-applies-when-no-cap-is-configured
-	test('with no maxWrites on the step, the instance default cap stops the step', async ({ page }) => {
+	test('with no maxWrites on the step, the instance default cap stops the step', async ({
+		page,
+	}) => {
 		const key = `/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/openregister/flowObjectWriteMaxWrites?format=json`
 		const set = await admin.post(key, { form: { value: '2' } })
-		expect(set.ok(), `setting the instance cap failed: ${await set.text()}`).toBeTruthy()
+		expect(
+			set.ok(),
+			`setting the instance cap failed: ${await set.text()}`,
+		).toBeTruthy()
 		try {
 			const tag = `default-cap-${RUN}`
-			const run = await runFlow('default-cap', [
-				{ id: 'write', type: 'openregister.object-write', exit: true, config: writeTo('item', { operation: 'create', fields: { title: '{{n}}', sourceId: tag } }) },
-			], [{ n: '1' }, { n: '2' }, { n: '3' }])
+			const run = await runFlow(
+				'default-cap',
+				[
+					{
+						id: 'write',
+						type: 'openregister.object-write',
+						exit: true,
+						config: writeTo('item', {
+							operation: 'create',
+							fields: { title: '{{n}}', sourceId: tag },
+						}),
+					},
+				],
+				[{ n: '1' }, { n: '2' }, { n: '3' }],
+			)
 
 			const row = await openRun(page, run)
-			await expect(page.getByTestId('run-detail-status')).not.toContainText('Completed')
+			await expect(page.getByTestId('run-detail-status')).not.toContainText(
+				'Completed',
+			)
 			expect(await errorOf(row)).toContain('write cap of 2')
 			expect(await find('item', 'sourceId', tag)).toHaveLength(2)
 		} finally {

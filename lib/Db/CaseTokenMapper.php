@@ -54,6 +54,7 @@ class CaseTokenMapper extends QBMapper implements CaseTokenMapperInterface {
 	 *
 	 * @return CaseToken|null The token row, or null when unknown.
 	 */
+	#[\Override]
 	public function findByToken(string $token): ?CaseToken {
 		$found = $this->findOneOrNull(query: $this->selectWhere(column: new LinkColumn(name: 'token', value: $token)));
 		if ($found instanceof CaseToken) {
@@ -70,6 +71,7 @@ class CaseTokenMapper extends QBMapper implements CaseTokenMapperInterface {
 	 *
 	 * @return CaseToken[] Token rows.
 	 */
+	#[\Override]
 	public function findByObjectUuid(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -88,6 +90,7 @@ class CaseTokenMapper extends QBMapper implements CaseTokenMapperInterface {
 	 *
 	 * @return CaseToken|null The token, or null when unknown.
 	 */
+	#[\Override]
 	public function findById(int $id): ?CaseToken {
 		$found = $this->findOneOrNull(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 		if ($found instanceof CaseToken) {

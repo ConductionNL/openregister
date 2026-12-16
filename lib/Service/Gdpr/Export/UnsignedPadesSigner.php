@@ -54,6 +54,7 @@ final class UnsignedPadesSigner implements PadesSigner {
 	 *
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
+	#[\Override]
 	public function sign(string $bytes): SignedBundle {
 		return new SignedBundle(
 			bytes: $bytes,

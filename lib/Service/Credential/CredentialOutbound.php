@@ -44,6 +44,7 @@ final readonly class CredentialOutbound {
 	 * @param OutsideCustody|null       $outsideCustody Reads a secret held in an outside vault; absent, an outside credential denies.
 	 * @param GitHubAppInstallationTokens|null $githubAppTokens Mints installation tokens for a github-app credential; absent, that kind denies.
 	 * @param ClientCredentialsExchange|null $clientCredentials Exchanges a client id and secret for a token; absent, that kind denies.
+	 * @param InjectableSecretWriter|null $secretWriter Rewrites an inject-only secret in place; absent, a rewrite denies.
 	 */
 	public function __construct(
 		public IClientService $clientService,
@@ -52,6 +53,7 @@ final readonly class CredentialOutbound {
 		public ?OutsideCustody $outsideCustody = null,
 		public ?GitHubAppInstallationTokens $githubAppTokens = null,
 		public ?ClientCredentialsExchange $clientCredentials = null,
+		public ?InjectableSecretWriter $secretWriter = null,
 	) {
 	}//end __construct()
 }//end class

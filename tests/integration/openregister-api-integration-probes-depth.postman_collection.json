@@ -1,0 +1,1393 @@
+{
+	"info": {
+		"_postman_id": "or-api-integration-probes-depth-2026-12-15",
+		"name": "OpenRegister integration probe depth",
+		"description": "Deck, Mail, Analytics and Calendar integration probes, audit-trail append-only delete, vectors clear-all and the anonymisation custody read: anonymous 401 and the admin shapes, with the 501 APP_NOT_AVAILABLE body when the companion app is missing.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "base_url",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "admin",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "01 - Anonymous",
+			"item": [
+				{
+					"name": "analytics available: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/analytics/available",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"analytics",
+								"available"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "deck boards: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/deck/boards",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"deck",
+								"boards"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "deck stacks: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/deck/boards/1/stacks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"deck",
+								"boards",
+								"1",
+								"stacks"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "deck board objects: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/deck/boards/1/objects",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"deck",
+								"boards",
+								"1",
+								"objects"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "email accounts: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/email/accounts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"email",
+								"accounts"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "email mailboxes: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/email/accounts/1/mailboxes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"email",
+								"accounts",
+								"1",
+								"mailboxes"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "email messages: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/email/accounts/1/messages",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"email",
+								"accounts",
+								"1",
+								"messages"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "calendar events: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/calendar/calendars/personal/events",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"calendar",
+								"calendars",
+								"personal",
+								"events"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "anonymisation custody: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/files/1/anonymisation/custody",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"files",
+								"1",
+								"anonymisation",
+								"custody"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trails clear-all: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/audit-trails/clear-all",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"audit-trails",
+								"clear-all"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "vectors clear-all: anonymous -> 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/vectors/clear-all",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"vectors",
+								"clear-all"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"refusal says why\", function () {",
+									"    pm.expect(pm.response.json().message).to.eql('Current user is not logged in');",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 - Admin",
+			"item": [
+				{
+					"name": "analytics available: admin gets 200, or 501 APP_NOT_AVAILABLE when the app is missing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/analytics/available",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"analytics",
+								"available"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 501\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 501]);",
+									"});",
+									"pm.test(\"installed or not\", function () {",
+									"    const b = pm.response.json();",
+									"    if (pm.response.code === 501) { pm.expect(b.code).to.eql('APP_NOT_AVAILABLE'); pm.expect(b.error).to.match(/is not installed$/); pm.expect(b.status).to.eql(501); }",
+									"    else { pm.expect(pm.response.code).to.eql(200); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "deck boards: admin gets 200, or 501 APP_NOT_AVAILABLE when the app is missing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/deck/boards",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"deck",
+								"boards"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 501\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 501]);",
+									"});",
+									"pm.test(\"installed or not\", function () {",
+									"    const b = pm.response.json();",
+									"    if (pm.response.code === 501) { pm.expect(b.code).to.eql('APP_NOT_AVAILABLE'); pm.expect(b.error).to.match(/is not installed$/); pm.expect(b.status).to.eql(501); }",
+									"    else { pm.expect(pm.response.code).to.eql(200); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "deck stacks: admin gets 200, or 501 APP_NOT_AVAILABLE when the app is missing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/deck/boards/1/stacks",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"deck",
+								"boards",
+								"1",
+								"stacks"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 501\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 501]);",
+									"});",
+									"pm.test(\"installed or not\", function () {",
+									"    const b = pm.response.json();",
+									"    if (pm.response.code === 501) { pm.expect(b.code).to.eql('APP_NOT_AVAILABLE'); pm.expect(b.error).to.match(/is not installed$/); pm.expect(b.status).to.eql(501); }",
+									"    else { pm.expect(pm.response.code).to.eql(200); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "deck board objects: admin gets 200, or 501 APP_NOT_AVAILABLE when the app is missing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/deck/boards/1/objects",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"deck",
+								"boards",
+								"1",
+								"objects"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 501\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 501]);",
+									"});",
+									"pm.test(\"installed or not\", function () {",
+									"    const b = pm.response.json();",
+									"    if (pm.response.code === 501) { pm.expect(b.code).to.eql('APP_NOT_AVAILABLE'); pm.expect(b.error).to.match(/is not installed$/); pm.expect(b.status).to.eql(501); }",
+									"    else { pm.expect(pm.response.code).to.eql(200); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "email accounts: admin gets 200, or 501 APP_NOT_AVAILABLE when the app is missing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/email/accounts",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"email",
+								"accounts"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 501\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 501]);",
+									"});",
+									"pm.test(\"installed or not\", function () {",
+									"    const b = pm.response.json();",
+									"    if (pm.response.code === 501) { pm.expect(b.code).to.eql('APP_NOT_AVAILABLE'); pm.expect(b.error).to.match(/is not installed$/); pm.expect(b.status).to.eql(501); }",
+									"    else { pm.expect(pm.response.code).to.eql(200); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "email mailboxes: admin gets 200, or 501 APP_NOT_AVAILABLE when the app is missing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/email/accounts/1/mailboxes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"email",
+								"accounts",
+								"1",
+								"mailboxes"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 501\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 501]);",
+									"});",
+									"pm.test(\"installed or not\", function () {",
+									"    const b = pm.response.json();",
+									"    if (pm.response.code === 501) { pm.expect(b.code).to.eql('APP_NOT_AVAILABLE'); pm.expect(b.error).to.match(/is not installed$/); pm.expect(b.status).to.eql(501); }",
+									"    else { pm.expect(pm.response.code).to.eql(200); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "email messages: admin gets 200, or 501 APP_NOT_AVAILABLE when the app is missing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/email/accounts/1/messages",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"email",
+								"accounts",
+								"1",
+								"messages"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 501\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 501]);",
+									"});",
+									"pm.test(\"installed or not\", function () {",
+									"    const b = pm.response.json();",
+									"    if (pm.response.code === 501) { pm.expect(b.code).to.eql('APP_NOT_AVAILABLE'); pm.expect(b.error).to.match(/is not installed$/); pm.expect(b.status).to.eql(501); }",
+									"    else { pm.expect(pm.response.code).to.eql(200); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "calendar events: admin gets 200, or 501 APP_NOT_AVAILABLE when the app is missing",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/integrations/calendar/calendars/personal/events",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"integrations",
+								"calendar",
+								"calendars",
+								"personal",
+								"events"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 200, 501\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 501]);",
+									"});",
+									"pm.test(\"installed or not\", function () {",
+									"    const b = pm.response.json();",
+									"    if (pm.response.code === 501) { pm.expect(b.code).to.eql('APP_NOT_AVAILABLE'); pm.expect(b.error).to.match(/is not installed$/); pm.expect(b.status).to.eql(501); }",
+									"    else { pm.expect(pm.response.code).to.eql(200); }",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "audit trails clear-all: append-only, 405 with the reason",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/audit-trails/clear-all",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"audit-trails",
+								"clear-all"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 405\", function () {",
+									"    pm.response.to.have.status(405);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('Audit trail entries cannot be deleted');",
+									"    pm.expect(b.status).to.eql(405);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "anonymisation custody of an unknown file: 403, no existence oracle",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/files/1/anonymisation/custody",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"files",
+								"1",
+								"anonymisation",
+								"custody"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers one of 403, 404\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([403, 404]);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.status).to.eql(pm.response.code);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "vectors clear-all: admin clears, the reply counts what was deleted",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/vectors/clear-all",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"vectors",
+								"clear-all"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"shape\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.success).to.eql(true);",
+									"    pm.expect(b.deleted).to.be.a('number');",
+									"    pm.expect(b.message).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

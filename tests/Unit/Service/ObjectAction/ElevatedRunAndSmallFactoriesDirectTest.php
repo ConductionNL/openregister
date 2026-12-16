@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectAction\ElevatedWrite;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
@@ -68,7 +68,7 @@ final class ElevatedRunAndSmallFactoriesDirectTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new ObjectActionGate(
-			$this->createMock(PermissionHandlerInterface::class),
+			$this->createMock(ObjectAccessInterface::class),
 			$session,
 			$this->createMock(IL10N::class),
 			new ObjectActionElevationEntries($registers, $schemas)

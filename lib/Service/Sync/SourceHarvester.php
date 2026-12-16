@@ -87,6 +87,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function harvest(string $sourceId, string $executionId): array {
 		$source  = $this->sources->findForSystem(sourceId: $sourceId);
 		$fetcher = $this->runnable(source: $source);

@@ -58,6 +58,7 @@ class RequestAlertMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
+	#[\Override]
 	public function metrics(): array {
 		try {
 			$outcomes = $this->evaluator->outcomes();

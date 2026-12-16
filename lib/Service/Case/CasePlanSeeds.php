@@ -68,6 +68,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function realise(string $caseUuid, array $definition, string $app): array {
 		$object = $this->objects->findUnscoped(uuid: $caseUuid);
 		if ($object === null) {
@@ -106,6 +107,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function realisedKeys(string $caseUuid, array $itemKeys): array {
 		return array_map(static fn (CaseItem $item): string => (string) $item->getItemKey(), $this->itemsOf(caseUuid: $caseUuid, itemKeys: $itemKeys));
 	}//end realisedKeys()
@@ -120,6 +122,7 @@ class CasePlanSeeds implements CasePlanSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function unrealise(string $caseUuid, array $itemKeys): void {
 		foreach (array_reverse($this->itemsOf(caseUuid: $caseUuid, itemKeys: $itemKeys)) as $item) {
 			$this->deleteRealisationTask(item: $item);

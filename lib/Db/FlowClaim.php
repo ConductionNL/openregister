@@ -111,6 +111,7 @@ class FlowClaim extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The claim as an array.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

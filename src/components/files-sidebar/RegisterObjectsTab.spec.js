@@ -99,9 +99,9 @@ describe('RegisterObjectsTab', () => {
 	it('logs a failed request', async () => {
 		axios.get.mockRejectedValue(new Error('offline'))
 		const wrapper = await mountTab()
-		expect(wrapper.findComponent({ name: 'TabErrorState' }).props('description')).toBe(
-			'offline',
-		)
+		expect(
+			wrapper.findComponent({ name: 'TabErrorState' }).props('description'),
+		).toBe('offline')
 		expect(console.error).toHaveBeenCalledWith(
 			'[RegisterObjectsTab] Failed to fetch objects:',
 			expect.any(Error),

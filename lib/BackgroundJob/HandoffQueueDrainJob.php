@@ -88,6 +88,7 @@ class HandoffQueueDrainJob extends TimedJob {
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->drain();

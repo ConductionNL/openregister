@@ -90,6 +90,7 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
 	 */
+	#[\Override]
 	public function parseKeep(array $raw): array {
 		return $this->ownership->attribution->parseKeep(raw: $raw);
 	}//end parseKeep()
@@ -107,6 +108,7 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
 	 */
+	#[\Override]
 	public function inspect(?int $registerId, array $keep): array {
 		$run    = new SharedSchemaPlanRun(registers: $this->loadRegisters(), keep: $keep);
 		$stored = array_map(fn (Register $register) => $register->getSchemas(), $run->registers);
@@ -156,6 +158,7 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
 	 */
+	#[\Override]
 	public function applySplit(array $entry, int $target): array {
 		return $this->applyRun(run: new SchemaSplitRun(entry: $entry, target: $target), strict: false);
 	}//end applySplit()
@@ -172,6 +175,7 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
 	 */
+	#[\Override]
 	public function applySplitStrictly(array $entry, int $target): array {
 		return $this->applyRun(run: new SchemaSplitRun(entry: $entry, target: $target), strict: true);
 	}//end applySplitStrictly()
@@ -546,7 +550,7 @@ class SharedSchemaDedupeService implements SharedSchemaDedupeServiceInterface {
 	private function loadRegisters(): array {
 		$registers = [];
 		// No instanceof filter: findAll() is declared to return Register[].
-		foreach ($this->store->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->store->registerMapper->findAll(_multitenancy: false) as $register) {
 			$registers[(int)$register->getId()] = $register;
 		}
 

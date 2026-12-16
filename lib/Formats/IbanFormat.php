@@ -94,6 +94,7 @@ class IbanFormat implements Format {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		if (is_string($data) === false) {
 			return false;

@@ -39,6 +39,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobPass
  * @uses   \OCA\OpenRegister\Db\BulkJob
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BulkJobExecutorPlanTest extends TestCase {
 

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Db\Schema\VocabularyEntries;
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  * @uses \OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DbStatementBranchesDirectTest extends TestCase {
 

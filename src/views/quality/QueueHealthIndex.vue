@@ -3,11 +3,21 @@
 		<div class="viewContainer">
 			<QualityPageFrame
 				:title="t('openregister', 'Queue / sync health')"
-				:description="t('openregister', 'Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures.')"
+				:description="
+					t(
+						'openregister',
+						'Read-only webhook delivery telemetry: per-webhook delivered / failed / pending-retry counts and recent failures.',
+					)
+				"
 				noSelector
 				:empty="webhooks.length === 0"
 				:emptyName="t('openregister', 'No webhooks configured')"
-				:emptyDescription="t('openregister', 'Configure a webhook to see its delivery health here.')">
+				:emptyDescription="
+					t(
+						'openregister',
+						'Configure a webhook to see its delivery health here.',
+					)
+				">
 				<template #icon>
 					<Webhook :size="64" />
 				</template>
@@ -90,10 +100,17 @@ export default {
 		 */
 		healthColumns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Webhook'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Webhook'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'successful', label: t('openregister', 'Delivered') },
 				{ key: 'failed', label: t('openregister', 'Failed') },
-				{ key: 'pendingRetries', label: t('openregister', 'Pending retries') },
+				{
+					key: 'pendingRetries',
+					label: t('openregister', 'Pending retries'),
+				},
 			]
 		},
 
@@ -122,10 +139,22 @@ export default {
 		 */
 		failureColumns() {
 			return [
-				{ key: 'webhook', label: t('openregister', 'Webhook'), cellClass: 'cn-cell--wrap' },
-				{ key: 'eventClass', label: t('openregister', 'Event'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'webhook',
+					label: t('openregister', 'Webhook'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'eventClass',
+					label: t('openregister', 'Event'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'statusCode', label: t('openregister', 'Status code') },
-				{ key: 'errorMessage', label: t('openregister', 'Error'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'errorMessage',
+					label: t('openregister', 'Error'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'created', label: t('openregister', 'Created') },
 			]
 		},

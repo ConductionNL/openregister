@@ -168,10 +168,10 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 		[$action, [$owner, $data, $objectAuthorization, $uuid]] = $call;
 		$this->calls = [];
 
-		$userSession = $this->createMock(IUserSession::class);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$userSession = $this->createStub(IUserSession::class);
+		$groupManager = $this->createStub(IGroupManager::class);
 		if ($uid !== null && $uid !== '@anonymous') {
-			$user = $this->createMock(IUser::class);
+			$user = $this->createStub(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$userSession->method('getUser')->willReturn($user);
 			$groupManager->method('getUserGroupIds')->willReturnCallback(
@@ -188,7 +188,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 			identity: new MagicMapperIdentity(
 				userSession: $userSession,
 				groupManager: $groupManager,
-				userManager: $this->createMock(IUserManager::class)
+				userManager: $this->createStub(IUserManager::class)
 			),
 			settings: new MagicRbacSettings(
 				appConfig: $this->appConfig()
@@ -231,7 +231,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 	}//end decide()
 
 	private function container(string $wiring): ContainerInterface {
-		$permissionHandler = $this->createMock(PermissionHandlerInterface::class);
+		$permissionHandler = $this->createStub(PermissionHandlerInterface::class);
 		$permissionHandler->method('resolveAuthorization')->willReturnCallback(
 			function (Schema $schema) use ($wiring): ?array {
 				$this->calls[] = 'resolveAuthorization';
@@ -249,7 +249,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 			}
 		);
 
-		$grants = $this->createMock(ObjectGrantResolver::class);
+		$grants = $this->createStub(ObjectGrantResolver::class);
 		$grants->method('isGranted')->willReturnCallback(
 			function (GrantLookup $lookup, string $action = 'read'): bool {
 				$this->calls[] = "isGranted {$lookup->userId} {$lookup->objectUuid} {$action}";
@@ -257,7 +257,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($wiring, $permissionHandler, $grants): object {
 				$this->calls[] = "get {$id}";
@@ -276,7 +276,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 	}//end container()
 
 	private function conditionMatcher(): ConditionMatcher {
-		$matcher = $this->createMock(ConditionMatcher::class);
+		$matcher = $this->createStub(ConditionMatcher::class);
 		$matcher->method('objectMatchesConditions')->willReturnCallback(
 			function (array $object, array $match): bool {
 				$this->calls[] = 'objectMatchesConditions ' . json_encode($match);
@@ -299,7 +299,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 	}//end conditionMatcher()
 
 	private function logger(): LoggerInterface {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createStub(LoggerInterface::class);
 		foreach (['warning', 'debug', 'info', 'error'] as $level) {
 			$logger->method($level)->willReturnCallback(
 				function (string $message) use ($level): void {
@@ -312,7 +312,7 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 	}//end logger()
 
 	private function appConfig(): IAppConfig {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => ($key === 'deny_enforcement' ? 'enforcing' : $default)
 		);

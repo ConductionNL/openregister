@@ -113,6 +113,7 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
+	#[\Override]
 	public function apply(array $detected, string $text, ?string $requestRef=null): array {
 		$index    = $this->cache->index();
 		$detected = array_values($detected);
@@ -336,7 +337,10 @@ class DetectionPolicy implements DetectionPolicyInterface {
 		$identifiers = self::identifiers(type: $type, value: $value);
 
 		foreach (self::typeNames(type: $type) as $entityType) {
-			$match = $this->matcher->match(index: $index, text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $requestRef);
+			$match = $this->matcher->match(
+				index: $index,
+				detection: new TermDetection(text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $requestRef)
+			);
 			if ($match !== null) {
 				return $match;
 			}

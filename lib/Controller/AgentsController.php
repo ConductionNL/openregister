@@ -168,7 +168,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * @return JSONResponse List of agents
 	 *
 	 * @psalm-return JSONResponse<200|500, array{error?: 'Failed to retrieve agents',
-	 *     results?: array<AgentInterface>}, array<never, never>>
+	 *     results?: array<AgentInterface>}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -241,9 +241,9 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, AgentInterface,
-	 *     array<never, never>>|JSONResponse<403|404,
+	 *     array{}>|JSONResponse<403|404,
 	 *     array{error: 'Access denied to this agent'|'Agent not found'},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -399,7 +399,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 *     array{error?: 'Failed to delete agent'|
 	 *     'You do not have permission to delete this agent'|
 	 *     'User not authenticated', message?: 'Agent deleted successfully'},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -464,7 +464,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 *
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to retrieve statistics', total?: int,
-	 *     active?: int, inactive?: int}, array<never, never>>
+	 *     active?: int, inactive?: int}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -498,7 +498,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 *
 	 * @return JSONResponse List of available tools with metadata
 	 *
-	 * @psalm-return JSONResponse<200|500, array{error?: 'Failed to retrieve tools', results?: array}, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array{error?: 'Failed to retrieve tools', results?: array}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */

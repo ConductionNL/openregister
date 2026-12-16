@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigration
  * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowRunMigrationEdgeSuffixBehaviourTest extends TestCase {
 

@@ -21,6 +21,7 @@ use stdClass;
 /**
  * @covers \OCA\OpenRegister\Db\Schema\InlineComposition
  * @uses \OCA\OpenRegister\Db\SchemaMapper\ParentReference
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class InlineCompositionTest extends TestCase {
 

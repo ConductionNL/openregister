@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\Object\ProvenanceRequest
  * @uses   \OCA\OpenRegister\Service\Object\VerbListing
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PrincipalReachServiceDegradedSourcesTest extends TestCase {
 

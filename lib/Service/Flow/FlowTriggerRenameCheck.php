@@ -76,6 +76,7 @@ class FlowTriggerRenameCheck implements SchemaRenameWarningsInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
 	 */
+	#[\Override]
 	public function warningsFor(Schema $schema, SchemaChangeSet $changeSet): array {
 		$renames = self::renamesOf(changeSet: $changeSet);
 		if ($renames === []) {

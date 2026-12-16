@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * Only the name column resolves relation fields against the schema properties.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\MetadataField
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MetadataFieldTest extends TestCase {
 	private const PROPERTIES = ['owner' => ['$ref' => 'person']];

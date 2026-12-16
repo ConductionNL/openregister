@@ -71,7 +71,8 @@ class FormBodyValidationListener implements IEventListener {
 	 *
 	 * @var string
 	 */
-	private const UNREADABLE_MESSAGE = 'The object could not be checked against the form rules, so it was not saved: its schema or register could not be read.';
+	private const UNREADABLE_MESSAGE = 'The object could not be checked against the form rules, so it was not saved:'
+		.' its schema or register could not be read.';
 
 	/**
 	 * Constructor.
@@ -96,6 +97,7 @@ class FormBodyValidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->validate(event: $event, object: $event->getObject());

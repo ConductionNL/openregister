@@ -218,34 +218,63 @@ class ActivityFeedService {
 			return [];
 		}
 
-		$rows = [];
-		foreach ($page['results'] as $entry) {
-			$timestamp = strtotime((string)($entry['created'] ?? ''));
-			if ($timestamp === false) {
-				$timestamp = 0;
-			}
-
-			$action = (string)($entry['action'] ?? '');
-			$changed = ($entry['changed'] ?? null);
-			if (is_array($changed) === false) {
-				$changed = null;
-			}
-
-			$rows[] = [
-				'id' => (string)($entry['uuid'] ?? ''),
-				'action' => $action,
-				'timestamp' => $timestamp,
-				'actor' => (string)($entry['userName'] ?? $entry['user'] ?? ''),
-				'summary' => $this->summaryOf(action: $action, changed: $changed),
-				// The trail has no page of its own to link to; the row is the
-				// record. An empty url is the honest answer, and the surface
-				// renders no link rather than a link to here.
-				'url' => '',
-			];
-		}//end foreach
-
-		return $rows;
+		return array_map(fn (array $entry): array => $this->auditRow(entry: $entry), array_values($page['results']));
 	}//end auditRows()
+
+	/**
+	 * One audit trail entry as an activity row.
+	 *
+	 * @param array<string, mixed> $entry The trail entry.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private function auditRow(array $entry): array {
+		$action = (string)($entry['action'] ?? '');
+
+		return [
+			'id' => (string)($entry['uuid'] ?? ''),
+			'action' => $action,
+			'timestamp' => $this->entryTimestamp(entry: $entry),
+			'actor' => (string)($entry['userName'] ?? $entry['user'] ?? ''),
+			'summary' => $this->summaryOf(action: $action, changed: $this->entryChanges(entry: $entry)),
+			// The trail has no page of its own to link to; the row is the
+			// record. An empty url is the honest answer, and the surface
+			// renders no link rather than a link to here.
+			'url' => '',
+		];
+	}//end auditRow()
+
+	/**
+	 * When a trail entry was written, as a Unix timestamp; 0 when it cannot be read.
+	 *
+	 * @param array<string, mixed> $entry The trail entry.
+	 *
+	 * @return int The timestamp.
+	 */
+	private function entryTimestamp(array $entry): int {
+		$timestamp = strtotime((string)($entry['created'] ?? ''));
+		if ($timestamp === false) {
+			return 0;
+		}
+
+		return $timestamp;
+	}//end entryTimestamp()
+
+	/**
+	 * What a trail entry changed, or null when it carries no change set.
+	 *
+	 * @param array<string, mixed> $entry The trail entry.
+	 *
+	 * @return array<mixed>|null The changes.
+	 */
+	private function entryChanges(array $entry): ?array {
+		$changed = ($entry['changed'] ?? null);
+		if (is_array($changed) === false) {
+			return null;
+		}
+
+		return $changed;
+	}//end entryChanges()
 
 	/**
 	 * The audit rows that can appear on THIS page, cut to the per-source bound.

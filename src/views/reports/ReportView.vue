@@ -227,6 +227,162 @@ import Refresh from 'vue-material-design-icons/Refresh.vue'
 import { saveBlob } from '../../services/saveFile.js'
 import { reportsStore } from '../../store/store.js'
 
+/**
+ * The value a widget shows from its data: the configured field of an object
+ * (else its `count`, else the object), or the data itself.
+ *
+ * @param {object|Array|number|string|null|undefined} data The raw widget data.
+ * @param {string} field The configured value field.
+ * @return {object|Array|number|string|null|undefined} The value.
+ */
+function widgetRawValue(data, field) {
+	if (data === null || typeof data !== 'object') return data
+	return data[field] ?? data.count ?? data
+}
+
+/**
+ * A value in the default format: a number grouped the Dutch way, anything else as text.
+ *
+ * @param {object|Array|number|string|null|undefined} raw The value.
+ * @return {string}
+ */
+function plainValue(raw) {
+	return typeof raw === 'number'
+		? new Intl.NumberFormat('nl-NL').format(raw)
+		: String(raw)
+}
+
+/**
+ * A value as a date, or as text when it is not one.
+ *
+ * @param {object|Array|number|string|null|undefined} raw The value.
+ * @return {string}
+ */
+function dateValue(raw) {
+	try {
+		return new Date(raw).toLocaleDateString()
+	} catch {
+		return String(raw)
+	}
+}
+
+/** The formatters of a widget's `valueFormat`; any other format is shown plain. */
+const VALUE_FORMATTERS = Object.freeze({
+	percent: (raw) => `${(Number(raw) * 100).toFixed(1)}%`,
+	currency: (raw) =>
+		new Intl.NumberFormat('nl-NL', {
+			style: 'currency',
+			currency: 'EUR',
+		}).format(Number(raw)),
+	duration: (raw) => `${Number(raw).toFixed(0)}s`,
+	date: dateValue,
+})
+
+/**
+ * The formatter for a widget's `valueFormat`, the plain one for any other.
+ *
+ * @param {string|undefined} format The configured format.
+ * @return {function(object|Array|number|string): string}
+ */
+function valueFormatter(format) {
+	return Object.hasOwn(VALUE_FORMATTERS, format)
+		? VALUE_FORMATTERS[format]
+		: plainValue
+}
+
+/**
+ * The numbers of grouped data for a chart series: each group's configured value field, else its `value`, else 0.
+ *
+ * @param {Array<object>} groups The groups.
+ * @param {object} widget The widget definition.
+ * @return {Array<number>}
+ */
+function groupNumbers(groups, widget) {
+	const valueField = widget.options?.valueField || 'value'
+	return groups.map((g) => Number(g[valueField] ?? g.value ?? 0))
+}
+
+/**
+ * Whether a widget draws a pie or a donut, which take a flat number array.
+ *
+ * @param {object} widget The widget definition.
+ * @return {boolean}
+ */
+function isPieChart(widget) {
+	const chartType = widget.options?.chartType || 'bar'
+	return chartType === 'pie' || chartType === 'donut'
+}
+
+/**
+ * One slice of a pie: the entry's `value`, else its `count`, else 0.
+ *
+ * @param {object} entry The entry.
+ * @return {number}
+ */
+function pieValue(entry) {
+	return Number(entry.value ?? entry.count ?? 0)
+}
+
+/**
+ * The entries of a trend: the configured field when it is a list, else the data when it is one, else none.
+ *
+ * @param {object|Array} data The widget data.
+ * @param {string} field The trend field.
+ * @return {Array}
+ */
+function trendEntries(data, field) {
+	if (Array.isArray(data[field])) return data[field]
+	return Array.isArray(data) ? data : []
+}
+
+/**
+ * The numbers of a trend: each entry's configured value field, else `value`, else `count`, else the entry.
+ *
+ * @param {Array} entries The entries.
+ * @param {object} widget The widget definition.
+ * @return {Array<number>}
+ */
+function trendNumbers(entries, widget) {
+	const valueField = widget.options?.valueField || 'value'
+	return entries.map((entry) =>
+		Number(entry[valueField] ?? entry.value ?? entry.count ?? entry),
+	)
+}
+
+/**
+ * A group's label: its key, else its label, else ''.
+ *
+ * @param {object} group The group.
+ * @return {string}
+ */
+function groupLabel(group) {
+	return String(group.key ?? group.label ?? '')
+}
+
+/**
+ * A group's value: the configured field, else `value`, else `count`, else 0.
+ *
+ * @param {object} group The group.
+ * @param {string} valueField The configured value field.
+ * @return {object|Array|number|string|null|undefined}
+ */
+function groupValue(group, valueField) {
+	return group[valueField] ?? group.value ?? group.count ?? 0
+}
+
+/** The flat-output fields a stats widget lists, in order (the AggregationRunner's name, metric and value among them). */
+const STAT_FIELDS = Object.freeze([
+	'name',
+	'metric',
+	'value',
+	'count',
+	'sum',
+	'avg',
+	'min',
+	'max',
+	'count_distinct',
+])
+
 const ICON_MAP = {
 	ChartBoxOutline,
 	AccountGroupOutline,
@@ -568,38 +724,9 @@ export default {
 		 * @return {string}
 		 */
 		formatValue(data, widget) {
-			if (data === null || data === undefined) return '—'
-			const field = widget.options?.valueField || 'count'
-			const raw =
-				data && typeof data === 'object'
-					? (data[field] ?? data.count ?? data)
-					: data
+			const raw = widgetRawValue(data, widget.options?.valueField || 'count')
 			if (raw === null || raw === undefined) return '—'
-
-			const format = widget.options?.valueFormat || 'number'
-			if (format === 'percent') {
-				return `${(Number(raw) * 100).toFixed(1)}%`
-			}
-			if (format === 'currency') {
-				return new Intl.NumberFormat('nl-NL', {
-					style: 'currency',
-					currency: 'EUR',
-				}).format(Number(raw))
-			}
-			if (format === 'duration') {
-				return `${Number(raw).toFixed(0)}s`
-			}
-			if (format === 'date') {
-				try {
-					return new Date(raw).toLocaleDateString()
-				} catch {
-					return String(raw)
-				}
-			}
-			if (typeof raw === 'number') {
-				return new Intl.NumberFormat('nl-NL').format(raw)
-			}
-			return String(raw)
+			return valueFormatter(widget.options?.valueFormat)(raw)
 		},
 
 		/**
@@ -614,24 +741,14 @@ export default {
 			if (!data) return []
 			// If the aggregation returned grouped data: { groups: [{ key, value }] }
 			if (Array.isArray(data.groups)) {
-				const valueField = widget.options?.valueField || 'value'
 				return [
-					{
-						name: widget.title,
-						data: data.groups.map((g) =>
-							Number(g[valueField] ?? g.value ?? 0),
-						),
-					},
+					{ name: widget.title, data: groupNumbers(data.groups, widget) },
 				]
 			}
 			// Pie/donut wants a flat number array.
-			const chartType = widget.options?.chartType || 'bar'
-			if (chartType === 'pie' || chartType === 'donut') {
-				if (Array.isArray(data))
-					return data.map((d) => Number(d.value ?? d.count ?? 0))
-				return []
-			}
-			return []
+			return isPieChart(widget) && Array.isArray(data)
+				? data.map(pieValue)
+				: []
 		},
 
 		/**
@@ -714,15 +831,9 @@ export default {
 		 */
 		sparklineData(data, widget) {
 			if (!data) return []
-			const field = widget.options?.trendField || 'groups'
-			const arr = Array.isArray(data[field])
-				? data[field]
-				: Array.isArray(data)
-					? data
-					: []
-			const valueField = widget.options?.valueField || 'value'
-			return arr.map((entry) =>
-				Number(entry[valueField] ?? entry.value ?? entry.count ?? entry),
+			return trendNumbers(
+				trendEntries(data, widget.options?.trendField || 'groups'),
+				widget,
 			)
 		},
 
@@ -751,37 +862,21 @@ export default {
 			const valueField = widget.options?.valueField || 'value'
 			if (Array.isArray(data.groups)) {
 				return data.groups.map((g) => ({
-					label: String(g.key ?? g.label ?? ''),
-					value: this.formatValue(
-						g[valueField] ?? g.value ?? g.count ?? 0,
-						widget,
-					),
+					label: groupLabel(g),
+					value: this.formatValue(groupValue(g, valueField), widget),
 				}))
 			}
 			// Fall back to top-level numeric fields. Includes the
 			// AggregationRunner's flat-output keys (name, metric, value).
-			const candidates = [
-				'name',
-				'metric',
-				'value',
-				'count',
-				'sum',
-				'avg',
-				'min',
-				'max',
-				'count_distinct',
-			]
-			return candidates
-				.filter(
-					(k) => k in data && data[k] !== null && data[k] !== undefined,
-				)
-				.map((k) => ({
-					label: k,
-					value:
-						typeof data[k] === 'number'
-							? this.formatValue(data[k], widget)
-							: String(data[k]),
-				}))
+			return STAT_FIELDS.filter(
+				(k) => k in data && data[k] !== null && data[k] !== undefined,
+			).map((k) => ({
+				label: k,
+				value:
+					typeof data[k] === 'number'
+						? this.formatValue(data[k], widget)
+						: String(data[k]),
+			}))
 		},
 	},
 }

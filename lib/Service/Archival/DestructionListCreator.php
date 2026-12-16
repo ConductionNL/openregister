@@ -77,6 +77,7 @@ class DestructionListCreator implements DestructionListCreatorInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function createFor(array $uuids): array {
 		$location = $this->listLocation();
 		$judged = $this->judge(uuids: $uuids);

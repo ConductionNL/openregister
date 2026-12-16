@@ -103,6 +103,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$now = $this->time->getTime();
 
@@ -155,11 +156,31 @@ class TaskScheduledNotificationJob extends TimedJob {
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
 	private function fire(string $name, array $rule): void {
+		$run = $this->sweepRun(name: $name, rule: $rule);
+		$this->sweepCandidates(run: $run);
+
+		$this->delivery->logger->info(
+			sprintf('[TaskScheduledNotificationJob] Rule "%s": matched=%d dispatched=%d', $name, $run->matched, $run->dispatched)
+		);
+	}//end fire()
+
+	/**
+	 * A fresh sweep of one rule at one clock instant.
+	 *
+	 * One clock instant for the whole sweep: the candidate query's
+	 * derived-overdue filter and the rule's declared filter read the same
+	 * "now", so the two derivations cannot disagree within a run.
+	 *
+	 * @param string               $name The rule name.
+	 * @param array<string, mixed> $rule The rule.
+	 *
+	 * @return TaskSweepRun The sweep, its tally at zero.
+	 *
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+	 */
+	private function sweepRun(string $name, array $rule): TaskSweepRun {
 		$trigger = (array)$rule['trigger'];
-		// One clock instant for the whole sweep: the candidate query's
-		// derived-overdue filter and the rule's declared filter read the same
-		// "now", so the two derivations cannot disagree within a run.
-		$run = new TaskSweepRun(
+		return new TaskSweepRun(
 			sweep: new TaskSweep(
 				name: $name,
 				filter: (array)($trigger['filter'] ?? []),
@@ -168,13 +189,7 @@ class TaskScheduledNotificationJob extends TimedJob {
 			),
 			now: $this->time->getDateTime()
 		);
-
-		$this->sweepCandidates(run: $run);
-
-		$this->delivery->logger->info(
-			sprintf('[TaskScheduledNotificationJob] Rule "%s": matched=%d dispatched=%d', $name, $run->matched, $run->dispatched)
-		);
-	}//end fire()
+	}//end sweepRun()
 
 	/**
 	 * Page through the candidates and evaluate each, up to MAX_PER_RUN.
@@ -192,15 +207,27 @@ class TaskScheduledNotificationJob extends TimedJob {
 			}
 
 			$offset += count($page);
-			foreach ($page as $task) {
-				$this->fireTask(task: $task, run: $run);
-			}
+			$this->firePage(page: $page, run: $run);
 
 			if (count($page) < self::PAGE) {
 				break;
 			}
 		}
 	}//end sweepCandidates()
+
+	/**
+	 * Evaluate every candidate task of one page.
+	 *
+	 * @param array<int, TaskInterface> $page The candidate tasks.
+	 * @param TaskSweepRun              $run  The sweep; its tally is updated.
+	 *
+	 * @return void
+	 */
+	private function firePage(array $page, TaskSweepRun $run): void {
+		foreach ($page as $task) {
+			$this->fireTask(task: $task, run: $run);
+		}
+	}//end firePage()
 
 	/**
 	 * Evaluate one candidate task: filter, dedupe, then dispatch.
@@ -221,15 +248,31 @@ class TaskScheduledNotificationJob extends TimedJob {
 
 		$run->matched++;
 		$fingerprint = $this->fingerprint(payload: $payload, watched: $run->sweep->watched);
-		$existing = $this->delivery->dedupe->findByKey(
-			key: new NotificationDedupeKey(schemaId: self::DEDUPE_SCHEMA_ID, ruleKey: $run->sweep->name, objectUuid: (string)$task->getUuid())
-		);
-		if ($existing !== null && (string)$existing->getFingerprint() === $fingerprint) {
+		if ($this->lastFingerprint(run: $run, uuid: (string)$task->getUuid()) === $fingerprint) {
 			return;
 		}
 
 		$run->dispatched += $this->dispatchTask(adapter: $adapter, run: $run);
 	}//end fireTask()
+
+	/**
+	 * The fingerprint this rule last recorded for a task, or null when it has none.
+	 *
+	 * @param TaskSweepRun $run  The sweep, for its rule name.
+	 * @param string       $uuid The task uuid.
+	 *
+	 * @return string|null The recorded fingerprint.
+	 */
+	private function lastFingerprint(TaskSweepRun $run, string $uuid): ?string {
+		$existing = $this->delivery->dedupe->findByKey(
+			key: new NotificationDedupeKey(schemaId: self::DEDUPE_SCHEMA_ID, ruleKey: $run->sweep->name, objectUuid: $uuid)
+		);
+		if ($existing === null) {
+			return null;
+		}
+
+		return (string)$existing->getFingerprint();
+	}//end lastFingerprint()
 
 	/**
 	 * Dispatch one task and record its fingerprint; a failure is logged, not raised.
@@ -245,20 +288,8 @@ class TaskScheduledNotificationJob extends TimedJob {
 		$name = $run->sweep->name;
 
 		try {
-			$this->delivery->dispatcher->dispatchWithSchema(
-				object: $adapter,
-				trigger: 'scheduled',
-				context: ['notificationName' => $name],
-				schema: $run->sweep->schema
-			);
-			$this->delivery->dedupe->upsert(
-				key: new NotificationDedupeKey(schemaId: self::DEDUPE_SCHEMA_ID, ruleKey: $name, objectUuid: $uuid),
-				sighting: new DedupeSighting(
-					fingerprint: $this->fingerprint(payload: $adapter->getObject(), watched: $run->sweep->watched),
-					now: $run->now,
-					dispatched: true
-				)
-			);
+			$this->send(adapter: $adapter, run: $run);
+			$this->recordSent(adapter: $adapter, run: $run);
 			return 1;
 		} catch (Throwable $failure) {
 			$this->delivery->logger->warning(
@@ -267,6 +298,42 @@ class TaskScheduledNotificationJob extends TimedJob {
 			return 0;
 		}
 	}//end dispatchTask()
+
+	/**
+	 * Dispatch the rule's scheduled notification for one task.
+	 *
+	 * @param TaskObjectAdapter $adapter The task as a notifiable object.
+	 * @param TaskSweepRun      $run     The sweep, for its rule name and schema.
+	 *
+	 * @return void
+	 */
+	private function send(TaskObjectAdapter $adapter, TaskSweepRun $run): void {
+		$this->delivery->dispatcher->dispatchWithSchema(
+			object: $adapter,
+			trigger: 'scheduled',
+			context: ['notificationName' => $run->sweep->name],
+			schema: $run->sweep->schema
+		);
+	}//end send()
+
+	/**
+	 * Record that a task was notified under this rule, with its current fingerprint.
+	 *
+	 * @param TaskObjectAdapter $adapter The task as a notifiable object.
+	 * @param TaskSweepRun      $run     The sweep.
+	 *
+	 * @return void
+	 */
+	private function recordSent(TaskObjectAdapter $adapter, TaskSweepRun $run): void {
+		$this->delivery->dedupe->upsert(
+			key: new NotificationDedupeKey(schemaId: self::DEDUPE_SCHEMA_ID, ruleKey: $run->sweep->name, objectUuid: (string)$adapter->getUuid()),
+			sighting: new DedupeSighting(
+				fingerprint: $this->fingerprint(payload: $adapter->getObject(), watched: $run->sweep->watched),
+				now: $run->now,
+				dispatched: true
+			)
+		);
+	}//end recordSent()
 
 	/**
 	 * The candidate page: open tasks whose deadline lies before now, through

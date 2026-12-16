@@ -508,6 +508,47 @@
    ]
   },
   {
+   "name": "validate against a register that does not exist answers 404",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/99999/99999/validate",
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('404 naming the register', function () {",
+       "    pm.response.to.have.status(404);",
+       "    var json = pm.response.json();",
+       "    pm.expect(json.status).to.eql(404);",
+       "    pm.expect(json.message).to.include('Register not found');",
+       "});"
+      ]
+     }
+    }
+   ]
+  },
+  {
    "name": "tearDown: delete the register",
    "request": {
     "method": "DELETE",

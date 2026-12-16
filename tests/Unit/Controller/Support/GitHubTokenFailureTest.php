@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * The answer a failed token operation gives the caller.
  *
  * @covers \OCA\OpenRegister\Controller\Support\GitHubTokenFailure
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GitHubTokenFailureTest extends TestCase {
 	public function testTheAnswerHidesTheReasonByDefault(): void {

@@ -68,6 +68,8 @@ use OCA\OpenRegister\Files\Service\NoteTimeline;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\RiskLevelServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\RiskLevelMetadataInterface;
+use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Contract\FileTextReaderInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\FileTextReader;
@@ -86,9 +88,19 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteAuditInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteCleanupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteLockInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
@@ -159,18 +171,27 @@ final class FilesRegistrar
         ManagedFilesInterface::class              => ManagedFiles::class,
         NcOfficeConverterInterface::class         => ConversionManagerConverter::class,
         NoteServiceInterface::class               => NoteService::class,
+        NoteAuditInterface::class                 => NoteService::class,
+        NoteCleanupInterface::class               => NoteService::class,
+        NoteLockInterface::class                  => NoteService::class,
+        NoteReaderInterface::class                => NoteService::class,
+        NoteWriterInterface::class                => NoteService::class,
         ObjectFileCopierInterface::class          => CopyFiles::class,
         ObjectFileRightsInterface::class          => ObjectFileAccess::class,
         ObjectFileRecordsInterface::class         => FileMapper::class,
         ObjectFilesArchiveInterface::class        => ObjectFilesArchive::class,
         OfficeDocumentConversionInterface::class  => ConversionManagerConverter::class,
+        PdfPageImagesInterface::class             => PdfImageBurner::class,
+        ImageBurnerInterface::class               => ImageBurner::class,
         ReadableFileHitsInterface::class          => FileReadScope::class,
         RegisterFolderProvisionerInterface::class => RegisterFolderProvisioner::class,
         RegisterFolderProvisioningInterface::class => RegisterFolderProvisioner::class,
         RegisterFolderRecordsInterface::class     => RegisterFolderRecorder::class,
         RiskLevelServiceInterface::class          => RiskLevelService::class,
+        RiskLevelMetadataInterface::class         => RiskLevelService::class,
         ShareLinkUrlInterface::class              => ShareUrlBuilder::class,
         ShareUrlBuilderInterface::class           => ShareUrlBuilder::class,
+        StoredFileReaderInterface::class          => FileServiceInterface::class,
         StoredFileWriterInterface::class          => FileServiceInterface::class,
         TaggingHandlerInterface::class            => TaggingHandler::class,
         TextExtractionServiceInterface::class     => TextExtractionService::class,
@@ -197,6 +218,9 @@ final class FilesRegistrar
 
         // FileService's contracts have their own map next to the service.
         FilesServiceBindings::register(context: $context);
+
+        // The Files mappers (the entity relation mapper and its contract), so Application names only this registrar.
+        FilesMapperRegistrar::register(context: $context);
 
         // Priority 0, like files_versions' FileEventsListener that stores the version: apps register in
         // alphabetical order, so this runs after it and before files_versions' author listener (-1),

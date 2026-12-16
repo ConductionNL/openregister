@@ -35,6 +35,18 @@ use Throwable;
  * Signals a failed standards import, with an HTTP status hint.
  */
 class SchemaImportException extends RuntimeException {
+
+	/**
+	 * The 404 refusal of a reference the dialect does not know (a TEMPLATE of ErrorMessageTranslationMiddleware).
+	 */
+	public const UNKNOWN_REFERENCE_TEMPLATE = 'Unknown %s reference: %s';
+
+	/**
+	 * The 422 refusal of an upload whose dialect cannot be detected (a TEMPLATE of ErrorMessageTranslationMiddleware).
+	 */
+	public const UNDETECTABLE_DIALECT_TEMPLATE = 'Could not determine the schema dialect of the uploaded document.'
+		.' Pass an explicit "dialect" parameter. Supported dialects: %s.';
+
 	/**
 	 * Constructor.
 	 *
@@ -69,7 +81,7 @@ class SchemaImportException extends RuntimeException {
 	 */
 	public static function unknownReference(string $reference, string $dialect): self {
 		return new self(
-			sprintf('Unknown %s reference: %s', $dialect, $reference),
+			sprintf(self::UNKNOWN_REFERENCE_TEMPLATE, $dialect, $reference),
 			404
 		);
 	}//end unknownReference()
@@ -83,9 +95,7 @@ class SchemaImportException extends RuntimeException {
 	 */
 	public static function undetectableDialect(array $supported): self {
 		return new self(
-			'Could not determine the schema dialect of the uploaded document. '
-			. 'Pass an explicit "dialect" parameter. Supported dialects: '
-			. implode(', ', $supported) . '.',
+			sprintf(self::UNDETECTABLE_DIALECT_TEMPLATE, implode(', ', $supported)),
 			422
 		);
 	}//end undetectableDialect()

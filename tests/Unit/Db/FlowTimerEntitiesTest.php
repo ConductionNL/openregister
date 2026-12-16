@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationNotice
  * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerFiring
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowTimerEntitiesTest extends TestCase {
 

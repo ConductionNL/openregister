@@ -11,6 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\Support;
 
 use Closure;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Reads a SaveObject::saveObject() invocation as the fifteen values it is
@@ -33,22 +34,24 @@ final class SaveObjectArgs {
 	/**
 	 * The fifteen values of one invocation.
 	 *
-	 * @param array<int, mixed> $args The invocation's arguments: data, options and the trailing flags.
+	 * @param array<int, mixed> $args The invocation's arguments: data, options and the guards.
 	 *
 	 * @return array<int, mixed> The values in the order above.
 	 */
 	public static function flat(array $args): array {
 		$options = $args[1] ?? new ObjectSaveOptions();
 		\assert($options instanceof ObjectSaveOptions);
+		$guards = $args[2] ?? new ObjectSaveGuards();
+		\assert($guards instanceof ObjectSaveGuards);
 
 		$flat = [
 			$options->target->register,
 			$options->target->schema,
 			$args[0],
 			$options->uuid,
-			$args[2] ?? true,
-			$args[3] ?? true,
-			$args[4] ?? true,
+			$guards->rbac,
+			$guards->multitenancy,
+			$guards->persist,
 			$options->policy->silent,
 			$options->policy->validation,
 			$options->uploadedFiles,

@@ -134,6 +134,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-objects-must-carry-mdto-compliant-archival-metadata-in-the-retention-field
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function applyArchivalMetadata(ObjectEntity $object, Schema $schema): ObjectEntity {
 		$archiveConfig = $schema->getArchive();
 
@@ -303,6 +304,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function guardClassificationOverride(Schema $schema, array $data): void {
 		$override = new ClassificationOverride();
 		$override->guard(
@@ -329,9 +331,11 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return ObjectEntity The record, re-derived when its category changed
 	 *
 	 * @throws ObjectStateWriteException When a nominated record's category changes
+	 * @throws ValidationException       When the override is not text or matches no selectielijst row
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function applyClassification(RecordUpdate $update): ObjectEntity {
 		$object   = $update->object;
 		$property = self::categoryProperty(update: $update);
@@ -447,6 +451,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-system-must-calculate-archiefactiedatum-using-configurable-afleidingswijzen
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function calculateArchiveActionDate(RetentionClock $clock): ?string {
 		return $this->rules->actionDateCalculator->calculate(
 			object: $clock->object,
@@ -469,6 +474,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
+	#[\Override]
 	public function recalculateActionDate(RecordUpdate $update): ObjectEntity {
 		$object = $update->object;
 		$archiveConfig = $update->schema->getArchive();
@@ -501,6 +507,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
+	#[\Override]
 	public function followSourceDate(ObjectEntity $object, Schema $schema): bool {
 		$archiveConfig = $schema->getArchive();
 		if (empty($archiveConfig) === true || ($archiveConfig['enabled'] ?? false) === false) {
@@ -541,6 +548,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function lookupSelectielijstEntry(string $category): ?array {
 		return $this->rules->listResolver->lookupSelectielijstEntry(category: $category);
 	}//end lookupSelectielijstEntry()
@@ -555,6 +563,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @spec exclude Archival-status immutability guard (vernietigd/overgebracht → error code); sibling of the
 	 *              already-annotated archival methods, owned by archival-destruction-workflow. No distinct contract.
 	 */
+	#[\Override]
 	public function validateNotImmutable(ObjectEntity $object): ?string {
 		$retention = $object->getRetention() ?? [];
 		$status = $retention['archiefstatus'] ?? null;
@@ -584,6 +593,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function placeHold(ObjectEntity $object, HoldOrder $order): ObjectEntity {
 		// One hold per matter, the same ledger LegalHoldService writes (#4172).
 		$object->setRetention(
@@ -606,6 +616,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function releaseHold(ObjectEntity $object, HoldOrder $order): ObjectEntity {
 		$retention = $object->getRetention() ?? [];
 		$ledger = new LegalHoldLedger();
@@ -645,6 +656,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function hasActiveLegalHold(ObjectEntity $object): bool {
 		return $object->hasActiveLegalHold();
 	}//end hasActiveLegalHold()
@@ -659,6 +671,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function extendArchiveActionDate(ObjectEntity $object, ?string $extensionPeriod = null): ObjectEntity {
 		$retention = $object->getRetention() ?? [];
 
@@ -744,6 +757,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-system-must-generate-destruction-lists-via-a-background-job
 	 */
+	#[\Override]
 	public function scanObjectsWithRetention(callable $accept, ?int $maxMatches = null): array {
 		return $this->rules->rowScanner->scan(accept: $accept, maxMatches: $maxMatches);
 	}//end scanObjectsWithRetention()
@@ -761,6 +775,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function findEligibleForDestruction(array $excludeUuids = []): array {
 		$sweep = new DisposalSweep(today: (new DateTime())->format('Y-m-d'), excludeUuids: $excludeUuids);
 
@@ -786,6 +801,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-is-an-archival-action-a-result-type-can-choose-req-aao-001
 	 */
+	#[\Override]
 	public function findEligibleForAnonymisation(array $excludeUuids = []): array {
 		$sweep = new DisposalSweep(today: (new DateTime())->format('Y-m-d'), excludeUuids: $excludeUuids);
 
@@ -848,6 +864,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
+	#[\Override]
 	public function destructionRefusalIn(ObjectEntity $object, DisposalSweep $sweep): ?string {
 		// The retention rules first, then the rules about this object, then the
 		// ancestors it inherits a permanent appraisal from, in that order: the
@@ -867,6 +884,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
+	#[\Override]
 	public function heldBackByAncestor(ObjectEntity $object): ?string {
 		return $this->inherited?->holdBack(object: $object);
 	}//end heldBackByAncestor()
@@ -997,6 +1015,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
+	#[\Override]
 	public function findEligibleForTransfer(array $excludeUuids = []): array {
 		$sweep = new DisposalSweep(today: (new DateTime())->format('Y-m-d'), excludeUuids: $excludeUuids);
 
@@ -1080,6 +1099,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-system-must-generate-destruction-lists-via-a-background-job
 	 */
+	#[\Override]
 	public function getObjectsOnPendingDestructionLists(): array {
 		$listTable = $this->destructionListIds();
 		if ($listTable === null) {
@@ -1173,6 +1193,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @spec openspec/specs/retention-management/spec.md
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
+	#[\Override]
 	public function createDestructionList(array $objects): ?array {
 		if ($this->destructionListIds() === null) {
 			$this->logger->warning(
@@ -1318,6 +1339,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function certify(ExecutedDestruction $execution): array {
 		$destructionList = $execution->destructionList;
 

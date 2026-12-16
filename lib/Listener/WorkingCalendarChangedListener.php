@@ -81,6 +81,7 @@ class WorkingCalendarChangedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false
 			|| $this->isWorkingCalendar(object: $event->getNewObject()) === false

@@ -72,6 +72,7 @@ class FederationSharesExpiringCommand extends Command {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:federation:expiring')
 			->setDescription(description: 'List the federated shares that expire within the given days, or have expired (report only)')
@@ -88,6 +89,7 @@ class FederationSharesExpiringCommand extends Command {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$days   = max(0, (int)$input->getOption('days'));
 		$shares = $this->shareMapper->findLiveOutgoingAcrossOrganisations();

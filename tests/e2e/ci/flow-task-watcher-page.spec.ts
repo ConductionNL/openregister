@@ -58,8 +58,17 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
-	const me = await page.evaluate(() => (window as unknown as { OC?: { getCurrentUser?: () => { uid: string } } }).OC?.getCurrentUser?.().uid)
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
+	const me = await page.evaluate(
+		() =>
+			(
+				window as unknown as {
+					OC?: { getCurrentUser?: () => { uid: string } }
+				}
+			).OC?.getCurrentUser?.().uid,
+	)
 	expect(me).toBe(user)
 	return page
 }
@@ -70,8 +79,12 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
  * @param page The page.
  */
 async function openTask(page: Page): Promise<void> {
-	await page.goto(`${APP}/flow-tasks/${taskUuid}`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByTestId('task-title')).toContainText(TITLE, { timeout: 30_000 })
+	await page.goto(`${APP}/flow-tasks/${taskUuid}`, {
+		waitUntil: 'domcontentloaded',
+	})
+	await expect(page.getByTestId('task-title')).toContainText(TITLE, {
+		timeout: 30_000,
+	})
 	for (const dialog of await page.getByRole('dialog').all()) {
 		await dialog.getByRole('button', { name: 'Close' }).first().click()
 	}
@@ -92,7 +105,9 @@ test.describe('a watcher on the task page', () => {
 			},
 		})
 		for (const user of [SANNE, WILLEM]) {
-			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: user, password: PASS } })
+			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+				data: { userid: user, password: PASS },
+			})
 			expect(made.ok(), await made.text()).toBeTruthy()
 		}
 		const created = await admin.post(`${API}/flow-tasks`, {
@@ -114,15 +129,23 @@ test.describe('a watcher on the task page', () => {
 
 	test.afterAll(async () => {
 		if (taskUuid !== '') {
-			await admin.post(`${API}/flow-tasks/${taskUuid}/cancel`, { data: { reason: `e2e ${RUN} cleanup` } }).catch(() => undefined)
+			await admin
+				.post(`${API}/flow-tasks/${taskUuid}/cancel`, {
+					data: { reason: `e2e ${RUN} cleanup` },
+				})
+				.catch(() => undefined)
 		}
 		for (const user of [SANNE, WILLEM]) {
-			await admin.delete(`/ocs/v2.php/cloud/users/${user}?format=json`).catch(() => undefined)
+			await admin
+				.delete(`/ocs/v2.php/cloud/users/${user}?format=json`)
+				.catch(() => undefined)
 		}
 		await admin.dispose()
 	})
 
-	test('the assignee is offered Complete on the task page', async ({ browser }) => {
+	test('the assignee is offered Complete on the task page', async ({
+		browser,
+	}) => {
 		const sanne = await signedIn(browser, SANNE)
 		await openTask(sanne)
 		await expect(sanne.getByTestId('task-complete').first()).toBeVisible()
@@ -130,20 +153,26 @@ test.describe('a watcher on the task page', () => {
 		await sanne.context().close()
 	})
 
-	test('a watcher reads the task and is offered no lifecycle verb', async ({ browser }) => {
+	test('a watcher reads the task and is offered no lifecycle verb', async ({
+		browser,
+	}) => {
 		const willem = await signedIn(browser, WILLEM)
 		await openTask(willem)
 
 		// Readable: the facts of the task are on the page.
 		await expect(willem.getByTestId('task-state')).not.toHaveText('')
-		await expect(willem.getByRole('row', { name: /Assignee/ })).toContainText(SANNE)
+		await expect(willem.getByRole('row', { name: /Assignee/ })).toContainText(
+			SANNE,
+		)
 		await expect(willem.getByText('No such task')).toHaveCount(0)
 
 		// Offered nothing: no claim, no complete, no comment to complete with.
 		await expect(willem.getByTestId('task-claim')).toHaveCount(0)
 		await expect(willem.getByTestId('task-complete')).toHaveCount(0)
 		await expect(willem.getByTestId('task-comment')).toHaveCount(0)
-		await expect(willem.getByRole('button', { name: /^(Claim|Complete|Approve|Reject)/ })).toHaveCount(0)
+		await expect(
+			willem.getByRole('button', { name: /^(Claim|Complete|Approve|Reject)/ }),
+		).toHaveCount(0)
 		await willem.context().close()
 
 		// And the task is as it was.

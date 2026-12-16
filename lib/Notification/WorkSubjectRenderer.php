@@ -39,6 +39,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		return match ($notification->getSubject()) {
 			'configuration_update_available' => $this->configurationUpdate(notification: $notification, l: $l),
@@ -69,8 +70,10 @@ class WorkSubjectRenderer extends SubjectRenderer {
 		$this->withAppIcon(notification: $notification);
 
 		if (($parameters['configurationId'] ?? null) !== null) {
-			$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page') . '#/configurations/' . $parameters['configurationId'];
-			$notification->addParsedAction($this->primaryAction(notification: $notification, label: $l->t('View'))->setLink(link: $url, requestType: IAction::TYPE_WEB));
+			$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'openregister.dashboard.page')
+				.'#/configurations/'.$parameters['configurationId'];
+			$action = $this->primaryAction(notification: $notification, label: $l->t('View'));
+			$notification->addParsedAction($action->setLink(link: $url, requestType: IAction::TYPE_WEB));
 		}
 
 		return $notification;

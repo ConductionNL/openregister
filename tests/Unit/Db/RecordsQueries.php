@@ -279,7 +279,10 @@ trait RecordsQueries {
 			return $row;
 		};
 		$result->method('fetch')->willReturnCallback($next);
-		$result->method('fetchAssociative')->willReturnCallback($next);
+		if (method_exists(IResult::class, 'fetchAssociative') === true) {
+			$result->method('fetchAssociative')->willReturnCallback($next);
+		}
+
 		$result->method('fetchAll')->willReturnCallback(
 			static function (int $mode=\PDO::FETCH_ASSOC) use ($rows): array {
 				if ($mode === \PDO::FETCH_COLUMN) {
@@ -289,8 +292,14 @@ trait RecordsQueries {
 				return $rows;
 			}
 		);
-		$result->method('fetchAllAssociative')->willReturn($rows);
-		$result->method('fetchFirstColumn')->willReturn(array_map(static fn (array $row): mixed => reset($row), $rows));
+		if (method_exists(IResult::class, 'fetchAllAssociative') === true) {
+			$result->method('fetchAllAssociative')->willReturn($rows);
+		}
+
+		if (method_exists(IResult::class, 'fetchFirstColumn') === true) {
+			$result->method('fetchFirstColumn')->willReturn(array_map(static fn (array $row): mixed => reset($row), $rows));
+		}
+
 		$result->method('fetchOne')->willReturnCallback(
 			static function () use (&$cursor, $rows): mixed {
 				$row = ($rows[$cursor] ?? false);

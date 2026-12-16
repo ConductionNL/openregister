@@ -1,10 +1,6 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import {
-	dashboardStore,
-	navigationStore,
-	registerStore,
-} from '../../store/store.js'
+import { dashboardStore, navigationStore, registerStore } from '../../store/store.js'
 </script>
 
 <template>
@@ -48,7 +44,10 @@ import {
 			</NcActionButton>
 		</template>
 
-		<NcAppSidebarTab id="stats-tab" :name="t('openregister', 'Statistics')" :order="1">
+		<NcAppSidebarTab
+			id="stats-tab"
+			:name="t('openregister', 'Statistics')"
+			:order="1">
 			<template #icon>
 				<ChartBar :size="20" />
 			</template>
@@ -122,7 +121,10 @@ import {
 			</div>
 		</NcAppSidebarTab>
 
-		<NcAppSidebarTab id="schemas-tab" :name="t('openregister', 'Schemas')" :order="2">
+		<NcAppSidebarTab
+			id="schemas-tab"
+			:name="t('openregister', 'Schemas')"
+			:order="2">
 			<template #icon>
 				<FileCodeOutline :size="20" />
 			</template>
@@ -191,11 +193,7 @@ import {
 </template>
 
 <script>
-import {
-	CnItemCard,
-	CnKpiGrid,
-	CnStatsBlock,
-} from '@conduction/nextcloud-vue'
+import { CnItemCard, CnKpiGrid, CnStatsBlock } from '@conduction/nextcloud-vue'
 import { showError } from '@nextcloud/dialogs'
 import {
 	NcActionButton,

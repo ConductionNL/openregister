@@ -56,7 +56,9 @@ test.describe('object access is declared on the schema, not guarded in the app',
 	test.beforeAll(async () => {
 		admin = await as(ADMIN, ADMIN_PASS)
 		for (const user of [ASSIGNEE, MEMBER, STRANGER]) {
-			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: user, password: PASS } })
+			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+				data: { userid: user, password: PASS },
+			})
 			expect(made.ok(), `user ${user}: ${await made.text()}`).toBeTruthy()
 			users[user] = await as(user, PASS)
 		}
@@ -73,16 +75,23 @@ test.describe('object access is declared on the schema, not guarded in the app',
 				authorization: {
 					read: [
 						{ group: 'authenticated', match: { assignee: '$userId' } },
-						{ group: 'authenticated', match: { assignees: { $contains: '$userId' } } },
+						{
+							group: 'authenticated',
+							match: { assignees: { $contains: '$userId' } },
+						},
 					],
-					update: [{ group: 'authenticated', match: { assignee: '$userId' } }],
+					update: [
+						{ group: 'authenticated', match: { assignee: '$userId' } },
+					],
 				},
 			},
 		})
 		expect(schema.ok(), await schema.text()).toBeTruthy()
 		schemaId = Number((await schema.json()).id)
 
-		const register = await admin.post(`${API}/registers`, { data: { title: `oac ${RUN}`, slug: `oac-${RUN}`, schemas: [schemaId] } })
+		const register = await admin.post(`${API}/registers`, {
+			data: { title: `oac ${RUN}`, slug: `oac-${RUN}`, schemas: [schemaId] },
+		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = Number((await register.json()).id)
 
@@ -94,56 +103,87 @@ test.describe('object access is declared on the schema, not guarded in the app',
 	})
 
 	test.afterAll(async () => {
-		await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`).catch(() => undefined)
+		await admin
+			.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+			.catch(() => undefined)
 		await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
 		await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		for (const [user, ctx] of Object.entries(users)) {
 			await ctx.dispose()
-			await admin.delete(`/ocs/v2.php/cloud/users/${user}?format=json`).catch(() => undefined)
+			await admin
+				.delete(`/ocs/v2.php/cloud/users/${user}?format=json`)
+				.catch(() => undefined)
 		}
 		await admin.dispose()
 	})
 
 	/** Whether one user sees the object in the schema's list. */
 	async function listed(user: string): Promise<boolean> {
-		const res = await users[user].get(`${API}/objects/${registerId}/${schemaId}?_limit=100`)
+		const res = await users[user].get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=100`,
+		)
 		if (res.ok() === false) {
 			return false
 		}
-		return ((await res.json()).results ?? []).some((row: { id?: string }) => row.id === uuid)
+		return ((await res.json()).results ?? []).some(
+			(row: { id?: string }) => row.id === uuid,
+		)
 	}
 
 	test('the assignee reads it, on the single read and in the list', async () => {
-		const res = await users[ASSIGNEE].get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const res = await users[ASSIGNEE].get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		expect(await listed(ASSIGNEE)).toBe(true)
 	})
 
 	test('a member of assignees reads it, on the single read and in the list', async () => {
-		const res = await users[MEMBER].get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const res = await users[MEMBER].get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		expect(await listed(MEMBER)).toBe(true)
 	})
 
 	test('an ordinary authenticated stranger is refused on both layers', async () => {
-		const res = await users[STRANGER].get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const res = await users[STRANGER].get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect([403, 404], await res.text()).toContain(res.status())
-		expect(await listed(STRANGER), 'the list agrees with the single read').toBe(false)
+		expect(await listed(STRANGER), 'the list agrees with the single read').toBe(
+			false,
+		)
 	})
 
 	test('only the assignee may change it', async () => {
-		const stranger = await users[STRANGER].put(`${API}/objects/${registerId}/${schemaId}/${uuid}`, { data: { titel: 'gewijzigd door vreemde' } })
+		const stranger = await users[STRANGER].put(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			{ data: { titel: 'gewijzigd door vreemde' } },
+		)
 		expect([403, 404], await stranger.text()).toContain(stranger.status())
 
-		const member = await users[MEMBER].put(`${API}/objects/${registerId}/${schemaId}/${uuid}`, { data: { titel: 'gewijzigd door lid' } })
+		const member = await users[MEMBER].put(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			{ data: { titel: 'gewijzigd door lid' } },
+		)
 		expect([403, 404], await member.text()).toContain(member.status())
 
-		const assignee = await users[ASSIGNEE].put(`${API}/objects/${registerId}/${schemaId}/${uuid}`, {
-			data: { titel: `Bijgewerkt ${RUN}`, assignee: ASSIGNEE, assignees: [MEMBER] },
-		})
+		const assignee = await users[ASSIGNEE].put(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			{
+				data: {
+					titel: `Bijgewerkt ${RUN}`,
+					assignee: ASSIGNEE,
+					assignees: [MEMBER],
+				},
+			},
+		)
 		expect(assignee.status(), await assignee.text()).toBe(200)
 
-		const read = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const read = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect((await read.json()).titel).toBe(`Bijgewerkt ${RUN}`)
 	})
 })

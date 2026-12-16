@@ -88,6 +88,7 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function count(ApiCallKey $key, DateTime $moment, int $calls=1): bool {
 		$calls = max(1, $calls);
 		if ($this->increment(key: $key, moment: $moment, calls: $calls) > 0) {
@@ -140,6 +141,7 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function findInPeriod(ApiCallPeriod $period): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -175,6 +177,7 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
+	#[\Override]
 	public function findCallersOfRoutes(array $prefixes, DateTime $from, int $limit = 500): array {
 		if ($prefixes === []) {
 			return [];
@@ -216,6 +219,7 @@ class ApiCallRecordMapper extends QBMapper implements ApiCallRecordMapperInterfa
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
+	#[\Override]
 	public function countCallersOfRoutes(array $prefixes, DateTime $from): int {
 		if ($prefixes === []) {
 			return 0;

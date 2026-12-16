@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  * @covers \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PropertySourceConfigShapeTest extends TestCase {
 

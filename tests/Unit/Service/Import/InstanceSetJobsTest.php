@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
+use OCA\OpenRegister\Service\Import\InstanceSetJobsServices;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
@@ -71,7 +72,7 @@ final class InstanceSetJobsTest extends TestCase {
 	}
 
 	private function service(): InstanceSetJobs {
-		return new InstanceSetJobs($this->records, $this->jobList, $this->serialiser, $this->loader);
+		return new InstanceSetJobs($this->records, new InstanceSetJobsServices($this->jobList, $this->serialiser, $this->loader));
 	}
 
 	public function testASerialisationIsQueuedAsARunningBulkJob(): void {
@@ -221,7 +222,7 @@ final class InstanceSetJobsTest extends TestCase {
 		$this->jobList->expects($this->never())->method('add');
 
 		try {
-			(new InstanceSetJobs($this->records, $this->jobList, $this->serialiser, $this->loader, $encryption))
+			(new InstanceSetJobs($this->records, new InstanceSetJobsServices($this->jobList, $this->serialiser, $this->loader, $encryption)))
 				->queueLoad('admin', $upload, ['passphrase' => 'wrong']);
 			$this->fail('The load was queued.');
 		} catch (InvalidArgumentException $e) {

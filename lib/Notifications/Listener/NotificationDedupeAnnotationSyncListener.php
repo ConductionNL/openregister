@@ -63,6 +63,7 @@ final class NotificationDedupeAnnotationSyncListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$schema = $this->resolveSchema(event: $event);
 		if ($schema === null) {

@@ -28,7 +28,9 @@ export async function readVectorizeSettings() {
  */
 export async function readViews() {
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/v1/views'))
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/views'),
+		)
 		return response.data.results || []
 	} catch (error) {
 		console.error('Failed to load views:', error)

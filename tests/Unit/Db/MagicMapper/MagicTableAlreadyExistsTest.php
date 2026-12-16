@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableAlreadyExists
  * @uses \OCA\OpenRegister\Exception\DatabaseErrorChain
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MagicTableAlreadyExistsTest extends TestCase {
 

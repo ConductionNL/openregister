@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LinkedRetentionConflictFinderEdgesTest extends TestCase {
 

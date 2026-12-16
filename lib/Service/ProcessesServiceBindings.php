@@ -229,8 +229,12 @@ use OCA\OpenRegister\Service\Flow\Principal\UserPrincipalResolverInterface;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweep;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepInterface;
+use OCA\OpenRegister\Service\Flow\Timer\SlaArithmeticInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
+use OCA\OpenRegister\Service\Flow\Timer\SlaMeasureInterface;
+use OCA\OpenRegister\Service\Flow\Timer\SlaRollInterface;
+use OCA\OpenRegister\Service\Flow\Timer\SlaUnitsInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuard;
@@ -476,6 +480,10 @@ final class ProcessesServiceBindings {
 		SendNotificationNodeInterface::class             => SendNotificationNode::class,
 		SendTalkMessageNodeInterface::class              => SendTalkMessageNode::class,
 		SlaCalculatorInterface::class                    => SlaCalculator::class,
+		SlaArithmeticInterface::class                    => SlaCalculator::class,
+		SlaMeasureInterface::class                       => SlaCalculator::class,
+		SlaRollInterface::class                          => SlaCalculator::class,
+		SlaUnitsInterface::class                         => SlaCalculator::class,
 		StateConditionEvaluatorInterface::class          => StateConditionEvaluator::class,
 		StateFieldRuleResolverInterface::class           => StateFieldRuleResolver::class,
 		SubstantiveChangeEvaluatorInterface::class       => SubstantiveChangeEvaluator::class,

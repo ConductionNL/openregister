@@ -87,6 +87,7 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function revokeAll(string $principal, string $reason = ''): array {
 		$principal = trim($principal);
 		$listing = $this->reach->listFor(principal: $principal);

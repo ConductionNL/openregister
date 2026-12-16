@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\ObjectEntity
  * @covers \OCA\OpenRegister\Db\LockTerms
  * @covers \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Exception\LockedException
  */
 final class ObjectEntityLockTermsTest extends TestCase {
 

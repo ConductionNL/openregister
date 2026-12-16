@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Only a property whose reference names the entry's schema counts.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DestructionListLinkConflicts::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]

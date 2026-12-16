@@ -355,9 +355,15 @@ test.describe('lifecycle autoWhen automatic transitions', () => {
 		// `keuren`'s autoWhen always holds, but its condition never does. The
 		// refusal is caught inside AutoTransitionRunner::fire() and logged; it
 		// must not fail — or partially undo — the triggering save.
-		const uuid = await createAt(request, register.id, schema.id, 'binnengekomen', {
-			notitie: 'origineel',
-		})
+		const uuid = await createAt(
+			request,
+			register.id,
+			schema.id,
+			'binnengekomen',
+			{
+				notitie: 'origineel',
+			},
+		)
 		createdIds.push(uuid)
 
 		const after = await updateObject(request, register.id, schema.id, uuid, {

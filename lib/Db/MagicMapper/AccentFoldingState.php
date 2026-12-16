@@ -64,6 +64,7 @@ final class AccentFoldingState implements AccentFoldingStateInterface {
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
+	#[\Override]
 	public function enabled(): bool {
 		return (new AccentFoldingSetting(appConfig: $this->appConfig))->enabled();
 	}//end enabled()
@@ -77,6 +78,7 @@ final class AccentFoldingState implements AccentFoldingStateInterface {
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
+	#[\Override]
 	public function store(bool $enabled): void {
 		(new AccentFoldingSetting(appConfig: $this->appConfig))->store(enabled: $enabled);
 	}//end store()
@@ -88,6 +90,7 @@ final class AccentFoldingState implements AccentFoldingStateInterface {
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
+	#[\Override]
 	public function unavailableReason(): string {
 		$this->probe ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger);
 

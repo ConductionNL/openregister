@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\ProvenanceOptions
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ProvenanceResolverGoldenTest extends TestCase {
 

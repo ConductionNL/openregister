@@ -69,6 +69,7 @@ class UnknownMetadataFieldMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		return $this->refuseUnknownField(method: new DispatchedMethod(controller: $controller, methodName: $methodName), exception: $exception);
 	}//end afterException()

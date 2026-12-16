@@ -43,6 +43,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ChunkedUploadController::class)]
 #[UsesClass(ChunkedUploadControllerServices::class)]
 #[UsesClass(ChunkedUploadAccessServices::class)]

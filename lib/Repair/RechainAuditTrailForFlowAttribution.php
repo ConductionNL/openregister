@@ -120,6 +120,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Verify and re-seal the OpenRegister audit chain for flow attribution (seed v1 → v2)';
 	}//end getName()
@@ -133,6 +134,7 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->config->getValueString('openregister', self::DONE_KEY, '') !== '') {
 			$output->info('Audit chain already re-sealed under seed v2; nothing to do.');

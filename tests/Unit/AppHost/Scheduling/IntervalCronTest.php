@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
  * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IntervalCronTest extends TestCase {
 	#[DataProvider('exactIntervals')]
 	public function testAnExactIntervalMaps(int $seconds, string $cron): void {

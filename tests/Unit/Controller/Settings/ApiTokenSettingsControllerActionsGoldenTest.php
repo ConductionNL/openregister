@@ -52,6 +52,7 @@ use TypeError;
  * @uses \OCA\OpenRegister\Controller\Support\ApiTokenSettingsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\ApiTokenProbe
  * @uses \OCA\OpenRegister\Controller\Support\ConnectionReporting
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ApiTokenSettingsControllerActionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/api-token-actions-golden.json';

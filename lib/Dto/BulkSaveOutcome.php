@@ -89,6 +89,7 @@ class BulkSaveOutcome implements BulkSaveOutcomeInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function failedCount(): int {
 		return $this->failedCount;
 
@@ -101,6 +102,7 @@ class BulkSaveOutcome implements BulkSaveOutcomeInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function failures(): array {
 		return $this->failures;
 
@@ -113,6 +115,7 @@ class BulkSaveOutcome implements BulkSaveOutcomeInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function isComplete(): bool {
 		return ($this->failedCount === 0);
 

@@ -155,20 +155,30 @@ class ManualEntityService {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * The organisation a new entity belongs to.
+	 *
+	 * @var EntityOrganisationResolverInterface|null
+	 */
+	private readonly ?EntityOrganisationResolverInterface $entityOrganisation;
+
+	/**
+	 * The capacity suggestion for a marked person (REQ-DKP-001).
+	 *
+	 * @var PersonCapacity|null
+	 */
+	private readonly ?PersonCapacity $personCapacity;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ManualEntityCatalogue $catalogue The entity catalogue, relation and chunk mappers and the chunk text matcher
 	 * @param ManualEntityRecording $recording The audit trail mapper, the root folder and the database connection
-	 * @param LoggerInterface       $logger    Structured log sink for write-access failures and forensic context on rollback paths.
-	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
-	 * @param PersonCapacity|null             $personCapacity     The capacity suggestion for a marked person (REQ-DKP-001).
+	 * @param ManualEntityContext   $context   The log sink, and the organisation and capacity a new entity is stamped with
 	 */
 	public function __construct(
 		ManualEntityCatalogue $catalogue,
 		ManualEntityRecording $recording,
-		LoggerInterface $logger,
-		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
-		private readonly ?PersonCapacity $personCapacity = null,
+		ManualEntityContext $context,
 	) {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
 		$this->entityRelationMapper = $catalogue->entityRelationMapper;
@@ -178,7 +188,9 @@ class ManualEntityService {
 		$this->rootFolder = $recording->rootFolder;
 		$this->db = $recording->db;
 		$this->recording = $recording;
-		$this->logger = $logger;
+		$this->logger = $context->logger;
+		$this->entityOrganisation = $context->entityOrganisation;
+		$this->personCapacity = $context->personCapacity;
 	}//end __construct()
 
 	/**

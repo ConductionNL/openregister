@@ -123,6 +123,7 @@ class FileChangeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$file = self::changedFile(event: $event);
 		if ($file === null || $this->shouldExtract(file: $file) === false) {

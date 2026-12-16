@@ -48,12 +48,18 @@ const ids: Record<string, string> = {}
  * @param reader The reader's context
  * @return The ids and the total
  */
-async function listed(reader: APIRequestContext): Promise<{ ids: string[], total: number }> {
-	const response = await reader.get(`${API}/objects/${registerId}/${schemaId}?_limit=50`)
+async function listed(
+	reader: APIRequestContext,
+): Promise<{ ids: string[]; total: number }> {
+	const response = await reader.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=50`,
+	)
 	expect(response.status(), `the list failed: ${await response.text()}`).toBe(200)
 	const body = await response.json()
 	return {
-		ids: (body.results ?? []).map((row: Record<string, unknown>) => String((row['@self'] as Record<string, unknown>)?.id ?? row.id)),
+		ids: (body.results ?? []).map((row: Record<string, unknown>) =>
+			String((row['@self'] as Record<string, unknown>)?.id ?? row.id),
+		),
 		total: Number(body.total),
 	}
 }
@@ -65,22 +71,46 @@ async function listed(reader: APIRequestContext): Promise<{ ids: string[], total
  * @param level The level of the object
  * @return The HTTP status
  */
-async function readStatus(reader: APIRequestContext, level: string): Promise<number> {
-	return (await reader.get(`${API}/objects/${registerId}/${schemaId}/${ids[level]}`)).status()
+async function readStatus(
+	reader: APIRequestContext,
+	level: string,
+): Promise<number> {
+	return (
+		await reader.get(`${API}/objects/${registerId}/${schemaId}/${ids[level]}`)
+	).status()
 }
 
-test.describe.serial('a classification caps who reads an object (classification-clearance-on-an-object 5.2)', () => {
+test.describe
+	.serial('a classification caps who reads an object (classification-clearance-on-an-object 5.2)', () => {
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
-			httpCredentials: { username: ADMIN, password: ADMIN_PASS, send: 'always' },
+			httpCredentials: {
+				username: ADMIN,
+				password: ADMIN_PASS,
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
-		anonymous = await pwRequest.newContext({ baseURL: BASE, extraHTTPHeaders: { 'OCS-APIRequest': 'true' } })
+		anonymous = await pwRequest.newContext({
+			baseURL: BASE,
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
 
-		expect((await admin.post('/ocs/v2.php/cloud/groups?format=json', { data: { groupid: GROUP } })).ok()).toBeTruthy()
-		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: USER, password: PASS, groups: [GROUP] } })
-		expect(made.ok(), `creating ${USER} failed: ${await made.text()}`).toBeTruthy()
+		expect(
+			(
+				await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+					data: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
+		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+			data: { userid: USER, password: PASS, groups: [GROUP] },
+		})
+		expect(
+			made.ok(),
+			`creating ${USER} failed: ${await made.text()}`,
+		).toBeTruthy()
 		user = await pwRequest.newContext({
 			baseURL: BASE,
 			httpCredentials: { username: USER, password: PASS, send: 'always' },
@@ -91,7 +121,10 @@ test.describe.serial('a classification caps who reads an object (classification-
 			data: {
 				title: `Classified ${RUN}`,
 				slug: `classified-${RUN}`,
-				properties: { titel: { type: 'string' }, vertrouwelijkheid: { type: 'string', enum: LEVELS } },
+				properties: {
+					titel: { type: 'string' },
+					vertrouwelijkheid: { type: 'string', enum: LEVELS },
+				},
 				authorization: { read: ['public', GROUP], update: [GROUP] },
 				configuration: {
 					'x-openregister-classification': {
@@ -104,18 +137,34 @@ test.describe.serial('a classification caps who reads an object (classification-
 				},
 			},
 		})
-		expect(schema.ok(), `schema create failed: ${await schema.text()}`).toBeTruthy()
+		expect(
+			schema.ok(),
+			`schema create failed: ${await schema.text()}`,
+		).toBeTruthy()
 		schemaId = (await schema.json()).id
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Classified ${RUN}`, slug: `classified-reg-${RUN}`, schemas: [schemaId] },
+			data: {
+				title: `Classified ${RUN}`,
+				slug: `classified-reg-${RUN}`,
+				schemas: [schemaId],
+			},
 		})
-		expect(register.ok(), `register create failed: ${await register.text()}`).toBeTruthy()
+		expect(
+			register.ok(),
+			`register create failed: ${await register.text()}`,
+		).toBeTruthy()
 		registerId = (await register.json()).id
 
 		for (const level of LEVELS) {
-			const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: `Stuk ${level}`, vertrouwelijkheid: level } })
-			expect(object.ok(), `creating the ${level} object failed: ${await object.text()}`).toBeTruthy()
+			const object = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { titel: `Stuk ${level}`, vertrouwelijkheid: level } },
+			)
+			expect(
+				object.ok(),
+				`creating the ${level} object failed: ${await object.text()}`,
+			).toBeTruthy()
 			const created = await object.json()
 			ids[level] = String(created['@self']?.id ?? created.id)
 		}
@@ -133,7 +182,9 @@ test.describe.serial('a classification caps who reads an object (classification-
 		}
 		await admin.delete(`/ocs/v2.php/cloud/users/${USER}?format=json`)
 		await admin.delete(`/ocs/v2.php/cloud/groups/${GROUP}?format=json`)
-		await Promise.all([admin, user, anonymous].filter(Boolean).map((c) => c.dispose()))
+		await Promise.all(
+			[admin, user, anonymous].filter(Boolean).map((c) => c.dispose()),
+		)
 	})
 
 	test('the administrator reads every level', async () => {

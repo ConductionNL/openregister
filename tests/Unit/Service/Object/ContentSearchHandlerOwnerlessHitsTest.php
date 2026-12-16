@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ContentSearchHandler::class)]
 #[UsesClass(MetadataArmPage::class)]
 #[UsesClass(ContentSearchWidening::class)]

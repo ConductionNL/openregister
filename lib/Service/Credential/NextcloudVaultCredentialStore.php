@@ -46,7 +46,7 @@ use OCP\Security\ICredentialsManager;
  *
  * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
  */
-class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldReader, OwnerVaultSecretReader {
+class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldReader, OwnerVaultSecretReader, OwnerVaultSecretWriter {
 	/**
 	 * Vault key prefix for a credential secret (namespaced under the app).
 	 *
@@ -93,6 +93,7 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function put(string $uuid, #[\SensitiveParameter] string $secret, string $scope = 'personal'): void {
 		$this->credentialsManager->store(
 			$this->vaultOwner(scope: $scope),
@@ -113,6 +114,7 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function get(string $uuid, string $scope = 'personal'): ?string {
 		$value = $this->credentialsManager->retrieve(
 			$this->vaultOwner(scope: $scope),
@@ -127,6 +129,29 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	}//end get()
 
 	/**
+	 * Store (or overwrite) a personal secret in its owner's vault, whoever is signed in.
+	 *
+	 * @param string $uuid     The credential object's UUID (the vault key).
+	 * @param string $secret   The raw secret. Never logged.
+	 * @param string $ownerUid The owning user id; blank is the system identity and is refused here.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When the owner is blank.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 */
+	#[\Override]
+	public function putForOwner(string $uuid, #[\SensitiveParameter] string $secret, string $ownerUid): void {
+		// A blank owner is the system identity, which holds organisation secrets only.
+		if (trim($ownerUid) === '') {
+			throw new CredentialAccessDeniedException(message: 'A personal credential cannot be stored without its owner.');
+		}
+
+		$this->credentialsManager->store($ownerUid, self::KEY_PREFIX . $uuid, $secret);
+	}//end putForOwner()
+
+	/**
 	 * The secret stored for a personal credential in its owner's vault.
 	 *
 	 * @param string $uuid     The credential object's UUID (the vault key).
@@ -134,6 +159,7 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	 *
 	 * @return string|null The secret, or null when nothing is stored.
 	 */
+	#[\Override]
 	public function getForOwner(string $uuid, string $ownerUid): ?string {
 		// A blank owner is the system identity, which holds organisation secrets only.
 		if (trim($ownerUid) === '') {
@@ -156,6 +182,7 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	 *
 	 * @return array<string, array{value: string, secret: bool}>|null The fields, or null when nothing is stored.
 	 */
+	#[\Override]
 	public function getFieldsForOwner(string $uuid, string $ownerUid): ?array {
 		$value = $this->getForOwner(uuid: $uuid, ownerUid: $ownerUid);
 		if ($value === null) {
@@ -175,6 +202,7 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
+	#[\Override]
 	public function getFields(string $uuid, string $scope = 'personal'): ?array {
 		$value = $this->get(uuid: $uuid, scope: $scope);
 		if ($value === null) {
@@ -194,6 +222,7 @@ class NextcloudVaultCredentialStore implements CredentialStore, CredentialFieldR
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function delete(string $uuid, string $scope = 'personal'): void {
 		$this->credentialsManager->delete(
 			$this->vaultOwner(scope: $scope),

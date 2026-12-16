@@ -66,7 +66,11 @@ async function addStep(page: Page, name: string): Promise<Locator> {
 	await press(
 		picker
 			.locator('[data-testid="flow-step-picker-item"]')
-			.filter({ has: page.locator('.cn-step-picker__name', { hasText: new RegExp(`^${name}$`) }) })
+			.filter({
+				has: page.locator('.cn-step-picker__name', {
+					hasText: new RegExp(`^${name}$`),
+				}),
+			})
 			.first(),
 	)
 	await expect(picker).toBeHidden()
@@ -74,7 +78,11 @@ async function addStep(page: Page, name: string): Promise<Locator> {
 	// editor's starting zoom; fit the flow so every node can be clicked.
 	await page.getByRole('button', { name: 'Fit the whole flow in view' }).click()
 	// Anchored: a loose `hasText: 'End'` also matches "Send an email".
-	const node = page.locator('.cn-flow-node', { hasText: new RegExp(`^\\s*${name.slice(0, 18)}`) }).first()
+	const node = page
+		.locator('.cn-flow-node', {
+			hasText: new RegExp(`^\\s*${name.slice(0, 18)}`),
+		})
+		.first()
 	await expect(node, `the ${name} step did not reach the canvas`).toBeVisible()
 
 	return node
@@ -104,15 +112,25 @@ async function editNode(page: Page, node: Locator, title: string): Promise<Locat
  * @param label The select's label.
  * @param option The option's text.
  */
-async function choose(page: Page, dialog: Locator, label: string, option: string): Promise<void> {
+async function choose(
+	page: Page,
+	dialog: Locator,
+	label: string,
+	option: string,
+): Promise<void> {
 	const select = dialog.getByRole('combobox', { name: label })
 	await select.click()
 	await select.fill(option)
 	// The filtered list highlights the match inside the option, which splits
 	// its accessible name; the text match plus Enter is what a keyboard user does.
-	await expect(page.locator('.vs__dropdown-option', { hasText: option }).first()).toBeVisible({ timeout: 15_000 })
+	await expect(
+		page.locator('.vs__dropdown-option', { hasText: option }).first(),
+	).toBeVisible({ timeout: 15_000 })
 	await select.press('Enter')
-	await expect(dialog.locator('.vs__selected', { hasText: option }).first(), `${label} did not take ${option}`).toBeVisible()
+	await expect(
+		dialog.locator('.vs__selected', { hasText: option }).first(),
+		`${label} did not take ${option}`,
+	).toBeVisible()
 }
 
 test.describe('a flow built on the canvas', () => {
@@ -141,16 +159,28 @@ test.describe('a flow built on the canvas', () => {
 			data: {
 				title: `e2e melding ${RUN}`,
 				description: 'e2e',
-				properties: { onderwerp: { type: 'string', title: 'Onderwerp', maxLength: 255 } },
+				properties: {
+					onderwerp: {
+						type: 'string',
+						title: 'Onderwerp',
+						maxLength: 255,
+					},
+				},
 			},
 		})
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { title: `e2e canvas register ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `e2e canvas register ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(linked.ok(), `linking the schema failed: ${await linked.text()}`).toBeTruthy()
+		expect(
+			linked.ok(),
+			`linking the schema failed: ${await linked.text()}`,
+		).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
@@ -171,27 +201,38 @@ test.describe('a flow built on the canvas', () => {
 		await admin.dispose()
 	})
 
-	test('an object trigger connected to a send-email step runs on a new record', async ({ page }) => {
+	test('an object trigger connected to a send-email step runs on a new record', async ({
+		page,
+	}) => {
 		await page.addInitScript(() => {
 			const read = Storage.prototype.getItem
 			Storage.prototype.getItem = function (key: string) {
-				if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+				if (
+					typeof key === 'string'
+					&& key.startsWith('cn-support-dialog-shown:')
+				) {
 					return '1'
 				}
 				return read.call(this, key)
 			}
 		})
 
-		await page.goto('/index.php/apps/openregister/flows', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/apps/openregister/flows', {
+			waitUntil: 'domcontentloaded',
+		})
 		// The page's primary action, not any link named "New flow": every
 		// unnamed flow in the list carries that name as well.
-		const newFlow = page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })
+		const newFlow = page
+			.getByTestId('cn-cta-primary')
+			.filter({ hasText: 'New flow' })
 		await expect(newFlow).toBeVisible({ timeout: 30_000 })
 		await newFlow.click()
 
 		const toolbar = page.getByRole('toolbar', { name: 'Flow editor' })
 		const save = toolbar.getByRole('button', { name: 'Save', exact: true })
-		await expect(save, 'the editor never initialised').toBeEnabled({ timeout: 30_000 })
+		await expect(save, 'the editor never initialised').toBeEnabled({
+			timeout: 30_000,
+		})
 
 		// The trigger: object.created on this register and schema.
 		const trigger = await addStep(page, 'When an object changes')
@@ -206,10 +247,14 @@ test.describe('a flow built on the canvas', () => {
 		const mail = await addStep(page, 'Send an email')
 		const mailForm = await editNode(page, mail, 'Send an email')
 		await mailForm.getByRole('textbox', { name: 'Who to mail' }).fill(ADMIN)
-		await mailForm.getByRole('textbox', { name: 'Subject' }).fill(`New melding ${RUN}`)
+		await mailForm
+			.getByRole('textbox', { name: 'Subject' })
+			.fill(`New melding ${RUN}`)
 		// The body is required: publishing refuses a send-email step without one
 		// ("An email needs a body"), so the flow would stay a draft.
-		await mailForm.getByRole('textbox', { name: 'Body' }).fill(`A new melding came in (${RUN}).`)
+		await mailForm
+			.getByRole('textbox', { name: 'Body' })
+			.fill(`A new melding came in (${RUN}).`)
 		await press(mailForm.getByRole('button', { name: 'Done' }))
 		await expect(mailForm).toBeHidden()
 
@@ -218,7 +263,9 @@ test.describe('a flow built on the canvas', () => {
 		// A new flow opens with a manual trigger; this flow starts on the
 		// object event instead, so the manual one goes.
 		const manual = page.locator('.cn-flow-node', { hasText: 'When someone ru' })
-		await page.getByRole('button', { name: 'Fit the whole flow in view' }).click()
+		await page
+			.getByRole('button', { name: 'Fit the whole flow in view' })
+			.click()
 		await manual.click()
 		await page.getByRole('menuitem', { name: 'Delete' }).click()
 		await expect(manual).toHaveCount(0)
@@ -228,22 +275,34 @@ test.describe('a flow built on the canvas', () => {
 		await mail.press('c')
 		await mail.press('c')
 		await end.press('c')
-		await expect(page.locator('.vue-flow__edge'), 'the two connections did not reach the canvas').toHaveCount(2)
+		await expect(
+			page.locator('.vue-flow__edge'),
+			'the two connections did not reach the canvas',
+		).toHaveCount(2)
 
 		const created = page.waitForResponse(
-			(response) => response.request().method() === 'POST'
-				&& /\/apps\/openregister\/api\/(v1\/)?flows$/.test(new URL(response.url()).pathname),
+			(response) =>
+				response.request().method() === 'POST'
+				&& /\/apps\/openregister\/api\/(v1\/)?flows$/.test(
+					new URL(response.url()).pathname,
+				),
 			{ timeout: 15_000 },
 		)
 		await press(save)
 		const createResponse = await created
-		expect(createResponse.status(), `the flow was not created: ${(await createResponse.text()).slice(0, 300)}`).toBe(201)
+		expect(
+			createResponse.status(),
+			`the flow was not created: ${(await createResponse.text()).slice(0, 300)}`,
+		).toBe(201)
 		flowUuid = String((await createResponse.json())?.id ?? '')
 		expect(flowUuid).toMatch(/^[0-9a-f-]{8,}$/)
 
 		// Saved as drawn: the trigger names the event, register and schema.
 		const stored = await (await admin.get(`${API}/flows/${flowUuid}`)).json()
-		const storedTrigger = (stored.nodes ?? []).find((node: Record<string, unknown>) => node.type === 'openregister.trigger-object')
+		const storedTrigger = (stored.nodes ?? []).find(
+			(node: Record<string, unknown>) =>
+				node.type === 'openregister.trigger-object',
+		)
 		expect(storedTrigger, 'the saved flow has no object trigger').toBeTruthy()
 		expect(storedTrigger.config.event).toBe('object.created')
 		expect(String(storedTrigger.config.register)).toBe(registerId)
@@ -253,14 +312,23 @@ test.describe('a flow built on the canvas', () => {
 		// read-only, and a flow that is switched off runs on nothing.
 		const menu = page.locator('.app-sidebar-header__menu button').first()
 		await press(menu)
-		await press(page.getByRole('menuitem', { name: 'Enable', exact: true }).first())
+		await press(
+			page.getByRole('menuitem', { name: 'Enable', exact: true }).first(),
+		)
 		const updated = page.waitForResponse(
-			(response) => ['PUT', 'PATCH'].includes(response.request().method())
-				&& /\/apps\/openregister\/api\/(v1\/)?flows\//.test(new URL(response.url()).pathname) && response.url().includes(flowUuid),
+			(response) =>
+				['PUT', 'PATCH'].includes(response.request().method())
+				&& /\/apps\/openregister\/api\/(v1\/)?flows\//.test(
+					new URL(response.url()).pathname,
+				)
+				&& response.url().includes(flowUuid),
 			{ timeout: 15_000 },
 		)
 		await press(save)
-		expect((await updated).status(), 'switching the flow on was not saved').toBeLessThan(300)
+		expect(
+			(await updated).status(),
+			'switching the flow on was not saved',
+		).toBeLessThan(300)
 
 		// Publish, which is what makes the version live.
 		const publish = page.locator('[data-testid="flow-publish"]')
@@ -268,12 +336,17 @@ test.describe('a flow built on the canvas', () => {
 			await press(publish.locator('button').first())
 		} else {
 			await press(menu)
-			await press(page.getByRole('menuitem', { name: 'Publish', exact: true }).first())
+			await press(
+				page.getByRole('menuitem', { name: 'Publish', exact: true }).first(),
+			)
 		}
 		const publishDialog = page.locator('[data-testid="flow-publish-dialog"]')
 		await expect(publishDialog).toBeVisible({ timeout: 10_000 })
 		await press(publishDialog.locator('[data-testid="flow-publish-confirm"]'))
-		await expect(page.locator('[data-testid="flow-lifecycle"]')).toHaveText('Published', { timeout: 15_000 })
+		await expect(page.locator('[data-testid="flow-lifecycle"]')).toHaveText(
+			'Published',
+			{ timeout: 15_000 },
+		)
 		const live = await (await admin.get(`${API}/flows/${flowUuid}`)).json()
 		expect(live.enabled, 'the published flow is not switched on').toBe(true)
 
@@ -281,7 +354,10 @@ test.describe('a flow built on the canvas', () => {
 		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
 			data: { onderwerp: `Melding ${RUN}` },
 		})
-		expect(record.ok(), `record create failed: ${await record.text()}`).toBeTruthy()
+		expect(
+			record.ok(),
+			`record create failed: ${await record.text()}`,
+		).toBeTruthy()
 		const body = await record.json()
 		const recordUuid = String(body['@self']?.id ?? body.id ?? body.uuid)
 
@@ -289,14 +365,23 @@ test.describe('a flow built on the canvas', () => {
 		await expect
 			.poll(
 				async () => {
-					const runs = await admin.get(`${API}/flow-runs?flowId=${flowUuid}&limit=25`)
+					const runs = await admin.get(
+						`${API}/flow-runs?flowId=${flowUuid}&limit=25`,
+					)
 					if (runs.ok() === false) {
 						return `HTTP ${runs.status()}`
 					}
-					const rows = ((await runs.json()).results ?? []) as Array<Record<string, unknown>>
-					return rows.map((row) => JSON.stringify(row).includes(recordUuid)).join(',')
+					const rows = ((await runs.json()).results ?? []) as Array<
+						Record<string, unknown>
+					>
+					return rows
+						.map((row) => JSON.stringify(row).includes(recordUuid))
+						.join(',')
 				},
-				{ message: 'no run of the flow names the new record', timeout: 60_000 },
+				{
+					message: 'no run of the flow names the new record',
+					timeout: 60_000,
+				},
 			)
 			.toBe('true')
 	})

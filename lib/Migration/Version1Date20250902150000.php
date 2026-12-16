@@ -61,6 +61,7 @@ class Version1Date20250902150000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper Updated schema or null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -96,6 +97,7 @@ class Version1Date20250902150000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// Note: We'll regenerate facets via an OCC command rather than in migration.
 		// To avoid dependency injection issues during migration.

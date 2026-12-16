@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * RedactionPdfRouteReader::regions.
  *
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RedactionPdfRouteReaderTest extends TestCase {
 

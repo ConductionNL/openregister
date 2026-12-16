@@ -85,6 +85,7 @@ class RateLimiterService implements RateLimiterServiceInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
 	 */
+	#[\Override]
 	public function isOperational(): bool {
 		if ($this->cacheFactory->isAvailable() === true) {
 			return true;
@@ -112,6 +113,7 @@ class RateLimiterService implements RateLimiterServiceInterface {
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
 	 */
+	#[\Override]
 	public function checkFixedWindow(string $bucketKey, int $windowSeconds): ?int {
 		$occupiedAt = $this->cache->get($bucketKey);
 		if ($occupiedAt === null) {
@@ -132,6 +134,7 @@ class RateLimiterService implements RateLimiterServiceInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
 	 */
+	#[\Override]
 	public function markFixedWindow(string $bucketKey, int $windowSeconds): void {
 		$this->cache->set($bucketKey, time(), $windowSeconds);
 	}//end markFixedWindow()

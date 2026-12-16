@@ -61,7 +61,7 @@ class AnonymisationPipelineController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the steps, or 403 for a non-admin.
 	 *
-	 * @psalm-return JSONResponse<200|403, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|403, array, array{}>
 	 *
 	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-content-altering-step-reports-its-state-req-adi-006
 	 */

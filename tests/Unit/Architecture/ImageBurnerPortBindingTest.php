@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
-use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
@@ -40,9 +40,9 @@ final class ImageBurnerPortBindingTest extends TestCase {
 		$this->assertContains(ImageBurnerInterface::class, class_implements(ImageBurner::class));
 	}//end testTheBurnerImplementsTheContract()
 
-	public function testTheContractIsBoundInTheCoreMap(): void {
-		$this->assertSame(ImageBurner::class, CoreServiceBindings::BINDINGS[ImageBurnerInterface::class]);
-	}//end testTheContractIsBoundInTheCoreMap()
+	public function testTheContractIsBoundInTheFilesMap(): void {
+		$this->assertSame(ImageBurner::class, FilesRegistrar::BINDINGS[ImageBurnerInterface::class]);
+	}//end testTheContractIsBoundInTheFilesMap()
 
 	public function testThePdfTypeIsUnchanged(): void {
 		$this->assertSame('application/pdf', ImageBurner::PDF_TYPE);

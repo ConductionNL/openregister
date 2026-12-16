@@ -38,7 +38,7 @@ const STATS = {
 }
 
 /** Every request the stubs answered, as `METHOD pathname?search`. */
-type Recorded = { reads: string[], writes: string[] }
+type Recorded = { reads: string[]; writes: string[] }
 
 /** What a test wants the stubbed endpoints to answer. */
 type Answers = {
@@ -53,14 +53,22 @@ type Answers = {
 }
 
 function json(route: Route, body: unknown) {
-	return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+	return route.fulfill({
+		status: 200,
+		contentType: 'application/json',
+		body: JSON.stringify(body),
+	})
 }
 
 /** A lowest-quality page of `total` objects, `limit` 20, from `offset`. */
 function lowQualityPage(total: number, offset: number) {
 	const items = []
 	for (let i = offset; i < Math.min(offset + 20, total); i++) {
-		items.push({ id: `obj-${String(i + 1).padStart(2, '0')}`, qualityScore: (i + 1) / 100, qualityStatus: 'poor' })
+		items.push({
+			id: `obj-${String(i + 1).padStart(2, '0')}`,
+			qualityScore: (i + 1) / 100,
+			qualityStatus: 'poor',
+		})
 	}
 	return { items, total, limit: 20, offset }
 }
@@ -69,7 +77,12 @@ function lowQualityPage(total: number, offset: number) {
 function duplicatePage(total: number, offset: number) {
 	const items = []
 	for (let i = offset; i < Math.min(offset + 2, total); i++) {
-		items.push({ objectA: `pair-${i + 1}-a`, objectB: `pair-${i + 1}-b`, score: 0.9 - i / 100, matchedOn: ['email', 'lastName'] })
+		items.push({
+			objectA: `pair-${i + 1}-a`,
+			objectB: `pair-${i + 1}-b`,
+			score: 0.9 - i / 100,
+			matchedOn: ['email', 'lastName'],
+		})
 	}
 	return { items, total, limit: 2, offset }
 }
@@ -80,39 +93,68 @@ function duplicatePage(total: number, offset: number) {
  */
 async function stubMdm(page: Page, answers: Answers): Promise<Recorded> {
 	const recorded: Recorded = { reads: [], writes: [] }
-	const base = new RegExp(`^${API.replace(/\//g, '\\/')}/(registers|objects|webhooks)(/|$|\\?)`)
-	await page.route((url) => base.test(url.pathname), async (route) => {
-		const request = route.request()
-		const url = new URL(request.url())
-		const p = url.pathname.slice(API.length)
-		const line = `${request.method()} ${p}${url.search}`
-		if (request.method() !== 'GET') {
-			recorded.writes.push(line)
-			return route.fulfill({ status: 405, body: 'read-only in this test' })
-		}
-		recorded.reads.push(line)
-		const offset = Number(url.searchParams.get('offset') ?? 0)
-		let m: RegExpMatchArray | null
-		if (p === '/registers') return json(route, { results: [REGISTER, OTHER_REGISTER] })
-		if ((m = p.match(/^\/registers\/(\d+)\/schemas$/))) {
-			return json(route, { results: m[1] === String(REGISTER.id) ? [SCHEMA] : [] })
-		}
-		if (p === `/objects/quality/${REGISTER.id}/${SCHEMA.id}/stats`) return json(route, answers.stats ?? { total: 0 })
-		if (p === `/objects/quality/${REGISTER.id}/${SCHEMA.id}`) {
-			return json(route, answers.lowQuality?.(offset) ?? { items: [], total: 0 })
-		}
-		if (p === `/objects/duplicates/${REGISTER.id}/${SCHEMA.id}`) {
-			return json(route, answers.duplicates?.(offset) ?? { items: [], total: 0 })
-		}
-		if (p === `/objects/${REGISTER.id}/${SCHEMA.id}`) return json(route, answers.masterEntities ?? { results: [], total: 0 })
-		if ((m = p.match(new RegExp(`^/objects/${REGISTER.id}/${SCHEMA.id}/([^/]+)$`)))) {
-			return json(route, answers.goldenRecord?.(decodeURIComponent(m[1])) ?? {})
-		}
-		if (p === '/webhooks') return json(route, { results: answers.webhooks ?? [] })
-		if ((m = p.match(/^\/webhooks\/([^/]+)\/logs\/stats$/))) return json(route, answers.webhookStats?.[m[1]] ?? {})
-		if (p === '/webhooks/logs') return json(route, { results: answers.failures ?? [] })
-		return route.continue()
-	})
+	const base = new RegExp(
+		`^${API.replace(/\//g, '\\/')}/(registers|objects|webhooks)(/|$|\\?)`,
+	)
+	await page.route(
+		(url) => base.test(url.pathname),
+		async (route) => {
+			const request = route.request()
+			const url = new URL(request.url())
+			const p = url.pathname.slice(API.length)
+			const line = `${request.method()} ${p}${url.search}`
+			if (request.method() !== 'GET') {
+				recorded.writes.push(line)
+				return route.fulfill({ status: 405, body: 'read-only in this test' })
+			}
+			recorded.reads.push(line)
+			const offset = Number(url.searchParams.get('offset') ?? 0)
+			let m: RegExpMatchArray | null
+			if (p === '/registers')
+				return json(route, { results: [REGISTER, OTHER_REGISTER] })
+			if ((m = p.match(/^\/registers\/(\d+)\/schemas$/))) {
+				return json(route, {
+					results: m[1] === String(REGISTER.id) ? [SCHEMA] : [],
+				})
+			}
+			if (p === `/objects/quality/${REGISTER.id}/${SCHEMA.id}/stats`)
+				return json(route, answers.stats ?? { total: 0 })
+			if (p === `/objects/quality/${REGISTER.id}/${SCHEMA.id}`) {
+				return json(
+					route,
+					answers.lowQuality?.(offset) ?? { items: [], total: 0 },
+				)
+			}
+			if (p === `/objects/duplicates/${REGISTER.id}/${SCHEMA.id}`) {
+				return json(
+					route,
+					answers.duplicates?.(offset) ?? { items: [], total: 0 },
+				)
+			}
+			if (p === `/objects/${REGISTER.id}/${SCHEMA.id}`)
+				return json(
+					route,
+					answers.masterEntities ?? { results: [], total: 0 },
+				)
+			if (
+				(m = p.match(
+					new RegExp(`^/objects/${REGISTER.id}/${SCHEMA.id}/([^/]+)$`),
+				))
+			) {
+				return json(
+					route,
+					answers.goldenRecord?.(decodeURIComponent(m[1])) ?? {},
+				)
+			}
+			if (p === '/webhooks')
+				return json(route, { results: answers.webhooks ?? [] })
+			if ((m = p.match(/^\/webhooks\/([^/]+)\/logs\/stats$/)))
+				return json(route, answers.webhookStats?.[m[1]] ?? {})
+			if (p === '/webhooks/logs')
+				return json(route, { results: answers.failures ?? [] })
+			return route.continue()
+		},
+	)
 	return recorded
 }
 
@@ -128,7 +170,9 @@ function watchErrors(page: Page): string[] {
 
 async function open(page: Page, route: string): Promise<void> {
 	await page.goto(`${APP}${route}`, { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#app-content-vue, .app-content').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.locator('#app-content-vue, .app-content').first()).toBeVisible(
+		{ timeout: 30_000 },
+	)
 }
 
 /** Pick `label` in the NcSelect whose accessible name is `name`. */
@@ -157,24 +201,42 @@ test.describe('mdm-frontend — data quality pages', () => {
 	 * @e2e mdm-frontend::mdm-group-appears-in-the-app-navigation
 	 * @e2e mdm-frontend::each-mdm-route-renders-its-own-view-component
 	 */
-	test('the Data quality group lists the MDM pages and each entry mounts its own page', async ({ page }) => {
+	test('the Data quality group lists the MDM pages and each entry mounts its own page', async ({
+		page,
+	}) => {
 		recorded = await stubMdm(page, {})
 		const errors = watchErrors(page)
 		await open(page, '/')
 
 		const nav = page.locator('.app-navigation').first()
-		const header = nav.getByRole('link', { name: 'Data quality', exact: true }).first()
+		const header = nav
+			.getByRole('link', { name: 'Data quality', exact: true })
+			.first()
 		await expect(header).toBeVisible({ timeout: 15_000 })
 		// The navigation remembers whether a group was open; open it when closed.
-		if (!(await nav.locator('a[href$="/apps/openregister/quality"]').isVisible())) {
+		if (
+			!(await nav.locator('a[href$="/apps/openregister/quality"]').isVisible())
+		) {
 			await header.click()
 		}
 
 		const entries = [
 			{ label: 'Data quality', path: '/quality', heading: 'Data quality' },
-			{ label: 'Duplicate candidates', path: '/duplicates', heading: 'Duplicate candidates' },
-			{ label: 'Master entities', path: '/master-entities', heading: 'Master entities' },
-			{ label: 'Queue / sync health', path: '/queue-health', heading: 'Queue / sync health' },
+			{
+				label: 'Duplicate candidates',
+				path: '/duplicates',
+				heading: 'Duplicate candidates',
+			},
+			{
+				label: 'Master entities',
+				path: '/master-entities',
+				heading: 'Master entities',
+			},
+			{
+				label: 'Queue / sync health',
+				path: '/queue-health',
+				heading: 'Queue / sync health',
+			},
 		]
 		for (const entry of entries) {
 			// The group header carries the first entry's name too, so the entry
@@ -195,8 +257,13 @@ test.describe('mdm-frontend — data quality pages', () => {
 	 * @e2e mdm-frontend::schema-select-is-disabled-until-a-register-is-chosen
 	 * @e2e mdm-frontend::ncselect-carries-an-accessible-label
 	 */
-	test('the schema select stays disabled and nothing is read until a register is chosen', async ({ page }) => {
-		recorded = await stubMdm(page, { stats: STATS, lowQuality: (o) => lowQualityPage(3, o) })
+	test('the schema select stays disabled and nothing is read until a register is chosen', async ({
+		page,
+	}) => {
+		recorded = await stubMdm(page, {
+			stats: STATS,
+			lowQuality: (o) => lowQualityPage(3, o),
+		})
 		await open(page, '/quality')
 
 		const register = page.getByRole('combobox', { name: 'Register' })
@@ -214,13 +281,17 @@ test.describe('mdm-frontend — data quality pages', () => {
 
 		await choose(page, 'Schema', SCHEMA.title)
 		await expect(page.locator('.kpiRow')).toBeVisible()
-		expect(recorded.reads).toContain(`GET /objects/quality/${REGISTER.id}/${SCHEMA.id}/stats`)
+		expect(recorded.reads).toContain(
+			`GET /objects/quality/${REGISTER.id}/${SCHEMA.id}/stats`,
+		)
 	})
 
 	/**
 	 * @e2e mdm-frontend::selection-persists-across-mdm-views
 	 */
-	test('a register and schema chosen on Data quality are still chosen on Duplicate candidates', async ({ page }) => {
+	test('a register and schema chosen on Data quality are still chosen on Duplicate candidates', async ({
+		page,
+	}) => {
 		recorded = await stubMdm(page, {
 			stats: STATS,
 			lowQuality: (o) => lowQualityPage(3, o),
@@ -229,26 +300,45 @@ test.describe('mdm-frontend — data quality pages', () => {
 		await open(page, '/quality')
 		await choose(page, 'Register', REGISTER.title)
 		await choose(page, 'Schema', SCHEMA.title)
-		await expect(page).toHaveURL(new RegExp(`register=${REGISTER.id}&schema=${SCHEMA.id}`))
+		await expect(page).toHaveURL(
+			new RegExp(`register=${REGISTER.id}&schema=${SCHEMA.id}`),
+		)
 
-		await page.locator('.app-navigation a[href$="/apps/openregister/duplicates"]').click()
-		await expect(page.locator('.viewHeader h1')).toHaveText('Duplicate candidates')
-		await expect(page.locator('[data-testid="mdm-register-select"]')).toContainText(REGISTER.title)
-		await expect(page.locator('[data-testid="mdm-schema-select"]')).toContainText(SCHEMA.title)
+		await page
+			.locator('.app-navigation a[href$="/apps/openregister/duplicates"]')
+			.click()
+		await expect(page.locator('.viewHeader h1')).toHaveText(
+			'Duplicate candidates',
+		)
+		await expect(
+			page.locator('[data-testid="mdm-register-select"]'),
+		).toContainText(REGISTER.title)
+		await expect(
+			page.locator('[data-testid="mdm-schema-select"]'),
+		).toContainText(SCHEMA.title)
 		await expect(page.getByTestId('mdm-duplicate-row')).toHaveCount(1)
-		expect(recorded.reads).toContain(`GET /objects/duplicates/${REGISTER.id}/${SCHEMA.id}?limit=20&offset=0`)
+		expect(recorded.reads).toContain(
+			`GET /objects/duplicates/${REGISTER.id}/${SCHEMA.id}?limit=20&offset=0`,
+		)
 	})
 
 	/**
 	 * @e2e mdm-frontend::kpi-cards-and-histogram-reflect-the-stats-envelope
 	 */
-	test('the KPI cards and the histogram show the stats envelope', async ({ page }) => {
-		recorded = await stubMdm(page, { stats: STATS, lowQuality: (o) => lowQualityPage(3, o) })
+	test('the KPI cards and the histogram show the stats envelope', async ({
+		page,
+	}) => {
+		recorded = await stubMdm(page, {
+			stats: STATS,
+			lowQuality: (o) => lowQualityPage(3, o),
+		})
 		await open(page, `/quality${scoped}`)
 
 		const kpis = page.locator('.kpiRow')
 		await expect(kpis.locator('.kpiCard').nth(0)).toContainText('Average score')
-		await expect(kpis.locator('.kpiCard').nth(0).locator('.kpiValue')).toHaveText('0.73')
+		await expect(
+			kpis.locator('.kpiCard').nth(0).locator('.kpiValue'),
+		).toHaveText('0.73')
 		await expect(kpis.locator('.kpiGood .kpiValue')).toHaveText('4')
 		await expect(kpis.locator('.kpiFair .kpiValue')).toHaveText('3')
 		await expect(kpis.locator('.kpiPoor .kpiValue')).toHaveText('2')
@@ -264,7 +354,9 @@ test.describe('mdm-frontend — data quality pages', () => {
 			await expect(fallback.locator('tbody tr').last()).toContainText('11')
 		} else {
 			await expect(bars).toHaveCount(10)
-			const values = await bars.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('val')))
+			const values = await bars.evaluateAll((nodes) =>
+				nodes.map((n) => n.getAttribute('val')),
+			)
 			expect(values).toEqual(STATS.histogram.map(String))
 		}
 	})
@@ -272,8 +364,13 @@ test.describe('mdm-frontend — data quality pages', () => {
 	/**
 	 * @e2e mdm-frontend::lowest-quality-table-lists-scored-objects
 	 */
-	test('the lowest-quality table lists one row per object and pages by limit and offset', async ({ page }) => {
-		recorded = await stubMdm(page, { stats: STATS, lowQuality: (o) => lowQualityPage(25, o) })
+	test('the lowest-quality table lists one row per object and pages by limit and offset', async ({
+		page,
+	}) => {
+		recorded = await stubMdm(page, {
+			stats: STATS,
+			lowQuality: (o) => lowQualityPage(25, o),
+		})
 		await open(page, `/quality${scoped}`)
 
 		const section = page.locator('.lowestQualitySection')
@@ -288,18 +385,26 @@ test.describe('mdm-frontend — data quality pages', () => {
 		await expect(rows).toHaveCount(5)
 		await expect(rows.first()).toContainText('obj-21')
 		await expect(section.getByText('Showing 21-25 of 25')).toBeVisible()
-		expect(recorded.reads).toContain(`GET /objects/quality/${REGISTER.id}/${SCHEMA.id}?limit=20&offset=20`)
+		expect(recorded.reads).toContain(
+			`GET /objects/quality/${REGISTER.id}/${SCHEMA.id}?limit=20&offset=20`,
+		)
 		await expect(section.getByRole('button', { name: 'Next' })).toBeDisabled()
 	})
 
 	/**
 	 * @e2e mdm-frontend::empty-state-on-an-unscored-schema
 	 */
-	test('a schema without scored objects shows the empty state, no zero charts', async ({ page }) => {
-		recorded = await stubMdm(page, { stats: { total: 0, average: null, buckets: {}, histogram: [] } })
+	test('a schema without scored objects shows the empty state, no zero charts', async ({
+		page,
+	}) => {
+		recorded = await stubMdm(page, {
+			stats: { total: 0, average: null, buckets: {}, histogram: [] },
+		})
 		await open(page, `/quality${scoped}`)
 
-		await expect(page.getByText('No scored objects for this schema')).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.getByText('No scored objects for this schema'),
+		).toBeVisible({ timeout: 15_000 })
 		await expect(page.locator('.kpiRow')).toHaveCount(0)
 		await expect(page.locator('.histogramSection')).toHaveCount(0)
 	})
@@ -308,7 +413,9 @@ test.describe('mdm-frontend — data quality pages', () => {
 	 * @e2e mdm-frontend::candidate-pairs-render-with-score-and-matched-attributes
 	 * @e2e mdm-frontend::pagination-follows-the-endpoint-envelope
 	 */
-	test('duplicate pairs show both objects, the score and the matched attributes, and page by offset', async ({ page }) => {
+	test('duplicate pairs show both objects, the score and the matched attributes, and page by offset', async ({
+		page,
+	}) => {
 		recorded = await stubMdm(page, { duplicates: (o) => duplicatePage(3, o) })
 		await open(page, `/duplicates${scoped}`)
 
@@ -325,7 +432,9 @@ test.describe('mdm-frontend — data quality pages', () => {
 		await expect(rows).toHaveCount(1)
 		await expect(rows.first().locator('td').nth(0)).toHaveText('pair-3-a')
 		await expect(page.getByText('Showing 3-3 of 3')).toBeVisible()
-		expect(recorded.reads).toContain(`GET /objects/duplicates/${REGISTER.id}/${SCHEMA.id}?limit=2&offset=2`)
+		expect(recorded.reads).toContain(
+			`GET /objects/duplicates/${REGISTER.id}/${SCHEMA.id}?limit=2&offset=2`,
+		)
 
 		await page.getByRole('button', { name: 'Previous' }).click()
 		await expect(rows.first().locator('td').nth(0)).toHaveText('pair-1-a')
@@ -336,22 +445,37 @@ test.describe('mdm-frontend — data quality pages', () => {
 	 * @e2e mdm-frontend::golden-record-detail-shows-attribute-provenance
 	 * @e2e mdm-frontend::missing-provenance-degrades-gracefully
 	 */
-	test('master entities show their quality columns and open a golden record with its provenance', async ({ page }) => {
+	test('master entities show their quality columns and open a golden record with its provenance', async ({
+		page,
+	}) => {
 		const entities = [
-			{ id: 'person-with-provenance', qualityScore: 0.42, qualityStatus: 'fair' },
-			{ id: 'person-without-provenance', qualityScore: 0.91, qualityStatus: 'good' },
+			{
+				id: 'person-with-provenance',
+				qualityScore: 0.42,
+				qualityStatus: 'fair',
+			},
+			{
+				id: 'person-without-provenance',
+				qualityScore: 0.91,
+				qualityStatus: 'good',
+			},
 		]
 		recorded = await stubMdm(page, {
 			masterEntities: { results: entities, total: 2 },
-			goldenRecord: (id) => id === entities[0].id
-				? {
-					...entities[0],
-					attributeProvenance: {
-						email: { source: 'crm', confidence: 0.97, timestamp: '2026-12-01T10:00:00Z' },
-						lastName: 'hr-system',
-					},
-				}
-				: { ...entities[1] },
+			goldenRecord: (id) =>
+				id === entities[0].id
+					? {
+							...entities[0],
+							attributeProvenance: {
+								email: {
+									source: 'crm',
+									confidence: 0.97,
+									timestamp: '2026-12-01T10:00:00Z',
+								},
+								lastName: 'hr-system',
+							},
+						}
+					: { ...entities[1] },
 		})
 		await open(page, `/master-entities${scoped}`)
 
@@ -376,10 +500,14 @@ test.describe('mdm-frontend — data quality pages', () => {
 		const emailRow = provenance.locator('tbody tr', { hasText: 'email' })
 		await expect(emailRow).toContainText('crm')
 		await expect(emailRow).toContainText('0.97')
-		await expect(provenance.locator('tbody tr', { hasText: 'lastName' })).toContainText('hr-system')
+		await expect(
+			provenance.locator('tbody tr', { hasText: 'lastName' }),
+		).toContainText('hr-system')
 
 		await rows.nth(1).getByTestId('mdm-view-golden-record').click()
-		await expect(panel.locator('.goldenRecordMeta')).toContainText('person-without-provenance')
+		await expect(panel.locator('.goldenRecordMeta')).toContainText(
+			'person-without-provenance',
+		)
 		await expect(panel.getByText('No golden-record provenance')).toBeVisible()
 		await expect(panel.getByTestId('provenance-table')).toHaveCount(0)
 	})
@@ -388,7 +516,9 @@ test.describe('mdm-frontend — data quality pages', () => {
 	 * @e2e mdm-frontend::per-webhook-health-counts-render
 	 * @e2e mdm-frontend::recent-failures-are-listed
 	 */
-	test('queue health shows delivered, failed and pending counts per webhook and the recent failures', async ({ page }) => {
+	test('queue health shows delivered, failed and pending counts per webhook and the recent failures', async ({
+		page,
+	}) => {
 		recorded = await stubMdm(page, {
 			webhooks: [
 				{ id: 'w1', name: 'CRM sync', url: 'https://crm.example.test/hook' },
@@ -399,15 +529,32 @@ test.describe('mdm-frontend — data quality pages', () => {
 				w2: { successful: 7, failed: 0, pendingRetries: 0 },
 			},
 			failures: [
-				{ id: 81, webhook: 'CRM sync', eventClass: 'ObjectCreatedEvent', statusCode: 503, errorMessage: 'Service unavailable', created: '2026-12-06 09:00' },
+				{
+					id: 81,
+					webhook: 'CRM sync',
+					eventClass: 'ObjectCreatedEvent',
+					statusCode: 503,
+					errorMessage: 'Service unavailable',
+					created: '2026-12-06 09:00',
+				},
 			],
 		})
 		await open(page, '/queue-health')
 
 		const health = page.locator('.webhookHealthSection tbody tr')
 		await expect(health).toHaveCount(2, { timeout: 15_000 })
-		await expect(health.nth(0).locator('td')).toHaveText(['CRM sync', '12', '3', '1'])
-		await expect(health.nth(1).locator('td')).toHaveText(['https://archive.example.test/hook', '7', '0', '0'])
+		await expect(health.nth(0).locator('td')).toHaveText([
+			'CRM sync',
+			'12',
+			'3',
+			'1',
+		])
+		await expect(health.nth(1).locator('td')).toHaveText([
+			'https://archive.example.test/hook',
+			'7',
+			'0',
+			'0',
+		])
 
 		const failures = page.locator('.recentFailuresSection tbody tr')
 		await expect(failures).toHaveCount(1)
@@ -420,13 +567,19 @@ test.describe('mdm-frontend — data quality pages', () => {
 	/**
 	 * @e2e mdm-frontend::empty-state-when-no-webhooks-are-configured
 	 */
-	test('queue health without webhooks shows the empty state, no zeroed table', async ({ page }) => {
+	test('queue health without webhooks shows the empty state, no zeroed table', async ({
+		page,
+	}) => {
 		recorded = await stubMdm(page, { webhooks: [] })
 		await open(page, '/queue-health')
 
-		await expect(page.getByText('No webhooks configured')).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByText('No webhooks configured')).toBeVisible({
+			timeout: 15_000,
+		})
 		await expect(page.locator('.webhookHealthSection')).toHaveCount(0)
 		// With no webhooks nothing more is asked.
-		expect(recorded.reads.filter((r) => r.startsWith('GET /webhooks/'))).toEqual([])
+		expect(recorded.reads.filter((r) => r.startsWith('GET /webhooks/'))).toEqual(
+			[],
+		)
 	})
 })

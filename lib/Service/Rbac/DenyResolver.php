@@ -115,6 +115,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function denyBlock(?array $authorization): array {
 		if (is_array($authorization) === false) {
 			return [];
@@ -142,6 +143,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function declaresAnyDeny(?array $authorization): bool {
 		foreach ($this->denyBlock(authorization: $authorization) as $entries) {
 			if (is_array($entries) === true && $entries !== []) {
@@ -162,6 +164,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function entriesFor(?array $authorization, string $action): array {
 		$entries = ($this->denyBlock(authorization: $authorization)[$action] ?? null);
 		if (is_array($entries) === false) {
@@ -188,6 +191,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function mergeDeny(?array $baseline, ?array $override): array {
 		$merged = [];
 
@@ -271,6 +275,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function principalsFor(?string $userId, array $userGroups): array {
 		$principals = array_merge(
 			[self::PRINCIPAL_PUBLIC],
@@ -326,6 +331,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function entryNames(mixed $entry, array $principals): ?string {
 		return $this->matcher->entryNames(entry: $entry, principals: $principals);
 	}//end entryNames()
@@ -365,6 +371,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function unconditionalDenial(?array $authorization, DenyQuestion $question): ?array {
 		$denials = $this->matchingDenials(authorization: $authorization, question: $question);
 
@@ -383,6 +390,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function conditionalDenials(?array $authorization, DenyQuestion $question): array {
 		$denials = $this->matchingDenials(authorization: $authorization, question: $question);
 
@@ -417,6 +425,7 @@ class DenyResolver implements DenyResolverInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function notDeniedRowSql(DenyRowTest $test, array $principals): string {
 		if ($principals === []) {
 			return '1 = 1';

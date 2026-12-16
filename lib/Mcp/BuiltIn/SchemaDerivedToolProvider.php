@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Mcp\BuiltIn;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -58,10 +58,10 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Capability\ToolReachLevels;
 use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
+use stdClass;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use stdClass;
 
 /**
  * SchemaDerivedToolProvider
@@ -173,9 +173,9 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	/**
 	 * Immutable hash-chained audit-trail writer.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var ToolCallAuditInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly ToolCallAuditInterface $auditTrailMapper;
 
 	/**
 	 * PSR logger.
@@ -219,6 +219,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 *   getAppId() returning that owning app id so every emitted tool id keeps the
 	 *   IMcpToolProvider ABI's "id prefix == getAppId()" invariant)
 	 */
+	#[\Override]
 	public function getAppId(): string {
 		return $this->appId;
 	}//end getAppId()
@@ -239,6 +240,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DERIVED-001 — SchemaDerivedToolProvider emits declarative CRUD tools)
 	 */
+	#[\Override]
 	public function getTools(): array {
 		$descriptors = [];
 
@@ -426,6 +428,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-DERIVED-006 — Every invocation is audited)
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$resolved = $this->resolveEntry(toolId: $toolId);
 		if ($resolved === null) {
@@ -714,7 +717,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * REST PATCH route does; writing the arguments alone would replace the
 	 * object and fail on every required property the call left out.
 	 *
-	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`; the rest is the properties to change.
+	 * @param DerivedToolCall $call The target schema, its register and the tool arguments; arguments: must contain `id`;
+	 *                              the rest is the properties to change.
 	 *
 	 * @return array<string, mixed> Serialized updated object.
 	 *
@@ -927,16 +931,11 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @return array<string, mixed>
 	 */
 	private function searchInputSchema(DerivedToolDefinition $tool): array {
-		// An empty `properties` must serialise as `{}`, not `[]`: clients reject a tool
-		// whose schema carries a JSON array there (#4479).
-		$properties = $this->filterProperties(properties: $tool->schema->getProperties(), verbConfig: $tool->verbConfig);
-		if ($properties === []) {
-			$properties = new stdClass();
-		}
-
 		$filters = [
 			'type' => 'object',
-			'properties' => $properties,
+			'properties' => $this->propertyMap(
+				properties: $this->filterProperties(properties: $tool->schema->getProperties(), verbConfig: $tool->verbConfig)
+			),
 			'additionalProperties' => false,
 		];
 
@@ -945,6 +944,24 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 			'properties' => array_merge(['filters' => $filters], $this->pagingInputProperties()),
 		];
 	}//end searchInputSchema()
+
+	/**
+	 * A JSON Schema `properties` map that serialises as a JSON object even when empty.
+	 *
+	 * PHP's json_encode turns an empty array into `[]`, and strict MCP clients
+	 * reject a whole `tools/list` when any `properties` is an array (#4479).
+	 *
+	 * @param array<string, mixed> $properties The property map.
+	 *
+	 * @return array<string, mixed>|stdClass The map, or an empty object when it has no entries.
+	 */
+	private function propertyMap(array $properties): array|stdClass {
+		if ($properties === []) {
+			return new stdClass();
+		}
+
+		return $properties;
+	}//end propertyMap()
 
 	/**
 	 * The `page`, `pageSize` and `fields` input properties of the `search` verb.
@@ -976,7 +993,7 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	private function createInputSchema(DerivedToolDefinition $tool): array {
 		return [
 			'type' => 'object',
-			'properties' => $this->jsonSchemaSafeMap(properties: $tool->schema->getProperties()),
+			'properties' => $this->propertyMap(properties: $this->jsonSchemaSafeMap(properties: $tool->schema->getProperties())),
 			'required' => ($tool->schema->getRequired()),
 		];
 	}//end createInputSchema()

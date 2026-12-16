@@ -89,6 +89,7 @@ class PropertySemanticReferenceValidator {
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
 	 *   (Requirement: A property can reference a semantic type)
 	 */
+	#[\Override]
 	public function validate(array $property, ?string $propertyName = null): void {
 		$value = ($property['referenceSemanticType'] ?? null);
 		if ($value === null) {

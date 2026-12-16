@@ -56,7 +56,7 @@ class ObjectRoutesServedByTheirAreaTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The routes.
 	 */
 	private function routes(): array {
-		$declared = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: require dirname(__DIR__, 3) . '/appinfo/routes.php');
+		$declared = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 
 		return ($declared['routes'] ?? []);
 	}//end routes()

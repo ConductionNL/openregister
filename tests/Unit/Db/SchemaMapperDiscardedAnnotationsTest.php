@@ -223,6 +223,7 @@ use ReflectionMethod;
  * @spec openspec/specs/annotation-validation-surfacing/spec.md
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SchemaMapperDiscardedAnnotationsTest extends TestCase {
 

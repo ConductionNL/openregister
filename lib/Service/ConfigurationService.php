@@ -34,9 +34,11 @@ use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Configuration\AppImport;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
+use OCA\OpenRegister\Service\Configuration\ConfigurationFileImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
@@ -254,6 +256,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: peer-app presence probe (installed-apps check + container resolve), no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function hasOpenConnector(): bool {
 		// Both halves resolve through FleetAppId: the app is `integriq` with
 		// namespace OCA\Integriq on development and `openconnector` with
@@ -299,6 +302,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function exportConfig(array|Configuration|Register $input = [], bool $includeObjects = false): array {
 		// Delegate to ExportHandler for the actual export logic.
 		$openConnectorService = null;
@@ -329,6 +333,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function getUploadedJson(array $data, ?array $uploadedFiles): array|JSONResponse {
 		// Delegate to UploadHandler for processing uploaded JSON data.
 		return $this->uploadHandler->getUploadedJson(
@@ -346,7 +351,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return JSONResponse|array
 	 *
-	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array{}>|array
 	 */
 
 	/**
@@ -402,6 +407,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-28
 	 */
+	#[\Override]
 	public function importFromJson(
 		array $data,
 		?Configuration $configuration = null,
@@ -476,8 +482,11 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function importFromFilePath(string $appId, string $filePath, string $version, bool $force = false): array {
-		return $this->getImportHandler()->importFromFilePath(appId: $appId, filePath: $filePath, version: $version, force: $force);
+		return $this->getImportHandler()->importFile(
+			import: new ConfigurationFileImport(appId: $appId, filePath: $filePath, version: $version, force: $force)
+		);
 	}//end importFromFilePath()
 
 	/**
@@ -516,6 +525,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
 	 * design.
 	 */
+	#[\Override]
 	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array {
 		// App config imports are code-initiated (the data is the app's own
 		// shipped register config) but frequently run without a user session:
@@ -524,7 +534,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		// the CLI cron path instead of denying them as anonymous every boot.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return SystemOperationContext::run(
-			fn (): array => $this->getImportHandler()->importFromApp(appId: $appId, data: $data, version: $version, force: $force)
+			fn (): array => $this->getImportHandler()->importApp(
+				import: new AppImport(appId: $appId, data: $data, version: $version, force: $force)
+			)
 		);
 	}//end importFromApp()
 
@@ -541,6 +553,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-must-be-able-to-remove-the-objects-its-recorded-imports-created
 	 */
+	#[\Override]
 	public function listImportJobs(string $appId): array {
 		return $this->getImportJobRecorder()->jobs(appId: $appId);
 	}//end listImportJobs()
@@ -567,6 +580,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-must-be-able-to-remove-the-objects-its-recorded-imports-created
 	 */
+	#[\Override]
 	public function softDeleteAppImports(string $appId): array {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return SystemOperationContext::run(
@@ -637,6 +651,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
+	#[\Override]
 	public function checkRemoteVersion(Configuration $configuration): ?string {
 		$sourceUrl = $this->remoteSourceUrl(configuration: $configuration);
 		if ($sourceUrl === null) {
@@ -667,7 +682,10 @@ class ConfigurationService implements ConfigurationServiceInterface {
 			);
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(message: '[ConfigurationService] Unexpected error checking remote version: ' . $e->getMessage(), context: $this->logContext());
+			$this->logger->error(
+				message: '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage(),
+				context: $this->logContext()
+			);
 			return null;
 		}//end try
 	}//end checkVersionAt()
@@ -722,13 +740,19 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	private function remoteSourceUrl(Configuration $configuration): ?string {
 		if ($configuration->isRemoteSource() === false) {
-			$this->logger->info(message: '[ConfigurationService] Configuration is not from a remote source, skipping version check', context: $this->logContext());
+			$this->logger->info(
+				message: '[ConfigurationService] Configuration is not from a remote source, skipping version check',
+				context: $this->logContext()
+			);
 			return null;
 		}
 
 		$sourceUrl = $configuration->getSourceUrl();
 		if (empty($sourceUrl) === true) {
-			$this->logger->warning(message: '[ConfigurationService] Configuration has no source URL, cannot check remote version', context: $this->logContext());
+			$this->logger->warning(
+				message: '[ConfigurationService] Configuration has no source URL, cannot check remote version',
+				context: $this->logContext()
+			);
 			return null;
 		}
 
@@ -807,6 +831,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
+	#[\Override]
 	public function compareVersions(Configuration $configuration): array {
 		$localVersion = $configuration->getLocalVersion();
 		$remoteVersion = $configuration->getRemoteVersion();
@@ -861,10 +886,11 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @throws GuzzleException If HTTP request fails.
 	 *
-	 * @psalm-return JSONResponse<400|500, array{error: string, 'Content-Type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400|500, array{error: string, 'Content-Type'?: string}, array{}>|array
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function fetchRemoteConfiguration(Configuration $configuration): array|JSONResponse {
 		return $this->getFetchHandler()->fetchRemoteConfiguration($configuration);
 	}//end fetchRemoteConfiguration()
@@ -885,6 +911,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function previewConfigurationChanges(Configuration $configuration): array|JSONResponse {
 		return $this->previewHandler->previewConfigurationChanges($configuration);
 	}//end previewConfigurationChanges()
@@ -901,6 +928,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
+	#[\Override]
 	public function getConfiguredAppVersion(string $appId): ?string {
 		try {
 			return ($this->versionFromConfiguration(appId: $appId) ?? $this->legacyConfiguredVersion(appId: $appId));
@@ -969,6 +997,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
+	#[\Override]
 	public function setConfiguredAppVersion(string $appId, string $version): void {
 		try {
 			$this->storeConfiguredAppVersion(appId: $appId, version: $version);
@@ -1017,6 +1046,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: thin delegation to GitHubHandler::searchConfigurations, no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function searchGitHub(string $search = '', int $page = 1, int $perPage = 30): array {
 		return $this->githubHandler->searchConfigurations(search: $search, page: new RepositorySearchPage(page: $page, perPage: $perPage));
 	}//end searchGitHub()
@@ -1036,6 +1066,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: thin delegation to GitLabHandler::searchConfigurations, no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function searchGitLab(string $search = '', int $page = 1, int $perPage = 30): array {
 		return $this->gitlabHandler->searchConfigurations(search: $search, page: $page, perPage: $perPage);
 	}//end searchGitLab()
@@ -1045,6 +1076,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return GitHubHandler The GitHub handler
 	 */
+	#[\Override]
 	public function getGitHubHandler(): GitHubHandler {
 		return $this->githubHandler;
 	}//end getGitHubHandler()
@@ -1054,6 +1086,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return GitLabHandler The GitLab handler
 	 */
+	#[\Override]
 	public function getGitLabHandler(): GitLabHandler {
 		return $this->gitlabHandler;
 	}//end getGitLabHandler()
@@ -1063,6 +1096,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return CacheHandler The cache handler
 	 */
+	#[\Override]
 	public function getCacheHandler(): CacheHandler {
 		return $this->cacheHandler;
 	}//end getCacheHandler()
@@ -1092,6 +1126,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ImportSelection is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function importConfigurationWithSelection(Configuration $configuration, array $selection): array {
 		$remoteData = $this->fetchRemoteDocument(configuration: $configuration);
 		$whole = ImportSelection::isEmpty(selection: $selection);

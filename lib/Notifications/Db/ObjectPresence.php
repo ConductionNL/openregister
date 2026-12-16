@@ -96,6 +96,7 @@ class ObjectPresence extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'user' => $this->userId,

@@ -41,7 +41,7 @@ use Doctrine\DBAL\Platforms\SQLitePlatform;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
@@ -118,8 +118,8 @@ class DbalObjectSourceProviderWriteGoldenTest extends TestCase {
 	 */
 	private function provider(?DbalConnectionFactory $factory = null): DbalObjectSourceProvider {
 		$source       = $this->source();
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		if ($factory === null) {
 			$store = new class implements CredentialStore {
@@ -136,7 +136,7 @@ class DbalObjectSourceProviderWriteGoldenTest extends TestCase {
 			$factory = new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger());
 		}
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
+		return new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
 	}//end provider()
 
 	/**

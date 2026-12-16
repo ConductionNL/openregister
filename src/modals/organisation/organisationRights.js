@@ -60,7 +60,8 @@ export const SPECIAL_RIGHTS = [
 		right: 'grant_manage',
 		inputLabel: 'Selected Special Rights Grant Manage',
 		allowsEveryone: false,
-		description: () => t('openregister', 'Manage the grants on records the group does not own'),
+		description: () =>
+			t('openregister', 'Manage the grants on records the group does not own'),
 	},
 ]
 
@@ -106,6 +107,39 @@ export function mergeEntries(narrowed, groupIds) {
 }
 
 /**
+ * The group of a narrowed entry as text, empty when it names none.
+ *
+ * @param {{group?: string}} entry The entry
+ * @return {string} The group
+ */
+function narrowedGroup(entry) {
+	return String(entry?.group ?? '')
+}
+
+/**
+ * The register a narrowed entry is limited to, null when it names none.
+ *
+ * @param {{register?: string}} entry The entry
+ * @return {string|null} The register
+ */
+function narrowedRegister(entry) {
+	const register = entry?.register
+	return typeof register === 'string' && register !== '' ? register : null
+}
+
+/**
+ * The schemas a narrowed entry is limited to as one comma-separated line,
+ * null when it names none.
+ *
+ * @param {{schemas?: Array<string>}} entry The entry
+ * @return {string|null} The schemas
+ */
+function narrowedSchemas(entry) {
+	const schemas = entry?.schemas
+	return Array.isArray(schemas) && schemas.length > 0 ? schemas.join(', ') : null
+}
+
+/**
  * A narrowed entry in words: the group, and the register and schemas it is
  * limited to.
  *
@@ -114,15 +148,22 @@ export function mergeEntries(narrowed, groupIds) {
  * @spec openspec/specs/object-ownership/spec.md
  */
 export function narrowedEntryLabel(entry) {
-	const group = String(entry?.group ?? '')
-	const register = typeof entry?.register === 'string' && entry.register !== '' ? entry.register : null
-	const schemas = Array.isArray(entry?.schemas) && entry.schemas.length > 0 ? entry.schemas.join(', ') : null
+	const group = narrowedGroup(entry)
+	const register = narrowedRegister(entry)
+	const schemas = narrowedSchemas(entry)
 
 	if (register !== null && schemas !== null) {
-		return t('openregister', '{group}, only for {schemas} in register {register}', { group, schemas, register })
+		return t(
+			'openregister',
+			'{group}, only for {schemas} in register {register}',
+			{ group, schemas, register },
+		)
 	}
 	if (register !== null) {
-		return t('openregister', '{group}, only in register {register}', { group, register })
+		return t('openregister', '{group}, only in register {register}', {
+			group,
+			register,
+		})
 	}
 	if (schemas !== null) {
 		return t('openregister', '{group}, only for {schemas}', { group, schemas })

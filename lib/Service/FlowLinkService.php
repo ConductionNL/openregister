@@ -92,6 +92,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isFlowAvailable(): bool {
 		return $this->platform->appManager->isInstalled(self::REQUIRED_APP);
 	}//end isFlowAvailable()
@@ -106,6 +107,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function isCurrentUserAdmin(): bool {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
@@ -130,6 +132,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkOperation(LinkTarget $target, int $operationId): FlowLink {
 		$user  = $this->requireLinkingAdmin();
 		$onRow = $this->requireUnlinkedOperation(objectUuid: $target->objectUuid, operationId: $operationId);
@@ -238,6 +241,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkOperation(string $objectUuid, int $operationId): void {
 		if ($this->isCurrentUserAdmin() === false) {
 			throw new Exception('Only administrators can unlink Flow operations', 403);
@@ -264,6 +268,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedOperations(string $objectUuid): array {
 		$links = $this->platform->flowLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isFlowAvailable();
@@ -314,6 +319,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailableOperations(?string $search = null): array {
 		if ($this->isCurrentUserAdmin() === false) {
 			return [];

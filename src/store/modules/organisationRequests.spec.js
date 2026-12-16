@@ -36,7 +36,11 @@ function mockFetch(routes = {}) {
 			return r
 		}
 		if (key === `GET ${BASE}`) {
-			return reply({ total: 1, active: { uuid: 'a', name: 'A' }, results: [{ uuid: 'a', name: 'A' }] })
+			return reply({
+				total: 1,
+				active: { uuid: 'a', name: 'A' },
+				results: [{ uuid: 'a', name: 'A' }],
+			})
 		}
 		throw new Error(`unexpected ${key}`)
 	})
@@ -86,7 +90,9 @@ describe('organisation store requests', () => {
 		expect(await shared).toBe(await first)
 
 		const fresh = store.refreshOrganisationList()
-		const sharedWithFresh = store.refreshOrganisationList({ shareInFlight: true })
+		const sharedWithFresh = store.refreshOrganisationList({
+			shareInFlight: true,
+		})
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 		expect(await sharedWithFresh).toBe(await fresh)
 
@@ -98,15 +104,24 @@ describe('organisation store requests', () => {
 		const fetchMock = mockFetch({ [`GET ${BASE}`]: new Error('down') })
 		const store = useOrganisationStore()
 		await expect(store.refreshOrganisationList()).rejects.toThrow('down')
-		await expect(store.refreshOrganisationList({ shareInFlight: true })).rejects.toThrow('down')
+		await expect(
+			store.refreshOrganisationList({ shareInFlight: true }),
+		).rejects.toThrow('down')
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 	})
 
 	it('getActiveOrganisation stores the active organisation it receives', async () => {
-		const fetchMock = mockFetch({ [`GET ${BASE}/active`]: reply({ activeOrganisation: { uuid: 'act', name: 'Act' } }) })
+		const fetchMock = mockFetch({
+			[`GET ${BASE}/active`]: reply({
+				activeOrganisation: { uuid: 'act', name: 'Act' },
+			}),
+		})
 		const store = useOrganisationStore()
 		const result = await store.getActiveOrganisation()
-		expect(fetchMock).toHaveBeenCalledWith(`${BASE}/active`, { method: 'GET', headers: { requesttoken: 'test-request-token' } })
+		expect(fetchMock).toHaveBeenCalledWith(`${BASE}/active`, {
+			method: 'GET',
+			headers: { requesttoken: 'test-request-token' },
+		})
 		expect(result.uuid).toBe('act')
 		expect(store.activeOrganisation).toBeInstanceOf(Organisation)
 		expect(store.activeOrganisation.uuid).toBe('act')
@@ -121,11 +136,15 @@ describe('organisation store requests', () => {
 
 	it('getActiveOrganisation rethrows a network failure', async () => {
 		mockFetch({ [`GET ${BASE}/active`]: new Error('down') })
-		await expect(useOrganisationStore().getActiveOrganisation()).rejects.toThrow('down')
+		await expect(useOrganisationStore().getActiveOrganisation()).rejects.toThrow(
+			'down',
+		)
 	})
 
 	it('getOrganisation sets the item only when asked', async () => {
-		mockFetch({ [`GET ${BASE}/u1`]: reply({ organisation: { uuid: 'u1', name: 'One' } }) })
+		mockFetch({
+			[`GET ${BASE}/u1`]: reply({ organisation: { uuid: 'u1', name: 'One' } }),
+		})
 		const store = useOrganisationStore()
 		const plain = await store.getOrganisation('u1')
 		expect(plain.name).toBe('One')
@@ -136,19 +155,30 @@ describe('organisation store requests', () => {
 
 	it('getOrganisation returns the raw body without an organisation key', async () => {
 		mockFetch({ [`GET ${BASE}/u2`]: reply({ error: 'nope' }) })
-		expect(await useOrganisationStore().getOrganisation('u2')).toEqual({ error: 'nope' })
+		expect(await useOrganisationStore().getOrganisation('u2')).toEqual({
+			error: 'nope',
+		})
 	})
 
 	it('getOrganisation rethrows a failure', async () => {
 		mockFetch({ [`GET ${BASE}/u3`]: new Error('boom') })
-		await expect(useOrganisationStore().getOrganisation('u3')).rejects.toThrow('boom')
+		await expect(useOrganisationStore().getOrganisation('u3')).rejects.toThrow(
+			'boom',
+		)
 	})
 
 	it('setActiveOrganisationById posts, stores the answer and refreshes the list', async () => {
-		const fetchMock = mockFetch({ [`POST ${BASE}/u1/set-active`]: reply({ activeOrganisation: { uuid: 'u1', name: 'One' } }) })
+		const fetchMock = mockFetch({
+			[`POST ${BASE}/u1/set-active`]: reply({
+				activeOrganisation: { uuid: 'u1', name: 'One' },
+			}),
+		})
 		const store = useOrganisationStore()
 		const { data } = await store.setActiveOrganisationById('u1')
-		expect(fetchMock).toHaveBeenNthCalledWith(1, `${BASE}/u1/set-active`, { method: 'POST', headers: { requesttoken: 'test-request-token' } })
+		expect(fetchMock).toHaveBeenNthCalledWith(1, `${BASE}/u1/set-active`, {
+			method: 'POST',
+			headers: { requesttoken: 'test-request-token' },
+		})
 		expect(fetchMock).toHaveBeenNthCalledWith(2, BASE, { method: 'GET' })
 		expect(data.activeOrganisation.uuid).toBe('u1')
 		expect(store.activeOrganisation.uuid).toBe('u1')
@@ -163,8 +193,11 @@ describe('organisation store requests', () => {
 
 	it('setActiveOrganisationById refuses a non-ok answer', async () => {
 		mockFetch({ [`POST ${BASE}/u1/set-active`]: reply({}, 403) })
-		await expect(useOrganisationStore().setActiveOrganisationById('u1'))
-			.rejects.toThrow('Failed to set active organisation: HTTP error! status: 403')
+		await expect(
+			useOrganisationStore().setActiveOrganisationById('u1'),
+		).rejects.toThrow(
+			'Failed to set active organisation: HTTP error! status: 403',
+		)
 	})
 
 	it('joinOrganisation sends the user id when given', async () => {
@@ -172,7 +205,10 @@ describe('organisation store requests', () => {
 		const { data } = await useOrganisationStore().joinOrganisation('u1', 'alice')
 		expect(fetchMock.mock.calls[0][1]).toEqual({
 			method: 'POST',
-			headers: { 'Content-Type': 'application/json', requesttoken: 'test-request-token' },
+			headers: {
+				'Content-Type': 'application/json',
+				requesttoken: 'test-request-token',
+			},
 			body: JSON.stringify({ userId: 'alice' }),
 		})
 		expect(data).toEqual({ ok: 1 })
@@ -187,81 +223,125 @@ describe('organisation store requests', () => {
 
 	it('joinOrganisation refuses a non-ok answer', async () => {
 		mockFetch({ [`POST ${BASE}/u1/join`]: reply({}, 409) })
-		await expect(useOrganisationStore().joinOrganisation('u1'))
-			.rejects.toThrow('Failed to join organisation: HTTP error! status: 409')
+		await expect(useOrganisationStore().joinOrganisation('u1')).rejects.toThrow(
+			'Failed to join organisation: HTTP error! status: 409',
+		)
 	})
 
 	it('leaveOrganisation refreshes the list and the active organisation', async () => {
 		const fetchMock = mockFetch({
 			[`POST ${BASE}/u1/leave`]: reply({ left: true }),
-			[`GET ${BASE}/active`]: reply({ activeOrganisation: { uuid: 'b', name: 'B' } }),
+			[`GET ${BASE}/active`]: reply({
+				activeOrganisation: { uuid: 'b', name: 'B' },
+			}),
 		})
 		const store = useOrganisationStore()
 		const { data } = await store.leaveOrganisation('u1')
 		expect(data).toEqual({ left: true })
-		expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([`${BASE}/u1/leave`, BASE, `${BASE}/active`])
+		expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
+			`${BASE}/u1/leave`,
+			BASE,
+			`${BASE}/active`,
+		])
 		expect(store.activeOrganisation.uuid).toBe('b')
 	})
 
 	it('leaveOrganisation refuses a non-ok answer', async () => {
 		mockFetch({ [`POST ${BASE}/u1/leave`]: reply({}, 500) })
-		await expect(useOrganisationStore().leaveOrganisation('u1'))
-			.rejects.toThrow('Failed to leave organisation: HTTP error! status: 500')
+		await expect(useOrganisationStore().leaveOrganisation('u1')).rejects.toThrow(
+			'Failed to leave organisation: HTTP error! status: 500',
+		)
 	})
 
 	it('deleteOrganisation refuses without a uuid', async () => {
 		const fetchMock = mockFetch()
-		await expect(useOrganisationStore().deleteOrganisation({ id: 4 })).rejects.toThrow('No organisation UUID to delete')
+		await expect(
+			useOrganisationStore().deleteOrganisation({ id: 4 }),
+		).rejects.toThrow('No organisation UUID to delete')
 		expect(fetchMock).not.toHaveBeenCalled()
 	})
 
 	it('deleteOrganisation sends a DELETE for the uuid', async () => {
 		const res = reply({})
 		const fetchMock = mockFetch({ [`DELETE ${BASE}/u9`]: res })
-		const { response } = await useOrganisationStore().deleteOrganisation({ uuid: 'u9' })
+		const { response } = await useOrganisationStore().deleteOrganisation({
+			uuid: 'u9',
+		})
 		expect(response).toBe(res)
-		expect(fetchMock).toHaveBeenCalledWith(`${BASE}/u9`, { method: 'DELETE', headers: { requesttoken: 'test-request-token' } })
+		expect(fetchMock).toHaveBeenCalledWith(`${BASE}/u9`, {
+			method: 'DELETE',
+			headers: { requesttoken: 'test-request-token' },
+		})
 		expect(fetchMock).toHaveBeenCalledWith(BASE, { method: 'GET' })
 	})
 
 	it('createOrganisation posts the data and stores the saved organisation', async () => {
-		const fetchMock = mockFetch({ [`POST ${BASE}`]: reply({ organisation: { uuid: 'n1', name: 'New' } }) })
+		const fetchMock = mockFetch({
+			[`POST ${BASE}`]: reply({ organisation: { uuid: 'n1', name: 'New' } }),
+		})
 		const store = useOrganisationStore()
 		const { data } = await store.createOrganisation({ name: 'New' })
-		expect(fetchMock.mock.calls[0]).toEqual([BASE, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json', requesttoken: 'test-request-token' },
-			body: JSON.stringify({ name: 'New' }),
-		}])
+		expect(fetchMock.mock.calls[0]).toEqual([
+			BASE,
+			{
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+					requesttoken: 'test-request-token',
+				},
+				body: JSON.stringify({ name: 'New' }),
+			},
+		])
 		expect(data.uuid).toBe('n1')
 		expect(store.organisationItem.uuid).toBe('n1')
 	})
 
 	it('createOrganisation accepts a bare organisation body', async () => {
 		mockFetch({ [`POST ${BASE}`]: reply({ uuid: 'n2', name: 'Bare' }) })
-		const { data } = await useOrganisationStore().createOrganisation({ name: 'Bare' })
+		const { data } = await useOrganisationStore().createOrganisation({
+			name: 'Bare',
+		})
 		expect(data.uuid).toBe('n2')
 	})
 
 	it('createOrganisation surfaces the server message, else the status', async () => {
 		mockFetch({ [`POST ${BASE}`]: reply({ message: 'Slug taken' }, 400) })
-		await expect(useOrganisationStore().createOrganisation({})).rejects.toThrow('Failed to create organisation: Slug taken')
+		await expect(useOrganisationStore().createOrganisation({})).rejects.toThrow(
+			'Failed to create organisation: Slug taken',
+		)
 		mockFetch({ [`POST ${BASE}`]: reply({}, 502) })
-		await expect(useOrganisationStore().createOrganisation({})).rejects.toThrow('HTTP error! status: 502')
+		await expect(useOrganisationStore().createOrganisation({})).rejects.toThrow(
+			'HTTP error! status: 502',
+		)
 	})
 
 	it('updateOrganisation refuses without an id or uuid', async () => {
-		await expect(useOrganisationStore().updateOrganisation({ name: 'x' })).rejects.toThrow('Organisation UUID is required for updates')
+		await expect(
+			useOrganisationStore().updateOrganisation({ name: 'x' }),
+		).rejects.toThrow('Organisation UUID is required for updates')
 	})
 
 	it('updateOrganisation puts the cleaned data and patches list and item', async () => {
-		const fetchMock = mockFetch({ [`PUT ${BASE}/u1`]: reply({ organisation: { uuid: 'u1', name: 'Renamed' } }) })
+		const fetchMock = mockFetch({
+			[`PUT ${BASE}/u1`]: reply({
+				organisation: { uuid: 'u1', name: 'Renamed' },
+			}),
+		})
 		const store = useOrganisationStore()
 		// Keep the refreshed list from overwriting what the update patched in.
 		store.refreshOrganisationList = jest.fn()
-		store.setOrganisationList([{ uuid: 'u1', name: 'Old' }, { uuid: 'u2', name: 'Other' }])
+		store.setOrganisationList([
+			{ uuid: 'u1', name: 'Old' },
+			{ uuid: 'u2', name: 'Other' },
+		])
 		store.setOrganisationItem({ uuid: 'u1', name: 'Old' })
-		const { data } = await store.updateOrganisation({ uuid: 'u1', id: 3, name: 'Renamed', slug: '', users: ['a'] })
+		const { data } = await store.updateOrganisation({
+			uuid: 'u1',
+			id: 3,
+			name: 'Renamed',
+			slug: '',
+			users: ['a'],
+		})
 		const [url, opts] = fetchMock.mock.calls[0]
 		expect(url).toBe(`${BASE}/u1`)
 		expect(opts.method).toBe('PUT')
@@ -286,9 +366,13 @@ describe('organisation store requests', () => {
 
 	it('updateOrganisation surfaces the server message', async () => {
 		mockFetch({ [`PUT ${BASE}/u1`]: reply({ message: 'Forbidden' }, 403) })
-		await expect(useOrganisationStore().updateOrganisation({ uuid: 'u1' })).rejects.toThrow('Failed to update organisation: Forbidden')
+		await expect(
+			useOrganisationStore().updateOrganisation({ uuid: 'u1' }),
+		).rejects.toThrow('Failed to update organisation: Forbidden')
 		mockFetch({ [`PUT ${BASE}/u1`]: reply({}, 500) })
-		await expect(useOrganisationStore().updateOrganisation({ uuid: 'u1' })).rejects.toThrow('HTTP error! status: 500')
+		await expect(
+			useOrganisationStore().updateOrganisation({ uuid: 'u1' }),
+		).rejects.toThrow('HTTP error! status: 500')
 	})
 
 	it('saveOrganisation creates a new one and updates an existing one', async () => {
@@ -303,14 +387,34 @@ describe('organisation store requests', () => {
 
 	it('cleanOrganisationForSave keeps a slug, coerces active and drops null slugs', () => {
 		const store = useOrganisationStore()
-		expect(store.cleanOrganisationForSave({ slug: 'keep', active: '' })).toEqual({ slug: 'keep', active: true })
-		expect(store.cleanOrganisationForSave({ slug: null, active: 0 })).toEqual({ active: false })
-		expect(store.cleanOrganisationForSave({ isDefault: true, groupCount: 2, usage: {}, owner: 'x' })).toEqual({})
+		expect(store.cleanOrganisationForSave({ slug: 'keep', active: '' })).toEqual(
+			{ slug: 'keep', active: true },
+		)
+		expect(store.cleanOrganisationForSave({ slug: null, active: 0 })).toEqual({
+			active: false,
+		})
+		expect(
+			store.cleanOrganisationForSave({
+				isDefault: true,
+				groupCount: 2,
+				usage: {},
+				owner: 'x',
+			}),
+		).toEqual({})
 	})
 
 	it('searchOrganisations builds the query string and returns the list', async () => {
-		const fetchMock = mockFetch({ [`GET ${BASE}/search?query=acme&_limit=10&_offset=5`]: reply({ organisations: [{ uuid: 'o' }] }) })
-		expect(await useOrganisationStore().searchOrganisations('  acme ', 10, 5)).toEqual([{ uuid: 'o' }])
+		const fetchMock = mockFetch({
+			[`GET ${BASE}/search?query=acme&_limit=10&_offset=5`]: reply({
+				organisations: [{ uuid: 'o' }],
+			}),
+		})
+		expect(
+			await useOrganisationStore().searchOrganisations('  acme ', {
+				limit: 10,
+				offset: 5,
+			}),
+		).toEqual([{ uuid: 'o' }])
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 	})
 
@@ -321,18 +425,27 @@ describe('organisation store requests', () => {
 
 	it('searchOrganisations refuses a non-ok answer', async () => {
 		mockFetch({ [`GET ${BASE}/search?_limit=50&_offset=0`]: reply({}, 500) })
-		await expect(useOrganisationStore().searchOrganisations()).rejects.toThrow('Failed to search organisations: HTTP error! status: 500')
+		await expect(useOrganisationStore().searchOrganisations()).rejects.toThrow(
+			'Failed to search organisations: HTTP error! status: 500',
+		)
 	})
 
 	it('clearCache posts and refreshes the list', async () => {
-		const fetchMock = mockFetch({ [`POST ${BASE}/clear-cache`]: reply({ cleared: true }) })
+		const fetchMock = mockFetch({
+			[`POST ${BASE}/clear-cache`]: reply({ cleared: true }),
+		})
 		const { data } = await useOrganisationStore().clearCache()
 		expect(data).toEqual({ cleared: true })
-		expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([`${BASE}/clear-cache`, BASE])
+		expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
+			`${BASE}/clear-cache`,
+			BASE,
+		])
 	})
 
 	it('clearCache wraps a failure', async () => {
 		mockFetch({ [`POST ${BASE}/clear-cache`]: new Error('x') })
-		await expect(useOrganisationStore().clearCache()).rejects.toThrow('Failed to clear cache: x')
+		await expect(useOrganisationStore().clearCache()).rejects.toThrow(
+			'Failed to clear cache: x',
+		)
 	})
 })

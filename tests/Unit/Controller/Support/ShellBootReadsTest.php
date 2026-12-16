@@ -200,10 +200,11 @@ class ShellBootReadsTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'version'   => 1,
-				'completed' => true,
-				'datasets'  => [['id' => 'gemeente', 'label' => 'Gemeente']],
-				'steps'     => ['welcome' => ['done' => true], 'demo-data' => ['done' => true], 'done' => ['done' => true]],
+				'version'     => 1,
+				'completed'   => true,
+				'datasets'    => [['id' => 'gemeente', 'label' => 'Gemeente']],
+				'exampleSets' => [],
+				'steps'       => ['welcome' => ['done' => true], 'demo-data' => ['done' => true], 'example-sets' => ['done' => true], 'done' => ['done' => true]],
 			],
 			$this->provided['setup_status']
 		);

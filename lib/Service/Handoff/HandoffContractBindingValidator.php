@@ -78,6 +78,7 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer omits a mandatory contract field)
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$binding = ($schema['handoffContract'] ?? null);
 		if ($binding === null) {

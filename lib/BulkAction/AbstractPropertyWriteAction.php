@@ -163,6 +163,7 @@ abstract class AbstractPropertyWriteAction implements ReversibleBulkActionInterf
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getReversalWindow(): int {
 		return self::REVERSAL_WINDOW;
 	}//end getReversalWindow()
@@ -181,6 +182,7 @@ abstract class AbstractPropertyWriteAction implements ReversibleBulkActionInterf
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function reversalPlanFor(ObjectEntity $object, array $parameters): array {
 		$patch = $this->patchFor(parameters: $parameters);
 		$current = $object->getObject();

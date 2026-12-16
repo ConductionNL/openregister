@@ -104,4 +104,20 @@ class RegisterSchemaLookupTest extends TestCase {
 		$this->expectExceptionMessage('Schema not found or invalid: no row 7');
 		(new RegisterSchemaLookup($this->createMock(RegisterMapperInterface::class), $schemas))->fetchSchema(7, null);
 	}//end testAMissingSchemaSaysSoWithTheCause()
+	public function testAMissingRegisterOrSchemaKeepsTheMappersMissAsItsCause(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('find')->willThrowException(new DoesNotExistException('no row 3'));
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willThrowException(new DoesNotExistException('no row 7'));
+		$lookup = new RegisterSchemaLookup($registers, $schemas);
+
+		foreach ([fn () => $lookup->fetchRegister(3), fn () => $lookup->fetchSchema(7, null)] as $read) {
+			try {
+				$read();
+				$this->fail('A missing row must throw');
+			} catch (Exception $e) {
+				$this->assertInstanceOf(DoesNotExistException::class, $e->getPrevious());
+			}
+		}
+	}//end testAMissingRegisterOrSchemaKeepsTheMappersMissAsItsCause()
 }//end class

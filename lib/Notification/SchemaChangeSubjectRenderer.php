@@ -45,6 +45,7 @@ class SchemaChangeSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		if ($notification->getSubject() !== 'schema_breaking_change') {
 			return null;

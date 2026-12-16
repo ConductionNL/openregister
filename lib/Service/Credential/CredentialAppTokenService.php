@@ -100,6 +100,7 @@ class CredentialAppTokenService implements CredentialAppTokenServiceInterface {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function registerApp(string $appId): string {
 		$secret = $this->secureRandom->generate(
 			self::SECRET_LENGTH,
@@ -120,6 +121,7 @@ class CredentialAppTokenService implements CredentialAppTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function isRegistered(string $appId): bool {
 		return ($this->lookupSecret(appId: $appId) !== null);
 	}//end isRegistered()
@@ -217,6 +219,7 @@ class CredentialAppTokenService implements CredentialAppTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function verify(string $token, BrokerTokenBinding $request = new BrokerTokenBinding()): array {
 		$payload = $this->verifiedClaims(token: $token);
 		$this->assertRequestBinding(payload: $payload, binding: $request);

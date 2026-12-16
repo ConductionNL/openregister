@@ -46,7 +46,10 @@ const RUN = `${Date.now().toString(36)}${process.pid.toString(36)}`
 const SCHEMA_TITLE = `e2e verwijderbeveiliging ${RUN}`
 const REGISTER_TITLE = `e2e register verwijderbeveiliging ${RUN}`
 
-test.use({ ...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}), viewport: { width: 1600, height: 1000 } })
+test.use({
+	...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}),
+	viewport: { width: 1600, height: 1000 },
+})
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 let admin: APIRequestContext
@@ -62,7 +65,10 @@ async function quietDialogs(page: Page): Promise<void> {
 	await page.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -74,7 +80,9 @@ async function quietDialogs(page: Page): Promise<void> {
  * The live objects of the schema, read straight from the API.
  */
 async function liveObjects(): Promise<Array<Record<string, unknown>>> {
-	const answer = await admin.get(`${API}/objects/${registerId}/${schemaId}?_limit=50`)
+	const answer = await admin.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=50`,
+	)
 	expect(answer.ok(), await answer.text()).toBeTruthy()
 	const body = await answer.json()
 	return (body.results ?? []) as Array<Record<string, unknown>>
@@ -87,8 +95,12 @@ async function liveObjects(): Promise<Array<Record<string, unknown>>> {
  * @param entry The menu entry.
  */
 async function schemaAction(page: Page, entry: string): Promise<void> {
-	await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: SCHEMA_TITLE })).toBeVisible({ timeout: 30_000 })
+	await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, {
+		waitUntil: 'domcontentloaded',
+	})
+	await expect(page.getByRole('heading', { name: SCHEMA_TITLE })).toBeVisible({
+		timeout: 30_000,
+	})
 	await page.getByRole('button', { name: 'Actions' }).first().click()
 	await page.getByRole('menuitem', { name: entry, exact: true }).click()
 }
@@ -112,12 +124,18 @@ test.beforeAll(async () => {
 	expect(schema.status(), await schema.text()).toBeLessThan(300)
 	schemaId = Number((await schema.json()).id)
 	const register = await admin.post(`${API}/registers`, {
-		data: { title: REGISTER_TITLE, slug: `e2e-register-verwijderbeveiliging-${RUN}`, schemas: [schemaId] },
+		data: {
+			title: REGISTER_TITLE,
+			slug: `e2e-register-verwijderbeveiliging-${RUN}`,
+			schemas: [schemaId],
+		},
 	})
 	expect(register.status(), await register.text()).toBeLessThan(300)
 	registerId = Number((await register.json()).id)
 	for (const naam of ['eerste', 'tweede', 'derde']) {
-		const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { naam } })
+		const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { naam },
+		})
 		expect(object.status(), await object.text()).toBeLessThan(300)
 	}
 	expect(await liveObjects()).toHaveLength(3)
@@ -133,7 +151,9 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('a schema that still holds objects cannot be deleted: the dialog names the register and the count, the server answers 409', async ({ page }) => {
+test('a schema that still holds objects cannot be deleted: the dialog names the register and the count, the server answers 409', async ({
+	page,
+}) => {
 	await quietDialogs(page)
 	await schemaAction(page, 'Delete')
 
@@ -144,11 +164,17 @@ test('a schema that still holds objects cannot be deleted: the dialog names the 
 		{ timeout: 30_000 },
 	)
 	await expect(dialog).toContainText('Objects: 3')
-	await expect(dialog).not.toContainText('Are you sure you want to permanently delete')
-	await expect(dialog.getByRole('button', { name: 'Delete', exact: true })).toBeDisabled()
+	await expect(dialog).not.toContainText(
+		'Are you sure you want to permanently delete',
+	)
+	await expect(
+		dialog.getByRole('button', { name: 'Delete', exact: true }),
+	).toBeDisabled()
 
 	// The same delete from this signed-in browser is refused by the server.
-	const refused = await page.request.delete(`${API}/schemas/${schemaId}`, { headers: { 'OCS-APIRequest': 'true' } })
+	const refused = await page.request.delete(`${API}/schemas/${schemaId}`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(refused.status(), await refused.text()).toBe(409)
 	const body = await refused.json()
 	expect(body.error).toBe('schema-has-objects')
@@ -159,24 +185,39 @@ test('a schema that still holds objects cannot be deleted: the dialog names the 
 
 	// The schema and all three objects are still there.
 	expect((await admin.get(`${API}/schemas/${schemaId}`)).status()).toBe(200)
-	expect((await liveObjects()).map((o) => o.naam).sort()).toEqual(['derde', 'eerste', 'tweede'])
+	expect((await liveObjects()).map((o) => o.naam).sort()).toEqual([
+		'derde',
+		'eerste',
+		'tweede',
+	])
 })
 
-test('the schema editor\'s Delete objects empties the schema and keeps the schema itself', async ({ page }) => {
+test("the schema editor's Delete objects empties the schema and keeps the schema itself", async ({
+	page,
+}) => {
 	await quietDialogs(page)
 	await schemaAction(page, 'Edit')
 	await page.getByRole('button', { name: 'Delete objects', exact: true }).click()
 
 	const dialog = page.getByRole('dialog', { name: 'Delete objects' })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
-	await expect(dialog).toContainText(`Are you sure you want to delete all objects in the schema ${SCHEMA_TITLE}?`)
-	await expect(dialog).toContainText('Objects will be soft-deleted (marked as deleted but kept in database).')
-	await expect(dialog.getByRole('heading', { name: 'Objects to be deleted' })).toBeVisible()
+	await expect(dialog).toContainText(
+		`Are you sure you want to delete all objects in the schema ${SCHEMA_TITLE}?`,
+	)
+	await expect(dialog).toContainText(
+		'Objects will be soft-deleted (marked as deleted but kept in database).',
+	)
+	await expect(
+		dialog.getByRole('heading', { name: 'Objects to be deleted' }),
+	).toBeVisible()
 	await expect(dialog).toContainText('Total:3')
 
 	const answered = page.waitForResponse(
-		(response) => response.request().method() === 'POST'
-			&& new URL(response.url()).pathname.endsWith(`/bulk/${registerId}/${schemaId}/delete-schema`),
+		(response) =>
+			response.request().method() === 'POST'
+			&& new URL(response.url()).pathname.endsWith(
+				`/bulk/${registerId}/${schemaId}/delete-schema`,
+			),
 		{ timeout: 60_000 },
 	)
 	await dialog.getByRole('button', { name: 'Delete objects', exact: true }).click()
@@ -184,7 +225,9 @@ test('the schema editor\'s Delete objects empties the schema and keeps the schem
 
 	// The schema-wide delete no longer answers 500: it succeeds and says how many it removed.
 	expect(response.status(), await response.text()).toBeLessThan(300)
-	await expect(dialog).toContainText('Deletion completed successfully', { timeout: 60_000 })
+	await expect(dialog).toContainText('Deletion completed successfully', {
+		timeout: 60_000,
+	})
 	await expect(dialog).toContainText('Objects deleted: 3')
 	await expect(dialog).not.toContainText('Deletion failed')
 
@@ -195,19 +238,25 @@ test('the schema editor\'s Delete objects empties the schema and keeps the schem
 	expect((await schema.json()).title).toBe(SCHEMA_TITLE)
 })
 
-test('a schema without objects is deleted after confirmation and leaves the Schemas page', async ({ page }) => {
+test('a schema without objects is deleted after confirmation and leaves the Schemas page', async ({
+	page,
+}) => {
 	await quietDialogs(page)
 	await schemaAction(page, 'Delete')
 
 	const dialog = page.getByRole('dialog', { name: 'Delete schema' })
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
-	await expect(dialog).toContainText(`Are you sure you want to permanently delete ${SCHEMA_TITLE}? This action cannot be undone.`, { timeout: 30_000 })
+	await expect(dialog).toContainText(
+		`Are you sure you want to permanently delete ${SCHEMA_TITLE}? This action cannot be undone.`,
+		{ timeout: 30_000 },
+	)
 	await expect(dialog).not.toContainText('cannot be deleted while register')
 
 	const confirm = dialog.getByRole('button', { name: 'Delete', exact: true })
 	await expect(confirm).toBeEnabled()
 	const answered = page.waitForResponse(
-		(response) => response.request().method() === 'DELETE'
+		(response) =>
+			response.request().method() === 'DELETE'
 			&& new URL(response.url()).pathname.endsWith(`/schemas/${schemaId}`),
 		{ timeout: 60_000 },
 	)
@@ -217,8 +266,12 @@ test('a schema without objects is deleted after confirmation and leaves the Sche
 
 	// The schema is removed.
 	expect((await admin.get(`${API}/schemas/${schemaId}`)).status()).toBe(404)
-	await page.goto('/index.php/apps/openregister/schemas', { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: 'Schemas' }).first()).toBeVisible({ timeout: 30_000 })
+	await page.goto('/index.php/apps/openregister/schemas', {
+		waitUntil: 'domcontentloaded',
+	})
+	await expect(page.getByRole('heading', { name: 'Schemas' }).first()).toBeVisible(
+		{ timeout: 30_000 },
+	)
 	await expect(page.getByText(SCHEMA_TITLE)).toHaveCount(0)
 	schemaId = 0
 })

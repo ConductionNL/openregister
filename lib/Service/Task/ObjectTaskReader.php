@@ -54,6 +54,7 @@ class ObjectTaskReader implements ObjectTaskReaderInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
+	#[\Override]
 	public function tasksOnObject(string $objectUuid): array {
 		if (trim($objectUuid) === '') {
 			return [];

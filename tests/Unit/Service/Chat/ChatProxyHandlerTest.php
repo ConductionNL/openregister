@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Chat\ChatProxyHandler
  * @uses \OCA\OpenRegister\Service\Chat\ChatProxyEndpoint
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ChatProxyHandlerTest extends TestCase {
 

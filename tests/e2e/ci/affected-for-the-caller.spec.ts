@@ -26,7 +26,10 @@ const API = '/index.php/apps/openregister/api'
 const RUN = Math.random().toString(36).slice(2, 10)
 
 /** An API context signed in as one user, without a session cookie that would override it. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -60,8 +63,13 @@ test.describe('the affected set is evaluated for the caller', () => {
 	}
 
 	/** Create an object and remember it for cleanup. */
-	async function create(schemaId: string, data: Record<string, unknown>): Promise<string> {
-		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+	async function create(
+		schemaId: string,
+		data: Record<string, unknown>,
+	): Promise<string> {
+		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data,
+		})
 		expect(res.status(), await res.text()).toBe(201)
 		const id = (await res.json())['@self'].id
 		created.push([schemaId, id])
@@ -89,14 +97,22 @@ test.describe('the affected set is evaluated for the caller', () => {
 			authorization: { read: ['authenticated'] },
 		})
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Affected ${RUN}`, slug: `affected${RUN}`, schemas: [Number(adres), Number(meldingSchema)] },
+			data: {
+				title: `Affected ${RUN}`,
+				slug: `affected${RUN}`,
+				schemas: [Number(adres), Number(meldingSchema)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
 		address = await create(adres, { straat: 'Kerkstraat 1' })
 		followUp = await create(meldingSchema, { titel: 'Vervolg' })
-		melding = await create(meldingSchema, { titel: 'Stoeptegel', adres: address, vervolg: followUp })
+		melding = await create(meldingSchema, {
+			titel: 'Stoeptegel',
+			adres: address,
+			vervolg: followUp,
+		})
 	})
 
 	test.afterAll(async () => {
@@ -119,8 +135,13 @@ test.describe('the affected set is evaluated for the caller', () => {
 
 		const asAdmin = await admin.get(url)
 		expect(asAdmin.status(), await asAdmin.text()).toBe(200)
-		const adminUuids = (await asAdmin.json()).objects.map((node: { uuid: string }) => node.uuid)
-		expect(adminUuids, 'the administrator is told about the address and the follow-up').toEqual(expect.arrayContaining([address, followUp]))
+		const adminUuids = (await asAdmin.json()).objects.map(
+			(node: { uuid: string }) => node.uuid,
+		)
+		expect(
+			adminUuids,
+			'the administrator is told about the address and the follow-up',
+		).toEqual(expect.arrayContaining([address, followUp]))
 
 		const asOther = await other.get(url)
 		expect(asOther.status(), await asOther.text()).toBe(200)
@@ -128,6 +149,8 @@ test.describe('the affected set is evaluated for the caller', () => {
 		const otherUuids = body.objects.map((node: { uuid: string }) => node.uuid)
 		expect(otherUuids, 'the follow-up is still listed').toContain(followUp)
 		expect(otherUuids, 'the address is left out').not.toContain(address)
-		expect(JSON.stringify(body), 'no path names the address').not.toContain(address)
+		expect(JSON.stringify(body), 'no path names the address').not.toContain(
+			address,
+		)
 	})
 })

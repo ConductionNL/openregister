@@ -23,6 +23,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ForeignSeedSchemaTest extends TestCase {
 

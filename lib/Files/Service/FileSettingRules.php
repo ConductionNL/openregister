@@ -45,6 +45,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
+	#[\Override]
 	public function normaliseMaskForms(array $maskForms): array {
 		return MaskForm::normalise(maskForms: $maskForms);
 	}//end normaliseMaskForms()
@@ -58,6 +59,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
+	#[\Override]
 	public function archiveBounds(array $fileSettings): array {
 		return ArchiveBounds::fromSettings(fileSettings: $fileSettings)->toArray();
 	}//end archiveBounds()
@@ -69,6 +71,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
+	#[\Override]
 	public function archiveDefaults(): array {
 		return ArchiveBounds::DEFAULTS;
 	}//end archiveDefaults()
@@ -80,6 +83,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
+	#[\Override]
 	public function patternSetCodes(): array {
 		return JurisdictionPatternSets::codes();
 	}//end patternSetCodes()
@@ -93,6 +97,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
+	#[\Override]
 	public function unknownPatternSets(array $codes): array {
 		return JurisdictionPatternSets::unknown(codes: $codes);
 	}//end unknownPatternSets()

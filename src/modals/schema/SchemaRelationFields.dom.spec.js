@@ -25,13 +25,17 @@ function mockLibrary() {
 		props: ['modelValue', 'disabled', 'inputLabel', 'label', 'options'],
 		emits: ['update:modelValue'],
 		render() {
-			return render('div', {
-				class: name,
-				'data-label': this.inputLabel || this.label,
-				'data-disabled': String(Boolean(this.disabled)),
-				'data-value': JSON.stringify(this.modelValue ?? null),
-				onClick: () => this.$emit('update:modelValue', 'picked'),
-			}, this.$slots.default?.())
+			return render(
+				'div',
+				{
+					class: name,
+					'data-label': this.inputLabel || this.label,
+					'data-disabled': String(Boolean(this.disabled)),
+					'data-value': JSON.stringify(this.modelValue ?? null),
+					onClick: () => this.$emit('update:modelValue', 'picked'),
+				},
+				this.$slots.default?.(),
+			)
 		},
 	})
 	return {
@@ -56,7 +60,14 @@ function mountFields(relation = {}, props = {}) {
 		props: {
 			handlingConfig: { handling: 'nested' },
 			handlingOptions: { options: [] },
-			relation: { register: null, $ref: null, inversedBy: null, writeBack: false, removeAfterWriteBack: false, ...relation },
+			relation: {
+				register: null,
+				$ref: null,
+				inversedBy: null,
+				writeBack: false,
+				removeAfterWriteBack: false,
+				...relation,
+			},
 			queryConfig: { queryParams: '' },
 			inversedByOptions: { options: [] },
 			...props,
@@ -68,18 +79,31 @@ describe('SchemaRelationFields as it renders', () => {
 	it('shows the four base controls and no write-back switch without an inversed relation', () => {
 		const wrapper = mountFields()
 
-		const labels = wrapper.findAll('[data-label]').map((el) => el.attributes('data-label'))
-		expect(labels).toEqual(expect.arrayContaining(['Register', 'Schema reference ($ref)', 'Extra query parameters', 'Property name of inversed relation']))
+		const labels = wrapper
+			.findAll('[data-label]')
+			.map((el) => el.attributes('data-label'))
+		expect(labels).toEqual(
+			expect.arrayContaining([
+				'Register',
+				'Schema reference ($ref)',
+				'Extra query parameters',
+				'Property name of inversed relation',
+			]),
+		)
 		expect(wrapper.find('.NcCheckboxRadioSwitch').exists()).toBe(false)
 	})
 
 	it('disables the schema and query controls until a register and a ref are chosen', () => {
 		const empty = mountFields()
-		const schemaSelect = empty.findAll('.NcSelect').find((el) => el.attributes('data-label') === 'Schema reference ($ref)')
+		const schemaSelect = empty
+			.findAll('.NcSelect')
+			.find((el) => el.attributes('data-label') === 'Schema reference ($ref)')
 		expect(schemaSelect.attributes('data-disabled')).toBe('true')
 
 		const filled = mountFields({ register: 'reg-1', $ref: 'schema-1' })
-		const schema = filled.findAll('.NcSelect').find((el) => el.attributes('data-label') === 'Schema reference ($ref)')
+		const schema = filled
+			.findAll('.NcSelect')
+			.find((el) => el.attributes('data-label') === 'Schema reference ($ref)')
 		expect(schema.attributes('data-disabled')).toBe('false')
 	})
 
@@ -88,25 +112,40 @@ describe('SchemaRelationFields as it renders', () => {
 
 		expect(wrapper.findAll('.NcCheckboxRadioSwitch')).toHaveLength(1)
 		expect(wrapper.text()).toContain('Enable write-back to target objects')
-		expect(wrapper.find('.helper-text').text()).toContain('saving this object will also update the target objects')
+		expect(wrapper.find('.helper-text').text()).toContain(
+			'saving this object will also update the target objects',
+		)
 	})
 
 	it('shows the remove-after switch once write-back is on', () => {
-		const wrapper = mountFields({ inversedBy: 'owner', writeBack: true, removeAfterWriteBack: false })
+		const wrapper = mountFields({
+			inversedBy: 'owner',
+			writeBack: true,
+			removeAfterWriteBack: false,
+		})
 
 		expect(wrapper.text()).toContain('Remove property after write-back')
-		expect(wrapper.find('.helper-text').text()).toContain('removed from the source object')
+		expect(wrapper.find('.helper-text').text()).toContain(
+			'removed from the source object',
+		)
 	})
 
 	it('hides the remove helper once the property is removed after write-back', () => {
-		const wrapper = mountFields({ inversedBy: 'owner', writeBack: true, removeAfterWriteBack: true })
+		const wrapper = mountFields({
+			inversedBy: 'owner',
+			writeBack: true,
+			removeAfterWriteBack: true,
+		})
 
 		expect(wrapper.findAll('.helper-text')).toHaveLength(0)
 	})
 
 	it('emits the register and schema changes', async () => {
 		const wrapper = mountFields({ register: 'r', $ref: 's' })
-		const select = (label) => wrapper.findAll('.NcSelect').find((el) => el.attributes('data-label') === label)
+		const select = (label) =>
+			wrapper
+				.findAll('.NcSelect')
+				.find((el) => el.attributes('data-label') === label)
 
 		await select('Register').trigger('click')
 		await select('Schema reference ($ref)').trigger('click')
@@ -120,6 +159,8 @@ describe('SchemaRelationFields as it renders', () => {
 
 		await wrapper.find('.NcTextField').trigger('click')
 
-		expect(wrapper.emitted('set')).toEqual([[{ queryParams: '' }, 'queryParams', 'picked']])
+		expect(wrapper.emitted('set')).toEqual([
+			[{ queryParams: '' }, 'queryParams', 'picked'],
+		])
 	})
 })

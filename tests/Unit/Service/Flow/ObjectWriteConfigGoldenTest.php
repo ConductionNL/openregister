@@ -325,10 +325,74 @@ final class ObjectWriteConfigGoldenTest extends TestCase {
 	 * @return ObjectWriteNode The node.
 	 */
 	private function node(): ObjectWriteNode {
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnCallback(
-			static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters)
-		);
+		// A plain fake, not a PHPUnit double: a double records every invocation
+		// for the whole test, and the grids call t() hundreds of thousands of
+		// times (494 MB peak with a double, see openregister#15831).
+		// A plain fake, not a PHPUnit double: a double records every invocation for the
+		// whole test, and the grids call t() for each of 50k+ configurations (490 MB).
+		$l10n = new class implements IL10N {
+			/**
+			 * Format the text with its parameters.
+			 *
+			 * @param string       $text       The text.
+			 * @param array|string $parameters The parameters.
+			 *
+			 * @return string
+			 */
+			public function t(string $text, $parameters=[]): string {
+				return vsprintf($text, (array) $parameters);
+			}//end t()
+
+			/**
+			 * Format the singular or plural text.
+			 *
+			 * @param string $singular   The singular text.
+			 * @param string $plural     The plural text.
+			 * @param int    $count      The count.
+			 * @param array  $parameters The parameters.
+			 *
+			 * @return string
+			 */
+			public function n(string $singular, string $plural, int $count, array $parameters=[]): string {
+				$text = $plural;
+				if ($count === 1) {
+					$text = $singular;
+				}
+
+				return vsprintf($text, $parameters);
+			}//end n()
+
+			/**
+			 * Localize a value: returned as text.
+			 *
+			 * @param string $type    The type.
+			 * @param mixed  $data    The value.
+			 * @param array  $options The options.
+			 *
+			 * @return string
+			 */
+			public function l(string $type, $data, array $options=[]) {
+				return (string) $data;
+			}//end l()
+
+			/**
+			 * The language code.
+			 *
+			 * @return string
+			 */
+			public function getLanguageCode(): string {
+				return 'en';
+			}//end getLanguageCode()
+
+			/**
+			 * The locale code.
+			 *
+			 * @return string
+			 */
+			public function getLocaleCode(): string {
+				return 'en';
+			}//end getLocaleCode()
+		};
 
 		$user = $this->createMock(IUser::class);
 		$user->method('isEnabled')->willReturn(true);

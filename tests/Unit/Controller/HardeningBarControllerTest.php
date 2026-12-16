@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\HardeningBarController
  * @uses \OCA\OpenRegister\Service\Hardening\ElevationRequiredException
  * @uses \OCA\OpenRegister\Service\Hardening\PrincipalBars
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class HardeningBarControllerTest extends TestCase {
 

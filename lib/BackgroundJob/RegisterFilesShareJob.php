@@ -66,8 +66,9 @@ class RegisterFilesShareJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) TimedJob's signature.
 	 */
+	#[\Override]
 	protected function run($argument): void {
-		foreach ($this->registers->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->registers->findAll(_multitenancy: false) as $register) {
 			if (isset($register->getConfiguration()[RegisterFilesSharePolicy::CONFIG_KEY]) === false) {
 				continue;
 			}

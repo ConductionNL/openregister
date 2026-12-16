@@ -37,7 +37,11 @@ const OCS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
 let api: APIRequestContext
 let schemaId = ''
 
-interface Seeded { registerId: string, uuid: string, title: string }
+interface Seeded {
+	registerId: string
+	uuid: string
+	title: string
+}
 
 const seeded: Seeded[] = []
 
@@ -49,13 +53,22 @@ const seeded: Seeded[] = []
 async function seed(languages: string[]): Promise<Seeded> {
 	const n = seeded.length
 	const register = await api.post(`${API}/registers`, {
-		data: { title: `Vertaalregister ${RUN} ${n}`, slug: `vertaalregister-${RUN}-${n}`, languages, schemas: [Number(schemaId)] },
+		data: {
+			title: `Vertaalregister ${RUN} ${n}`,
+			slug: `vertaalregister-${RUN}-${n}`,
+			languages,
+			schemas: [Number(schemaId)],
+		},
 	})
 	expect(register.status(), await register.text()).toBe(201)
 	const registerId = String((await register.json()).id)
 	const title = `Bankje ${RUN} ${n}`
 	const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
-		data: { titel: title, code: `B-${n}`, omschrijving: { [languages[0]]: 'Een bank in het park' } },
+		data: {
+			titel: title,
+			code: `B-${n}`,
+			omschrijving: { [languages[0]]: 'Een bank in het park' },
+		},
 	})
 	expect(created.status(), await created.text()).toBe(201)
 	const body = await created.json()
@@ -73,12 +86,27 @@ async function seed(languages: string[]): Promise<Seeded> {
  * @param labels.actions The actions menu button.
  * @param labels.edit The edit menu item.
  */
-async function openEditDialog(page: Page, item: Seeded, labels = { actions: 'Actions', edit: 'Edit' }): Promise<Locator> {
-	await page.goto(`/index.php/apps/openregister/objects/${item.registerId}/${schemaId}/${item.uuid}`)
-	await page.getByRole('button', { name: labels.actions }).last().click()
+async function openEditDialog(
+	page: Page,
+	item: Seeded,
+	labels = { actions: 'Actions', edit: 'Edit' },
+): Promise<Locator> {
+	await page.goto(
+		`/index.php/apps/openregister/objects/${item.registerId}/${schemaId}/${item.uuid}`,
+	)
+	// The record's own menu is the labelled one in the header; the list's icon-only menus render first.
+	const actions = page
+		.getByRole('button', { name: labels.actions })
+		.filter({ hasText: labels.actions })
+	await expect(actions).toBeVisible({ timeout: 30_000 })
+	await actions.click()
 	await page.getByRole('menuitem', { name: labels.edit }).click()
 	const dialog = page.getByRole('dialog', { name: new RegExp(item.title) })
-	await expect(dialog.locator('tr').filter({ has: page.locator('span[title="Property: titel"]') })).toContainText(item.title, { timeout: 30_000 })
+	await expect(
+		dialog
+			.locator('tr')
+			.filter({ has: page.locator('span[title="Property: titel"]') }),
+	).toContainText(item.title, { timeout: 30_000 })
 	await page.waitForLoadState('networkidle')
 	return dialog
 }
@@ -89,7 +117,9 @@ async function openEditDialog(page: Page, item: Seeded, labels = { actions: 'Act
  * @param dialog The edit dialog.
  */
 async function openTranslationEditor(dialog: Locator): Promise<Locator> {
-	const row = dialog.locator('tr').filter({ has: dialog.page().locator('span[title="Property: omschrijving"]') })
+	const row = dialog.locator('tr').filter({
+		has: dialog.page().locator('span[title="Property: omschrijving"]'),
+	})
 	await row.click()
 	const editor = row.locator('.translation-field-editor')
 	await expect(editor).toBeVisible()
@@ -136,7 +166,9 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 
 	test.afterAll(async () => {
 		for (const item of seeded) {
-			await api.delete(`${API}/objects/${item.registerId}/${schemaId}/${item.uuid}`)
+			await api.delete(
+				`${API}/objects/${item.registerId}/${schemaId}/${item.uuid}`,
+			)
 			await api.delete(`${API}/registers/${item.registerId}`)
 		}
 		if (schemaId !== '') await api.delete(`${API}/schemas/${schemaId}`)
@@ -154,7 +186,9 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 		const dialog = await openEditDialog(page, item)
 		const editor = await openTranslationEditor(dialog)
 
-		await expect(editor.locator('.translation-field-editor__lang-badge')).toHaveText(['NL', 'EN', 'DE', 'FR'])
+		await expect(
+			editor.locator('.translation-field-editor__lang-badge'),
+		).toHaveText(['NL', 'EN', 'DE', 'FR'])
 		await expect(inputFor(editor, 'nl')).toHaveValue('Een bank in het park')
 		await expect(inputFor(editor, 'en')).toHaveValue('')
 		// Non-translatable fields stay in the form.
@@ -168,7 +202,9 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 	 *
 	 * @e2e register-i18n::arabic-language-tab-renders-rtl
 	 */
-	test('the Arabic row renders right to left, the Dutch row left to right', async ({ page }) => {
+	test('the Arabic row renders right to left, the Dutch row left to right', async ({
+		page,
+	}) => {
 		const item = await seed(['nl', 'ar'])
 		const dialog = await openEditDialog(page, item)
 		const editor = await openTranslationEditor(dialog)
@@ -197,16 +233,24 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 	 *
 	 * @e2e register-i18n::rtl-detection-based-on-language-code
 	 */
-	test('right-to-left languages are detected from their code', async ({ page }) => {
+	test('right-to-left languages are detected from their code', async ({
+		page,
+	}) => {
 		const item = await seed(['nl', 'ar', 'he', 'fa', 'ur', 'en'])
 		const dialog = await openEditDialog(page, item)
 		const editor = await openTranslationEditor(dialog)
 
 		for (const lang of ['ar', 'he', 'fa', 'ur']) {
-			await expect(inputFor(editor, lang), `${lang} is not right to left`).toHaveAttribute('dir', 'rtl')
+			await expect(
+				inputFor(editor, lang),
+				`${lang} is not right to left`,
+			).toHaveAttribute('dir', 'rtl')
 		}
 		for (const lang of ['nl', 'en']) {
-			await expect(inputFor(editor, lang), `${lang} is not left to right`).toHaveAttribute('dir', 'ltr')
+			await expect(
+				inputFor(editor, lang),
+				`${lang} is not left to right`,
+			).toHaveAttribute('dir', 'ltr')
 		}
 	})
 
@@ -217,31 +261,58 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 	 *
 	 * @e2e register-i18n::dutch-user-editing-english-content
 	 */
-	test('a Dutch interface edits English content and stays Dutch', async ({ page, request }) => {
+	test('a Dutch interface edits English content and stays Dutch', async ({
+		page,
+		request,
+	}) => {
 		const item = seeded[0]
-		const me = await request.get('/ocs/v2.php/cloud/users/admin', { headers: OCS })
+		const me = await request.get('/ocs/v2.php/cloud/users/admin', {
+			headers: OCS,
+		})
 		expect(me.status()).toBe(200)
 		const original: string = (await me.json()).ocs.data.language || 'en'
 		const setLanguage = async (language: string) => {
-			const res = await request.put('/ocs/v2.php/cloud/users/admin', { headers: OCS, form: { key: 'language', value: language } })
-			expect(res.status(), `could not set the language to ${language}`).toBe(200)
+			const res = await request.put('/ocs/v2.php/cloud/users/admin', {
+				headers: OCS,
+				form: { key: 'language', value: language },
+			})
+			expect(res.status(), `could not set the language to ${language}`).toBe(
+				200,
+			)
 		}
 
 		try {
 			await setLanguage('nl')
-			const dialog = await openEditDialog(page, item, { actions: 'Acties', edit: 'Bewerken' })
-			await expect(dialog.getByRole('button', { name: 'Opslaan' })).toBeVisible()
-			await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
+			const dialog = await openEditDialog(page, item, {
+				actions: 'Acties',
+				edit: 'Bewerken',
+			})
+			await expect(
+				dialog.getByRole('button', { name: 'Opslaan' }),
+			).toBeVisible()
+			await expect(
+				dialog.getByRole('button', { name: 'Save', exact: true }),
+			).toHaveCount(0)
 
 			const editor = await openTranslationEditor(dialog)
 			await inputFor(editor, 'en').fill('A bench in the park')
 			await expect(inputFor(editor, 'en')).toHaveValue('A bench in the park')
 			await dialog.getByRole('button', { name: 'Opslaan' }).click()
 
-			await expect.poll(async () => {
-				const res = await api.get(`${API}/objects/${item.registerId}/${schemaId}/${item.uuid}?_translations=all`)
-				return (await res.json()).omschrijving
-			}, { timeout: 30_000 }).toMatchObject({ nl: 'Een bank in het park', en: 'A bench in the park' })
+			await expect
+				.poll(
+					async () => {
+						const res = await api.get(
+							`${API}/objects/${item.registerId}/${schemaId}/${item.uuid}?_translations=all`,
+						)
+						return (await res.json()).omschrijving
+					},
+					{ timeout: 30_000 },
+				)
+				.toMatchObject({
+					nl: 'Een bank in het park',
+					en: 'A bench in the park',
+				})
 		} finally {
 			await setLanguage(original)
 		}
@@ -254,36 +325,54 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 	 *
 	 * @e2e register-i18n::edit-translations-via-language-tabs
 	 */
-	test('each language row edits its own translation, the other fields stay editable', async ({ page }) => {
+	test('each language row edits its own translation, the other fields stay editable', async ({
+		page,
+	}) => {
 		const item = await seed(['nl', 'en'])
 		const dialog = await openEditDialog(page, item)
 		const editor = await openTranslationEditor(dialog)
 
-		await expect(editor.locator('.translation-field-editor__lang-badge')).toHaveText(['NL', 'EN'])
+		await expect(
+			editor.locator('.translation-field-editor__lang-badge'),
+		).toHaveText(['NL', 'EN'])
 		await inputFor(editor, 'nl').fill('Een groene bank in het park')
 		await inputFor(editor, 'en').fill('A green bench in the park')
 
 		// The non-translatable code stays editable next to the language rows.
-		const codeRow = dialog.locator('tr').filter({ has: page.locator('span[title="Property: code"]') })
+		const codeRow = dialog
+			.locator('tr')
+			.filter({ has: page.locator('span[title="Property: code"]') })
 		await codeRow.click()
 		const code = codeRow.locator('input:visible').first()
 		await code.fill('B-groen')
 		await code.press('Tab')
 
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
-		await expect.poll(async () => {
-			const res = await api.get(`${API}/objects/${item.registerId}/${schemaId}/${item.uuid}?_translations=all`)
-			const body = await res.json()
-			return { omschrijving: body.omschrijving, code: body.code }
-		}, { timeout: 30_000 }).toEqual({
-			omschrijving: { nl: 'Een groene bank in het park', en: 'A green bench in the park' },
-			code: 'B-groen',
-		})
+		await expect
+			.poll(
+				async () => {
+					const res = await api.get(
+						`${API}/objects/${item.registerId}/${schemaId}/${item.uuid}?_translations=all`,
+					)
+					const body = await res.json()
+					return { omschrijving: body.omschrijving, code: body.code }
+				},
+				{ timeout: 30_000 },
+			)
+			.toEqual({
+				omschrijving: {
+					nl: 'Een groene bank in het park',
+					en: 'A green bench in the park',
+				},
+				code: 'B-groen',
+			})
 
 		// Opened again, each row reads its own language.
 		await page.keyboard.press('Escape')
 		const again = await openTranslationEditor(await openEditDialog(page, item))
-		await expect(inputFor(again, 'nl')).toHaveValue('Een groene bank in het park')
+		await expect(inputFor(again, 'nl')).toHaveValue(
+			'Een groene bank in het park',
+		)
 		await expect(inputFor(again, 'en')).toHaveValue('A green bench in the park')
 	})
 
@@ -294,30 +383,45 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 	 *
 	 * @e2e register-i18n::create-object-defaults-to-default-language-tab
 	 */
-	test('a new record starts on the default language and takes other languages before its first save', async ({ page }) => {
+	test('a new record starts on the default language and takes other languages before its first save', async ({
+		page,
+	}) => {
 		const item = await seed(['nl', 'en'])
-		await page.goto(`/index.php/apps/openregister/objects/${item.registerId}/${schemaId}/${item.uuid}`)
+		await page.goto(
+			`/index.php/apps/openregister/objects/${item.registerId}/${schemaId}/${item.uuid}`,
+		)
 		await page.getByRole('button', { name: 'Actions' }).first().click()
 		await page.getByRole('menuitem', { name: 'Add Object' }).click()
 		const form = page.getByRole('dialog', { name: 'Add Object' })
-		await expect(form.locator('span[title="Property: omschrijving"]')).toBeVisible({ timeout: 30_000 })
+		await expect(
+			form.locator('span[title="Property: omschrijving"]'),
+		).toBeVisible({ timeout: 30_000 })
 
 		const title = `Nieuw bankje ${RUN}`
-		const titelRow = form.locator('tr').filter({ has: page.locator('span[title="Property: titel"]') })
+		const titelRow = form
+			.locator('tr')
+			.filter({ has: page.locator('span[title="Property: titel"]') })
 		await titelRow.click()
 		const titel = titelRow.locator('input:visible').first()
 		await titel.fill(title)
 		await titel.press('Tab')
 
 		const editor = await openTranslationEditor(form)
-		await expect(editor.locator('.translation-field-editor__lang-badge').first()).toHaveText('NL')
-		await expect(editor.locator('.translation-field-editor__input').first()).toHaveAttribute('lang', 'nl')
+		await expect(
+			editor.locator('.translation-field-editor__lang-badge').first(),
+		).toHaveText('NL')
+		await expect(
+			editor.locator('.translation-field-editor__input').first(),
+		).toHaveAttribute('lang', 'nl')
 		await expect(inputFor(editor, 'nl')).toHaveValue('')
 		await inputFor(editor, 'nl').fill('Een nieuwe bank')
 		await inputFor(editor, 'en').fill('A new bench')
 
-		const created = page.waitForResponse((res) => res.request().method() === 'POST'
-			&& res.url().includes(`/objects/${item.registerId}/${schemaId}`))
+		const created = page.waitForResponse(
+			(res) =>
+				res.request().method() === 'POST'
+				&& res.url().includes(`/objects/${item.registerId}/${schemaId}`),
+		)
 		await form.getByRole('button', { name: 'Create' }).click()
 		const response = await created
 		expect(response.status(), await response.text()).toBeLessThan(300)
@@ -325,9 +429,14 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 		const uuid = String(body['@self']?.id ?? body.id)
 		seeded.push({ registerId: item.registerId, uuid, title })
 
-		const stored = await api.get(`${API}/objects/${item.registerId}/${schemaId}/${uuid}?_translations=all`)
+		const stored = await api.get(
+			`${API}/objects/${item.registerId}/${schemaId}/${uuid}?_translations=all`,
+		)
 		expect(stored.status(), await stored.text()).toBe(200)
-		expect((await stored.json()).omschrijving).toEqual({ nl: 'Een nieuwe bank', en: 'A new bench' })
+		expect((await stored.json()).omschrijving).toEqual({
+			nl: 'Een nieuwe bank',
+			en: 'A new bench',
+		})
 	})
 	/**
 	 * The schema's property form offers a Translatable switch for a string
@@ -336,17 +445,31 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 	 *
 	 * @e2e register-i18n::translatable-flag-in-schema-ui-editor
 	 */
-	test('the property form marks a string property translatable', async ({ page }) => {
-		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, { waitUntil: 'domcontentloaded' })
+	test('the property form marks a string property translatable', async ({
+		page,
+	}) => {
+		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const add = page.locator('[data-testid="add-schema-property"]').first()
 		if (!(await add.isVisible().catch(() => false))) {
-			await page.getByRole('button', { name: /actions/i }).first().click()
+			await page
+				.getByRole('button', { name: /actions/i })
+				.first()
+				.click()
 		}
 		await add.click()
 		const dialog = page.getByRole('dialog', { name: /Add Property to/ })
-		await expect(dialog.locator('[data-testid="property-titles"]')).toBeVisible({ timeout: 30_000 })
+		await expect(dialog.locator('[data-testid="property-titles"]')).toBeVisible({
+			timeout: 30_000,
+		})
 		const pickType = async (type: string) => {
-			await dialog.locator('.ASP-selectContainer').first().locator('.v-select').first().click()
+			await dialog
+				.locator('.ASP-selectContainer')
+				.first()
+				.locator('.v-select')
+				.first()
+				.click()
 			await page.getByRole('option', { name: type, exact: true }).click()
 		}
 		const translatable = dialog.getByText('Translatable', { exact: true })
@@ -360,10 +483,15 @@ test.describe('register-i18n — a translatable field in the record form', () =>
 		await expect(translatable).toBeVisible()
 		await translatable.click()
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
-		await expect(dialog.getByText('Property successfully added')).toBeVisible({ timeout: 30_000 })
+		await expect(dialog.getByText('Property successfully added')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		const stored = await (await api.get(`${API}/schemas/${schemaId}`)).json()
-		expect(stored.properties.samenvatting).toMatchObject({ type: 'string', translatable: true })
+		expect(stored.properties.samenvatting).toMatchObject({
+			type: 'string',
+			translatable: true,
+		})
 		// The property that was already translatable keeps its flag.
 		expect(stored.properties.omschrijving.translatable).toBe(true)
 	})

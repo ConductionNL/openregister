@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -58,7 +59,7 @@ class ReadEventVisibility {
 	 *
 	 * @var string
 	 */
-	public const CONFIG_KEY = 'audit.readEventsVisibleTo';
+	public const CONFIG_KEY = AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY;
 
 	/**
 	 * The audit action of a read.
