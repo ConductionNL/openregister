@@ -1,1 +1,1 @@
-2026-12-16T09:05:18Z ag-7 fix-forward for #4378 opened as launchpad#4436 (holdsFor quiet window at 5 negative asserts; stub mutation check fails late read, passes quiet)
+2026-12-16T11:13:11Z jc-8 rechecked launchpad#4436: CI queued, reds pre-existing (symfony/cache, gates 51/70); still waiting
