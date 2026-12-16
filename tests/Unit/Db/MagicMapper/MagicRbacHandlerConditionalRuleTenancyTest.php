@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -62,6 +63,7 @@ use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * Tests that only a rule marked `crossOrganisation: true` reads other organisations' rows.
@@ -407,8 +409,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::TEAM_RULE])
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [self::TEAM_RULE]))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadByATeamMemberKeepsTheOrganisationFilter()
@@ -425,8 +427,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::PROVIDER_RULE])
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [self::PROVIDER_RULE]))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAnUnmarkedProviderRuleKeepsTheOrganisationFilter()
@@ -444,8 +446,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$organisation->expects($this->never())->method('resolveOrganizationScope');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [['group' => 'aanbod-beheerder', 'crossOrganisation' => true]])
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [['group' => 'aanbod-beheerder', 'crossOrganisation' => true]]))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAMarkedRuleWithoutMatchDropsTheOrganisationFilter()
@@ -464,8 +466,8 @@ class MagicRbacHandlerConditionalRuleTenancyTest extends TestCase {
 		$organisation->expects($this->once())->method('resolveOrganizationScope');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::MARKED_PROVIDER_RULE])
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [self::MARKED_PROVIDER_RULE]))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadThroughAMarkedProviderRuleWidensTheOrganisationScope()

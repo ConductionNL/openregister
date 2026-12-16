@@ -34,10 +34,16 @@
 					@linked="onLinked"
 					@titles="kindNames = $event" />
 
-				<p v-if="justConnected" class="or-mail-panel__connected" role="status">
+				<p
+					v-if="justConnected"
+					class="or-mail-panel__connected"
+					role="status">
 					<Check :size="18" class="or-mail-panel__connected-icon" />
 					<span>{{ justConnectedText }}</span>
-					<button type="button" class="or-mail-panel__undo" @click="undoConnect">
+					<button
+						type="button"
+						class="or-mail-panel__undo"
+						@click="undoConnect">
 						{{ t('openregister', 'Undo') }}
 					</button>
 				</p>
@@ -88,7 +94,16 @@
 			<span
 				v-if="objectsCount"
 				class="or-mail-connections-button__count"
-				:aria-label="n('openregister', '%n connection', '%n connections', objectsCount)">{{ objectsCount }}</span>
+				:aria-label="
+					n(
+						'openregister',
+						'%n connection',
+						'%n connections',
+						objectsCount,
+					)
+				"
+				>{{ objectsCount }}</span
+			>
 		</button>
 	</div>
 </template>
@@ -150,10 +165,18 @@ export default {
 		// The items the open mail is connected to, as the card list reports them.
 		const connected = ref([])
 		const objectsTab = ref(null)
-		const addLabel = computed(() => (connected.value.length > 0
-			? t('openregister', 'Add to {name}', { name: sentenceName(connected.value[0].kind || connected.value[0].schema) })
-			: ''))
-		useAddToObject(addLabel, (attachment) => objectsTab.value?.addAttachment(attachment))
+		const addLabel = computed(() =>
+			connected.value.length > 0
+				? t('openregister', 'Add to {name}', {
+						name: sentenceName(
+							connected.value[0].kind || connected.value[0].schema,
+						),
+					})
+				: '',
+		)
+		useAddToObject(addLabel, (attachment) =>
+			objectsTab.value?.addAttachment(attachment),
+		)
 		useSubjectLine(connected)
 		return { ...mailObserver, connected, objectsTab }
 	},
@@ -184,7 +207,10 @@ export default {
 			const name = link.name || sentenceName(link.schema?.title || '')
 			const number = objectIdentifier(link.object)
 			return number
-				? t('openregister', 'Connected to {name} #{number}', { name, number })
+				? t('openregister', 'Connected to {name} #{number}', {
+						name,
+						number,
+					})
 				: t('openregister', 'Connected to {name}', { name })
 		},
 	},
@@ -283,7 +309,8 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		async undoConnect() {
-			const uuid = this.justConnected?.object?.id || this.justConnected?.object?.uuid
+			const uuid =
+				this.justConnected?.object?.id || this.justConnected?.object?.uuid
 			if (!uuid || !this.$refs.objectsTab) return
 			if (await this.$refs.objectsTab.unlinkNow(uuid)) {
 				this.justConnected = null

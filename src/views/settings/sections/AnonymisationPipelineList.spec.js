@@ -13,7 +13,8 @@ jest.mock('@nextcloud/axios', () => ({
 	default: { get: jest.fn() },
 }))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, k) => (k in vars ? vars[k] : m)),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/gen${url}` }))
 jest.mock('@nextcloud/vue', () => ({ NcLoadingIcon: {} }))
@@ -39,15 +40,27 @@ beforeEach(() => {
 describe('AnonymisationPipelineList', () => {
 	it('reads the steps from the admin pipeline route', async () => {
 		const steps = [
-			{ step: 'anonymiser', label: 'x', state: 'on', setting: 'entityRecognitionEnabled' },
-			{ step: 'pdf-metadata-sanitiser', label: 'y', state: 'always-on', setting: null },
+			{
+				step: 'anonymiser',
+				label: 'x',
+				state: 'on',
+				setting: 'entityRecognitionEnabled',
+			},
+			{
+				step: 'pdf-metadata-sanitiser',
+				label: 'y',
+				state: 'always-on',
+				setting: null,
+			},
 		]
 		axios.get.mockResolvedValue({ data: { steps } })
 		const vm = list()
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/admin/anonymisation/pipeline')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/admin/anonymisation/pipeline',
+		)
 		expect(vm.steps).toEqual(steps)
 		expect(vm.error).toBe(false)
 		expect(vm.loading).toBe(false)
@@ -77,11 +90,23 @@ describe('AnonymisationPipelineList', () => {
 	it('names a step that is off by its setting', () => {
 		const vm = list()
 
-		expect(vm.stateLabel({ step: 'anonymiser', state: 'off', setting: 'entityRecognitionEnabled' }))
-			.toBe('Off (setting: Entity recognition)')
-		expect(vm.stateLabel({ step: 'new-step', state: 'off', setting: 'someSetting' }))
-			.toBe('Off (setting: someSetting)')
-		expect(vm.stateLabel({ step: 'new-step', state: 'off', setting: null })).toBe('Off')
+		expect(
+			vm.stateLabel({
+				step: 'anonymiser',
+				state: 'off',
+				setting: 'entityRecognitionEnabled',
+			}),
+		).toBe('Off (setting: Entity recognition)')
+		expect(
+			vm.stateLabel({
+				step: 'new-step',
+				state: 'off',
+				setting: 'someSetting',
+			}),
+		).toBe('Off (setting: someSetting)')
+		expect(
+			vm.stateLabel({ step: 'new-step', state: 'off', setting: null }),
+		).toBe('Off')
 	})
 
 	it('names on and always-on states', () => {
@@ -94,9 +119,15 @@ describe('AnonymisationPipelineList', () => {
 	it('translates known steps and keeps the server label for an unknown one', () => {
 		const vm = list()
 
-		expect(vm.stepLabel({ step: 'pdf-metadata-sanitiser', label: 'server' })).toBe('PDF metadata sanitiser')
-		expect(vm.stepLabel({ step: 'odt-sanitiser', label: 'server' })).toBe('ODT sanitiser')
-		expect(vm.stepLabel({ step: 'xlsx-sanitiser', label: 'XLSX sanitiser' })).toBe('XLSX sanitiser')
+		expect(
+			vm.stepLabel({ step: 'pdf-metadata-sanitiser', label: 'server' }),
+		).toBe('PDF metadata sanitiser')
+		expect(vm.stepLabel({ step: 'odt-sanitiser', label: 'server' })).toBe(
+			'ODT sanitiser',
+		)
+		expect(
+			vm.stepLabel({ step: 'xlsx-sanitiser', label: 'XLSX sanitiser' }),
+		).toBe('XLSX sanitiser')
 		expect(vm.stepLabel({ step: 'bare' })).toBe('bare')
 	})
 })

@@ -13,8 +13,10 @@ import SearchTrailSideBar from './SearchTrailSideBar.vue'
 import eventBus from '../../eventBus.js'
 
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => (vars ? text.replace('{count}', vars.count) : text),
-	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('{count}', vars ? vars.count : count),
+	translate: (app, text, vars) =>
+		vars ? text.replace('{count}', vars.count) : text,
+	translatePlural: (app, one, many, count, vars) =>
+		(count === 1 ? one : many).replace('{count}', vars ? vars.count : count),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -28,16 +30,46 @@ jest.mock('../../eventBus.js', () => ({
 	__esModule: true,
 	default: { emit: jest.fn(), on: jest.fn(), off: jest.fn() },
 }))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({ __esModule: true, default: mockStub('DatabaseOutline') }))
-jest.mock('vue-material-design-icons/MagnifyPlus.vue', () => ({ __esModule: true, default: mockStub('MagnifyPlus') }))
-jest.mock('vue-material-design-icons/Monitor.vue', () => ({ __esModule: true, default: mockStub('Monitor') }))
-jest.mock('vue-material-design-icons/TrendingUp.vue', () => ({ __esModule: true, default: mockStub('TrendingUp') }))
-jest.mock('../../components/shared/CountListItem.vue', () => ({ __esModule: true, default: mockStub('CountListItem') }))
-jest.mock('../../components/shared/SidebarStatCard.vue', () => ({ __esModule: true, default: mockStub('SidebarStatCard') }))
-jest.mock('../../components/shared/StatisticsSidebarTab.vue', () => ({ __esModule: true, default: mockStub('StatisticsSidebarTab') }))
-jest.mock('./TrailUserDateFields.vue', () => ({ __esModule: true, default: mockStub('TrailUserDateFields') }))
-jest.mock('../ScopeFiltersTab.vue', () => ({ __esModule: true, default: mockStub('ScopeFiltersTab') }))
-jest.mock('../SidebarFilterSelect.vue', () => ({ __esModule: true, default: mockStub('SidebarFilterSelect') }))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({
+	__esModule: true,
+	default: mockStub('DatabaseOutline'),
+}))
+jest.mock('vue-material-design-icons/MagnifyPlus.vue', () => ({
+	__esModule: true,
+	default: mockStub('MagnifyPlus'),
+}))
+jest.mock('vue-material-design-icons/Monitor.vue', () => ({
+	__esModule: true,
+	default: mockStub('Monitor'),
+}))
+jest.mock('vue-material-design-icons/TrendingUp.vue', () => ({
+	__esModule: true,
+	default: mockStub('TrendingUp'),
+}))
+jest.mock('../../components/shared/CountListItem.vue', () => ({
+	__esModule: true,
+	default: mockStub('CountListItem'),
+}))
+jest.mock('../../components/shared/SidebarStatCard.vue', () => ({
+	__esModule: true,
+	default: mockStub('SidebarStatCard'),
+}))
+jest.mock('../../components/shared/StatisticsSidebarTab.vue', () => ({
+	__esModule: true,
+	default: mockStub('StatisticsSidebarTab'),
+}))
+jest.mock('./TrailUserDateFields.vue', () => ({
+	__esModule: true,
+	default: mockStub('TrailUserDateFields'),
+}))
+jest.mock('../ScopeFiltersTab.vue', () => ({
+	__esModule: true,
+	default: mockStub('ScopeFiltersTab'),
+}))
+jest.mock('../SidebarFilterSelect.vue', () => ({
+	__esModule: true,
+	default: mockStub('SidebarFilterSelect'),
+}))
 jest.mock('../../store/store.js', () => ({
 	auditTrailStore: {},
 	navigationStore: {},
@@ -62,9 +94,18 @@ function mockStub(name) {
 		render() {
 			const { h } = require('vue')
 			const attrs = Object.fromEntries(
-				Object.entries(this.$attrs).filter(([key, value]) => !/^on[A-Z]/.test(key) && typeof value !== 'object'),
+				Object.entries(this.$attrs).filter(
+					([key, value]) =>
+						!/^on[A-Z]/.test(key) && typeof value !== 'object',
+				),
 			)
-			return h(`x-${name}`, attrs, Object.values(this.$slots).map((slot) => slot({ label: 'Successful', value: 'true' })))
+			return h(
+				`x-${name}`,
+				attrs,
+				Object.values(this.$slots).map((slot) =>
+					slot({ label: 'Successful', value: 'true' }),
+				),
+			)
 		},
 	}
 }
@@ -80,7 +121,10 @@ function mockStub(name) {
 function withRealSetup(component) {
 	return {
 		...component,
-		setup: (props, context) => ({ ...component.setup(props, context), ...component.components }),
+		setup: (props, context) => ({
+			...component.setup(props, context),
+			...component.components,
+		}),
 	}
 }
 
@@ -93,7 +137,12 @@ let router
  */
 async function mounted() {
 	const wrapper = mount(withRealSetup(SearchTrailSideBar), {
-		global: { mocks: { $route: { path: '/search-trails', query: {} }, $router: router } },
+		global: {
+			mocks: {
+				$route: { path: '/search-trails', query: {} },
+				$router: router,
+			},
+		},
 	})
 	await flushPromises()
 	return wrapper
@@ -116,7 +165,9 @@ function lastQuery() {
  * @return {object} The field
  */
 function field(wrapper, id) {
-	return wrapper.findAllComponents({ name: 'NcTextField' }).find((node) => node.attributes('id') === id)
+	return wrapper
+		.findAllComponents({ name: 'NcTextField' })
+		.find((node) => node.attributes('id') === id)
 }
 
 /**
@@ -127,7 +178,9 @@ function field(wrapper, id) {
  * @return {Array<Array<string>>} The pairs
  */
 function counts(wrapper, section) {
-	return wrapper.findAll(`.${section} x-CountListItem`).map((item) => [item.attributes('name'), item.attributes('subname')])
+	return wrapper
+		.findAll(`.${section} x-CountListItem`)
+		.map((item) => [item.attributes('name'), item.attributes('subname')])
 }
 
 const ACTIVITY = [{ period: '2026-03-02T00:00:00Z', searches: 4 }]
@@ -153,16 +206,24 @@ beforeEach(() => {
 			queryComplexity: { simple: 6, medium: 3, complex: 3 },
 		}),
 		getPopularTerms: jest.fn().mockResolvedValue([{ term: 'cats', count: 4 }]),
-		getRegisterSchemaStats: jest.fn().mockResolvedValue([{ register: 1, schema: 2, count: 3 }, { register: 8, schema: 9, count: 1 }]),
-		getUserAgentStats: jest.fn().mockResolvedValue([
-			{ browser_info: { browser: 'Firefox', version: '140' }, count: 2 },
-			{ browser_info: { browser: 'Safari' }, count: 1 },
-			{ user_agent: 'curl/8', count: 1 },
-			{ count: 1 },
+		getRegisterSchemaStats: jest.fn().mockResolvedValue([
+			{ register: 1, schema: 2, count: 3 },
+			{ register: 8, schema: 9, count: 1 },
 		]),
+		getUserAgentStats: jest
+			.fn()
+			.mockResolvedValue([
+				{ browser_info: { browser: 'Firefox', version: '140' }, count: 2 },
+				{ browser_info: { browser: 'Safari' }, count: 1 },
+				{ user_agent: 'curl/8', count: 1 },
+				{ count: 1 },
+			]),
 		getActivity: jest.fn().mockResolvedValue([]),
 	}
-	stores.navigationStore = { sidebarState: { searchTrail: true }, setSidebarState: jest.fn() }
+	stores.navigationStore = {
+		sidebarState: { searchTrail: true },
+		setSidebarState: jest.fn(),
+	}
 	stores.registerStore = {
 		registerItem: null,
 		registerList: [{ id: 1, title: 'Pets' }],
@@ -187,7 +248,17 @@ describe('SearchTrailSideBar panels in one read', () => {
 	function withPanels(failed) {
 		Object.assign(stores.searchTrailStore, {
 			fetchSidebarPanels: jest.fn().mockResolvedValue(failed),
-			statistics: { total: 12, totalResults: 300, averageResultsPerSearch: 24.6, averageExecutionTime: 41.2, successRate: 0.875, uniqueSearchTerms: 5, avgSearchesPerSession: 2, avgObjectViewsPerSession: 3, queryComplexity: { simple: 6, medium: 3, complex: 3 } },
+			statistics: {
+				total: 12,
+				totalResults: 300,
+				averageResultsPerSearch: 24.6,
+				averageExecutionTime: 41.2,
+				successRate: 0.875,
+				uniqueSearchTerms: 5,
+				avgSearchesPerSession: 2,
+				avgObjectViewsPerSession: 3,
+				queryComplexity: { simple: 6, medium: 3, complex: 3 },
+			},
 			popularTerms: [{ term: 'dogs', count: 2 }],
 			registerSchemaStats: [{ register: 1, schema: 2, count: 3 }],
 			userAgentStats: [{ user_agent: 'curl/8', count: 1 }],
@@ -200,11 +271,23 @@ describe('SearchTrailSideBar panels in one read', () => {
 		const wrapper = await mounted()
 
 		expect(stores.searchTrailStore.fetchSidebarPanels).toHaveBeenCalledTimes(1)
-		for (const read of ['getStatistics', 'getPopularTerms', 'getRegisterSchemaStats', 'getUserAgentStats', 'getActivity']) {
+		for (const read of [
+			'getStatistics',
+			'getPopularTerms',
+			'getRegisterSchemaStats',
+			'getUserAgentStats',
+			'getActivity',
+		]) {
 			expect(stores.searchTrailStore[read]).not.toHaveBeenCalled()
 		}
-		expect(wrapper.findAll('x-SidebarStatCard').map((card) => card.attributes('value'))[0]).toBe('12')
-		expect(counts(wrapper, 'popularTermsSection')).toEqual([['dogs', '2 searches']])
+		expect(
+			wrapper
+				.findAll('x-SidebarStatCard')
+				.map((card) => card.attributes('value'))[0],
+		).toBe('12')
+		expect(counts(wrapper, 'popularTermsSection')).toEqual([
+			['dogs', '2 searches'],
+		])
 		expect(wrapper.vm.currentActivityData).toEqual(ACTIVITY)
 	})
 
@@ -214,16 +297,28 @@ describe('SearchTrailSideBar panels in one read', () => {
 
 		expect(stores.searchTrailStore.getPopularTerms).toHaveBeenCalledTimes(1)
 		expect(stores.searchTrailStore.getStatistics).not.toHaveBeenCalled()
-		expect(counts(wrapper, 'popularTermsSection')).toEqual([['cats', '4 searches']])
+		expect(counts(wrapper, 'popularTermsSection')).toEqual([
+			['cats', '4 searches'],
+		])
 	})
 
 	it('shows an empty list for a panel the one read answered without data', async () => {
 		withPanels(['statistics'])
-		Object.assign(stores.searchTrailStore, { popularTerms: null, registerSchemaStats: undefined, userAgentStats: null, activity: {} })
+		Object.assign(stores.searchTrailStore, {
+			popularTerms: null,
+			registerSchemaStats: undefined,
+			userAgentStats: null,
+			activity: {},
+		})
 		const wrapper = await mounted()
 
 		expect(stores.searchTrailStore.getStatistics).toHaveBeenCalledTimes(1)
-		for (const read of ['getPopularTerms', 'getRegisterSchemaStats', 'getUserAgentStats', 'getActivity']) {
+		for (const read of [
+			'getPopularTerms',
+			'getRegisterSchemaStats',
+			'getUserAgentStats',
+			'getActivity',
+		]) {
 			expect(stores.searchTrailStore[read]).not.toHaveBeenCalled()
 		}
 		expect(wrapper.vm.popularTerms).toEqual([])
@@ -235,10 +330,18 @@ describe('SearchTrailSideBar panels in one read', () => {
 
 	it('falls back to the five per-panel reads when the one read fails', async () => {
 		withPanels([])
-		stores.searchTrailStore.fetchSidebarPanels.mockRejectedValue(new Error('down'))
+		stores.searchTrailStore.fetchSidebarPanels.mockRejectedValue(
+			new Error('down'),
+		)
 		await mounted()
 
-		for (const read of ['getStatistics', 'getPopularTerms', 'getRegisterSchemaStats', 'getUserAgentStats', 'getActivity']) {
+		for (const read of [
+			'getStatistics',
+			'getPopularTerms',
+			'getRegisterSchemaStats',
+			'getUserAgentStats',
+			'getActivity',
+		]) {
 			expect(stores.searchTrailStore[read]).toHaveBeenCalledTimes(1)
 		}
 	})
@@ -260,23 +363,33 @@ describe('SearchTrailSideBar mounted', () => {
 	it('renders the statistics and the complexity bars', async () => {
 		const wrapper = await mounted()
 
-		expect(wrapper.findAll('x-SidebarStatCard').map((card) => card.attributes('value'))).toEqual([
-			'12', '300', '25', '41ms', '87.5%', '5', '2', '3',
-		])
+		expect(
+			wrapper
+				.findAll('x-SidebarStatCard')
+				.map((card) => card.attributes('value')),
+		).toEqual(['12', '300', '25', '41ms', '87.5%', '5', '2', '3'])
 		const bars = wrapper.findAll('.complexityBar')
-		expect(bars.map((bar) => bar.find('.complexityLabel').text())).toEqual(['Simple6', 'Medium3', 'Complex3'])
-		expect(bars.map((bar) => bar.find('.complexityProgressBar').attributes('style'))).toEqual([
-			'width: 50%;',
-			'width: 25%;',
-			'width: 25%;',
+		expect(bars.map((bar) => bar.find('.complexityLabel').text())).toEqual([
+			'Simple6',
+			'Medium3',
+			'Complex3',
 		])
-		expect(bars[0].find('.complexity-label-with-tooltip').attributes('title')).toContain('Simple queries')
+		expect(
+			bars.map((bar) =>
+				bar.find('.complexityProgressBar').attributes('style'),
+			),
+		).toEqual(['width: 50%;', 'width: 25%;', 'width: 25%;'])
+		expect(
+			bars[0].find('.complexity-label-with-tooltip').attributes('title'),
+		).toContain('Simple queries')
 	})
 
 	it('renders popular terms, register and schema usage, and user agents', async () => {
 		const wrapper = await mounted()
 
-		expect(counts(wrapper, 'popularTermsSection')).toEqual([['cats', '4 searches']])
+		expect(counts(wrapper, 'popularTermsSection')).toEqual([
+			['cats', '4 searches'],
+		])
 		expect(counts(wrapper, 'registerSchemaSection')).toEqual([
 			['Pets / Cat', '3 searches'],
 			['Register 8 / Schema 9', '1 search'],
@@ -287,25 +400,40 @@ describe('SearchTrailSideBar mounted', () => {
 			['curl/8', '1 search'],
 			['Unknown Browser', '1 search'],
 		])
-		expect(wrapper.find('.popularTermsSection x-MagnifyPlus').exists()).toBe(true)
-		expect(wrapper.find('.registerSchemaSection x-DatabaseOutline').exists()).toBe(true)
+		expect(wrapper.find('.popularTermsSection x-MagnifyPlus').exists()).toBe(
+			true,
+		)
+		expect(
+			wrapper.find('.registerSchemaSection x-DatabaseOutline').exists(),
+		).toBe(true)
 		expect(wrapper.find('.userAgentSection x-Monitor').exists()).toBe(true)
-		expect(wrapper.find('x-sidebarfilterselect .statusOption.true').text()).toBe('Successful')
-		expect(eventBus.on).toHaveBeenCalledWith('search-trail-filtered-count', expect.any(Function))
+		expect(wrapper.find('x-sidebarfilterselect .statusOption.true').text()).toBe(
+			'Successful',
+		)
+		expect(eventBus.on).toHaveBeenCalledWith(
+			'search-trail-filtered-count',
+			expect.any(Function),
+		)
 	})
 
 	it('shows the activity of the picked period, a loader while it loads and a note without any', async () => {
 		const wrapper = await mounted()
 
-		expect(wrapper.find('.noActivityData').text()).toBe('No activity data available')
+		expect(wrapper.find('.noActivityData').text()).toBe(
+			'No activity data available',
+		)
 
 		stores.searchTrailStore.getActivity.mockResolvedValue(ACTIVITY)
 		const select = wrapper.findComponent({ name: 'NcSelect' })
 		select.vm.$emit('update:modelValue', { value: 'weekly', label: 'Weekly' })
 		await flushPromises()
 
-		expect(stores.searchTrailStore.getActivity).toHaveBeenLastCalledWith('weekly')
-		expect(wrapper.find('.activityPeriod').text()).toBe(`Week of ${new Date(ACTIVITY[0].period).toLocaleDateString()}`)
+		expect(stores.searchTrailStore.getActivity).toHaveBeenLastCalledWith(
+			'weekly',
+		)
+		expect(wrapper.find('.activityPeriod').text()).toBe(
+			`Week of ${new Date(ACTIVITY[0].period).toLocaleDateString()}`,
+		)
 		expect(wrapper.find('.activityCount').text()).toBe('4 searches')
 
 		wrapper.unmount()
@@ -319,18 +447,27 @@ describe('SearchTrailSideBar mounted', () => {
 	it('reports the open switch to the navigation store', async () => {
 		const wrapper = await mounted()
 
-		wrapper.findComponent({ name: 'NcAppSidebar' }).vm.$emit('update:open', false)
+		wrapper
+			.findComponent({ name: 'NcAppSidebar' })
+			.vm.$emit('update:open', false)
 
-		expect(stores.navigationStore.setSidebarState).toHaveBeenCalledWith('searchTrail', false)
+		expect(stores.navigationStore.setSidebarState).toHaveBeenCalledWith(
+			'searchTrail',
+			false,
+		)
 	})
 
 	it('filters on the picked status and users at once', async () => {
 		const wrapper = await mounted()
 
-		wrapper.findComponent({ name: 'SidebarFilterSelect' }).vm.$emit('update:modelValue', { value: 'false', label: 'Failed' })
+		wrapper
+			.findComponent({ name: 'SidebarFilterSelect' })
+			.vm.$emit('update:modelValue', { value: 'false', label: 'Failed' })
 		await flushPromises()
 
-		expect(stores.searchTrailStore.setSearchTrailFilters).toHaveBeenLastCalledWith({ success: 'false' })
+		expect(
+			stores.searchTrailStore.setSearchTrailFilters,
+		).toHaveBeenLastCalledWith({ success: 'false' })
 		expect(lastQuery()).toEqual({ success: 'false' })
 
 		const users = wrapper.findComponent({ name: 'TrailUserDateFields' })
@@ -338,8 +475,13 @@ describe('SearchTrailSideBar mounted', () => {
 		users.vm.$emit('change')
 		await flushPromises()
 
-		expect(stores.searchTrailStore.setSearchTrailFilters).toHaveBeenLastCalledWith({ success: 'false', user: 'alice' })
-		expect(eventBus.emit).toHaveBeenLastCalledWith('search-trail-filters-changed', { success: 'false', user: 'alice' })
+		expect(
+			stores.searchTrailStore.setSearchTrailFilters,
+		).toHaveBeenLastCalledWith({ success: 'false', user: 'alice' })
+		expect(eventBus.emit).toHaveBeenLastCalledWith(
+			'search-trail-filters-changed',
+			{ success: 'false', user: 'alice' },
+		)
 		expect(lastQuery()).toEqual({ success: 'false', user: 'alice' })
 	})
 
@@ -355,12 +497,18 @@ describe('SearchTrailSideBar mounted', () => {
 			field(wrapper, 'resultCountFrom').vm.$emit('update:modelValue', '1')
 			field(wrapper, 'resultCountTo').vm.$emit('update:modelValue', '50')
 			await flushPromises()
-			expect(stores.searchTrailStore.setSearchTrailFilters).not.toHaveBeenCalled()
+			expect(
+				stores.searchTrailStore.setSearchTrailFilters,
+			).not.toHaveBeenCalled()
 
 			jest.advanceTimersByTime(500)
 
-			expect(stores.searchTrailStore.setSearchTrailFilters).toHaveBeenCalledTimes(1)
-			expect(stores.searchTrailStore.setSearchTrailFilters).toHaveBeenCalledWith({
+			expect(
+				stores.searchTrailStore.setSearchTrailFilters,
+			).toHaveBeenCalledTimes(1)
+			expect(
+				stores.searchTrailStore.setSearchTrailFilters,
+			).toHaveBeenCalledWith({
 				searchTerm: 'cats',
 				executionTimeFrom: '10',
 				executionTimeTo: '90',
@@ -386,7 +534,9 @@ describe('SearchTrailSideBar mounted', () => {
 
 		expect(wrapper.vm.searchTermFilter).toBe('')
 		expect(wrapper.vm.executionTimeFrom).toBe('')
-		expect(stores.searchTrailStore.setSearchTrailFilters).toHaveBeenLastCalledWith({})
+		expect(
+			stores.searchTrailStore.setSearchTrailFilters,
+		).toHaveBeenLastCalledWith({})
 	})
 
 	it('stops listening for the filtered count when it goes away', async () => {

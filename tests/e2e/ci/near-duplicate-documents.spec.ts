@@ -1,4 +1,4 @@
-import type {APIRequestContext} from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test'
 
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -110,7 +110,10 @@ test.describe('the duplicates review names a pair that matched on the text of it
 				slug: SCHEMA_SLUG,
 				properties: { titel: { type: 'string' } },
 				configuration: {
-					'x-openregister-dedup': { matchRules: [{ method: 'text' }], threshold: 0.8 },
+					'x-openregister-dedup': {
+						matchRules: [{ method: 'text' }],
+						threshold: 0.8,
+					},
 				},
 			},
 		})
@@ -118,27 +121,45 @@ test.describe('the duplicates review names a pair that matched on the text of it
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Near duplicates ${RUN}`, slug: REGISTER_SLUG, schemas: [Number(schemaId)] },
+			data: {
+				title: `Near duplicates ${RUN}`,
+				slug: REGISTER_SLUG,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBeLessThan(300)
 		registerId = String((await register.json()).id)
 
 		// Two objects with different titles: only their documents are alike.
-		for (const [titel, extra] of [['Vergunning Dorpsstraat 1', 'Kenmerk versie 1.'], ['Besluit woning 2', 'Kenmerk versie 2.']]) {
-			const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel } })
+		for (const [titel, extra] of [
+			['Vergunning Dorpsstraat 1', 'Kenmerk versie 1.'],
+			['Besluit woning 2', 'Kenmerk versie 2.'],
+		]) {
+			const created = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { titel } },
+			)
 			expect(created.status(), await created.text()).toBeLessThan(300)
 			const uuid = uuidOf(await created.json())
 			objects.push(uuid)
 
-			const file = await admin.post(`${API}/objects/${registerId}/${schemaId}/${uuid}/files`, {
-				data: { name: `besluit-${RUN}-${objects.length}.pdf`, content: pdfWithText([...LETTER, extra]) },
-			})
+			const file = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}/${uuid}/files`,
+				{
+					data: {
+						name: `besluit-${RUN}-${objects.length}.pdf`,
+						content: pdfWithText([...LETTER, extra]),
+					},
+				},
+			)
 			expect(file.status(), await file.text()).toBeLessThan(300)
 			const fileBody = await file.json()
 			const fileId = String(fileBody.id ?? fileBody.fileId ?? fileBody[0]?.id)
 
 			// Extraction is synchronous here, so the signature exists when this answers.
-			const extracted = await admin.post(`${API}/files/${fileId}/extract`, { data: {} })
+			const extracted = await admin.post(`${API}/files/${fileId}/extract`, {
+				data: {},
+			})
 			expect(extracted.status(), await extracted.text()).toBeLessThan(300)
 		}
 	})
@@ -160,20 +181,31 @@ test.describe('the duplicates review names a pair that matched on the text of it
 	})
 
 	test('the review API pairs the two objects on text', async () => {
-		const res = await admin.get(`${API}/objects/duplicates/${registerId}/${schemaId}`)
+		const res = await admin.get(
+			`${API}/objects/duplicates/${registerId}/${schemaId}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
 		// The page reads `results`, or `items` from older answers.
 		const pairs: any[] = body.results ?? body.items ?? []
-		const pair = pairs.find((p: any) => objects.includes(String(p.objectA)) && objects.includes(String(p.objectB)))
+		const pair = pairs.find(
+			(p: any) =>
+				objects.includes(String(p.objectA))
+				&& objects.includes(String(p.objectB)),
+		)
 		expect(pair, JSON.stringify(body)).toBeTruthy()
 		expect(pair.matchedOn).toContain('text')
 	})
 
-	test('the duplicates page shows the pair marked as a text match', async ({ page }) => {
-		await page.goto(`${APP}/duplicates?register=${REGISTER_SLUG}&schema=${SCHEMA_SLUG}`, {
-			waitUntil: 'domcontentloaded',
-		})
+	test('the duplicates page shows the pair marked as a text match', async ({
+		page,
+	}) => {
+		await page.goto(
+			`${APP}/duplicates?register=${REGISTER_SLUG}&schema=${SCHEMA_SLUG}`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		const modal = page.locator('[data-testid="cn-modal"]')
 		if ((await modal.count()) > 0) {
 			await modal.first().getByRole('button', { name: 'Close' }).click()

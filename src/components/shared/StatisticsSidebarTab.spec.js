@@ -19,7 +19,10 @@ jest.mock('@nextcloud/vue', () => ({
 		template: '<section :id="`tab-${id}`"><slot /></section>',
 	},
 }))
-jest.mock('vue-material-design-icons/ChartLine.vue', () => ({ name: 'ChartLine', render: () => null }))
+jest.mock('vue-material-design-icons/ChartLine.vue', () => ({
+	name: 'ChartLine',
+	render: () => null,
+}))
 
 /**
  * Mount the tab inside a sidebar whose shown tab is `active`.

@@ -39,7 +39,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const API = '/index.php/apps/openregister/api'
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -56,7 +59,10 @@ const NUMBERED = {
 	nummer: {
 		type: 'string',
 		title: 'Nummer',
-		'x-openregister-generated': { sequence: `e2e-move-${RUN}`, format: '{year}-{seq:4}' },
+		'x-openregister-generated': {
+			sequence: `e2e-move-${RUN}`,
+			format: '{year}-{seq:4}',
+		},
 	},
 }
 
@@ -70,7 +76,8 @@ test.describe('an object moved to another schema', () => {
 	let uuid = ''
 	let number = ''
 
-	const at = (schemaId: string): string => `${API}/objects/${registerId}/${schemaId}/${uuid}`
+	const at = (schemaId: string): string =>
+		`${API}/objects/${registerId}/${schemaId}/${uuid}`
 
 	async function createSchema(title: string): Promise<string> {
 		const res = await admin.post(`${API}/schemas`, {
@@ -99,11 +106,17 @@ test.describe('an object moved to another schema', () => {
 				schemas: [Number(fromSchemaId), Number(toSchemaId)],
 			},
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 
-		const obj = await admin.post(`${API}/objects/${registerId}/${fromSchemaId}`, {
-			data: { titel: 'Melding geluidsoverlast' },
-		})
+		const obj = await admin.post(
+			`${API}/objects/${registerId}/${fromSchemaId}`,
+			{
+				data: { titel: 'Melding geluidsoverlast' },
+			},
+		)
 		expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
 		const body = await obj.json()
 		uuid = String(body['@self']?.id ?? body.id)
@@ -113,7 +126,9 @@ test.describe('an object moved to another schema', () => {
 		const row = await admin.post(`${at(fromSchemaId)}/relation-rows`, {
 			data: { url: 'https://example.org/melding', title: 'Melding' },
 		})
-		expect(row.status(), `relation row write failed: ${await row.text()}`).toBe(201)
+		expect(row.status(), `relation row write failed: ${await row.text()}`).toBe(
+			201,
+		)
 	})
 
 	test.afterAll(async () => {
@@ -150,24 +165,38 @@ test.describe('an object moved to another schema', () => {
 
 		const trail = await admin.get(`${at(toSchemaId)}/audit-trails?_limit=200`)
 		expect(trail.ok(), `audit read failed: ${await trail.text()}`).toBeTruthy()
-		const actions = ((await trail.json()).results as Array<Record<string, any>>).map((e) => e.action)
-		expect(actions, 'the history from before the move came along').toContain('create')
+		const actions = (
+			(await trail.json()).results as Array<Record<string, any>>
+		).map((e) => e.action)
+		expect(actions, 'the history from before the move came along').toContain(
+			'create',
+		)
 		expect(actions, 'the move is in the history').toContain('moved')
 
 		const rows = await admin.get(`${at(toSchemaId)}/relation-rows`)
 		expect(rows.ok()).toBeTruthy()
 		const found = (await rows.json()).results as Array<Record<string, any>>
-		expect(found.map((r) => r.targetUrl)).toEqual(['https://example.org/melding'])
-		expect(String(found[0].sourceSchema), 'the row points at the new address').toBe(toSchemaId)
+		expect(found.map((r) => r.targetUrl)).toEqual([
+			'https://example.org/melding',
+		])
+		expect(
+			String(found[0].sourceSchema),
+			'the row points at the new address',
+		).toBe(toSchemaId)
 	})
 
 	test('the old address answers with the object and where it went', async () => {
 		const old = await admin.get(at(fromSchemaId))
-		expect(old.status(), `old address read failed: ${await old.text()}`).toBe(200)
+		expect(old.status(), `old address read failed: ${await old.text()}`).toBe(
+			200,
+		)
 		const body = await old.json()
 
 		expect(body.nummer, 'the bookmark opens the same case').toBe(number)
-		expect(body['@self'].movedTo, 'the old address names the new one').toMatchObject({
+		expect(
+			body['@self'].movedTo,
+			'the old address names the new one',
+		).toMatchObject({
 			register: registerId,
 			schema: toSchemaId,
 			id: uuid,

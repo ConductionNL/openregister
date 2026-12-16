@@ -12,7 +12,10 @@ jest.mock('../../store/store.js', () => {
 	return {
 		__esModule: true,
 		navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
-		registerStore: reactive({ registerList: [], refreshRegisterList: jest.fn() }),
+		registerStore: reactive({
+			registerList: [],
+			refreshRegisterList: jest.fn(),
+		}),
 		schemaStore: reactive({
 			schemaItem: null,
 			editorSchemaItem: null,
@@ -67,7 +70,8 @@ function mockNcStubs() {
 		name: 'NcDialog',
 		props: ['name'],
 		emits: ['closing'],
-		template: '<section class="nc-dialog-stub"><h2>{{ name }}</h2><slot /><slot name="actions" /></section>',
+		template:
+			'<section class="nc-dialog-stub"><h2>{{ name }}</h2><slot /><slot name="actions" /></section>',
 	}
 	return {
 		NcDialog,
@@ -76,12 +80,15 @@ function mockNcStubs() {
 			name: 'NcButton',
 			props: ['disabled'],
 			emits: ['click'],
-			template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+			template:
+				'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 		},
 	}
 }
 
-const { SchemaBreakingChangeError, CnSchemaFormDialog } = jest.requireMock('@conduction/nextcloud-vue')
+const { SchemaBreakingChangeError, CnSchemaFormDialog } = jest.requireMock(
+	'@conduction/nextcloud-vue',
+)
 const setResult = CnSchemaFormDialog.methods.setResult
 
 /**
@@ -89,11 +96,17 @@ const setResult = CnSchemaFormDialog.methods.setResult
  *
  * @param {object} opts { groups, tags }
  */
-function answerFetch({ groups = { ok: true, body: { ocs: { data: { groups: ['admin', 'staff'] } } } }, tags = { ok: true, body: ['a', 'b'] } } = {}) {
+function answerFetch({
+	groups = { ok: true, body: { ocs: { data: { groups: ['admin', 'staff'] } } } },
+	tags = { ok: true, body: ['a', 'b'] },
+} = {}) {
 	global.fetch = jest.fn((url) => {
 		const answer = url.includes('cloud/groups') ? groups : tags
 		if (answer instanceof Error) return Promise.reject(answer)
-		return Promise.resolve({ ok: answer.ok, json: () => Promise.resolve(answer.body) })
+		return Promise.resolve({
+			ok: answer.ok,
+			json: () => Promise.resolve(answer.body),
+		})
 	})
 }
 
@@ -114,7 +127,9 @@ async function mountModal() {
  * @param {object} wrapper The wrapper.
  * @return {object}
  */
-const formProps = (wrapper) => wrapper.findComponent({ name: 'CnSchemaFormDialog' }).vm.$attrs
+function formProps(wrapper) {
+	return wrapper.findComponent({ name: 'CnSchemaFormDialog' }).vm.$attrs
+}
 
 describe('EditSchema', () => {
 	let errorSpy
@@ -123,7 +138,12 @@ describe('EditSchema', () => {
 		jest.clearAllMocks()
 		errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
 		Object.assign(registerStore, { registerList: [{ id: 1 }] })
-		Object.assign(schemaStore, { schemaItem: null, editorSchemaItem: null, schemaList: [{ id: 2 }], draftMode: false })
+		Object.assign(schemaStore, {
+			schemaItem: null,
+			editorSchemaItem: null,
+			schemaList: [{ id: 2 }],
+			draftMode: false,
+		})
 		answerFetch()
 	})
 
@@ -150,13 +170,21 @@ describe('EditSchema', () => {
 			const boom = new Error('down')
 			registerStore.refreshRegisterList.mockRejectedValueOnce(boom)
 			await mountModal()
-			expect(errorSpy).toHaveBeenCalledWith('Error loading registers and schemas:', boom)
+			expect(errorSpy).toHaveBeenCalledWith(
+				'Error loading registers and schemas:',
+				boom,
+			)
 		})
 
 		it('maps the OCS groups into options and passes them with the tags', async () => {
 			const wrapper = await mountModal()
-			expect(global.fetch).toHaveBeenCalledWith('/ocs/v1.php/cloud/groups?format=json', { headers: { 'OCS-APIRequest': 'true' } })
-			expect(global.fetch).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/tags')
+			expect(global.fetch).toHaveBeenCalledWith(
+				'/ocs/v1.php/cloud/groups?format=json',
+				{ headers: { 'OCS-APIRequest': 'true' } },
+			)
+			expect(global.fetch).toHaveBeenCalledWith(
+				'/index.php/apps/openregister/api/v1/tags',
+			)
 			expect(formProps(wrapper).userGroups).toEqual([
 				{ id: 'admin', displayname: 'admin' },
 				{ id: 'staff', displayname: 'staff' },
@@ -172,7 +200,12 @@ describe('EditSchema', () => {
 		])('falls back to the default groups on %s', async (_, groups) => {
 			answerFetch({ groups })
 			const wrapper = await mountModal()
-			expect(formProps(wrapper).userGroups.map((g) => g.id)).toEqual(['users', 'editors', 'managers', 'viewers'])
+			expect(formProps(wrapper).userGroups.map((g) => g.id)).toEqual([
+				'users',
+				'editors',
+				'managers',
+				'viewers',
+			])
 			expect(formProps(wrapper).loadingGroups).toBe(false)
 		})
 
@@ -192,7 +225,9 @@ describe('EditSchema', () => {
 			const wrapper = await mountModal()
 			expect(formProps(wrapper).dialogTitle).toBe('Add schema')
 			expect(formProps(wrapper).confirmLabel).toBe('Create')
-			expect(formProps(wrapper).successText).toBe('Schema successfully created')
+			expect(formProps(wrapper).successText).toBe(
+				'Schema successfully created',
+			)
 			expect(formProps(wrapper).objectCount).toBe(0)
 		})
 
@@ -201,7 +236,9 @@ describe('EditSchema', () => {
 			const wrapper = await mountModal()
 			expect(formProps(wrapper).dialogTitle).toBe('Edit schema')
 			expect(formProps(wrapper).confirmLabel).toBe('Save')
-			expect(formProps(wrapper).successText).toBe('Schema successfully updated')
+			expect(formProps(wrapper).successText).toBe(
+				'Schema successfully updated',
+			)
 			expect(formProps(wrapper).objectCount).toBe(12)
 		})
 
@@ -211,14 +248,23 @@ describe('EditSchema', () => {
 			const wrapper = await mountModal()
 			expect(formProps(wrapper).dialogTitle).toBe('Edit draft')
 			expect(formProps(wrapper).confirmLabel).toBe('Save draft')
-			expect(formProps(wrapper).successText).toBe('Draft saved. Records are still checked against the published schema.')
+			expect(formProps(wrapper).successText).toBe(
+				'Draft saved. Records are still checked against the published schema.',
+			)
 		})
 
 		it('offers every other schema, never the one being edited, with derived labels and references', async () => {
 			schemaStore.schemaItem = { id: 1, uuid: 'u1', slug: 's1' }
 			schemaStore.schemaList = [
 				{ id: 1, uuid: 'u1', slug: 's1', title: 'Self' },
-				{ id: 2, uuid: 'u2', slug: 'person', title: 'Person', description: 'A person', properties: { name: {} } },
+				{
+					id: 2,
+					uuid: 'u2',
+					slug: 'person',
+					title: 'Person',
+					description: 'A person',
+					properties: { name: {} },
+				},
 				{ id: 3, uuid: 'u3', name: 'Named', summary: 'Sum' },
 				{ id: 4, uuid: 'u4' },
 				{ id: 5, uuid: 'u1' },
@@ -227,14 +273,42 @@ describe('EditSchema', () => {
 			]
 			const wrapper = await mountModal()
 			expect(formProps(wrapper).availableSchemas).toEqual([
-				{ id: 2, title: 'Person', label: 'Person', description: 'A person', slug: 'person', properties: { name: {} }, reference: '#/components/schemas/person' },
-				{ id: 3, title: 'Named', label: 'Named', description: 'Sum', slug: undefined, properties: {}, reference: '#/components/schemas/3' },
-				{ id: 4, title: 'Schema 4', label: 'Schema 4', description: '', slug: undefined, properties: {}, reference: '#/components/schemas/4' },
+				{
+					id: 2,
+					title: 'Person',
+					label: 'Person',
+					description: 'A person',
+					slug: 'person',
+					properties: { name: {} },
+					reference: '#/components/schemas/person',
+				},
+				{
+					id: 3,
+					title: 'Named',
+					label: 'Named',
+					description: 'Sum',
+					slug: undefined,
+					properties: {},
+					reference: '#/components/schemas/3',
+				},
+				{
+					id: 4,
+					title: 'Schema 4',
+					label: 'Schema 4',
+					description: '',
+					slug: undefined,
+					properties: {},
+					reference: '#/components/schemas/4',
+				},
 			])
 		})
 
 		it('labels registers by title, else name, else id', async () => {
-			registerStore.registerList = [{ id: 1, title: 'T' }, { id: 2, name: 'N' }, { id: 3 }]
+			registerStore.registerList = [
+				{ id: 1, title: 'T' },
+				{ id: 2, name: 'N' },
+				{ id: 3 },
+			]
 			const wrapper = await mountModal()
 			expect(formProps(wrapper).availableRegisters).toEqual([
 				{ id: 1, label: 'T' },
@@ -250,9 +324,15 @@ describe('EditSchema', () => {
 				{ id: 12, slug: 'base', properties: { a: { type: 'integer' } } },
 				{ id: 13 },
 			]
-			schemaStore.schemaItem = { id: 99, allOf: [10, { id: 'u11' }, 'base', 13, 'missing'] }
+			schemaStore.schemaItem = {
+				id: 99,
+				allOf: [10, { id: 'u11' }, 'base', 13, 'missing'],
+			}
 			const wrapper = await mountModal()
-			expect(formProps(wrapper).inheritedProperties).toEqual({ a: { type: 'integer' }, b: { type: 'number' } })
+			expect(formProps(wrapper).inheritedProperties).toEqual({
+				a: { type: 'integer' },
+				b: { type: 'number' },
+			})
 		})
 
 		it('inherits nothing without allOf', async () => {
@@ -263,15 +343,22 @@ describe('EditSchema', () => {
 	})
 
 	describe('saving', () => {
-		const form = (wrapper) => wrapper.findComponent({ name: 'CnSchemaFormDialog' })
+		const form = (wrapper) =>
+			wrapper.findComponent({ name: 'CnSchemaFormDialog' })
 
 		it('saves without acknowledging and reports success', async () => {
 			schemaStore.saveSchema.mockResolvedValue({ response: { ok: true } })
 			const wrapper = await mountModal()
 			form(wrapper).vm.$emit('confirm', { title: 'S' })
 			await flushPromises()
-			expect(schemaStore.saveSchema).toHaveBeenCalledWith({ title: 'S' }, { acknowledgeBreaking: false })
-			expect(setResult).toHaveBeenCalledWith({ success: true, error: undefined })
+			expect(schemaStore.saveSchema).toHaveBeenCalledWith(
+				{ title: 'S' },
+				{ acknowledgeBreaking: false },
+			)
+			expect(setResult).toHaveBeenCalledWith({
+				success: true,
+				error: undefined,
+			})
 		})
 
 		it('reports a refused response as a failure', async () => {
@@ -279,7 +366,10 @@ describe('EditSchema', () => {
 			const wrapper = await mountModal()
 			form(wrapper).vm.$emit('confirm', {})
 			await flushPromises()
-			expect(setResult).toHaveBeenCalledWith({ success: false, error: 'Failed to save schema' })
+			expect(setResult).toHaveBeenCalledWith({
+				success: false,
+				error: 'Failed to save schema',
+			})
 		})
 
 		it.each([
@@ -296,7 +386,12 @@ describe('EditSchema', () => {
 
 		it('asks before a breaking change, listing each change, then saves acknowledged on Save anyway', async () => {
 			schemaStore.saveSchema
-				.mockRejectedValueOnce(new SchemaBreakingChangeError([{ path: 'name' }, { path: 'age' }]))
+				.mockRejectedValueOnce(
+					new SchemaBreakingChangeError([
+						{ path: 'name' },
+						{ path: 'age' },
+					]),
+				)
 				.mockResolvedValueOnce({ response: { ok: true } })
 			const wrapper = await mountModal()
 			form(wrapper).vm.$emit('confirm', { title: 'S' })
@@ -305,23 +400,37 @@ describe('EditSchema', () => {
 			expect(setResult).not.toHaveBeenCalled()
 			const dialog = wrapper.find('.nc-dialog-stub')
 			expect(dialog.find('h2').text()).toBe('Breaking change')
-			expect(dialog.findAll('.breaking-changes li').map((li) => li.text())).toEqual(['described:name', 'described:age'])
+			expect(
+				dialog.findAll('.breaking-changes li').map((li) => li.text()),
+			).toEqual(['described:name', 'described:age'])
 
-			const saveAnyway = dialog.findAll('button').find((b) => b.text() === 'Save anyway')
+			const saveAnyway = dialog
+				.findAll('button')
+				.find((b) => b.text() === 'Save anyway')
 			await saveAnyway.trigger('click')
 			await flushPromises()
 
-			expect(schemaStore.saveSchema).toHaveBeenLastCalledWith({ title: 'S' }, { acknowledgeBreaking: true })
-			expect(setResult).toHaveBeenCalledWith({ success: true, error: undefined })
+			expect(schemaStore.saveSchema).toHaveBeenLastCalledWith(
+				{ title: 'S' },
+				{ acknowledgeBreaking: true },
+			)
+			expect(setResult).toHaveBeenCalledWith({
+				success: true,
+				error: undefined,
+			})
 			expect(wrapper.find('.nc-dialog-stub').exists()).toBe(false)
 		})
 
 		it('Back to editing dismisses the question without saving', async () => {
-			schemaStore.saveSchema.mockRejectedValueOnce(new SchemaBreakingChangeError([{ path: 'x' }]))
+			schemaStore.saveSchema.mockRejectedValueOnce(
+				new SchemaBreakingChangeError([{ path: 'x' }]),
+			)
 			const wrapper = await mountModal()
 			form(wrapper).vm.$emit('confirm', {})
 			await flushPromises()
-			const back = wrapper.findAll('.nc-dialog-stub button').find((b) => b.text() === 'Back to editing')
+			const back = wrapper
+				.findAll('.nc-dialog-stub button')
+				.find((b) => b.text() === 'Back to editing')
 			await back.trigger('click')
 			expect(wrapper.find('.nc-dialog-stub').exists()).toBe(false)
 			expect(schemaStore.saveSchema).toHaveBeenCalledTimes(1)
@@ -340,13 +449,19 @@ describe('EditSchema', () => {
 			const wrapper = await mountModal()
 			form(wrapper).vm.$emit('confirm', { title: 'D' })
 			await flushPromises()
-			expect(schemaStore.saveSchemaDraft).toHaveBeenCalledWith({ title: 'D', id: 7 })
+			expect(schemaStore.saveSchemaDraft).toHaveBeenCalledWith({
+				title: 'D',
+				id: 7,
+			})
 			expect(schemaStore.saveSchema).not.toHaveBeenCalled()
 			expect(setResult).toHaveBeenCalledWith({ success: true })
 		})
 
 		it.each([
-			[{ response: { data: { error: 'Draft locked' } }, message: 'm' }, 'Draft locked'],
+			[
+				{ response: { data: { error: 'Draft locked' } }, message: 'm' },
+				'Draft locked',
+			],
 			[{ message: 'm' }, 'm'],
 			[{}, 'An error occurred while saving the draft'],
 		])('reports a failed draft save', async (error, message) => {
@@ -360,7 +475,8 @@ describe('EditSchema', () => {
 	})
 
 	describe('form actions', () => {
-		const form = (wrapper) => wrapper.findComponent({ name: 'CnSchemaFormDialog' })
+		const form = (wrapper) =>
+			wrapper.findComponent({ name: 'CnSchemaFormDialog' })
 
 		it('close leaves draft mode and closes modal and dialog', async () => {
 			const wrapper = await mountModal()
@@ -401,7 +517,9 @@ describe('EditSchema', () => {
 		})
 
 		it('counts a schema opened without its stats from the stats endpoint', async () => {
-			schemaStore.getSchemaStats = jest.fn().mockResolvedValue({ objects: { total: 3 } })
+			schemaStore.getSchemaStats = jest
+				.fn()
+				.mockResolvedValue({ objects: { total: 3 } })
 			Object.assign(schemaStore, { schemaItem: { id: 7, title: 'Melding' } })
 			const wrapper = await mountModal()
 			expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(7)
@@ -409,14 +527,20 @@ describe('EditSchema', () => {
 		})
 
 		it('keeps the count a listed schema already carries', async () => {
-			schemaStore.getSchemaStats = jest.fn().mockResolvedValue({ objects: { total: 0 } })
-			Object.assign(schemaStore, { schemaItem: { id: 7, stats: { objects: { total: 5 } } } })
+			schemaStore.getSchemaStats = jest
+				.fn()
+				.mockResolvedValue({ objects: { total: 0 } })
+			Object.assign(schemaStore, {
+				schemaItem: { id: 7, stats: { objects: { total: 5 } } },
+			})
 			const wrapper = await mountModal()
 			expect(formProps(wrapper).objectCount).toBe(5)
 		})
 
 		it('treats a schema whose count fails as empty and marks the failure', async () => {
-			schemaStore.getSchemaStats = jest.fn().mockRejectedValue(new Error('down'))
+			schemaStore.getSchemaStats = jest
+				.fn()
+				.mockRejectedValue(new Error('down'))
 			Object.assign(schemaStore, { schemaItem: { id: 7 } })
 			const wrapper = await mountModal()
 			expect(formProps(wrapper).objectCount).toBe(0)
@@ -435,15 +559,46 @@ describe('EditSchema schemas to extend', () => {
 		schemaStore.schemaItem = { id: 1, uuid: 'u1', slug: 'self' }
 		schemaStore.schemaList = [
 			{ id: 1, uuid: 'u1', slug: 'self', title: 'Self' },
-			{ id: 2, uuid: 'u2', slug: 'person', title: 'Person', description: 'A person', properties: { name: {} } },
+			{
+				id: 2,
+				uuid: 'u2',
+				slug: 'person',
+				title: 'Person',
+				description: 'A person',
+				properties: { name: {} },
+			},
 			{ uuid: 'u3', name: 'Case', summary: 'A case' },
 			{ id: 4 },
 		]
 		const options = EditSchema.computed.computedAvailableSchemas.call({})
 		expect(options).toEqual([
-			{ id: 2, title: 'Person', label: 'Person', description: 'A person', slug: 'person', properties: { name: {} }, reference: '#/components/schemas/person' },
-			{ id: 'u3', title: 'Case', label: 'Case', description: 'A case', slug: undefined, properties: {}, reference: '#/components/schemas/undefined' },
-			{ id: 4, title: 'Schema 4', label: 'Schema 4', description: '', slug: undefined, properties: {}, reference: '#/components/schemas/4' },
+			{
+				id: 2,
+				title: 'Person',
+				label: 'Person',
+				description: 'A person',
+				slug: 'person',
+				properties: { name: {} },
+				reference: '#/components/schemas/person',
+			},
+			{
+				id: 'u3',
+				title: 'Case',
+				label: 'Case',
+				description: 'A case',
+				slug: undefined,
+				properties: {},
+				reference: '#/components/schemas/undefined',
+			},
+			{
+				id: 4,
+				title: 'Schema 4',
+				label: 'Schema 4',
+				description: '',
+				slug: undefined,
+				properties: {},
+				reference: '#/components/schemas/4',
+			},
 		])
 	})
 })

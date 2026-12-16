@@ -94,7 +94,14 @@ export function closedForm() {
 		actionMessage: '',
 		error: false,
 		hasUpdated: false,
-		sourceItem: { id: '', title: '', description: '', databaseUrl: '', schedule: '', runAs: '' },
+		sourceItem: {
+			id: '',
+			title: '',
+			description: '',
+			databaseUrl: '',
+			schedule: '',
+			runAs: '',
+		},
 		connection: connectionOf({}),
 	}
 }

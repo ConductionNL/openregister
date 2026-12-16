@@ -53,18 +53,17 @@ export async function fetchInventory(schema, idleDays) {
 /**
  * Switch one rule off or on.
  *
- * @param {string|number} schema Schema id, uuid or slug.
- * @param {string} ruleId The derived rule id.
+ * @param {{schema: string|number, ruleId: string}} rule The schema (id, uuid or slug) and the derived rule id.
  * @param {boolean} enabled Whether the rule should run.
  *
  * @return {Promise<object>} The rule as it now stands, with the audit entry.
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
-export async function setRuleEnabled(schema, ruleId, enabled) {
+export async function setRuleEnabled(rule, enabled) {
 	const url = generateUrl(`${BASE}/schemas/{schema}/rules/{ruleId}`, {
-		schema,
-		ruleId,
+		schema: rule.schema,
+		ruleId: rule.ruleId,
 	})
 	const { data } = await axios.patch(url, { enabled })
 	return data
@@ -73,18 +72,17 @@ export async function setRuleEnabled(schema, ruleId, enabled) {
 /**
  * Evaluate one rule without committing, against a sample or a stored object.
  *
- * @param {string|number} schema Schema id, uuid or slug.
- * @param {string} ruleId The derived rule id.
+ * @param {{schema: string|number, ruleId: string}} rule The schema (id, uuid or slug) and the derived rule id.
  * @param {object} payload Either `{ object }` or `{ register, objectId }`, plus an optional `rule` override.
  *
  * @return {Promise<object>} The verdict, the trace and the writes it would make.
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
-export async function evaluateRule(schema, ruleId, payload) {
+export async function evaluateRule(rule, payload) {
 	const url = generateUrl(`${BASE}/schemas/{schema}/rules/{ruleId}/evaluate`, {
-		schema,
-		ruleId,
+		schema: rule.schema,
+		ruleId: rule.ruleId,
 	})
 	const { data } = await axios.post(url, payload)
 	return data
@@ -96,18 +94,17 @@ export async function evaluateRule(schema, ruleId, payload) {
  * Writes nothing. It answers with a previewed bulk job, or with the refusal
  * the rule's own ceiling produced.
  *
- * @param {string|number} schema Schema id, uuid or slug.
- * @param {string} ruleId The derived rule id.
+ * @param {{schema: string|number, ruleId: string}} rule The schema (id, uuid or slug) and the derived rule id.
  * @param {object} payload `{ selection, justification, registerId }`.
  *
  * @return {Promise<object>} The previewed job, or the refusal.
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
-export async function replayRule(schema, ruleId, payload) {
+export async function replayRule(rule, payload) {
 	const url = generateUrl(`${BASE}/schemas/{schema}/rules/{ruleId}/replay`, {
-		schema,
-		ruleId,
+		schema: rule.schema,
+		ruleId: rule.ruleId,
 	})
 	const { data } = await axios.post(url, payload)
 	return data

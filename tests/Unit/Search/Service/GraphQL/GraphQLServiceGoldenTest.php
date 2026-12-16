@@ -25,7 +25,10 @@ use GraphQL\Error\Error;
 use GraphQL\Type\Definition\ObjectType;
 use GraphQL\Type\Definition\Type;
 use GraphQL\Type\Schema;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -158,7 +161,9 @@ class GraphQLServiceGoldenTest extends TestCase {
 			ObjectOperationsInterface::class => $this->createMock(ObjectOperationsInterface::class),
 			PermissionHandlerInterface::class         => $this->createMock(PermissionHandlerInterface::class),
 			PropertyRbacHandlerInterface::class => $this->createMock(PropertyRbacHandlerInterface::class),
-			AuditTrailMapperInterface::class => $this->createMock(AuditTrailMapperInterface::class),
+			AuditReaderInterface::class => $this->createMock(AuditReaderInterface::class),
+			ObjectAccessInterface::class => $this->createMock(ObjectAccessInterface::class),
+			PropertyAccessInterface::class => $this->createMock(PropertyAccessInterface::class),
 			RegisterMapperInterface::class   => $registers,
 			SchemaMapperInterface::class     => $schemas,
 			SchemaCatalogInterface::class    => new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)),
@@ -172,6 +177,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 			schemas: $this->deps[SchemaMapperInterface::class],
 			tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)
 		);
+		$this->deps[RegisterSchemaCatalogInterface::class] = $this->deps[\OCA\OpenRegister\Db\SchemaCatalogInterface::class];
 
 		// High enough that an APCu-enabled build never reaches the limit.
 		$this->config = ['graphql_rate_limit' => '100000'];
@@ -263,9 +269,9 @@ class GraphQLServiceGoldenTest extends TestCase {
 			array_keys($this->context ?? [])
 		);
 		$this->assertSame($this->deps[ObjectOperationsInterface::class], $this->context['objectService']);
-		$this->assertSame($this->deps[PermissionHandlerInterface::class], $this->context['permissionHandler']);
-		$this->assertSame($this->deps[PropertyRbacHandlerInterface::class], $this->context['propertyRbac']);
-		$this->assertSame($this->deps[AuditTrailMapperInterface::class], $this->context['auditTrailMapper']);
+		$this->assertSame($this->deps[ObjectAccessInterface::class], $this->context['permissionHandler']);
+		$this->assertSame($this->deps[PropertyAccessInterface::class], $this->context['propertyRbac']);
+		$this->assertSame($this->deps[AuditReaderInterface::class], $this->context['auditTrailMapper']);
 		$this->assertSame($this->deps[RegisterMapperInterface::class], $this->context['registerMapper']);
 		$this->assertSame($this->deps[SchemaMapperInterface::class], $this->context['schemaMapper']);
 		$this->assertSame($this->deps[SchemaGenerator::class], $this->context['schemaGenerator']);

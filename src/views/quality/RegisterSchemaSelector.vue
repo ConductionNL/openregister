@@ -4,7 +4,8 @@
 		type="warning"
 		data-testid="mdm-unknown-register"
 		:heading="t('openregister', 'Unknown register')">
-		<code>{{ unknownRegister }}</code> — {{ t('openregister', 'Choose a register') }}
+		<code>{{ unknownRegister }}</code> —
+		{{ t('openregister', 'Choose a register') }}
 	</NcNoteCard>
 	<NcNoteCard
 		v-if="unknownSchema"
@@ -182,7 +183,9 @@ export default {
 				return
 			}
 			this.registerModel =
-				this.registerOptions.find((o) => String(o.id) === String(register.id)) || null
+				this.registerOptions.find(
+					(o) => String(o.id) === String(register.id),
+				) || null
 			qualityStore.setSelection(register.id, null)
 			await qualityStore.fetchSchemasForRegister(register.id)
 			if (!routeSchema) {
@@ -194,7 +197,8 @@ export default {
 				return
 			}
 			this.schemaModel =
-				this.schemaOptions.find((o) => String(o.id) === String(schema.id)) || null
+				this.schemaOptions.find((o) => String(o.id) === String(schema.id))
+				|| null
 			qualityStore.setSelection(register.id, schema.id)
 		},
 

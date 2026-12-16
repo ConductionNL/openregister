@@ -29,10 +29,26 @@
 
 			<div v-if="result" class="bulkTranslateResult" data-test="result">
 				<p v-if="translatedCount > 0">
-					{{ n('openregister', '%n field translated.', '%n fields translated.', translatedCount) }}
+					{{
+						n(
+							'openregister',
+							'%n field translated.',
+							'%n fields translated.',
+							translatedCount,
+						)
+					}}
 				</p>
 				<template v-if="outcome.drafted.length > 0">
-					<p>{{ n('openregister', '%n field saved as a draft. Check the terms the glossary asks for:', '%n fields saved as a draft. Check the terms the glossary asks for:', outcome.drafted.length) }}</p>
+					<p>
+						{{
+							n(
+								'openregister',
+								'%n field saved as a draft. Check the terms the glossary asks for:',
+								'%n fields saved as a draft. Check the terms the glossary asks for:',
+								outcome.drafted.length,
+							)
+						}}
+					</p>
 					<ul class="bulkTranslateList" data-test="drafted">
 						<li v-for="entry in outcome.drafted" :key="entry.property">
 							<strong>{{ entry.property }}</strong>: {{ entry.terms }}
@@ -40,10 +56,23 @@
 					</ul>
 				</template>
 				<template v-if="outcome.skipped.length > 0">
-					<p>{{ n('openregister', '%n field not translated:', '%n fields not translated:', outcome.skipped.length) }}</p>
+					<p>
+						{{
+							n(
+								'openregister',
+								'%n field not translated:',
+								'%n fields not translated:',
+								outcome.skipped.length,
+							)
+						}}
+					</p>
 					<ul class="bulkTranslateList" data-test="skipped">
 						<li v-for="entry in outcome.skipped" :key="entry.property">
-							<strong>{{ entry.property === '_global' ? t('openregister', 'Object') : entry.property }}</strong>: {{ reasonText(entry.reason) }}
+							<strong>{{
+								entry.property === '_global'
+									? t('openregister', 'Object')
+									: entry.property
+							}}</strong>: {{ reasonText(entry.reason) }}
 						</li>
 					</ul>
 				</template>
@@ -58,7 +87,11 @@
 					variant="tertiary"
 					:disabled="loading"
 					@click="$emit('close')">
-					{{ result ? t('openregister', 'Close') : t('openregister', 'Cancel') }}
+					{{
+						result
+							? t('openregister', 'Close')
+							: t('openregister', 'Cancel')
+					}}
 				</NcButton>
 				<NcButton variant="primary" type="submit" :disabled="!canSubmit">
 					<template #icon>
@@ -74,12 +107,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { useTranslationsStore } from '../../store/modules/translations.js'
 import { draftedAndSkipped } from '../../views/object/objectTranslation.js'
 
@@ -192,7 +220,12 @@ export default {
 		 * @spec exclude computed submit-enabled form-validation flag, UI plumbing
 		 */
 		canSubmit() {
-			return !this.loading && this.from !== '' && this.to !== '' && this.from !== this.to
+			return (
+				!this.loading
+				&& this.from !== ''
+				&& this.to !== ''
+				&& this.from !== this.to
+			)
 		},
 
 		/**
@@ -260,13 +293,30 @@ export default {
 		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
 		 */
 		reasonText(reason) {
-			if (reason.startsWith('provider-error') || reason === 'provider-returned-empty') {
-				return t('openregister', 'The translation service gave no translation.')
+			if (
+				reason.startsWith('provider-error')
+				|| reason === 'provider-returned-empty'
+			) {
+				return t(
+					'openregister',
+					'The translation service gave no translation.',
+				)
 			}
 			const known = {
-				'no-source-value': t('openregister', 'No text in the source language.'),
-				'target-slot-already-filled': t('openregister', 'Already has a text in the target language.'),
-				'encrypted-at-rest': t('openregister', 'Stored encrypted, so it is not sent for translation.'),
+				'no-source-value': t(
+					'openregister',
+					'No text in the source language.',
+				),
+
+				'target-slot-already-filled': t(
+					'openregister',
+					'Already has a text in the target language.',
+				),
+
+				'encrypted-at-rest': t(
+					'openregister',
+					'Stored encrypted, so it is not sent for translation.',
+				),
 			}
 			return known[reason] ?? reason
 		},
@@ -281,10 +331,16 @@ export default {
 			this.result = null
 			try {
 				const store = useTranslationsStore()
-				this.result = await store.bulkTranslate(this.uuid, this.from, this.to)
+				this.result = await store.bulkTranslate(this.uuid, {
+					from: this.from,
+					to: this.to,
+				})
 				this.$emit('translated', this.result)
 			} catch (e) {
-				this.error = e?.response?.data?.error ?? e?.message ?? t('openregister', 'The translation failed.')
+				this.error =
+					e?.response?.data?.error
+					?? e?.message
+					?? t('openregister', 'The translation failed.')
 			} finally {
 				this.loading = false
 			}

@@ -21,7 +21,8 @@ jest.mock('./builtin/bookmarks.js', () => ({
 	registerBookmarksIntegration: (r) => mockCalls.push(['bookmarks', r]),
 }))
 jest.mock('./builtin/externalRegister.js', () => ({
-	registerExternalRegisterIntegration: (r) => mockCalls.push(['external-register', r]),
+	registerExternalRegisterIntegration: (r) =>
+		mockCalls.push(['external-register', r]),
 }))
 
 describe('ensureIntegrationRegistry', () => {

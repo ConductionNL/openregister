@@ -135,7 +135,14 @@ describe('EditableCell', () => {
 		axios.patch.mockResolvedValue({ data: {} })
 		const sent = async (type, draft) => {
 			axios.patch.mockClear()
-			const c = ctx({ editing: true, draft, property: { type }, field: 'n', value: 1, shown: 1 })
+			const c = ctx({
+				editing: true,
+				draft,
+				property: { type },
+				field: 'n',
+				value: 1,
+				shown: 1,
+			})
 			await method('save', c)
 			return axios.patch.mock.calls[0][1].n
 		}

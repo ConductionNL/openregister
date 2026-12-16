@@ -26,7 +26,10 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 // Letters only, so the run id never reads as a number or a date.
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 
 let api: APIRequestContext
 let registerId = ''
@@ -35,10 +38,14 @@ const created: string[] = []
 
 /** The titles of one ordered list, in the order the answer gives them. */
 async function ordered(query: string): Promise<string> {
-	const res = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=100&${query}`)
+	const res = await api.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=100&${query}`,
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
-	return (body.results as Array<{ title: string }>).map((row) => row.title).join('')
+	return (body.results as Array<{ title: string }>)
+		.map((row) => row.title)
+		.join('')
 }
 
 test.describe('ordering the object list', () => {
@@ -55,13 +62,21 @@ test.describe('ordering the object list', () => {
 			data: {
 				title: `Order ${RUN}`,
 				slug: `order-${RUN}`,
-				properties: { title: { type: 'string' }, status: { type: 'string' }, aanmaak: { type: 'string' } },
+				properties: {
+					title: { type: 'string' },
+					status: { type: 'string' },
+					aanmaak: { type: 'string' },
+				},
 			},
 		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Order ${RUN}`, slug: `order-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Order ${RUN}`,
+				slug: `order-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -74,7 +89,9 @@ test.describe('ordering the object list', () => {
 			{ title: 'd', status: 'closed', aanmaak: '2026-01-15' },
 		]
 		for (const data of rows) {
-			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+				data,
+			})
 			expect(res.status(), await res.text()).toBe(201)
 			const body = await res.json()
 			created.push(String(body['@self']?.id ?? body.id))
@@ -98,8 +115,16 @@ test.describe('ordering the object list', () => {
 	test('two fields order by the first and break its ties with the second', async () => {
 		// @e2e zoeken-filteren::multi-field-sort
 		// closed before open; inside closed the later date first (b, d), inside open too (c, a).
-		expect(await ordered(`_order=${encodeURIComponent(JSON.stringify({ status: 'ASC', aanmaak: 'DESC' }))}`)).toBe('bdca')
-		expect(await ordered(`_order=${encodeURIComponent(JSON.stringify({ status: 'DESC', aanmaak: 'ASC' }))}`)).toBe('acdb')
+		expect(
+			await ordered(
+				`_order=${encodeURIComponent(JSON.stringify({ status: 'ASC', aanmaak: 'DESC' }))}`,
+			),
+		).toBe('bdca')
+		expect(
+			await ordered(
+				`_order=${encodeURIComponent(JSON.stringify({ status: 'DESC', aanmaak: 'ASC' }))}`,
+			),
+		).toBe('acdb')
 	})
 
 	test('@self.created orders by the moment an object was made, either way', async () => {

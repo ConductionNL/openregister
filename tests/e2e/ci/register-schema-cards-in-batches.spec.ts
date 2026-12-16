@@ -50,13 +50,21 @@ test.describe('the schema cards of a register page', () => {
 		for (let i = 1; i <= TOTAL; i++) {
 			const n = String(i).padStart(3, '0')
 			const res = await admin.post(`${API}/schemas`, {
-				data: { title: `Cardbatch ${RUN} ${n}`, slug: `cardbatch-${RUN}-${n}`, properties: { titel: { type: 'string' } } },
+				data: {
+					title: `Cardbatch ${RUN} ${n}`,
+					slug: `cardbatch-${RUN}-${n}`,
+					properties: { titel: { type: 'string' } },
+				},
 			})
 			expect(res.status(), await res.text()).toBeLessThan(300)
 			schemaIds.push(Number((await res.json()).id))
 		}
 		const reg = await admin.post(`${API}/registers`, {
-			data: { title: `Cardbatch register ${RUN}`, slug: `cardbatch-${RUN}`, schemas: schemaIds },
+			data: {
+				title: `Cardbatch register ${RUN}`,
+				slug: `cardbatch-${RUN}`,
+				schemas: schemaIds,
+			},
 		})
 		expect(reg.status(), await reg.text()).toBeLessThan(300)
 		registerId = String((await reg.json()).id)
@@ -64,7 +72,9 @@ test.describe('the schema cards of a register page', () => {
 
 	test.afterAll(async () => {
 		if (registerId) {
-			await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
 		}
 		for (const id of schemaIds) {
 			await admin.delete(`${API}/schemas/${id}`).catch(() => undefined)
@@ -72,7 +82,9 @@ test.describe('the schema cards of a register page', () => {
 		await admin.dispose()
 	})
 
-	test('a register with 198 schemas mounts 24 cards with the page and all 198 after the idle batches', async ({ page }) => {
+	test('a register with 198 schemas mounts 24 cards with the page and all 198 after the idle batches', async ({
+		page,
+	}) => {
 		await page.addInitScript(() => {
 			const held: Array<() => void> = []
 			let next = 1
@@ -92,14 +104,22 @@ test.describe('the schema cards of a register page', () => {
 			}
 		})
 
-		await page.goto(`/index.php/apps/openregister/registers/${registerId}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`/index.php/apps/openregister/registers/${registerId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 
-		const cards = page.locator('.cardGrid .card', { hasText: `Cardbatch ${RUN}` })
+		const cards = page.locator('.cardGrid .card', {
+			hasText: `Cardbatch ${RUN}`,
+		})
 		await expect(cards.first()).toBeVisible({ timeout: 40_000 })
 		await expect(cards).toHaveCount(FIRST_BATCH)
 
 		await expect(async () => {
-			await page.evaluate(() => (window as unknown as { __releaseIdle: () => number }).__releaseIdle())
+			await page.evaluate(() =>
+				(
+					window as unknown as { __releaseIdle: () => number }
+				).__releaseIdle(),
+			)
 			await expect(cards).toHaveCount(TOTAL, { timeout: 1_000 })
 		}).toPass({ timeout: 30_000 })
 	})

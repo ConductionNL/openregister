@@ -22,10 +22,15 @@ test.use(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {})
 
 const TOTAL = 378
 const FIRST_BATCH = 24
-const labels = Array.from({ length: TOTAL }, (_, i) => `Batchschema ${String(i + 1).padStart(3, '0')}`)
+const labels = Array.from(
+	{ length: TOTAL },
+	(_, i) => `Batchschema ${String(i + 1).padStart(3, '0')}`,
+)
 const series = labels.map((_, i) => i + 1)
 
-test('a fleet install with 378 schemas in the chart shows 24 rows with the answer and all 378 after the idle batches', async ({ page }) => {
+test('a fleet install with 378 schemas in the chart shows 24 rows with the answer and all 378 after the idle batches', async ({
+	page,
+}) => {
 	// Hold the idle callbacks until the test releases them.
 	await page.addInitScript(() => {
 		const held: Array<() => void> = []
@@ -53,11 +58,17 @@ test('a fleet install with 378 schemas in the chart shows 24 rows with the answe
 		body.objectsBySchema = { status: 200, data: { labels, series } }
 		await route.fulfill({ response: real, json: body })
 	})
-	await page.route(/\/api\/v1\/dashboard\/charts\/objects-by-schema(\?|$)/, (route) => route.fulfill({
-		json: { labels, series },
-	}))
+	await page.route(
+		/\/api\/v1\/dashboard\/charts\/objects-by-schema(\?|$)/,
+		(route) =>
+			route.fulfill({
+				json: { labels, series },
+			}),
+	)
 
-	await page.goto('/index.php/apps/openregister/', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/apps/openregister/', {
+		waitUntil: 'domcontentloaded',
+	})
 
 	const rows = page.locator('tbody tr', { hasText: /^Batchschema/ })
 	await expect(rows.first()).toBeVisible({ timeout: 30_000 })
@@ -66,7 +77,9 @@ test('a fleet install with 378 schemas in the chart shows 24 rows with the answe
 
 	// The browser goes idle: every further batch is handed over.
 	await expect(async () => {
-		await page.evaluate(() => (window as unknown as { __releaseIdle: () => number }).__releaseIdle())
+		await page.evaluate(() =>
+			(window as unknown as { __releaseIdle: () => number }).__releaseIdle(),
+		)
 		await expect(rows).toHaveCount(TOTAL, { timeout: 1_000 })
 	}).toPass({ timeout: 20_000 })
 	await expect(rows.last()).toHaveText(/Batchschema 378/)

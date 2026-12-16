@@ -217,6 +217,7 @@ components:
       - ".*/lib/Db/Application/[^/]*"
       - ".*/lib/Db/BulkJob/[^/]*"
       - ".*/lib/Db/CaseItem/[^/]*"
+      - ".*/lib/Db/Consumer/[^/]*"
       - ".*/lib/Db/ContactLink/[^/]*"
       - ".*/lib/Db/ContentReport/[^/]*"
       - ".*/lib/Db/EmailLink/[^/]*"

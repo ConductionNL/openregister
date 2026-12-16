@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
@@ -84,6 +85,7 @@ use OCA\OpenRegister\Notifications\Service\PresenceServiceInterface;
 use OCA\OpenRegister\Notifications\Service\NotificationRules;
 use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
 use OCA\OpenRegister\Notifications\Service\NotificationStatistics;
+use OCA\OpenRegister\Notifications\Service\TimelineSeeds;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
@@ -146,6 +148,7 @@ final class NotificationsWiring {
 		ObjectTimelineInterface::class => ObjectTimeline::class,
 		ScheduledMessagesInterface::class => ScheduledMessageScheduler::class,
 		NotificationStatisticsInterface::class => NotificationStatistics::class,
+		TimelineSeedInterface::class => TimelineSeeds::class,
 	];
 
 	/**

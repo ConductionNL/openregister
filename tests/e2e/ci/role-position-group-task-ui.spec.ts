@@ -38,7 +38,13 @@ let registerId = ''
 let schemaId = ''
 const objects: string[] = []
 
-type Task = { uuid: string, state: string, position?: number, ordinal?: number, assignee?: string | null }
+type Task = {
+	uuid: string
+	state: string
+	position?: number
+	ordinal?: number
+	assignee?: string | null
+}
 
 /**
  * A browser page signed in as one of the spec's users.
@@ -58,7 +64,9 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
 	return page
 }
 
@@ -103,17 +111,38 @@ test.describe('a role position is a group task', () => {
 			},
 		})
 		for (const user of USERS) {
-			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: user, password: PASS } })
+			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+				data: { userid: user, password: PASS },
+			})
 			expect(made.ok(), await made.text()).toBeTruthy()
 		}
-		expect((await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: GROUP } })).ok()).toBeTruthy()
-		expect((await admin.post(`/ocs/v2.php/cloud/users/${MEMBER}/groups`, { form: { groupid: GROUP } })).ok()).toBeTruthy()
+		expect(
+			(
+				await admin.post('/ocs/v2.php/cloud/groups', {
+					form: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
+		expect(
+			(
+				await admin.post(`/ocs/v2.php/cloud/users/${MEMBER}/groups`, {
+					form: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
 		const schema = await admin.post(`${API}/schemas`, {
 			data: {
 				title: `Rol ${RUN}`,
 				slug: `rol-${RUN}`,
-				properties: { name: { type: 'string', title: 'Name' }, iban: { type: 'string', title: 'IBAN' } },
-				authorization: { read: ['authenticated'], create: ['authenticated'], update: ['authenticated'] },
+				properties: {
+					name: { type: 'string', title: 'Name' },
+					iban: { type: 'string', title: 'IBAN' },
+				},
+				authorization: {
+					read: ['authenticated'],
+					create: ['authenticated'],
+					update: ['authenticated'],
+				},
 				configuration: {
 					'x-openregister-approval-chains': {
 						'bank-details': {
@@ -128,34 +157,56 @@ test.describe('a role position is a group task', () => {
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Rol ${RUN}`, slug: `rol-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Rol ${RUN}`,
+				slug: `rol-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
-		const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { name: `Leverancier ${RUN}` } })
+		const created = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{ data: { name: `Leverancier ${RUN}` } },
+		)
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
 		uuid = String(body['@self']?.id ?? body.id)
 		objects.push(uuid)
-		const held = await admin.patch(`${API}/objects/${registerId}/${schemaId}/${uuid}`, { data: { iban: 'NL91ABNA0417164300' } })
+		const held = await admin.patch(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			{ data: { iban: 'NL91ABNA0417164300' } },
+		)
 		expect(held.status(), await held.text()).toBe(202)
 	})
 
 	test.afterAll(async () => {
 		for (const o of objects) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${o}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/objects/${registerId}/${schemaId}/${o}`)
+				.catch(() => undefined)
 		}
-		if (registerId) await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
-		if (schemaId) await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
+		if (registerId)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
+		if (schemaId)
+			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		for (const user of USERS) {
-			await admin.delete(`/ocs/v2.php/cloud/users/${user}?format=json`).catch(() => undefined)
+			await admin
+				.delete(`/ocs/v2.php/cloud/users/${user}?format=json`)
+				.catch(() => undefined)
 		}
-		await admin.delete(`/ocs/v2.php/cloud/groups/${GROUP}`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/groups/${GROUP}`)
+			.catch(() => undefined)
 		await admin.dispose()
 	})
 
 	// @e2e flow-approval-consolidation::a-role-position-is-a-group-task-with-no-assignee
-	test('the position is open for claiming by the group, with nobody assigned', async ({ browser }) => {
+	test('the position is open for claiming by the group, with nobody assigned', async ({
+		browser,
+	}) => {
 		const [task] = await tasksOf(uuid)
 		expect(task.state).toBe('enabled')
 		expect(task.assignee ?? null).toBeNull()
@@ -169,16 +220,28 @@ test.describe('a role position is a group task', () => {
 	})
 
 	// @e2e flow-approval-consolidation::group-membership-is-evaluated-at-decision-time
-	test('a user added to the group after the sequence opened can decide the task', async ({ browser }) => {
+	test('a user added to the group after the sequence opened can decide the task', async ({
+		browser,
+	}) => {
 		const [task] = await tasksOf(uuid)
-		expect((await admin.post(`/ocs/v2.php/cloud/users/${LATE}/groups`, { form: { groupid: GROUP } })).ok()).toBeTruthy()
+		expect(
+			(
+				await admin.post(`/ocs/v2.php/cloud/users/${LATE}/groups`, {
+					form: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
 		const page = await signedIn(browser, LATE)
 		await openTask(page, task.uuid)
 		await page.getByTestId('task-claim').click()
 		await page.getByRole('button', { name: 'Complete', exact: true }).click()
-		await expect(page.getByTestId('task-state')).toHaveText('Completed', { timeout: 30_000 })
+		await expect(page.getByTestId('task-state')).toHaveText('Completed', {
+			timeout: 30_000,
+		})
 		await page.context().close()
-		const read = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const read = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect((await read.json()).iban).toBe('NL91ABNA0417164300')
 	})
 })

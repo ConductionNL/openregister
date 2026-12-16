@@ -25,7 +25,10 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 // Letters only, so the run id never reads as a number or a date.
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 
 let api: APIRequestContext
 let registerId = ''
@@ -34,7 +37,9 @@ const created: string[] = []
 
 /** The titles of the rows one filtered list answers, sorted so the order of the answer never matters. */
 async function titles(query: string): Promise<string[]> {
-	const res = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=100&${query}`)
+	const res = await api.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=100&${query}`,
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
 	return (body.results as Array<{ title: string }>).map((row) => row.title).sort()
@@ -64,13 +69,19 @@ test.describe('property filters on the object list', () => {
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Filters ${RUN}`, slug: `filters-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Filters ${RUN}`,
+				slug: `filters-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
 		const make = async (data: Record<string, unknown>): Promise<void> => {
-			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+				data,
+			})
 			expect(res.status(), await res.text()).toBe(201)
 			const body = await res.json()
 			created.push(String(body['@self']?.id ?? body.id))
@@ -120,7 +131,15 @@ test.describe('property filters on the object list', () => {
 	test('two operators on the updated timestamp bound a range', async () => {
 		// @e2e zoeken-filteren::two-operators-bound-a-range
 		const today = new Date().toISOString().slice(0, 10)
-		expect(await titles(`@self[updated][gte]=${today}`)).toEqual(['hoog', 'laag', 'midden'])
-		expect(await titles('@self[updated][gte]=2001-01-01&@self[updated][lte]=2001-02-01')).toEqual([])
+		expect(await titles(`@self[updated][gte]=${today}`)).toEqual([
+			'hoog',
+			'laag',
+			'midden',
+		])
+		expect(
+			await titles(
+				'@self[updated][gte]=2001-01-01&@self[updated][lte]=2001-02-01',
+			),
+		).toEqual([])
 	})
 })

@@ -12,10 +12,14 @@ import { flushPromises, mount } from '@vue/test-utils'
 import RegistersIndex from './RegistersIndex.vue'
 
 jest.mock('@nextcloud/axios', () => ({ post: jest.fn() }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
-	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('{count}', vars.count),
+	translatePlural: (app, one, many, count, vars) =>
+		(count === 1 ? one : many).replace('{count}', vars.count),
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexPage: mockIndexPage() }))
 jest.mock('@nextcloud/vue', () => ({
@@ -25,23 +29,47 @@ jest.mock('@nextcloud/vue', () => ({
 		emits: ['click'],
 		render() {
 			const { h } = require('vue')
-			return h('button', { onClick: () => this.$emit('click') }, [this.$slots.icon(), this.$slots.default()])
+			return h('button', { onClick: () => this.$emit('click') }, [
+				this.$slots.icon(),
+				this.$slots.default(),
+			])
 		},
 	},
 }))
-jest.mock('vue-material-design-icons/Api.vue', () => ({ __esModule: true, default: mockStub('ApiIcon') }))
-jest.mock('vue-material-design-icons/CloudUploadOutline.vue', () => ({ __esModule: true, default: mockStub('CloudUploadOutline') }))
-jest.mock('vue-material-design-icons/Download.vue', () => ({ __esModule: true, default: mockStub('Download') }))
-jest.mock('vue-material-design-icons/InformationOutline.vue', () => ({ __esModule: true, default: mockStub('InformationOutline') }))
-jest.mock('vue-material-design-icons/Upload.vue', () => ({ __esModule: true, default: mockStub('Upload') }))
-jest.mock('../../components/cards/RegisterSchemaCard.vue', () => ({ __esModule: true, default: mockStub('RegisterSchemaCard') }))
+jest.mock('vue-material-design-icons/Api.vue', () => ({
+	__esModule: true,
+	default: mockStub('ApiIcon'),
+}))
+jest.mock('vue-material-design-icons/CloudUploadOutline.vue', () => ({
+	__esModule: true,
+	default: mockStub('CloudUploadOutline'),
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: mockStub('Download'),
+}))
+jest.mock('vue-material-design-icons/InformationOutline.vue', () => ({
+	__esModule: true,
+	default: mockStub('InformationOutline'),
+}))
+jest.mock('vue-material-design-icons/Upload.vue', () => ({
+	__esModule: true,
+	default: mockStub('Upload'),
+}))
+jest.mock('../../components/cards/RegisterSchemaCard.vue', () => ({
+	__esModule: true,
+	default: mockStub('RegisterSchemaCard'),
+}))
 jest.mock('../../components/register/RegisterFormFields.vue', () => ({
 	__esModule: true,
 	default: {
 		name: 'RegisterFormFields',
 		props: ['schemaOptions', 'schemasLoading', 'mode'],
 		render() {
-			return require('vue').h('x-RegisterFormFields', `${this.mode}:${this.schemaOptions.map((option) => option.label).join(',')}`)
+			return require('vue').h(
+				'x-RegisterFormFields',
+				`${this.mode}:${this.schemaOptions.map((option) => option.label).join(',')}`,
+			)
 		},
 	},
 }))
@@ -51,7 +79,10 @@ jest.mock('../../components/shared/ActionMenu.vue', () => ({
 		name: 'ActionMenu',
 		props: ['actions'],
 		render() {
-			return require('vue').h('x-ActionMenu', this.actions.map((action) => action.label).join('|'))
+			return require('vue').h(
+				'x-ActionMenu',
+				this.actions.map((action) => action.label).join('|'),
+			)
 		},
 	},
 }))
@@ -61,7 +92,10 @@ jest.mock('../../components/shared/ManagedBadge.vue', () => ({
 		name: 'ManagedBadge',
 		props: ['config'],
 		render() {
-			return require('vue').h('x-ManagedBadge', this.config ? this.config.title : '-')
+			return require('vue').h(
+				'x-ManagedBadge',
+				this.config ? this.config.title : '-',
+			)
 		},
 	},
 }))
@@ -75,9 +109,14 @@ jest.mock('../IndexRowDescription.vue', () => ({
 		},
 	},
 }))
-jest.mock('../../services/listDateTime.js', () => ({ listDateTime: (value) => `at:${value}` }))
+jest.mock('../../services/listDateTime.js', () => ({
+	listDateTime: (value) => `at:${value}`,
+}))
 jest.mock('../../store/store.js', () => ({
-	configurationStore: { configurationList: [], refreshConfigurationList: jest.fn() },
+	configurationStore: {
+		configurationList: [],
+		refreshConfigurationList: jest.fn(),
+	},
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	registerStore: {
 		registerList: [],
@@ -93,7 +132,8 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: { schemaList: [], refreshSchemaList: jest.fn() },
 }))
 
-const { configurationStore, navigationStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { configurationStore, navigationStore, registerStore, schemaStore } =
+	jest.requireMock('../../store/store.js')
 
 /**
  * The results the page reported to the index page's form.
@@ -111,7 +151,8 @@ function mockStub(name) {
 		name,
 		inheritAttrs: false,
 		setup(props, { slots }) {
-			return () => require('vue').h(`x-${name}`, slots.default ? slots.default() : [])
+			return () =>
+				require('vue').h(`x-${name}`, slots.default ? slots.default() : [])
 		},
 	}
 }
@@ -126,7 +167,16 @@ function mockIndexPage() {
 	return {
 		name: 'CnIndexPage',
 		props: ['objects', 'columns', 'emptyText', 'addLabel'],
-		emits: ['create', 'edit', 'refresh', 'pageChanged', 'pageSizeChanged', 'viewModeChange', 'select', 'rowClick'],
+		emits: [
+			'create',
+			'edit',
+			'refresh',
+			'pageChanged',
+			'pageSizeChanged',
+			'viewModeChange',
+			'select',
+			'rowClick',
+		],
 		methods: {
 			setFormResult(result) {
 				mockFormResults.push(result)
@@ -138,15 +188,18 @@ function mockIndexPage() {
 			return h('x-CnIndexPage', { 'data-empty': this.emptyText }, [
 				h('x-form', slots['form-fields']({ mode: 'create' })),
 				h('x-action-items', slots['action-items']()),
-				...this.objects.map((row) => h(
-					'x-row',
-					{ 'data-id': row.id },
-					[
-						...this.columns.map((column) => h(`x-cell-${column.key}`, slots[`column-${column.key}`]({ row }))),
+				...this.objects.map((row) =>
+					h('x-row', { 'data-id': row.id }, [
+						...this.columns.map((column) =>
+							h(
+								`x-cell-${column.key}`,
+								slots[`column-${column.key}`]({ row }),
+							),
+						),
 						h('x-actions', slots['row-actions']({ row })),
 						h('x-card', slots.card({ object: row })),
-					],
-				)),
+					]),
+				),
 			])
 		},
 	}
@@ -163,7 +216,10 @@ function mockIndexPage() {
 function withRealSetup(component) {
 	return {
 		...component,
-		setup: (props, context) => ({ ...component.setup(props, context), ...component.components }),
+		setup: (props, context) => ({
+			...component.setup(props, context),
+			...component.components,
+		}),
 	}
 }
 
@@ -175,7 +231,9 @@ const router = { push: jest.fn() }
  * @return {Promise<object>} The wrapper
  */
 async function mounted() {
-	const wrapper = mount(withRealSetup(RegistersIndex), { global: { mocks: { $router: router } } })
+	const wrapper = mount(withRealSetup(RegistersIndex), {
+		global: { mocks: { $router: router } },
+	})
 	await flushPromises()
 	return wrapper
 }
@@ -207,8 +265,13 @@ beforeEach(() => {
 		{ id: 6, title: 'Bare' },
 		{ id: 98, title: 'System Totals' },
 	]
-	schemaStore.schemaList = [{ id: 1, title: 'Person' }, { id: 2, title: 'Case' }]
-	configurationStore.configurationList = [{ id: 9, title: 'Remote config', sourceType: 'github', registers: [4] }]
+	schemaStore.schemaList = [
+		{ id: 1, title: 'Person' },
+		{ id: 2, title: 'Case' },
+	]
+	configurationStore.configurationList = [
+		{ id: 9, title: 'Remote config', sourceType: 'github', registers: [4] },
+	]
 })
 
 describe('RegistersIndex mounted', () => {
@@ -218,13 +281,17 @@ describe('RegistersIndex mounted', () => {
 		expect(registerStore.refreshRegisterList).toHaveBeenCalledTimes(1)
 		expect(configurationStore.refreshConfigurationList).toHaveBeenCalledTimes(1)
 		expect(schemaStore.refreshSchemaList).toHaveBeenCalledTimes(1)
-		expect(wrapper.find('x-form x-RegisterFormFields').text()).toBe('create:Person,Case')
+		expect(wrapper.find('x-form x-RegisterFormFields').text()).toBe(
+			'create:Person,Case',
+		)
 	})
 
 	it('renders a row per real register with its badge, schema count and dates', async () => {
 		const wrapper = await mounted()
 
-		expect(wrapper.findAll('x-row').map((row) => row.attributes('data-id'))).toEqual(['4', '5', '6'])
+		expect(
+			wrapper.findAll('x-row').map((row) => row.attributes('data-id')),
+		).toEqual(['4', '5', '6'])
 
 		const zaken = wrapper.find('x-row[data-id="4"]')
 		expect(zaken.find('x-cell-title strong').text()).toContain('Zaken')
@@ -236,8 +303,12 @@ describe('RegistersIndex mounted', () => {
 		expect(zaken.find('x-actions x-ActionMenu').text()).toContain('View details')
 		expect(zaken.find('x-card x-RegisterSchemaCard').exists()).toBe(true)
 
-		expect(wrapper.find('x-row[data-id="5"] x-cell-schemas').text()).toBe('1 schema')
-		expect(wrapper.find('x-row[data-id="6"] x-cell-schemas').text()).toBe('0 schemas')
+		expect(wrapper.find('x-row[data-id="5"] x-cell-schemas').text()).toBe(
+			'1 schema',
+		)
+		expect(wrapper.find('x-row[data-id="6"] x-cell-schemas').text()).toBe(
+			'0 schemas',
+		)
 		expect(wrapper.find('x-row[data-id="6"] x-ManagedBadge').text()).toBe('-')
 	})
 
@@ -278,7 +349,9 @@ describe('RegistersIndex mounted', () => {
 	})
 
 	it('saves a created or edited register and reports the outcome to the form', async () => {
-		registerStore.saveRegister.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('Title taken'))
+		registerStore.saveRegister
+			.mockResolvedValueOnce({})
+			.mockRejectedValueOnce(new Error('Title taken'))
 		const wrapper = await mounted()
 
 		indexPage(wrapper).vm.$emit('create', { title: 'New', schemas: [{ id: 1 }] })
@@ -287,7 +360,10 @@ describe('RegistersIndex mounted', () => {
 		await flushPromises()
 
 		expect(registerStore.saveRegister).toHaveBeenCalledTimes(2)
-		expect(mockFormResults).toEqual([{ success: true }, { error: 'Title taken' }])
+		expect(mockFormResults).toEqual([
+			{ success: true },
+			{ error: 'Title taken' },
+		])
 	})
 
 	it('opens a clicked row and hands view mode, paging and selection on', async () => {

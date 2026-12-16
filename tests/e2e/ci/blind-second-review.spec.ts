@@ -62,7 +62,13 @@ function bsn(): string {
 
 const NUMBERS = Array.from({ length: 10 }, () => bsn())
 
-type Relation = { id: number, entityId: number | null, decision: string | null, bases: string[] | null, skipAnonymization: boolean | null }
+type Relation = {
+	id: number
+	entityId: number | null
+	decision: string | null
+	bases: string[] | null
+	skipAnonymization: boolean | null
+}
 
 let admin: APIRequestContext
 let first: APIRequestContext
@@ -81,7 +87,10 @@ const entityIds: Record<string, number> = {}
  * @param password The password
  * @return The request context
  */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		httpCredentials: { username: user, password, send: 'always' },
@@ -97,7 +106,10 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
  */
 async function relationsOfFile(reader: APIRequestContext): Promise<Relation[]> {
 	const response = await reader.get(`${API}/entity-relations?fileId=${fileId}`)
-	expect(response.status(), `reading the detections failed: ${await response.text()}`).toBe(200)
+	expect(
+		response.status(),
+		`reading the detections failed: ${await response.text()}`,
+	).toBe(200)
 	return (await response.json()).results as Relation[]
 }
 
@@ -114,7 +126,8 @@ function relationFor(relations: Relation[], number: string): Relation {
 	return found[0]
 }
 
-test.describe.serial('a second reviewer sees decided detections without their ground (reviewer-owns-their-decisions 2.2)', () => {
+test.describe
+	.serial('a second reviewer sees decided detections without their ground (reviewer-owns-their-decisions 2.2)', () => {
 	test.use({
 		extraHTTPHeaders: {
 			Authorization: `Basic ${Buffer.from(`${SECOND}:${PASS}`).toString('base64')}`,
@@ -126,10 +139,21 @@ test.describe.serial('a second reviewer sees decided detections without their gr
 		test.setTimeout(180_000)
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 
-		expect((await admin.post('/ocs/v2.php/cloud/groups?format=json', { data: { groupid: GROUP } })).ok()).toBeTruthy()
+		expect(
+			(
+				await admin.post('/ocs/v2.php/cloud/groups?format=json', {
+					data: { groupid: GROUP },
+				})
+			).ok(),
+		).toBeTruthy()
 		for (const user of [FIRST, SECOND]) {
-			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: user, password: PASS, groups: [GROUP] } })
-			expect(made.ok(), `creating ${user} failed: ${await made.text()}`).toBeTruthy()
+			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+				data: { userid: user, password: PASS, groups: [GROUP] },
+			})
+			expect(
+				made.ok(),
+				`creating ${user} failed: ${await made.text()}`,
+			).toBeTruthy()
 		}
 		first = await contextFor(FIRST, PASS)
 		second = await contextFor(SECOND, PASS)
@@ -141,9 +165,17 @@ test.describe.serial('a second reviewer sees decided detections without their gr
 		delete settingsBefore.documentStore
 		delete settingsBefore.openAnonymiserPasswordSet
 		const on = await admin.patch(`${API}/settings/files`, {
-			data: { ...settingsBefore, entityRecognitionEnabled: true, entityRecognitionMethod: 'regex', entityPatternSets: ['nl'] },
+			data: {
+				...settingsBefore,
+				entityRecognitionEnabled: true,
+				entityRecognitionMethod: 'regex',
+				entityPatternSets: ['nl'],
+			},
 		})
-		expect(on.status(), `turning recognition on failed: ${await on.text()}`).toBe(200)
+		expect(
+			on.status(),
+			`turning recognition on failed: ${await on.text()}`,
+		).toBe(200)
 
 		const schema = await admin.post(`${API}/schemas`, {
 			data: {
@@ -151,36 +183,68 @@ test.describe.serial('a second reviewer sees decided detections without their gr
 				slug: `blind-review-${RUN}`,
 				properties: { titel: { type: 'string' } },
 				authorization: { read: [GROUP], update: [GROUP] },
-				configuration: { 'x-openregister-review': { ownership: 'decider', hideOthers: true } },
+				configuration: {
+					'x-openregister-review': {
+						ownership: 'decider',
+						hideOthers: true,
+					},
+				},
 			},
 		})
-		expect(schema.ok(), `schema create failed: ${await schema.text()}`).toBeTruthy()
+		expect(
+			schema.ok(),
+			`schema create failed: ${await schema.text()}`,
+		).toBeTruthy()
 		schemaId = (await schema.json()).id
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Blind review ${RUN}`, slug: `blind-review-reg-${RUN}`, schemas: [schemaId] },
+			data: {
+				title: `Blind review ${RUN}`,
+				slug: `blind-review-reg-${RUN}`,
+				schemas: [schemaId],
+			},
 		})
-		expect(register.ok(), `register create failed: ${await register.text()}`).toBeTruthy()
+		expect(
+			register.ok(),
+			`register create failed: ${await register.text()}`,
+		).toBeTruthy()
 		registerId = (await register.json()).id
 
-		const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'Verzoek' } })
-		expect(object.ok(), `object create failed: ${await object.text()}`).toBeTruthy()
+		const object = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: 'Verzoek' },
+		})
+		expect(
+			object.ok(),
+			`object create failed: ${await object.text()}`,
+		).toBeTruthy()
 		const created = await object.json()
 		objectId = created.id ?? created['@self']?.id
 
-		const lines = NUMBERS.map((n, i) => `Betrokkene ${i + 1} heeft burgerservicenummer ${n}.`).join('\n')
-		const file = await admin.post(`${API}/objects/${registerId}/${schemaId}/${objectId}/files`, {
-			data: { name: `blind-${RUN}.txt`, content: lines },
-		})
+		const lines = NUMBERS.map(
+			(n, i) => `Betrokkene ${i + 1} heeft burgerservicenummer ${n}.`,
+		).join('\n')
+		const file = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}/files`,
+			{
+				data: { name: `blind-${RUN}.txt`, content: lines },
+			},
+		)
 		expect(file.ok(), `file upload failed: ${await file.text()}`).toBeTruthy()
 		fileId = (await file.json()).id
 		const extracted = await admin.post(`${API}/files/${fileId}/extract`)
-		expect(extracted.ok(), `extraction failed: ${await extracted.text()}`).toBeTruthy()
+		expect(
+			extracted.ok(),
+			`extraction failed: ${await extracted.text()}`,
+		).toBeTruthy()
 
 		for (const n of NUMBERS) {
-			const found = await admin.get(`${API}/entities?type=SSN&search=${n}&limit=50`)
+			const found = await admin.get(
+				`${API}/entities?type=SSN&search=${n}&limit=50`,
+			)
 			expect(found.status()).toBe(200)
-			const match = ((await found.json()).data as Array<{ id: number, value: string }>).filter((e) => e.value === n)
+			const match = (
+				(await found.json()).data as Array<{ id: number; value: string }>
+			).filter((e) => e.value === n)
 			expect(match, `no single entity holds ${n}`).toHaveLength(1)
 			entityIds[n] = match[0].id
 		}
@@ -189,16 +253,28 @@ test.describe.serial('a second reviewer sees decided detections without their gr
 		const seenByFirst = await relationsOfFile(first)
 		for (const n of NUMBERS.slice(0, 4)) {
 			const relation = relationFor(seenByFirst, n)
-			const decided = await first.patch(`${API}/entity-relations/${relation.id}`, {
-				data: { skipAnonymization: false, bases: ['5.1.2e'], decisionNote: 'Gevoelig' },
-			})
-			expect(decided.status(), `deciding ${n} failed: ${await decided.text()}`).toBe(200)
+			const decided = await first.patch(
+				`${API}/entity-relations/${relation.id}`,
+				{
+					data: {
+						skipAnonymization: false,
+						bases: ['5.1.2e'],
+						decisionNote: 'Gevoelig',
+					},
+				},
+			)
+			expect(
+				decided.status(),
+				`deciding ${n} failed: ${await decided.text()}`,
+			).toBe(200)
 		}
 	})
 
 	test.afterAll(async () => {
 		if (objectId !== '') {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			)
 		}
 		if (registerId !== 0) {
 			await admin.delete(`${API}/registers/${registerId}`)
@@ -211,7 +287,9 @@ test.describe.serial('a second reviewer sees decided detections without their gr
 			await admin.delete(`/ocs/v2.php/cloud/users/${user}?format=json`)
 		}
 		await admin.delete(`/ocs/v2.php/cloud/groups/${GROUP}?format=json`)
-		await Promise.all([admin, first, second].filter(Boolean).map((c) => c.dispose()))
+		await Promise.all(
+			[admin, first, second].filter(Boolean).map((c) => c.dispose()),
+		)
 	})
 
 	test('the second reviewer reads ten detections, four decided without their ground', async () => {
@@ -244,18 +322,42 @@ test.describe.serial('a second reviewer sees decided detections without their gr
 			},
 		})
 
-		test('marks a decided detection and leaves an undecided one alone', async ({ page }) => {
+		test('marks a decided detection and leaves an undecided one alone', async ({
+			page,
+		}) => {
 			const asSecond = await relationsOfFile(second)
-			for (const [n, marked] of [[NUMBERS[0], 1], [NUMBERS[9], 0]] as Array<[string, number]>) {
-				const entity = await (await admin.get(`${API}/entities/${entityIds[n]}`)).json()
-				await page.route(`**/apps/openregister/api/v1/entities/${entityIds[n]}`, (route) => route.fulfill({
-					json: { ...entity, relations: [relationFor(asSecond, n)] },
-				}))
-				await page.goto(`${PAGE}/entities/${entityIds[n]}`, { waitUntil: 'domcontentloaded' })
-				await expect(page.locator('.relationCard')).toHaveCount(1, { timeout: 30_000 })
-				await expect(page.getByTestId('relation-decided-elsewhere')).toHaveCount(marked)
+			for (const [n, marked] of [
+				[NUMBERS[0], 1],
+				[NUMBERS[9], 0],
+			] as Array<[string, number]>) {
+				const entity = await (
+					await admin.get(`${API}/entities/${entityIds[n]}`)
+				).json()
+				await page.route(
+					`**/apps/openregister/api/v1/entities/${entityIds[n]}`,
+					(route) =>
+						route.fulfill({
+							json: {
+								...entity,
+								relations: [relationFor(asSecond, n)],
+							},
+						}),
+				)
+				await page.goto(`${PAGE}/entities/${entityIds[n]}`, {
+					waitUntil: 'domcontentloaded',
+				})
+				await expect(page.locator('.relationCard')).toHaveCount(1, {
+					timeout: 30_000,
+				})
+				await expect(
+					page.getByTestId('relation-decided-elsewhere'),
+				).toHaveCount(marked)
 				if (marked === 1) {
-					await expect(page.getByTestId('relation-decided-elsewhere')).toHaveText(/Decided by another reviewer|Besloten door een andere beoordelaar/)
+					await expect(
+						page.getByTestId('relation-decided-elsewhere'),
+					).toHaveText(
+						/Decided by another reviewer|Besloten door een andere beoordelaar/,
+					)
 				}
 			}
 		})

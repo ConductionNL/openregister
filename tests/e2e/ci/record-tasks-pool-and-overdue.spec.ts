@@ -41,7 +41,10 @@ const LATE_TITLE = `Send the reminder ${RUN}`
 const API = '/index.php/apps/openregister/api'
 
 /** An API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		// Never inherit a configured admin storageState: Nextcloud answers a
@@ -73,7 +76,10 @@ async function pageFor(browser: Browser, user: string): Promise<Page> {
 	await context.addInitScript(() => {
 		window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
 		for (let v = 0; v <= 20; v++) {
-			window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+			window.localStorage.setItem(
+				`cn-setup-wizard-dismissed:openregister:${v}`,
+				'1',
+			)
 		}
 	})
 
@@ -121,11 +127,19 @@ test.describe('record-tasks-pool-and-overdue', () => {
 			const created = await admin.post('/ocs/v1.php/cloud/users?format=json', {
 				form: { userid: user, password: PASS },
 			})
-			expect(created.ok(), `user ${user}: ${await created.text()}`).toBeTruthy()
+			expect(
+				created.ok(),
+				`user ${user}: ${await created.text()}`,
+			).toBeTruthy()
 		}
-		const group = await admin.post('/ocs/v1.php/cloud/groups?format=json', { form: { groupid: GROUP } })
+		const group = await admin.post('/ocs/v1.php/cloud/groups?format=json', {
+			form: { groupid: GROUP },
+		})
 		expect(group.ok(), `group: ${await group.text()}`).toBeTruthy()
-		const joined = await admin.post(`/ocs/v1.php/cloud/users/${MEMBER}/groups?format=json`, { form: { groupid: GROUP } })
+		const joined = await admin.post(
+			`/ocs/v1.php/cloud/users/${MEMBER}/groups?format=json`,
+			{ form: { groupid: GROUP } },
+		)
 		expect(joined.ok(), `join: ${await joined.text()}`).toBeTruthy()
 
 		const register = await admin.post(`${API}/registers`, {
@@ -151,12 +165,19 @@ test.describe('record-tasks-pool-and-overdue', () => {
 		schemaId = String((await schema.json()).id)
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { slug: `e2e-pool-${RUN}`, title: `e2e task pool ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				slug: `e2e-pool-${RUN}`,
+				title: `e2e task pool ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(linked.ok(), await linked.text()).toBeTruthy()
 
 		caseworker = await contextFor(CASEWORKER, PASS)
-		const record = await caseworker.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'zaak' } })
+		const record = await caseworker.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{ data: { titel: 'zaak' } },
+		)
 		expect(record.ok(), await record.text()).toBeTruthy()
 		const body = await record.json()
 		objectUuid = String(body['@self']?.id ?? body.id)
@@ -165,7 +186,9 @@ test.describe('record-tasks-pool-and-overdue', () => {
 
 	test.afterAll(async () => {
 		if (objectUuid !== '') {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectUuid}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectUuid}`,
+			)
 		}
 		if (schemaId !== '') {
 			await admin.delete(`${API}/schemas/${schemaId}`)
@@ -180,12 +203,17 @@ test.describe('record-tasks-pool-and-overdue', () => {
 	})
 
 	// @e2e flow-tasks::a-task-for-a-group-is-a-pool
-	test('a caseworker adds a task for a group and it shows as a pool with no assignee', async ({ browser }) => {
+	test('a caseworker adds a task for a group and it shows as a pool with no assignee', async ({
+		browser,
+	}) => {
 		const page = await pageFor(browser, CASEWORKER)
 		const panel = await openTasksTab(page, recordPath)
 
 		page.on('request', (req) => {
-			if (req.method() === 'POST' && /\/api(\/v1)?\/flow-tasks(\?|$)/.test(req.url())) {
+			if (
+				req.method() === 'POST'
+				&& /\/api(\/v1)?\/flow-tasks(\?|$)/.test(req.url())
+			) {
 				createBody = req.postDataJSON()
 			}
 		})
@@ -194,15 +222,25 @@ test.describe('record-tasks-pool-and-overdue', () => {
 		const assignee = panel.getByTestId('cn-flow-tasks-assignee')
 		await assignee.getByRole('combobox').fill(GROUP)
 		const option = page.locator('.vs__dropdown-option', { hasText: GROUP })
-		await expect(option, 'the picker offers the group').toBeVisible({ timeout: 15_000 })
-		await expect(option, 'the group is marked as a group').toContainText('(group)')
+		await expect(option, 'the picker offers the group').toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(option, 'the group is marked as a group').toContainText(
+			'(group)',
+		)
 		await option.click()
 		await panel.getByTestId('cn-flow-tasks-add').click()
 		await expect(panel.getByTestId('cn-flow-tasks-form-error')).toHaveCount(0)
 
-		const row = panel.getByTestId('cn-flow-tasks-open').locator('li', { hasText: POOL_TITLE })
-		await expect(row, 'the new task is on the tab').toBeVisible({ timeout: 15_000 })
-		await expect(row, 'the row names the pool, not a person').toContainText(`Pool: ${GROUP}`)
+		const row = panel
+			.getByTestId('cn-flow-tasks-open')
+			.locator('li', { hasText: POOL_TITLE })
+		await expect(row, 'the new task is on the tab').toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(row, 'the row names the pool, not a person').toContainText(
+			`Pool: ${GROUP}`,
+		)
 		await expect(row).not.toContainText(CASEWORKER)
 
 		// The create body names the group as a pool: no assignee, the record anchored.
@@ -218,22 +256,36 @@ test.describe('record-tasks-pool-and-overdue', () => {
 	})
 
 	// @e2e flow-tasks::a-pool-member-may-claim
-	test('a member of the group is offered Claim on the pool task and nothing else', async ({ browser }) => {
+	test('a member of the group is offered Claim on the pool task and nothing else', async ({
+		browser,
+	}) => {
 		const page = await pageFor(browser, MEMBER)
 		const panel = await openTasksTab(page, recordPath)
 
-		const row = panel.getByTestId('cn-flow-tasks-open').locator('li', { hasText: POOL_TITLE })
-		await expect(row, 'the member sees the pool task').toBeVisible({ timeout: 15_000 })
-		await expect(row.getByTestId('cn-flow-tasks-verb-claim'), 'the member may claim it').toBeVisible()
+		const row = panel
+			.getByTestId('cn-flow-tasks-open')
+			.locator('li', { hasText: POOL_TITLE })
+		await expect(row, 'the member sees the pool task').toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(
+			row.getByTestId('cn-flow-tasks-verb-claim'),
+			'the member may claim it',
+		).toBeVisible()
 		for (const verb of ['complete', 'cancel', 'reassign', 'unclaim']) {
-			await expect(row.getByTestId(`cn-flow-tasks-verb-${verb}`), `${verb} is not offered to a pool member`).toHaveCount(0)
+			await expect(
+				row.getByTestId(`cn-flow-tasks-verb-${verb}`),
+				`${verb} is not offered to a pool member`,
+			).toHaveCount(0)
 		}
 
 		await page.context().close()
 	})
 
 	// @e2e flow-tasks::an-overdue-task-stands-out
-	test('a task whose deadline has passed has its due date marked overdue', async ({ browser }) => {
+	test('a task whose deadline has passed has its due date marked overdue', async ({
+		browser,
+	}) => {
 		const page = await pageFor(browser, CASEWORKER)
 		const panel = await openTasksTab(page, recordPath)
 
@@ -242,14 +294,20 @@ test.describe('record-tasks-pool-and-overdue', () => {
 		await panel.getByTestId('cn-flow-tasks-add').click()
 		await expect(panel.getByTestId('cn-flow-tasks-form-error')).toHaveCount(0)
 
-		const late = panel.getByTestId('cn-flow-tasks-open').locator('li', { hasText: LATE_TITLE })
-		await expect(late, 'the late task is on the tab').toBeVisible({ timeout: 15_000 })
+		const late = panel
+			.getByTestId('cn-flow-tasks-open')
+			.locator('li', { hasText: LATE_TITLE })
+		await expect(late, 'the late task is on the tab').toBeVisible({
+			timeout: 15_000,
+		})
 		const due = late.getByTestId('cn-flow-tasks-due')
 		await expect(due).toContainText(/^Overdue/)
 		await expect(due).toHaveClass(/cn-flow-tasks__due--overdue/)
 
 		// A task with no deadline in the past is not marked.
-		const pool = panel.getByTestId('cn-flow-tasks-open').locator('li', { hasText: POOL_TITLE })
+		const pool = panel
+			.getByTestId('cn-flow-tasks-open')
+			.locator('li', { hasText: POOL_TITLE })
 		await expect(pool.locator('.cn-flow-tasks__due--overdue')).toHaveCount(0)
 
 		await page.context().close()

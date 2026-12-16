@@ -34,7 +34,9 @@ async function titlesIn(admin: APIRequestContext, path: string): Promise<string[
 	const answer = await admin.get(`${path}?_limit=100`)
 	expect(answer.ok(), await answer.text()).toBeTruthy()
 	const body = await answer.json()
-	return (body.results ?? []).map((row: { titel?: string }) => String(row.titel ?? '')).sort()
+	return (body.results ?? [])
+		.map((row: { titel?: string }) => String(row.titel ?? ''))
+		.sort()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -54,42 +56,78 @@ test.describe('the register import takes JSON and refuses an unknown schema', ()
 			},
 		})
 		const schema = await admin.post(`${API}/schemas`, {
-			data: { title: 'Meldingen', slug: `json-import-${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				title: 'Meldingen',
+				slug: `json-import-${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), await schema.text()).toBeTruthy()
 		schemaId = (await schema.json()).id
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `JSON import ${RUN}`, slug: `json-import-reg-${RUN}`, schemas: [schemaId] },
+			data: {
+				title: `JSON import ${RUN}`,
+				slug: `json-import-reg-${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = (await register.json()).id
 	})
 
 	test.afterAll(async () => {
-		if (registerId !== null) await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
-		if (schemaId !== null) await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
+		if (registerId !== null)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
+		if (schemaId !== null)
+			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		await admin.dispose()
 	})
 
 	test('an unknown schema is refused with 400 and nothing is written', async () => {
 		const objects = `${API}/objects/${registerId}/${schemaId}`
 		const before = await titlesIn(admin, objects)
-		const answer = await admin.post(`${API}/registers/${registerId}/import?schema=99999999&type=json`, {
-			multipart: { file: { name: 'm.json', mimeType: 'application/json', buffer: Buffer.from(`[{"titel":"Niet ${RUN}"}]`) } },
-		})
+		const answer = await admin.post(
+			`${API}/registers/${registerId}/import?schema=99999999&type=json`,
+			{
+				multipart: {
+					file: {
+						name: 'm.json',
+						mimeType: 'application/json',
+						buffer: Buffer.from(`[{"titel":"Niet ${RUN}"}]`),
+					},
+				},
+			},
+		)
 		expect(answer.status(), await answer.text()).toBe(400)
-		expect(String((await answer.json()).error ?? ''), 'the refusal names the schema').toContain('Schema not found')
-		expect(await titlesIn(admin, objects), 'the schema holds what it held').toEqual(before)
+		expect(
+			String((await answer.json()).error ?? ''),
+			'the refusal names the schema',
+		).toContain('Schema not found')
+		expect(
+			await titlesIn(admin, objects),
+			'the schema holds what it held',
+		).toEqual(before)
 	})
 
 	test('a JSON array of two objects creates two objects', async () => {
 		const objects = `${API}/objects/${registerId}/${schemaId}`
 		expect(await titlesIn(admin, objects)).toEqual([])
-		const answer = await admin.post(`${API}/registers/${registerId}/import?schema=${schemaId}&type=json`, {
-			multipart: {
-				file: { name: 'm.json', mimeType: 'application/json', buffer: Buffer.from(`[{"titel":"Een ${RUN}"},{"titel":"Twee ${RUN}"}]`) },
+		const answer = await admin.post(
+			`${API}/registers/${registerId}/import?schema=${schemaId}&type=json`,
+			{
+				multipart: {
+					file: {
+						name: 'm.json',
+						mimeType: 'application/json',
+						buffer: Buffer.from(
+							`[{"titel":"Een ${RUN}"},{"titel":"Twee ${RUN}"}]`,
+						),
+					},
+				},
 			},
-		})
+		)
 		expect(answer.status(), await answer.text()).toBe(200)
 		const summary = (await answer.json()).summary?.JSON
 		expect(summary.found).toBe(2)

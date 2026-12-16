@@ -1,4 +1,4 @@
-import type {Page, Request} from '@playwright/test';
+import type { Page, Request } from '@playwright/test'
 
 /*
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
@@ -41,9 +41,11 @@ const SETTINGS_PATH = '/apps/openregister/#user-settings'
 const START_PATH = '/api/v1/credentials/oauth2/start'
 const CALLBACK_PATH = '/apps/openregister/oauth2/callback'
 // The broker's metadata objects: one per stored credential, no secret in them.
-const BROKER_OBJECTS_PATH = '/index.php/apps/openregister/api/objects/credential-broker/brokeredcredential'
+const BROKER_OBJECTS_PATH =
+	'/index.php/apps/openregister/api/objects/credential-broker/brokeredcredential'
 // The instance default client id for X, the key OAuth2ClientResolver reads.
-const CLIENT_ID_CONFIG = '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/openregister/oauth2_client_id_x'
+const CLIENT_ID_CONFIG =
+	'/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/openregister/oauth2_client_id_x'
 
 const RUN = Math.random().toString(36).slice(2, 10)
 const CLIENT_ID = `e2e-client-${RUN}`
@@ -83,17 +85,26 @@ function statePayload(state: string): Record<string, unknown> {
  *
  * @return The start request the panel sent.
  */
-async function connect(page: Page, providerTitle: string, serverAddress = ''): Promise<Request> {
+async function connect(
+	page: Page,
+	providerTitle: string,
+	serverAddress = '',
+): Promise<Request> {
 	await page.goto(SETTINGS_PATH)
 	const select = page.getByTestId('oauth2-provider-select')
 	await expect(select).toBeVisible({ timeout: 30_000 })
 	await select.locator('input').fill(providerTitle)
-	await page.locator('.vs__dropdown-option', { hasText: providerTitle }).first().click()
+	await page
+		.locator('.vs__dropdown-option', { hasText: providerTitle })
+		.first()
+		.click()
 	if (serverAddress !== '') {
 		await page.getByLabel('Server address').fill(serverAddress)
 	}
 
-	const start = page.waitForRequest((req) => req.url().includes(START_PATH) && req.method() === 'POST')
+	const start = page.waitForRequest(
+		(req) => req.url().includes(START_PATH) && req.method() === 'POST',
+	)
 	await page.getByTestId('oauth2-connect-button').click()
 
 	return start
@@ -108,13 +119,18 @@ async function connect(page: Page, providerTitle: string, serverAddress = ''): P
  * @return The number of stored connections.
  */
 async function connectionsFor(page: Page, provider: string): Promise<number> {
-	const listed = await page.request.get(`${BROKER_OBJECTS_PATH}?provider=${provider}&_limit=100`, {
-		headers: authHeader(),
-	})
+	const listed = await page.request.get(
+		`${BROKER_OBJECTS_PATH}?provider=${provider}&_limit=100`,
+		{
+			headers: authHeader(),
+		},
+	)
 	expect(listed.status()).toBe(200)
 	const body = await listed.json()
 
-	return (body.results ?? []).filter((row: Record<string, unknown>) => row.provider === provider).length
+	return (body.results ?? []).filter(
+		(row: Record<string, unknown>) => row.provider === provider,
+	).length
 }
 
 test.describe('connecting an account from the panel', () => {
@@ -122,10 +138,16 @@ test.describe('connecting an account from the panel', () => {
 	// dialog on a fresh instance and swallow the clicks.
 	test.beforeEach(async ({ page }) => {
 		await page.addInitScript(() => {
-			window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
+			window.localStorage.setItem(
+				'cn-walkthrough-seen:openregister',
+				'999.0.0',
+			)
 			window.localStorage.setItem('cn-support-dialog-shown:openregister', '1')
 			for (let v = 0; v <= 20; v++) {
-				window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+				window.localStorage.setItem(
+					`cn-setup-wizard-dismissed:openregister:${v}`,
+					'1',
+				)
 			}
 		})
 	})
@@ -158,7 +180,11 @@ test.describe('connecting an account from the panel', () => {
 		})
 		await page.route('https://x.com/**', async (route) => {
 			resolve(new URL(route.request().url()))
-			await route.fulfill({ status: 200, contentType: 'text/html', body: '<p>consent</p>' })
+			await route.fulfill({
+				status: 200,
+				contentType: 'text/html',
+				body: '<p>consent</p>',
+			})
 		})
 
 		return { reached }
@@ -186,13 +212,18 @@ test.describe('connecting an account from the panel', () => {
 
 		const url = await reached
 		expect(status).toBe(200)
-		expect(Object.keys(JSON.parse(bodyText)).sort()).toEqual(['authorizationUrl', 'expiresIn'])
+		expect(Object.keys(JSON.parse(bodyText)).sort()).toEqual([
+			'authorizationUrl',
+			'expiresIn',
+		])
 
 		expect(`${url.origin}${url.pathname}`).toBe(X_AUTHORIZE)
 		expect(url.searchParams.get('response_type')).toBe('code')
 		expect(url.searchParams.get('client_id')).toBe(CLIENT_ID)
 		expect(url.searchParams.get('scope')).toBe(X_SCOPES)
-		expect(url.searchParams.get('redirect_uri')).toMatch(/\/apps\/openregister\/oauth2\/callback$/)
+		expect(url.searchParams.get('redirect_uri')).toMatch(
+			/\/apps\/openregister\/oauth2\/callback$/,
+		)
 		expect(url.searchParams.get('code_challenge_method')).toBe('S256')
 		expect(url.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/)
 
@@ -202,7 +233,13 @@ test.describe('connecting an account from the panel', () => {
 		expect(claims.exp).toEqual(expect.any(Number))
 
 		// No secret and no verifier: not in the URL, not in the state, not in the body.
-		for (const name of ['client_secret', 'code_verifier', 'verifier', 'access_token', 'refresh_token']) {
+		for (const name of [
+			'client_secret',
+			'code_verifier',
+			'verifier',
+			'access_token',
+			'refresh_token',
+		]) {
 			expect(url.searchParams.has(name)).toBe(false)
 			expect(Object.keys(claims)).not.toContain(name)
 			expect(bodyText).not.toContain(name)
@@ -218,7 +255,9 @@ test.describe('connecting an account from the panel', () => {
 	test('a provider with no client on this server is refused with 409 and the panel sends the person to an administrator', async ({
 		page,
 	}) => {
-		const startResponse = page.waitForResponse((res) => res.url().includes(START_PATH))
+		const startResponse = page.waitForResponse((res) =>
+			res.url().includes(START_PATH),
+		)
 		await connect(page, 'LinkedIn (member and organisation posting)')
 
 		expect((await startResponse).status()).toBe(409)
@@ -226,7 +265,9 @@ test.describe('connecting an account from the panel', () => {
 			'This provider is not set up on this server yet. Ask your administrator to configure it.',
 		)
 		// The person stays on the panel: nothing sent them anywhere.
-		expect(new URL(page.url()).hostname).toBe(new URL(SETTINGS_PATH, page.url()).hostname)
+		expect(new URL(page.url()).hostname).toBe(
+			new URL(SETTINGS_PATH, page.url()).hostname,
+		)
 	})
 
 	/**
@@ -236,10 +277,19 @@ test.describe('connecting an account from the panel', () => {
 		page,
 	}) => {
 		const before = await connectionsFor(page, 'mastodon')
-		const startResponse = page.waitForResponse((res) => res.url().includes(START_PATH))
+		const startResponse = page.waitForResponse((res) =>
+			res.url().includes(START_PATH),
+		)
 		// The reserved .example domain: the server can never reach it.
-		const start = await connect(page, 'Mastodon (per-instance)', `https://social-${RUN}.example`)
-		expect(start.postDataJSON()).toMatchObject({ provider: 'mastodon', instanceBaseUrl: `https://social-${RUN}.example` })
+		const start = await connect(
+			page,
+			'Mastodon (per-instance)',
+			`https://social-${RUN}.example`,
+		)
+		expect(start.postDataJSON()).toMatchObject({
+			provider: 'mastodon',
+			instanceBaseUrl: `https://social-${RUN}.example`,
+		})
 
 		expect((await startResponse).status()).toBe(502)
 		await expect(page.getByTestId('oauth2-connections-error')).toHaveText(
@@ -264,12 +314,15 @@ test.describe('connecting an account from the panel', () => {
 		await connect(page, 'X (formerly Twitter)')
 		const state = (await reached).searchParams.get('state') ?? ''
 		await page.waitForURL(/^https:\/\/x\.com\//)
-		const callback = (value: string) => `${CALLBACK_PATH}?code=not-a-code-x-issued&state=${encodeURIComponent(value)}`
+		const callback = (value: string) =>
+			`${CALLBACK_PATH}?code=not-a-code-x-issued&state=${encodeURIComponent(value)}`
 
 		// Tampered: the provider in the signed payload is changed, the signature kept.
 		const [payload, signature] = state.split('.')
 		const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
-		const tamperedPayload = Buffer.from(JSON.stringify({ ...claims, exp: Number(claims.exp) + 3600 })).toString('base64url')
+		const tamperedPayload = Buffer.from(
+			JSON.stringify({ ...claims, exp: Number(claims.exp) + 3600 }),
+		).toString('base64url')
 		const tampered = await page.goto(callback(`${tamperedPayload}.${signature}`))
 		expect(tampered?.status()).toBe(400)
 		expect(await connectionsFor(page, 'x')).toBe(before)
@@ -282,9 +335,17 @@ test.describe('connecting an account from the panel', () => {
 		expect(landed.pathname).toMatch(/\/apps\/openregister\/?$/)
 		expect(landed.searchParams.get('connected')).toBe('failed')
 		expect(landed.hash).toBe('#user-settings')
-		await expect(page.getByTestId('oauth2-connections-section')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('oauth2-connections-section')).toBeVisible({
+			timeout: 30_000,
+		})
 		const shown = await page.locator('body').innerText()
-		for (const providerWord of ['invalid_request', 'invalid_client', 'invalid_grant', 'error_description', 'unauthorized_client']) {
+		for (const providerWord of [
+			'invalid_request',
+			'invalid_client',
+			'invalid_grant',
+			'error_description',
+			'unauthorized_client',
+		]) {
 			expect(shown).not.toContain(providerWord)
 		}
 		expect(await connectionsFor(page, 'x')).toBe(before)

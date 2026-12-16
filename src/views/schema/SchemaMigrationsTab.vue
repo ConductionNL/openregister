@@ -3,11 +3,19 @@
 		<NcAppContentDetails>
 			<h2>{{ t('openregister', 'Migrations') }}</h2>
 			<p class="lead">
-				{{ t('openregister', 'Renaming a field or the record type keeps every value. A preview comes first, and a run can be rolled back.') }}
+				{{
+					t(
+						'openregister',
+						'Renaming a field or the record type keeps every value. A preview comes first, and a run can be rolled back.',
+					)
+				}}
 			</p>
 
 			<form class="renameBuilder" @submit.prevent="preview">
-				<div class="renameKinds" role="radiogroup" :aria-label="t('openregister', 'Type')">
+				<div
+					class="renameKinds"
+					role="radiogroup"
+					:aria-label="t('openregister', 'Type')">
 					<NcCheckboxRadioSwitch
 						v-model="kind"
 						type="radio"
@@ -68,22 +76,33 @@
 				{{ error }}
 			</p>
 
-			<section v-if="previewed" class="renamePreview" data-test="rename-preview-result">
+			<section
+				v-if="previewed"
+				class="renamePreview"
+				data-test="rename-preview-result">
 				<p class="previewCount">
 					{{ previewSummary }}
 				</p>
 				<template v-if="warnings.length > 0">
-					<p>{{ t('openregister', 'Still named here, not rewritten:') }}</p>
+					<p>
+						{{ t('openregister', 'Still named here, not rewritten:') }}
+					</p>
 					<ul class="previewWarnings">
 						<li v-for="(warning, index) in warnings" :key="index">
-							{{ warning.name || warning.id }} ({{ warning.kind }}): {{ (warning.paths || []).join(', ') }}
+							{{ warning.name || warning.id }} ({{ warning.kind }}):
+							{{ (warning.paths || []).join(', ') }}
 						</li>
 					</ul>
 				</template>
 			</section>
 
 			<p v-if="started" class="started" role="status">
-				{{ t('openregister', 'Started, the objects are migrated in the background.') }}
+				{{
+					t(
+						'openregister',
+						'Started, the objects are migrated in the background.',
+					)
+				}}
 			</p>
 
 			<h3>{{ t('openregister', 'Runs') }}</h3>
@@ -110,7 +129,9 @@
 							{{ t('openregister', 'Started') }}
 						</th>
 						<th scope="col">
-							<span class="hidden-visually">{{ t('openregister', 'Roll back') }}</span>
+							<span class="hidden-visually">{{
+								t('openregister', 'Roll back')
+							}}</span>
 						</th>
 					</tr>
 				</thead>
@@ -140,7 +161,14 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcAppContentDetails, NcButton, NcCheckboxRadioSwitch, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcAppContentDetails,
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcLoadingIcon,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import {
 	affectedCount,
 	fetchSchemaRuns,
@@ -234,7 +262,10 @@ export default {
 			if (this.kind === 'schema') {
 				return t('openregister', 'Objects that change: {count}', { count })
 			}
-			return t('openregister', '{count} of {sample} sampled objects change', { count, sample: this.results.length })
+			return t('openregister', '{count} of {sample} sampled objects change', {
+				count,
+				sample: this.results.length,
+			})
 		},
 	},
 
@@ -245,7 +276,7 @@ export default {
 		},
 
 		kind() {
-			this.from = this.kind === 'schema' ? (this.schema.slug || '') : ''
+			this.from = this.kind === 'schema' ? this.schema.slug || '' : ''
 			this.to = ''
 		},
 
@@ -287,7 +318,10 @@ export default {
 				return
 			}
 			await this.guarded(async () => {
-				const { results, warnings } = await previewSchemaMigration(this.schema.id, this.plan)
+				const { results, warnings } = await previewSchemaMigration(
+					this.schema.id,
+					this.plan,
+				)
 				this.results = results
 				this.warnings = warnings
 				this.previewed = true
@@ -344,8 +378,13 @@ export default {
 				await request()
 			} catch (e) {
 				const answer = e?.response?.data
-				const problems = Array.isArray(answer?.problems) ? answer.problems.join(' ') : ''
-				this.error = problems || answer?.error || t('openregister', 'The migration request failed.')
+				const problems = Array.isArray(answer?.problems)
+					? answer.problems.join(' ')
+					: ''
+				this.error =
+					problems
+					|| answer?.error
+					|| t('openregister', 'The migration request failed.')
 			} finally {
 				this.busy = false
 			}
@@ -368,7 +407,10 @@ export default {
 		 * @return {boolean}
 		 */
 		canRollBack(item) {
-			return item.type === 'migration' && ['completed', 'failed'].includes(item.state)
+			return (
+				item.type === 'migration'
+				&& ['completed', 'failed'].includes(item.state)
+			)
 		},
 
 		/**

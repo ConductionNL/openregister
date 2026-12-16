@@ -344,7 +344,10 @@ routes.push({
  */
 function handlerEntries(handlers) {
 	return Object.fromEntries(
-		Object.entries(handlers).map(([name, handler]) => [name, { kind: 'handler', handler }]),
+		Object.entries(handlers).map(([name, handler]) => [
+			name,
+			{ kind: 'handler', handler },
+		]),
 	)
 }
 
@@ -354,9 +357,15 @@ function handlerEntries(handlers) {
 // catch-all sent every such link to the Dashboard (openregister#2942). The
 // hash path becomes the URL path before the router reads it.
 // @spec openspec/specs/deep-link-registry/spec.md#requirement-cross-app-deep-linking-shall-work-with-hash-based-and-history-mode-routing
-const legacyHashPath = window.location.hash.startsWith('#/') ? window.location.hash.slice(1) : null
+const legacyHashPath = window.location.hash.startsWith('#/')
+	? window.location.hash.slice(1)
+	: null
 if (legacyHashPath !== null) {
-	window.history.replaceState(window.history.state, '', routerBase() + legacyHashPath)
+	window.history.replaceState(
+		window.history.state,
+		'',
+		routerBase() + legacyHashPath,
+	)
 }
 
 const router = createRouter({

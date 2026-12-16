@@ -17,7 +17,10 @@
 export function objectIdentifier(obj) {
 	for (const key of ['identifier', 'number', 'reference']) {
 		const value = obj?.[key]
-		if ((typeof value === 'string' || typeof value === 'number') && String(value) !== '') {
+		if (
+			(typeof value === 'string' || typeof value === 'number')
+			&& String(value) !== ''
+		) {
 			return String(value)
 		}
 	}
@@ -102,9 +105,16 @@ export function objectHandler(obj) {
 export function markParts(text, term) {
 	const source = String(text || '')
 	const needle = String(term || '').trim()
-	const at = needle === '' ? -1 : source.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase())
+	const at =
+		needle === ''
+			? -1
+			: source.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase())
 	if (at < 0) {
 		return { before: source, match: '', after: '' }
 	}
-	return { before: source.slice(0, at), match: source.slice(at, at + needle.length), after: source.slice(at + needle.length) }
+	return {
+		before: source.slice(0, at),
+		match: source.slice(at, at + needle.length),
+		after: source.slice(at + needle.length),
+	}
 }

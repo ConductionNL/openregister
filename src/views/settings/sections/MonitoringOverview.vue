@@ -7,14 +7,14 @@
 			<template #actions>
 				<span
 					v-if="health !== null"
-					class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + pillTone(health.status)]"
+					class="monitoring-overview__pill"
+					:class="[
+						'monitoring-overview__pill--' + pillTone(health.status),
+					]"
 					data-testid="monitoring-health-status">
 					{{ statusLabel(health.status) }}
 				</span>
-				<NcButton
-					variant="secondary"
-					:disabled="loading"
-					@click="load">
+				<NcButton variant="secondary" :disabled="loading" @click="load">
 					<template #icon>
 						<Refresh :size="20" />
 					</template>
@@ -39,10 +39,23 @@
 					<tr v-for="check in healthChecks" :key="check.id">
 						<td>{{ check.id }}</td>
 						<td>
-							<span class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + (check.passed ? 'good' : 'bad')]">
-								{{ check.passed ? t('openregister', 'Passed') : t('openregister', 'Failed') }}
+							<span
+								class="monitoring-overview__pill"
+								:class="[
+									'monitoring-overview__pill--'
+										+ (check.passed ? 'good' : 'bad'),
+								]">
+								{{
+									check.passed
+										? t('openregister', 'Passed')
+										: t('openregister', 'Failed')
+								}}
 							</span>
-							<span v-if="check.message" class="monitoring-overview__hint">{{ check.message }}</span>
+							<span
+								v-if="check.message"
+								class="monitoring-overview__hint"
+								>{{ check.message }}</span
+							>
 						</td>
 					</tr>
 				</tbody>
@@ -58,21 +71,47 @@
 				id="monitoring-requests"
 				:name="t('openregister', 'Requests')"
 				:description="windowDescription">
-				<p v-if="summary.window === null" class="monitoring-overview__hint" data-testid="monitoring-no-window">
-					{{ t('openregister', 'No requests measured yet. Figures appear after the second alert check.') }}
+				<p
+					v-if="summary.window === null"
+					class="monitoring-overview__hint"
+					data-testid="monitoring-no-window">
+					{{
+						t(
+							'openregister',
+							'No requests measured yet. Figures appear after the second alert check.',
+						)
+					}}
 				</p>
 				<div v-else class="monitoring-overview__tiles">
 					<div class="monitoring-overview__tile">
-						<span class="monitoring-overview__tile-label">{{ t('openregister', 'Requests') }}</span>
-						<span class="monitoring-overview__tile-value" data-testid="monitoring-requests">{{ formatNumber(summary.window.requests) }}</span>
+						<span class="monitoring-overview__tile-label">{{
+							t('openregister', 'Requests')
+						}}</span>
+						<span
+							class="monitoring-overview__tile-value"
+							data-testid="monitoring-requests"
+							>{{ formatNumber(summary.window.requests) }}</span
+						>
 					</div>
 					<div class="monitoring-overview__tile">
-						<span class="monitoring-overview__tile-label">{{ t('openregister', 'Server errors') }}</span>
-						<span class="monitoring-overview__tile-value" data-testid="monitoring-errors">{{ formatNumber(summary.window.errors) }}</span>
+						<span class="monitoring-overview__tile-label">{{
+							t('openregister', 'Server errors')
+						}}</span>
+						<span
+							class="monitoring-overview__tile-value"
+							data-testid="monitoring-errors"
+							>{{ formatNumber(summary.window.errors) }}</span
+						>
 					</div>
 					<div class="monitoring-overview__tile">
-						<span class="monitoring-overview__tile-label">{{ t('openregister', 'Average response time') }}</span>
-						<span class="monitoring-overview__tile-value">{{ summary.window.averageMs === null ? '–' : summary.window.averageMs + ' ms' }}</span>
+						<span class="monitoring-overview__tile-label">{{
+							t('openregister', 'Average response time')
+						}}</span>
+						<span class="monitoring-overview__tile-value">{{
+							summary.window.averageMs === null
+								? '–'
+								: summary.window.averageMs + ' ms'
+						}}</span>
 					</div>
 				</div>
 				<table class="monitoring-overview__table">
@@ -90,11 +129,24 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="alert in alertRows" :key="alert.key" :data-testid="'monitoring-alert-' + alert.key">
+						<tr
+							v-for="alert in alertRows"
+							:key="alert.key"
+							:data-testid="'monitoring-alert-' + alert.key">
 							<td>{{ alert.label }}</td>
-							<td>{{ alert.threshold === null ? t('openregister', 'Not set') : alert.threshold }}</td>
 							<td>
-								<span class="monitoring-overview__pill" :class="['monitoring-overview__pill--' + alert.tone]">
+								{{
+									alert.threshold === null
+										? t('openregister', 'Not set')
+										: alert.threshold
+								}}
+							</td>
+							<td>
+								<span
+									class="monitoring-overview__pill"
+									:class="[
+										'monitoring-overview__pill--' + alert.tone,
+									]">
 									{{ alert.outcome }}
 								</span>
 							</td>
@@ -103,11 +155,26 @@
 				</table>
 			</SettingsSection>
 
-			<SettingsSection id="monitoring-totals" :name="t('openregister', 'Contents')">
+			<SettingsSection
+				id="monitoring-totals"
+				:name="t('openregister', 'Contents')">
 				<div class="monitoring-overview__tiles">
-					<div v-for="total in totals" :key="total.key" class="monitoring-overview__tile">
-						<span class="monitoring-overview__tile-label">{{ total.label }}</span>
-						<span class="monitoring-overview__tile-value" :data-testid="'monitoring-total-' + total.key">{{ total.value === null ? '–' : formatNumber(total.value) }}</span>
+					<div
+						v-for="total in totals"
+						:key="total.key"
+						class="monitoring-overview__tile">
+						<span class="monitoring-overview__tile-label">{{
+							total.label
+						}}</span>
+						<span
+							class="monitoring-overview__tile-value"
+							:data-testid="'monitoring-total-' + total.key"
+							>{{
+								total.value === null
+									? '–'
+									: formatNumber(total.value)
+							}}</span
+						>
 					</div>
 				</div>
 			</SettingsSection>
@@ -115,21 +182,32 @@
 			<SettingsSection
 				id="monitoring-metrics"
 				:name="t('openregister', 'Prometheus metrics')"
-				:description="t('openregister', 'For external monitoring, such as Prometheus or Grafana')">
+				:description="
+					t(
+						'openregister',
+						'For external monitoring, such as Prometheus or Grafana',
+					)
+				">
 				<table class="monitoring-overview__table monitoring-overview__facts">
 					<tbody>
 						<tr>
 							<th scope="row">
 								{{ t('openregister', 'Address') }}
 							</th>
-							<td><code>{{ metricsPath }}</code></td>
+							<td>
+								<code>{{ metricsPath }}</code>
+							</td>
 						</tr>
 						<tr>
 							<th scope="row">
 								{{ t('openregister', 'Token') }}
 							</th>
 							<td data-testid="monitoring-token">
-								{{ summary.metrics.tokenSet ? t('openregister', 'Configured') : t('openregister', 'Not configured') }}
+								{{
+									summary.metrics.tokenSet
+										? t('openregister', 'Configured')
+										: t('openregister', 'Not configured')
+								}}
 							</td>
 						</tr>
 						<tr>
@@ -160,7 +238,10 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
  * @return {object|null} The health document
  */
 export function healthDocument(result) {
-	const body = result.status === 'fulfilled' ? result.value?.data : result.reason?.response?.data
+	const body =
+		result.status === 'fulfilled'
+			? result.value?.data
+			: result.reason?.response?.data
 	return body && typeof body === 'object' && 'status' in body ? body : null
 }
 
@@ -171,7 +252,7 @@ export function healthDocument(result) {
  * @return {object|null} The body
  */
 export function fulfilledData(result) {
-	return result.status === 'fulfilled' ? result.value?.data ?? null : null
+	return result.status === 'fulfilled' ? (result.value?.data ?? null) : null
 }
 
 /**
@@ -223,7 +304,11 @@ export default {
 			return Object.entries(checks).map(([id, outcome]) => {
 				const text = String(outcome ?? '')
 				const passed = text === 'ok'
-				return { id, passed, message: passed ? '' : text.replace(/^failed:\s*/, '') }
+				return {
+					id,
+					passed,
+					message: passed ? '' : text.replace(/^failed:\s*/, ''),
+				}
 			})
 		},
 
@@ -238,7 +323,11 @@ export default {
 			if (!window) {
 				return ''
 			}
-			return this.t('openregister', 'Last window: {minutes} min, updated at every alert check', { minutes: window.minutes })
+			return this.t(
+				'openregister',
+				'Last window: {minutes} min, updated at every alert check',
+				{ minutes: window.minutes },
+			)
 		},
 
 		/**
@@ -249,23 +338,47 @@ export default {
 		 */
 		alertRows() {
 			const alerts = this.summary?.alerts ?? {}
-			const row = (key, label, alert, unit) => {
+			const row = ({ key, label }, { alert, unit }) => {
 				const threshold = alert?.threshold ?? null
 				if (threshold === null) {
-					return { key, label, threshold: null, outcome: this.t('openregister', 'Not set'), tone: 'neutral' }
+					return {
+						key,
+						label,
+						threshold: null,
+						outcome: this.t('openregister', 'Not set'),
+						tone: 'neutral',
+					}
 				}
 				const exceeded = alert.exceeded === true
 				return {
 					key,
 					label,
 					threshold: threshold + unit,
-					outcome: exceeded ? this.t('openregister', 'Exceeded') : this.t('openregister', 'Within threshold'),
+					outcome: exceeded
+						? this.t('openregister', 'Exceeded')
+						: this.t('openregister', 'Within threshold'),
+
 					tone: exceeded ? 'bad' : 'good',
 				}
 			}
 			return [
-				row('error-rate', this.t('openregister', 'Error rate'), alerts.errorRate, '%'),
-				row('response-time', this.t('openregister', 'Response time (95th percentile)'), alerts.responseTime, ' ms'),
+				row(
+					{
+						key: 'error-rate',
+						label: this.t('openregister', 'Error rate'),
+					},
+					{ alert: alerts.errorRate, unit: '%' },
+				),
+				row(
+					{
+						key: 'response-time',
+						label: this.t(
+							'openregister',
+							'Response time (95th percentile)',
+						),
+					},
+					{ alert: alerts.responseTime, unit: ' ms' },
+				),
 			]
 		},
 
@@ -278,9 +391,21 @@ export default {
 		totals() {
 			const totals = this.summary?.totals ?? {}
 			return [
-				{ key: 'objects', label: this.t('openregister', 'Objects'), value: totals.objects ?? null },
-				{ key: 'registers', label: this.t('openregister', 'Registers'), value: totals.registers ?? null },
-				{ key: 'schemas', label: this.t('openregister', 'Schemas'), value: totals.schemas ?? null },
+				{
+					key: 'objects',
+					label: this.t('openregister', 'Objects'),
+					value: totals.objects ?? null,
+				},
+				{
+					key: 'registers',
+					label: this.t('openregister', 'Registers'),
+					value: totals.registers ?? null,
+				},
+				{
+					key: 'schemas',
+					label: this.t('openregister', 'Schemas'),
+					value: totals.schemas ?? null,
+				},
 			]
 		},
 

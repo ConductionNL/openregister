@@ -44,9 +44,19 @@ let schemaId = ''
  * @param expression The expression, as a JSON value.
  * @param sample     The sample object.
  */
-async function tryIt(page: Page, expression: unknown, sample: Record<string, unknown>): Promise<void> {
-	const textarea = (id: string) => page.locator(`[data-testid="${id}"]`).locator('xpath=descendant-or-self::textarea').first()
-	await textarea('property-calculation-expression').fill(JSON.stringify(expression))
+async function tryIt(
+	page: Page,
+	expression: unknown,
+	sample: Record<string, unknown>,
+): Promise<void> {
+	const textarea = (id: string) =>
+		page
+			.locator(`[data-testid="${id}"]`)
+			.locator('xpath=descendant-or-self::textarea')
+			.first()
+	await textarea('property-calculation-expression').fill(
+		JSON.stringify(expression),
+	)
 	await textarea('property-calculation-sample').fill(JSON.stringify(sample))
 	await page.locator('[data-testid="property-calculation-try"]').click()
 }
@@ -59,13 +69,21 @@ async function tryIt(page: Page, expression: unknown, sample: Record<string, unk
  * @param sample     The sample object.
  * @return The text of the result box.
  */
-async function resultOf(page: Page, expression: unknown, sample: Record<string, unknown> = {}): Promise<string> {
+async function resultOf(
+	page: Page,
+	expression: unknown,
+	sample: Record<string, unknown> = {},
+): Promise<string> {
 	await tryIt(page, expression, sample)
 	const result = page.locator('[data-testid="property-calculation-result"]')
 	// An absent value renders an empty box, which has no size and so is never "visible".
 	await expect(result).toBeAttached({ timeout: 20_000 })
-	await expect(page.locator('[data-testid="property-calculation-try"]')).toBeEnabled()
-	await expect(page.locator('[data-testid="property-calculation-error"]')).toHaveCount(0)
+	await expect(
+		page.locator('[data-testid="property-calculation-try"]'),
+	).toBeEnabled()
+	await expect(
+		page.locator('[data-testid="property-calculation-error"]'),
+	).toHaveCount(0)
 	return ((await result.textContent()) ?? '').trim()
 }
 
@@ -77,11 +95,17 @@ async function resultOf(page: Page, expression: unknown, sample: Record<string, 
  * @param sample     The sample object.
  * @return The text of the error note.
  */
-async function errorOf(page: Page, expression: unknown, sample: Record<string, unknown> = {}): Promise<string> {
+async function errorOf(
+	page: Page,
+	expression: unknown,
+	sample: Record<string, unknown> = {},
+): Promise<string> {
 	await tryIt(page, expression, sample)
 	const error = page.locator('[data-testid="property-calculation-error"]')
 	await expect(error).toBeVisible({ timeout: 20_000 })
-	await expect(page.locator('[data-testid="property-calculation-result"]')).toHaveCount(0)
+	await expect(
+		page.locator('[data-testid="property-calculation-result"]'),
+	).toHaveCount(0)
 	return (await error.innerText()).trim()
 }
 
@@ -108,7 +132,11 @@ test.describe('schedules, lookups and date differences, tried in the property fo
 			},
 		})
 		const created = await api.post(`${API}/schemas`, {
-			data: { title: `Schedules ${RUN}`, slug: `schedules-${RUN}`, properties: { a: { type: 'number' } } },
+			data: {
+				title: `Schedules ${RUN}`,
+				slug: `schedules-${RUN}`,
+				properties: { a: { type: 'number' } },
+			},
 		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		schemaId = String((await created.json()).id)
@@ -121,37 +149,159 @@ test.describe('schedules, lookups and date differences, tried in the property fo
 		await api.dispose()
 	})
 
-	test('every schedule, lookup and date difference answers on screen as the specification says', async ({ page }) => {
-		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, { waitUntil: 'domcontentloaded' })
-		await page.getByRole('button', { name: 'Actions', exact: true }).first().click()
+	test('every schedule, lookup and date difference answers on screen as the specification says', async ({
+		page,
+	}) => {
+		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await page
+			.getByRole('button', { name: 'Actions', exact: true })
+			.first()
+			.click()
 		await page.locator('[data-testid="add-schema-property"]').first().click()
 		const toggle = page.locator('[data-testid="property-calculation-toggle"]')
 		await expect(toggle).toBeVisible({ timeout: 30_000 })
 		await toggle.check({ force: true })
 
 		// graduated: 3 x 2 + 5 x 3 + 1 x 5, then the cap
-		expect(await resultOf(page, { graduated: [{ prop: 'quantity' }, { lit: BANDS }] }, { quantity: 9 }), 'nine units over the bands').toBe('26')
-		expect(await resultOf(page, { graduated: [{ prop: 'quantity' }, { lit: BANDS }, 40] }, { quantity: 13 }), 'the cap holds at 40').toBe('40')
-		await errorOf(page, { graduated: [{ prop: 'quantity' }, { lit: [{ upTo: 5, rate: 1 }, { upTo: 3, rate: 2 }] }] }, { quantity: 4 })
+		expect(
+			await resultOf(
+				page,
+				{ graduated: [{ prop: 'quantity' }, { lit: BANDS }] },
+				{ quantity: 9 },
+			),
+			'nine units over the bands',
+		).toBe('26')
+		expect(
+			await resultOf(
+				page,
+				{ graduated: [{ prop: 'quantity' }, { lit: BANDS }, 40] },
+				{ quantity: 13 },
+			),
+			'the cap holds at 40',
+		).toBe('40')
+		await errorOf(
+			page,
+			{
+				graduated: [
+					{ prop: 'quantity' },
+					{
+						lit: [
+							{ upTo: 5, rate: 1 },
+							{ upTo: 3, rate: 2 },
+						],
+					},
+				],
+			},
+			{ quantity: 4 },
+		)
 
 		// bandRate: the boundary unit belongs to the lower band
-		expect(await resultOf(page, { bandRate: [3, { lit: BANDS }] }), 'unit 3 sits in the first band').toBe('2')
-		expect(await resultOf(page, { bandRate: [4, { lit: BANDS }] }), 'unit 4 sits in the second band').toBe('3')
-		expect(await resultOf(page, { bandRate: [9, { lit: BANDS }] }), 'unit 9 sits in the open band').toBe('5')
+		expect(
+			await resultOf(page, { bandRate: [3, { lit: BANDS }] }),
+			'unit 3 sits in the first band',
+		).toBe('2')
+		expect(
+			await resultOf(page, { bandRate: [4, { lit: BANDS }] }),
+			'unit 4 sits in the second band',
+		).toBe('3')
+		expect(
+			await resultOf(page, { bandRate: [9, { lit: BANDS }] }),
+			'unit 9 sits in the open band',
+		).toBe('5')
 
 		// pick
-		const pick = (list: string, name: string) => ({ pick: { from: { prop: list }, where: 'name', equals: name, take: 'value' } })
-		expect(await resultOf(page, pick('properties', 'geraamdeWaarde'), { properties: PROPERTIES, published: PUBLISHED }), 'the answered property is read by name').toBe('€ 1.840.000 over 4 jaar')
-		expect(await resultOf(page, { ne: [pick('properties', 'geraamdeWaarde'), pick('published', 'geraamdeWaarde')] }, { properties: PROPERTIES, published: PUBLISHED }), 'the live value differs from the published one').toBe('true')
-		expect(await resultOf(page, pick('properties', 'drempel'), { properties: PROPERTIES, published: PUBLISHED }), 'nothing matches').toBe('')
-		await errorOf(page, { pick: [{ prop: 'properties' }, 'name', 'cpv'] }, { properties: PROPERTIES })
+		const pick = (list: string, name: string) => ({
+			pick: {
+				from: { prop: list },
+				where: 'name',
+				equals: name,
+				take: 'value',
+			},
+		})
+		expect(
+			await resultOf(page, pick('properties', 'geraamdeWaarde'), {
+				properties: PROPERTIES,
+				published: PUBLISHED,
+			}),
+			'the answered property is read by name',
+		).toBe('€ 1.840.000 over 4 jaar')
+		expect(
+			await resultOf(
+				page,
+				{
+					ne: [
+						pick('properties', 'geraamdeWaarde'),
+						pick('published', 'geraamdeWaarde'),
+					],
+				},
+				{ properties: PROPERTIES, published: PUBLISHED },
+			),
+			'the live value differs from the published one',
+		).toBe('true')
+		expect(
+			await resultOf(page, pick('properties', 'drempel'), {
+				properties: PROPERTIES,
+				published: PUBLISHED,
+			}),
+			'nothing matches',
+		).toBe('')
+		await errorOf(
+			page,
+			{ pick: [{ prop: 'properties' }, 'name', 'cpv'] },
+			{ properties: PROPERTIES },
+		)
 
 		// sha256 of an absent value is null, not the digest of an empty string
-		expect(await resultOf(page, { sha256: [{ prop: 'missingField' }] }, { missingField: null }), 'a null operand yields null').toBe('')
+		expect(
+			await resultOf(
+				page,
+				{ sha256: [{ prop: 'missingField' }] },
+				{ missingField: null },
+			),
+			'a null operand yields null',
+		).toBe('')
 
 		// dateDiff: signed, whole days; an unknown unit is refused
-		expect(await resultOf(page, { dateDiff: { from: { prop: 'start' }, to: { prop: 'end' }, unit: 'days' } }, { start: '2026-01-01', end: '2026-01-11' }), 'ten days forward').toBe('10')
-		expect(await resultOf(page, { dateDiff: { from: { prop: 'start' }, to: { prop: 'end' }, unit: 'days' } }, { start: '2026-01-11', end: '2026-01-01' }), 'ten days back is negative').toBe('-10')
-		await errorOf(page, { dateDiff: { from: { prop: 'start' }, to: { prop: 'end' }, unit: 'fortnights' } }, { start: '2026-01-01', end: '2026-01-11' })
+		expect(
+			await resultOf(
+				page,
+				{
+					dateDiff: {
+						from: { prop: 'start' },
+						to: { prop: 'end' },
+						unit: 'days',
+					},
+				},
+				{ start: '2026-01-01', end: '2026-01-11' },
+			),
+			'ten days forward',
+		).toBe('10')
+		expect(
+			await resultOf(
+				page,
+				{
+					dateDiff: {
+						from: { prop: 'start' },
+						to: { prop: 'end' },
+						unit: 'days',
+					},
+				},
+				{ start: '2026-01-11', end: '2026-01-01' },
+			),
+			'ten days back is negative',
+		).toBe('-10')
+		await errorOf(
+			page,
+			{
+				dateDiff: {
+					from: { prop: 'start' },
+					to: { prop: 'end' },
+					unit: 'fortnights',
+				},
+			},
+			{ start: '2026-01-01', end: '2026-01-11' },
+		)
 	})
 })

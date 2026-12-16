@@ -21,10 +21,14 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 // Letters only, so the run id never reads as a number or a date.
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 const LIMIT = 5 * 1024 * 1024
 // A one-pixel PNG.
-const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+const PNG =
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 
 let api: APIRequestContext
 let registerId = ''
@@ -46,7 +50,11 @@ test.describe('file property type and size limits', () => {
 				slug: `bijlagen-${RUN}`,
 				properties: {
 					titel: { type: 'string' },
-					bijlage: { type: 'file', allowedTypes: ['application/pdf'], maxSize: LIMIT },
+					bijlage: {
+						type: 'file',
+						allowedTypes: ['application/pdf'],
+						maxSize: LIMIT,
+					},
 				},
 				configuration: { objectNameField: 'titel' },
 			},
@@ -54,7 +62,11 @@ test.describe('file property type and size limits', () => {
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Bijlagen ${RUN}`, slug: `bijlagen-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Bijlagen ${RUN}`,
+				slug: `bijlagen-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -72,7 +84,9 @@ test.describe('file property type and size limits', () => {
 
 	/** The objects of the run's schema, to prove a refused save left none behind. */
 	async function total(): Promise<number> {
-		const res = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=1`)
+		const res = await api.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=1`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		return (await res.json()).total
 	}
@@ -95,7 +109,10 @@ test.describe('file property type and size limits', () => {
 		const size = 6_000_000
 		const content = Buffer.alloc(size).toString('base64')
 		const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
-			data: { titel: 'groot', bijlage: `data:application/pdf;base64,${content}` },
+			data: {
+				titel: 'groot',
+				bijlage: `data:application/pdf;base64,${content}`,
+			},
 		})
 		expect(res.status()).toBe(403)
 		const message = String((await res.json()).error)

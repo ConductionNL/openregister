@@ -12,7 +12,8 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 		<NcNoteCard v-if="success" type="success">
 			<p>
 				{{ t('openregister', 'Schema successfully updated') }}.
-				{{ t('openregister', 'Properties') }}: {{ selectedProperties.length }}
+				{{ t('openregister', 'Properties') }}:
+				{{ selectedProperties.length }}
 			</p>
 		</NcNoteCard>
 
@@ -242,9 +243,15 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										"
 										class="issues-badge">
 										{{
-											n('openregister', '{count} issue', '{count} issues', suggestion.issues.length, {
-												count: suggestion.issues.length,
-											})
+											n(
+												'openregister',
+												'{count} issue',
+												'{count} issues',
+												suggestion.issues.length,
+												{
+													count: suggestion.issues.length,
+												},
+											)
 										}}
 									</span>
 								</div>
@@ -474,7 +481,10 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									:placeholder="suggestion.property_name" />
 
 								<NcTextField
-									v-model="propertyConfig(suggestion).technicalDescription"
+									v-model="
+										propertyConfig(suggestion)
+											.technicalDescription
+									"
 									:label="
 										t('openregister', 'Technical description')
 									"
@@ -512,7 +522,9 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										{{ t('openregister', 'String constraints') }}
 									</h5>
 									<NcTextField
-										v-model="propertyConfig(suggestion).maxLength"
+										v-model="
+											propertyConfig(suggestion).maxLength
+										"
 										:label="t('openregister', 'Max length')"
 										type="number"
 										:placeholder="
@@ -522,7 +534,9 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										" />
 
 									<NcTextField
-										v-model="propertyConfig(suggestion).minLength"
+										v-model="
+											propertyConfig(suggestion).minLength
+										"
 										:label="t('openregister', 'Min length')"
 										type="number"
 										:placeholder="
@@ -559,17 +573,23 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										type="number" />
 
 									<NcTextField
-										v-model="propertyConfig(suggestion).multipleOf"
+										v-model="
+											propertyConfig(suggestion).multipleOf
+										"
 										:label="t('openregister', 'Multiple of')"
 										type="number" />
 
 									<NcCheckboxRadioSwitch
-										v-model="propertyConfig(suggestion).exclusiveMin">
+										v-model="
+											propertyConfig(suggestion).exclusiveMin
+										">
 										{{ t('openregister', 'Exclusive minimum') }}
 									</NcCheckboxRadioSwitch>
 
 									<NcCheckboxRadioSwitch
-										v-model="propertyConfig(suggestion).exclusiveMax">
+										v-model="
+											propertyConfig(suggestion).exclusiveMax
+										">
 										{{ t('openregister', 'Exclusive maximum') }}
 									</NcCheckboxRadioSwitch>
 								</div>
@@ -581,7 +601,9 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									</h5>
 									<div class="behaviors-grid">
 										<div
-											v-for="(column, columnIndex) in behaviorColumns"
+											v-for="(
+												column, columnIndex
+											) in behaviorColumns"
 											:key="columnIndex"
 											class="behavior-column">
 											<div
@@ -590,7 +612,9 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 												class="behavior-item">
 												<NcCheckboxRadioSwitch
 													v-model="
-														propertyConfig(suggestion)[behavior.field]
+														propertyConfig(suggestion)[
+															behavior.field
+														]
 													">
 													{{ behavior.label }}
 												</NcCheckboxRadioSwitch>
@@ -606,7 +630,9 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 									:placeholder="suggestion.property_name" />
 
 								<NcTextArea
-									v-model="propertyConfig(suggestion).userDescription"
+									v-model="
+										propertyConfig(suggestion).userDescription
+									"
 									:label="t('openregister', 'User description')"
 									:placeholder="
 										t(
@@ -798,10 +824,7 @@ const ISSUE_CATEGORIES = {
  */
 function shapeIssueDescriptions() {
 	return {
-		type_mismatch: t(
-			'openregister',
-			'Data type does not match observed values',
-		),
+		type_mismatch: t('openregister', 'Data type does not match observed values'),
 
 		missing_format: t('openregister', 'Format constraint is missing'),
 
@@ -821,10 +844,7 @@ function lengthIssueDescriptions() {
 			'Maximum length constraint is missing',
 		),
 
-		max_length_too_small: t(
-			'openregister',
-			'Maximum length is too restrictive',
-		),
+		max_length_too_small: t('openregister', 'Maximum length is too restrictive'),
 	}
 }
 
@@ -867,7 +887,11 @@ function issueDescriptions() {
  */
 function dateTimeFormatOptions() {
 	return [
-		{ label: t('openregister', 'Date (YYYY-MM-DD)'), value: 'date', key: 'date' },
+		{
+			label: t('openregister', 'Date (YYYY-MM-DD)'),
+			value: 'date',
+			key: 'date',
+		},
 		{
 			label: t('openregister', 'Date and time (ISO 8601)'),
 			value: 'date-time',
@@ -933,15 +957,18 @@ function propertyUpdateOf(config) {
 async function postPropertyUpdates(propertyUpdates) {
 	const endpoint = `/index.php/apps/openregister/api/v1/schemas/${schemaStore.schemaItem.id}/update-from-exploration`
 
-	const response = await fetch(endpoint, withRequestToken({
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({
-			properties: propertyUpdates,
+	const response = await fetch(
+		endpoint,
+		withRequestToken({
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				properties: propertyUpdates,
+			}),
 		}),
-	}))
+	)
 
 	return jsonOrThrow(response)
 }
@@ -982,14 +1009,8 @@ function propertyReviewSteps() {
  */
 function recommendationSteps() {
 	return [
-		t(
-			'openregister',
-			'Compare current schema with real object data',
-		),
-		t(
-			'openregister',
-			'Generate recommendations and confidence scores',
-		),
+		t('openregister', 'Compare current schema with real object data'),
+		t('openregister', 'Generate recommendations and confidence scores'),
 	]
 }
 
@@ -1046,7 +1067,10 @@ function selectOption(label, value) {
  * @return {boolean} True when it matches
  */
 function matchesSearch(suggestion, search) {
-	return !search || suggestion.property_name.toLowerCase().includes(search.toLowerCase())
+	return (
+		!search
+		|| suggestion.property_name.toLowerCase().includes(search.toLowerCase())
+	)
 }
 
 /**
@@ -1086,10 +1110,13 @@ function matchesType(suggestion, type) {
  * @return {boolean} True when it is listed
  */
 function passesFilters(suggestion, filters) {
-	return matchesSearch(suggestion, filters.propertyFilter)
+	return (
+		matchesSearch(suggestion, filters.propertyFilter)
 		&& matchesConfidence(suggestion, filters.confidenceFilter)
 		&& matchesType(suggestion, filters.typeFilter)
-		&& (!filters.showOnlySelected || filters.selectedProperties.includes(suggestion.property_name))
+		&& (!filters.showOnlySelected
+			|| filters.selectedProperties.includes(suggestion.property_name))
+	)
 }
 
 /**
@@ -1153,10 +1180,22 @@ export default {
 			const summary = data.analysis_summary
 			const discovered = Object.keys(data.discovered_properties || {}).length
 			return [
-				{ label: this.t('openregister', 'Objects analyzed'), value: data.total_objects },
-				{ label: this.t('openregister', 'New properties'), value: summary?.new_properties_count || discovered },
-				{ label: this.t('openregister', 'Existing improvements'), value: summary?.existing_properties_improvements || 0 },
-				{ label: this.t('openregister', 'Selected'), value: this.selectedProperties.length },
+				{
+					label: this.t('openregister', 'Objects analyzed'),
+					value: data.total_objects,
+				},
+				{
+					label: this.t('openregister', 'New properties'),
+					value: summary?.new_properties_count || discovered,
+				},
+				{
+					label: this.t('openregister', 'Existing improvements'),
+					value: summary?.existing_properties_improvements || 0,
+				},
+				{
+					label: this.t('openregister', 'Selected'),
+					value: this.selectedProperties.length,
+				},
 			]
 		},
 
@@ -1167,15 +1206,36 @@ export default {
 		behaviorColumns() {
 			return [
 				[
-					{ field: 'required', label: this.t('openregister', 'Required field') },
-					{ field: 'immutable', label: this.t('openregister', 'Immutable') },
-					{ field: 'deprecated', label: this.t('openregister', 'Deprecated') },
-					{ field: 'visible', label: this.t('openregister', 'Visible to users') },
+					{
+						field: 'required',
+						label: this.t('openregister', 'Required field'),
+					},
+					{
+						field: 'immutable',
+						label: this.t('openregister', 'Immutable'),
+					},
+					{
+						field: 'deprecated',
+						label: this.t('openregister', 'Deprecated'),
+					},
+					{
+						field: 'visible',
+						label: this.t('openregister', 'Visible to users'),
+					},
 				],
 				[
-					{ field: 'hideOnCollection', label: this.t('openregister', 'Hide in list view') },
-					{ field: 'hideOnForm', label: this.t('openregister', 'Hide in forms') },
-					{ field: 'facetable', label: this.t('openregister', 'Enable faceting') },
+					{
+						field: 'hideOnCollection',
+						label: this.t('openregister', 'Hide in list view'),
+					},
+					{
+						field: 'hideOnForm',
+						label: this.t('openregister', 'Hide in forms'),
+					},
+					{
+						field: 'facetable',
+						label: this.t('openregister', 'Enable faceting'),
+					},
 				],
 			]
 		},
@@ -1187,10 +1247,18 @@ export default {
 			return [
 				{ label: 'String', value: 'string', key: 'string' },
 				{ label: 'Integer', value: 'integer', key: 'integer' },
-				{ label: t('openregister', 'Number'), value: 'number', key: 'number' },
+				{
+					label: t('openregister', 'Number'),
+					value: 'number',
+					key: 'number',
+				},
 				{ label: 'Boolean', value: 'boolean', key: 'boolean' },
 				{ label: 'Array', value: 'array', key: 'array' },
-				{ label: t('openregister', 'Object'), value: 'object', key: 'object' },
+				{
+					label: t('openregister', 'Object'),
+					value: 'object',
+					key: 'object',
+				},
 			]
 		},
 
@@ -1233,7 +1301,10 @@ export default {
 			return [
 				selectOption(this.t('openregister', 'All'), 'all'),
 				selectOption(this.t('openregister', 'New properties'), 'new'),
-				selectOption(this.t('openregister', 'Existing improvements'), 'existing'),
+				selectOption(
+					this.t('openregister', 'Existing improvements'),
+					'existing',
+				),
 			]
 		},
 
@@ -1245,7 +1316,9 @@ export default {
 			if (!suggestions) {
 				return []
 			}
-			return suggestions.filter((suggestion) => passesFilters(suggestion, this))
+			return suggestions.filter((suggestion) =>
+				passesFilters(suggestion, this),
+			)
 		},
 
 		/**
@@ -1455,7 +1528,9 @@ export default {
 			this.error = null
 
 			try {
-				const data = await postPropertyUpdates(this.selectedPropertyUpdates())
+				const data = await postPropertyUpdates(
+					this.selectedPropertyUpdates(),
+				)
 				this.applyUpdatedSchema(data)
 			} catch (error) {
 				console.error('Schema update failed:', error)
@@ -1520,7 +1595,9 @@ export default {
 				return '{object}'
 			}
 
-			return typeof value === 'string' ? truncatedExample(value) : String(value)
+			return typeof value === 'string'
+				? truncatedExample(value)
+				: String(value)
 		},
 
 		/**

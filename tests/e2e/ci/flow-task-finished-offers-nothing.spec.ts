@@ -52,37 +52,58 @@ test.describe('a finished task offers nothing', () => {
 		await admin.dispose()
 	})
 
-	test('after completing, the task page shows no claim, complete or comment control', async ({ page }) => {
+	test('after completing, the task page shows no claim, complete or comment control', async ({
+		page,
+	}) => {
 		const title = `Afgerond ${RUN}`
 		const created = await admin.post(`${API}/flows`, {
 			data: {
 				name: `Finished ${RUN}`,
-				description: 'Created by the flow-task-finished-offers-nothing e2e spec.',
+				description:
+					'Created by the flow-task-finished-offers-nothing e2e spec.',
 				trigger: 'manual',
 				enabled: true,
 				nodes: [
 					{ id: 'start', type: 'openregister.trigger-manual', config: {} },
-					{ id: 'ask', type: 'openregister.user-task', label: 'Beoordeel', config: { title, assignee: { type: 'user', id: ADMIN } } },
+					{
+						id: 'ask',
+						type: 'openregister.user-task',
+						label: 'Beoordeel',
+						config: { title, assignee: { type: 'user', id: ADMIN } },
+					},
 					{ id: 'end', type: 'openregister.end', config: {} },
 				],
-				edges: [{ id: 'e1', from: 'start', to: 'ask' }, { id: 'e2', from: 'ask', to: 'end' }],
+				edges: [
+					{ id: 'e1', from: 'start', to: 'ask' },
+					{ id: 'e2', from: 'ask', to: 'end' },
+				],
 			},
 		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		flowId = String((await created.json()).id)
-		const published = await admin.post(`${API}/flows/${flowId}/publish`, { data: {} })
+		const published = await admin.post(`${API}/flows/${flowId}/publish`, {
+			data: {},
+		})
 		expect(published.status(), await published.text()).toBeLessThan(300)
-		const started = await admin.post(`${API}/flows/${flowId}/run`, { data: { sync: true } })
+		const started = await admin.post(`${API}/flows/${flowId}/run`, {
+			data: { sync: true },
+		})
 		expect(started.status(), await started.text()).toBeLessThan(300)
 		const startedBody = await started.json()
 		expect(startedBody.status, JSON.stringify(startedBody)).toBe('suspended')
 		const runUuid = String(startedBody.uuid)
-		const tasks = (await (await admin.get(`${API}/flow-tasks?runUuid=${runUuid}`)).json()).results
+		const tasks = (
+			await (await admin.get(`${API}/flow-tasks?runUuid=${runUuid}`)).json()
+		).results
 		expect(tasks).toHaveLength(1)
 		const uuid = String(tasks[0].uuid)
 
-		await page.goto(`${APP}/flow-tasks/${uuid}`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByTestId('task-title')).toContainText(title, { timeout: 30_000 })
+		await page.goto(`${APP}/flow-tasks/${uuid}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(page.getByTestId('task-title')).toContainText(title, {
+			timeout: 30_000,
+		})
 		for (const dialog of await page.getByRole('dialog').all()) {
 			await dialog.getByRole('button', { name: 'Close' }).first().click()
 		}
@@ -90,18 +111,24 @@ test.describe('a finished task offers nothing', () => {
 		await expect(page.getByTestId('task-complete').first()).toBeVisible()
 
 		await page.getByTestId('task-complete').first().click()
-		await expect(page.getByTestId('task-state')).toHaveText('Completed', { timeout: 30_000 })
+		await expect(page.getByTestId('task-state')).toHaveText('Completed', {
+			timeout: 30_000,
+		})
 
 		// Finished: nothing is offered, on the page and in the list row.
 		await expect(page.getByTestId('task-complete')).toHaveCount(0)
 		await expect(page.getByTestId('task-claim')).toHaveCount(0)
 		await expect(page.getByTestId('task-comment')).toHaveCount(0)
 		await page.reload({ waitUntil: 'domcontentloaded' })
-		await expect(page.getByTestId('task-state')).toHaveText('Completed', { timeout: 30_000 })
+		await expect(page.getByTestId('task-state')).toHaveText('Completed', {
+			timeout: 30_000,
+		})
 		await expect(page.getByTestId('task-complete')).toHaveCount(0)
 		await expect(page.getByTestId('task-claim')).toHaveCount(0)
 
-		const row = (await (await admin.get(`${API}/flow-tasks?runUuid=${runUuid}`)).json()).results[0]
+		const row = (
+			await (await admin.get(`${API}/flow-tasks?runUuid=${runUuid}`)).json()
+		).results[0]
 		expect(row.can ?? []).toEqual([])
 	})
 })

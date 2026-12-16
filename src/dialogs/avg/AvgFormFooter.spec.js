@@ -20,7 +20,11 @@ jest.mock('@nextcloud/vue', () => ({
 		template: `<button :type="$attrs.type || 'button'" :disabled="$attrs.disabled" :data-variant="$attrs.variant" @click="$emit('click', $event)"><slot name="icon" /><slot /></button>`,
 	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<i class="loading" />' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note" :data-type="type"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note" :data-type="type"><slot /></div>',
+	},
 }))
 
 const library = jest.requireMock('@nextcloud/vue')

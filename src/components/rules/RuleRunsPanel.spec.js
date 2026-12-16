@@ -104,14 +104,22 @@ describe('RuleRunsPanel', () => {
 		axios.get.mockResolvedValue({ data: { runs: RUNS, total: 2 } })
 		const wrapper = await mountPanel()
 		expect(axios.get).toHaveBeenCalledWith(URL, { params: {} })
-		expect(column(wrapper, 'ranAt')).toEqual(['2026-01-01 10:00', '2026-01-02 09:00'])
-		expect(column(wrapper, 'objectUuid')).toEqual(['o-1', ''])
-		expect(column(wrapper, 'operand')).toEqual(['statusread as open', 'bad input'])
-		expect(wrapper.text()).not.toContain('Showing')
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual([
-			{ id: 'fired', label: 'fired' },
-			{ id: 'error', label: 'error' },
+		expect(column(wrapper, 'ranAt')).toEqual([
+			'2026-01-01 10:00',
+			'2026-01-02 09:00',
 		])
+		expect(column(wrapper, 'objectUuid')).toEqual(['o-1', ''])
+		expect(column(wrapper, 'operand')).toEqual([
+			'statusread as open',
+			'bad input',
+		])
+		expect(wrapper.text()).not.toContain('Showing')
+		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual(
+			[
+				{ id: 'fired', label: 'fired' },
+				{ id: 'error', label: 'error' },
+			],
+		)
 	})
 
 	it('says how many of the total are shown', async () => {
@@ -154,7 +162,9 @@ describe('RuleRunsPanel', () => {
 	it('shows why the log could not be read and empties it', async () => {
 		axios.get.mockResolvedValueOnce({ data: { runs: RUNS, total: 2 } })
 		const wrapper = await mountPanel()
-		axios.get.mockRejectedValueOnce({ response: { data: { error: 'No access' } } })
+		axios.get.mockRejectedValueOnce({
+			response: { data: { error: 'No access' } },
+		})
 		await wrapper.vm.load()
 		expect(wrapper.find('.refusal').text()).toBe('No access')
 		expect(wrapper.findAll('.run')).toHaveLength(0)

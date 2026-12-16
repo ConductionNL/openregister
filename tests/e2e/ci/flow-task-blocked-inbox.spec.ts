@@ -32,7 +32,10 @@ const API = '/index.php/apps/openregister/api'
 const APP = '/index.php/apps/openregister'
 
 /** An API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		// Never inherit a configured admin storageState: Nextcloud answers a
@@ -64,13 +67,15 @@ async function pageFor(browser: Browser, user: string): Promise<Page> {
 	await context.addInitScript(() => {
 		window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
 		for (let v = 0; v <= 20; v++) {
-			window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+			window.localStorage.setItem(
+				`cn-setup-wizard-dismissed:openregister:${v}`,
+				'1',
+			)
 		}
 	})
 
 	return context.newPage()
 }
-
 
 test.describe.configure({ mode: 'serial' })
 
@@ -86,69 +91,117 @@ test.describe('flow-task-blocked-inbox', () => {
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 		for (const user of [ASSIGNEE, REQUESTER]) {
-			const created = await admin.post('/ocs/v1.php/cloud/users?format=json', { form: { userid: user, password: PASS } })
-			expect(created.ok(), `user ${user}: ${await created.text()}`).toBeTruthy()
+			const created = await admin.post('/ocs/v1.php/cloud/users?format=json', {
+				form: { userid: user, password: PASS },
+			})
+			expect(
+				created.ok(),
+				`user ${user}: ${await created.text()}`,
+			).toBeTruthy()
 		}
 
-		const register = await admin.post(`${API}/registers`, { data: { slug: `e2e-ctx-${RUN}`, title: `e2e verbs ${RUN}` } })
+		const register = await admin.post(`${API}/registers`, {
+			data: { slug: `e2e-ctx-${RUN}`, title: `e2e verbs ${RUN}` },
+		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = String((await register.json()).id)
 
 		const schema = await admin.post(`${API}/schemas`, {
-			data: { slug: `e2e-ctx-zaak-${RUN}`, title: `e2e verbs zaak ${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				slug: `e2e-ctx-zaak-${RUN}`,
+				title: `e2e verbs zaak ${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), await schema.text()).toBeTruthy()
 		schemaId = String((await schema.json()).id)
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { slug: `e2e-ctx-${RUN}`, title: `e2e verbs ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				slug: `e2e-ctx-${RUN}`,
+				title: `e2e verbs ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(linked.ok(), await linked.text()).toBeTruthy()
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'zaak' } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: 'zaak' },
+		})
 		expect(record.ok(), await record.text()).toBeTruthy()
 		const body = await record.json()
 		const objectUuid = String(body['@self']?.id ?? body.id)
 		objectUuids.push(objectUuid)
-		const base = { objectUuid, registerId, schemaId, assignee: ASSIGNEE, requester: REQUESTER }
-		const open = await admin.post(`${API}/flow-tasks`, { data: { ...base, title: OPEN_TITLE } })
+		const base = {
+			objectUuid,
+			registerId,
+			schemaId,
+			assignee: ASSIGNEE,
+			requester: REQUESTER,
+		}
+		const open = await admin.post(`${API}/flow-tasks`, {
+			data: { ...base, title: OPEN_TITLE },
+		})
 		expect(open.status(), await open.text()).toBe(201)
 		const blockerUuid = String((await open.json()).uuid)
 		taskUuids.push(blockerUuid)
-		const blocked = await admin.post(`${API}/flow-tasks`, { data: { ...base, title: BLOCKED_TITLE, blockedBy: blockerUuid } })
+		const blocked = await admin.post(`${API}/flow-tasks`, {
+			data: { ...base, title: BLOCKED_TITLE, blockedBy: blockerUuid },
+		})
 		expect(blocked.status(), await blocked.text()).toBe(201)
 		taskUuids.push(String((await blocked.json()).uuid))
 	})
 
 	test.afterAll(async () => {
 		for (const uuid of taskUuids) {
-			await admin.post(`${API}/flow-tasks/${uuid}/cancel`, { data: { reason: 'e2e teardown' } }).catch(() => undefined)
+			await admin
+				.post(`${API}/flow-tasks/${uuid}/cancel`, {
+					data: { reason: 'e2e teardown' },
+				})
+				.catch(() => undefined)
 		}
 		for (const uuid of objectUuids) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+				.catch(() => undefined)
 		}
 		if (schemaId !== '') {
 			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		}
 		if (registerId !== '') {
-			await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
 		}
 		for (const user of [ASSIGNEE, REQUESTER]) {
-			await admin.delete(`/ocs/v1.php/cloud/users/${user}?format=json`).catch(() => undefined)
+			await admin
+				.delete(`/ocs/v1.php/cloud/users/${user}?format=json`)
+				.catch(() => undefined)
 		}
 	})
 
 	// @e2e flow-tasks::a-blocked-task-stays-out-of-the-due-list
-	test('the inbox lists the open task, not the task that waits on it, and does not count it', async ({ browser }) => {
+	test('the inbox lists the open task, not the task that waits on it, and does not count it', async ({
+		browser,
+	}) => {
 		const page = await pageFor(browser, ASSIGNEE)
 		await page.goto(`${APP}/flow-tasks`, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('tbody tr').filter({ hasText: OPEN_TITLE })).toHaveCount(1, { timeout: 60_000 })
-		await expect(page.locator('tbody tr').filter({ hasText: BLOCKED_TITLE }), 'the blocked task is not listed').toHaveCount(0)
+		await expect(
+			page.locator('tbody tr').filter({ hasText: OPEN_TITLE }),
+		).toHaveCount(1, { timeout: 60_000 })
+		await expect(
+			page.locator('tbody tr').filter({ hasText: BLOCKED_TITLE }),
+			'the blocked task is not listed',
+		).toHaveCount(0)
 		await page.context().close()
 
 		const own = await contextFor(ASSIGNEE, PASS)
-		const list = await (await own.get(`${API}/flow-tasks?assignee=${ASSIGNEE}`)).json()
-		expect(list.results.map((row: { title: string }) => row.title)).toEqual([OPEN_TITLE])
+		const list = await (
+			await own.get(`${API}/flow-tasks?assignee=${ASSIGNEE}`)
+		).json()
+		expect(list.results.map((row: { title: string }) => row.title)).toEqual([
+			OPEN_TITLE,
+		])
 		expect(list.total, 'the total does not count the blocked task').toBe(1)
 		await own.dispose()
 	})

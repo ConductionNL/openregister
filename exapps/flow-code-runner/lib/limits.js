@@ -38,7 +38,11 @@ export function limitsOf(asked, ceiling) {
 	const timeoutMs = whole(source.timeoutMs ?? DEFAULTS.timeoutMs, 'timeoutMs')
 	const memoryMb = whole(source.memoryMb ?? DEFAULTS.memoryMb, 'memoryMb')
 	refuseAboveCeiling({ timeoutMs, memoryMb }, ceiling)
-	return { timeoutMs, memoryMb: Math.max(memoryMb, MIN_MEMORY_MB), egress: hostsOf(source.egress) }
+	return {
+		timeoutMs,
+		memoryMb: Math.max(memoryMb, MIN_MEMORY_MB),
+		egress: hostsOf(source.egress),
+	}
 }
 
 /**
@@ -52,7 +56,9 @@ export function limitsOf(asked, ceiling) {
 function refuseAboveCeiling(limits, ceiling) {
 	for (const name of ['timeoutMs', 'memoryMb']) {
 		if (limits[name] > ceiling[name]) {
-			throw new RangeError(`${name} ${limits[name]} is above this runner's ceiling of ${ceiling[name]}`)
+			throw new RangeError(
+				`${name} ${limits[name]} is above this runner's ceiling of ${ceiling[name]}`,
+			)
 		}
 	}
 }
@@ -72,7 +78,12 @@ function hostsOf(egress) {
 		throw new RangeError('egress must be a list of host names')
 	}
 	return egress.map((host) => {
-		if (typeof host !== 'string' || !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(host)) {
+		if (
+			typeof host !== 'string'
+			|| !/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(
+				host,
+			)
+		) {
 			throw new RangeError(`"${String(host)}" is not a host name`)
 		}
 		return host.toLowerCase()

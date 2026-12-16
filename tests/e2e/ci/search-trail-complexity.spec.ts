@@ -29,12 +29,18 @@ const PAGE = '/index.php/apps/openregister/search-trails'
 async function clearDialogs(page: Page): Promise<void> {
 	const wizard = page.locator('[data-testid-modal="cn-wizard-dialog"]')
 	if (await wizard.isVisible({ timeout: 3_000 }).catch(() => false)) {
-		await wizard.getByRole('button', { name: 'Cancel' }).click().catch(() => {})
+		await wizard
+			.getByRole('button', { name: 'Cancel' })
+			.click()
+			.catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 	const support = page.locator('[data-testid-modal="cn-support-dialog"]')
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: 'Close' }).click().catch(() => {})
+		await support
+			.getByRole('button', { name: 'Close' })
+			.click()
+			.catch(() => {})
 		await support.waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
 	}
 }
@@ -45,7 +51,10 @@ async function clearDialogs(page: Page): Promise<void> {
  * @param page The page
  * @param split The complexity split to show
  */
-async function withComplexity(page: Page, split: { simple: number, medium: number, complex: number }): Promise<void> {
+async function withComplexity(
+	page: Page,
+	split: { simple: number; medium: number; complex: number },
+): Promise<void> {
 	await page.route(/\/search-trails\/panels\?/, async (route: Route) => {
 		const real = await route.fetch()
 		const body = await real.json()
@@ -61,7 +70,13 @@ async function withComplexity(page: Page, split: { simple: number, medium: numbe
  * @param label The card label
  */
 function stat(page: Page, label: string) {
-	return page.locator('.statCard', { has: page.locator('.statLabel', { hasText: new RegExp(`^\\s*${label}\\s*$`) }) }).locator('.statNumber')
+	return page
+		.locator('.statCard', {
+			has: page.locator('.statLabel', {
+				hasText: new RegExp(`^\\s*${label}\\s*$`),
+			}),
+		})
+		.locator('.statNumber')
 }
 
 /**
@@ -70,15 +85,22 @@ function stat(page: Page, label: string) {
  * @param page The page
  */
 async function barWidths(page: Page): Promise<string[]> {
-	return page.locator('.complexityProgressBar').evaluateAll((bars) => bars.map((bar) => (bar as HTMLElement).style.width))
+	return page
+		.locator('.complexityProgressBar')
+		.evaluateAll((bars) => bars.map((bar) => (bar as HTMLElement).style.width))
 }
 
 test.describe('search-trail-complexity', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(90_000)
 
 	// @e2e zoeken-filteren::complexity-percentage-is-computed-against-the-bucket-total
-	test('bars are drawn as the share of the bucket total, and empty buckets draw none', async ({ page }) => {
+	test('bars are drawn as the share of the bucket total, and empty buckets draw none', async ({
+		page,
+	}) => {
 		await withComplexity(page, { simple: 3, medium: 1, complex: 0 })
 		await page.goto(PAGE)
 		await clearDialogs(page)
@@ -96,10 +118,15 @@ test.describe('search-trail-complexity', () => {
 	})
 
 	// @e2e zoeken-filteren::a-failing-analytics-loader-degrades-to-safe-defaults
-	test('when the statistics cannot be read the cards show zero and the page still opens', async ({ page }) => {
+	test('when the statistics cannot be read the cards show zero and the page still opens', async ({
+		page,
+	}) => {
 		const errors: string[] = []
 		page.on('pageerror', (error) => errors.push(error.message))
-		await page.route(/\/search-trails\/(panels|statistics|popular-terms|register-schema-stats|user-agent-stats|activity)(\?|$)/, (route) => route.fulfill({ status: 500, json: { message: 'boom' } }))
+		await page.route(
+			/\/search-trails\/(panels|statistics|popular-terms|register-schema-stats|user-agent-stats|activity)(\?|$)/,
+			(route) => route.fulfill({ status: 500, json: { message: 'boom' } }),
+		)
 		await page.goto(PAGE)
 		await clearDialogs(page)
 		await page.getByRole('tab', { name: 'Statistics' }).click()

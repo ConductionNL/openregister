@@ -39,7 +39,10 @@ const API = '/index.php/apps/openregister/api'
 const APP = '/index.php/apps/openregister'
 
 /** An API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		// Never inherit a configured admin storageState: Nextcloud answers a
@@ -71,7 +74,10 @@ async function pageFor(browser: Browser, user: string): Promise<Page> {
 	await context.addInitScript(() => {
 		window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
 		for (let v = 0; v <= 20; v++) {
-			window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+			window.localStorage.setItem(
+				`cn-setup-wizard-dismissed:openregister:${v}`,
+				'1',
+			)
 		}
 	})
 
@@ -115,39 +121,68 @@ test.describe('flow-task-group-unclaimed', () => {
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 		for (const user of [FIRST, SECOND, OUTSIDER]) {
-			const created = await admin.post('/ocs/v1.php/cloud/users?format=json', { form: { userid: user, password: PASS } })
-			expect(created.ok(), `user ${user}: ${await created.text()}`).toBeTruthy()
+			const created = await admin.post('/ocs/v1.php/cloud/users?format=json', {
+				form: { userid: user, password: PASS },
+			})
+			expect(
+				created.ok(),
+				`user ${user}: ${await created.text()}`,
+			).toBeTruthy()
 		}
-		const group = await admin.post('/ocs/v1.php/cloud/groups?format=json', { form: { groupid: GROUP } })
+		const group = await admin.post('/ocs/v1.php/cloud/groups?format=json', {
+			form: { groupid: GROUP },
+		})
 		expect(group.ok(), `group: ${await group.text()}`).toBeTruthy()
 		for (const user of [FIRST, SECOND]) {
-			const joined = await admin.post(`/ocs/v1.php/cloud/users/${user}/groups?format=json`, { form: { groupid: GROUP } })
+			const joined = await admin.post(
+				`/ocs/v1.php/cloud/users/${user}/groups?format=json`,
+				{ form: { groupid: GROUP } },
+			)
 			expect(joined.ok(), `join ${user}: ${await joined.text()}`).toBeTruthy()
 		}
 
-		const register = await admin.post(`${API}/registers`, { data: { slug: `e2e-grp-${RUN}`, title: `e2e group task ${RUN}` } })
+		const register = await admin.post(`${API}/registers`, {
+			data: { slug: `e2e-grp-${RUN}`, title: `e2e group task ${RUN}` },
+		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = String((await register.json()).id)
 
 		const schema = await admin.post(`${API}/schemas`, {
-			data: { slug: `e2e-grp-zaak-${RUN}`, title: `e2e group task zaak ${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				slug: `e2e-grp-zaak-${RUN}`,
+				title: `e2e group task zaak ${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), await schema.text()).toBeTruthy()
 		schemaId = String((await schema.json()).id)
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { slug: `e2e-grp-${RUN}`, title: `e2e group task ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				slug: `e2e-grp-${RUN}`,
+				title: `e2e group task ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(linked.ok(), await linked.text()).toBeTruthy()
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'zaak' } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: 'zaak' },
+		})
 		expect(record.ok(), await record.text()).toBeTruthy()
 		const body = await record.json()
 		objectUuid = String(body['@self']?.id ?? body.id)
 
 		// The task is made for the group alone: a candidate group and no assignee.
 		const made = await admin.post(`${API}/flow-tasks`, {
-			data: { objectUuid, registerId, schemaId, title: TITLE, performerType: 'group', candidateGroups: [GROUP] },
+			data: {
+				objectUuid,
+				registerId,
+				schemaId,
+				title: TITLE,
+				performerType: 'group',
+				candidateGroups: [GROUP],
+			},
 		})
 		expect(made.status(), await made.text()).toBe(201)
 		taskUuid = String((await made.json()).uuid)
@@ -155,59 +190,100 @@ test.describe('flow-task-group-unclaimed', () => {
 
 	test.afterAll(async () => {
 		if (taskUuid !== '') {
-			await admin.post(`${API}/flow-tasks/${taskUuid}/cancel`, { data: { reason: 'e2e teardown' } }).catch(() => undefined)
+			await admin
+				.post(`${API}/flow-tasks/${taskUuid}/cancel`, {
+					data: { reason: 'e2e teardown' },
+				})
+				.catch(() => undefined)
 		}
 		if (objectUuid !== '') {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectUuid}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/objects/${registerId}/${schemaId}/${objectUuid}`)
+				.catch(() => undefined)
 		}
 		if (schemaId !== '') {
 			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		}
 		if (registerId !== '') {
-			await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
 		}
 		for (const user of [FIRST, SECOND, OUTSIDER]) {
-			await admin.delete(`/ocs/v1.php/cloud/users/${user}?format=json`).catch(() => undefined)
+			await admin
+				.delete(`/ocs/v1.php/cloud/users/${user}?format=json`)
+				.catch(() => undefined)
 		}
-		await admin.delete(`/ocs/v1.php/cloud/groups/${GROUP}?format=json`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v1.php/cloud/groups/${GROUP}?format=json`)
+			.catch(() => undefined)
 	})
 
 	// @e2e flow-tasks::a-group-task-has-no-assignee-until-someone-claims-it
-	test('every member of the group finds the unassigned task in the inbox and an outsider does not', async ({ browser }) => {
+	test('every member of the group finds the unassigned task in the inbox and an outsider does not', async ({
+		browser,
+	}) => {
 		for (const user of [FIRST, SECOND]) {
 			const page = await pageFor(browser, user)
 			await openPool(page)
-			await expect(taskRows(page), `${user} finds the group task`).toHaveCount(1, { timeout: 30_000 })
-			await expect(taskRows(page).first(), 'nobody is its assignee yet').not.toContainText(FIRST)
+			await expect(taskRows(page), `${user} finds the group task`).toHaveCount(
+				1,
+				{ timeout: 30_000 },
+			)
+			await expect(
+				taskRows(page).first(),
+				'nobody is its assignee yet',
+			).not.toContainText(FIRST)
 			await expect(taskRows(page).first()).not.toContainText(SECOND)
 			await page.context().close()
 		}
 
 		const outside = await pageFor(browser, OUTSIDER)
 		await openPool(outside)
-		await expect(outside.getByText('No items found')).toBeVisible({ timeout: 30_000 })
+		await expect(outside.getByText('No items found')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(taskRows(outside), 'an outsider does not see it').toHaveCount(0)
 		await outside.context().close()
 	})
 
 	// @e2e flow-tasks::a-group-task-has-no-assignee-until-someone-claims-it
-	test('once one member picks the task up it is theirs and leaves the other member\'s unclaimed list', async ({ browser }) => {
+	test("once one member picks the task up it is theirs and leaves the other member's unclaimed list", async ({
+		browser,
+	}) => {
 		const first = await pageFor(browser, FIRST)
 		await openPool(first)
 		const row = taskRows(first).first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		// The task's page, which says nobody holds it and offers Claim.
-		await first.goto(`${APP}/flow-tasks/${taskUuid}`, { waitUntil: 'domcontentloaded' })
-		const assignee = first.locator('tr', { has: first.getByRole('rowheader', { name: 'Assignee', exact: true }) })
-		await expect(assignee, 'nobody is the assignee until someone claims it').toContainText('Unassigned, open for claiming', { timeout: 30_000 })
-		const claimed = first.waitForResponse((response) => response.request().method() === 'POST' && /\/flow-tasks\/[^/]+\/claim$/.test(response.url()))
+		await first.goto(`${APP}/flow-tasks/${taskUuid}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		const assignee = first.locator('tr', {
+			has: first.getByRole('rowheader', { name: 'Assignee', exact: true }),
+		})
+		await expect(
+			assignee,
+			'nobody is the assignee until someone claims it',
+		).toContainText('Unassigned, open for claiming', { timeout: 30_000 })
+		const claimed = first.waitForResponse(
+			(response) =>
+				response.request().method() === 'POST'
+				&& /\/flow-tasks\/[^/]+\/claim$/.test(response.url()),
+		)
 		await first.getByTestId('task-claim').click()
 		expect((await claimed).status()).toBeLessThan(300)
-		await expect(assignee, 'the claimer is now the assignee').toContainText(FIRST, { timeout: 30_000 })
+		await expect(assignee, 'the claimer is now the assignee').toContainText(
+			FIRST,
+			{ timeout: 30_000 },
+		)
 
 		// It is now the first member's own work.
 		await openPool(first)
-		await expect(taskRows(first), 'the claimed task leaves the unclaimed list').toHaveCount(0, { timeout: 30_000 })
+		await expect(
+			taskRows(first),
+			'the claimed task leaves the unclaimed list',
+		).toHaveCount(0, { timeout: 30_000 })
 		await first.getByRole('tab', { name: 'Assigned to me', exact: true }).click()
 		await expect(taskRows(first)).toHaveCount(1, { timeout: 30_000 })
 		await first.context().close()
@@ -215,7 +291,9 @@ test.describe('flow-task-group-unclaimed', () => {
 		// And the other member's unclaimed list no longer offers it.
 		const second = await pageFor(browser, SECOND)
 		await openPool(second)
-		await expect(second.getByText('No items found')).toBeVisible({ timeout: 30_000 })
+		await expect(second.getByText('No items found')).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(taskRows(second)).toHaveCount(0)
 		await second.context().close()
 	})

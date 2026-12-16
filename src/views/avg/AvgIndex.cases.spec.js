@@ -46,110 +46,110 @@ jest.mock(
 )
 // Stub each imported icon so the rendered markup stays independent of the
 // icon library.
-jest.mock(
-	'vue-material-design-icons/AccountCheckOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/AccountSearch.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/AlertCircleOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/AlertOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Archive.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ArrowLeft.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/BankOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/CheckCircleOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/CheckboxMarkedCircleOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ClipboardTextClockOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ClockOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/DatabaseSearchOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Download.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/EyeOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/FileDocumentEditOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/FileDocumentOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Magnify.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/MagnifyClose.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Marker.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/OpenInNew.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Pencil.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Plus.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Refresh.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ShieldAlertOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ShieldLockOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/TrashCanOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
+jest.mock('vue-material-design-icons/AccountCheckOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/AccountSearch.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/AlertOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Archive.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/BankOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/CheckCircleOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/CheckboxMarkedCircleOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ClipboardTextClockOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ClockOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/DatabaseSearchOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/FileDocumentEditOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Magnify.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/MagnifyClose.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Marker.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/OpenInNew.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Plus.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ShieldAlertOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ShieldLockOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
 
 const computedCall = (key, ctx) => AvgIndex.computed[key].call(ctx)
 const methodCall = (key, ctx, ...args) => AvgIndex.methods[key].call(ctx, ...args)
@@ -171,7 +171,15 @@ function view(state = {}) {
 		redactionDialogOpen: false,
 		...state,
 	}
-	for (const name of ['caseId', 'reloadSelectedCase', 'openDenialDialog', 'openRedactionDialog', 'onTransition', 'recordRegulatorReference', 'runExtendDeadline']) {
+	for (const name of [
+		'caseId',
+		'reloadSelectedCase',
+		'openDenialDialog',
+		'openRedactionDialog',
+		'onTransition',
+		'recordRegulatorReference',
+		'runExtendDeadline',
+	]) {
 		ctx[name] = AvgIndex.methods[name].bind(ctx)
 	}
 	return ctx
@@ -194,31 +202,63 @@ describe('AvgIndex — the selected case', () => {
 		expect(computedCall('dsarSummary', {})).toEqual({ total: 3 })
 	})
 
-	it('prefers the store\'s active case, then the listed case with the selected id', () => {
-		const listed = [{ uuid: 'c-1' }, { '@self': { id: 'c-2' }, status: 'received' }]
+	it("prefers the store's active case, then the listed case with the selected id", () => {
+		const listed = [
+			{ uuid: 'c-1' },
+			{ '@self': { id: 'c-2' }, status: 'received' },
+		]
 
 		expect(computedCall('selectedCase', view({ cases: listed }))).toBe(listed[1])
 
 		mockStore.getActiveCase = { uuid: 'c-2', status: 'verifying' }
-		expect(computedCall('selectedCase', view({ cases: listed }))).toBe(mockStore.getActiveCase)
+		expect(computedCall('selectedCase', view({ cases: listed }))).toBe(
+			mockStore.getActiveCase,
+		)
 
 		mockStore.getActiveCase = null
-		expect(computedCall('selectedCase', view({ cases: [{ uuid: 'c-9' }] }))).toBeNull()
-		expect(computedCall('selectedCase', view({ selectedCaseId: '', cases: listed }))).toBeNull()
+		expect(
+			computedCall('selectedCase', view({ cases: [{ uuid: 'c-9' }] })),
+		).toBeNull()
+		expect(
+			computedCall(
+				'selectedCase',
+				view({ selectedCaseId: '', cases: listed }),
+			),
+		).toBeNull()
 	})
 
 	it('keeps only overdue cases when that filter is on', () => {
-		const cases = [{ uuid: 'a', isOverdue: true }, { uuid: 'b', isOverdue: false }, { uuid: 'c' }]
+		const cases = [
+			{ uuid: 'a', isOverdue: true },
+			{ uuid: 'b', isOverdue: false },
+			{ uuid: 'c' },
+		]
 
-		expect(computedCall('filteredCases', view({ cases, caseFilters: { overdue: true } })).map((c) => c.uuid)).toEqual(['a'])
-		expect(computedCall('filteredCases', view({ cases, caseFilters: { overdue: false } }))).toHaveLength(3)
+		expect(
+			computedCall(
+				'filteredCases',
+				view({ cases, caseFilters: { overdue: true } }),
+			).map((c) => c.uuid),
+		).toEqual(['a'])
+		expect(
+			computedCall(
+				'filteredCases',
+				view({ cases, caseFilters: { overdue: false } }),
+			),
+		).toHaveLength(3)
 	})
 
 	it('offers no transitions without a status, and only those leaving the current status', () => {
-		expect(computedCall('availableTransitions', { selectedCase: null })).toEqual([])
-		expect(computedCall('availableTransitions', { selectedCase: {} })).toEqual([])
+		expect(computedCall('availableTransitions', { selectedCase: null })).toEqual(
+			[],
+		)
+		expect(computedCall('availableTransitions', { selectedCase: {} })).toEqual(
+			[],
+		)
 
-		const offered = computedCall('availableTransitions', { selectedCase: { status: 'received' } })
+		const offered = computedCall('availableTransitions', {
+			selectedCase: { status: 'received' },
+		})
 		expect(offered.length).toBeGreaterThan(0)
 		expect(offered.every((tr) => tr.from.includes('received'))).toBe(true)
 		expect(offered.map((tr) => tr.action)).toContain('startVerifying')
@@ -227,10 +267,20 @@ describe('AvgIndex — the selected case', () => {
 	// dsar-case-lifecycle 'State set is config, not hard-coded'.
 	it('offers the transitions the case schema declares, so a renamed state gets its buttons', () => {
 		const { avgStore } = require('../../store/store.js')
-		avgStore.getCaseTransitions = [{ action: 'triage', from: ['intake'], to: 'checking' }]
+		avgStore.getCaseTransitions = [
+			{ action: 'triage', from: ['intake'], to: 'checking' },
+		]
 		try {
-			expect(computedCall('availableTransitions', { selectedCase: { status: 'intake' } }).map((tr) => tr.action)).toEqual(['triage'])
-			expect(computedCall('availableTransitions', { selectedCase: { status: 'received' } })).toEqual([])
+			expect(
+				computedCall('availableTransitions', {
+					selectedCase: { status: 'intake' },
+				}).map((tr) => tr.action),
+			).toEqual(['triage'])
+			expect(
+				computedCall('availableTransitions', {
+					selectedCase: { status: 'received' },
+				}),
+			).toEqual([])
 		} finally {
 			delete avgStore.getCaseTransitions
 		}
@@ -259,7 +309,9 @@ describe('AvgIndex — acting on the case', () => {
 	it('swallows a refused transition without reloading', async () => {
 		mockStore.transitionCase.mockRejectedValue(new Error('guard'))
 
-		await expect(view().onTransition({ action: 'close' })).resolves.toBeUndefined()
+		await expect(
+			view().onTransition({ action: 'close' }),
+		).resolves.toBeUndefined()
 		expect(mockStore.fetchCase).not.toHaveBeenCalled()
 	})
 
@@ -268,7 +320,9 @@ describe('AvgIndex — acting on the case', () => {
 
 		await ctx.recordRegulatorReference()
 
-		expect(mockStore.updateCase).toHaveBeenCalledWith('c-2', { regulatorReference: 'AP-2026-1' })
+		expect(mockStore.updateCase).toHaveBeenCalledWith('c-2', {
+			regulatorReference: 'AP-2026-1',
+		})
 		expect(ctx.regulatorReferenceDraft).toBe('')
 		expect(mockStore.fetchCase).toHaveBeenCalledWith('c-2')
 	})
@@ -288,7 +342,10 @@ describe('AvgIndex — acting on the case', () => {
 
 		await ctx.runExtendDeadline()
 
-		expect(mockStore.extendDeadline).toHaveBeenCalledWith('c-2', 'Complex request')
+		expect(mockStore.extendDeadline).toHaveBeenCalledWith(
+			'c-2',
+			'Complex request',
+		)
 		expect(ctx.extensionReasonDraft).toBe('')
 		expect(mockStore.fetchCase).toHaveBeenCalledWith('c-2')
 	})
@@ -313,7 +370,11 @@ describe('AvgIndex — acting on the case', () => {
 	})
 
 	it('shows an unparseable timestamp as it came, and an empty one as nothing', () => {
-		const spy = jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(() => { throw new RangeError('bad') })
+		const spy = jest
+			.spyOn(Date.prototype, 'toLocaleString')
+			.mockImplementation(() => {
+				throw new RangeError('bad')
+			})
 		expect(methodCall('formatTime', {}, 'not-a-date')).toBe('not-a-date')
 		spy.mockRestore()
 		expect(methodCall('formatTime', {}, '')).toBe('')

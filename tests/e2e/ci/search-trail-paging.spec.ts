@@ -45,14 +45,19 @@ let target: SeededTarget
  * @param request The API context
  */
 async function trailTotal(request: APIRequestContext): Promise<number> {
-	const resp = await request.get(`${API}/search-trails/statistics`, { headers: { Accept: 'application/json' } })
+	const resp = await request.get(`${API}/search-trails/statistics`, {
+		headers: { Accept: 'application/json' },
+	})
 	expect(resp.status()).toBe(200)
 	const body = await resp.json()
 	return (body.data ?? body).total_searches
 }
 
 test.describe('search-trail-paging', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(180_000)
 
@@ -62,13 +67,20 @@ test.describe('search-trail-paging', () => {
 		const schema = await createSchema(request, RUN, `strpg${DIGITS}`)
 		await linkSchemaToRegister(request, register, [schema.id])
 		target = { register, schema }
-		await createObject(request, register.id, schema.id, { title: `dossier ${DIGITS}`, count: 1 })
+		await createObject(request, register.id, schema.id, {
+			title: `dossier ${DIGITS}`,
+			count: 1,
+		})
 		const before = await trailTotal(request)
 		for (let i = 0; i < SEARCHES; i++) {
-			const resp = await request.get(`${API}/objects/${register.id}/${schema.id}?_search=dossier${DIGITS}x${i}`)
+			const resp = await request.get(
+				`${API}/objects/${register.id}/${schema.id}?_search=dossier${DIGITS}x${i}`,
+			)
 			expect(resp.status()).toBe(200)
 		}
-		await expect.poll(() => trailTotal(request), { timeout: 60_000 }).toBeGreaterThanOrEqual(before + SEARCHES)
+		await expect
+			.poll(() => trailTotal(request), { timeout: 60_000 })
+			.toBeGreaterThanOrEqual(before + SEARCHES)
 	})
 
 	test.afterAll(async ({ request }) => {
@@ -76,20 +88,29 @@ test.describe('search-trail-paging', () => {
 	})
 
 	// @e2e zoeken-filteren::list-search-trail-entries-with-pagination-envelope
-	test('the list pages by fifty and "Next" opens the remaining entries under the same total', async ({ page, request }) => {
+	test('the list pages by fifty and "Next" opens the remaining entries under the same total', async ({
+		page,
+		request,
+	}) => {
 		const total = await trailTotal(request)
 		const pages = Math.ceil(total / PAGE_SIZE)
 		expect(total, 'more entries than one page holds').toBeGreaterThan(PAGE_SIZE)
 
 		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByText(`Showing ${PAGE_SIZE} of ${total} search trail entries`)).toBeVisible({ timeout: 45_000 })
+		await expect(
+			page.getByText(`Showing ${PAGE_SIZE} of ${total} search trail entries`),
+		).toBeVisible({ timeout: 45_000 })
 		await expect(page.locator('tr.searchTrailRow')).toHaveCount(PAGE_SIZE)
 		await expect(page.getByText(`Page 1 of ${pages}`)).toBeVisible()
 
 		await page.getByRole('button', { name: 'Next' }).click()
 		const rest = Math.min(PAGE_SIZE, total - PAGE_SIZE)
-		await expect(page.getByText(`Page 2 of ${pages}`)).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(`Showing ${rest} of ${total} search trail entries`)).toBeVisible()
+		await expect(page.getByText(`Page 2 of ${pages}`)).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByText(`Showing ${rest} of ${total} search trail entries`),
+		).toBeVisible()
 		await expect(page.locator('tr.searchTrailRow')).toHaveCount(rest)
 	})
 })

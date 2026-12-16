@@ -23,11 +23,21 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 // Letters only, so the run id never reads as a number or a date.
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 const WORD = `wereldzoek${RUN}`
 
-interface Row { title: string, '@self': { id: string, register: string, schema: string } }
-interface Place { registerId: string, schemaId: string, uuid: string }
+interface Row {
+	title: string
+	'@self': { id: string; register: string; schema: string }
+}
+interface Place {
+	registerId: string
+	schemaId: string
+	uuid: string
+}
 
 let api: APIRequestContext
 const places: Place[] = []
@@ -35,22 +45,32 @@ const places: Place[] = []
 /** One register with one schema and one object titled `title`. */
 async function place(name: string, title: string): Promise<void> {
 	const schema = await api.post(`${API}/schemas`, {
-		data: { title: `${name} ${RUN}`, slug: `${name}-${RUN}`, properties: { title: { type: 'string' } } },
+		data: {
+			title: `${name} ${RUN}`,
+			slug: `${name}-${RUN}`,
+			properties: { title: { type: 'string' } },
+		},
 	})
 	expect(schema.status(), await schema.text()).toBe(201)
 	const schemaId = String((await schema.json()).id)
 	const register = await api.post(`${API}/registers`, {
-		data: { title: `${name} ${RUN}`, slug: `${name}-${RUN}`, schemas: [Number(schemaId)] },
+		data: {
+			title: `${name} ${RUN}`,
+			slug: `${name}-${RUN}`,
+			schemas: [Number(schemaId)],
+		},
 	})
 	expect(register.status(), await register.text()).toBe(201)
 	const registerId = String((await register.json()).id)
-	const object = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title } })
+	const object = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+		data: { title },
+	})
 	expect(object.status(), await object.text()).toBe(201)
 	const body = await object.json()
 	places.push({ registerId, schemaId, uuid: String(body['@self']?.id ?? body.id) })
 }
 
-async function list(query: string): Promise<{ total: number, rows: Row[] }> {
+async function list(query: string): Promise<{ total: number; rows: Row[] }> {
 	const res = await api.get(`${API}/objects?${query}`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()
@@ -84,10 +104,17 @@ test.describe('search without a register or schema', () => {
 		// @e2e zoeken-filteren::global-text-search-without-registerschema
 		const { total, rows } = await list(`_search=${WORD}&_limit=100`)
 		expect(total).toBe(2)
-		expect(rows.map((row) => row.title).sort()).toEqual([`${WORD} eerste`, `${WORD} tweede`])
+		expect(rows.map((row) => row.title).sort()).toEqual([
+			`${WORD} eerste`,
+			`${WORD} tweede`,
+		])
 		// Each hit says which register and schema it came from, and they differ.
-		const sources = rows.map((row) => `${row['@self'].register}/${row['@self'].schema}`).sort()
-		expect(sources).toEqual(places.map((one) => `${one.registerId}/${one.schemaId}`).sort())
+		const sources = rows
+			.map((row) => `${row['@self'].register}/${row['@self'].schema}`)
+			.sort()
+		expect(sources).toEqual(
+			places.map((one) => `${one.registerId}/${one.schemaId}`).sort(),
+		)
 		// A word nobody wrote finds nothing, so the two hits above were not just "everything".
 		expect((await list(`_search=niemand${RUN}&_limit=100`)).total).toBe(0)
 	})
@@ -99,7 +126,9 @@ test.describe('search without a register or schema', () => {
 		expect(total).toBe(1)
 		expect(rows[0].title).toBe(`${WORD} tweede`)
 		expect(String(rows[0]['@self'].register)).toBe(wanted.registerId)
-		expect((await list('_ids=00000000-0000-4000-8000-000000000000')).total).toBe(0)
+		expect((await list('_ids=00000000-0000-4000-8000-000000000000')).total).toBe(
+			0,
+		)
 	})
 
 	test('pages of the global search hold one hit each and share one total', async () => {

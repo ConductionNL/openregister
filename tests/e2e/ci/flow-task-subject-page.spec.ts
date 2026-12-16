@@ -46,16 +46,26 @@ test.describe('a task raised about a case', () => {
 				Accept: 'application/json',
 			},
 		})
-		const register = await admin.post(`${API}/registers`, { data: { slug: `e2e-tp-${RUN}`, title: `E2E task page ${RUN}` } })
+		const register = await admin.post(`${API}/registers`, {
+			data: { slug: `e2e-tp-${RUN}`, title: `E2E task page ${RUN}` },
+		})
 		expect(register.status(), await register.text()).toBeLessThanOrEqual(201)
 		registerId = (await register.json()).id
 		const schema = await admin.post(`${API}/schemas`, {
-			data: { slug: `e2e-case-${RUN}`, title: `E2E case ${RUN}`, properties: { title: { type: 'string' } } },
+			data: {
+				slug: `e2e-case-${RUN}`,
+				title: `E2E case ${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
 		})
 		expect(schema.status(), await schema.text()).toBeLessThanOrEqual(201)
 		schemaId = (await schema.json()).id
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { slug: `e2e-tp-${RUN}`, title: `E2E task page ${RUN}`, schemas: [schemaId] },
+			data: {
+				slug: `e2e-tp-${RUN}`,
+				title: `E2E task page ${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(linked.status(), await linked.text()).toBe(200)
 
@@ -66,16 +76,37 @@ test.describe('a task raised about a case', () => {
 				enabled: true,
 				executionMode: 'sync',
 				nodes: [
-					{ id: 'created', type: 'openregister.trigger-object', config: { event: 'object.created', register: String(registerId), schema: String(schemaId) } },
-					{ id: 'ask', type: 'openregister.user-task', label: 'Beoordeel zaak', config: { title: `Beoordeel ${CASE_TITLE}`, assignee: { type: 'user', id: ADMIN } } },
+					{
+						id: 'created',
+						type: 'openregister.trigger-object',
+						config: {
+							event: 'object.created',
+							register: String(registerId),
+							schema: String(schemaId),
+						},
+					},
+					{
+						id: 'ask',
+						type: 'openregister.user-task',
+						label: 'Beoordeel zaak',
+						config: {
+							title: `Beoordeel ${CASE_TITLE}`,
+							assignee: { type: 'user', id: ADMIN },
+						},
+					},
 					{ id: 'end', type: 'openregister.end', config: {} },
 				],
-				edges: [{ id: 'a', from: 'created', to: 'ask' }, { id: 'b', from: 'ask', to: 'end' }],
+				edges: [
+					{ id: 'a', from: 'created', to: 'ask' },
+					{ id: 'b', from: 'ask', to: 'end' },
+				],
 			},
 		})
 		expect(created.status(), await created.text()).toBe(201)
 		flowId = String((await created.json()).id)
-		const published = await admin.post(`${API}/flows/${flowId}/publish`, { data: {} })
+		const published = await admin.post(`${API}/flows/${flowId}/publish`, {
+			data: {},
+		})
 		expect(published.status(), await published.text()).toBe(200)
 	})
 
@@ -84,33 +115,49 @@ test.describe('a task raised about a case', () => {
 			await admin.delete(`${API}/flows/${flowId}`).catch(() => undefined)
 		}
 		if (caseId) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${caseId}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/objects/${registerId}/${schemaId}/${caseId}`)
+				.catch(() => undefined)
 		}
 		if (schemaId) {
 			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		}
 		if (registerId) {
-			await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
 		}
 		await admin.dispose()
 	})
 
 	test('the task page names the case it is about', async ({ page }) => {
-		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: CASE_TITLE } })
+		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: CASE_TITLE },
+		})
 		expect(res.status(), await res.text()).toBeLessThanOrEqual(201)
 		const body = await res.json()
 		caseId = String(body.id ?? body['@self']?.id ?? body.uuid ?? '')
 		expect(caseId, 'the created case has an id').not.toBe('')
 
-		const runs = ((await (await admin.get(`${API}/flow-runs?limit=200`)).json()).results as Array<Record<string, any>>)
-			.filter((run) => run.flowId === flowId && run.subjectUuid === caseId)
+		const runs = (
+			(await (await admin.get(`${API}/flow-runs?limit=200`)).json())
+				.results as Array<Record<string, any>>
+		).filter((run) => run.flowId === flowId && run.subjectUuid === caseId)
 		expect(runs, 'creating the case started one run').toHaveLength(1)
-		const tasks = (await (await admin.get(`${API}/flow-tasks?runUuid=${runs[0].uuid}`)).json()).results
+		const tasks = (
+			await (
+				await admin.get(`${API}/flow-tasks?runUuid=${runs[0].uuid}`)
+			).json()
+		).results
 		expect(tasks).toHaveLength(1)
 		const uuid = String(tasks[0].uuid)
 
-		await page.goto(`${APP}/flow-tasks/${uuid}`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByTestId('task-title')).toContainText(CASE_TITLE, { timeout: 30_000 })
+		await page.goto(`${APP}/flow-tasks/${uuid}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(page.getByTestId('task-title')).toContainText(CASE_TITLE, {
+			timeout: 30_000,
+		})
 		// The page names the case the task is about.
 		await expect(page.getByTestId('task-subject-link')).toContainText(CASE_TITLE)
 	})

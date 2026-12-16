@@ -24,7 +24,10 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 // Letters only, so the run id never reads as a number or a date.
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 
 let api: APIRequestContext
 let registerId = ''
@@ -45,14 +48,21 @@ test.describe('like filters and the unwritten row', () => {
 			data: {
 				title: `filters ${RUN}`,
 				slug: `filters-${RUN}`,
-				properties: { title: { type: 'string' }, isFinalStatus: { type: 'boolean' } },
+				properties: {
+					title: { type: 'string' },
+					isFinalStatus: { type: 'boolean' },
+				},
 				configuration: { objectNameField: 'title' },
 			},
 		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Filters ${RUN}`, slug: `filters-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Filters ${RUN}`,
+				slug: `filters-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -64,7 +74,9 @@ test.describe('like filters and the unwritten row', () => {
 			{ title: `axb ${RUN}`, isFinalStatus: true },
 		]
 		for (const data of rows) {
-			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+				data,
+			})
 			expect(res.status(), await res.text()).toBe(201)
 			const body = await res.json()
 			uuids.push(String(body['@self']?.id ?? body.id))
@@ -86,25 +98,35 @@ test.describe('like filters and the unwritten row', () => {
 
 	/** The titles of one filtered list, minus the run id, sorted so the order never matters. */
 	async function titles(query: string): Promise<string[]> {
-		const res = await api.get(`${API}/objects/${registerId}/${schemaId}?_limit=100&${query}`)
+		const res = await api.get(
+			`${API}/objects/${registerId}/${schemaId}?_limit=100&${query}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		return (body.results as Array<{ title: string }>).map((row) => row.title.replace(` ${RUN}`, '')).sort()
+		return (body.results as Array<{ title: string }>)
+			.map((row) => row.title.replace(` ${RUN}`, ''))
+			.sort()
 	}
 
 	test('a percent sign in a like filter matches a percent sign and nothing else', async () => {
 		// @e2e zoeken-filteren::a-percent-sign-is-not-a-wildcard
-		expect(await titles(`title[like]=${encodeURIComponent(`0% zeker ${RUN}`)}`)).toEqual(['100% zeker'])
+		expect(
+			await titles(`title[like]=${encodeURIComponent(`0% zeker ${RUN}`)}`),
+		).toEqual(['100% zeker'])
 	})
 
 	test('an underscore in a like filter matches an underscore and nothing else', async () => {
 		// @e2e zoeken-filteren::an-underscore-is-not-a-wildcard
-		expect(await titles(`title[like]=${encodeURIComponent(`a_b ${RUN}`)}`)).toEqual(['a_b'])
+		expect(
+			await titles(`title[like]=${encodeURIComponent(`a_b ${RUN}`)}`),
+		).toEqual(['a_b'])
 	})
 
 	test('not-equal with orNull returns the row that never held a value', async () => {
 		// @e2e zoeken-filteren::ne-with-ornull-returns-the-unwritten-row
-		expect(await titles('isFinalStatus[ne]=true&isFinalStatus[orNull]=true')).toEqual(['1000 zeker', 'a_b'])
+		expect(
+			await titles('isFinalStatus[ne]=true&isFinalStatus[orNull]=true'),
+		).toEqual(['1000 zeker', 'a_b'])
 	})
 
 	test('not-equal without orNull returns only the row that holds the other value', async () => {

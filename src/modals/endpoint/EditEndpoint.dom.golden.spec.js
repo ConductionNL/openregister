@@ -78,7 +78,12 @@ function mockStub(name) {
 					.filter(([key]) => !/^on[A-Z]/.test(key))
 					.map(([key, value]) => [key, text(value)]),
 			)
-			const form = { fields: [], formData: {}, errors: {}, updateField: () => {} }
+			const form = {
+				fields: [],
+				formData: {},
+				errors: {},
+				updateField: () => {},
+			}
 			return render(
 				`x-${name}`,
 				attrs,
@@ -165,17 +170,26 @@ describe('EditEndpoint golden record', () => {
 		expect(endpointStore.updateEndpoint.mock.calls).toEqual([[STORED]])
 		expect(endpointStore.createEndpoint).not.toHaveBeenCalled()
 		expect(navigationStore.setModal.mock.calls).toEqual([[false]])
-		expect(globalThis.OCP.Toast.success.mock.calls).toEqual([['Endpoint updated successfully']])
+		expect(globalThis.OCP.Toast.success.mock.calls).toEqual([
+			['Endpoint updated successfully'],
+		])
 	})
 
 	it('creates a new endpoint, closes and toasts', async () => {
 		endpointStore.createEndpoint.mockResolvedValue({})
-		const wrapper = mountDialog({ name: 'N', endpoint: '/n', method: 'GET', targetType: 'view' })
+		const wrapper = mountDialog({
+			name: 'N',
+			endpoint: '/n',
+			method: 'GET',
+			targetType: 'view',
+		})
 		wrapper.vm.saveEndpoint()
 		await flushPromises()
 		expect(endpointStore.createEndpoint).toHaveBeenCalledTimes(1)
 		expect(navigationStore.setModal.mock.calls).toEqual([[false]])
-		expect(globalThis.OCP.Toast.success.mock.calls).toEqual([['Endpoint created successfully']])
+		expect(globalThis.OCP.Toast.success.mock.calls).toEqual([
+			['Endpoint created successfully'],
+		])
 	})
 
 	it('keeps the dialog open and toasts the error when a save fails', async () => {
@@ -184,6 +198,8 @@ describe('EditEndpoint golden record', () => {
 		wrapper.vm.saveEndpoint()
 		await flushPromises()
 		expect(navigationStore.setModal).not.toHaveBeenCalled()
-		expect(globalThis.OCP.Toast.error.mock.calls).toEqual([['Error updating endpoint: boom']])
+		expect(globalThis.OCP.Toast.error.mock.calls).toEqual([
+			['Error updating endpoint: boom'],
+		])
 	})
 })

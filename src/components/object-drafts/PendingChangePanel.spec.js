@@ -16,18 +16,43 @@ jest.mock('./draftsApi.js', () => ({
 	listDrafts: jest.fn(),
 	readDraft: jest.fn(),
 }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => ({
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note"><slot /></div>',
+	},
 }))
 
-const PUBLISHED = { id: 'sup-1', name: 'Bakkerij Jansen', iban: 'NL91ABNA0417164300' }
-const PENDING = { key: 'pending-1', name: 'bank-details', createdBy: 'e2e-owner', created: '2026-12-05T08:00:00+00:00', changedFields: ['iban'] }
-const NAMED = { key: 'status-update', name: 'Status update', createdBy: 'medewerker-1', changedFields: ['status'] }
+const PUBLISHED = {
+	id: 'sup-1',
+	name: 'Bakkerij Jansen',
+	iban: 'NL91ABNA0417164300',
+}
+const PENDING = {
+	key: 'pending-1',
+	name: 'bank-details',
+	createdBy: 'e2e-owner',
+	created: '2026-12-05T08:00:00+00:00',
+	changedFields: ['iban'],
+}
+const NAMED = {
+	key: 'status-update',
+	name: 'Status update',
+	createdBy: 'medewerker-1',
+	changedFields: ['status'],
+}
 
 /**
  * Mount the panel once its reads are answered.
@@ -41,7 +66,12 @@ async function mountPanel(drafts, tasks = []) {
 	api.readDraft.mockResolvedValue({ ...PUBLISHED, iban: 'NL20INGB0001234567' })
 	axios.get.mockResolvedValue({ data: { results: tasks } })
 	const wrapper = mount(PendingChangePanel, {
-		props: { register: '7', schema: '12', objectId: 'sup-1', published: PUBLISHED },
+		props: {
+			register: '7',
+			schema: '12',
+			objectId: 'sup-1',
+			published: PUBLISHED,
+		},
 		global: { stubs: { RouterLink: RouterLinkStub } },
 	})
 	await flushPromises()
@@ -54,7 +84,9 @@ describe('PendingChangePanel', () => {
 	it('renders nothing when no change waits, and asks for no tasks', async () => {
 		const wrapper = await mountPanel([NAMED])
 
-		expect(wrapper.find('[data-testid="pending-change-panel"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="pending-change-panel"]').exists()).toBe(
+			false,
+		)
 		expect(axios.get).not.toHaveBeenCalled()
 	})
 
@@ -67,17 +99,33 @@ describe('PendingChangePanel', () => {
 		expect(card.text()).toContain('e2e-owner')
 		const cells = card.findAll('tbody td').map((cell) => cell.text())
 		expect(cells).toEqual(['iban', 'NL91ABNA0417164300', 'NL20INGB0001234567'])
-		expect(wrapper.find('[data-testid="pending-change-status-update"]').exists()).toBe(false)
+		expect(
+			wrapper.find('[data-testid="pending-change-status-update"]').exists(),
+		).toBe(false)
 	})
 
 	it('links the open approval task of the record', async () => {
-		const wrapper = await mountPanel([PENDING], [{ uuid: 'task-9', title: 'Approve bank details' }])
+		const wrapper = await mountPanel(
+			[PENDING],
+			[{ uuid: 'task-9', title: 'Approve bank details' }],
+		)
 
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/flow-tasks', {
-			params: { objectUuid: 'sup-1', scope: 'all', isTerminal: 'false', limit: 5 },
-		})
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/flow-tasks',
+			{
+				params: {
+					objectUuid: 'sup-1',
+					scope: 'all',
+					isTerminal: 'false',
+					limit: 5,
+				},
+			},
+		)
 		const link = wrapper.findComponent(RouterLinkStub)
-		expect(link.props('to')).toEqual({ name: 'flow-task-detail', params: { uuid: 'task-9' } })
+		expect(link.props('to')).toEqual({
+			name: 'flow-task-detail',
+			params: { uuid: 'task-9' },
+		})
 		expect(link.text()).toContain('Approve bank details')
 	})
 
@@ -90,11 +138,18 @@ describe('PendingChangePanel', () => {
 	it('stays empty when the drafts cannot be read', async () => {
 		api.listDrafts.mockRejectedValue(new Error('403'))
 		const wrapper = mount(PendingChangePanel, {
-			props: { register: '7', schema: '12', objectId: 'sup-1', published: PUBLISHED },
+			props: {
+				register: '7',
+				schema: '12',
+				objectId: 'sup-1',
+				published: PUBLISHED,
+			},
 			global: { stubs: { RouterLink: RouterLinkStub } },
 		})
 		await flushPromises()
 
-		expect(wrapper.find('[data-testid="pending-change-panel"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="pending-change-panel"]').exists()).toBe(
+			false,
+		)
 	})
 })

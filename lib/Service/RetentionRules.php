@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 
 /**
  * The archival settings and the rule helpers retention dates and destruction are derived with.
@@ -36,7 +36,7 @@ final class RetentionRules {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ArchivalSettingsReaderInterface $settingsHandler      Archival settings.
+	 * @param ArchivalSettingsInterface $settingsHandler      Archival settings.
 	 * @param RetentionRowScanner             $rowScanner           Scans rows for retention.
 	 * @param ArchiveActionDateCalculator     $actionDateCalculator Calculates the archive action date.
 	 * @param SelectielijstResolver           $listResolver         Resolves the selectielijst category.
@@ -44,7 +44,7 @@ final class RetentionRules {
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
-		public readonly ArchivalSettingsReaderInterface $settingsHandler,
+		public readonly ArchivalSettingsInterface $settingsHandler,
 		public readonly RetentionRowScanner $rowScanner,
 		public readonly ArchiveActionDateCalculator $actionDateCalculator,
 		public readonly SelectielijstResolver $listResolver,

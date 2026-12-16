@@ -26,13 +26,16 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 // Letters only, so the run id never reads as a number or a date.
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 
 let api: APIRequestContext
 let registerId = ''
 let personSchemaId = ''
 let requestSchemaId = ''
-const created: Array<{ schema: string, uuid: string }> = []
+const created: Array<{ schema: string; uuid: string }> = []
 
 test.describe('linked filters, linked order and condition groups', () => {
 	test.beforeAll(async () => {
@@ -48,7 +51,10 @@ test.describe('linked filters, linked order and condition groups', () => {
 			data: {
 				title: `personen ${RUN}`,
 				slug: `personen-${RUN}`,
-				properties: { naam: { type: 'string' }, woonplaats: { type: 'string' } },
+				properties: {
+					naam: { type: 'string' },
+					woonplaats: { type: 'string' },
+				},
 				configuration: { objectNameField: 'naam' },
 			},
 		})
@@ -60,7 +66,11 @@ test.describe('linked filters, linked order and condition groups', () => {
 				slug: `verzoeken-${RUN}`,
 				properties: {
 					titel: { type: 'string' },
-					aanvrager: { type: 'string', format: 'uuid', $ref: personSchemaId },
+					aanvrager: {
+						type: 'string',
+						format: 'uuid',
+						$ref: personSchemaId,
+					},
 					plaats: { type: 'string' },
 					branche: { type: 'string' },
 				},
@@ -70,27 +80,68 @@ test.describe('linked filters, linked order and condition groups', () => {
 		expect(request.status(), await request.text()).toBe(201)
 		requestSchemaId = String((await request.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Linked ${RUN}`, slug: `linked-${RUN}`, schemas: [Number(personSchemaId), Number(requestSchemaId)] },
+			data: {
+				title: `Linked ${RUN}`,
+				slug: `linked-${RUN}`,
+				schemas: [Number(personSchemaId), Number(requestSchemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
-		const make = async (schemaId: string, data: Record<string, unknown>): Promise<string> => {
-			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+		const make = async (
+			schemaId: string,
+			data: Record<string, unknown>,
+		): Promise<string> => {
+			const res = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+				data,
+			})
 			expect(res.status(), await res.text()).toBe(201)
 			const body = await res.json()
 			const uuid = String(body['@self']?.id ?? body.id)
 			created.push({ schema: schemaId, uuid })
 			return uuid
 		}
-		const jan = await make(personSchemaId, { naam: 'Jan', woonplaats: 'Zuiddrecht' })
-		const piet = await make(personSchemaId, { naam: 'Piet', woonplaats: 'Noordwijk' })
-		const kees = await make(personSchemaId, { naam: 'Kees', woonplaats: 'Zuiddrecht' })
-		const anna = await make(personSchemaId, { naam: 'Anna', woonplaats: 'Zuiddrecht' })
-		await make(requestSchemaId, { titel: 'v1', aanvrager: jan, plaats: 'Zuiddrecht', branche: 'horeca' })
-		await make(requestSchemaId, { titel: 'v2', aanvrager: piet, plaats: 'Zuiddrecht', branche: 'bouw' })
-		await make(requestSchemaId, { titel: 'v3', aanvrager: kees, plaats: 'Noordwijk', branche: 'horeca' })
-		await make(requestSchemaId, { titel: 'v4', aanvrager: anna, plaats: 'Zuiddrecht', branche: 'detailhandel' })
+		const jan = await make(personSchemaId, {
+			naam: 'Jan',
+			woonplaats: 'Zuiddrecht',
+		})
+		const piet = await make(personSchemaId, {
+			naam: 'Piet',
+			woonplaats: 'Noordwijk',
+		})
+		const kees = await make(personSchemaId, {
+			naam: 'Kees',
+			woonplaats: 'Zuiddrecht',
+		})
+		const anna = await make(personSchemaId, {
+			naam: 'Anna',
+			woonplaats: 'Zuiddrecht',
+		})
+		await make(requestSchemaId, {
+			titel: 'v1',
+			aanvrager: jan,
+			plaats: 'Zuiddrecht',
+			branche: 'horeca',
+		})
+		await make(requestSchemaId, {
+			titel: 'v2',
+			aanvrager: piet,
+			plaats: 'Zuiddrecht',
+			branche: 'bouw',
+		})
+		await make(requestSchemaId, {
+			titel: 'v3',
+			aanvrager: kees,
+			plaats: 'Noordwijk',
+			branche: 'horeca',
+		})
+		await make(requestSchemaId, {
+			titel: 'v4',
+			aanvrager: anna,
+			plaats: 'Zuiddrecht',
+			branche: 'detailhandel',
+		})
 	})
 
 	test.afterAll(async () => {
@@ -109,16 +160,22 @@ test.describe('linked filters, linked order and condition groups', () => {
 	})
 
 	/** One GET over the run's request schema; `query` is appended as given. */
-	async function get(query: string): Promise<{ status: number, body: Record<string, any> }> {
-		const res = await api.get(`${API}/objects/${registerId}/${requestSchemaId}?_limit=100&${query}`)
+	async function get(
+		query: string,
+	): Promise<{ status: number; body: Record<string, any> }> {
+		const res = await api.get(
+			`${API}/objects/${registerId}/${requestSchemaId}?_limit=100&${query}`,
+		)
 		return { status: res.status(), body: await res.json() }
 	}
 
 	/** The titles of an answer, in the order the answer gave them. */
-	const titles = (body: Record<string, any>): string[] => (body.results as Array<{ titel: string }>).map((row) => row.titel)
+	const titles = (body: Record<string, any>): string[] =>
+		(body.results as Array<{ titel: string }>).map((row) => row.titel)
 
 	/** `_where` as a URL parameter. */
-	const where = (group: unknown): string => `_where=${encodeURIComponent(JSON.stringify(group))}`
+	const where = (group: unknown): string =>
+		`_where=${encodeURIComponent(JSON.stringify(group))}`
 
 	test('requests are listed by the place their applicant lives in', async () => {
 		// @e2e zoeken-filteren::requests-by-the-applicants-place
@@ -161,19 +218,25 @@ test.describe('linked filters, linked order and condition groups', () => {
 
 	test('a group of one property and one of two others returns the rows that satisfy it', async () => {
 		// @e2e zoeken-filteren::one-property-or-one-of-two-others
-		const { status, body } = await get(where({
-			type: 'AND',
-			children: [
-				{ field: 'plaats', operator: 'eq', value: 'Zuiddrecht' },
-				{
-					type: 'OR',
-					children: [
-						{ field: 'branche', operator: 'in', value: ['horeca'] },
-						{ field: 'branche', operator: 'in', value: ['detailhandel'] },
-					],
-				},
-			],
-		}))
+		const { status, body } = await get(
+			where({
+				type: 'AND',
+				children: [
+					{ field: 'plaats', operator: 'eq', value: 'Zuiddrecht' },
+					{
+						type: 'OR',
+						children: [
+							{ field: 'branche', operator: 'in', value: ['horeca'] },
+							{
+								field: 'branche',
+								operator: 'in',
+								value: ['detailhandel'],
+							},
+						],
+					},
+				],
+			}),
+		)
 		expect(status).toBe(200)
 		expect(titles(body).sort()).toEqual(['v1', 'v4'])
 		expect(body.total).toBe(2)
@@ -181,13 +244,20 @@ test.describe('linked filters, linked order and condition groups', () => {
 
 	test('a group that names a property the schema lacks is refused with the path to it', async () => {
 		// @e2e zoeken-filteren::an-unknown-property
-		const { status, body } = await get(where({
-			type: 'AND',
-			children: [
-				{ field: 'plaats', operator: 'eq', value: 'Zuiddrecht' },
-				{ type: 'OR', children: [{ field: 'brancheX', operator: 'eq', value: 'horeca' }] },
-			],
-		}))
+		const { status, body } = await get(
+			where({
+				type: 'AND',
+				children: [
+					{ field: 'plaats', operator: 'eq', value: 'Zuiddrecht' },
+					{
+						type: 'OR',
+						children: [
+							{ field: 'brancheX', operator: 'eq', value: 'horeca' },
+						],
+					},
+				],
+			}),
+		)
 		expect(status).toBe(400)
 		expect(body.path).toBe('$.children[1].children[0]')
 	})

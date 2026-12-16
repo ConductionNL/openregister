@@ -182,7 +182,9 @@ export function chosenOptions(ids, options) {
 export function chosenGroups(actions, selected) {
 	const groups = {}
 	for (const action of actions) {
-		groups[action.action] = (selected[action.action] || []).map((option) => option.id)
+		groups[action.action] = (selected[action.action] || []).map(
+			(option) => option.id,
+		)
 	}
 	return groups
 }
@@ -196,8 +198,10 @@ export function chosenGroups(actions, selected) {
  * @return {string} The message.
  */
 export function saveError(error) {
-	return error?.response?.data?.error
+	return (
+		error?.response?.data?.error
 		|| t('openregister', 'The action rights could not be saved.')
+	)
 }
 
 export default {

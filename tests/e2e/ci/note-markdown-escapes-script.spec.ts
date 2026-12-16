@@ -28,7 +28,10 @@ const API = '/index.php/apps/openregister/api'
 const RUN = Math.random().toString(36).slice(2, 10)
 
 /** An API context signed in as one user, without the browser's session cookie. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -52,24 +55,39 @@ test.describe('a note body is rendered as Markdown and never as markup', () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 
 		const schema = await admin.post(`${API}/schemas`, {
-			data: { title: `Note md ${RUN}`, slug: `notemd${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				title: `Note md ${RUN}`,
+				slug: `notemd${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), await schema.text()).toBe(true)
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Note md ${RUN}`, slug: `notemdregister${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Note md ${RUN}`,
+				slug: `notemdregister${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'Contactmoment' } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: 'Contactmoment' },
+		})
 		expect(record.status(), await record.text()).toBe(201)
 		uuid = (await record.json())['@self'].id
 
-		const note = await admin.post(`${API}/objects/${registerId}/${schemaId}/${uuid}/notes`, {
-			data: { message: `# Contact ${RUN}\n<script>window.__noteScriptRan = true</script>` },
-		})
+		const note = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}/notes`,
+			{
+				data: {
+					message: `# Contact ${RUN}\n<script>window.__noteScriptRan = true</script>`,
+				},
+			},
+		)
 		expect(note.ok(), await note.text()).toBe(true)
 	})
 
@@ -87,19 +105,36 @@ test.describe('a note body is rendered as Markdown and never as markup', () => {
 		await admin.dispose()
 	})
 
-	test('the heading renders as a heading and the script tag is shown as text', async ({ page }) => {
-		await page.goto(`/index.php/apps/openregister/integrations/${registerId}/${schemaId}/${uuid}`)
+	test('the heading renders as a heading and the script tag is shown as text', async ({
+		page,
+	}) => {
+		await page.goto(
+			`/index.php/apps/openregister/integrations/${registerId}/${schemaId}/${uuid}`,
+		)
 
 		const notesTab = page.getByRole('tab', { name: /^(Notes|Notities)/ }).first()
 		await expect(notesTab).toBeVisible({ timeout: 30_000 })
 		await notesTab.click()
 
 		const heading = page.getByRole('heading', { name: `Contact ${RUN}` })
-		await expect(heading, 'the Markdown heading renders as a heading').toBeVisible({ timeout: 15_000 })
+		await expect(
+			heading,
+			'the Markdown heading renders as a heading',
+		).toBeVisible({ timeout: 15_000 })
 
 		const row = page.locator('li').filter({ has: heading }).first()
-		await expect(row, 'the script tag is shown as escaped text').toContainText('<script>')
-		await expect(row.locator('script'), 'no script element is part of the note').toHaveCount(0)
-		expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).__noteScriptRan), 'the script never ran').toBeUndefined()
+		await expect(row, 'the script tag is shown as escaped text').toContainText(
+			'<script>',
+		)
+		await expect(
+			row.locator('script'),
+			'no script element is part of the note',
+		).toHaveCount(0)
+		expect(
+			await page.evaluate(
+				() => (window as unknown as Record<string, unknown>).__noteScriptRan,
+			),
+			'the script never ran',
+		).toBeUndefined()
 	})
 })

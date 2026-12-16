@@ -48,8 +48,13 @@ test.describe('schema import from Schema.org and the GGM', () => {
 	})
 
 	/** Import one reference and remember the schema it made, so afterAll can remove it. */
-	async function importFrom(dialect: string, payload: Record<string, unknown>): Promise<Record<string, any>> {
-		const res = await api.post(`${API}/schema-import/${dialect}`, { data: payload })
+	async function importFrom(
+		dialect: string,
+		payload: Record<string, unknown>,
+	): Promise<Record<string, any>> {
+		const res = await api.post(`${API}/schema-import/${dialect}`, {
+			data: payload,
+		})
 		expect(res.status(), await res.text()).toBe(201)
 		const body = await res.json()
 		imported.push(String(body.schema.id))
@@ -62,8 +67,16 @@ test.describe('schema import from Schema.org and the GGM', () => {
 			reference: 'Person',
 			propertySubset: ['givenName', 'familyName', 'email', 'birthDate'],
 		})
-		expect(Object.keys(schema.properties).sort()).toEqual(['birthDate', 'email', 'familyName', 'givenName'])
-		expect(schema.properties.birthDate).toMatchObject({ type: 'string', format: 'date' })
+		expect(Object.keys(schema.properties).sort()).toEqual([
+			'birthDate',
+			'email',
+			'familyName',
+			'givenName',
+		])
+		expect(schema.properties.birthDate).toMatchObject({
+			type: 'string',
+			format: 'date',
+		})
 	})
 
 	test('properties of the parent type come with the import only when asked for', async () => {
@@ -71,20 +84,30 @@ test.describe('schema import from Schema.org and the GGM', () => {
 		const own = await importFrom('schema.org', { reference: 'Person' })
 		expect(Object.keys(own.properties)).not.toContain('name')
 		expect(Object.keys(own.properties)).not.toContain('description')
-		const withAncestors = await importFrom('schema.org', { reference: 'Person', includeAncestors: true })
-		expect(Object.keys(withAncestors.properties)).toEqual(expect.arrayContaining(['name', 'description', 'givenName']))
+		const withAncestors = await importFrom('schema.org', {
+			reference: 'Person',
+			includeAncestors: true,
+		})
+		expect(Object.keys(withAncestors.properties)).toEqual(
+			expect.arrayContaining(['name', 'description', 'givenName']),
+		)
 	})
 
 	test('a type the vocabulary does not hold is refused with 404 and its name', async () => {
 		// @e2e schema-import::unknown-type-fails-clearly
-		const res = await api.post(`${API}/schema-import/schema.org`, { data: { reference: 'Persoon' } })
+		const res = await api.post(`${API}/schema-import/schema.org`, {
+			data: { reference: 'Persoon' },
+		})
 		expect(res.status()).toBe(404)
 		expect(JSON.stringify(await res.json())).toContain('Persoon')
 	})
 
 	test('an imported schema records its dialect, source, snapshot and time', async () => {
 		// @e2e schema-import::provenance-recorded-on-import
-		const schema = await importFrom('schema.org', { reference: 'Person', propertySubset: ['givenName'] })
+		const schema = await importFrom('schema.org', {
+			reference: 'Person',
+			propertySubset: ['givenName'],
+		})
 		const source = schema.configuration.importSource
 		expect(source.dialect).toBe('schema.org')
 		expect(source.reference).toBe('https://schema.org/Person')
@@ -93,7 +116,9 @@ test.describe('schema import from Schema.org and the GGM', () => {
 		// The same schema read back through the API still says so.
 		const read = await api.get(`${API}/schemas/${schema.id}`)
 		expect(read.status()).toBe(200)
-		expect((await read.json()).configuration.importSource.reference).toBe('https://schema.org/Person')
+		expect((await read.json()).configuration.importSource.reference).toBe(
+			'https://schema.org/Person',
+		)
 	})
 
 	test('the Schema.org search names the type, its parent and the snapshot', async () => {
@@ -102,8 +127,13 @@ test.describe('schema import from Schema.org and the GGM', () => {
 		expect(res.status()).toBe(200)
 		const body = await res.json()
 		expect(body.snapshotVersion).toMatch(/^schemaorg-/)
-		const person = (body.results as Array<Record<string, string>>).find((row) => row.label === 'Person')
-		expect(person).toMatchObject({ id: 'https://schema.org/Person', parent: 'Thing' })
+		const person = (body.results as Array<Record<string, string>>).find(
+			(row) => row.label === 'Person',
+		)
+		expect(person).toMatchObject({
+			id: 'https://schema.org/Person',
+			parent: 'Thing',
+		})
 		expect(person?.description).toContain('person')
 	})
 
@@ -113,7 +143,9 @@ test.describe('schema import from Schema.org and the GGM', () => {
 		expect(res.status()).toBe(200)
 		const body = await res.json()
 		expect(body.snapshotVersion).toMatch(/^ggm-/)
-		const zaak = (body.results as Array<Record<string, string>>).find((row) => row.label === 'Zaak')
+		const zaak = (body.results as Array<Record<string, string>>).find(
+			(row) => row.label === 'Zaak',
+		)
 		expect(zaak?.description).toContain('Een samenhangende hoeveelheid werk')
 	})
 

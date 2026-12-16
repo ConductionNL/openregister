@@ -49,11 +49,21 @@ import RegistersSideBar from './register/RegistersSideBar.vue'
 // own chunk when its route first shows it; imported statically, they and
 // their styles (inserted when the module runs) were part of the code every
 // OpenRegister page evaluates before it renders.
-const DeletedSideBar = defineAsyncComponent(() => import('./deleted/DeletedSideBar.vue'))
-const EntitiesSideBar = defineAsyncComponent(() => import('./entities/EntitiesSideBar.vue'))
-const AuditTrailSideBar = defineAsyncComponent(() => import('./logs/AuditTrailSideBar.vue'))
-const SearchTrailSideBar = defineAsyncComponent(() => import('./logs/SearchTrailSideBar.vue'))
-const SearchSideBar = defineAsyncComponent(() => import('./search/SearchSideBar.vue'))
+const DeletedSideBar = defineAsyncComponent(
+	() => import('./deleted/DeletedSideBar.vue'),
+)
+const EntitiesSideBar = defineAsyncComponent(
+	() => import('./entities/EntitiesSideBar.vue'),
+)
+const AuditTrailSideBar = defineAsyncComponent(
+	() => import('./logs/AuditTrailSideBar.vue'),
+)
+const SearchTrailSideBar = defineAsyncComponent(
+	() => import('./logs/SearchTrailSideBar.vue'),
+)
+const SearchSideBar = defineAsyncComponent(
+	() => import('./search/SearchSideBar.vue'),
+)
 
 export default {
 	name: 'SideBars',

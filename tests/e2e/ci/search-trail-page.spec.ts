@@ -62,7 +62,9 @@ async function search(request: APIRequestContext, query: string): Promise<void> 
  * @param term The search term
  */
 async function trailsFor(request: APIRequestContext, term: string): Promise<any[]> {
-	const resp = await request.get(`${API}/search-trails?search=${encodeURIComponent(term)}&_limit=50`)
+	const resp = await request.get(
+		`${API}/search-trails?search=${encodeURIComponent(term)}&_limit=50`,
+	)
 	if (!resp.ok()) return []
 	const body = await resp.json()
 	return (body.results ?? []).filter((row: any) => row.searchTerm === term)
@@ -74,8 +76,15 @@ async function trailsFor(request: APIRequestContext, term: string): Promise<any[
  * @param request The API context
  * @param term The search term
  */
-async function waitForTrail(request: APIRequestContext, term: string): Promise<void> {
-	await expect.poll(async () => (await trailsFor(request, term)).length, { timeout: 20_000 }).toBeGreaterThanOrEqual(1)
+async function waitForTrail(
+	request: APIRequestContext,
+	term: string,
+): Promise<void> {
+	await expect
+		.poll(async () => (await trailsFor(request, term)).length, {
+			timeout: 20_000,
+		})
+		.toBeGreaterThanOrEqual(1)
 }
 
 /**
@@ -85,7 +94,10 @@ async function waitForTrail(request: APIRequestContext, term: string): Promise<v
  * @param term The search term
  */
 function rowOf(page: Page, term: string) {
-	return page.locator('tr.searchTrailRow').filter({ has: page.locator('.searchTermText', { hasText: term }) }).first()
+	return page
+		.locator('tr.searchTrailRow')
+		.filter({ has: page.locator('.searchTermText', { hasText: term }) })
+		.first()
 }
 
 /**
@@ -101,7 +113,10 @@ async function rowAction(page: Page, term: string, name: string): Promise<void> 
 }
 
 test.describe('search-trail-page', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(120_000)
 
@@ -110,13 +125,20 @@ test.describe('search-trail-page', () => {
 		const schema = await createSchema(request, RUN, `strail${DIGITS}`)
 		await linkSchemaToRegister(request, register, [schema.id])
 		target = { register, schema }
-		await createObject(request, register.id, schema.id, { title: `${TERM} aanvraag`, count: 1 })
-		await createObject(request, register.id, schema.id, { title: `${TERM} bezwaar`, count: 2 })
+		await createObject(request, register.id, schema.id, {
+			title: `${TERM} aanvraag`,
+			count: 1,
+		})
+		await createObject(request, register.id, schema.id, {
+			title: `${TERM} bezwaar`,
+			count: 2,
+		})
 		await search(request, `_search=${TERM}&count=1`)
 		await search(request, `_search=${GONE_A}`)
 		await search(request, `_search=${GONE_B}`)
 		await search(request, `_search=${KEPT}`)
-		for (const term of [TERM, GONE_A, GONE_B, KEPT]) await waitForTrail(request, term)
+		for (const term of [TERM, GONE_A, GONE_B, KEPT])
+			await waitForTrail(request, term)
 	})
 
 	test.afterAll(async ({ request }) => {
@@ -125,35 +147,52 @@ test.describe('search-trail-page', () => {
 
 	// @e2e zoeken-filteren::save-a-search-trail-entry
 	// @e2e zoeken-filteren::search-trail-includes-context-metadata
-	test('a saved search shows its term, register, schema and result count, and keeps its filters', async ({ page, request }) => {
+	test('a saved search shows its term, register, schema and result count, and keeps its filters', async ({
+		page,
+		request,
+	}) => {
 		const [entry] = await trailsFor(request, TERM)
-		expect(entry.queryParameters, 'the filter the search ran with is kept').toMatchObject({ count: '1' })
+		expect(
+			entry.queryParameters,
+			'the filter the search ran with is kept',
+		).toMatchObject({ count: '1' })
 
 		await page.goto(TRAILS_PAGE, { waitUntil: 'domcontentloaded' })
 		const row = rowOf(page, TERM)
-		await expect(row, 'the saved search is on the page').toBeVisible({ timeout: 30_000 })
+		await expect(row, 'the saved search is on the page').toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(row).toContainText(target.register.title)
 		await expect(row).toContainText(target.schema.title.slice(0, 12))
 		await expect(row.locator('.success-text')).toHaveText('1')
 	})
 
 	// @e2e zoeken-filteren::crud-operations-on-search-trails
-	test('"View details" of a row names the term, register and schema', async ({ page }) => {
+	test('"View details" of a row names the term, register and schema', async ({
+		page,
+	}) => {
 		await page.goto(TRAILS_PAGE, { waitUntil: 'domcontentloaded' })
 		await expect(rowOf(page, TERM)).toBeVisible({ timeout: 30_000 })
 		await rowAction(page, TERM, 'View details')
-		const dialog = page.getByRole('dialog').filter({ hasText: 'Search trail details' })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ hasText: 'Search trail details' })
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		await expect(dialog).toContainText(TERM)
 		await expect(dialog).toContainText(target.register.title)
 	})
 
 	// @e2e zoeken-filteren::retention-operations-prune-the-trail
-	test('selected entries are deleted through "Delete (n)" and stay gone', async ({ page, request }) => {
+	test('selected entries are deleted through "Delete (n)" and stay gone', async ({
+		page,
+		request,
+	}) => {
 		await page.goto(TRAILS_PAGE, { waitUntil: 'domcontentloaded' })
 		for (const term of [GONE_A, GONE_B]) {
 			await expect(rowOf(page, term)).toBeVisible({ timeout: 30_000 })
-			await rowOf(page, term).locator('.tableColumnCheckbox input').check({ force: true })
+			await rowOf(page, term)
+				.locator('.tableColumnCheckbox input')
+				.check({ force: true })
 		}
 		page.once('dialog', (d) => d.accept())
 		await page.getByRole('button', { name: 'Delete (2)' }).click()
@@ -169,12 +208,20 @@ test.describe('search-trail-page', () => {
 	})
 
 	// @e2e zoeken-filteren::retention-operations-prune-the-trail
-	test('"Cleanup old trails" leaves the entries of today alone', async ({ page, request }) => {
+	test('"Cleanup old trails" leaves the entries of today alone', async ({
+		page,
+		request,
+	}) => {
 		await page.goto(TRAILS_PAGE, { waitUntil: 'domcontentloaded' })
 		await expect(rowOf(page, KEPT)).toBeVisible({ timeout: 30_000 })
 		let asked = ''
-		page.once('dialog', async (d) => { asked = d.message(); await d.accept() })
-		const cleaned = page.waitForResponse((r) => /search-trails\/cleanup/.test(r.url()))
+		page.once('dialog', async (d) => {
+			asked = d.message()
+			await d.accept()
+		})
+		const cleaned = page.waitForResponse((r) =>
+			/search-trails\/cleanup/.test(r.url()),
+		)
 		await page.getByRole('button', { name: 'Cleanup old trails' }).click()
 		expect((await cleaned).status(), 'the cleanup is accepted').toBe(200)
 		expect(asked).toContain('older than 30 days')

@@ -144,11 +144,7 @@ function overrideEntry(attribute, value) {
 function recordedEntry(attribute, value) {
 	return {
 		attribute,
-		source:
-			value.source
-			?? value.winningSource
-			?? value.sourceSystem
-			?? '—',
+		source: value.source ?? value.winningSource ?? value.sourceSystem ?? '—',
 		confidence: value.confidence,
 		timestamp: value.timestamp ?? value.at,
 	}
@@ -164,6 +160,22 @@ function recordedEntry(attribute, value) {
  */
 function scopeOf(object, key) {
 	return object?.['@self']?.[key] ?? object?.[key]
+}
+
+/**
+ * The register, schema and id to re-read a golden record by: the record's own
+ * scope first, then the quality store's selection; null when one is missing.
+ *
+ * @param {object|null} object The golden record
+ * @return {{register: string|number, schema: string|number, id: string|number}|null} The reference
+ */
+function goldenRecordRef(object) {
+	const ref = {
+		register: scopeOf(object, 'register') ?? qualityStore.selectedRegister,
+		schema: scopeOf(object, 'schema') ?? qualityStore.selectedSchema,
+		id: object?.id,
+	}
+	return Object.values(ref).every(Boolean) ? ref : null
 }
 
 export default {
@@ -213,9 +225,21 @@ export default {
 		 */
 		provenanceColumns() {
 			return [
-				{ key: 'attribute', label: t('openregister', 'Attribute'), cellClass: 'cn-cell--wrap' },
-				{ key: 'source', label: t('openregister', 'Winning source'), cellClass: 'cn-cell--wrap' },
-				{ key: 'confidence', label: t('openregister', 'Confidence'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'attribute',
+					label: t('openregister', 'Attribute'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'source',
+					label: t('openregister', 'Winning source'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'confidence',
+					label: t('openregister', 'Confidence'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'timestamp', label: t('openregister', 'Timestamp') },
 			]
 		},
@@ -266,11 +290,9 @@ export default {
 		 */
 		async handleConflictsResolved() {
 			this.showConflictResolution = false
-			const register = scopeOf(this.object, 'register') ?? qualityStore.selectedRegister
-			const schema = scopeOf(this.object, 'schema') ?? qualityStore.selectedSchema
-			const id = this.object?.id
-			if (register && schema && id) {
-				await qualityStore.fetchGoldenRecord(register, schema, id)
+			const ref = goldenRecordRef(this.object)
+			if (ref) {
+				await qualityStore.fetchGoldenRecord(ref)
 			}
 		},
 	},

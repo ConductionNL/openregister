@@ -3,7 +3,12 @@
 		<NcAppContentDetails>
 			<h2>{{ t('openregister', 'Indexes') }}</h2>
 			<p class="lead">
-				{{ t('openregister', 'The database indexes on this schema\'s tables and the field setting that asked for each.') }}
+				{{
+					t(
+						'openregister',
+						"The database indexes on this schema's tables and the field setting that asked for each.",
+					)
+				}}
 			</p>
 
 			<NcLoadingIcon v-if="loading" :size="44" />
@@ -13,7 +18,12 @@
 			</p>
 
 			<p v-else-if="tables.length === 0" class="empty">
-				{{ t('openregister', 'No register stores objects of this schema in its own table yet.') }}
+				{{
+					t(
+						'openregister',
+						'No register stores objects of this schema in its own table yet.',
+					)
+				}}
 			</p>
 
 			<template v-else>
@@ -21,7 +31,13 @@
 					v-for="table in tables"
 					:key="table.register"
 					class="indexTable">
-					<h3>{{ t('openregister', 'Table of register {register}', { register: table.register }) }}</h3>
+					<h3>
+						{{
+							t('openregister', 'Table of register {register}', {
+								register: table.register,
+							})
+						}}
+					</h3>
 					<p v-if="table.indexes.length === 0" class="empty">
 						{{ t('openregister', 'This table has no indexes yet.') }}
 					</p>
@@ -154,7 +170,10 @@ export default {
 				facetable: t('openregister', 'Facetable'),
 				relation: t('openregister', 'Relations'),
 			}
-			return labels[flag] || t('openregister', 'Not a field setting (kept on synchronisation)')
+			return (
+				labels[flag]
+				|| t('openregister', 'Not a field setting (kept on synchronisation)')
+			)
 		},
 	},
 }

@@ -64,7 +64,9 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 					" />
 			</div>
 			<div class="modalFooter">
-				<CloseCancelButton :label="t('openregister', 'Cancel')" @click="navigationStore.setModal(false)" />
+				<CloseCancelButton
+					:label="t('openregister', 'Cancel')"
+					@click="navigationStore.setModal(false)" />
 				<NcButton
 					:disabled="
 						!endpointStore.endpointItem.name
@@ -86,12 +88,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcSelect,
-	NcTextArea,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import ContentSaveOutline from 'vue-material-design-icons/ContentSaveOutline.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 

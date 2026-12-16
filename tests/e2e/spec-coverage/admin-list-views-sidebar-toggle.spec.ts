@@ -23,7 +23,9 @@ test.describe('admin-list-views sidebar toggle', () => {
 	/**
 	 * @e2e admin-list-views::click-on-the-sidebar-toggle-button-flips-visibility
 	 */
-	test('the header button shows and hides the filter sidebar', async ({ page }) => {
+	test('the header button shows and hides the filter sidebar', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/webhooks`, { waitUntil: 'domcontentloaded' })
 		const toggle = page.getByRole('button', { name: 'Toggle search sidebar' })
 		const sidebar = page.locator('.webhooks-filter-sidebar')
@@ -46,7 +48,9 @@ test.describe('admin-list-views sidebar toggle', () => {
 	 * through NcAppContent's update:showDetails and toggleSidebar, so breaking
 	 * toggleSidebar leaves this test green. It still guards the close button.
 	 */
-	test('closing the sidebar from its own close button flips the header button back', async ({ page }) => {
+	test('closing the sidebar from its own close button flips the header button back', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/webhooks`, { waitUntil: 'domcontentloaded' })
 		const toggle = page.getByRole('button', { name: 'Toggle search sidebar' })
 		const sidebar = page.locator('.webhooks-filter-sidebar')

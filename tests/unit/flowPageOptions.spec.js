@@ -12,7 +12,9 @@ import * as fs from 'fs'
 import * as path from 'path'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const flowPages = manifest.pages.filter((page) => page.type === 'flow')
 
 describe('flow page options', () => {
@@ -20,8 +22,11 @@ describe('flow page options', () => {
 		expect(flowPages.length).toBeGreaterThan(0)
 	})
 
-	it.each(flowPages.map((page) => [page.id, page]))('%s offers the list view and the payload test', (_id, page) => {
-		expect(page.config.listMode).toBe(true)
-		expect(page.config.testPayload).toBe(true)
-	})
+	it.each(flowPages.map((page) => [page.id, page]))(
+		'%s offers the list view and the payload test',
+		(_id, page) => {
+			expect(page.config.listMode).toBe(true)
+			expect(page.config.testPayload).toBe(true)
+		},
+	)
 })

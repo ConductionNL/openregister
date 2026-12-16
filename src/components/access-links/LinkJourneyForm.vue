@@ -99,7 +99,10 @@ export default {
 		async load() {
 			this.error = ''
 			try {
-				const response = await axios.get(this.journeyUrl, this.requestOptions)
+				const response = await axios.get(
+					this.journeyUrl,
+					this.requestOptions,
+				)
 				this.applyRun(response.data.run)
 			} catch (e) {
 				this.error = refusalMessage(e)
@@ -128,7 +131,11 @@ export default {
 			this.error = ''
 			this.notice = ''
 			try {
-				const response = await axios.post(this.journeyUrl, { answers: this.answers }, this.requestOptions)
+				const response = await axios.post(
+					this.journeyUrl,
+					{ answers: this.answers },
+					this.requestOptions,
+				)
 				this.applySaved(response.data)
 			} catch (e) {
 				this.error = refusalMessage(e)

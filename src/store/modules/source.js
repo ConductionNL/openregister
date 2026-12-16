@@ -103,9 +103,12 @@ export const useSourceStore = defineStore('source', {
 
 			const endpoint = `/index.php/apps/openregister/api/v1/sources/${sourceItem.id}`
 
-			const response = await fetch(endpoint, withRequestToken({
-				method: 'DELETE',
-			}))
+			const response = await fetch(
+				endpoint,
+				withRequestToken({
+					method: 'DELETE',
+				}),
+			)
 
 			const responseData = await objectAnswer(response)
 

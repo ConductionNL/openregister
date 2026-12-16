@@ -260,7 +260,7 @@ class MapsOverviewService {
 		);
 
 		// `ObjectService::findAll()` returns rendered **ObjectEntity objects**
-		// (ObjectService.php -> RenderObject::renderEntities(), declared
+		// (ObjectService.php -> RenderObject::renderRows(), declared
 		// `@return ObjectEntity[]`), NOT arrays. This loop used to say
 		// `if (is_array($row) === false) { continue; }` on the strength of a
 		// comment claiming the opposite, so EVERY row was skipped and this
@@ -315,7 +315,7 @@ class MapsOverviewService {
 	 * Normalise one `findAll()` row to the rendered array shape.
 	 *
 	 * `ObjectService::findAll()` returns rendered **ObjectEntity objects**
-	 * (`ObjectService::findAll()` -> `RenderObject::renderEntities()`, declared
+	 * (`ObjectService::findAll()` -> `RenderObject::renderRows()`, declared
 	 * `@return ObjectEntity[]`), NOT arrays. `queryPoints()` used to test
 	 * `is_array($row)` on the strength of a comment claiming the opposite, so
 	 * EVERY row was skipped and the overview endpoint answered HTTP 200 with

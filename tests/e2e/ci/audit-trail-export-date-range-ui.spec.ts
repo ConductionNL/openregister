@@ -27,12 +27,23 @@ const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const API = '/index.php/apps/openregister/api'
 const AUDIT_PAGE = '/index.php/apps/openregister/audit-trails'
 const RUN_ID = `e2e${Date.now()}`
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json', 'OCS-APIRequest': 'true' }
+const JSON_HEADERS = {
+	Accept: 'application/json',
+	'Content-Type': 'application/json',
+	'OCS-APIRequest': 'true',
+}
 
 /** POST one entity and answer its id (schemas, registers) or uuid (objects). */
-async function create(request: APIRequestContext, url: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	request: APIRequestContext,
+	url: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const resp = await request.post(url, { headers: JSON_HEADERS, data })
-	expect(resp.status(), `POST ${url} is accepted: ${await resp.text()}`).toBeLessThan(300)
+	expect(
+		resp.status(),
+		`POST ${url} is accepted: ${await resp.text()}`,
+	).toBeLessThan(300)
 	const body = await resp.json()
 	return String(body['@self']?.id ?? body.id)
 }
@@ -43,12 +54,17 @@ function occ(args: string): string | null {
 	if (prefix === null) {
 		return null
 	}
-	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return execSync(`${prefix} ${args}`, {
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
+	})
 }
 
 /** Run the audit seal job once, so the entries of the run carry their hash. */
 function sealTrail(): void {
-	const listing = occ("background-job:list --class='OCA\\OpenRegister\\BackgroundJob\\AuditSealJob' --output=json")
+	const listing = occ(
+		"background-job:list --class='OCA\\OpenRegister\\BackgroundJob\\AuditSealJob' --output=json",
+	)
 	if (listing === null) {
 		return
 	}
@@ -107,23 +123,42 @@ function parseCsv(text: string): string[][] {
  * @param query The address query: register, schema, dateFrom, dateTo
  * @return The header and the data rows of the downloaded file
  */
-async function exportFromPage(page: Page, query: Record<string, string>): Promise<{ header: string[], rows: string[][] }> {
-	const listed = page.waitForResponse((resp) => /\/api\/(v1\/)?audit-trails\?/.test(resp.url()) && resp.request().method() === 'GET')
-	await page.goto(`${AUDIT_PAGE}?${new URLSearchParams(query).toString()}`, { waitUntil: 'domcontentloaded' })
+async function exportFromPage(
+	page: Page,
+	query: Record<string, string>,
+): Promise<{ header: string[]; rows: string[][] }> {
+	const listed = page.waitForResponse(
+		(resp) =>
+			/\/api\/(v1\/)?audit-trails\?/.test(resp.url())
+			&& resp.request().method() === 'GET',
+	)
+	await page.goto(`${AUDIT_PAGE}?${new URLSearchParams(query).toString()}`, {
+		waitUntil: 'domcontentloaded',
+	})
 	expect((await listed).status(), 'the list answers').toBe(200)
 	await page.getByRole('button', { name: 'Actions', exact: true }).first().click()
 	const downloading = page.waitForEvent('download')
-	await page.getByRole('menuitem', { name: 'Export' }).or(page.getByRole('button', { name: 'Export', exact: true })).first().click()
+	await page
+		.getByRole('menuitem', { name: 'Export' })
+		.or(page.getByRole('button', { name: 'Export', exact: true }))
+		.first()
+		.click()
 	const download = await downloading
 	expect(download.suggestedFilename()).toMatch(/\.csv$/)
-	const [header, ...rows] = parseCsv(fs.readFileSync(await download.path() as string, 'utf8'))
+	const [header, ...rows] = parseCsv(
+		fs.readFileSync((await download.path()) as string, 'utf8'),
+	)
 	return { header, rows }
 }
 
 test.describe.configure({ mode: 'serial' })
 
 test.describe('audit-trail-export-date-range-ui', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 }, acceptDownloads: true })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+		acceptDownloads: true,
+	})
 	test.setTimeout(150_000)
 
 	let registerId = ''
@@ -131,7 +166,10 @@ test.describe('audit-trail-export-date-range-ui', () => {
 	let objectUuid = ''
 
 	test.beforeAll(async ({ playwright }) => {
-		const request = await playwright.request.newContext({ storageState: STORAGE_STATE, baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080' })
+		const request = await playwright.request.newContext({
+			storageState: STORAGE_STATE,
+			baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080',
+		})
 		schemaId = await create(request, `${API}/schemas`, {
 			title: `Range ${RUN_ID}`,
 			slug: `range-${RUN_ID}`,
@@ -143,44 +181,88 @@ test.describe('audit-trail-export-date-range-ui', () => {
 			slug: `range-reg-${RUN_ID}`,
 			schemas: [Number(schemaId)],
 		})
-		objectUuid = await create(request, `${API}/objects/${registerId}/${schemaId}`, { name: 'first' })
-		const update = await request.put(`${API}/objects/${registerId}/${schemaId}/${objectUuid}`, { headers: JSON_HEADERS, data: { name: 'second' } })
+		objectUuid = await create(
+			request,
+			`${API}/objects/${registerId}/${schemaId}`,
+			{ name: 'first' },
+		)
+		const update = await request.put(
+			`${API}/objects/${registerId}/${schemaId}/${objectUuid}`,
+			{ headers: JSON_HEADERS, data: { name: 'second' } },
+		)
 		expect(update.status(), 'the object is updated').toBeLessThan(300)
 		sealTrail()
 		await request.dispose()
 	})
 
 	test.afterAll(async ({ playwright }) => {
-		const request = await playwright.request.newContext({ storageState: STORAGE_STATE, baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080' })
-		await request.delete(`${API}/objects/${registerId}/${schemaId}/${objectUuid}`, { headers: JSON_HEADERS })
-		await request.delete(`${API}/registers/${registerId}`, { headers: JSON_HEADERS })
+		const request = await playwright.request.newContext({
+			storageState: STORAGE_STATE,
+			baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080',
+		})
+		await request.delete(
+			`${API}/objects/${registerId}/${schemaId}/${objectUuid}`,
+			{ headers: JSON_HEADERS },
+		)
+		await request.delete(`${API}/registers/${registerId}`, {
+			headers: JSON_HEADERS,
+		})
 		await request.delete(`${API}/schemas/${schemaId}`, { headers: JSON_HEADERS })
 		await request.dispose()
 	})
 
 	// @e2e audit-trail-immutable::export-audit-trail-for-date-range
-	test('the export of a period holds the entries inside it, with their chain fields', async ({ page }) => {
+	test('the export of a period holds the entries inside it, with their chain fields', async ({
+		page,
+	}) => {
 		const from = new Date(Date.now() - 3_600_000)
 		const to = new Date(Date.now() + 3_600_000)
-		const { header, rows } = await exportFromPage(page, { register: registerId, schema: schemaId, dateFrom: from.toISOString(), dateTo: to.toISOString() })
+		const { header, rows } = await exportFromPage(page, {
+			register: registerId,
+			schema: schemaId,
+			dateFrom: from.toISOString(),
+			dateTo: to.toISOString(),
+		})
 		const col = (name: string) => header.indexOf(name)
 		for (const name of ['hash', 'previousHash', 'action', 'created']) {
-			expect(col(name), `the file has a ${name} column`).toBeGreaterThanOrEqual(0)
+			expect(
+				col(name),
+				`the file has a ${name} column`,
+			).toBeGreaterThanOrEqual(0)
 		}
 		const actions = rows.map((r) => r[col('action')])
-		expect(actions, 'the creation and the update of the object are in the file').toEqual(expect.arrayContaining(['create', 'update']))
+		expect(
+			actions,
+			'the creation and the update of the object are in the file',
+		).toEqual(expect.arrayContaining(['create', 'update']))
 		for (const row of rows) {
-			const created = new Date(row[col('created')].replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(row[col('created')]) ? '' : 'Z'))
-			expect(created.getTime(), 'every entry lies inside the period').toBeGreaterThanOrEqual(from.getTime() - 3_600_000)
+			const created = new Date(
+				row[col('created')].replace(' ', 'T')
+					+ (/[zZ]|[+-]\d\d:?\d\d$/.test(row[col('created')]) ? '' : 'Z'),
+			)
+			expect(
+				created.getTime(),
+				'every entry lies inside the period',
+			).toBeGreaterThanOrEqual(from.getTime() - 3_600_000)
 			expect(created.getTime()).toBeLessThanOrEqual(to.getTime() + 3_600_000)
-			expect(row[col('hash')], 'the chain hash travels with the entry').toMatch(/^[0-9a-f]{64}$/)
+			expect(
+				row[col('hash')],
+				'the chain hash travels with the entry',
+			).toMatch(/^[0-9a-f]{64}$/)
 			expect(row[col('previousHash')]).not.toBe('')
 		}
 	})
 
 	// @e2e audit-trail-immutable::export-audit-trail-for-date-range
-	test('a period before the entries were written leaves them out of the export', async ({ page }) => {
-		const { rows } = await exportFromPage(page, { register: registerId, schema: schemaId, dateFrom: '2025-01-01T00:00:00.000Z', dateTo: '2025-12-31T23:59:59.000Z' })
+	test('a period before the entries were written leaves them out of the export', async ({
+		page,
+	}) => {
+		const { rows } = await exportFromPage(page, {
+			register: registerId,
+			schema: schemaId,
+			dateFrom: '2025-01-01T00:00:00.000Z',
+			dateTo: '2025-12-31T23:59:59.000Z',
+		})
 		expect(rows, 'no entry of this run was written in 2025').toHaveLength(0)
 	})
 })

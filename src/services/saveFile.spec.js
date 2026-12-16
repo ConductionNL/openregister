@@ -18,9 +18,11 @@ describe('saveFile', () => {
 			return 'blob:saved'
 		})
 		URL.revokeObjectURL = jest.fn((url) => events.push(['revoke', url]))
-		jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function() {
-			events.push(['click', this.href, this.download, this.isConnected])
-		})
+		jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+			function () {
+				events.push(['click', this.href, this.download, this.isConnected])
+			},
+		)
 	})
 
 	afterEach(() => {
@@ -41,7 +43,11 @@ describe('saveFile', () => {
 	it('saves data as pretty-printed JSON', () => {
 		saveJson({ a: 1 }, 'data.json')
 
-		expect(events[0]).toEqual(['url', 'application/json', JSON.stringify({ a: 1 }, null, 2).length])
+		expect(events[0]).toEqual([
+			'url',
+			'application/json',
+			JSON.stringify({ a: 1 }, null, 2).length,
+		])
 		expect(events[1]).toEqual(['click', 'blob:saved', 'data.json', true])
 	})
 })

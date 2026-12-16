@@ -11,8 +11,14 @@ import FlowRunDetail from './FlowRunDetail.vue'
  * @copyright 2026 Conduction B.V.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(() => Promise.reject(new Error('offline'))) } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => path }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(() => Promise.reject(new Error('offline'))) },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => path,
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	t: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
@@ -22,7 +28,9 @@ jest.mock('@nextcloud/l10n', () => ({
 	getCanonicalLocale: () => 'en-GB',
 	getLanguage: () => 'en',
 }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 jest.mock('@conduction/nextcloud-vue', () => {
 	const { h } = jest.requireActual('vue')
 	return {
@@ -36,7 +44,10 @@ jest.mock('@conduction/nextcloud-vue', () => {
 		},
 	}
 })
-jest.mock('vue-material-design-icons/PlayCircleOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('vue-material-design-icons/PlayCircleOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 
 const RUN = {
 	uuid: 'run-1234-0000-4000-8000-000000000000',
@@ -61,13 +72,28 @@ async function mounted(state) {
 	const wrapper = mount(FlowRunDetail, {
 		props: { uuid: RUN.uuid },
 		global: {
-			stubs: { 'router-link': { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' } },
+			stubs: {
+				'router-link': {
+					props: ['to'],
+					template: '<a :data-to="JSON.stringify(to)"><slot /></a>',
+				},
+			},
 			mocks: { $router: { push: jest.fn() } },
-			config: { globalProperties: { t: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}` } },
+			config: {
+				globalProperties: {
+					t: (app, text, vars) =>
+						`t:${text}${vars ? JSON.stringify(vars) : ''}`,
+				},
+			},
 		},
 	})
 	await flushPromises()
-	await wrapper.setData({ loading: false, run: RUN, flow: { id: 'flow-1', name: 'Enquiry' }, ...state })
+	await wrapper.setData({
+		loading: false,
+		run: RUN,
+		flow: { id: 'flow-1', name: 'Enquiry' },
+		...state,
+	})
 	return wrapper
 }
 
@@ -75,9 +101,14 @@ describe('FlowRunDetail', () => {
 	// The golden pins UTC wall-clock times whatever timezone the machine runs in.
 	beforeEach(() => {
 		const toLocaleString = Date.prototype.toLocaleString
-		jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(function(locale, options) {
-			return toLocaleString.call(this, locale, { ...options, timeZone: 'UTC' })
-		})
+		jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(
+			function (locale, options) {
+				return toLocaleString.call(this, locale, {
+					...options,
+					timeZone: 'UTC',
+				})
+			},
+		)
 	})
 
 	afterEach(() => {
@@ -85,8 +116,12 @@ describe('FlowRunDetail', () => {
 	})
 
 	it('shows the header with the listed semantic version', async () => {
-		const wrapper = await mounted({ versions: [{ version: 1, semver: '1.0.0' }] })
-		expect(wrapper.find('[data-testid="run-detail-title"]').text()).toMatchSnapshot()
+		const wrapper = await mounted({
+			versions: [{ version: 1, semver: '1.0.0' }],
+		})
+		expect(
+			wrapper.find('[data-testid="run-detail-title"]').text(),
+		).toMatchSnapshot()
 		expect(wrapper.find('header').text().replace(/\s+/g, ' ')).toMatchSnapshot()
 	})
 
@@ -97,12 +132,17 @@ describe('FlowRunDetail', () => {
 	})
 
 	it('shows no version badge without a version', async () => {
-		const wrapper = await mounted({ run: { ...RUN, flowVersion: null }, versions: [] })
+		const wrapper = await mounted({
+			run: { ...RUN, flowVersion: null },
+			versions: [],
+		})
 		expect(wrapper.find('header').text().replace(/\s+/g, ' ')).toMatchSnapshot()
 	})
 
 	it('shows the whole page text', async () => {
-		const wrapper = await mounted({ versions: [{ version: 1, semver: '1.0.0' }] })
+		const wrapper = await mounted({
+			versions: [{ version: 1, semver: '1.0.0' }],
+		})
 		expect(wrapper.text().replace(/\s+/g, ' ')).toMatchSnapshot()
 	})
 })

@@ -18,7 +18,10 @@ jest.mock('@nextcloud/router', () => ({
 	generateUrl: (path, vars) =>
 		path.replace(/{(\w+)}/g, (m, k) => (vars && k in vars ? vars[k] : m)),
 }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { patch: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { patch: jest.fn() },
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 
@@ -72,7 +75,12 @@ function mockStub(name) {
 					.filter(([key]) => !/^on[A-Z]/.test(key))
 					.map(([key, value]) => [key, text(value)]),
 			)
-			const form = { fields: [], formData: {}, errors: {}, updateField: () => {} }
+			const form = {
+				fields: [],
+				formData: {},
+				errors: {},
+				updateField: () => {},
+			}
 			return render(
 				`x-${name}`,
 				attrs,
@@ -129,7 +137,10 @@ describe('EditAgentLimits golden record', () => {
 		await wrapper.vm.save()
 		await flushPromises()
 		expect(axios.patch.mock.calls).toEqual([
-			['/apps/openregister/api/v1/agents/7', { tools: ['b'], views: ['v-open'] }],
+			[
+				'/apps/openregister/api/v1/agents/7',
+				{ tools: ['b'], views: ['v-open'] },
+			],
 		])
 		expect(wrapper.emitted()).toEqual({ saved: [[{ id: 7, tools: ['a'] }]] })
 		expect(wrapper.vm.saving).toBe(false)

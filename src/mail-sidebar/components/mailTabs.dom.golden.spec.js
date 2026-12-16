@@ -49,9 +49,7 @@ jest.mock('@nextcloud/vue', () => {
 	}
 })
 jest.mock('vue-material-design-icons/Close.vue', () => mockIcon('Close'))
-jest.mock('vue-material-design-icons/LinkVariant.vue', () =>
-	mockIcon('LinkVariant'),
-)
+jest.mock('vue-material-design-icons/LinkVariant.vue', () => mockIcon('LinkVariant'))
 jest.mock('vue-material-design-icons/Plus.vue', () => mockIcon('Plus'))
 jest.mock('../icons.js', () => ({
 	schemaIconComponent: (icon) => ({
@@ -206,13 +204,17 @@ describe('ObjectsTab golden', () => {
 
 		await wrapper.setProps({ messageId: 8 })
 		await flushPromises()
-		const lookups = axios.get.mock.calls.filter(([url]) => url.includes('/api/v1/linked/mail/'))
+		const lookups = axios.get.mock.calls.filter(([url]) =>
+			url.includes('/api/v1/linked/mail/'),
+		)
 		expect(lookups.map(([url]) => url)).toEqual([
 			'/index.php/apps/openregister/api/v1/linked/mail/1/7',
 			'/index.php/apps/openregister/api/v1/linked/mail/1/8',
 		])
 		// Each item with a register and schema is also read as an object, once per load.
-		const reads = axios.get.mock.calls.filter(([url]) => url.includes('/api/v1/objects/'))
+		const reads = axios.get.mock.calls.filter(([url]) =>
+			url.includes('/api/v1/objects/'),
+		)
 		expect(reads.map(([url]) => url)).toEqual([
 			'/index.php/apps/openregister/api/v1/objects/2/5/u-1',
 			'/index.php/apps/openregister/api/v1/objects/2/5/u-1',

@@ -41,7 +41,7 @@ const RIGHTS_TITLE = `Leesrechten ${RUN}`
 const I18N_TITLE = `Vertalingen ${RUN}`
 
 let api: APIRequestContext
-const created: { registerId: string, schemaId: string, objectId: string }[] = []
+const created: { registerId: string; schemaId: string; objectId: string }[] = []
 
 /**
  * Create a register, a schema and one record over the API.
@@ -61,14 +61,20 @@ async function seed(
 	schemaExtra: Record<string, unknown>,
 	registerExtra: Record<string, unknown>,
 	record: Record<string, unknown>,
-): Promise<{ registerId: string, schemaId: string, objectId: string }> {
-	const schema = await api.post(`${API}/schemas`, { data: { title, slug, properties, ...schemaExtra } })
+): Promise<{ registerId: string; schemaId: string; objectId: string }> {
+	const schema = await api.post(`${API}/schemas`, {
+		data: { title, slug, properties, ...schemaExtra },
+	})
 	expect(schema.status(), await schema.text()).toBe(201)
 	const schemaId = String((await schema.json()).id)
-	const register = await api.post(`${API}/registers`, { data: { title, slug, schemas: [Number(schemaId)], ...registerExtra } })
+	const register = await api.post(`${API}/registers`, {
+		data: { title, slug, schemas: [Number(schemaId)], ...registerExtra },
+	})
 	expect(register.status(), await register.text()).toBe(201)
 	const registerId = String((await register.json()).id)
-	const object = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: record })
+	const object = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+		data: record,
+	})
 	expect(object.status(), await object.text()).toBe(201)
 	const body = await object.json()
 	const objectId = String(body['@self']?.id ?? body.id)
@@ -84,7 +90,11 @@ async function seed(
  * @param password The password.
  * @return The page.
  */
-async function signedIn(browser: Browser, user: string, password: string): Promise<Page> {
+async function signedIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		baseURL: BASE,
 		viewport: { width: 1600, height: 1100 },
@@ -97,7 +107,11 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
 	await context.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && (key.startsWith('cn-support-dialog-shown:') || key.startsWith('cn-setup-wizard-dismissed:'))) {
+			if (
+				typeof key === 'string'
+				&& (key.startsWith('cn-support-dialog-shown:')
+					|| key.startsWith('cn-setup-wizard-dismissed:'))
+			) {
 				return '1'
 			}
 			if (key === 'cn-walkthrough-seen:openregister') {
@@ -118,10 +132,17 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
  * @param page The page.
  */
 async function clearDialogs(page: Page): Promise<void> {
-	for (const selector of ['[data-testid-modal="cn-support-dialog"]', '[data-testid-modal="cn-wizard-dialog"]']) {
+	for (const selector of [
+		'[data-testid-modal="cn-support-dialog"]',
+		'[data-testid-modal="cn-wizard-dialog"]',
+	]) {
 		const dialog = page.locator(selector)
 		if (await dialog.isVisible().catch(() => false)) {
-			await dialog.getByRole('button', { name: /Close|Cancel|Skip/ }).first().click().catch(() => page.keyboard.press('Escape'))
+			await dialog
+				.getByRole('button', { name: /Close|Cancel|Skip/ })
+				.first()
+				.click()
+				.catch(() => page.keyboard.press('Escape'))
 		}
 	}
 }
@@ -164,7 +185,10 @@ async function openList(page: Page, title: string): Promise<void> {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('record editing rights and translatable fields', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1100 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1100 },
+	})
 	test.setTimeout(120_000)
 
 	test.beforeAll(async () => {
@@ -177,14 +201,25 @@ test.describe('record editing rights and translatable fields', () => {
 				Accept: 'application/json',
 			},
 		})
-		const added = await api.post('/ocs/v2.php/cloud/users', { form: { userid: READER, password: PASSWORD } })
+		const added = await api.post('/ocs/v2.php/cloud/users', {
+			form: { userid: READER, password: PASSWORD },
+		})
 		expect(added.ok(), await added.text()).toBeTruthy()
-		expect((await api.post('/ocs/v2.php/cloud/groups', { form: { groupid: EDITORS } })).ok()).toBeTruthy()
+		expect(
+			(
+				await api.post('/ocs/v2.php/cloud/groups', {
+					form: { groupid: EDITORS },
+				})
+			).ok(),
+		).toBeTruthy()
 
 		await seed(
 			RIGHTS_TITLE,
 			`leesrechten-${RUN}`,
-			{ title: { type: 'string', title: 'title' }, reference: { type: 'string', title: 'reference' } },
+			{
+				title: { type: 'string', title: 'title' },
+				reference: { type: 'string', title: 'reference' },
+			},
 			{ authorization: { read: ['authenticated'], update: [EDITORS] } },
 			{},
 			{ title: `Dossier ${RUN}`, reference: 'REF-1' },
@@ -192,7 +227,15 @@ test.describe('record editing rights and translatable fields', () => {
 		await seed(
 			I18N_TITLE,
 			`vertalingen-${RUN}`,
-			{ titel: { type: 'string', title: 'titel', translatable: true, order: 1 }, code: { type: 'string', title: 'code', order: 2 } },
+			{
+				titel: {
+					type: 'string',
+					title: 'titel',
+					translatable: true,
+					order: 1,
+				},
+				code: { type: 'string', title: 'code', order: 2 },
+			},
 			{},
 			{ languages: ['nl', 'en'] },
 			{ titel: { nl: `Bank ${RUN}` }, code: 'B-1' },
@@ -210,57 +253,104 @@ test.describe('record editing rights and translatable fields', () => {
 		await api.dispose()
 	})
 
-	test('a reader double clicking a cell gets the record, not an editor', async ({ page, browser }) => {
+	test('a reader double clicking a cell gets the record, not an editor', async ({
+		page,
+		browser,
+	}) => {
 		const reader = await signedIn(browser, READER, PASSWORD)
 		await openList(reader, RIGHTS_TITLE)
-		const row = reader.getByRole('row').filter({ hasText: `Dossier ${RUN}` }).first()
-		await expect(row, 'the reader sees the record').toBeVisible({ timeout: 20_000 })
-		const cell = row.locator('.editable-cell').filter({ hasText: 'REF-1' }).first()
+		const row = reader
+			.getByRole('row')
+			.filter({ hasText: `Dossier ${RUN}` })
+			.first()
+		await expect(row, 'the reader sees the record').toBeVisible({
+			timeout: 20_000,
+		})
+		const cell = row
+			.locator('.editable-cell')
+			.filter({ hasText: 'REF-1' })
+			.first()
 		await expect(cell).toBeVisible()
 		// The double click is dispatched on the cell: for a reader the first click of a
 		// real double click selects the row, the list re-renders and the second click
 		// lands on the table instead of the cell (found by this spec, see the PR).
 		await cell.dispatchEvent('dblclick')
-		await expect(reader.getByRole('dialog').last(), 'the record modal opens as before').toContainText(`Dossier ${RUN}`, { timeout: 15_000 })
-		await expect(row.getByRole('textbox'), 'and no in-place editor appears').toHaveCount(0)
+		await expect(
+			reader.getByRole('dialog').last(),
+			'the record modal opens as before',
+		).toContainText(`Dossier ${RUN}`, { timeout: 15_000 })
+		await expect(
+			row.getByRole('textbox'),
+			'and no in-place editor appears',
+		).toHaveCount(0)
 		await reader.context().close()
 
 		// CONTROL: the administrator, who may update, gets the editor on the same cell.
 		await openList(page, RIGHTS_TITLE)
-		const adminRow = page.getByRole('row').filter({ hasText: `Dossier ${RUN}` }).first()
+		const adminRow = page
+			.getByRole('row')
+			.filter({ hasText: `Dossier ${RUN}` })
+			.first()
 		await expect(adminRow).toBeVisible({ timeout: 20_000 })
-		await adminRow.locator('.editable-cell').filter({ hasText: 'REF-1' }).first().dblclick()
-		await expect(adminRow.getByRole('textbox'), 'an editor gets an in-place editor').toBeVisible()
+		await adminRow
+			.locator('.editable-cell')
+			.filter({ hasText: 'REF-1' })
+			.first()
+			.dblclick()
+		await expect(
+			adminRow.getByRole('textbox'),
+			'an editor gets an in-place editor',
+		).toBeVisible()
 	})
 
-	test('a translatable field shows one input per register language and saving stores both', async ({ page }) => {
+	test('a translatable field shows one input per register language and saving stores both', async ({
+		page,
+	}) => {
 		const { registerId, schemaId, objectId } = created[1]
-		await page.goto(`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${objectId}`)
-		const actions = page.getByRole('button', { name: 'Actions' }).filter({ hasText: 'Actions' })
+		await page.goto(
+			`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${objectId}`,
+		)
+		const actions = page
+			.getByRole('button', { name: 'Actions' })
+			.filter({ hasText: 'Actions' })
 		await expect(actions).toBeVisible({ timeout: 30_000 })
 		await page.waitForLoadState('networkidle')
 		await actions.click()
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
-		const dialog = page.getByRole('dialog').filter({ has: page.locator('span[title="Property: titel"]') })
-		const row = dialog.locator('tr').filter({ has: page.locator('span[title="Property: titel"]') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('span[title="Property: titel"]') })
+		const row = dialog
+			.locator('tr')
+			.filter({ has: page.locator('span[title="Property: titel"]') })
 		await expect(row).toContainText(`Bank ${RUN}`, { timeout: 30_000 })
 		await row.click()
-		await expect(row.locator('.translation-field-editor__lang-badge'), 'one row for nl and one for en').toHaveText(['NL', 'EN'])
+		await expect(
+			row.locator('.translation-field-editor__lang-badge'),
+			'one row for nl and one for en',
+		).toHaveText(['NL', 'EN'])
 		const inputs = row.locator('.translation-field-editor__input')
 		await expect(inputs).toHaveCount(2)
 		await expect(inputs.nth(0)).toHaveValue(`Bank ${RUN}`)
 		// The editor mounts with the stored value; type once it has settled.
 		await expect(async () => {
-			if (await inputs.nth(1).inputValue() !== `Bench ${RUN}`) {
+			if ((await inputs.nth(1).inputValue()) !== `Bench ${RUN}`) {
 				await inputs.nth(1).fill(`Bench ${RUN}`)
 			}
 			await page.waitForTimeout(300)
 			await expect(inputs.nth(1)).toHaveValue(`Bench ${RUN}`, { timeout: 100 })
 		}).toPass({ timeout: 10_000 })
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
-		await expect.poll(async () => {
-			const res = await api.get(`${API}/objects/${registerId}/${schemaId}/${objectId}?_translations=all`)
-			return (await res.json()).titel
-		}, { timeout: 30_000 }).toEqual({ nl: `Bank ${RUN}`, en: `Bench ${RUN}` })
+		await expect
+			.poll(
+				async () => {
+					const res = await api.get(
+						`${API}/objects/${registerId}/${schemaId}/${objectId}?_translations=all`,
+					)
+					return (await res.json()).titel
+				},
+				{ timeout: 30_000 },
+			)
+			.toEqual({ nl: `Bank ${RUN}`, en: `Bench ${RUN}` })
 	})
 })

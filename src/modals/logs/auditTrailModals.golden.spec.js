@@ -10,7 +10,11 @@ import { mount } from '@vue/test-utils'
  */
 import AuditTrailChanges from './AuditTrailChanges.vue'
 import AuditTrailDetails from './AuditTrailDetails.vue'
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showInfo: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showInfo: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => `t:${text}`,
 	translatePlural: (app, one) => one,

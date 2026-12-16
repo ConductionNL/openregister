@@ -27,7 +27,10 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
-import { filesShareOf, filesShareSetting } from '../../services/registerFilesShare.js'
+import {
+	filesShareOf,
+	filesShareSetting,
+} from '../../services/registerFilesShare.js'
 
 /**
  * The register's opt-in share into the Files app: a group and whether it may edit.

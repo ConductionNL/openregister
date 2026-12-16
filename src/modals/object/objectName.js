@@ -10,10 +10,5 @@
  * @return {string|number|undefined} The name, or the last candidate when none is set
  */
 export function objectName(item) {
-	return (
-		item?.['@self']?.name
-		|| item?.name
-		|| item?.['@self']?.title
-		|| item?.id
-	)
+	return item?.['@self']?.name || item?.name || item?.['@self']?.title || item?.id
 }

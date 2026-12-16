@@ -39,7 +39,13 @@ let registerId = ''
 let schemaId = ''
 const objects: string[] = []
 
-type Task = { uuid: string, state: string, position?: number, ordinal?: number, assignee?: string | null }
+type Task = {
+	uuid: string
+	state: string
+	position?: number
+	ordinal?: number
+	assignee?: string | null
+}
 
 /**
  * A browser page signed in as one of the spec's users.
@@ -59,7 +65,9 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
 	return page
 }
 
@@ -82,13 +90,18 @@ async function openTask(page: Page, uuid: string): Promise<void> {
  *
  * @return The record uuid and its three tasks, first position first.
  */
-async function openSequence(): Promise<{ uuid: string, tasks: Task[] }> {
-	const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { name: `Leverancier ${RUN}-${objects.length}` } })
+async function openSequence(): Promise<{ uuid: string; tasks: Task[] }> {
+	const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+		data: { name: `Leverancier ${RUN}-${objects.length}` },
+	})
 	expect(created.status(), await created.text()).toBe(201)
 	const body = await created.json()
 	const uuid = String(body['@self']?.id ?? body.id)
 	objects.push(uuid)
-	const held = await admin.patch(`${API}/objects/${registerId}/${schemaId}/${uuid}`, { data: { iban: 'NL91ABNA0417164300' } })
+	const held = await admin.patch(
+		`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		{ data: { iban: 'NL91ABNA0417164300' } },
+	)
 	expect(held.status(), await held.text()).toBe(202)
 	const listed = await admin.get(`${API}/flow-tasks?objectUuid=${uuid}&scope=all`)
 	expect(listed.status(), await listed.text()).toBe(200)
@@ -122,17 +135,38 @@ test.describe('an approval sequence on the task page', () => {
 			},
 		})
 		for (const [i, user] of USERS.entries()) {
-			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: user, password: PASS } })
+			const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+				data: { userid: user, password: PASS },
+			})
 			expect(made.ok(), await made.text()).toBeTruthy()
-			expect((await admin.post('/ocs/v2.php/cloud/groups', { form: { groupid: GROUPS[i] } })).ok()).toBeTruthy()
-			expect((await admin.post(`/ocs/v2.php/cloud/users/${user}/groups`, { form: { groupid: GROUPS[i] } })).ok()).toBeTruthy()
+			expect(
+				(
+					await admin.post('/ocs/v2.php/cloud/groups', {
+						form: { groupid: GROUPS[i] },
+					})
+				).ok(),
+			).toBeTruthy()
+			expect(
+				(
+					await admin.post(`/ocs/v2.php/cloud/users/${user}/groups`, {
+						form: { groupid: GROUPS[i] },
+					})
+				).ok(),
+			).toBeTruthy()
 		}
 		const schema = await admin.post(`${API}/schemas`, {
 			data: {
 				title: `Keten ${RUN}`,
 				slug: `keten-${RUN}`,
-				properties: { name: { type: 'string', title: 'Name' }, iban: { type: 'string', title: 'IBAN' } },
-				authorization: { read: ['authenticated'], create: ['authenticated'], update: ['authenticated'] },
+				properties: {
+					name: { type: 'string', title: 'Name' },
+					iban: { type: 'string', title: 'IBAN' },
+				},
+				authorization: {
+					read: ['authenticated'],
+					create: ['authenticated'],
+					update: ['authenticated'],
+				},
 				configuration: {
 					'x-openregister-approval-chains': {
 						'bank-details': {
@@ -147,7 +181,11 @@ test.describe('an approval sequence on the task page', () => {
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Keten ${RUN}`, slug: `keten-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Keten ${RUN}`,
+				slug: `keten-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -155,13 +193,23 @@ test.describe('an approval sequence on the task page', () => {
 
 	test.afterAll(async () => {
 		for (const uuid of objects) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`).catch(() => undefined)
+			await admin
+				.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+				.catch(() => undefined)
 		}
-		if (registerId) await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
-		if (schemaId) await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
+		if (registerId)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
+		if (schemaId)
+			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		for (const [i, user] of USERS.entries()) {
-			await admin.delete(`/ocs/v2.php/cloud/users/${user}?format=json`).catch(() => undefined)
-			await admin.delete(`/ocs/v2.php/cloud/groups/${GROUPS[i]}`).catch(() => undefined)
+			await admin
+				.delete(`/ocs/v2.php/cloud/users/${user}?format=json`)
+				.catch(() => undefined)
+			await admin
+				.delete(`/ocs/v2.php/cloud/groups/${GROUPS[i]}`)
+				.catch(() => undefined)
 		}
 		await admin.dispose()
 	})
@@ -169,37 +217,68 @@ test.describe('an approval sequence on the task page', () => {
 	// @e2e flow-approval-consolidation::provisioning-enables-only-the-first-position
 	// @e2e flow-approval-consolidation::an-approving-decision-enables-the-next-position-in-the-same-request
 	// @e2e flow-approval-consolidation::the-last-approving-decision-completes-the-sequence
-	test('each position is answered in turn and the last approval completes the sequence', async ({ browser }) => {
+	test('each position is answered in turn and the last approval completes the sequence', async ({
+		browser,
+	}) => {
 		const { uuid, tasks } = await openSequence()
 		const states = tasks.map((task) => task.state)
-		expect(states.filter((state) => state === 'enabled'), JSON.stringify(tasks)).toHaveLength(1)
-		expect(states.filter((state) => !['enabled', 'completed', 'terminated'].includes(state))).toHaveLength(2)
+		expect(
+			states.filter((state) => state === 'enabled'),
+			JSON.stringify(tasks),
+		).toHaveLength(1)
+		expect(
+			states.filter(
+				(state) => !['enabled', 'completed', 'terminated'].includes(state),
+			),
+		).toHaveLength(2)
 
 		// Before the first position has decided, the third approver finds a task that is not live.
 		const waiting = await signedIn(browser, USERS[2])
-		const notLive = tasks.find((task) => task.state !== 'enabled' && task.uuid !== undefined && (task.position ?? task.ordinal) !== 1)
+		const notLive = tasks.find(
+			(task) =>
+				task.state !== 'enabled'
+				&& task.uuid !== undefined
+				&& (task.position ?? task.ordinal) !== 1,
+		)
 		expect(notLive).toBeTruthy()
-		await openTask(waiting, String(tasks.filter((task) => task.state !== 'enabled').pop()?.uuid))
-		await expect(waiting.getByTestId('task-state')).not.toHaveText('Ready to claim')
+		await openTask(
+			waiting,
+			String(tasks.filter((task) => task.state !== 'enabled').pop()?.uuid),
+		)
+		await expect(waiting.getByTestId('task-state')).not.toHaveText(
+			'Ready to claim',
+		)
 		await waiting.context().close()
 
 		for (const [index, user] of USERS.entries()) {
 			const page = await signedIn(browser, user)
-			const mine = (await reread(uuid)).filter((task) => task.state === 'enabled')
-			expect(mine, `position ${index + 1} is the only one live`).toHaveLength(1)
+			const mine = (await reread(uuid)).filter(
+				(task) => task.state === 'enabled',
+			)
+			expect(mine, `position ${index + 1} is the only one live`).toHaveLength(
+				1,
+			)
 			await openTask(page, mine[0].uuid)
 			await expect(page.getByTestId('task-state')).toHaveText('Ready to claim')
-			await expect(page.getByTestId('task-title')).toContainText(`step ${index + 1} of 3`)
+			await expect(page.getByTestId('task-title')).toContainText(
+				`step ${index + 1} of 3`,
+			)
 			await page.getByTestId('task-claim').click()
 			await page.getByRole('button', { name: 'Complete', exact: true }).click()
-			await expect(page.getByTestId('task-state')).toHaveText('Completed', { timeout: 30_000 })
+			await expect(page.getByTestId('task-state')).toHaveText('Completed', {
+				timeout: 30_000,
+			})
 			await page.context().close()
 
 			const after = await reread(uuid)
 			const live = after.filter((task) => task.state === 'enabled')
-			expect(live, `after position ${index + 1}`).toHaveLength(index < 2 ? 1 : 0)
+			expect(live, `after position ${index + 1}`).toHaveLength(
+				index < 2 ? 1 : 0,
+			)
 		}
-		const read = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const read = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect((await read.json()).iban).toBe('NL91ABNA0417164300')
 	})
 })

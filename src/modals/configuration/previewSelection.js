@@ -57,7 +57,10 @@ function objectKey(row) {
  * @return {boolean} True when selectable
  */
 export function isSelectable(kind, row) {
-	return (row?.action === 'create' || row?.action === 'update') && rowKey(kind, row) !== null
+	return (
+		(row?.action === 'create' || row?.action === 'update')
+		&& rowKey(kind, row) !== null
+	)
 }
 
 /**
@@ -70,17 +73,15 @@ export function previewGroups(preview) {
 	if (!preview || typeof preview !== 'object') {
 		return []
 	}
-	return KINDS
-		.map((kind) => ({
-			kind,
-			rows: (Array.isArray(preview[kind]) ? preview[kind] : []).map((row) => ({
-				...row,
-				key: rowKey(kind, row),
-				selectable: isSelectable(kind, row),
-				changes: Array.isArray(row.changes) ? row.changes : [],
-			})),
-		}))
-		.filter((group) => group.rows.length > 0)
+	return KINDS.map((kind) => ({
+		kind,
+		rows: (Array.isArray(preview[kind]) ? preview[kind] : []).map((row) => ({
+			...row,
+			key: rowKey(kind, row),
+			selectable: isSelectable(kind, row),
+			changes: Array.isArray(row.changes) ? row.changes : [],
+		})),
+	})).filter((group) => group.rows.length > 0)
 }
 
 /**
@@ -108,7 +109,11 @@ export function defaultSelection(groups) {
  * @return {number} The count
  */
 export function selectionCount(selection) {
-	return KINDS.reduce((sum, kind) => sum + (Array.isArray(selection?.[kind]) ? selection[kind].length : 0), 0)
+	return KINDS.reduce(
+		(sum, kind) =>
+			sum + (Array.isArray(selection?.[kind]) ? selection[kind].length : 0),
+		0,
+	)
 }
 
 /**

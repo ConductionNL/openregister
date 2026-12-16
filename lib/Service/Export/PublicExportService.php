@@ -104,14 +104,9 @@ class PublicExportService {
 			total: $this->exports->countExportTotal(request: $request)
 		);
 
-		$this->audit->recordCompleted(
-			profile: 'ad-hoc',
-			rowCount: $result->rowCount(),
-			format: $format,
-			valueMode: null,
-			register: $request->register?->getId(),
-			schema: $request->schema?->getId(),
-			actorId: self::ACTOR
+		$this->audit->recordCompletion(
+			completion: new ExportCompletion(profile: 'ad-hoc', rowCount: $result->rowCount(), format: $format, valueMode: null),
+			scope: new ExportScope(register: $request->register?->getId(), schema: $request->schema?->getId(), actorId: self::ACTOR)
 		);
 
 		return $result;
@@ -157,13 +152,9 @@ class PublicExportService {
 	 * @return void
 	 */
 	private function recordRefusal(ExportRequest $request, ExportRefusedException $refused): void {
-		$this->audit->recordRefused(
-			profile: 'ad-hoc',
-			rule: $refused->getRule(),
-			reason: $refused->getMessage(),
-			register: $request->register?->getId(),
-			schema: $request->schema?->getId(),
-			actorId: self::ACTOR
+		$this->audit->recordRefusal(
+			refusal: new ExportRefusal(profile: 'ad-hoc', rule: $refused->getRule(), reason: $refused->getMessage()),
+			scope: new ExportScope(register: $request->register?->getId(), schema: $request->schema?->getId(), actorId: self::ACTOR)
 		);
 	}//end recordRefusal()
 

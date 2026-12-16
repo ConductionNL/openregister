@@ -41,11 +41,14 @@ function buildFileUrl({ registerId, schemaId, objectId, fileId }, suffix) {
  * @return {Promise<Response>} The response
  */
 function putJson(url, body) {
-	return fetch(url, withRequestToken({
-		method: 'PUT',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify(body),
-	}))
+	return fetch(
+		url,
+		withRequestToken({
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(body),
+		}),
+	)
 }
 
 /**

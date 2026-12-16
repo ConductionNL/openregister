@@ -1,5 +1,8 @@
 <template>
-	<CnDialog :name="t('openregister', 'Access links')" size="normal" @closing="$emit('close')">
+	<CnDialog
+		:name="t('openregister', 'Access links')"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="file-access-links-modal">
 			<p v-if="file.fileName" class="file-access-links-modal__name">
 				{{ file.fileName }}

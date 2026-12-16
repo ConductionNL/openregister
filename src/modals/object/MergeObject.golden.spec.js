@@ -10,7 +10,10 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: {},
 }))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, s, vars = {}) => s.replace(/{(\w+)}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	translate: (app, s, vars = {}) =>
+		s.replace(/{(\w+)}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
 }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({}))
@@ -130,8 +133,26 @@ describe('MergeObject.loadSourceData', () => {
 })
 
 describe('MergeObject merge choices (golden)', () => {
-	const SOURCE = { '@self': { id: 'src' }, id: 's', name: 'Source', city: 'Ede', empty: '', zero: 0, nested: { a: 1 }, onlySource: 'x' }
-	const TARGET = { '@self': { id: 'tgt' }, id: 't', name: 'Target', city: null, empty: '', zero: 0, nested: { b: 2 }, onlyTarget: false }
+	const SOURCE = {
+		'@self': { id: 'src' },
+		id: 's',
+		name: 'Source',
+		city: 'Ede',
+		empty: '',
+		zero: 0,
+		nested: { a: 1 },
+		onlySource: 'x',
+	}
+	const TARGET = {
+		'@self': { id: 'tgt' },
+		id: 't',
+		name: 'Target',
+		city: null,
+		empty: '',
+		zero: 0,
+		nested: { b: 2 },
+		onlyTarget: false,
+	}
 
 	it('seeds the merge data, custom values and dropdown selections', () => {
 		const ctx = context()
@@ -147,19 +168,43 @@ describe('MergeObject merge choices (golden)', () => {
 		).toMatchSnapshot()
 	})
 
-	it.each(['name', 'city', 'empty', 'zero', 'nested', 'onlySource', 'onlyTarget', 'absent'])(
-		'offers the options for %s',
-		(property) => {
-			const ctx = context()
-			objectStore.objectItem = SOURCE
-			ctx.selectedTargetObject = TARGET
-			expect(JSON.stringify(ctx.getMergeOptions(property))).toMatchSnapshot()
-		},
-	)
+	it.each([
+		'name',
+		'city',
+		'empty',
+		'zero',
+		'nested',
+		'onlySource',
+		'onlyTarget',
+		'absent',
+	])('offers the options for %s', (property) => {
+		const ctx = context()
+		objectStore.objectItem = SOURCE
+		ctx.selectedTargetObject = TARGET
+		expect(JSON.stringify(ctx.getMergeOptions(property))).toMatchSnapshot()
+	})
 
 	it.each([
-		['without a register', null, { id: 2 }, () => Promise.resolve({ json: async () => ({ results: [] }) })],
-		['finds candidates', { id: 1 }, { id: 2 }, () => Promise.resolve({ json: async () => ({ results: [{ '@self': { id: 'src' } }, { '@self': { id: 'other' } }] }) })],
+		[
+			'without a register',
+			null,
+			{ id: 2 },
+			() => Promise.resolve({ json: async () => ({ results: [] }) }),
+		],
+		[
+			'finds candidates',
+			{ id: 1 },
+			{ id: 2 },
+			() =>
+				Promise.resolve({
+					json: async () => ({
+						results: [
+							{ '@self': { id: 'src' } },
+							{ '@self': { id: 'other' } },
+						],
+					}),
+				}),
+		],
 		['fails', { id: 1 }, { id: 2 }, () => Promise.reject(new Error('offline'))],
 	])('searches merge targets %s', async (name, register, schema, answer) => {
 		registerStore.registerItem = register

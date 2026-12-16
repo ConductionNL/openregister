@@ -31,6 +31,13 @@ namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
 interface AuditSettingsInterface {
 
 	/**
+	 * The app config key holding the JSON list of groups allowed to see read events.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	public const READ_EVENTS_VISIBLE_TO_KEY = 'audit.readEventsVisibleTo';
+
+	/**
 	 * The current value of every security-relevant setting, keyed by path; empty when unreadable.
 	 *
 	 * @return array<string, mixed> The values.

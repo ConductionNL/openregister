@@ -25,7 +25,8 @@ export function externalRegisterUrl({ register, schema, key }, refresh) {
 	if (value === '' || !register || !schema) {
 		return null
 	}
-	const path = '/apps/openregister/api/v1/external-register/'
+	const path =
+		'/apps/openregister/api/v1/external-register/'
 		+ [register, schema, value].map(encodeURIComponent).join('/')
 	return refresh ? path + '?refresh=1' : path
 }
@@ -48,7 +49,10 @@ function keyText(key) {
  * @return {object} The sentence per state.
  */
 function stateSentences(t) {
-	const unavailable = t('openregister', 'This register is not available here yet. An administrator can set it up.')
+	const unavailable = t(
+		'openregister',
+		'This register is not available here yet. An administrator can set it up.',
+	)
 	return {
 		ok: '',
 		'': '',
@@ -104,7 +108,9 @@ function fieldNames(record, display) {
 	if (Array.isArray(display) && display.length) {
 		return display.filter((name) => typeof name === 'string' && name !== '')
 	}
-	return Object.keys(record).filter((name) => !isMetadata(name) && isShown(record[name]))
+	return Object.keys(record).filter(
+		(name) => !isMetadata(name) && isShown(record[name]),
+	)
 }
 
 /**
@@ -135,7 +141,12 @@ function isShown(value) {
  * @return {unknown}
  */
 function valueAt(record, path) {
-	return path.split('.').reduce((at, part) => (at && typeof at === 'object' ? at[part] : undefined), record)
+	return path
+		.split('.')
+		.reduce(
+			(at, part) => (at && typeof at === 'object' ? at[part] : undefined),
+			record,
+		)
 }
 
 /**

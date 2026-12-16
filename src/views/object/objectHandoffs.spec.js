@@ -11,8 +11,12 @@ import { handoffsPath, kindName, offeredHandoffs } from './objectHandoffs.js'
 describe('objectHandoffs', () => {
 	it('builds the availability and execute paths', () => {
 		const ctx = { register: 'meldingen', schema: 'request', id: 'a b' }
-		expect(handoffsPath(ctx)).toBe('/apps/openregister/api/objects/meldingen/request/a%20b/handoffs')
-		expect(handoffsPath(ctx, 'request-to-case')).toBe('/apps/openregister/api/objects/meldingen/request/a%20b/handoffs/request-to-case')
+		expect(handoffsPath(ctx)).toBe(
+			'/apps/openregister/api/objects/meldingen/request/a%20b/handoffs',
+		)
+		expect(handoffsPath(ctx, 'request-to-case')).toBe(
+			'/apps/openregister/api/objects/meldingen/request/a%20b/handoffs/request-to-case',
+		)
 	})
 
 	it('names a kind by its fragment or last path part', () => {
@@ -23,26 +27,81 @@ describe('objectHandoffs', () => {
 	})
 
 	it('offers available handoffs with their provider', () => {
-		expect(offeredHandoffs([
-			{ id: 'to-case', state: 'available', targetSemanticType: 'ns#Case', provider: { schema: 'case', title: 'Zaak' } },
-		])).toEqual([{ id: 'to-case', state: 'available', kind: 'Case', provider: 'Zaak', disabled: false }])
+		expect(
+			offeredHandoffs([
+				{
+					id: 'to-case',
+					state: 'available',
+					targetSemanticType: 'ns#Case',
+					provider: { schema: 'case', title: 'Zaak' },
+				},
+			]),
+		).toEqual([
+			{
+				id: 'to-case',
+				state: 'available',
+				kind: 'Case',
+				provider: 'Zaak',
+				disabled: false,
+			},
+		])
 	})
 
 	it('hides an unavailable handoff in hide mode and explains it in queue mode', () => {
 		const offered = offeredHandoffs([
-			{ id: 'hidden', state: 'unavailable', whenUnavailable: 'hide', targetSemanticType: 'ns#Case' },
-			{ id: 'waits', state: 'unavailable', whenUnavailable: 'queue', targetSemanticType: 'ns#Order' },
+			{
+				id: 'hidden',
+				state: 'unavailable',
+				whenUnavailable: 'hide',
+				targetSemanticType: 'ns#Case',
+			},
+			{
+				id: 'waits',
+				state: 'unavailable',
+				whenUnavailable: 'queue',
+				targetSemanticType: 'ns#Order',
+			},
 		])
-		expect(offered).toEqual([{ id: 'waits', state: 'unavailable', kind: 'Order', provider: '', disabled: false }])
+		expect(offered).toEqual([
+			{
+				id: 'waits',
+				state: 'unavailable',
+				kind: 'Order',
+				provider: '',
+				disabled: false,
+			},
+		])
 	})
 
 	it('shows a parked handoff as a disabled entry', () => {
-		expect(offeredHandoffs([{ id: 'p', state: 'queued', whenUnavailable: 'queue', targetSemanticType: 'ns#Order' }]))
-			.toEqual([{ id: 'p', state: 'queued', kind: 'Order', provider: '', disabled: true }])
+		expect(
+			offeredHandoffs([
+				{
+					id: 'p',
+					state: 'queued',
+					whenUnavailable: 'queue',
+					targetSemanticType: 'ns#Order',
+				},
+			]),
+		).toEqual([
+			{
+				id: 'p',
+				state: 'queued',
+				kind: 'Order',
+				provider: '',
+				disabled: true,
+			},
+		])
 	})
 
 	it('reads nothing from a malformed answer', () => {
 		expect(offeredHandoffs(null)).toEqual([])
-		expect(offeredHandoffs([null, { state: 'available' }, { id: '', state: 'available' }])).toEqual([])
+		expect(
+			offeredHandoffs([
+				null,
+				{ state: 'available' },
+				{ id: '', state: 'available' },
+			]),
+		).toEqual([])
 	})
 })

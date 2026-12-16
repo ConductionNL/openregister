@@ -57,25 +57,37 @@ test.describe('the CSV import template and property visibility', () => {
 		expect(schema.ok(), await schema.text()).toBeTruthy()
 		schemaId = (await schema.json()).id
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Visibility ${RUN}`, slug: `vis-reg-${RUN}`, schemas: [schemaId] },
+			data: {
+				title: `Visibility ${RUN}`,
+				slug: `vis-reg-${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = (await register.json()).id
 	})
 
 	test.afterAll(async () => {
-		if (registerId !== null) await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
-		if (schemaId !== null) await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
+		if (registerId !== null)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
+		if (schemaId !== null)
+			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		await admin.dispose()
 	})
 
 	test('a property with visible: false is not a template column, the visible ones are', async () => {
-		const answer = await admin.get(`${API}/registers/${registerId}/schemas/${schemaId}/import-template?format=csv`)
+		const answer = await admin.get(
+			`${API}/registers/${registerId}/schemas/${schemaId}/import-template?format=csv`,
+		)
 		expect(answer.status(), await answer.text()).toBe(200)
 
 		const header = (await answer.text()).replace(/^﻿/, '').split('\n')[0]
 		const columns = header.split(',').map((cell) => cell.replace(/^"|"$/g, ''))
-		expect(columns, 'the visible properties are listed').toEqual(expect.arrayContaining(['id', 'titel', 'status']))
+		expect(columns, 'the visible properties are listed').toEqual(
+			expect.arrayContaining(['id', 'titel', 'status']),
+		)
 		expect(columns, 'the visible: false property is not').not.toContain('geheim')
 		// Current behaviour, at odds with the spec (see the header): the hideOnCollection column is dropped as well.
 		expect(columns).not.toContain('interne_notitie')

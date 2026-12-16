@@ -31,7 +31,11 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const FACTUREN = `Facturen ${RUN}`
 const PERSONEN = `Personen ${RUN}`
 
-interface Fixture { registerId: string, schemaId: string, uuid: string }
+interface Fixture {
+	registerId: string
+	schemaId: string
+	uuid: string
+}
 
 let api: APIRequestContext
 const invoice: Fixture = { registerId: '', schemaId: '', uuid: '' }
@@ -43,10 +47,17 @@ const person: Fixture = { registerId: '', schemaId: '', uuid: '' }
  * @param page The page.
  */
 async function clearDialogs(page: Page): Promise<void> {
-	for (const selector of ['[data-testid-modal="cn-support-dialog"]', '[data-testid-modal="cn-wizard-dialog"]']) {
+	for (const selector of [
+		'[data-testid-modal="cn-support-dialog"]',
+		'[data-testid-modal="cn-wizard-dialog"]',
+	]) {
 		const dialog = page.locator(selector)
 		if (await dialog.isVisible().catch(() => false)) {
-			await dialog.getByRole('button', { name: /Close|Cancel|Skip/ }).first().click().catch(() => page.keyboard.press('Escape'))
+			await dialog
+				.getByRole('button', { name: /Close|Cancel|Skip/ })
+				.first()
+				.click()
+				.catch(() => page.keyboard.press('Escape'))
 		}
 	}
 }
@@ -95,14 +106,26 @@ async function openTable(page: Page, title: string): Promise<void> {
  * @param calculations The schema's materialised calculations.
  * @param into         Where the ids are kept.
  */
-async function seed(title: string, properties: Record<string, unknown>, calculations: Record<string, unknown>, into: Fixture): Promise<void> {
+async function seed(
+	title: string,
+	properties: Record<string, unknown>,
+	calculations: Record<string, unknown>,
+	into: Fixture,
+): Promise<void> {
 	const slug = title.toLowerCase().replace(/\s+/g, '-')
 	const schema = await api.post(`${API}/schemas`, {
-		data: { title, slug, properties, configuration: { 'x-openregister-calculations': calculations } },
+		data: {
+			title,
+			slug,
+			properties,
+			configuration: { 'x-openregister-calculations': calculations },
+		},
 	})
 	expect(schema.status(), await schema.text()).toBe(201)
 	into.schemaId = String((await schema.json()).id)
-	const register = await api.post(`${API}/registers`, { data: { title, slug, schemas: [Number(into.schemaId)] } })
+	const register = await api.post(`${API}/registers`, {
+		data: { title, slug, schemas: [Number(into.schemaId)] },
+	})
 	expect(register.status(), await register.text()).toBe(201)
 	into.registerId = String((await register.json()).id)
 }
@@ -113,8 +136,14 @@ async function seed(title: string, properties: Record<string, unknown>, calculat
  * @param fixture The fixture.
  * @param data    The record's values.
  */
-async function create(fixture: Fixture, data: Record<string, unknown>): Promise<void> {
-	const created = await api.post(`${API}/objects/${fixture.registerId}/${fixture.schemaId}`, { data })
+async function create(
+	fixture: Fixture,
+	data: Record<string, unknown>,
+): Promise<void> {
+	const created = await api.post(
+		`${API}/objects/${fixture.registerId}/${fixture.schemaId}`,
+		{ data },
+	)
 	expect(created.status(), await created.text()).toBe(201)
 	const body = await created.json()
 	fixture.uuid = String(body['@self']?.id ?? body.id)
@@ -128,7 +157,9 @@ async function create(fixture: Fixture, data: Record<string, unknown>): Promise<
  * @return The record.
  */
 async function stored(fixture: Fixture): Promise<Record<string, any>> {
-	const response = await api.get(`${API}/objects/${fixture.registerId}/${fixture.schemaId}/${fixture.uuid}`)
+	const response = await api.get(
+		`${API}/objects/${fixture.registerId}/${fixture.schemaId}/${fixture.uuid}`,
+	)
 	return response.json()
 }
 
@@ -139,7 +170,9 @@ async function stored(fixture: Fixture): Promise<Record<string, any>> {
  */
 async function remove(fixture: Fixture): Promise<void> {
 	if (fixture.uuid) {
-		await api.delete(`${API}/objects/${fixture.registerId}/${fixture.schemaId}/${fixture.uuid}`)
+		await api.delete(
+			`${API}/objects/${fixture.registerId}/${fixture.schemaId}/${fixture.uuid}`,
+		)
 	}
 	if (fixture.registerId) {
 		await api.delete(`${API}/registers/${fixture.registerId}`)
@@ -175,8 +208,20 @@ test.describe('computed values built from several fields, in the tables page', (
 				totaal: { type: 'number' },
 			},
 			{
-				subtotaal: { type: 'number', materialise: true, expression: { '*': [{ prop: 'aantal' }, { prop: 'prijs_per_stuk' }] } },
-				totaal: { type: 'number', materialise: true, expression: { '-': [{ prop: 'subtotaal' }, { prop: 'korting' }] } },
+				subtotaal: {
+					type: 'number',
+					materialise: true,
+					expression: {
+						'*': [{ prop: 'aantal' }, { prop: 'prijs_per_stuk' }],
+					},
+				},
+				totaal: {
+					type: 'number',
+					materialise: true,
+					expression: {
+						'-': [{ prop: 'subtotaal' }, { prop: 'korting' }],
+					},
+				},
 			},
 			invoice,
 		)
@@ -184,8 +229,24 @@ test.describe('computed values built from several fields, in the tables page', (
 
 		await seed(
 			PERSONEN,
-			{ voornaam: { type: 'string' }, achternaam: { type: 'string' }, volledigeNaam: { type: 'string' } },
-			{ volledigeNaam: { type: 'string', materialise: true, expression: { concat: [{ prop: 'voornaam' }, { lit: ' ' }, { prop: 'achternaam' }] } } },
+			{
+				voornaam: { type: 'string' },
+				achternaam: { type: 'string' },
+				volledigeNaam: { type: 'string' },
+			},
+			{
+				volledigeNaam: {
+					type: 'string',
+					materialise: true,
+					expression: {
+						concat: [
+							{ prop: 'voornaam' },
+							{ lit: ' ' },
+							{ prop: 'achternaam' },
+						],
+					},
+				},
+			},
 			person,
 		)
 		await create(person, { voornaam: 'Jan', achternaam: 'de Vries' })
@@ -197,10 +258,17 @@ test.describe('computed values built from several fields, in the tables page', (
 		await api.dispose()
 	})
 
-	test('a total built from three fields, through a subtotal that is itself computed, shows in the table', async ({ page }) => {
+	test('a total built from three fields, through a subtotal that is itself computed, shows in the table', async ({
+		page,
+	}) => {
 		const record = await stored(invoice)
-		expect(Number(record.subtotaal), 'the subtotal is aantal times price').toBe(500)
-		expect(Number(record.totaal), 'the total is the subtotal less the discount').toBe(450)
+		expect(Number(record.subtotaal), 'the subtotal is aantal times price').toBe(
+			500,
+		)
+		expect(
+			Number(record.totaal),
+			'the total is the subtotal less the discount',
+		).toBe(450)
 
 		await openTable(page, FACTUREN)
 		const row = page.locator('table tbody tr').first()
@@ -208,7 +276,9 @@ test.describe('computed values built from several fields, in the tables page', (
 		await expect(row).toContainText('450')
 	})
 
-	test('changing a source field in the edit dialog recomputes the value the table shows', async ({ page }) => {
+	test('changing a source field in the edit dialog recomputes the value the table shows', async ({
+		page,
+	}) => {
 		expect((await stored(person)).volledigeNaam).toBe('Jan de Vries')
 
 		await openTable(page, PERSONEN)
@@ -218,7 +288,15 @@ test.describe('computed values built from several fields, in the tables page', (
 		await row.locator('button').last().click()
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
 		const dialog = page.getByRole('dialog').last()
-		const field = dialog.getByRole('textbox', { name: 'achternaam' }).or(dialog.locator('input[type=text]').filter({ hasNot: page.locator('[disabled]') }).nth(1)).first()
+		const field = dialog
+			.getByRole('textbox', { name: 'achternaam' })
+			.or(
+				dialog
+					.locator('input[type=text]')
+					.filter({ hasNot: page.locator('[disabled]') })
+					.nth(1),
+			)
+			.first()
 		// A busy single-file database answers "Please try again": a person presses Save again.
 		await expect(async () => {
 			if (!(await field.isVisible())) {
@@ -226,10 +304,17 @@ test.describe('computed values built from several fields, in the tables page', (
 			}
 			await field.fill('van Dijk')
 			await dialog.getByRole('button', { name: 'Save' }).click()
-			expect((await stored(person)).volledigeNaam, 'the stored name follows the new last name').toBe('Jan van Dijk')
+			expect(
+				(await stored(person)).volledigeNaam,
+				'the stored name follows the new last name',
+			).toBe('Jan van Dijk')
 		}).toPass({ timeout: 30_000, intervals: [1500] })
 		await clearDialogs(page)
-		await expect(page.locator('table tbody tr').first()).toContainText('Jan van Dijk')
-		await expect(page.locator('table tbody tr').first()).not.toContainText('de Vries')
+		await expect(page.locator('table tbody tr').first()).toContainText(
+			'Jan van Dijk',
+		)
+		await expect(page.locator('table tbody tr').first()).not.toContainText(
+			'de Vries',
+		)
 	})
 })

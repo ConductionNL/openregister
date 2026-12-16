@@ -51,7 +51,11 @@ test.describe('the header checkbox of an admin index', () => {
 		})
 		for (const title of titles) {
 			const res = await admin.post(`${API}/sources`, {
-				data: { title, type: 'json', location: 'http://example.invalid/selall' },
+				data: {
+					title,
+					type: 'json',
+					location: 'http://example.invalid/selall',
+				},
 			})
 			expect(res.status(), await res.text()).toBeLessThan(300)
 			sourceIds.push(String((await res.json()).id))
@@ -65,32 +69,46 @@ test.describe('the header checkbox of an admin index', () => {
 		await admin.dispose()
 	})
 
-	test('ticking selects every row, unticking clears them, and one row can leave a full selection', async ({ page }) => {
+	test('ticking selects every row, unticking clears them, and one row can leave a full selection', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/sources`, { waitUntil: 'domcontentloaded' })
 		await page.getByRole('button', { name: 'Table' }).click()
 		const rows = page.locator('table tbody tr')
-		await expect(rows.filter({ hasText: titles[0] })).toBeVisible({ timeout: 30_000 })
+		await expect(rows.filter({ hasText: titles[0] })).toBeVisible({
+			timeout: 30_000,
+		})
 		const rowBoxes = page.locator('table tbody tr input[type="checkbox"]')
 		const headerBox = page.locator('table thead input[type="checkbox"]').first()
 		const total = await rowBoxes.count()
 		expect(total).toBeGreaterThanOrEqual(3)
 
 		// Nothing is selected to begin with, so the change below is the test's own.
-		await expect(page.locator('table tbody tr input[type="checkbox"]:checked')).toHaveCount(0)
+		await expect(
+			page.locator('table tbody tr input[type="checkbox"]:checked'),
+		).toHaveCount(0)
 
 		// Selecting all ticks every row on the page.
 		await headerBox.check({ force: true })
-		await expect(page.locator('table tbody tr input[type="checkbox"]:checked')).toHaveCount(total)
+		await expect(
+			page.locator('table tbody tr input[type="checkbox"]:checked'),
+		).toHaveCount(total)
 
 		// One row leaves the selection; the other rows stay.
-		const mine = rows.filter({ hasText: titles[1] }).locator('input[type="checkbox"]')
+		const mine = rows
+			.filter({ hasText: titles[1] })
+			.locator('input[type="checkbox"]')
 		await mine.uncheck({ force: true })
 		await expect(mine).not.toBeChecked()
-		await expect(page.locator('table tbody tr input[type="checkbox"]:checked')).toHaveCount(total - 1)
+		await expect(
+			page.locator('table tbody tr input[type="checkbox"]:checked'),
+		).toHaveCount(total - 1)
 
 		// Clearing the header empties the selection.
 		await headerBox.check({ force: true })
 		await headerBox.uncheck({ force: true })
-		await expect(page.locator('table tbody tr input[type="checkbox"]:checked')).toHaveCount(0)
+		await expect(
+			page.locator('table tbody tr input[type="checkbox"]:checked'),
+		).toHaveCount(0)
 	})
 })

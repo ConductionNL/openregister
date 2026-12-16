@@ -29,13 +29,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectSource;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExternalDatabaseFailureInterface;
 use RuntimeException;
 use Throwable;
 
 /**
  * Sanitized, status-carrying write failure against an external database.
  */
-class DbalWriteException extends RuntimeException {
+class DbalWriteException extends RuntimeException implements ExternalDatabaseFailureInterface {
 
 	/**
 	 * The HTTP status this failure should surface as.
@@ -68,6 +69,17 @@ class DbalWriteException extends RuntimeException {
 	public function getStatusCode(): int {
 		return $this->statusCode;
 	}//end getStatusCode()
+
+	/**
+	 * What failed against the external database.
+	 *
+	 * @return string Always `write`.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function operation(): string {
+		return 'write';
+	}//end operation()
 
 	/**
 	 * Translate a driver SQLSTATE into a sanitized write exception.
