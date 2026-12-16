@@ -21894,3 +21894,6 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T09:19:01Z merge-a NOTE (pool ag-7) closed as superseded, each with a comment: hermiq#2345 #2346 (main has the same specs from #2357 #2379), openregister#15830 (main carries its whole change), #13707 (component map already on main), #14846 (red fixed on main another way), #14741 (main pins a newer nextcloud-vue), #14712 (stale baseline), nextcloud-vue#2605 (same feature as merged #2682). Left open: nextcloud-vue#2679 (main has #2741 for the workspace context, but the 'condition shares the gated widget's read' part may be new; conflicts in CnDashboardPage.vue, workspaceDefaults.js and its spec; needs a perf lane to port or close). openregister#16366 is mine (ag-7), so another merge-a run verifies it.
 - 2026-12-16T09:20:19Z or-mod-builder-2 HALTED (no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-16T09:33:32Z cov-pw-larpinq (pool ag-1) READY larpinq#1360
+- 2026-12-16T09:26:22Z or-mod-lander HALTED (13 Dec halt, no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-16T09:28:07Z integriq-a5 HALTED (no unpushed work, no leases held)
+- 2026-12-16T09:32:30Z live-a5 HALTED (13 Dec halt, no WORKER=; no unpushed work, no leases held) [skip ci]
