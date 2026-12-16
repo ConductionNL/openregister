@@ -18,3 +18,5 @@ TASK (coordinator, 16 Dec 01:40 CET, from the full sweep of the conduction demo 
 4. The Tickets tab's count badge still sits UNDER the label ("Tickets" pushed up, the badge below): one row, badge beside the label, on the baseline of the other tabs (round 4 item 6 is not fixed on screen).
 5. "Deze maand" shows "Reactietijd —" and "Tevredenheid —" although the demo has tickets with first responses and survey answers: check the sources (firstResponseAt, satisfaction) in the conduction example set and the counts config; seed what is missing.
 6. mijn-commonground has a menu tab "Uw gegevens": "je".
+
+ROUND 2 MEASURED (coordinator, 16 Dec 04:10 CET, laptop sweep on main of 16 Dec 03:30 incl. portaliq#4641, thematiq#3490): portal colour-contrast 357 -> 44 (mijn-conduction) and 254 -> 96 (mijn-commonground); aria-meter-name and label-content-name-mismatch 0. Left, all DARK only: mijn-conduction: .utrecht-data-list__item-key.pq-description-list__key (24 nodes: the fact-list keys on the detail cards keep a light-mode muted colour), .pq-contribution-page__tab-count (4). Fix those in the site tokens, measure, PR.
