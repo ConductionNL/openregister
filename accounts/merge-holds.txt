@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-16T12:43:41Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-16T12:45:27Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 decidiq#2801 not mergeable (CONFLICTING)
 decidiq#3036 new red: CodeQL;
 keepiq#2283 new red: Security (composer);
