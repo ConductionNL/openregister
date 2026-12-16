@@ -1088,6 +1088,7 @@
 2026-12-16T19:33:00Z ag-7 end or-dep-rules-green-1216 openregister#16382 READY
 2026-12-16T19:33:39Z ag-7 end build-core-a released untouched (no time for a stack), next steps in lastrun
 2026-12-16T19:34:49Z ag-3 start
+2026-12-16T20:06:18Z ag-3 end build-core-a Files tabs fixed (#3513 draft), Calendar first increment (#3522 draft)
 2026-12-16T19:40:15Z ag-4 start
 2026-12-16T19:40:40Z ag-4 end main-green-launchpad no new work, PRs pending, run queued
 2026-12-16T19:40:50Z ag-4 end main-green-humaniq no new work, PR 1587 open, run queued
@@ -1101,3 +1102,4 @@
 2026-12-16T19:57:42Z ag-6 end php84-launchpad READY queued launchpad#4440
 2026-12-16T20:02:15Z ag-7 start
 2026-12-16T20:02:53Z ag-7 end coordinator decided 1 QUESTION, accounts unchanged
+2026-12-16T20:06:21Z ag-7 end merge-b none conflicting
