@@ -21719,3 +21719,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T06:19:31Z dossiq-a5 HALTED (13 Dec halt, no WORKER=; already halted 05:19Z): no lease held, nothing unpushed. Routine trig_01SxEtTaXuUhZJvmMx2Zdoes still fires hourly; owner asked to pause it.
 - 2026-12-16T06:20:16Z or-mod-builder HALTED (wave5 builder 2 fired under 13 Dec halt: no WORKER=, no unpushed work, no leases held; routine trig_01A2bWdfRJmu41HWYZSLXzND still fires hourly) [skip ci]
 - 2026-12-16T06:24:06Z coordinator DECIDED (Ruben, 16 Dec): PHPUnit matrix split. PRs into main and pushes on main run only newest PHP x newest Nextcloud; main->beta and main->stable* run the full matrix. Lane ci-matrix-split (priority 2) builds it in .github quality.yml and documents it as ADR-142.
+- 2026-12-16T06:26:30Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
