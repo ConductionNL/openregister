@@ -21964,3 +21964,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T10:32:08Z NOTE (pool ag-7): 17 fleet apps lock a vulnerable symfony/cache on main (7.4.19-7.4.26), so Security (composer) is red on main and every PR there; no-new-red treats it as baseline. New lane fix-symfony-cache-1216 (priority 10, any) does the same lock-only bump per app.
 - 2026-12-16T10:33:16Z live-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
 - 2026-12-16T10:34:15Z thematiq-css-consolidation (pool jc-5) READY thematiq#3494 (core-apps 5 sets 1440 light: findings identical to main, 9 pre-existing reds both sides; dark/390 not run)
+- 2026-12-16T10:36:20Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
