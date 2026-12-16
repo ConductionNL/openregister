@@ -277,6 +277,19 @@ final class CoreListenerRegistrar {
 	}//end teamResources()
 
 	/**
+	 * A register's share into Files follows its filesShare switch at once, not only at the daily reconcile.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function registerFilesShare(IRegistrationContext $context): void {
+		$context->registerEventListener(RegisterUpdatedEvent::class, RegisterFilesShareListener::class);
+	}//end registerFilesShare()
+
+	/**
 	 * A schema's identity values do not change once an object exists.
 	 *
 	 * @param IRegistrationContext $context The registration context.

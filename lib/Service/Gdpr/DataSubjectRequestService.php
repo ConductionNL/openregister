@@ -130,6 +130,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function findSubjectData(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array {
 		return $this->serialiseHits(hits: $this->findSubjectObjects(query: $query, rbac: $rbac, multitenancy: $multitenancy));
 	}//end findSubjectData()
@@ -192,16 +193,18 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	}//end findSubjectObjects()
 
 	/**
-	 * Both discovery sources, merged per object.
+	 * Every discovery source, merged per object.
 	 *
 	 * The entity index finds what the detector recognised in text; the
-	 * declared-field index finds what a schema says is the subject's id. An
-	 * object found by both carries both reasons. The objects are still loaded
-	 * scoped afterwards, so neither source widens what the caller may read.
+	 * declared-field index finds what a schema says is the subject's id; the
+	 * draft pass finds the subject in the text of drafts, which the detector
+	 * never saw. An object found by several carries every reason. The objects
+	 * are still loaded scoped afterwards, so no source widens what the caller
+	 * may read.
 	 *
 	 * @param SubjectQuery $query        The trimmed subject, optional type and match mode.
-	 * @param bool         $rbac         Apply RBAC to the declared-field search.
-	 * @param bool         $multitenancy Apply tenant scoping to the declared-field search.
+	 * @param bool         $rbac         Apply RBAC to the declared-field and draft searches.
+	 * @param bool         $multitenancy Apply tenant scoping to the declared-field and draft searches.
 	 *
 	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: array, subjectFields: array}>
 	 *
@@ -215,17 +218,21 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 			$merged[$key] = $entry + ['subjectFields' => []];
 		}
 
-		if ($this->records->declaredFields === null) {
-			return $merged;
-		}
-
-		foreach ($this->records->declaredFields->discover(query: $query, rbac: $rbac, multitenancy: $multitenancy) as $key => $entry) {
+		$declared = $this->records->declaredFields?->discover(query: $query, rbac: $rbac, multitenancy: $multitenancy) ?? [];
+		foreach ($declared as $key => $entry) {
 			if (isset($merged[$key]) === true) {
 				$merged[$key]['subjectFields'] = $entry['subjectFields'];
 				continue;
 			}
 
 			$merged[$key] = $entry + ['gdprEntities' => []];
+		}
+
+		// Drafts: the detector never saw their text (openregister#4708).
+		$drafts = $this->records->draftText?->discover(query: $query, rbac: $rbac, multitenancy: $multitenancy) ?? [];
+		foreach ($drafts as $key => $entry) {
+			$merged[$key] ??= ['object_id' => $entry['object_id'], 'object_uuid' => $entry['object_uuid'], 'gdprEntities' => [], 'subjectFields' => []];
+			$merged[$key]['gdprEntities'] = array_merge($merged[$key]['gdprEntities'], $entry['gdprEntities']);
 		}
 
 		return $merged;
@@ -268,6 +275,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array{subject: string, type: string|null, generatedAt: string, objectCount: int, objects: array}
 	 */
+	#[\Override]
 	public function assembleAccessExport(string $subjectId, ?string $type = null): array {
 		$envelopes = $this->findSubjectData(query: new SubjectQuery(subjectId: $subjectId, type: $type));
 
@@ -293,13 +301,14 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array<string, mixed>|null Updated object envelope, or null on miss/refusal.
 	 */
+	#[\Override]
 	public function rectify(string $objectIdentifier, array $changes): ?array {
 		$object = $this->records->loader->loadByIdentifier(identifier: $objectIdentifier);
 		if ($object === null || $this->refusesRectify(object: $object, identifier: $objectIdentifier) === true) {
 			return null;
 		}
 
-		$current = ($object->getObject() ?? []);
+		$current = $object->getObject();
 		$object->setObject(array_merge($current, $changes));
 		$this->records->writer->attribute(object: $object);
 
@@ -333,6 +342,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-erasure-honours-legal-hold-and-is-mode-parameterised
 	 */
+	#[\Override]
 	public function erase(ErasureRequest $request): array {
 		$eraseMode = $this->normaliseEraseMode(eraseMode: $request->eraseMode);
 		$subjectId = trim($request->subjectId);
@@ -370,6 +380,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array<string, mixed>|null Updated object envelope, or null on miss.
 	 */
+	#[\Override]
 	public function setRestriction(string $objectIdentifier, ProcessingFlag $flag): ?array {
 		return $this->setMarker(
 			objectIdentifier: $objectIdentifier,
@@ -386,6 +397,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array<string, mixed>|null Updated object envelope, or null on miss.
 	 */
+	#[\Override]
 	public function setObjection(string $objectIdentifier, ProcessingFlag $flag): ?array {
 		return $this->setMarker(
 			objectIdentifier: $objectIdentifier,
@@ -591,7 +603,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 		}
 
 		$needles = array_values(array_unique($needles));
-		$payload = ($object->getObject() ?? []);
+		$payload = $object->getObject();
 		$object->setObject($this->scrub(data: $payload, needles: $needles));
 
 	}//end pseudonymise()
@@ -653,7 +665,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 			return null;
 		}
 
-		$payload = ($object->getObject() ?? []);
+		$payload = $object->getObject();
 		$payload[self::MARKER_KEYS[$marker->op]] = $this->marker(marker: $marker);
 		$object->setObject($payload);
 		$this->records->writer->attribute(object: $object);

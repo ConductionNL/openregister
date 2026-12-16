@@ -201,6 +201,7 @@ class BpmnMappingReport implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'summary' => $this->summary(),

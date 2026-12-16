@@ -21,15 +21,30 @@ jest.mock('../../store/store.js', () => ({
 		setObjectItem: jest.fn(),
 	},
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
-	registerStore: { registerItem: null, setRegisterItem: jest.fn(), getRegister: jest.fn() },
-	schemaStore: { schemaItem: null, schemaList: [], setSchemaItem: jest.fn(), getSchema: jest.fn() },
+	registerStore: {
+		registerItem: null,
+		setRegisterItem: jest.fn(),
+		getRegister: jest.fn(),
+	},
+	schemaStore: {
+		schemaItem: null,
+		schemaList: [],
+		setSchemaItem: jest.fn(),
+		getSchema: jest.fn(),
+	},
 	dashboardStore: {},
 	organisationStore: {},
 }))
-jest.mock('@codemirror/lang-json', () => ({ json: jest.fn(), jsonParseLinter: jest.fn() }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: jest.fn(),
+	jsonParseLinter: jest.fn(),
+}))
 jest.mock('@nextcloud/dialogs', () => ({ showWarning: jest.fn() }))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-codemirror6', () => ({}))
 jest.mock('vue-material-design-icons/Alert.vue', () => ({}))
 jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({}))
@@ -56,7 +71,9 @@ jest.mock('../../components/object-relations/EmailsTab.vue', () => ({}))
 jest.mock('../../components/object-relations/EventsTab.vue', () => ({}))
 jest.mock('../../components/object-relations/RelationsTab.vue', () => ({}))
 
-const { objectStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { objectStore, registerStore, schemaStore } = jest.requireMock(
+	'../../store/store.js',
+)
 const { computed, methods } = ViewObject
 
 /**
@@ -69,14 +86,23 @@ function modal(state = {}) {
 	const vm = { formData: {}, jsonData: '' }
 	for (const [name, fn] of Object.entries(computed)) {
 		if (!(name in state)) {
-			Object.defineProperty(vm, name, { get: () => fn.call(vm), configurable: true, enumerable: true })
+			Object.defineProperty(vm, name, {
+				get: () => fn.call(vm),
+				configurable: true,
+				enumerable: true,
+			})
 		}
 	}
 	for (const [name, fn] of Object.entries(methods)) {
 		if (typeof fn === 'function' && !(name in state)) vm[name] = fn.bind(vm)
 	}
 	for (const [key, value] of Object.entries(state)) {
-		Object.defineProperty(vm, key, { value, writable: true, configurable: true, enumerable: true })
+		Object.defineProperty(vm, key, {
+			value,
+			writable: true,
+			configurable: true,
+			enumerable: true,
+		})
 	}
 	return vm
 }
@@ -107,7 +133,9 @@ beforeEach(() => {
 
 describe('ViewObject fetchObjectFiles', () => {
 	it('registers the type of embedded references and fetches the files', () => {
-		modal().fetchObjectFiles({ '@self': { id: 'o-1', register: { id: 3 }, schema: { id: 7 } } })
+		modal().fetchObjectFiles({
+			'@self': { id: 'o-1', register: { id: 3 }, schema: { id: 7 } },
+		})
 		expect(objectStore.registerObjectType).toHaveBeenCalledWith('3-7', 7, 3)
 		expect(objectStore.fetchFiles).toHaveBeenCalledWith('3-7', 'o-1')
 	})
@@ -148,7 +176,10 @@ describe('ViewObject form seeding', () => {
 			currentRegister: { id: 3 },
 			currentSchema: {
 				id: 7,
-				properties: { title: { type: 'string', default: 'Untitled' }, count: { type: 'number', default: 2 } },
+				properties: {
+					title: { type: 'string', default: 'Untitled' },
+					count: { type: 'number', default: 2 },
+				},
 			},
 		})
 		vm.initializeData()
@@ -162,14 +193,25 @@ describe('ViewObject form seeding', () => {
 	})
 
 	it('uses empty register and schema ids without a scope', () => {
-		const data = modal({ currentRegister: null, currentSchema: null }).blankObjectData()
-		expect(data).toEqual({ '@self': { ...BLANK_SELF, register: '', schema: '' } })
+		const data = modal({
+			currentRegister: null,
+			currentSchema: null,
+		}).blankObjectData()
+		expect(data).toEqual({
+			'@self': { ...BLANK_SELF, register: '', schema: '' },
+		})
 	})
 
 	it('starts a record from a template, its values over the blank ones', () => {
 		const vm = modal({
 			currentRegister: { id: 3 },
-			currentSchema: { id: 7, properties: { title: { type: 'string', default: 'x' }, kind: { type: 'string', default: 'a' } } },
+			currentSchema: {
+				id: 7,
+				properties: {
+					title: { type: 'string', default: 'x' },
+					kind: { type: 'string', default: 'a' },
+				},
+			},
 		})
 		vm.applyRecordTemplate({ values: { kind: 'b', extra: 1 } })
 		expect(vm.formData).toEqual({
@@ -181,21 +223,36 @@ describe('ViewObject form seeding', () => {
 	})
 
 	it('keeps the blank record when a template has no values', () => {
-		const vm = modal({ currentRegister: { id: 3 }, currentSchema: { id: 7, properties: { title: { type: 'string', default: 'x' } } } })
+		const vm = modal({
+			currentRegister: { id: 3 },
+			currentSchema: {
+				id: 7,
+				properties: { title: { type: 'string', default: 'x' } },
+			},
+		})
 		vm.applyRecordTemplate({ values: null })
-		expect(vm.formData).toEqual({ '@self': { ...BLANK_SELF, register: 3, schema: 7 }, title: 'x' })
+		expect(vm.formData).toEqual({
+			'@self': { ...BLANK_SELF, register: 3, schema: 7 },
+			title: 'x',
+		})
 	})
 })
 
 describe('ViewObject register and schema references', () => {
 	it('reads a plain register id and an embedded schema', () => {
 		objectStore.objectItem = { '@self': { register: 'r-1', schema: { id: 9 } } }
-		expect(modal()._getRegisterSchemaIds()).toEqual({ registerId: 'r-1', schemaId: 9 })
+		expect(modal()._getRegisterSchemaIds()).toEqual({
+			registerId: 'r-1',
+			schemaId: 9,
+		})
 	})
 
 	it('keeps null references as they are', () => {
 		objectStore.objectItem = { '@self': { register: null, schema: null } }
-		expect(modal()._getRegisterSchemaIds()).toEqual({ registerId: null, schemaId: null })
+		expect(modal()._getRegisterSchemaIds()).toEqual({
+			registerId: null,
+			schemaId: null,
+		})
 	})
 
 	it('confirms an explicitly chosen register and schema over the first options', () => {

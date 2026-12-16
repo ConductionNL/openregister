@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
  * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class ListenerOrderTest extends TestCase {
 
 	/**

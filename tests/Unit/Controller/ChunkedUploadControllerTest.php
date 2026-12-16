@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\ChunkedUploadController;
@@ -22,7 +23,9 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\UploadSession;
 use OCA\OpenRegister\Db\UploadSessionMapper;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
+use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices;
 use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices;
 use OCA\OpenRegister\Files\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -31,7 +34,7 @@ use OCA\OpenRegister\Service\FileReaderInterface;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Service\Object\FileWriteGuardInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\AppData\IAppDataFactory;
@@ -45,7 +48,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Controller\ChunkedUploadController
- * @uses   \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileActionRefusal
  * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
  * @uses   \OCA\OpenRegister\Files\Service\File\FileVerbCheck
@@ -61,6 +64,14 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
+ * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
+ * @uses   \OCA\OpenRegister\Service\File\UploadCaller
+ * @uses   \OCA\OpenRegister\Service\File\UploadPart
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices
+ * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ChunkedUploadControllerTest extends TestCase {
 
@@ -84,6 +95,13 @@ class ChunkedUploadControllerTest extends TestCase {
 	 * @var string
 	 */
 	private string $user = 'user-a';
+
+	/**
+	 * Whether there is a session.
+	 *
+	 * @var bool
+	 */
+	private bool $signedIn = true;
 
 	/**
 	 * The sessions table.
@@ -131,7 +149,7 @@ class ChunkedUploadControllerTest extends TestCase {
 		$objects->method('find')->willReturnCallback(fn () => ($this->mayRead === true ? $object : null));
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn(new Schema());
-		$permissions = $this->createMock(PermissionHandlerInterface::class);
+		$permissions = $this->createMock(ObjectAccessInterface::class);
 		$permissions->method('hasPermission')->willReturnCallback(
 			fn (PermissionAsk $ask): bool => ($ask->action === 'update' && $this->mayUpdate === true)
 		);
@@ -139,7 +157,7 @@ class ChunkedUploadControllerTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturnCallback(fn (): string => $this->user);
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturnCallback(fn (): ?IUser => ($this->signedIn === true ? $user : null));
 
 		$clock = $this->createMock(ITimeFactory::class);
 		$clock->method('now')->willReturn(new DateTimeImmutable('2026-11-14T12:00:00+00:00'));
@@ -151,19 +169,21 @@ class ChunkedUploadControllerTest extends TestCase {
 			request: $request,
 			services: new ChunkedUploadControllerServices(
 				uploads: new ChunkedUploadService(
-					sessions: $this->sessions,
-					appDataFactory: $this->appData,
-					settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
-					files: $this->createMock(FileWriterInterface::class),
-					clock: $clock,
-					logger: new NullLogger(),
-					malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
+					storage: new \OCA\OpenRegister\Service\File\ChunkedUploadStorage(
+						sessions: $this->sessions,
+						appDataFactory: $this->appData,
+						settings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
+						clock: $clock
+					),
+					output: new \OCA\OpenRegister\Service\File\ChunkedUploadOutput(files: $this->createMock(FileWriterInterface::class), malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()),
+					logger: new NullLogger()
 				),
-				access: new ObjectFileAccess(objectService: $objects, permissionHandler: $permissions, schemaMapper: $schemas),
-				writeGuard: $this->writeGuard,
-				userSession: $session,
-				fileReader: $this->createMock(FileReaderInterface::class),
-				body: $body,
+				guards: new ChunkedUploadAccessServices(
+					access: new ObjectFileAccess(objectService: $objects, permissionHandler: $permissions, schemaMapper: $schemas),
+					writeGuard: $this->writeGuard,
+					userSession: $session
+				),
+				io: new ChunkedUploadIoServices(body: $body, fileReader: $this->createMock(FileReaderInterface::class)),
 				logger: new NullLogger()
 			)
 		);
@@ -267,4 +287,70 @@ class ChunkedUploadControllerTest extends TestCase {
 
 		$this->assertSame([409, ['error' => 'frozen']], [$response->getStatus(), $response->getData()]);
 	}//end testAFrozenObjectRefusesTheUpload()
+
+	/**
+	 * The opener's session, parts of ten bytes over 25.
+	 *
+	 * @return UploadSession
+	 */
+	private function openersSession(): UploadSession {
+		$session = new UploadSession();
+		$session->setUploadId('0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f');
+		$session->setUserId('user-a');
+		$session->setObjectUuid('5f0c0a1e-0000-4000-8000-000000000001');
+		$session->setSize(25);
+		$session->setPartSize(10);
+		$session->setExpiresAt(new DateTime('2026-11-15T12:00:00+00:00'));
+
+		return $session;
+	}//end openersSession()
+
+	/**
+	 * A part number outside the upload is a 400 naming the range, and nothing is stored.
+	 *
+	 * @return void
+	 */
+	public function testAPartOutsideTheUploadIsRefused(): void {
+		$this->sessions->method('findByUploadId')->willReturn($this->openersSession());
+		$this->appData->expects($this->never())->method('get');
+
+		$response = $this->controller()->part(register: 'woo', schema: 'dossier', id: '5f0c0a1e-0000-4000-8000-000000000001', uploadId: '0f6c2b6e-1d2a-4c3b-9e8f-7a6b5c4d3e2f', n: 4);
+
+		$this->assertSame([400, ['error' => 'Part 4 is not in this upload; it has parts 1 to 3']], [$response->getStatus(), $response->getData()]);
+	}//end testAPartOutsideTheUploadIsRefused()
+
+	/**
+	 * Without a session every action is a 401 and no session is looked up.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASessionEveryActionIs401(): void {
+		$this->signedIn = false;
+		$this->sessions->expects($this->never())->method('findByUploadId');
+		$controller = $this->controller();
+
+		$responses = [
+			$controller->part(register: 'woo', schema: 'dossier', id: '5f0c0a1e-0000-4000-8000-000000000001', uploadId: 'u', n: 1),
+			$controller->status(register: 'woo', schema: 'dossier', id: '5f0c0a1e-0000-4000-8000-000000000001', uploadId: 'u'),
+			$controller->complete(register: 'woo', schema: 'dossier', id: '5f0c0a1e-0000-4000-8000-000000000001', uploadId: 'u'),
+		];
+
+		foreach ($responses as $response) {
+			$this->assertSame([401, ['error' => 'Authentication is required for this object action']], [$response->getStatus(), $response->getData()]);
+		}
+	}//end testWithoutASessionEveryActionIs401()
+
+	/**
+	 * Any other failure is a 400 and the parts are kept.
+	 *
+	 * @return void
+	 */
+	public function testAnyOtherFailureIsA400(): void {
+		$this->sessions->method('findByUploadId')->willThrowException(new \RuntimeException('sessions table locked'));
+		$this->sessions->expects($this->never())->method('delete');
+
+		$response = $this->controller()->status(register: 'woo', schema: 'dossier', id: '5f0c0a1e-0000-4000-8000-000000000001', uploadId: 'u');
+
+		$this->assertSame(400, $response->getStatus());
+	}//end testAnyOtherFailureIsA400()
 }//end class

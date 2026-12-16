@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -59,6 +60,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Db\Schema\DeclaredActions;
 
 /**
  * Save-time survival of the hierarchy annotation and the department matrix.
@@ -322,7 +324,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 		);
 
 		$this->assertTrue(
-			$schema->validateAuthorization(),
+			CheckedSchema::authorizationIsValid($schema),
 			'a schema declaring a department matrix could not be saved at all'
 		);
 	}//end testADepartmentMatrixIsAcceptedByTheAuthorizationValidator()
@@ -344,7 +346,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 		$schema = new Schema();
 		$schema->setAuthorization($authorization);
 
-		$this->assertTrue($schema->validateAuthorization(), 'a block with @creator and conditions could not be saved');
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema), 'a block with @creator and conditions could not be saved');
 		$this->assertSame($authorization, \OCA\OpenRegister\Service\Rbac\McpScope::strip(authorization: $authorization));
 	}//end testAnOwnerAndConditionBlockIsAcceptedAndKeptWhole()
 
@@ -377,7 +379,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 		);
 
 		$this->assertTrue(
-			$schema->validateAuthorization(),
+			CheckedSchema::authorizationIsValid($schema),
 			'a property declaring authorization.audit could not be saved at all'
 		);
 	}//end testAPropertyThatAuditsItsRevealsCanBeSaved()
@@ -407,7 +409,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 			]
 		);
 
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 		$this->assertSame(
 			ExplicitReveal::EXPLICIT,
 			$schema->getPropertyAuthorization('bsn')[ExplicitReveal::KEY],
@@ -440,7 +442,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage("Authorization key 'reveal' in property 'bsn' must be \"explicit\"");
 
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}//end testARevealValueOtherThanExplicitIsRefused()
 
 	/**
@@ -477,7 +479,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage("Authorization key 'reveal' in property 'bsn' must be \"explicit\"");
 
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}//end testARevealValueThatIsNotExactlyExplicitIsRefused()
 
 	/**
@@ -510,7 +512,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 		);
 		$schema->setAuthorization(['read' => ['behandelaars'], 'deny' => ['raed' => ['ingehuurd']]]);
 
-		$this->assertSame([], $schema->declaredActionNames(), 'a control key was accepted as a declared action');
+		$this->assertSame([], (new DeclaredActions())->names(configuration: $schema->getConfiguration()), 'a control key was accepted as a declared action');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessageMatches('/names "raed", which no app declares/');
@@ -534,7 +536,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(['finish-request'], $schema->declaredActionNames());
+		$this->assertSame(['finish-request'], (new DeclaredActions())->names(configuration: $schema->getConfiguration()));
 	}//end testACanonicalVerbIsNotADeclaredAction()
 
 	/**
@@ -641,7 +643,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 	 * @return void
 	 */
 	private function save(Schema $schema): void {
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 		$method = new ReflectionMethod(SchemaMapper::class, 'cleanObject');
 		$method->invoke($this->mapper, $schema);
 	}//end save()
@@ -713,7 +715,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 			);
 
 			$this->assertTrue(
-				$schema->validateAuthorization(),
+				CheckedSchema::authorizationIsValid($schema),
 				"control key '{$key}' was read as a CRUD verb and refused the save"
 			);
 		}
@@ -747,7 +749,7 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 			);
 
 			$this->assertTrue(
-				$schema->validateAuthorization(),
+				CheckedSchema::authorizationIsValid($schema),
 				"canonical verb '{$verb}' was refused as an unknown action"
 			);
 		}
@@ -770,6 +772,6 @@ class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessageMatches("/Invalid authorization action 'raed'/");
 
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}//end testATypoIsStillRefusedAsAnUnknownAction()
 }//end class

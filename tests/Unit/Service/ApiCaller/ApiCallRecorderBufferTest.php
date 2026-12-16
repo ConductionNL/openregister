@@ -197,6 +197,23 @@ class ApiCallRecorderBufferTest extends TestCase {
 		$this->assertSame([1, 1], $this->written);
 	}//end testACacheWithoutCountersWritesEveryCall()
 
+	public function testACacheFactoryThatThrowsLeavesTheRecorderWritingEveryCall(): void {
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isAvailable')->willReturn(true);
+		$factory->method('createDistributed')->willThrowException(new RuntimeException('cache backend down'));
+
+		$recorder = $this->recorder(factory: $factory);
+
+		$recorder->recordCall(call: self::call());
+		$recorder->recordCall(call: self::call());
+
+		$this->assertSame([1, 1], $this->written);
+	}//end testACacheFactoryThatThrowsLeavesTheRecorderWritingEveryCall()
+
+	public function testAnEmptyPathIsTheRootRoute(): void {
+		$this->assertSame('/', ApiCallRecorder::routeOf(path: ''));
+	}//end testAnEmptyPathIsTheRootRoute()
+
 	public function testACounterThatFailsWritesTheCall(): void {
 		$cache = $this->createMock(IMemcache::class);
 		$cache->method('inc')->willThrowException(new RuntimeException('redis gone'));

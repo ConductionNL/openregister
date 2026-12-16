@@ -84,6 +84,7 @@ class RevertHandler implements RevertHandlerInterface {
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
+	#[\Override]
 	public function revert(string $register, string $schema, string $id, RevertPoint $point): ObjectEntity {
 		return $this->revertAt(ref: new ObjectRef(register: $register, schema: $schema, id: $id), point: $point);
 	}//end revert()
@@ -215,7 +216,7 @@ class RevertHandler implements RevertHandlerInterface {
 			update: new StoredObjectUpdate(
 				register: $context['register'],
 				schema: $context['schema'],
-				data: ($reverted->getObject() ?? []),
+				data: $reverted->getObject(),
 				existingObject: $stored
 			),
 			options: new ObjectUpdateOptions(
@@ -296,7 +297,7 @@ class RevertHandler implements RevertHandlerInterface {
 		}
 
 		$notSupplied = new NotSuppliedHandler();
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$result = $this->stores->validateHandler->validateObject(
 			object: $notSupplied->stripForValidation(object: $data),
 			schema: $schema,

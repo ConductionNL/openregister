@@ -84,6 +84,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @return int Rows closed.
 	 */
+	#[\Override]
 	public function closeOpenInterval(TrackedProperty $tracked, DateTimeInterface $leftAt): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
@@ -109,6 +110,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @psalm-return list<string>
 	 */
+	#[\Override]
 	public function findObjectUuidsEverAt(string $property, string $value): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('object_uuid')
@@ -134,6 +136,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @psalm-return list<string>
 	 */
+	#[\Override]
 	public function findObjectUuidsChangedBetween(string $property, StateChangePeriod $period): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('object_uuid')
@@ -157,6 +160,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @return int Rows removed.
 	 */
+	#[\Override]
 	public function deleteForObject(string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -179,6 +183,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @return int Rows removed.
 	 */
+	#[\Override]
 	public function pruneClosedIntervalsBefore(string $objectUuid, DateTimeInterface $horizon): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -199,6 +204,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function countForObjectProperties(string $objectUuid, array $properties): int {
 		if ($properties === []) {
 			return 0;
@@ -232,6 +238,7 @@ class StateHistoryMapper extends QBMapper implements StateHistoryMapperInterface
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function deleteForObjectProperties(string $objectUuid, array $properties): int {
 		if ($properties === []) {
 			return 0;

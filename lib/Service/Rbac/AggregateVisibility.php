@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
@@ -88,6 +89,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function maySummarise(?Schema $schema, string $property): bool {
 		if ($schema === null) {
 			// No schema means no property-level rule to apply. A metadata
@@ -112,7 +114,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 * @return bool True when the property is not governed at property level.
 	 */
 	private static function isUngoverned(Schema $schema, string $property): bool {
-		if ($schema->hasPropertyAuthorization() === false) {
+		if ((new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
 			// Nothing on this schema is governed at property level, so there is
 			// no question to ask and no handler to resolve. This short-circuit
 			// is what keeps every ordinary aggregate on every ordinary schema
@@ -131,7 +133,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		// so `canReadProperty()` already returns true for it. Answering here
 		// changes nothing when the rule is available and keeps the fallback
 		// proportionate when it is not.
-		return ($schema->getPropertyAuthorization($property) === null);
+		return ((new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property) === null);
 	}//end isUngoverned()
 
 	/**
@@ -168,8 +170,9 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function mayReadOnSomeRow(Schema $schema, string $property): bool {
-		if ($schema->getPropertyAuthorization($property) === null) {
+		if ((new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property) === null) {
 			return true;
 		}
 
@@ -197,8 +200,8 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 			return false;
 		}
 
-		$definition = (($schema->getProperties() ?? [])[$property] ?? null);
-		if (ExplicitReveal::isExplicit(definition: $definition) === false) {
+		$definition = ($schema->getProperties()[$property] ?? null);
+		if (ExplicitRevealRules::isExplicit(definition: $definition) === false) {
 			return false;
 		}
 
@@ -226,6 +229,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function maySummariseValues(?Schema $schema, string $property): bool {
 		if ($this->isMaskedExplicit(schema: $schema, property: $property) === true) {
 			$this->warn(property: $property, reason: 'the property is shown only on an explicit reveal');

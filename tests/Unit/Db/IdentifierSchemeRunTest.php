@@ -23,11 +23,13 @@ use DateTime;
 use OCA\OpenRegister\Db\IdentifierSchemeRun;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRunningException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The entity and the running-migration refusal.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(IdentifierSchemeRun::class)]
 #[CoversClass(IdentifierSchemeMigrationRunningException::class)]
 class IdentifierSchemeRunTest extends TestCase {

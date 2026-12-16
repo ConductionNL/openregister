@@ -119,6 +119,7 @@ class StateFieldRuleListener implements IEventListener {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->enforce(event: $event, newObject: $event->getObject());
@@ -220,7 +221,7 @@ class StateFieldRuleListener implements IEventListener {
 	 * @return StateFieldWrite The write.
 	 */
 	private function writeOf(StateFieldSaveRun $run, array $annotation): StateFieldWrite {
-		$newData = ($run->newObject->getObject() ?? []);
+		$newData = $run->newObject->getObject();
 		$oldObject = $run->oldObject;
 		$toState = $this->resolver->stateOf(annotation: $annotation, data: $newData);
 		$new = new StateFieldVersion(data: $newData, state: $toState);
@@ -228,7 +229,7 @@ class StateFieldRuleListener implements IEventListener {
 			return new StateFieldWrite(annotation: $annotation, new: $new, old: null);
 		}
 
-		$oldData = ($oldObject->getObject() ?? []);
+		$oldData = $oldObject->getObject();
 		$old = new StateFieldVersion(data: $oldData, state: $this->resolver->stateOf(annotation: $annotation, data: $oldData));
 		return new StateFieldWrite(annotation: $annotation, new: $new, old: $old);
 	}//end writeOf()

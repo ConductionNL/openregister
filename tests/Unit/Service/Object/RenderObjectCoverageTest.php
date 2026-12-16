@@ -282,7 +282,7 @@ class RenderObjectCoverageTest extends TestCase {
 		]);
 		$entity->setSource('http://example.com/api');
 
-		$result = $this->handler->renderEntities([$entity]);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertCount(1, $result);
 		$serialized = $result[0]->jsonSerialize();
@@ -302,15 +302,7 @@ class RenderObjectCoverageTest extends TestCase {
 			'id' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
 		]);
 
-		$result = $this->handler->renderEntities(
-			[$entity],
-			null,
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: null), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 	}
@@ -1335,10 +1327,7 @@ class RenderObjectCoverageTest extends TestCase {
 		$this->setPrivateProperty('objectsCache', []);
 
 		// List read (renderEntities — the index() path).
-		$listEntities = $this->handler->renderEntities(
-			entities: [$makeEntity()],
-			_extend: ['contacts']
-		);
+		$listEntities = $this->handler->renderRows(entities: [$makeEntity()], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['contacts']));
 		$listRendered = $listEntities[0]->jsonSerialize();
 
 		// The extended inverse property is resolved and identical to the list read.

@@ -69,8 +69,7 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		'lib/Service/GraphQL/ListRequest.php' => 'reads the groupBy argument for ListAggregations, which goes through AggregationRunner; computes nothing',
 		'lib/Controller/ObjectsController.php' => 'delegates to ObjectService and FacetHandler',
 		'lib/Db/MagicMapper.php' => 'delegates to its handlers',
-		'lib/Db/MagicMapper/MagicObjectSearchInterface.php' => 'a role of the mapper\'s interface, declares, summarises nothing',
-		'lib/Db/MagicMapper/MagicTableMaintenanceInterface.php' => 'a role of the mapper\'s interface, declares, summarises nothing',
+		'lib/Db/MagicMapper/MagicTableLifecycleInterface.php' => 'a role of the mapper\'s interface, declares, summarises nothing',
 		'lib/Service/ObjectService.php' => 'delegates to FacetHandler and the mappers',
 		'lib/Db/AbstractObjectMapper.php' => 'base class; concrete mappers carry the gate',
 
@@ -160,6 +159,9 @@ class AggregatePathsAskPermissionTest extends TestCase {
 	/**
 	 * Whether a file asks the read rule at all.
 	 *
+	 * `maySummariseValues` is the Core port's question (PropertyAccessInterface), answered by
+	 * the same AggregateVisibility over the property read rule.
+	 *
 	 * @param string $source The file's source.
 	 *
 	 * @return bool Whether it asks.
@@ -168,7 +170,8 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		return (str_contains($source, 'AggregateVisibility') === true
 			|| str_contains($source, 'canReadProperty') === true
 			|| str_contains($source, 'callerMayFacet') === true
-			|| str_contains($source, 'filterReadableProperties') === true);
+			|| str_contains($source, 'filterReadableProperties') === true
+			|| str_contains($source, 'maySummariseValues') === true);
 	}//end asksTheReadRule()
 
 	/**

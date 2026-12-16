@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Service\Federation;
 use DateInterval;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ShareExpiryInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -39,7 +41,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md
  */
-final class ShareLifetime {
+final class ShareLifetime implements FederationShareLifetimeInterface, ShareExpiryInterface {
 
 	/**
 	 * The days a share is served from its creation or renewal.
@@ -65,6 +67,7 @@ final class ShareLifetime {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function newExpiry(): DateTime {
 		return $this->now()->add(new DateInterval('P'.self::DAYS.'D'));
 	}//end newExpiry()
@@ -78,6 +81,7 @@ final class ShareLifetime {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function hasExpired(FederatedShareInterface $share): bool {
 		$expiresAt = $share->getExpiresAt();
 
@@ -94,6 +98,7 @@ final class ShareLifetime {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
+	#[\Override]
 	public function expiresWithin(FederatedShareInterface $share, int $days): bool {
 		$expiresAt = $share->getExpiresAt();
 

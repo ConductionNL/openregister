@@ -42,6 +42,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 	 *
 	 * @return array<string, mixed> The drafts keyed by version.
 	 */
+	#[\Override]
 	protected function getDrafts(?Vocabulary $extraVocabulary): array {
 		return [
 			'06' => new class($extraVocabulary) extends Draft06 {
@@ -50,8 +51,9 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 *
 				 * @return array<int, mixed> The keyword parsers.
 				 */
+				#[\Override]
 				protected function getKeywordParsers(): array {
-					return ExactMultipleOfKeywordParser::swapInto(parsers: parent::getKeywordParsers());
+					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
 			},
 			'07' => new class($extraVocabulary) extends Draft07 {
@@ -60,8 +62,9 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 *
 				 * @return array<int, mixed> The keyword parsers.
 				 */
+				#[\Override]
 				protected function getKeywordParsers(): array {
-					return ExactMultipleOfKeywordParser::swapInto(parsers: parent::getKeywordParsers());
+					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
 			},
 			'2019-09' => new class($extraVocabulary) extends Draft201909 {
@@ -70,8 +73,9 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 *
 				 * @return array<int, mixed> The keyword parsers.
 				 */
+				#[\Override]
 				protected function getKeywordParsers(): array {
-					return ExactMultipleOfKeywordParser::swapInto(parsers: parent::getKeywordParsers());
+					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
 			},
 			'2020-12' => new class($extraVocabulary) extends Draft202012 {
@@ -80,8 +84,9 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				 *
 				 * @return array<int, mixed> The keyword parsers.
 				 */
+				#[\Override]
 				protected function getKeywordParsers(): array {
-					return ExactMultipleOfKeywordParser::swapInto(parsers: parent::getKeywordParsers());
+					return ExactMultipleOfParsers::swapInto(parsers: parent::getKeywordParsers());
 				}
 			},
 		];

@@ -71,7 +71,7 @@ final class GraphQLRequestGuard {
 			'enabled'
 		);
 
-		if ($setting === 'enabled' || $this->documentHasIntrospection(document: $document) === false) {
+		if ($this->introspectionAllowed(setting: $setting, document: $document) === true) {
 			return;
 		}
 
@@ -85,6 +85,18 @@ final class GraphQLRequestGuard {
 		}
 
 	}//end checkIntrospection()
+
+	/**
+	 * Whether a document may run without an introspection check: introspection is enabled, or it asks for none.
+	 *
+	 * @param string       $setting  The graphql_introspection setting.
+	 * @param DocumentNode $document The parsed query.
+	 *
+	 * @return bool
+	 */
+	private function introspectionAllowed(string $setting, DocumentNode $document): bool {
+		return $setting === 'enabled' || $this->documentHasIntrospection(document: $document) === false;
+	}//end introspectionAllowed()
 
 	/**
 	 * Check rate limiting for the current request.
@@ -102,7 +114,7 @@ final class GraphQLRequestGuard {
 		$maxRequests = (int)$this->appConfig->getValueString('openregister', 'graphql_rate_limit', '100');
 
 		$key = $this->rateLimitKey();
-		if ($key === null || function_exists('apcu_enabled') === false || apcu_enabled() === false) {
+		if ($key === null || self::apcuAvailable() === false) {
 			return;
 		}
 
@@ -118,6 +130,15 @@ final class GraphQLRequestGuard {
 		}
 
 	}//end checkRateLimit()
+
+	/**
+	 * Whether APCu is loaded and enabled.
+	 *
+	 * @return bool
+	 */
+	private static function apcuAvailable(): bool {
+		return function_exists('apcu_enabled') === true && apcu_enabled() === true;
+	}//end apcuAvailable()
 
 	/**
 	 * Identify the client the rate limit counts against.

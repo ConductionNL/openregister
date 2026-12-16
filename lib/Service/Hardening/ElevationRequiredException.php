@@ -71,6 +71,7 @@ class ElevationRequiredException extends RuntimeException implements ElevationRe
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
+	#[\Override]
 	public function toArray(): array {
 		return [
 			'error' => $this->getMessage(),

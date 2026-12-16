@@ -60,6 +60,7 @@ final class SchemaReadCheck implements SchemaReadCheckInterface {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function canReadSchema(SchemaInterface $schema, string $register): bool {
 		if ($schema instanceof Schema === false) {
 			return false;

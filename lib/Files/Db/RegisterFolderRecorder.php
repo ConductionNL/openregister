@@ -75,6 +75,7 @@ class RegisterFolderRecorder implements RegisterFolderRecordsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-recording-a-registers-folder-id-is-bookkeeping-req-rffu-002
 	 */
+	#[\Override]
 	public function record(int $registerId, ?string $expected, string $folderId): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update(self::TABLE)
@@ -116,6 +117,7 @@ class RegisterFolderRecorder implements RegisterFolderRecordsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function isRecordedByAnotherRegister(string $folderId, int $registerId): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id')

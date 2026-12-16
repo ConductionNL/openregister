@@ -32,6 +32,7 @@ schemas; the caller SHALL also hold the role permitting the action.
 - **WHEN** a system/internal code path must skip RBAC (e.g. a repair/seed step)
 - **THEN** it passes an explicit `_rbac: false` at the call site with a comment
 - **AND** the mapper's default posture for all other callers remains RBAC-enforced
+- @e2e exclude {no screen: a call-site posture of the mappers; asserted by AuthorizationRbacScenariosTest::testEveryRbacSwitchOnTheMappersDefaultsToEnforcing, testTheMutationsOfferNoRbacSwitch and testAForcedSchemaDeleteStillMeetsTheRbacGuard}
 
 ### Requirement: No dormant Solr-era RBAC bypass on the read path
 
@@ -70,6 +71,7 @@ not merely the diagnostic.
 - **AND** the failure is logged at `error` level
 - **AND** the RBAC SQL filter is clamped to the impossible predicate rather than
   bypassed
+- @e2e exclude {no screen: an authorization lookup that fails cannot be provoked from a page; asserted by PermissionHandlerFailClosedTest::testUnresolvableAuthorizationDeniesEveryAction, PermissionHandlerFailClosedTest::testUnresolvableAuthorizationIsLogged and MagicRbacHandlerApplyFiltersGoldenTest::testWebRequestsAndUnresolvableAuthorizationMatchGolden}
 
 #### Scenario: A resolution failure is not cached as an answer
 
@@ -77,12 +79,14 @@ not merely the diagnostic.
 - **AND** a later resolution in the same request would succeed
 - **THEN** the resolver re-resolves rather than replaying the failure
 - **AND** the register's real rules are honoured
+- @e2e exclude {no screen: an authorization lookup that fails cannot be provoked from a page; asserted by PermissionHandlerFailClosedTest::testResolutionFailureIsNotCachedAsAnAnswer}
 
 #### Scenario: A schema with no register remains open
 
 - **WHEN** a schema legitimately belongs to no register
 - **THEN** authorization resolves to "none configured"
 - **AND** the schema is NOT denied by the fail-closed path
+- @e2e exclude {no screen: a schema outside every register has no object page; asserted by MagicRbacHandlerRegisterCascadeBypassTest::testHasPermissionWithNoBlockAnywhereStaysOpen}
 
 ### Requirement: Declared seed data is planted
 
@@ -99,6 +103,7 @@ A register SHALL NOT declare seed data in a location no engine reads.
 - **AND** each carries an `@self` identity (`register`, `schema`, `slug`) that
   resolves against the descriptor's own declarations
 - **AND** the importer plants them
+- @e2e exclude {no screen: install-time repair step; asserted by TrustConfigurationSeedLocationTest::testTrustRulesAreDeclaredWhereTheImporterReadsThem and TrustConfigurationSeedLocationTest::testEverySeedObjectCarriesResolvableSelfIdentity}
 
 ### Requirement: The annotation vocabulary contains only engine-backed keys
 
@@ -122,6 +127,7 @@ as evidence that a capability works — "not dropped" is not "consumed".
 - **AND** the value read by `ProcessingLogService::ANNOTATION_KEY` is the value
   declared
 - **AND** per-schema AVG read-logging can be enabled
+- @e2e exclude {no screen: schema annotation round trip inside the Schema entity; asserted by SchemaAnnotationVocabularyTest::testProcessingAnnotationSurvivesRoundTripAndReachesItsEngine}
 
 #### Scenario: An engine-less key is rejected loudly
 
@@ -129,6 +135,7 @@ as evidence that a capability works — "not dropped" is not "consumed".
 - **THEN** the key is dropped from the configuration
 - **AND** the key is recorded in the dropped-key buffer so the declaration is
   reported rather than silently accepted
+- @e2e exclude {no screen: schema annotation handling inside the Schema entity; asserted by SchemaAnnotationVocabularyTest::testSeedAnnotationIsDroppedLoudlyBecauseItHasNoEngine}
 
 ### Requirement: Everything one principal can reach is listed and revoked in one act (REQ-DSR-004)
 
@@ -149,7 +156,6 @@ it removed.
 - **GIVEN** that listing
 - **WHEN** the administrator revokes everything
 - **THEN** each grant is removed and one audit entry names all of them
-- @e2e exclude {the act removes real grants across the instance, so an API spec would have to seed and then destroy another account's access; asserted in tests/Unit/Service/Rbac/ReachRevocationServiceTest.php::testTheRevocationIsRecordedInFull}
 
 ### Requirement: A grant to a principal outside the organisation carries an end date (REQ-DSR-005)
 
@@ -169,7 +175,7 @@ organisation and SHALL stay attributed.
 - **GIVEN** an external grant that lapses
 - **WHEN** the objects they wrote on are read
 - **THEN** their contributions are present and attributed, and they can no longer reach them
-- @e2e exclude {the lapse happens over time, so it needs a clock fixture; asserted in tests/Unit/Service/Rbac/ExternalGrantGuardTest.php::testTheWorkSurvivesTheAccess}
+- @e2e exclude {timing: the grant lapses when the clock passes its end date, which a page cannot advance; asserted in tests/Unit/Service/Rbac/ExternalGrantGuardTest.php::testTheWorkSurvivesTheAccess}
 
 ### Requirement: Export is its own permission verb (REQ-EXP-001)
 
@@ -196,7 +202,7 @@ granted, so that no existing instance loses a working export silently.
 - **GIVEN** an instance upgraded from before this change
 - **WHEN** a principal who could export before exports
 - **THEN** it succeeds
-- @e2e exclude {migration behaviour, covered by unit tests}
+- @e2e exclude {migration rule: the upgrade path from an instance older than this change cannot be reproduced on a fresh test instance}
 
 ### Requirement: The owner sentinel limits an action to the record's owner
 
@@ -224,7 +230,7 @@ users for that action on rows whose `field` equals `value`, where the value
 - **GIVEN** a schema `melding` with `conditions.read: { "field": "behandelaar", "operator": "equals", "value": "@user.uid" }`
 - **WHEN** user Carla lists `GET /api/objects/{register}/melding`
 - **THEN** the list holds exactly the meldingen whose `behandelaar` is `carla`
-- @e2e exclude {specified only; covered by MagicRbacHandlerTest in task 1.2}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 ### Requirement: The capabilities document states the enforced scope kinds
 
@@ -238,4 +244,59 @@ only in a build that enforces all three.
 - **WHEN** buildiq reads `GET /ocs/v2.php/cloud/capabilities`
 - **THEN** `openregister.authorization.scopes` lists `group`, `creator` and `condition`
 - **AND** buildiq's access editor offers "only their own records" and a condition
-- @e2e exclude {specified only; the capability is asserted in Newman in task 2.1}
+- @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+### Requirement: An export about one object evaluates row grants against it (REQ-EXP-002)
+
+An export path that exports what belongs to one named object (a project, a
+case) MAY name that object when it asks the export gate. The gate SHALL then
+evaluate a grant with a `match` condition against that object, with the
+object's owner as the record owner. An export that names no object SHALL be
+decided as before: a grant with a `match` condition cannot be decided without
+the row and SHALL NOT admit it, except for a list export whose rows are read
+with the caller's read grant (REQ-EXP-003).
+
+#### Scenario: a project manager exports their own project
+
+- **GIVEN** a schema whose `read` grant is `{"group": "authenticated", "match": {"managers": {"$contains": "$userId"}}}` and no `export` grant
+- **AND** a project object whose `managers` contains the caller
+- **WHEN** the caller's export asks the gate about that schema naming the project
+- **THEN** the gate allows it
+- @e2e exclude {no screen in openregister: only consumer apps pass an object to ExportGate; asserted by ExportRightServiceTest::testARowGrantIsEvaluatedAgainstTheNamedObject and ExportGateTest::testTheNamedObjectReachesTheRightService}
+
+#### Scenario: a schema-level export still needs an unconditional grant
+
+- **GIVEN** the same schema and caller
+- **WHEN** an export that does not read its rows as the caller (a scheduled run) asks the gate about the schema without naming an object
+- **THEN** the gate refuses with rule `export-right-missing`
+- @e2e exclude {no screen in openregister: only consumer apps call ExportGate; asserted by ExportRightServiceTest::testARowGrantIsEvaluatedAgainstTheNamedObject}
+
+### Requirement: A list export by a row-grant holder exports only the rows the grant selects (REQ-EXP-003)
+
+When a schema declares no `export` grant, so the export verb falls back to `read`,
+an export that names no object SHALL be allowed for a caller who holds a `read`
+grant with a `match` condition, and the exported rows SHALL be read with the same
+row condition applied, so the file holds only rows the caller can read. When the
+schema declares an `export` grant whose only entries for the caller carry a
+`match` condition, an export that names no object SHALL still be refused with
+rule `export-right-missing`.
+
+#### Scenario: an employee exports their own expense claims
+
+- **GIVEN** a schema whose `read` grant includes `{"group": "authenticated", "match": {"userId": "$userId"}}` and no `export` grant
+- **AND** two objects whose `userId` is the caller and one whose `userId` is someone else
+- **WHEN** the caller exports the schema's list as CSV
+- **THEN** the export is not refused
+- **AND** the file holds the caller's two objects and not the third
+
+#### Scenario: a declared conditional export grant still refuses a list export
+
+- **GIVEN** a schema whose `export` grant is only `{"group": "authenticated", "match": {"userId": "$userId"}}`
+- **WHEN** the caller exports the schema's list without naming an object
+- **THEN** the export is refused with rule `export-right-missing`
+
+#### Scenario: a caller outside every grant is refused
+
+- **GIVEN** a schema with no `export` grant whose `read` grants do not name any group the caller is in
+- **WHEN** the caller exports the schema's list
+- **THEN** the export is refused with rule `export-right-missing`

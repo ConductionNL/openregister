@@ -71,6 +71,7 @@ class UserTaskTerminalListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof TaskTerminalEvent === false || $event->isCommitted() === false) {
 			return;

@@ -39,19 +39,19 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 final class BagAddressLookup {
 
 	/**
-	 * The register of the BAG addresses.
+	 * The register of the BAG addresses (an alias of BagAddressRecord's).
 	 */
-	public const REGISTER = 'bag';
+	public const REGISTER = BagAddressRecord::REGISTER;
 
 	/**
-	 * The schema of a BAG address.
+	 * The schema of a BAG address (an alias of BagAddressRecord's).
 	 */
-	public const SCHEMA = 'nummeraanduiding';
+	public const SCHEMA = BagAddressRecord::SCHEMA;
 
 	/**
-	 * The status of a withdrawn address.
+	 * The status of a withdrawn address (an alias of BagAddressRecord's).
 	 */
-	public const WITHDRAWN = 'Naamgeving ingetrokken';
+	public const WITHDRAWN = BagAddressRecord::WITHDRAWN;
 
 	/**
 	 * The most addresses one postcode and number can carry in an answer.
@@ -97,10 +97,11 @@ final class BagAddressLookup {
 			_multitenancy: false
 		);
 
+		$asked   = ['postcode' => $postcode, 'number' => $number, 'letter' => $letter, 'addition' => $addition];
 		$results = [];
 		foreach ((array) $rows as $row) {
 			$address = self::dataOf(row: $row);
-			if (self::matches(address: $address, postcode: $postcode, number: $number, letter: $letter, addition: $addition) === false) {
+			if (self::matches(address: $address, asked: $asked) === false) {
 				continue;
 			}
 
@@ -115,6 +116,8 @@ final class BagAddressLookup {
 	/**
 	 * A postcode as stored: four digits not starting with 0, then two upper case letters, no space.
 	 *
+	 * Delegates to {@see BagAddressRecord}.
+	 *
 	 * @param string $postcode The postcode.
 	 *
 	 * @return string The normalised postcode.
@@ -122,18 +125,16 @@ final class BagAddressLookup {
 	 * @throws InvalidArgumentException When it is not a Dutch postcode.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normalisePostcode(string $postcode): string {
-		$normalised = strtoupper((string) preg_replace('/\s+/', '', $postcode));
-		if (preg_match('/^[1-9][0-9]{3}[A-Z]{2}$/', $normalised) !== 1) {
-			throw new InvalidArgumentException('postcode must be four digits and two letters, such as 2611AB');
-		}
-
-		return $normalised;
+		return BagAddressRecord::normalisePostcode(postcode: $postcode);
 	}//end normalisePostcode()
 
 	/**
 	 * A house number as stored: an integer from 1 to 99999.
+	 *
+	 * Delegates to {@see BagAddressRecord}.
 	 *
 	 * @param string $number The number.
 	 *
@@ -142,18 +143,16 @@ final class BagAddressLookup {
 	 * @throws InvalidArgumentException When it is not a house number.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseNumber(string $number): int {
-		$number = trim($number);
-		if (preg_match('/^[0-9]{1,5}$/', $number) !== 1 || (int) $number < 1) {
-			throw new InvalidArgumentException('huisnummer must be a whole number from 1 to 99999');
-		}
-
-		return (int) $number;
+		return BagAddressRecord::normaliseNumber(number: $number);
 	}//end normaliseNumber()
 
 	/**
 	 * A house letter as stored: one upper case letter, or null.
+	 *
+	 * Delegates to {@see BagAddressRecord}.
 	 *
 	 * @param string|null $letter The letter.
 	 *
@@ -162,22 +161,16 @@ final class BagAddressLookup {
 	 * @throws InvalidArgumentException When it is not one letter.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseLetter(?string $letter): ?string {
-		$letter = strtoupper(trim((string) $letter));
-		if ($letter === '') {
-			return null;
-		}
-
-		if (preg_match('/^[A-Z]$/', $letter) !== 1) {
-			throw new InvalidArgumentException('huisletter must be one letter');
-		}
-
-		return $letter;
+		return BagAddressRecord::normaliseLetter(letter: $letter);
 	}//end normaliseLetter()
 
 	/**
 	 * A house number addition as stored: up to four upper case letters or digits, or null.
+	 *
+	 * Delegates to {@see BagAddressRecord}.
 	 *
 	 * @param string|null $addition The addition.
 	 *
@@ -186,50 +179,40 @@ final class BagAddressLookup {
 	 * @throws InvalidArgumentException When it is longer than four characters or not alphanumeric.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function normaliseAddition(?string $addition): ?string {
-		$addition = strtoupper(trim((string) $addition));
-		if ($addition === '') {
-			return null;
-		}
-
-		if (preg_match('/^[A-Z0-9]{1,4}$/', $addition) !== 1) {
-			throw new InvalidArgumentException('toevoeging must be up to four letters or digits');
-		}
-
-		return $addition;
+		return BagAddressRecord::normaliseAddition(addition: $addition);
 	}//end normaliseAddition()
 
 	/**
 	 * Whether a stored address is a live one at the asked postcode, number, letter and addition.
 	 *
 	 * The search narrows; this decides, so stored values in another case or a
-	 * store that ignores a filter can never answer another address.
+	 * store that ignores a filter can never answer another address. A null
+	 * letter or addition in what was asked matches any.
 	 *
-	 * @param array<string, mixed> $address  The stored address.
-	 * @param string               $postcode The normalised postcode.
-	 * @param int                  $number   The number.
-	 * @param string|null          $letter   The normalised letter, or null for any.
-	 * @param string|null          $addition The normalised addition, or null for any.
+	 * @param array<string, mixed>                                                     $address The stored address.
+	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked   What was asked, normalised.
 	 *
 	 * @return bool True when it matches.
 	 */
-	private static function matches(array $address, string $postcode, int $number, ?string $letter, ?string $addition): bool {
+	private static function matches(array $address, array $asked): bool {
 		if ((string) ($address['status'] ?? '') === self::WITHDRAWN) {
 			return false;
 		}
 
-		if (strtoupper(str_replace(' ', '', (string) ($address['postcode'] ?? ''))) !== $postcode
-			|| (int) ($address['huisnummer'] ?? 0) !== $number
+		if (strtoupper(str_replace(' ', '', (string) ($address['postcode'] ?? ''))) !== $asked['postcode']
+			|| (int) ($address['huisnummer'] ?? 0) !== $asked['number']
 		) {
 			return false;
 		}
 
-		if ($letter !== null && self::stored(value: ($address['huisletter'] ?? null)) !== $letter) {
+		if ($asked['letter'] !== null && self::stored(value: ($address['huisletter'] ?? null)) !== $asked['letter']) {
 			return false;
 		}
 
-		return $addition === null || self::stored(value: ($address['huisnummertoevoeging'] ?? null)) === $addition;
+		return $asked['addition'] === null || self::stored(value: ($address['huisnummertoevoeging'] ?? null)) === $asked['addition'];
 	}//end matches()
 
 	/**

@@ -30,8 +30,10 @@ namespace OCA\OpenRegister\Notifications\Service;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\RfcMessageIdColumn;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicRelationReaderInterface;
+use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
@@ -62,12 +64,12 @@ class EmailService implements EmailServiceInterface {
 	}//end __construct()
 
 	/**
-	 * The magic mapper in its one role here: cross-table `_mail` containment reads.
+	 * Core's object reader in its one role here: cross-table `_mail` containment reads.
 	 *
-	 * @return MagicRelationReaderInterface The relation reader.
+	 * @return ObjectReaderInterface The object reader.
 	 */
-	private function relations(): MagicRelationReaderInterface {
-		return $this->linkedSchemas->magicMapper;
+	private function relations(): ObjectReaderInterface {
+		return $this->linkedSchemas->objectReader;
 	}//end relations()
 
 	/**
@@ -75,6 +77,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @return bool True if Mail app is available.
 	 */
+	#[\Override]
 	public function isMailAvailable(): bool {
 		return $this->mailApp->appManager->isEnabledForUser('mail');
 	}//end isMailAvailable()
@@ -89,6 +92,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
+	#[\Override]
 	public function getEmailsForObject(string $objectUuid, ListQuery $query = new ListQuery(limit: ListQuery::UNBOUNDED)): array {
 		$links = $this->emailLinkMapper->findByObjectUuid($objectUuid, $query->limitOrNull(), $query->offset);
 		$total = $this->emailLinkMapper->countByObjectUuid($objectUuid);
@@ -107,6 +111,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
+	#[\Override]
 	public function linkEmail(EmailLinkRequest $request): EmailLink {
 		return $this->link(request: $request);
 	}//end linkEmail()
@@ -190,7 +195,7 @@ class EmailService implements EmailServiceInterface {
 	 */
 	private function copyMessageHeaders(EmailLink $link, array $messageData): void {
 		$link->setMailMessageUid($messageData['uid'] ?? null);
-		$link->setRfcMessageId(EmailLink::storableMessageId(messageId: ($messageData['rfcMessageId'] ?? null)));
+		$link->setRfcMessageId(RfcMessageIdColumn::storable(messageId: ($messageData['rfcMessageId'] ?? null)));
 		$link->setSubject($messageData['subject'] ?? null);
 		$link->setSender($messageData['sender'] ?? null);
 		$link->setSenderName($messageData['senderName'] ?? null);
@@ -210,6 +215,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @spec exclude Legacy link-table delete by id; email link infrastructure being removed per linked-entity-types.
 	 */
+	#[\Override]
 	public function unlinkEmail(int $linkId): void {
 		try {
 			$link = $this->emailLinkMapper->find($linkId);
@@ -278,10 +284,9 @@ class EmailService implements EmailServiceInterface {
 	 * @return array<int, array<string, string>> One row per linking object.
 	 */
 	private function objectsLinkingMessage(\OCA\OpenRegister\Db\Schema $schema, string $linkedId): array {
-		$entities = $this->relations()->findByLinkedEntity(
+		$entities = $this->relations()->findLinkedTo(
 			schema: $schema,
-			columnName: '_mail',
-			entityId: $linkedId
+			link: new LinkedEntityRef(columnName: '_mail', entityId: $linkedId)
 		);
 		$rows = [];
 		foreach ($entities as $entity) {
@@ -393,6 +398,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @spec exclude Legacy link-table bulk cleanup delegating to EmailLinkMapper; email link infrastructure being removed per linked-entity-types.
 	 */
+	#[\Override]
 	public function deleteLinksForObject(string $objectUuid): int {
 		return $this->emailLinkMapper->deleteByObjectUuid($objectUuid);
 	}//end deleteLinksForObject()

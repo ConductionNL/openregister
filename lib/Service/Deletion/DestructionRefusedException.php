@@ -42,6 +42,7 @@ class DestructionRefusedException extends RuleRefusedException {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
+	#[\Override]
 	protected function responseLabels(): array {
 		return ['error' => 'DESTRUCTION_REFUSED'];
 	}//end responseLabels()

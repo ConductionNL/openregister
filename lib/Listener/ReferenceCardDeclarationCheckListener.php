@@ -46,6 +46,7 @@ final class ReferenceCardDeclarationCheckListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
 			return;
@@ -78,7 +79,7 @@ final class ReferenceCardDeclarationCheckListener implements IEventListener {
 		$annotation->faults()->refuseWith(
 			messages: ReferenceCardDeclaration::faults(
 				block: $annotation->value(),
-				properties: ($schema->getProperties() ?? [])
+				properties: $schema->getProperties()
 			)
 		);
 	}//end checkReferenceCard()

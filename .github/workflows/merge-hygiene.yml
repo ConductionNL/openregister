@@ -17,8 +17,9 @@ name: Merge Hygiene
 # not the fire brigade. Code Quality remains the real gate on PRs.
 on:
   push:
-    branches: ['**']
+    branches: [main, 'stable*']
   pull_request:
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 concurrency:

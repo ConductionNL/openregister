@@ -38,7 +38,10 @@ const TITLE = `Check the case ${RUN}`
 const API = '/index.php/apps/openregister/api'
 
 /** An API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		// Never inherit a configured admin storageState: Nextcloud answers a
@@ -70,7 +73,10 @@ async function pageFor(browser: Browser, user: string): Promise<Page> {
 	await context.addInitScript(() => {
 		window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
 		for (let v = 0; v <= 20; v++) {
-			window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+			window.localStorage.setItem(
+				`cn-setup-wizard-dismissed:openregister:${v}`,
+				'1',
+			)
 		}
 	})
 
@@ -117,7 +123,10 @@ test.describe('record-tasks-tab', () => {
 			const created = await admin.post('/ocs/v1.php/cloud/users?format=json', {
 				form: { userid: user, password: PASS },
 			})
-			expect(created.ok(), `user ${user}: ${await created.text()}`).toBeTruthy()
+			expect(
+				created.ok(),
+				`user ${user}: ${await created.text()}`,
+			).toBeTruthy()
 		}
 
 		const register = await admin.post(`${API}/registers`, {
@@ -143,12 +152,19 @@ test.describe('record-tasks-tab', () => {
 		schemaId = String((await schema.json()).id)
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { slug: `e2e-rt-${RUN}`, title: `e2e record tasks ${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				slug: `e2e-rt-${RUN}`,
+				title: `e2e record tasks ${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(linked.ok(), await linked.text()).toBeTruthy()
 
 		requester = await contextFor(REQUESTER, PASS)
-		const record = await requester.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: 'zaak' } })
+		const record = await requester.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{ data: { titel: 'zaak' } },
+		)
 		expect(record.ok(), await record.text()).toBeTruthy()
 		const body = await record.json()
 		objectUuid = String(body['@self']?.id ?? body.id)
@@ -157,7 +173,9 @@ test.describe('record-tasks-tab', () => {
 
 	test.afterAll(async () => {
 		if (objectUuid !== '') {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectUuid}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectUuid}`,
+			)
 		}
 		if (schemaId !== '') {
 			await admin.delete(`${API}/schemas/${schemaId}`)
@@ -170,7 +188,10 @@ test.describe('record-tasks-tab', () => {
 		}
 	})
 
-	test('the requester puts a task with a deadline on the record for another user', async ({ browser }) => {
+	// @e2e flow-tasks::a-caseworker-hands-a-callback-to-a-colleague
+	test('the requester puts a task with a deadline on the record for another user', async ({
+		browser,
+	}) => {
 		const page = await pageFor(browser, REQUESTER)
 		const panel = await openTasksTab(page, recordPath)
 
@@ -182,24 +203,37 @@ test.describe('record-tasks-tab', () => {
 		const assignee = panel.getByTestId('cn-flow-tasks-assignee')
 		await assignee.getByRole('combobox').fill(ASSIGNEE)
 		const option = page.locator('.vs__dropdown-option', { hasText: ASSIGNEE })
-		await expect(option, 'the user search offers the assignee').toBeVisible({ timeout: 15_000 })
+		await expect(option, 'the user search offers the assignee').toBeVisible({
+			timeout: 15_000,
+		})
 		await option.click()
 
 		await panel.getByTestId('cn-flow-tasks-add').click()
 		await expect(panel.getByTestId('cn-flow-tasks-form-error')).toHaveCount(0)
 
-		const row = panel.getByTestId('cn-flow-tasks-open').locator('li', { hasText: TITLE })
-		await expect(row, 'the new task is on the tab').toBeVisible({ timeout: 15_000 })
-		await expect(row.getByTestId('cn-flow-tasks-due'), 'the deadline is shown').toBeVisible()
+		const row = panel
+			.getByTestId('cn-flow-tasks-open')
+			.locator('li', { hasText: TITLE })
+		await expect(row, 'the new task is on the tab').toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(
+			row.getByTestId('cn-flow-tasks-due'),
+			'the deadline is shown',
+		).toBeVisible()
 		await expect(row, 'the row names the assignee').toContainText(ASSIGNEE)
 
 		// The requester is not the assignee: the row offers no Complete.
 		await expect(row.getByTestId('cn-flow-tasks-verb-complete')).toHaveCount(0)
 
 		// The API agrees: the task is the assignee's, with the deadline set.
-		const listed = await requester.get(`${API}/flow-tasks?objectUuid=${objectUuid}&scope=all`)
+		const listed = await requester.get(
+			`${API}/flow-tasks?objectUuid=${objectUuid}&scope=all`,
+		)
 		expect(listed.status()).toBe(200)
-		const task = ((await listed.json()).results ?? []).find((t: { title?: string }) => t.title === TITLE)
+		const task = ((await listed.json()).results ?? []).find(
+			(t: { title?: string }) => t.title === TITLE,
+		)
 		expect(task, 'the task is stored on the record').toBeTruthy()
 		expect(task.assignee).toBe(ASSIGNEE)
 		expect(String(task.dueAt)).toContain('2026-12-15')
@@ -208,40 +242,69 @@ test.describe('record-tasks-tab', () => {
 		await page.context().close()
 	})
 
-	test('the assignee finds it in their inbox and completes it on the record', async ({ browser }) => {
+	// @e2e flow-tasks::a-caseworker-hands-a-callback-to-a-colleague
+	test('the assignee finds it in their inbox and completes it on the record', async ({
+		browser,
+	}) => {
 		const page = await pageFor(browser, ASSIGNEE)
 
-		await page.goto('/index.php/apps/openregister/flow-tasks', { waitUntil: 'domcontentloaded' })
+		await page.goto('/index.php/apps/openregister/flow-tasks', {
+			waitUntil: 'domcontentloaded',
+		})
 		await dismissBlockingModals(page)
 		// The inbox row, not the (hidden) notification that also names the task.
-		const inboxRow = page.locator('main').getByRole('row', { name: new RegExp(TITLE) })
-		await expect(inboxRow, 'the task is in the assignee\'s inbox').toBeVisible({ timeout: 30_000 })
+		const inboxRow = page
+			.locator('main')
+			.getByRole('row', { name: new RegExp(TITLE) })
+		await expect(inboxRow, "the task is in the assignee's inbox").toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(inboxRow).toContainText(ASSIGNEE)
 
 		const panel = await openTasksTab(page, recordPath)
-		const row = panel.getByTestId('cn-flow-tasks-open').locator('li', { hasText: TITLE })
+		const row = panel
+			.getByTestId('cn-flow-tasks-open')
+			.locator('li', { hasText: TITLE })
 		await expect(row).toBeVisible({ timeout: 15_000 })
 
 		const complete = row.getByTestId('cn-flow-tasks-verb-complete')
 		await expect(complete, 'the assignee may complete it').toBeVisible()
 		await complete.click()
 
-		await expect(panel.getByTestId('cn-flow-tasks-open').locator('li', { hasText: TITLE })).toHaveCount(0, { timeout: 15_000 })
-		await expect(panel.getByTestId('cn-flow-tasks-done-toggle')).toContainText('Done (1)')
+		await expect(
+			panel
+				.getByTestId('cn-flow-tasks-open')
+				.locator('li', { hasText: TITLE }),
+		).toHaveCount(0, { timeout: 15_000 })
+		await expect(panel.getByTestId('cn-flow-tasks-done-toggle')).toContainText(
+			'Done (1)',
+		)
 
 		await page.context().close()
 	})
 
-	test('after completion the requester sees it done and still no Complete', async ({ browser }) => {
+	test('after completion the requester sees it done and still no Complete', async ({
+		browser,
+	}) => {
 		const page = await pageFor(browser, REQUESTER)
 		const panel = await openTasksTab(page, recordPath)
 
-		await expect(panel.getByTestId('cn-flow-tasks-open').locator('li', { hasText: TITLE })).toHaveCount(0)
-		await expect(panel.getByTestId('cn-flow-tasks-done-toggle')).toContainText('Done (1)')
+		await expect(
+			panel
+				.getByTestId('cn-flow-tasks-open')
+				.locator('li', { hasText: TITLE }),
+		).toHaveCount(0)
+		await expect(panel.getByTestId('cn-flow-tasks-done-toggle')).toContainText(
+			'Done (1)',
+		)
 		await expect(panel.getByTestId('cn-flow-tasks-verb-complete')).toHaveCount(0)
 
-		const listed = await requester.get(`${API}/flow-tasks?objectUuid=${objectUuid}&scope=all`)
-		const task = ((await listed.json()).results ?? []).find((t: { title?: string }) => t.title === TITLE)
+		const listed = await requester.get(
+			`${API}/flow-tasks?objectUuid=${objectUuid}&scope=all`,
+		)
+		const task = ((await listed.json()).results ?? []).find(
+			(t: { title?: string }) => t.title === TITLE,
+		)
 		expect(task.isTerminal).toBe(true)
 		expect(task.completedBy).toBe(ASSIGNEE)
 		expect(task.can).toEqual([])

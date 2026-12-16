@@ -50,6 +50,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Rbac\LapseWindow
  * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
  * @uses   \OCA\OpenRegister\Service\Rbac\RbacChecks
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExternalGrantLapseNotifierTest extends TestCase {
 

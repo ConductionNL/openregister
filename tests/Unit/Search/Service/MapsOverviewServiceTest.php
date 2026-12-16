@@ -36,7 +36,6 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention.
 
-use OCA\OpenRegister\Service\Rbac\CallerContext;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
@@ -96,7 +95,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$registry
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$result = $service->declareOverview(
@@ -134,7 +134,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$custom = ['type' => 'xyz', 'provider' => 'osm', 'url' => 'https://tile.osm.org/{z}/{x}/{y}.png'];
@@ -162,7 +163,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -181,7 +183,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -200,7 +203,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession(null), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession(null),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -246,7 +250,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$points = $service->queryPoints(source: new MapMarkerSource(register: 'zaakregister', schema: 'zaak'));
@@ -266,6 +271,44 @@ class MapsOverviewServiceTest extends TestCase {
 		$this->assertSame(52.3, $points[1]['lat']);
 		$this->assertSame(4.9, $points[1]['lng']);
 	}//end testQueryPointsExtractsMarkersAndSkipsGeometryless()
+
+	/**
+	 * A geometry with no coordinate list (a collection) gives no marker, and a
+	 * point with no id and no name anywhere is still plotted, unlabelled.
+	 *
+	 * @return void
+	 */
+	public function testACollectionGeometryIsSkippedAndAnAnonymousPointIsUnlabelled(): void {
+		$rows = [
+			[
+				'id' => 'obj-1',
+				'location' => ['type' => 'GeometryCollection', 'geometries' => [['type' => 'Point', 'coordinates' => [5.1, 52.1]]]],
+			],
+			[
+				'location' => ['type' => 'Point', 'coordinates' => [5.12, 52.09]],
+			],
+		];
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn($rows);
+
+		$service = new MapsOverviewService(
+			sources: new \OCA\OpenRegister\Search\Service\MapsOverviewSources(
+				$objectService,
+				new GeoFeatureCollectionBuilder(),
+				$this->buildRegistry()
+			),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
+		);
+
+		$points = $service->queryPoints(source: new MapMarkerSource(register: 'zaakregister', schema: 'zaak'));
+
+		$this->assertCount(1, $points);
+		$this->assertNull($points[0]['id']);
+		$this->assertSame('', $points[0]['label']);
+		$this->assertSame(52.09, $points[0]['lat']);
+	}//end testACollectionGeometryIsSkippedAndAnAnonymousPointIsUnlabelled()
 
 	/**
 	 * The SAME extraction, against the shape `ObjectService::findAll()`
@@ -307,7 +350,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$points = $service->queryPoints(source: new MapMarkerSource(register: 'zaakregister', schema: 'zaak'));
@@ -344,7 +388,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession(null), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession(null),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$service->queryPoints(source: new MapMarkerSource(register: 'zaakregister', schema: 'zaak'));
@@ -380,7 +425,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('root'), groupManager: $this->buildGroupManager(true)),
+			userSession: $this->buildUserSession('root'),
+			groupManager: $this->buildGroupManager(true),
 		);
 
 		$service->queryPoints(source: new MapMarkerSource(register: '1', schema: '2'));
@@ -412,7 +458,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$service->queryPoints(
@@ -441,7 +488,8 @@ class MapsOverviewServiceTest extends TestCase {
 				new GeoFeatureCollectionBuilder(),
 				$this->buildRegistry()
 			),
-			caller: new CallerContext(userSession: $this->buildUserSession('alice'), groupManager: $this->buildGroupManager(false)),
+			userSession: $this->buildUserSession('alice'),
+			groupManager: $this->buildGroupManager(false),
 		);
 
 		$this->expectException(InvalidArgumentException::class);

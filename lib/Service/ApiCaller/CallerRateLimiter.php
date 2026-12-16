@@ -111,6 +111,7 @@ class CallerRateLimiter implements CallerRateLimiterInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function consume(string $principal, int $now): ?array {
 		$ceiling = $this->policy->limitFor(principal: $principal);
 		if ($ceiling === null || $this->cache === null) {

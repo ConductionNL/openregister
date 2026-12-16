@@ -36,7 +36,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const API = '/index.php/apps/openregister/api'
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -61,30 +64,54 @@ test.describe('a count alert on a saved view, over HTTP', () => {
 	let schemaId: string
 	let viewUuid: string
 
-	const alert = { operator: 'gte', threshold: 3, recipients: [`user:${ADMIN}`], channels: ['nc-notification'] }
+	const alert = {
+		operator: 'gte',
+		threshold: 3,
+		recipients: [`user:${ADMIN}`],
+		channels: ['nc-notification'],
+	}
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
 		other = await contextFor(OTHER, PASS)
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e view alert ${RUN}`, slug: `e2e-view-alert-${RUN}` } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e view alert ${RUN}`, slug: `e2e-view-alert-${RUN}` },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
 		const sch = await admin.post(`${API}/schemas`, {
-			data: { title: `e2e view alert ticket ${RUN}`, slug: `e2e-view-alert-ticket-${RUN}`, properties: { title: { type: 'string' } } },
+			data: {
+				title: `e2e view alert ticket ${RUN}`,
+				slug: `e2e-view-alert-ticket-${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
 		})
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
 		const attach = await admin.put(`${API}/registers/${registerId}`, {
-			data: { title: `e2e view alert ${RUN}`, slug: `e2e-view-alert-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `e2e view alert ${RUN}`,
+				slug: `e2e-view-alert-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(attach.ok(), `attaching the schema failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`attaching the schema failed: ${await attach.text()}`,
+		).toBeTruthy()
 
 		for (const title of ['one', 'two']) {
-			const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title } })
-			expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
+			const obj = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { title } },
+			)
+			expect(
+				obj.ok(),
+				`object create failed: ${await obj.text()}`,
+			).toBeTruthy()
 		}
 	})
 
@@ -95,16 +122,28 @@ test.describe('a count alert on a saved view, over HTTP', () => {
 
 	test('a view is saved with its alert, normalised, with no state yet', async () => {
 		const created = await admin.post(`${API}/views`, {
-			data: { name: `e2e backlog ${RUN}`, query: { registers: [Number(registerId)], schemas: [Number(schemaId)] }, alert },
+			data: {
+				name: `e2e backlog ${RUN}`,
+				query: {
+					registers: [Number(registerId)],
+					schemas: [Number(schemaId)],
+				},
+				alert,
+			},
 		})
-		expect(created.status(), `view create failed: ${await created.text()}`).toBeLessThan(300)
+		expect(
+			created.status(),
+			`view create failed: ${await created.text()}`,
+		).toBeLessThan(300)
 		const view = viewOf(await created.json())
 		viewUuid = String(view.uuid)
 
 		expect(view.alert).toEqual({ ...alert, every: 300 })
 		expect(view.alertState ?? null).toBeNull()
 
-		const read = viewOf(await (await admin.get(`${API}/views/${viewUuid}`)).json())
+		const read = viewOf(
+			await (await admin.get(`${API}/views/${viewUuid}`)).json(),
+		)
 		expect(read.alert).toEqual({ ...alert, every: 300 })
 	})
 
@@ -115,29 +154,47 @@ test.describe('a count alert on a saved view, over HTTP', () => {
 			[{ ...alert, every: 10 }, 'alert.every'],
 		]
 		for (const [bad, field] of cases) {
-			const refused = await admin.patch(`${API}/views/${viewUuid}`, { data: { alert: bad } })
-			expect(refused.status(), `${field} was accepted: ${await refused.text()}`).toBe(422)
+			const refused = await admin.patch(`${API}/views/${viewUuid}`, {
+				data: { alert: bad },
+			})
+			expect(
+				refused.status(),
+				`${field} was accepted: ${await refused.text()}`,
+			).toBe(422)
 			expect((await refused.json()).field).toBe(field)
 		}
 
-		const read = viewOf(await (await admin.get(`${API}/views/${viewUuid}`)).json())
+		const read = viewOf(
+			await (await admin.get(`${API}/views/${viewUuid}`)).json(),
+		)
 		expect(read.alert).toEqual({ ...alert, every: 300 })
 	})
 
 	test('somebody the view is not shared with cannot set an alert on it', async () => {
-		const refused = await other.patch(`${API}/views/${viewUuid}`, { data: { alert: { ...alert, threshold: 1 } } })
+		const refused = await other.patch(`${API}/views/${viewUuid}`, {
+			data: { alert: { ...alert, threshold: 1 } },
+		})
 		expect(refused.status()).toBeGreaterThanOrEqual(403)
 		expect(refused.status()).toBeLessThan(500)
 
-		const read = viewOf(await (await admin.get(`${API}/views/${viewUuid}`)).json())
+		const read = viewOf(
+			await (await admin.get(`${API}/views/${viewUuid}`)).json(),
+		)
 		expect((read.alert as Record<string, unknown>).threshold).toBe(3)
 	})
 
 	test('alert: null clears it', async () => {
-		const cleared = await admin.patch(`${API}/views/${viewUuid}`, { data: { alert: null } })
-		expect(cleared.status(), `clearing failed: ${await cleared.text()}`).toBeLessThan(300)
+		const cleared = await admin.patch(`${API}/views/${viewUuid}`, {
+			data: { alert: null },
+		})
+		expect(
+			cleared.status(),
+			`clearing failed: ${await cleared.text()}`,
+		).toBeLessThan(300)
 
-		const read = viewOf(await (await admin.get(`${API}/views/${viewUuid}`)).json())
+		const read = viewOf(
+			await (await admin.get(`${API}/views/${viewUuid}`)).json(),
+		)
 		expect(read.alert ?? null).toBeNull()
 	})
 })

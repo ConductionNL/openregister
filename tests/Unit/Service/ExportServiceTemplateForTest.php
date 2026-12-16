@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -43,11 +45,15 @@ final class ExportServiceTemplateForTest extends TestCase {
 		$objects->method('searchObjects')->willReturn([]);
 
 		return new ExportService(
-			registerMapper: $this->createMock(RegisterMapper::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			objectService: $objects,
-			cacheHandler: $this->createMock(CacheHandler::class),
-			propertyRbacHandler: $rbac
+			new ExportServiceReaders(
+				registerMapper: $this->createMock(RegisterMapper::class),
+				objectService: $objects,
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				groupManager: $this->createMock(IGroupManager::class),
+				propertyRbacHandler: $rbac
+			)
 		);
 	}
 

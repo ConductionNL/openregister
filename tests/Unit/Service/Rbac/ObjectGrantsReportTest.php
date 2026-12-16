@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -112,6 +112,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
  * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectGrantsReportTest extends TestCase {
 
@@ -284,7 +286,7 @@ class ObjectGrantsReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel(): void {
 		$report = $this->rowsFor(
@@ -304,7 +306,7 @@ class ObjectGrantsReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnAppARuleNamesIsAnAppRow(): void {
 		$report = $this->rowsFor(schemaBlock: ['read' => ['app:portaliq', 'woo-team'], 'create' => ['app:portaliq']]);
@@ -559,4 +561,22 @@ class ObjectGrantsReportTest extends TestCase {
 
 		$this->assertSame([], $this->rowsNaming($report, 'waarnemers'));
 	}//end testARowLeftWithoutVerbsIsDropped()
+
+	/**
+	 * An enforcing deny whose condition does not fit the record removes nothing.
+	 *
+	 * @return void
+	 */
+	public function testADenyThatDoesNotFitTheRecordRemovesNothing(): void {
+		$block = [
+			'read'   => [self::TEAM_RULE],
+			'update' => [self::TEAM_RULE],
+			'deny'   => ['update' => [['group' => 'woo-team', 'match' => ['caseType' => ['$in' => ['ct-ander']]]]]],
+		];
+
+		$report = $this->rowsFor(schemaBlock: $block, denyMode: DenyEnforcementMode::MODE_ENFORCING);
+
+		$this->assertSame(['read', 'update'], $this->rowsNaming($report, 'woo-team')[0]['verbs']);
+		$this->assertSame('enforcing', $report['denyEnforcement']);
+	}//end testADenyThatDoesNotFitTheRecordRemovesNothing()
 }//end class

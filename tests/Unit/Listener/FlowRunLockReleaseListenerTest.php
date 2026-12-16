@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Listener\FlowRunLockReleaseListener;
-use OCA\OpenRegister\Service\Object\RunLockRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -75,7 +75,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 */
 	#[DataProvider('terminalStatuses')]
 	public function testEveryTerminalStatusReleasesTheRunsLocks(string $status): void {
-		$locks = $this->createMock(RunLockRegistry::class);
+		$locks = $this->createMock(ObjectWriterInterface::class);
 		$locks->expects($this->once())
 			->method('releaseRunLocks')
 			->with(self::RUN)
@@ -107,7 +107,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondObservationIsHarmless(): void {
-		$locks = $this->createMock(RunLockRegistry::class);
+		$locks = $this->createMock(ObjectWriterInterface::class);
 		$locks->expects($this->exactly(2))
 			->method('releaseRunLocks')
 			->with(self::RUN)
@@ -129,7 +129,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReleaseDoesNotUnwindTheRunsTerminalWrite(): void {
-		$locks = $this->createMock(RunLockRegistry::class);
+		$locks = $this->createMock(ObjectWriterInterface::class);
 		$locks->method('releaseRunLocks')->willThrowException(new RuntimeException('database went away'));
 
 		$logger = $this->createMock(LoggerInterface::class);
@@ -147,7 +147,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnrelatedEventIsIgnored(): void {
-		$locks = $this->createMock(RunLockRegistry::class);
+		$locks = $this->createMock(ObjectWriterInterface::class);
 		$locks->expects($this->never())->method('releaseRunLocks');
 
 		$listener = new FlowRunLockReleaseListener($locks, $this->createMock(LoggerInterface::class));

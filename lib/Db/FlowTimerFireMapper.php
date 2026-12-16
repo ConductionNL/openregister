@@ -63,6 +63,7 @@ class FlowTimerFireMapper extends QBMapper implements FlowTimerFireMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
+	#[\Override]
 	public function insert(Entity $entity): FlowTimerFire {
 		if ($entity instanceof FlowTimerFire === false) {
 			throw new InvalidArgumentException('FlowTimerFireMapper persists FlowTimerFire entities only.');
@@ -97,6 +98,7 @@ class FlowTimerFireMapper extends QBMapper implements FlowTimerFireMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
+	#[\Override]
 	public function update(Entity $entity): FlowTimerFire {
 		throw new LogicException('The rung-fire ledger is append-only; row ' . (string)$entity->getId() . ' cannot be updated.');
 	}//end update()
@@ -112,6 +114,7 @@ class FlowTimerFireMapper extends QBMapper implements FlowTimerFireMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
+	#[\Override]
 	public function delete(Entity $entity): FlowTimerFire {
 		throw new LogicException('The rung-fire ledger is append-only; row ' . (string)$entity->getId() . ' cannot be deleted.');
 	}//end delete()
@@ -127,6 +130,7 @@ class FlowTimerFireMapper extends QBMapper implements FlowTimerFireMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
+	#[\Override]
 	public function claim(FlowTimerFire $fire): ?FlowTimerFire {
 		try {
 			return $this->insert(entity: $fire);
@@ -149,6 +153,7 @@ class FlowTimerFireMapper extends QBMapper implements FlowTimerFireMapperInterfa
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
+	#[\Override]
 	public function findByTimer(string $timerUuid): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'timer_uuid', value: $timerUuid));
 		$qb->orderBy('id', 'ASC');

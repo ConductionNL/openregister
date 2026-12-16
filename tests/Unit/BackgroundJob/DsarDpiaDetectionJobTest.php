@@ -64,7 +64,8 @@ class DsarDpiaDetectionJobTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->packResolver = $this->createMock(DsarPolicyPackResolver::class);
-		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
+		// A real writeObjectEvent() over a mocked recordObjectEvent(): the port call reaches the trail as before.
+		$this->auditTrailMapper = $this->getMockBuilder(AuditTrailMapper::class)->disableOriginalConstructor()->onlyMethods(['recordObjectEvent'])->getMock();
 
 		// Default: enabled + interval defaults.
 		$this->appConfig->method('getValueString')->willReturnCallback(
@@ -73,7 +74,7 @@ class DsarDpiaDetectionJobTest extends TestCase {
 
 		$this->job = new DsarDpiaDetectionJob(
 			runtime: new ConfiguredJobRuntime(time: $this->createMock(ITimeFactory::class), appConfig: $this->appConfig, logger: $this->createMock(LoggerInterface::class)),
-			services: new DsarDpiaDetectionServices(objectService: $this->objectService, packResolver: $this->packResolver, detectionService: new DpiaPatternDetectionService(), auditTrailMapper: $this->auditTrailMapper)
+			services: new DsarDpiaDetectionServices(objectService: $this->objectService, packResolver: $this->packResolver, detectionService: new DpiaPatternDetectionService(), auditRecorder: $this->auditTrailMapper)
 		);
 
 	}//end setUp()
@@ -309,7 +310,7 @@ class DsarDpiaDetectionJobTest extends TestCase {
 
 		$job = new DsarDpiaDetectionJob(
 			runtime: new ConfiguredJobRuntime(time: $this->createMock(ITimeFactory::class), appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class)),
-			services: new DsarDpiaDetectionServices(objectService: $this->objectService, packResolver: $this->packResolver, detectionService: new DpiaPatternDetectionService(), auditTrailMapper: $this->auditTrailMapper)
+			services: new DsarDpiaDetectionServices(objectService: $this->objectService, packResolver: $this->packResolver, detectionService: new DpiaPatternDetectionService(), auditRecorder: $this->auditTrailMapper)
 		);
 
 		$this->objectService->expects($this->never())->method('findAll');

@@ -1160,4 +1160,63 @@ class SourcesControllerTest extends TestCase {
 
 		$this->assertSame(422, $this->controller->queryPreview(1)->getStatus());
 	}
+
+	/**
+	 * Any other listing failure is a fixed 502 that does not echo the cause.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesUnexpectedFailureIsAFixed502(): void {
+		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
+		$this->introspectionService->method('listTables')->willThrowException(new \RuntimeException('secret dsn host=db.internal'));
+
+		$result = $this->controller->tables(5);
+
+		$this->assertSame(502, $result->getStatus());
+		$this->assertStringNotContainsString('db.internal', (string) json_encode($result->getData()));
+	}
+
+	/**
+	 * A query parameter that is not text is previewed as an empty query, which is refused.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testQueryPreviewOfANonTextQueryIsABadRequest(): void {
+		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'query' ? ['SELECT 1'] : $default
+		);
+
+		$this->assertSame(400, $this->controller->queryPreview(5)->getStatus());
+	}
+	/**
+	 * A source the source rules refuse is a 422 naming the field.
+	 */
+	public function testCreateOfARefusedSourceIsUnprocessable(): void {
+		$this->request->method('getParams')->willReturn(['title' => 'Feed', 'type' => 'rss']);
+		$this->sourceMapper->method('createFromArray')->willThrowException(new \OCA\OpenRegister\Service\Sync\SourceRefused('location', 'The feed address is missing.'));
+
+		$result = $this->controller->create();
+
+		$this->assertSame(422, $result->getStatus());
+		$this->assertSame(['error' => 'The feed address is missing.', 'field' => 'location'], $result->getData());
+	}
+
+	/**
+	 * A database source the factory cannot connect to is a 503.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testQueryPreviewOfAnUnconnectableSourceIsUnavailable(): void {
+		$source = new Source();
+		$source->setType('database');
+		$source->setAuthConfig([]);
+		$this->sourceMapper->method('find')->willReturn($source);
+		$this->previewing('SELECT 1');
+
+		$result = $this->controller->queryPreview(5);
+
+		$this->assertSame(503, $result->getStatus());
+		$this->assertSame(['error' => 'Could not connect to the database source'], $result->getData());
+	}
 }

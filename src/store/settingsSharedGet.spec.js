@@ -14,7 +14,11 @@ jest.mock('@nextcloud/axios', () => ({
 	__esModule: true,
 	default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn() },
 }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/gen${url}` }))
 
 /**
@@ -38,12 +42,16 @@ beforeEach(() => {
 describe('sharedGet', () => {
 	it('sends one GET for callers while it is in flight, and a new one after it settled', async () => {
 		const first = deferred()
-		axios.get.mockReturnValueOnce(first.promise).mockResolvedValueOnce({ data: 'second' })
+		axios.get
+			.mockReturnValueOnce(first.promise)
+			.mockResolvedValueOnce({ data: 'second' })
 
 		const a = sharedGet('settings')
 		const b = sharedGet('settings')
 		expect(axios.get).toHaveBeenCalledTimes(1)
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/settings',
+		)
 
 		first.resolve({ data: 'first' })
 		await expect(a).resolves.toEqual({ data: 'first' })
@@ -54,7 +62,9 @@ describe('sharedGet', () => {
 	})
 
 	it('keeps different paths apart and lets a failed read be asked again', async () => {
-		axios.get.mockRejectedValueOnce(new Error('500')).mockResolvedValue({ data: {} })
+		axios.get
+			.mockRejectedValueOnce(new Error('500'))
+			.mockResolvedValue({ data: {} })
 
 		await expect(sharedGet('files/stats')).rejects.toThrow('500')
 		await sharedGet('files/stats')
@@ -68,7 +78,13 @@ describe('sharedGet', () => {
 	})
 
 	it('serves the flow and audit sections, which load together, from one GET /api/settings', async () => {
-		axios.get.mockResolvedValue({ data: { flow: { keepDays: 30 }, audit: { readEventsVisibleTo: ['admin'] }, availableGroups: {} } })
+		axios.get.mockResolvedValue({
+			data: {
+				flow: { keepDays: 30 },
+				audit: { readEventsVisibleTo: ['admin'] },
+				availableGroups: {},
+			},
+		})
 		const store = useSettingsStore()
 
 		await Promise.all([store.loadFlowSettings(), store.loadAuditSettings()])
@@ -81,7 +97,10 @@ describe('sharedGet', () => {
 		axios.get.mockResolvedValue({ data: { data: { totalFiles: 3 } } })
 		const store = useSettingsStore()
 
-		const [a, b] = await Promise.all([store.getExtractionStats(), store.getExtractionStats()])
+		const [a, b] = await Promise.all([
+			store.getExtractionStats(),
+			store.getExtractionStats(),
+		])
 
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		expect(a).toEqual({ totalFiles: 3 })

@@ -22,7 +22,7 @@ final class ActivityLinksControllerFactory {
 	 * @param IRequest $request Constructor argument.
 	 * @param ActivityFilterServiceInterface $filterService Constructor argument.
 	 * @param ObjectOperationsInterface $objectService Constructor argument.
-	 * @param TimelineVisibilityServiceInterface $visibility Constructor argument.
+	 * @param ObjectTimelineInterface $visibility Constructor argument.
 	 * @param \Psr\Log\LoggerInterface|null $logger Constructor argument.
 	 *
 	 * @return array<int, mixed>
@@ -32,7 +32,7 @@ final class ActivityLinksControllerFactory {
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Service\ActivityFilterServiceInterface $filterService,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface $objectService,
-		\OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface $visibility,
+		\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface $visibility,
 		?\Psr\Log\LoggerInterface $logger = null,
 	): array {
 		return [

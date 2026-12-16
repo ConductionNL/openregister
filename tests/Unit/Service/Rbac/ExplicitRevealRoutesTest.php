@@ -27,17 +27,21 @@ use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RowRedaction;
 use OCA\OpenRegister\Service\FieldEncryptionHandler;
+use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\RevealRecording;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimelineInterface;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
+use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -73,7 +77,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\FieldDecryptionScope
  * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
  * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
@@ -88,7 +92,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Service\FieldDecryptionScope
  * @uses   \OCA\OpenRegister\Service\Object\RenderReadExtensions
  * @uses   \OCA\OpenRegister\Service\Object\RenderRuntime
@@ -100,6 +104,9 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Object\EntityRead
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
+ * @uses \OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExplicitRevealRoutesTest extends TestCase {
 
@@ -188,7 +195,7 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject(['displayName' => 'Sanne', 'citizenServiceNumber' => self::BSN]);
 
-		$this->call($export, 'getHeaders', ['schema' => $this->schema(), 'currentUser' => null]);
+		$this->call($export, 'getHeaders', ['request' => new ExportRequest(schema: $this->schema())]);
 
 		$this->assertSame(self::MASK, $this->call($export, 'getObjectValue', ['object' => $object, 'header' => 'citizenServiceNumber']));
 		$this->assertSame('Sanne', $this->call($export, 'getObjectValue', ['object' => $object, 'header' => 'displayName']));
@@ -204,8 +211,11 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$rbac->method('filterReadableProperties')->willReturnArgument(1);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($this->schema());
-		$filters = new AccessLinkReaderFilters(schemas: $schemas, properties: $rbac, timeline: $this->createMock(PublicTimelineInterface::class));
-		$reader = $this->bare(AccessLinkReader::class, ['filters' => $filters, 'logger' => $this->createMock(LoggerInterface::class)]);
+		$filters = new AccessLinkReaderFilters(schemas: $schemas, properties: $rbac, timeline: $this->createMock(ObjectTimelineInterface::class));
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$sources = new AccessLinkReaderSources(objects: $objects, subjects: new AccessLinkSubject());
+		$reader = $this->bare(AccessLinkReader::class, ['sources' => $sources, 'filters' => $filters, 'logger' => $this->createMock(LoggerInterface::class), 'masks' => new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()]);
 		$object = new ObjectEntity();
 		$object->setSchema('7');
 		$object->setObject(['citizenServiceNumber' => self::BSN]);

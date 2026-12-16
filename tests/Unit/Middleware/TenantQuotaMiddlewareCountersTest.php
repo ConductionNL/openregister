@@ -23,7 +23,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\TenantQuotaExceededException;
 use OCA\OpenRegister\Middleware\TenantQuotaMiddleware;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IGroupManager;
@@ -53,7 +53,7 @@ class TenantQuotaMiddlewareCountersTest extends TestCase {
 		$this->organisation->setStatus('active');
 		$this->organisation->setUuid('quota-' . uniqid());
 
-		$organisationService = $this->createMock(OrganisationService::class);
+		$organisationService = $this->createMock(TenancyInterface::class);
 		$organisationService->method('getActiveOrganisation')->willReturn($this->organisation);
 
 		$this->middleware = new TenantQuotaMiddleware(
@@ -117,5 +117,22 @@ class TenantQuotaMiddlewareCountersTest extends TestCase {
 		$this->middleware->afterController('TestController', 'index', new JSONResponse([]));
 		$this->middleware->beforeOutput('TestController', 'index', '{"a":1}');
 		$this->assertSame(9, $this->counter('or_bw'), 'a second body adds to the hour already counted');
+	}
+
+	/**
+	 * A counter APCu cannot increment is replaced by the size of this body.
+	 *
+	 * @return void
+	 */
+	public function testACounterThatHoldsNoNumberStartsAgainFromThisBody(): void {
+		apcu_store('or_bw_' . $this->organisation->getUuid() . '_' . (new \DateTime())->format('YmdH'), 'not a number');
+
+		$this->middleware->afterController('TestController', 'index', new JSONResponse([]));
+		$this->middleware->beforeOutput('TestController', 'index', '{"a":1}');
+		$this->assertSame(
+			expected: 7,
+			actual: $this->counter(prefix: 'or_bw'),
+			message: 'a counter that cannot be incremented is replaced by this body\'s size'
+		);
 	}
 }

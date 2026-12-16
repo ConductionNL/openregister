@@ -92,7 +92,7 @@ final class ViewServiceSaveGoldenTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
 
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas);
+		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $schemas, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
 	}//end service()
 
 	/**

@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Mcp\Db\Conversation;
+use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
+use OCP\AppFramework\Db\Entity;
 
 /**
  * One streamed chat turn: who asks what, in which conversation.
@@ -68,7 +69,10 @@ final class ChatStreamTurn {
 	/**
 	 * The resolved conversation.
 	 *
-	 * @var Conversation|null
+	 * Declared as ?Entity, not the DNF type the docblock names: PHPMD's parser
+	 * (pdepend) cannot read a DNF type and aborts the whole `composer phpmd` run.
+	 *
+	 * @var (Entity&ConversationInterface)|null
 	 */
-	public ?Conversation $conversation = null;
+	public ?Entity $conversation = null;
 }//end class

@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention; mirroring BrpPersonProviderTest.
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
@@ -81,9 +82,7 @@ class BrpPersonProviderFamilyTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new BrpPersonProvider(
-			router: $this->router,
-			appManager: $this->createMock(IAppManager::class),
-			l10n: $l10n,
+			routing: new ConnectorRouting(router: $this->router, appManager: $this->createMock(IAppManager::class), l10n: $l10n),
 			logger: $this->createMock(LoggerInterface::class),
 			config: $config,
 		);
@@ -203,7 +202,7 @@ class BrpPersonProviderFamilyTest extends TestCase {
 	public function testFamilyIsAnsweredMinimisedInTwoCalls(): void {
 		$this->answer(self::residentAnswer(), self::relativesAnswer());
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertCount(2, $this->bodies);
 		$this->assertSame([self::RESIDENT], $this->bodies[0]['burgerservicenummer']);
@@ -261,7 +260,7 @@ class BrpPersonProviderFamilyTest extends TestCase {
 		$resident['personen'][0]['kinderen'] = [];
 		$this->answer($resident, []);
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertCount(1, $this->bodies);
 		$this->assertSame([], $answer['results']);
@@ -277,8 +276,8 @@ class BrpPersonProviderFamilyTest extends TestCase {
 		$this->router->expects($this->never())->method('callWithMeta');
 		$provider = $this->provider();
 
-		$this->assertSame(0, $provider->lookupFamily(bsn: '  ')['total']);
-		$this->assertSame(0, $provider->lookupFamily(bsn: self::RESIDENT, relations: ['sibling'])['total']);
+		$this->assertSame(0, $provider->lookupFamily(bsn: '  ', relations: ['partner', 'child'], sameAddressOnly: false)['total']);
+		$this->assertSame(0, $provider->lookupFamily(bsn: self::RESIDENT, relations: ['sibling'], sameAddressOnly: false)['total']);
 	}//end testEmptyAskMakesNoCall()
 
 	/**
@@ -291,9 +290,34 @@ class BrpPersonProviderFamilyTest extends TestCase {
 
 		$this->assertSame(
 			['unavailable' => true, 'cause' => 'upstream-service-down', 'results' => [], 'total' => 0],
-			$this->provider()->lookupFamily(bsn: self::RESIDENT)
+			$this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false)
 		);
 	}//end testDownSourceDegrades()
+
+	/**
+	 * A source that answers the resident but fails on the relatives degrades the whole answer.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRelativesCallDegradesTheWholeAnswer(): void {
+		$resident = self::residentAnswer();
+		$this->router->method('callWithMeta')->willReturnCallback(
+			function ($provider, UpstreamRequest $request) use ($resident): array {
+				unset($provider);
+				$this->bodies[] = $request->options['body'];
+				if (count($this->bodies) === 1) {
+					return ['body' => $resident, 'meta' => ['correlationId' => 'corr-1', 'durationMs' => 120, 'status' => 200]];
+				}
+
+				throw new RuntimeException('connection reset');
+			}
+		);
+
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
+
+		$this->assertCount(2, $this->bodies);
+		$this->assertSame(['unavailable' => true, 'cause' => 'upstream-service-down', 'results' => [], 'total' => 0], $answer);
+	}//end testAFailedRelativesCallDegradesTheWholeAnswer()
 
 	/**
 	 * An unconfigured source degrades with its own cause.
@@ -305,7 +329,7 @@ class BrpPersonProviderFamilyTest extends TestCase {
 			new ProviderUnavailableException('no source', ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING)
 		);
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertTrue($answer['unavailable']);
 		$this->assertSame('openconnector-source-missing', $answer['cause']);
@@ -319,7 +343,7 @@ class BrpPersonProviderFamilyTest extends TestCase {
 	public function testMissingSecretDegrades(): void {
 		$this->router->expects($this->never())->method('callWithMeta');
 
-		$answer = $this->provider(secret: '')->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider(secret: '')->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertSame(BrpPersonProvider::CAUSE_NO_INSTANCE_SECRET, $answer['cause']);
 	}//end testMissingSecretDegrades()

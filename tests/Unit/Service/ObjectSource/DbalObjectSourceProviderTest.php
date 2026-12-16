@@ -39,7 +39,7 @@ use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
@@ -115,10 +115,8 @@ class DbalObjectSourceProviderTest extends TestCase {
 		$source->setType('database');
 		$source->setAuthConfig(['driver' => $driver, 'path' => ($dbPath ?? self::$dbPath), 'writable' => $writable]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('find')->willReturn($source);
-		$sourceMapper->method('findAll')->willReturn([$source]);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		$store = new class implements CredentialStore {
 			/**
@@ -158,7 +156,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		};
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger()
 		);
@@ -227,9 +225,9 @@ class DbalObjectSourceProviderTest extends TestCase {
 
 	/**
 	 * Regression for openregister#2089: resolving the schema's configured
-	 * Source MUST go through `SourceMapper::findForSystem()` — the
+	 * Source MUST go through `ConnectedSourcesInterface::forSystem()` — the
 	 * unfiltered, RBAC-free system lookup — never through the
-	 * organisation-filtered `find()`/`findAll()` path. A Source that belongs
+	 * organisation-filtered `connectedSources()` path. A Source that belongs
 	 * to a DIFFERENT organisation than the caller's active one (the exact
 	 * `saasMode: true` scenario from the issue, where admin override is
 	 * unconditionally disabled) MUST still resolve and serve objects.
@@ -248,15 +246,14 @@ class DbalObjectSourceProviderTest extends TestCase {
 		$source->setOrganisation('286a9152-4b09-4714-9115-fabbbad342d0');
 		$source->setAuthConfig(['driver' => 'pdo_sqlite', 'path' => self::$dbPath, 'writable' => false]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
 		$sourceMapper->expects($this->atLeastOnce())
-			->method('findForSystem')
+			->method('forSystem')
 			->with($this->equalTo('9'))
 			->willReturn($source);
 		// The organisation-filtered lookups must NEVER be used to resolve a
 		// schema's configured source — that is precisely the #2089 defect.
-		$sourceMapper->expects($this->never())->method('find');
-		$sourceMapper->expects($this->never())->method('findAll');
+		$sourceMapper->expects($this->never())->method('connectedSources');
 
 		$store = new class implements \OCA\OpenRegister\Service\Credential\CredentialStore {
 			/**
@@ -296,7 +293,7 @@ class DbalObjectSourceProviderTest extends TestCase {
 		};
 
 		$provider = new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger()
 		);

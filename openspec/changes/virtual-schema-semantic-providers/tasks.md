@@ -71,3 +71,18 @@ report no errors on those files. 4.1 to 4.3 are live checks on a running instanc
   > `CalDavVtodoObjectSourceProvider{,Failure}Test` and `SeedDirectoryVirtualSchemasTest` (44 tests).
 - [ ] 5.2 Physical dedup of leaf `organization`/`Payee` copies behind the stable
   URIs (deferred; needs data migration + go-ahead).
+  - Go-ahead given (Ruben, 7 Dec 2026: organisation data migrations GO, with a dry run and a rollback; real-data runs
+    follow the CloudEvents rule). Code done (7 Dec, or-p1): the dedup is `occ openregister:organisations:adopt
+    --register <slug> [--schema organization|<payee slug>]` (uuid kept, same legal entity recorded through `mergedInto`,
+    dry run unless `--apply`), and it now has `--rollback` (`AdoptionRollback`, dry run unless `--apply`): removes only
+    the Organisations the adoption created (`adopted-<uuid>`) that nobody joined and nothing outside the rollback was
+    merged into; the leaf rows are never touched, so that restores the state before. Tests: `AdoptionRollbackTest`,
+    `AdoptLeafOrganisationsCommand{,Golden}Test`.
+  - Still open, LOCALHOST then production: the dry run on the local demo per leaf register (count logged in
+    COORDINATOR-QUEUE.md), then `--apply`, then production from a host that reaches it.
+  - 8 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, main 9491864d, zuiddrecht example set):
+    two leaf organisation copies on the instance. stackiq `organization`: adopt dry run 5 skipped (already
+    Organisations under the same uuids), then pruned with stackiq's 4.4 sequence (5 objects). shillinq `Payee`
+    (`--register shillinq --schema Payee`): dry run would adopt 3 (31 properties each without a column), `--apply`
+    Adopted=3 / merged 0 / failed 0, the 3 Payee rows untouched; `--rollback` dry run would remove 3 / kept 0. The
+    LOCALHOST part is done; production stays open for a host that reaches it.

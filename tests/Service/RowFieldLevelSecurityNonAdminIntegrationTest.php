@@ -100,9 +100,8 @@ class RowFieldLevelSecurityNonAdminIntegrationTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
-		if ($this->previousUser !== null) {
-			$this->userSession->setUser($this->previousUser);
-		}
+		// Restore even a null previous user, so this file's test user does not stay logged in for later tests.
+		$this->userSession->setUser($this->previousUser);
 
 		if ($this->testUser !== null) {
 			try {

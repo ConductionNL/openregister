@@ -31,7 +31,7 @@
 
 			<!-- Vectorization Settings -->
 			<div class="config-section">
-				<h3>{{ t('openregister', '🔢 Vectorization Settings') }}</h3>
+				<h3>{{ t('openregister', '🔢 Vectorization settings') }}</h3>
 
 				<VectorizationSwitchField
 					v-model="config.vectorizationEnabled"

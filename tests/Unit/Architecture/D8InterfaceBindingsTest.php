@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -62,8 +63,8 @@ final class D8InterfaceBindingsTest extends TestCase {
 			'OCA\OpenRegister\Service\Party\PartyServiceInterface',
 			['Notifications/Service/ExampleSet/ExampleSetTimelineEntries.php'],
 		],
-		'OCA\OpenRegister\Service\Quality\QualityScorer' => ['OCA\OpenRegister\Service\Quality\QualityScorerInterface', []],
-		'OCA\OpenRegister\Service\Quality\QualityStatisticsService' => ['OCA\OpenRegister\Service\Quality\QualityStatisticsServiceInterface', []],
+		'OCA\OpenRegister\Service\Quality\QualityScorer' => ['OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface', []],
+		'OCA\OpenRegister\Service\Quality\QualityStatisticsService' => ['OCA\OpenRegister\Kernel\Contracts\Core\QualityStatisticsServiceInterface', []],
 		'OCA\OpenRegister\Service\Relation\ObjectRelationService' => ['OCA\OpenRegister\Service\Relation\ObjectRelationServiceInterface', []],
 		'OCA\OpenRegister\Service\Relation\RelationGraphService' => ['OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface', []],
 		'OCA\OpenRegister\Service\Schema\PropertyConversionService' => ['OCA\OpenRegister\Service\Schema\PropertyConversionServiceInterface', []],
@@ -103,7 +104,7 @@ final class D8InterfaceBindingsTest extends TestCase {
 	}//end testClassImplementsItsInterface()
 
 	/**
-	 * ContractBindings binds the interface to the class.
+	 * The class's area map binds the interface to the class.
 	 *
 	 * @param string $class The fully qualified class name.
 	 *
@@ -112,7 +113,7 @@ final class D8InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testInterfaceIsBound(string $class): void {
 		$interface = $this->interfaceOf(class: $class);
-		$this->assertSame($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$interface] ?? null, $interface . ' is bound in its area map');
+		$this->assertSame($class, (ContractBindings::BINDINGS + IntegrationWiring::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$interface] ?? null, $interface . ' is bound in its area map');
 	}//end testInterfaceIsBound()
 
 	/**

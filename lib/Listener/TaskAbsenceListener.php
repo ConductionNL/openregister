@@ -65,6 +65,7 @@ class TaskAbsenceListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$mode = null;
 		$data = null;

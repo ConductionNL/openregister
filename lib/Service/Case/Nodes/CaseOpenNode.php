@@ -54,6 +54,7 @@ class CaseOpenNode extends CaseNodeBase implements CaseOpenNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -65,6 +66,7 @@ class CaseOpenNode extends CaseNodeBase implements CaseOpenNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Open a case');
 	}//end getDisplayName()
@@ -76,6 +78,7 @@ class CaseOpenNode extends CaseNodeBase implements CaseOpenNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Start a case plan on the object this step receives. If the object already has one, the step says so and carries on.'
@@ -89,6 +92,7 @@ class CaseOpenNode extends CaseNodeBase implements CaseOpenNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['definition', 'uuid'];
 	}//end configKeys()
@@ -100,6 +104,7 @@ class CaseOpenNode extends CaseNodeBase implements CaseOpenNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -124,6 +129,7 @@ class CaseOpenNode extends CaseNodeBase implements CaseOpenNodeInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-flow-step-opens-or-advances-a-case
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$definition = ($config['definition'] ?? null);
 		if (is_array($definition) === false || is_array(($definition['items'] ?? null)) === false || $definition['items'] === []) {

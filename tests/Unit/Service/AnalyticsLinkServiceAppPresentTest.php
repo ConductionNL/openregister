@@ -40,6 +40,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Tests\Unit\Service\Fixtures\AnalyticsReportServiceDouble;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 
 /**
  * AnalyticsLinkServiceAppPresentTest.
@@ -118,6 +119,21 @@ class AnalyticsLinkServiceAppPresentTest extends TestCase {
 			->with('AnalyticsLinkService::getAvailableReports failed: db');
 
 		$this->assertSame([], $this->service->getAvailableReports());
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}
+
+	public function testGetAvailableReportsIsEmptyWithoutTheAnalyticsReportServiceClass(): void {
+		$this->reports->index = [['id' => 2, 'name' => 'Budget']];
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => ($args[0] === '\OCA\Analytics\Service\ReportService') ? false : $real(...$args)
+		);
+
+		$this->assertSame([], $this->service->getAvailableReports(''));
 	}
 
 	public function testGetAvailableReportsReturnsEmptyWhenServiceUnresolvable(): void {

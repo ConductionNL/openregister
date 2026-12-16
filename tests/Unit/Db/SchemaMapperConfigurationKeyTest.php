@@ -57,6 +57,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
  */
 final class SchemaMapperConfigurationKeyTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -130,6 +132,47 @@ final class SchemaMapperConfigurationKeyTest extends TestCase {
 
 		$this->assertSame([], $mapper->findAllWithConfigurationKey(key: 'calendarProvider', _multitenancy: false));
 	}//end testNoSchemaCarriesTheKey()
+
+	/**
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 */
+	public function testOnlyArchiveSettingsMentioningTheKeyAreRead(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [
+			[
+				['id' => 8, 'slug' => 'contact', 'archive' => json_encode(['enabled' => true, 'sourceRelation' => 'client'])],
+				['id' => 9, 'slug' => 'nested', 'archive' => json_encode(['notes' => ['sourceRelation' => 'x']])],
+			],
+		];
+
+		$found = $mapper->findAllWithArchiveKey(key: 'sourceRelation', _multitenancy: false);
+
+		$this->assertSame([8], self::ids($found));
+		$this->assertSame(1, $this->executedQueries());
+		$log = implode("\n", $this->queryLog);
+		$this->assertStringContainsString('castColumn(archive', $log);
+		$this->assertStringContainsString('%"sourceRelation"%', $log);
+	}//end testOnlyArchiveSettingsMentioningTheKeyAreRead()
+
+	/**
+	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
+	 */
+	public function testAFullListReadThisRequestAnswersTheArchiveKeyWithoutAQuery(): void {
+		$mapper = $this->makeMapper();
+		$this->queuedRows = [
+			[
+				['id' => 1, 'slug' => 'plain', 'archive' => json_encode([])],
+				['id' => 8, 'slug' => 'contact', 'archive' => json_encode(['sourceRelation' => 'client'])],
+				['id' => 4, 'slug' => 'none', 'archive' => null],
+			],
+		];
+		$mapper->findAll(_multitenancy: false);
+
+		$found = $mapper->findAllWithArchiveKey(key: 'sourceRelation', _multitenancy: false);
+
+		$this->assertSame([8], self::ids($found));
+		$this->assertSame(1, $this->executedQueries());
+	}//end testAFullListReadThisRequestAnswersTheArchiveKeyWithoutAQuery()
 
 	private function makeMapper(): SchemaMapper {
 		$this->queryLog = [];

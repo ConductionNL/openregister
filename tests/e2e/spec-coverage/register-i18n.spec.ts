@@ -30,9 +30,6 @@
  * in this file (matching the format the gate-19 checker accepts).
  *
  * Scenarios covered (UI test):
- *   translatable-flag-in-schema-ui-editor
- *   edit-translations-via-language-tabs
- *   indicate-missing-translations-with-badge
  *   side-by-side-translation-editing
  *   create-object-defaults-to-default-language-tab
  *   language-tab-order-matches-register-configuration
@@ -96,9 +93,6 @@ async function deleteRegister(request: any, id: number) {
 // ─────────────────────────────────────────────────────────────────────────────
 // EXCLUDED scenarios — UI surfaces not yet implemented
 // ─────────────────────────────────────────────────────────────────────────────
-// @e2e openspec/specs/register-i18n/spec.md#translatable-flag-in-schema-ui-editor
-// @e2e exclude translatable-flag-in-schema-ui-editor — schema property editor UI
-// with a "Translatable" toggle is not yet wired in the running app (spec status: not implemented)
 
 // @e2e openspec/specs/register-i18n/spec.md#edit-translations-via-language-tabs
 // @e2e exclude edit-translations-via-language-tabs — object edit form language tabs
@@ -311,17 +305,9 @@ test.describe('register-i18n — register language management UI', () => {
 				await ctx.dispose()
 			})
 
-		await page
-			.goto(`/index.php/apps/openregister/registers`, {
-				waitUntil: 'domcontentloaded',
-			})
-
-			// Open the register sidebar for the test register
-			// Look for a clickable register row that matches our id
-			.locator(
-				`[href*="/registers/${registerId}"], [data-id="${registerId}"], .list-item`,
-			)
-			.first()
+		await page.goto(`/index.php/apps/openregister/registers`, {
+			waitUntil: 'domcontentloaded',
+		})
 
 		// The sidebar edit form renders RegisterLanguagesEditor.
 		// Even if we can't find the exact register row without data attributes,

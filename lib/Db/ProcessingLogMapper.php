@@ -68,6 +68,7 @@ class ProcessingLogMapper extends QBMapper implements ProcessingLogMapperInterfa
 	 *
 	 * @return ProcessingLogEntry Persisted entry with id populated.
 	 */
+	#[\Override]
 	public function insert($entity): ProcessingLogEntry {
 		if ($entity->getUuid() === null || $entity->getUuid() === '') {
 			$entity->setUuid(Uuid::v4()->toRfc4122());
@@ -94,6 +95,7 @@ class ProcessingLogMapper extends QBMapper implements ProcessingLogMapperInterfa
 	 *
 	 * @return int Number of entries persisted.
 	 */
+	#[\Override]
 	public function insertBatch(array $entries): int {
 		if ($entries === []) {
 			return 0;
@@ -139,6 +141,7 @@ class ProcessingLogMapper extends QBMapper implements ProcessingLogMapperInterfa
 	 *
 	 * @return ProcessingLogEntry[]
 	 */
+	#[\Override]
 	public function findForSubject(ProcessingLogSubject $subject, ProcessingLogReadScope $scope=new ProcessingLogReadScope()): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -261,6 +264,7 @@ class ProcessingLogMapper extends QBMapper implements ProcessingLogMapperInterfa
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
+	#[\Override]
 	public function findListed(ListQuery $query, ProcessingLogReadScope $scope=new ProcessingLogReadScope()): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());
@@ -352,6 +356,7 @@ class ProcessingLogMapper extends QBMapper implements ProcessingLogMapperInterfa
 	 *
 	 * @return array<string, int> Map of activity uuid => entry count.
 	 */
+	#[\Override]
 	public function countByActivity(string|null $organisationId = null, string|null $registerId = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('activity_id')
@@ -379,6 +384,7 @@ class ProcessingLogMapper extends QBMapper implements ProcessingLogMapperInterfa
 	 *
 	 * @return int Number of rows deleted.
 	 */
+	#[\Override]
 	public function deleteCreatedBefore(DateTime $cutoff): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())

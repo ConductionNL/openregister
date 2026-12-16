@@ -32,6 +32,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  *
  * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ClassificationListTermTest extends TestCase {
 

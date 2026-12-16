@@ -26,6 +26,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ClassificationSaveCheckTest extends TestCase {
 

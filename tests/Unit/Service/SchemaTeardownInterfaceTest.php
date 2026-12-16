@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Service\SchemaDeletionService;
-use OCA\OpenRegister\Service\SchemaTeardownInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -35,6 +35,11 @@ final class SchemaTeardownInterfaceTest extends TestCase {
 	public function testTheBulkTriggerIsTheOneTheDeletionServiceRecords(): void {
 		$this->assertSame(SchemaDeletionService::TRIGGER_BULK_DELETE, SchemaTeardownInterface::TRIGGER_BULK_DELETE);
 		$this->assertSame('bulk_schema_delete', SchemaTeardownInterface::TRIGGER_BULK_DELETE);
+	}
+
+	public function testTheForcedTeardownActionIsOnThePortAndUnchanged(): void {
+		$this->assertSame(SchemaTeardownInterface::ACTION_FORCED_TEARDOWN, SchemaDeletionService::ACTION_FORCED_TEARDOWN);
+		$this->assertSame('schema.teardown_forced', SchemaTeardownInterface::ACTION_FORCED_TEARDOWN);
 	}
 
 	public function testTheDeletionServiceAnswersBothWholeTableDeletes(): void {

@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
 final class RowSchemaRefsInRegisterTest extends TestCase {
 
@@ -147,5 +148,17 @@ final class RowSchemaRefsInRegisterTest extends TestCase {
 		foreach ([null, '', 0, '0'] as $register) {
 			$this->assertSame($rows, $this->pass()->scope(objects: $rows, register: $register));
 		}
+	}
+
+	public function testAnEmptySlugAndAnUnreadableRowRegisterAreLeftAsTheyAre(): void {
+		$this->registers->expects($this->never())->method('find');
+		$this->schemas->expects($this->never())->method('findBySlugInIds');
+
+		$rows = [
+			['@self' => ['schema' => '']],
+			['@self' => ['schema' => 'agent', 'register' => ['7']]],
+		];
+
+		$this->assertSame($rows, $this->pass()->scope(objects: $rows, register: 7));
 	}
 }

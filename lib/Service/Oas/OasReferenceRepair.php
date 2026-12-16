@@ -42,9 +42,11 @@ class OasReferenceRepair {
 	}//end __construct()
 
 	/**
-	 * Repair the component schemas of a document in place, and check its response schemas.
+	 * Repair the component, request-body and response schemas of a document in place.
 	 *
-	 * The response schemas are checked on a copy: the document keeps them as they are.
+	 * A dangling reference in an operation's schema is substituted in the document
+	 * exactly as one in a component is, so the document says what the report says
+	 * was done.
 	 *
 	 * @param array<string, mixed> $oas The document
 	 *
@@ -59,15 +61,19 @@ class OasReferenceRepair {
 			}
 		}
 
-		foreach (($oas['paths'] ?? []) as $pathName => $pathItem) {
-			foreach ($pathItem as $method => $operation) {
-				$this->checkResponses(operation: $operation, context: 'paths.' . $pathName . '.' . $method);
+		foreach (array_keys($oas['paths'] ?? []) as $pathName) {
+			if (is_array($oas['paths'][$pathName]) === false) {
+				continue;
+			}
+
+			foreach (array_keys($oas['paths'][$pathName]) as $method) {
+				$this->repairOperation(operation: $oas['paths'][$pathName][$method], context: 'paths.' . $pathName . '.' . $method);
 			}
 		}
 	}//end repairDocument()
 
 	/**
-	 * Check the JSON response schemas of one operation.
+	 * Repair the request-body and response schemas of one operation in place, for every media type.
 	 *
 	 * @param mixed  $operation The operation.
 	 * @param string $context   The operation's path, for the report
@@ -76,18 +82,47 @@ class OasReferenceRepair {
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
 	 */
-	private function checkResponses(mixed $operation, string $context): void {
-		if (is_array($operation) === false || isset($operation['responses']) === false) {
+	private function repairOperation(mixed &$operation, string $context): void {
+		if (is_array($operation) === false) {
+			return;
+		}
+
+		if (is_array($operation['requestBody'] ?? null) === true) {
+			$this->repairContent(body: $operation['requestBody'], context: $context . '.requestBody');
+		}
+
+		if (is_array($operation['responses'] ?? null) === false) {
 			return;
 		}
 
 		foreach (array_keys($operation['responses']) as $statusCode) {
-			$respSchema = ($operation['responses'][$statusCode]['content']['application/json']['schema'] ?? null);
-			if ($respSchema !== null) {
-				$this->repair(schema: $respSchema, context: $context . '.responses.' . $statusCode);
+			if (is_array($operation['responses'][$statusCode]) === true) {
+				$this->repairContent(body: $operation['responses'][$statusCode], context: $context . '.responses.' . $statusCode);
 			}
 		}
-	}//end checkResponses()
+	}//end repairOperation()
+
+	/**
+	 * Repair the schema of every media type of a request body or response, in place.
+	 *
+	 * @param array<string, mixed> $body    The request body or response object
+	 * @param string               $context Its path, for the report
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
+	 */
+	private function repairContent(array &$body, string $context): void {
+		if (is_array($body['content'] ?? null) === false) {
+			return;
+		}
+
+		foreach (array_keys($body['content']) as $mediaType) {
+			if (is_array($body['content'][$mediaType]['schema'] ?? null) === true) {
+				$this->repair(schema: $body['content'][$mediaType]['schema'], context: $context);
+			}
+		}
+	}//end repairContent()
 
 	/**
 	 * Repair a schema and the schemas nested in it, in place.

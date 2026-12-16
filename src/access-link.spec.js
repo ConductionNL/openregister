@@ -8,7 +8,9 @@
  */
 
 jest.mock('@nextcloud/initial-state', () => ({
-	loadState: jest.fn((app, key, fallback) => (key === 'accessLinkAnchor' ? 'sec-2' : fallback)),
+	loadState: jest.fn((app, key, fallback) =>
+		key === 'accessLinkAnchor' ? 'sec-2' : fallback,
+	),
 }))
 jest.mock('./views/accessLink/AccessLinkPage.vue', () => ({
 	name: 'AccessLinkPage',
@@ -21,7 +23,13 @@ describe('access-link entry', () => {
 		document.body.innerHTML = '<div id="openregister-access-link"></div>'
 		require('./access-link.js')
 		const { loadState } = require('@nextcloud/initial-state')
-		expect(loadState).toHaveBeenCalledWith('openregister', 'accessLinkAnchor', '')
-		expect(document.querySelector('#openregister-access-link .page').textContent).toBe('sec-2')
+		expect(loadState).toHaveBeenCalledWith(
+			'openregister',
+			'accessLinkAnchor',
+			'',
+		)
+		expect(
+			document.querySelector('#openregister-access-link .page').textContent,
+		).toBe('sec-2')
 	})
 })

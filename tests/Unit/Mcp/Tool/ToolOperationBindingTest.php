@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;
 
 use OCA\OpenRegister\Db\Application;
-use OCA\OpenRegister\Db\ApplicationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Tool\AgentTool;
@@ -129,7 +129,7 @@ class ToolOperationBindingTest extends TestCase
 
     private function applicationTool(): ApplicationTool
     {
-        $mapper = $this->createMock(ApplicationMapperInterface::class);
+        $mapper = $this->createMock(ApplicationRecordsInterface::class);
         $store  = function (Application $application): Application {
             $this->applications[] = clone $application;
             return $application;

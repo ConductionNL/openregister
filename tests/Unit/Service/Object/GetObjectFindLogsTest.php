@@ -20,6 +20,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\Object\GetObject
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GetObjectFindLogsTest extends TestCase {
 

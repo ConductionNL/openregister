@@ -56,6 +56,7 @@ class InitializeFlowNodeRights implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Add the rights flow steps declare to the openregister action matrix';
 	}//end getName()
@@ -69,6 +70,7 @@ class InitializeFlowNodeRights implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$declared = array_fill_keys(array_keys($this->nodeRights->nodeRights()), ['admin']);

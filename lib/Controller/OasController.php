@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\OasServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 
@@ -101,11 +102,12 @@ class OasController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @psalm-return JSONResponse<200|404|422|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|422|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function generateAll(): JSONResponse {
 		return $this->generateInternal(registerId: null);
 	}//end generateAll()
@@ -121,11 +123,12 @@ class OasController extends Controller {
 	 *
 	 * @return JSONResponse The report.
 	 *
-	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function conformanceAll(): JSONResponse {
 		return $this->conformanceResponse(registerId: null, probe: false);
 	}//end conformanceAll()
@@ -143,11 +146,12 @@ class OasController extends Controller {
 	 *
 	 * @return JSONResponse The report.
 	 *
-	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function conformance(string $id): JSONResponse {
 		return $this->conformanceResponse(registerId: $id, probe: false);
 	}//end conformance()
@@ -162,9 +166,12 @@ class OasController extends Controller {
 	 *
 	 * @return JSONResponse The report.
 	 *
-	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function probe(string $id): JSONResponse {
 		return $this->conformanceResponse(registerId: $id, probe: true);
@@ -183,18 +190,49 @@ class OasController extends Controller {
 			return new JSONResponse(data: ['error' => 'The conformance report is not available'], statusCode: 503);
 		}
 
+		$probed = self::probedRegister(registerId: $registerId, probe: $probe);
+
 		try {
-			if ($probe === true && $registerId !== null) {
-				return new JSONResponse(data: $this->conformance->probe(registerId: $registerId));
+			if ($probed !== null) {
+				return new JSONResponse(data: $this->conformance->probe(registerId: $probed));
 			}
 
 			return new JSONResponse(data: $this->conformance->report(registerId: $registerId));
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failureResponse(e: $e);
 		}
 	}//end conformanceResponse()
+
+	/**
+	 * The register to probe: only a probe of one named register probes.
+	 *
+	 * @param string|null $registerId The register, or null for all registers.
+	 * @param bool        $probe      Whether a probe was asked for.
+	 *
+	 * @return string|null The register to probe, or null for the report.
+	 */
+	private static function probedRegister(?string $registerId, bool $probe): ?string {
+		if ($probe === true) {
+			return $registerId;
+		}
+
+		return null;
+	}//end probedRegister()
+
+	/**
+	 * The response for a failed register lookup: 404 for an unknown register, 500 otherwise.
+	 *
+	 * @param Exception $e The failure.
+	 *
+	 * @return JSONResponse The error response.
+	 */
+	private function failureResponse(Exception $e): JSONResponse {
+		if ($e instanceof DoesNotExistException) {
+			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
+		}
+
+		return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+	}//end failureResponse()
 
 	/**
 	 * Generate OAS for a specific register
@@ -209,11 +247,12 @@ class OasController extends Controller {
 	 *
 	 * @PublicPage
 	 *
-	 * @psalm-return JSONResponse<200|404|422|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|422|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function generate(string $id): JSONResponse {
 		return $this->generateInternal(registerId: $id);
 	}//end generate()
@@ -235,13 +274,11 @@ class OasController extends Controller {
 		$emitSummary = $this->boolQueryParam(name: 'validate');
 
 		try {
-			$oasData = $this->oasService->createOas($registerId, $strict);
+			$oasData = $this->createOas(registerId: $registerId, strict: $strict);
 		} catch (OasValidationException $e) {
 			return $this->strictRejection(e: $e);
-		} catch (DoesNotExistException $e) {
-			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->failureResponse(e: $e);
 		}
 
 		if ($emitSummary === true) {
@@ -250,6 +287,23 @@ class OasController extends Controller {
 
 		return $this->withETag(oasData: $oasData);
 	}//end generateInternal()
+
+	/**
+	 * The OAS document, strict or lenient.
+	 *
+	 * @param string|null $registerId The register, or null for all registers.
+	 * @param bool        $strict     Whether to refuse an invalid document.
+	 *
+	 * @return array<string, mixed> The OAS document.
+	 *
+	 * @throws Exception When the register cannot be read, or as an OasValidationException when strict and the document is invalid.
+	 */
+	private function createOas(?string $registerId, bool $strict): array {
+		return match ($strict) {
+			true => $this->oasService->createStrictOas($registerId),
+			false => $this->oasService->createOas($registerId),
+		};
+	}//end createOas()
 
 	/**
 	 * Strict mode rejected the document: return the report so the caller can

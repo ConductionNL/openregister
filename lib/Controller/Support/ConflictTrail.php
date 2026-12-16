@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
+use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Psr\Log\LoggerInterface;
 

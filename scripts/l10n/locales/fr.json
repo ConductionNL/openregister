@@ -63,7 +63,6 @@
 		"Webhook": "Established loan; the standard term in French technical UI language.",
 		"Webhooks": "Established loan; the French plural is also 'Webhooks'.",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Literal example of raw HTTP headers; header names are protocol tokens.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Literal example of raw HTTP headers, with the newline written out; protocol tokens.",
 		"configuration(s)": "Same spelling in French, including the optional-plural parenthesis.",
 		"fw_...": "Literal example of an API-key prefix; not prose.",
 		"http://localhost:11434": "Literal example URL; not prose.",
@@ -73,7 +72,6 @@
 		"messages": "Same spelling and meaning in French, in the casing the source uses.",
 		"myapp": "Literal example value for an app identifier; not prose.",
 		"objectType: object\naction: created": "Literal example of a YAML/header payload; the keys are protocol tokens.",
-		"objectType: object\\naction: created": "Literal example of a YAML/header payload, with the newline written out; protocol tokens.",
 		"org-...": "Literal example of an API-key prefix; not prose.",
 		"public": "Same spelling and meaning in French, in the casing the source uses.",
 		"sk-...": "Literal example of an API-key prefix; not prose.",
@@ -117,6 +115,17 @@
 		"Realtime push not available: the notify_push app is not installed": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Browser notification client is still loading. Please try again in a moment.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Calls the installed OpenAnonymiser ExApp directly through AppAPI, no endpoint needed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
-		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026."
+		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Browser web push is configured": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Browser web push is not configured": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Checking browser web push configuration …": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"This browser does not support web push notifications.": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"App store cache invalidated successfully": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"App store cache invalidated: {invalidated}": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Browser web push (VAPID)": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Failed to invalidate app store cache: {error}": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Files folder not found": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"No app store cache exists yet": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026.",
+		"Press enter to send, shift+enter for new line": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026."
 	}
 }

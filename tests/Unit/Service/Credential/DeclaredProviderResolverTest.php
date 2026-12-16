@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
  * @uses \OCA\OpenRegister\Service\Credential\DeclarationNarrowing
+ * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
  */
 class DeclaredProviderResolverTest extends TestCase {
 

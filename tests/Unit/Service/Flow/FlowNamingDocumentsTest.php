@@ -34,6 +34,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  *
  * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowNamingDocumentsTest extends TestCase {
 

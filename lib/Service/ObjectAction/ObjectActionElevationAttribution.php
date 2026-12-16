@@ -43,6 +43,7 @@ final class ObjectActionElevationAttribution implements ElevationAttributionInte
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
+	#[\Override]
 	public function attributionFor(AuditTrail $row): ?array {
 		return ObjectActionElevationScope::attributionFor(
 			registerId: $row->getRegister(),

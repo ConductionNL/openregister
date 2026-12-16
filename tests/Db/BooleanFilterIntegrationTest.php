@@ -247,6 +247,6 @@ class BooleanFilterIntegrationTest extends TestCase {
 		$entity->setObject($data);
 		$entity->setOwner('boolean-filter-fixture');
 
-		$this->mapper->insertObjectEntity($entity, $this->register, $schema, false);
+		$this->mapper->insertObjectEntity($entity, $this->register, $schema, false, false);
 	}//end insert()
 }//end class

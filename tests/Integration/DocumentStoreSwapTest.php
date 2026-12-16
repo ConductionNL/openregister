@@ -337,7 +337,7 @@ class DocumentStoreSwapTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['title' => 'Swapped ' . $this->suffix]);
 		$entity->setOwner($this->officer?->getUID());
-		$object = $mapper->insertObjectEntity($entity, $register, $schema, false);
+		$object = $mapper->insertObjectEntity($entity, $register, $schema, false, false);
 
 		return [$register, $schema, $object];
 	}//end objectInANewRegister()

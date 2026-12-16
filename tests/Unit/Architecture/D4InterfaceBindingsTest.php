@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\FlowLinkService;
 use OCA\OpenRegister\Service\FlowLinkServiceInterface;
@@ -70,18 +71,18 @@ final class D4InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{0: class-string, 1: class-string}>
 	 */
 	private const CLASSES = [
-		FlowLinkService::class => [FlowLinkServiceInterface::class, ContractBindings::class],
-		FormLinkService::class => [FormLinkServiceInterface::class, ContractBindings::class],
-		LinkedEntityService::class => [LinkedEntityServiceInterface::class, ContractBindings::class],
+		FlowLinkService::class => [FlowLinkServiceInterface::class, IntegrationWiring::class],
+		FormLinkService::class => [FormLinkServiceInterface::class, IntegrationWiring::class],
+		LinkedEntityService::class => [LinkedEntityServiceInterface::class, IntegrationWiring::class],
 		ManifestService::class => [ManifestServiceInterface::class, ContractBindings::class],
-		MapLinkService::class => [MapLinkServiceInterface::class, ContractBindings::class],
-		MappingService::class => [MappingServiceInterface::class, ContractBindings::class],
+		MapLinkService::class => [MapLinkServiceInterface::class, IntegrationWiring::class],
+		MappingService::class => [MappingServiceInterface::class, IntegrationWiring::class],
 		MigrationPackService::class => [MigrationPackServiceInterface::class, ContractBindings::class],
 		MigrationService::class => [MigrationServiceInterface::class, ContractBindings::class],
 		NotificationService::class => [NotificationServiceInterface::class, ContractBindings::class],
 		OasService::class => [OasServiceInterface::class, CoreServiceBindings::class],
 		ObjectRelationCleanupService::class => [ObjectRelationCleanupServiceInterface::class, ContractBindings::class],
-		OpenProjectLinkService::class => [OpenProjectLinkServiceInterface::class, ContractBindings::class],
+		OpenProjectLinkService::class => [OpenProjectLinkServiceInterface::class, IntegrationWiring::class],
 		OperationsConsoleService::class => [OperationsConsoleServiceInterface::class, ContractBindings::class],
 	];
 

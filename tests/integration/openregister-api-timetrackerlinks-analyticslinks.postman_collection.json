@@ -9641,7 +9641,7 @@
                 "value": "application/json"
               }
             ],
-            "url": "{{base_url}}/index.php/apps/openregister/api/linked/_bogus/x"
+            "url": "{{base_url}}/index.php/apps/openregister/api/linked/bogus/x"
           },
           "event": [
             {

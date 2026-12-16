@@ -57,6 +57,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @throws DoesNotExistException When no such preview exists.
 	 */
+	#[\Override]
 	public function find(int $id): ImportPreview {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -75,6 +76,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @throws DoesNotExistException When no such preview exists.
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ImportPreview {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -92,6 +94,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @return ImportPreview[] The actor's previews.
 	 */
+	#[\Override]
 	public function findByActor(string $createdBy, ListQuery $query=new ListQuery(limit: ListQuery::UNBOUNDED)): array {
 		$state = ($query->filters['state'] ?? null);
 		$qb    = $this->db->getQueryBuilder();
@@ -116,6 +119,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @return ImportPreview The persisted preview.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ImportPreview {
 		$preview = $this->previewFrom(data: $data);
 
@@ -167,6 +171,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
 	 */
+	#[\Override]
 	public function findUnprunedBefore(DateTime $before, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -195,6 +200,7 @@ class ImportPreviewMapper extends QBMapper implements ImportPreviewFinderInterfa
 	 *
 	 * @return ImportPreview The persisted preview.
 	 */
+	#[\Override]
 	public function persist(ImportPreview $preview): ImportPreview {
 		$preview->setUpdated(new DateTime());
 

@@ -44,6 +44,9 @@ class FakeExampleSetAccounts extends ExampleSetAccounts {
 	/** @var int Number of accounts created. */
 	public int $userCreates = 0;
 
+	/** @var bool Whether adding to a group or making a sub-admin fails, as when the group or account went away meanwhile. */
+	public bool $refuseAdds = false;
+
 	/** @var int Number of passwords made. */
 	private int $passwords = 0;
 
@@ -128,7 +131,7 @@ class FakeExampleSetAccounts extends ExampleSetAccounts {
 	}
 
 	public function addToGroup(string $gid, string $uid): bool {
-		if (isset($this->groups[$gid]) === false || isset($this->users[$uid]) === false) {
+		if ($this->refuseAdds === true || isset($this->groups[$gid]) === false || isset($this->users[$uid]) === false) {
 			return false;
 		}
 
@@ -148,7 +151,7 @@ class FakeExampleSetAccounts extends ExampleSetAccounts {
 	}
 
 	public function addSubAdmin(string $gid, string $uid): bool {
-		if (isset($this->groups[$gid]) === false || isset($this->users[$uid]) === false) {
+		if ($this->refuseAdds === true || isset($this->groups[$gid]) === false || isset($this->users[$uid]) === false) {
 			return false;
 		}
 

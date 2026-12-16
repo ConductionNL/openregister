@@ -47,6 +47,7 @@ final class ReviewAnnotationValidator implements ReviewAnnotationValidatorInterf
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function validate(array $configuration): array {
 		if (array_key_exists(ReviewPolicy::ANNOTATION, $configuration) === false) {
 			return [];

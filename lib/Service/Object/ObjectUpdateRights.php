@@ -58,6 +58,7 @@ class ObjectUpdateRights implements ObjectUpdateRightsInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function mayUpdateObject(string $uuid, string $userId): bool {
 		// A lookup for the check, not a person opening the object: no recent read is recorded.
 		$object = WriteCause::asLookup(fn () => $this->objects->find(id: $uuid));

@@ -35,6 +35,7 @@ class RegisterSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getIdentifier(): string {
 		return 'openregister_registers';
 	}//end getIdentifier()
@@ -46,6 +47,7 @@ class RegisterSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l->t('Register changes');
 	}//end getName()
@@ -57,6 +59,7 @@ class RegisterSetting extends OpenRegisterActivitySetting {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-activity-provider/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 52;
 	}//end getPriority()

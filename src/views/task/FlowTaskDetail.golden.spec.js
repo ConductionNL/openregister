@@ -10,12 +10,24 @@ import FlowTaskDetail from './FlowTaskDetail.vue'
  * @spec exclude Golden record of the client-side flow task page.
  */
 
-jest.mock('@nextcloud/auth', () => ({ __esModule: true, getCurrentUser: () => ({ uid: 'alice' }) }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/auth', () => ({
+	__esModule: true,
+	getCurrentUser: () => ({ uid: 'alice' }),
+}))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/gen${path}` }))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/gen${path}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/ClipboardListOutline.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/ClipboardListOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 
 /**
  * A bare page carrying the page's methods.
@@ -29,7 +41,8 @@ function pageWith(state) {
 		page[name] = method.bind(page)
 	}
 	page.t = (app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text)
-	page.n = (app, one, many, count, vars) => page.t(app, count === 1 ? one : many, vars)
+	page.n = (app, one, many, count, vars) =>
+		page.t(app, count === 1 ? one : many, vars)
 	page.formatDate = (value) => `date:${value}`
 	return page
 }
@@ -41,7 +54,9 @@ function pageWith(state) {
  * @return {object} The data
  */
 function dataOf(page) {
-	return Object.fromEntries(Object.entries(page).filter(([, value]) => typeof value !== 'function'))
+	return Object.fromEntries(
+		Object.entries(page).filter(([, value]) => typeof value !== 'function'),
+	)
 }
 
 let logged
@@ -67,41 +82,73 @@ describe('FlowTaskDetail.dueLabel', () => {
 		['due in days', { daysUntilDue: 6 }],
 		['not overdue but flagged so loosely', { overdue: 'yes', daysUntilDue: 3 }],
 	])('labels %s', (label, task) => {
-		expect(FlowTaskDetail.computed.dueLabel.call(pageWith({ task }))).toMatchSnapshot()
+		expect(
+			FlowTaskDetail.computed.dueLabel.call(pageWith({ task })),
+		).toMatchSnapshot()
 	})
 })
 
 describe('FlowTaskDetail.load', () => {
 	it.each([
-		['a found task', () => Promise.resolve({ data: { uuid: 't-1', title: 'Check' } })],
+		[
+			'a found task',
+			() => Promise.resolve({ data: { uuid: 't-1', title: 'Check' } }),
+		],
 		['a missing task', () => Promise.reject({ response: { status: 404 } })],
 		['a failing read', () => Promise.reject({ response: { status: 500 } })],
 		['a network failure', () => Promise.reject(new Error('offline'))],
 	])('reads %s', async (label, answer) => {
-		const page = pageWith({ $route: { params: { uuid: 't-1' } }, loading: false, notFound: true, task: { stale: true } })
+		const page = pageWith({
+			$route: { params: { uuid: 't-1' } },
+			loading: false,
+			notFound: true,
+			task: { stale: true },
+		})
 		const seen = []
 		axios.get.mockImplementation((...args) => {
 			seen.push([args, page.loading, page.notFound, page.task])
 			return answer()
 		})
 		await page.load()
-		expect({ data: dataOf(page), seen, shown: showError.mock.calls, logged: logged.mock.calls.map(([text]) => text) }).toMatchSnapshot()
+		expect({
+			data: dataOf(page),
+			seen,
+			shown: showError.mock.calls,
+			logged: logged.mock.calls.map(([text]) => text),
+		}).toMatchSnapshot()
 	})
 
 	it('reads an empty uuid when the route has none', async () => {
-		const page = pageWith({ $route: { params: {} }, loading: false, notFound: false, task: null })
+		const page = pageWith({
+			$route: { params: {} },
+			loading: false,
+			notFound: false,
+			task: null,
+		})
 		axios.get.mockResolvedValue({ data: null })
 		await page.load()
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/flow-tasks/')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/flow-tasks/',
+		)
 	})
 })
 
 describe('FlowTaskDetail.postVerb', () => {
 	it.each([
 		['an accepted action', () => Promise.resolve({})],
-		['a refusal with a reason', () => Promise.reject({ response: { data: { error: 'Already claimed' } } })],
-		['a refusal with an empty reason', () => Promise.reject({ response: { data: { error: '' } } })],
-		['a refusal with a non-text reason', () => Promise.reject({ response: { data: { error: { code: 1 } } } })],
+		[
+			'a refusal with a reason',
+			() =>
+				Promise.reject({ response: { data: { error: 'Already claimed' } } }),
+		],
+		[
+			'a refusal with an empty reason',
+			() => Promise.reject({ response: { data: { error: '' } } }),
+		],
+		[
+			'a refusal with a non-text reason',
+			() => Promise.reject({ response: { data: { error: { code: 1 } } } }),
+		],
 		['a bare failure', () => Promise.reject(new Error('offline'))],
 	])('handles %s, then reloads', async (label, answer) => {
 		const page = pageWith({ task: { uuid: 't-1' }, acting: false })
@@ -120,6 +167,10 @@ describe('FlowTaskDetail.postVerb', () => {
 		const page = pageWith({ task: null, acting: false })
 		page.load = jest.fn()
 		await page.postVerb('claim', {})
-		expect([axios.post.mock.calls, page.load.mock.calls, page.acting]).toEqual([[], [], false])
+		expect([axios.post.mock.calls, page.load.mock.calls, page.acting]).toEqual([
+			[],
+			[],
+			false,
+		])
 	})
 })

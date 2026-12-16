@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowMessagingService;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
@@ -73,7 +73,7 @@ class FlowHelpersDirectTest extends TestCase {
 	}
 
 	public function testTheObjectModeCollectsTheAddressesOnTheItemOnce(): void {
-		$addresses = new FlowRecipientAddresses($this->createMock(NotificationRecipientResolverInterface::class));
+		$addresses = new FlowRecipientAddresses($this->createMock(MessageAudienceInterface::class));
 
 		$policy = $addresses->policyFor(
 			['email' => ' Anna@Example.org ', 'contacts' => [['mail' => 'bob@example.org'], 'anna@example.org', 'not an address', 3, null]],
@@ -85,7 +85,7 @@ class FlowHelpersDirectTest extends TestCase {
 	}
 
 	public function testOtherModesReadNothingOffTheItem(): void {
-		$addresses = new FlowRecipientAddresses($this->createMock(NotificationRecipientResolverInterface::class));
+		$addresses = new FlowRecipientAddresses($this->createMock(MessageAudienceInterface::class));
 
 		foreach ([FlowMessagingService::EXTERNAL_NONE, FlowMessagingService::EXTERNAL_ANY] as $mode) {
 			$policy = $addresses->policyFor(['email' => 'anna@example.org'], $mode);

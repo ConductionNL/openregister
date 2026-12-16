@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Middleware\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Service\ApiCaller\ApiCallRecorderInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiatorInterface;
 
 /**
  * The recorder of each API call and the negotiator of the API version it is answered in.
@@ -34,14 +34,14 @@ final readonly class ApiCallerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ApiCallRecorderInterface      $recorder   Records each call.
-	 * @param ApiVersionNegotiatorInterface $negotiator Negotiates the API version.
+	 * @param ApiCallRecorderInterface $recorder   Records each call.
+	 * @param ApiVersionsInterface     $negotiator Negotiates the API version.
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
 	public function __construct(
 		public ApiCallRecorderInterface $recorder,
-		public ApiVersionNegotiatorInterface $negotiator,
+		public ApiVersionsInterface $negotiator,
 	) {
 	}//end __construct()
 }//end class

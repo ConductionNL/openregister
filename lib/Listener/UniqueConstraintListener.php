@@ -93,6 +93,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->evaluate(event: $event, object: $event->getObject());
@@ -278,9 +279,9 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 		}
 
 		$schema = $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false);
-		$constraints = $this->evaluator->constraints(configuration: $schema->getConfiguration());
+		$constraints = $this->evaluator->constraints(configuration: $schema->getConfiguration(), includeLegacy: false);
 		$data = $object->getObject();
-		if ($constraints === [] || is_array($data) === false) {
+		if ($constraints === []) {
 			return null;
 		}
 

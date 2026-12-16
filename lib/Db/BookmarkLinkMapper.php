@@ -48,6 +48,7 @@ class BookmarkLinkMapper extends QBMapper implements BookmarkLinkMapperInterface
 	 *
 	 * @return BookmarkLink|null The link or null if not found.
 	 */
+	#[\Override]
 	public function findByObjectAndBookmark(string $objectUuid, int $bookmarkId): ?BookmarkLink {
 		$link = $this->findObjectLink(objectUuid: $objectUuid, key: new LinkColumn(name: 'bookmark_id', value: $bookmarkId));
 		if ($link instanceof BookmarkLink) {
@@ -68,6 +69,7 @@ class BookmarkLinkMapper extends QBMapper implements BookmarkLinkMapperInterface
 	 *
 	 * @return int Number of deleted rows.
 	 */
+	#[\Override]
 	public function deleteByObjectAndBookmark(string $objectUuid, int $bookmarkId): int {
 		return $this->deleteObjectLinks(objectUuid: $objectUuid, key: new LinkColumn(name: 'bookmark_id', value: $bookmarkId));
 	}//end deleteByObjectAndBookmark()

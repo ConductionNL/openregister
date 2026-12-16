@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasByKeyPaths;
 use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Oas\OasIssue;
+use OCA\OpenRegister\Service\Oas\OasIssueLog;
 use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -398,6 +399,7 @@ class OasService implements OasServiceInterface {
 	 *                                               last so no construction site shifts; absent, a governed
 	 *                                               property is withheld, which is the safe direction.
 	 * @param OasMetaSchemaCheck|null $metaSchemaCheck Remembers the meta-schema verdict per document; null judges every time.
+	 * @param OasIssueLog|null        $issueLog        Logs a set of validation issues once within the hour; null logs every time.
 	 */
 	public function __construct(
 		OasSources $sources,
@@ -408,6 +410,8 @@ class OasService implements OasServiceInterface {
 		?PropertyRbacHandlerInterface $propertyRbac = null,
 		// Remembers the meta-schema verdict per document; null judges every time.
 		private readonly ?OasMetaSchemaCheck $metaSchemaCheck = null,
+		// Logs an unchanged document's issues once within the hour, not on every request; null logs every time.
+		private readonly ?OasIssueLog $issueLog = null,
 	) {
 		$this->registerMapper = $sources->registerMapper;
 		$this->schemaMapper = $sources->schemaMapper;
@@ -440,6 +444,7 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @return OasValidationReport The current report
 	 */
+	#[\Override]
 	public function getLastValidationReport(): OasValidationReport {
 		return $this->report;
 	}//end getLastValidationReport()
@@ -449,25 +454,52 @@ class OasService implements OasServiceInterface {
 	 *
 	 * Generates complete OpenAPI Specification documentation for one or all registers.
 	 * Includes all schemas associated with the register(s), generates endpoint definitions,
-	 * and creates comprehensive API documentation.
+	 * and creates comprehensive API documentation. Validation errors are auto-corrected
+	 * where possible and logged via the report; createStrictOas() refuses them instead.
 	 *
 	 * @param string|null $registerId Optional register ID to generate OAS for specific register.
 	 *                                If null, generates OAS for all registers.
-	 * @param bool $strict When true, throws OasValidationException if any validation
-	 *                     error is detected. When false (default), errors are auto-
-	 *                     corrected where possible and logged via the report.
 	 *
 	 * @return array<string, mixed> The complete OpenAPI specification array
 	 *
-	 * @throws \Exception When base OAS file cannot be read or parsed, or, as an OasValidationException,
-	 *                    in strict mode when the generated OAS has validation errors
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+	 * @throws \Exception When base OAS file cannot be read or parsed
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
 	 * @spec openspec/specs/oas-validation/spec.md#requirement-server-url-is-absolute
 	 */
-	public function createOas(?string $registerId = null, bool $strict = false): array {
+	#[\Override]
+	public function createOas(?string $registerId = null): array {
+		return $this->generateOas(registerId: $registerId, strict: false);
+	}//end createOas()
+
+	/**
+	 * Create the OpenAPI Specification and refuse it when it has validation errors.
+	 *
+	 * @param string|null $registerId The register to describe, or null for all registers.
+	 *
+	 * @return array<string, mixed> The complete OpenAPI specification array
+	 *
+	 * @throws \Exception When base OAS file cannot be read or parsed, or, as an OasValidationException,
+	 *                    when the generated OAS has validation errors
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md
+	 */
+	#[\Override]
+	public function createStrictOas(?string $registerId = null): array {
+		return $this->generateOas(registerId: $registerId, strict: true);
+	}//end createStrictOas()
+
+	/**
+	 * Generate the document; an invalid one is refused when strict.
+	 *
+	 * @param string|null $registerId The register to describe, or null for all registers.
+	 * @param bool        $strict     Whether a validation error fails the generation.
+	 *
+	 * @return array<string, mixed> The complete OpenAPI specification array
+	 *
+	 * @throws \Exception When the base OAS file cannot be read, or in strict mode on a validation error
+	 */
+	private function generateOas(?string $registerId, bool $strict): array {
 		$this->report = new OasValidationReport();
 		$this->oas    = $this->getBaseOas();
 
@@ -489,7 +521,7 @@ class OasService implements OasServiceInterface {
 		$this->oas['x-nl-api-design-rules'] = (new NlGovConformance())->marker(report: $this->report);
 
 		return $this->oas;
-	}//end createOas()
+	}//end generateOas()
 
 	/**
 	 * Declare the RBAC scopes, then add the paths of every register.
@@ -515,8 +547,6 @@ class OasService implements OasServiceInterface {
 	 * @param bool $strict Whether an invalid document fails the generation.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Strict mode is the caller's choice on createOas()
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
@@ -544,7 +574,7 @@ class OasService implements OasServiceInterface {
 			return [$this->registerMapper->find($registerId, _rbac: false, _multitenancy: false)];
 		}
 
-		return $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+		return $this->registerMapper->findAll(_multitenancy: false);
 	}//end registersFor()
 
 	/**
@@ -792,12 +822,21 @@ class OasService implements OasServiceInterface {
 	/**
 	 * Log every validation issue once at the appropriate severity level.
 	 *
+	 * With an issue log, a set of issues already logged within the hour (the
+	 * same unchanged document, built again) is not written again.
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/actions/spec.md
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-validation-error-reporting
 	 */
 	private function logValidationIssues(): void {
 		if ($this->logger === null || $this->report->isEmpty() === true) {
+			return;
+		}
+
+		if ($this->issueLog !== null) {
+			$this->issueLog->log(logger: $this->logger, issues: $this->report->getIssues());
 			return;
 		}
 
@@ -848,6 +887,20 @@ class OasService implements OasServiceInterface {
 		// 'lock' - Locking mechanism, typically used internally.
 		// 'unlock' - Unlocking mechanism, typically used internally.
 	];
+
+	/**
+	 * The extended endpoints this generation documents, read from the whitelist.
+	 *
+	 * Typed as a list so the extended-path loop reads as what it is: a loop over
+	 * whatever the whitelist names, today nothing. A subclass may document more.
+	 *
+	 * @return list<string> Endpoint names `extendedPathItem()` knows.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md#task-4.2
+	 */
+	protected function includedExtendedEndpoints(): array {
+		return self::INCLUDED_EXTENDED_ENDPOINTS;
+	}//end includedExtendedEndpoints()
 
 	/**
 	 * Enrich a schema with valid OpenAPI schema definitions
@@ -1124,10 +1177,11 @@ class OasService implements OasServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md#task-4.2
 	 */
 	private function addExtendedPaths(object $register, object $schema): void {
 		$basePath = $this->basePathOf(register: $register, schema: $schema);
-		foreach (self::INCLUDED_EXTENDED_ENDPOINTS as $endpoint) {
+		foreach ($this->includedExtendedEndpoints() as $endpoint) {
 			$pathItem = $this->extendedPathItem(endpoint: $endpoint, schema: $schema);
 			if ($pathItem !== null) {
 				$this->oas['paths'][$basePath . '/{id}/' . $endpoint] = $pathItem;
@@ -1135,7 +1189,7 @@ class OasService implements OasServiceInterface {
 		}
 
 		// Note: By default, NO extended endpoints are included.
-		// To include them, add them to INCLUDED_EXTENDED_ENDPOINTS constant.
+		// To include them, add them to the INCLUDED_EXTENDED_ENDPOINTS constant.
 		// This ensures a clean, minimal API specification focused on core CRUD operations.
 	}//end addExtendedPaths()
 

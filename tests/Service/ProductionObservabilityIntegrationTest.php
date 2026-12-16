@@ -155,11 +155,17 @@ class ProductionObservabilityIntegrationTest extends TestCase {
 				$body,
 				"metrics output MUST type '$metric' as a Prometheus counter"
 			);
-			$this->assertMatchesRegularExpression(
-				'/' . preg_quote($metric, '/') . ' \d+/',
-				$body,
-				"'$metric' MUST emit a non-negative integer value"
-			);
+			// The counters are grouped by register and schema (src/manifest.json
+			// observability.metrics, groupBy), so each sample line carries labels,
+			// and a counter with no audit rows yet has HELP/TYPE and no sample.
+			preg_match_all('/^' . preg_quote($metric, '/') . '(\{[^}\n]*\})? (\S+)$/m', $body, $lines);
+			foreach ($lines[2] as $value) {
+				$this->assertMatchesRegularExpression(
+					'/^\d+$/',
+					$value,
+					"'$metric' MUST emit a non-negative integer value"
+				);
+			}
 		}
 	}
 

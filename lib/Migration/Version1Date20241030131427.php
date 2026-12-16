@@ -40,6 +40,7 @@ class Version1Date20241030131427 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}//end preSchemaChange()
 
@@ -52,6 +53,7 @@ class Version1Date20241030131427 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -69,8 +71,8 @@ class Version1Date20241030131427 extends SimpleMigrationStep {
 
 		if ($table->hasColumn('archive') === false) {
 			$options = ['notnull' => false];
-			$table->addColumn(name: 'archive', typeName: Types::JSON, options: $options)
-				->setDefault(default: '{}');
+			// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+			$table->addColumn(name: 'archive', typeName: Types::JSON, options: $options);
 		}
 
 		if ($table->hasColumn('source') === false) {
@@ -124,6 +126,7 @@ class Version1Date20241030131427 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 	}//end postSchemaChange()
 }//end class

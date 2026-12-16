@@ -27,8 +27,8 @@ use OCA\OpenRegister\Controller\RecordTemplatesController;
 use OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
-use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,12 +39,13 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Controller\RecordTemplatesController
  * @uses \OCA\OpenRegister\Db\RecordTemplate
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Exception\RecordTemplateRefused
  * @uses \OCA\OpenRegister\Controller\Support\RecordTemplatesControllerServices
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateChange
  * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RecordTemplatesControllerTest extends TestCase {
 
@@ -155,7 +156,7 @@ class RecordTemplatesControllerTest extends TestCase {
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
-		$viewers = $this->createMock(ViewerReachResolver::class);
+		$viewers = $this->createMock(ViewerReachInterface::class);
 		$viewers->method('currentUid')->willReturn($userId);
 		$viewers->method('reachOf')->willReturnCallback(static fn (string $userId): ViewerReach => new ViewerReach(userId: $userId, groups: [], isAdmin: false));
 

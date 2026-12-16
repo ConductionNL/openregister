@@ -32,6 +32,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
+use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -57,6 +59,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 
@@ -89,7 +92,12 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		// the seam was consulted (or NOT consulted, in the bypass case) with
 		// the expected _rbac / _multitenancy arguments.
 		$this->searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true): void {
+			function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
+				$schema = $table->schema;
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
 				$this->accessControlCalls[] = [
 					'schemaId' => $schema->getId(),
 					'_rbac' => $_rbac,

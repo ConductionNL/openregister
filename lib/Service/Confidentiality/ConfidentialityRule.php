@@ -83,19 +83,7 @@ final class ConfidentialityRule {
 	public static function fromBlock(mixed $block, array $properties): self {
 		$errors = (new ConfidentialityAnnotationValidator())->validate(block: $block, properties: $properties);
 		if ($errors !== []) {
-			$tierProperty = null;
-			if (is_array($block) === true && is_string($block['tierProperty'] ?? null) === true && $block['tierProperty'] !== '') {
-				$tierProperty = $block['tierProperty'];
-			}
-
-			return new self(
-				tierProperty: $tierProperty,
-				tiers: [],
-				required: [],
-				groundProperty: null,
-				releaseAtProperty: null,
-				errors: $errors
-			);
+			return self::failingClosed(block: $block, errors: $errors);
 		}
 
 		return new self(
@@ -107,6 +95,30 @@ final class ConfidentialityRule {
 			errors: []
 		);
 	}//end fromBlock()
+
+	/**
+	 * The rule of a faulty block: no tiers, only the tier property when it is readable, and the faults.
+	 *
+	 * @param mixed              $block  The block as written.
+	 * @param array<int, string> $errors The faults.
+	 *
+	 * @return self
+	 */
+	private static function failingClosed(mixed $block, array $errors): self {
+		$tierProperty = null;
+		if (is_array($block) === true && is_string($block['tierProperty'] ?? null) === true && $block['tierProperty'] !== '') {
+			$tierProperty = $block['tierProperty'];
+		}
+
+		return new self(
+			tierProperty: $tierProperty,
+			tiers: [],
+			required: [],
+			groundProperty: null,
+			releaseAtProperty: null,
+			errors: $errors
+		);
+	}//end failingClosed()
 
 	/**
 	 * Whether the block had faults and the rule fails closed.
@@ -167,7 +179,18 @@ final class ConfidentialityRule {
 			return $rules;
 		}
 
-		$rules[] = ['group' => self::EVERYONE, 'match' => [$property => ['$nin' => $this->tiers]]];
+		return array_merge($rules, $this->clearanceRules(property: $property));
+	}//end readRules()
+
+	/**
+	 * The read conditions of a sound rule: an unknown tier, each tier's group, and the release moment.
+	 *
+	 * @param string $property The tier property.
+	 *
+	 * @return array<int, array{group: string, match: array<string, mixed>}>
+	 */
+	private function clearanceRules(string $property): array {
+		$rules = [['group' => self::EVERYONE, 'match' => [$property => ['$nin' => $this->tiers]]]];
 		foreach ($this->tiersByGroup() as $group => $tiers) {
 			$rules[] = ['group' => $group, 'match' => [$property => ['$in' => $tiers]]];
 		}
@@ -177,7 +200,7 @@ final class ConfidentialityRule {
 		}
 
 		return $rules;
-	}//end readRules()
+	}//end clearanceRules()
 
 	/**
 	 * Whether a caller holding these groups may read this object.
@@ -219,16 +242,6 @@ final class ConfidentialityRule {
 	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-the-resolved-classification-must-be-exposed-on-render-as-selfconfidentiality
 	 */
 	public function describe(array $object, DateTimeInterface $now): array {
-		$ground = null;
-		if ($this->groundProperty !== null) {
-			$ground = ($object[$this->groundProperty] ?? null);
-		}
-
-		$releaseAt = null;
-		if ($this->releaseAtProperty !== null) {
-			$releaseAt = ($object[$this->releaseAtProperty] ?? null);
-		}
-
 		$tier = null;
 		if ($this->failsClosed() === false) {
 			$tier = $this->effectiveTier(tier: $this->tierOf(object: $object));
@@ -236,11 +249,27 @@ final class ConfidentialityRule {
 
 		return [
 			'tier' => $tier,
-			'ground' => $ground,
-			'releaseAt' => $releaseAt,
+			'ground' => $this->valueOf(object: $object, property: $this->groundProperty),
+			'releaseAt' => $this->valueOf(object: $object, property: $this->releaseAtProperty),
 			'released' => $this->isReleased(object: $object, now: $now),
 		];
 	}//end describe()
+
+	/**
+	 * An object's value of an optional property; null when the rule names no property or the object lacks it.
+	 *
+	 * @param array<string, mixed> $object   The object's data.
+	 * @param string|null          $property The property, null for none.
+	 *
+	 * @return mixed
+	 */
+	private function valueOf(array $object, ?string $property): mixed {
+		if ($property === null) {
+			return null;
+		}
+
+		return ($object[$property] ?? null);
+	}//end valueOf()
 
 	/**
 	 * Whether the object's release moment is set and has passed.

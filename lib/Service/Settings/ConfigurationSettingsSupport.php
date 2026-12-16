@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Settings;
 
-use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 
@@ -37,7 +37,7 @@ final class ConfigurationSettingsSupport {
 	 *
 	 * @param LoggerInterface                $logger         Logger.
 	 * @param IAppManager                    $appManager     App manager, read for the app's own version info.
-	 * @param SecuritySettingAnnouncer|null  $announcer      Tells the administrators when a marked setting moves.
+	 * @param AuditSettingsInterface|null    $auditSettings  Tells the administrators when a marked setting moves, and reads the read-event groups.
 	 * @param OwnSettingsChangeRecorder|null $changeRecorder Records every save on the audit trail, and announces it.
 	 *
 	 * @spec openspec/specs/settings-management/spec.md
@@ -45,7 +45,7 @@ final class ConfigurationSettingsSupport {
 	public function __construct(
 		public readonly LoggerInterface $logger,
 		public readonly IAppManager $appManager,
-		public readonly ?SecuritySettingAnnouncer $announcer = null,
+		public readonly ?AuditSettingsInterface $auditSettings = null,
 		public readonly ?OwnSettingsChangeRecorder $changeRecorder = null,
 	) {
 	}//end __construct()

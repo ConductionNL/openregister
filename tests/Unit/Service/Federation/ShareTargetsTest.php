@@ -52,6 +52,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ShareTargetsTest extends TestCase {
 

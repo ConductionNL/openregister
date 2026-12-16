@@ -35,19 +35,26 @@ OpenRegister runs inside a Nextcloud server as an app, in PHP on the server and 
 
 ## Components
 
-A component is a top-level directory of the repository, as developers see it. This follows SIG's guidance for producers (section 2.2). ADR-014 records the decision, and `sigrid.yaml` declares it with `component_base_dirs: [""]`.
+A component is a functional area: the files that serve one capability, in whatever directory Nextcloud places them. A folder is not a component in a Nextcloud app, because Nextcloud places a class by its kind (controller, mapper, job), not by what it does. ADR-014 records the decision (amended 2026-12-11). `sigrid.yaml` declares the components by file pattern in a block that `scripts/component-patterns.py` generates from `scripts/component-map.csv`; `tests/Unit/Architecture/ComponentDefinitionTest.php` fails when a measured file matches no component or two.
 
-| Component | What it is |
-|---|---|
-| `lib/` | The backend: all production PHP. |
-| `src/` | The frontend: the Vue single-page app that runs in the browser. |
-| `appinfo/` | The app manifest (`info.xml`) and the route table (`routes.php`). |
-| `templates/` | PHP page templates that mount the frontend. |
-| `js/` | Three hand-written static scripts: the web push client, its service worker and the flow operator. |
-| `docker/` | Entry points and seed scripts for the development and demo containers. Not shipped. |
-| Root files | Build and test configuration in the repository root (`webpack.config.js`, `jest.config.js`, `playwright.config.ts`, `stylelint.config.js`). Sigrid groups them into one component. |
+| Component | What it is | Code lines |
+|---|---|---|
+| Core | Objects, schemas and registers, access control, sharing, organisations | 172k |
+| Processes | Flows, BPMN and DMN, rules, tasks, cases, forms, GDPR requests | 103k |
+| Integrations | Sources, endpoints, consumers, webhooks out, MCP, GraphQL, DAV, chat, federation | 71k |
+| Configuration | Configuration packages, import and export, migration packs, translations, settings | 64k |
+| Compliance | Audit trail, archiving and e-Depot, retention, quality, anonymisation | 42k |
+| Files | File storage for objects, text extraction and chunking | 32k |
+| Notifications | Notifications, push, activity, events delivered to users | 22k |
+| Search | Search, facets, aggregations, Solr and Elasticsearch back ends | 19k |
+| Kernel | The contracts the areas share (`lib/Kernel/`, `lib/Support/`, `lib/Contract/`) and the three shared entities | 13k |
+| Platform | Bootstrap (`lib/AppInfo/`), middleware, settings and dashboard providers, plus `appinfo/routes.php` and `templates/` | 13k |
+| Frontend | The Vue single-page app in `src/`, the three hand-written scripts in `js/` and the styles in `css/` | 109k |
+| CodeRunner | The flow code runner ExApp in `exapps/`, a separately deployed Node service | 0.3k |
 
-Other top-level directories hold no code that Sigrid analyses. `tests/` is test code. `scripts/`, `tools/`, `vendor-bin/`, `.claude/` and `openspec/changes/` are excluded in `sigrid.yaml`. `docs/` is excluded by default. `l10n/`, `css/`, `img/`, `schemas/`, `data/` and the n8n directories hold data, styles and templates.
+The ten areas depend in one direction, in the order of `tools/sig/area-order.json`, and there are no cycles between them. The frontend is one component: it has no code dependency on the PHP backend, and split over the areas it would expose most of its code and form cycles (`tools/sig/frontend_components.py` measures both). `lib/Migration/` belongs to no component: the scan excludes migrations by default.
+
+Other top-level directories hold no code that Sigrid analyses. `tests/` is test code. `scripts/`, `tools/`, `docker/`, `vendor-bin/`, `.claude/` and `openspec/changes/` are excluded in `sigrid.yaml`. `docs/` is excluded by default. `l10n/`, `img/`, `schemas/`, `data/` and the n8n directories hold data and templates.
 
 ### How the components connect
 
@@ -58,9 +65,9 @@ Other top-level directories hold no code that Sigrid analyses. `tests/` is test 
 
 ## Inside the backend
 
-`lib/` is one component. Inside it the code keeps the Nextcloud layout: controllers, services, mappers, events and listeners. ADR-013 sets the rules for that layering: a controller calls services, a service calls mappers, nothing calls back up a layer, and events replace upward calls. The architecture tests in `tests/Unit/Architecture/` check these rules, and ADR-013 adds one test that checks the whole dependency graph.
+Inside each area the code keeps the Nextcloud layout: controllers, services, mappers, events and listeners. ADR-013 sets the rules for that layering: a controller calls services, a service calls mappers, nothing calls back up a layer, and events replace upward calls. The architecture tests in `tests/Unit/Architecture/` check these rules, and ADR-013 adds one test that checks the whole dependency graph.
 
-The table groups the backend by what the code does. A controller, its service and its mapper for one capability belong to the same area. These areas are an internal view, not SIG components. [docs/sig/component-analysis.md](docs/sig/component-analysis.md) measures the dependencies in both views, with `tools/sig/analyse_dependencies.py` and deptrac.
+The table groups the backend by what the code does. A controller, its service and its mapper for one capability belong to the same area. These are the same areas as the components above, described by what the code does. [docs/sig/component-analysis.md](docs/sig/component-analysis.md) measures the dependencies in both views, with `tools/sig/analyse_dependencies.py` and deptrac.
 
 | Area | What it covers | PHP lines |
 |---|---|---|
@@ -114,7 +121,7 @@ SIG's Sigrid excludes `vendor/`, `node_modules/`, `docs/`, migrations, mocks and
 - `l10n/*.js`: generated translation catalogues that would count as JavaScript.
 - `scripts/` and `tools/`: developer tooling that would count as production code.
 
-`sigrid.yaml` excludes both, pins the model version and makes every top-level directory a component.
+`sigrid.yaml` excludes both, pins the model version and declares the components by file pattern.
 
 ## Licence
 

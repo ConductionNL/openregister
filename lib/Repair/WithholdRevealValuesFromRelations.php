@@ -26,6 +26,7 @@ use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\RevealRelations;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -63,11 +64,13 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * @param MagicTableSelection $selection The magic tables.
 	 * @param IDBConnection       $db        The connection.
 	 * @param LoggerInterface     $logger    Logger.
+	 * @param RevealInterface     $reveal    Names the explicit-reveal properties of a schema.
 	 */
 	public function __construct(
 		private readonly MagicTableSelection $selection,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
+		private readonly RevealInterface $reveal,
 	) {
 	}//end __construct()
 
@@ -78,6 +81,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Take the values of explicit-reveal properties out of the stored relations index';
 	}//end getName()
@@ -91,11 +95,12 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$schemas = array_filter(
 				$this->selection->schemas(schemaRef: null),
-				static fn (Schema $schema): bool => RevealRelations::explicitProperties(schema: $schema) !== []
+				fn (Schema $schema): bool => $this->reveal::explicitProperties(schema: $schema) !== []
 			);
 			$tables = $this->selection->tables(registers: $this->selection->registers(registerRef: null), schemas: $schemas);
 		} catch (Throwable $e) {
@@ -131,7 +136,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function rebuildTable(MagicTableTarget $target): int {
-		$properties = RevealRelations::explicitProperties(schema: $target->schema);
+		$properties = $this->reveal::explicitProperties(schema: $target->schema);
 		$columns = array_map(fn (string $name): string => $this->sanitizeColumnName(name: $name), $properties);
 
 		$rewritten = 0;
@@ -168,30 +173,66 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	private static function revealValues(array $row, array $columns): array {
 		$values = [];
 		foreach ($columns as $column) {
-			$value = $row[$column] ?? null;
-			if (is_string($value) === true) {
-				$decoded = json_decode($value, true);
-				if (is_array($decoded) === true) {
-					$value = $decoded;
-				}
-			}
-
-			if (is_array($value) === true) {
-				array_walk_recursive($value, static function (mixed $leaf) use (&$values): void {
-					if (is_string($leaf) === true && $leaf !== '') {
-						$values[] = $leaf;
-					}
-				});
-				continue;
-			}
-
-			if (is_string($value) === true && $value !== '') {
-				$values[] = $value;
-			}
-		}//end foreach
+			$values = array_merge($values, self::stringsIn(value: self::decodedIfJson(value: ($row[$column] ?? null))));
+		}
 
 		return $values;
 	}//end revealValues()
+
+	/**
+	 * A column value, decoded when it is JSON text holding an array.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return mixed The decoded array, or the value as it was.
+	 */
+	private static function decodedIfJson(mixed $value): mixed {
+		if (is_string($value) === true) {
+			$decoded = json_decode($value, true);
+			if (is_array($decoded) === true) {
+				return $decoded;
+			}
+		}
+
+		return $value;
+	}//end decodedIfJson()
+
+	/**
+	 * The non-empty strings a value holds: itself, or every nested leaf of an array.
+	 *
+	 * @param mixed $value The (decoded) column value.
+	 *
+	 * @return list<string>
+	 */
+	private static function stringsIn(mixed $value): array {
+		if (is_array($value) === true) {
+			return self::leafStrings(value: $value);
+		}
+
+		if (is_string($value) === true && $value !== '') {
+			return [$value];
+		}
+
+		return [];
+	}//end stringsIn()
+
+	/**
+	 * The non-empty string leaves of an array, nested ones included, in order.
+	 *
+	 * @param array $value The array.
+	 *
+	 * @return list<string>
+	 */
+	private static function leafStrings(array $value): array {
+		$values = [];
+		array_walk_recursive($value, static function (mixed $leaf) use (&$values): void {
+			if (is_string($leaf) === true && $leaf !== '') {
+				$values[] = $leaf;
+			}
+		});
+
+		return $values;
+	}//end leafStrings()
 
 	/**
 	 * A stored relations index as an array.
@@ -203,20 +244,15 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	private static function decode(mixed $value): ?array {
-		if (is_array($value) === true) {
-			return $value;
+		if (is_string($value) === true && $value !== '') {
+			$value = json_decode($value, true);
 		}
 
-		if (is_string($value) === false || $value === '') {
+		if (is_array($value) === false) {
 			return null;
 		}
 
-		$decoded = json_decode($value, true);
-		if (is_array($decoded) === true) {
-			return $decoded;
-		}
-
-		return null;
+		return $value;
 	}//end decode()
 
 	/**

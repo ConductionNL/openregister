@@ -25,13 +25,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Integration\ActivityFeedCriteria;
 use OCA\OpenRegister\Service\Integration\ActivityFeedExport;
 use OCA\OpenRegister\Service\Integration\ActivityFeedObject;
 use OCA\OpenRegister\Service\Integration\ActivityFeedReader;
 use OCA\OpenRegister\Service\Integration\ActivityFeedService;
 use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
+use OCA\OpenRegister\Service\Rbac\PartyRelationshipSources;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -57,7 +58,7 @@ class ActivityCsvAndRelationshipGrantsDirectTest extends TestCase
             $export,
             (new ReflectionClass(ActivityFeedCriteria::class))->newInstanceWithoutConstructor(),
             $objects,
-            $this->createMock(TimelineVisibilityServiceInterface::class)
+            $this->createMock(ObjectTimelineInterface::class)
         );
     }
 
@@ -87,9 +88,11 @@ class ActivityCsvAndRelationshipGrantsDirectTest extends TestCase
     private function resolver(SchemaMapperInterface $schemas): PartyRelationshipGrantResolver
     {
         return new PartyRelationshipGrantResolver(
-            $schemas,
-            $this->createMock(PartyRelationshipRecordsInterface::class),
-            $this->createMock(PartyRoleSlotResolver::class),
+            new PartyRelationshipSources(
+                $schemas,
+                $this->createMock(PartyRelationshipRecordsInterface::class),
+                $this->createMock(PartyRoleSlotResolver::class)
+            ),
             $this->createMock(ITimeFactory::class),
             new NullLogger()
         );

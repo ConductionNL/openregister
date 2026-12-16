@@ -230,12 +230,21 @@ function breadthFirst(graph, queue) {
 		}
 		seen.add(id)
 		walked.push(graph.byId.get(id))
-		const next = graph.links.filter(
-			(edge) => edge.from === id && !seen.has(edge.to),
-		)
-		queue.push(...next.map((edge) => edge.to))
+		queue.push(...targetsOf(graph.links, id).filter((to) => !seen.has(to)))
 	}
 	return walked
+}
+
+/**
+ * The ids the links lead to from one node, in link order.
+ *
+ * @param {Array<{from: string, to: string}>} links The links.
+ * @param {string} id The node id.
+ * @return {Array<string>} The target ids.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+function targetsOf(links, id) {
+	return links.filter((edge) => edge.from === id).map((edge) => edge.to)
 }
 
 /**
@@ -294,14 +303,14 @@ export function formatDuration(ms) {
 	}
 	const locale = getCanonicalLocale()
 	if (ms < 1000) {
-		return unitFormat(locale, 'millisecond', 0).format(ms)
+		return unitFormat(locale, { unit: 'millisecond', digits: 0 }).format(ms)
 	}
 	if (ms < 60000) {
-		return unitFormat(locale, 'second', 1).format(ms / 1000)
+		return unitFormat(locale, { unit: 'second', digits: 1 }).format(ms / 1000)
 	}
 	const minutes = Math.floor(ms / 60000)
 	const seconds = Math.round((ms % 60000) / 1000)
-	return `${unitFormat(locale, 'minute', 0).format(minutes)} ${unitFormat(locale, 'second', 0).format(seconds)}`
+	return `${unitFormat(locale, { unit: 'minute', digits: 0 }).format(minutes)} ${unitFormat(locale, { unit: 'second', digits: 0 }).format(seconds)}`
 }
 
 /**
@@ -309,16 +318,15 @@ export function formatDuration(ms) {
  * needs no catalogue key per language.
  *
  * @param {string} locale The BCP 47 locale.
- * @param {string} unit An Intl unit identifier.
- * @param {number} digits The most fraction digits to show.
+ * @param {{unit: string, digits: number}} shape An Intl unit identifier and the most fraction digits to show.
  * @return {Intl.NumberFormat} The formatter.
  */
-function unitFormat(locale, unit, digits) {
+function unitFormat(locale, shape) {
 	return new Intl.NumberFormat(locale, {
 		style: 'unit',
-		unit,
+		unit: shape.unit,
 		unitDisplay: 'short',
-		maximumFractionDigits: digits,
+		maximumFractionDigits: shape.digits,
 	})
 }
 
@@ -403,16 +411,26 @@ export function matchesRunFilter(run, filter) {
  * known, so it matches the steps a person sees on the overview.
  *
  * @param {object} run The run record.
- * @param {Array<object>} ordered The flow's nodes in graph order.
- * @param {Object<string, string>} names Type to display name.
+ * @param {{ordered?: Array<object>, names?: Object<string, string>}} flow The flow's nodes in graph order and the type to display name map.
  * @return {{nodeId: string, position: number|null, label: string, error: string}|null} The failed step, or null.
  * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
-export function failedStep(run, ordered = [], names = {}) {
+export function failedStep(run, flow = {}) {
 	const entry = [...runLog(run)]
 		.reverse()
 		.find((candidate) => candidate?.status === 'failed')
-	return entry ? failedStepOf(entry, { run, ordered, names }) : null
+	return entry ? failedStepOf(entry, { run, ...flowShape(flow) }) : null
+}
+
+/**
+ * A flow description with its defaults filled in.
+ *
+ * @param {{ordered?: Array<object>, names?: Object<string, string>}} flow The flow's nodes in graph order and the type names.
+ * @return {{ordered: Array<object>, names: Object<string, string>}} The same, never missing a field.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+function flowShape(flow) {
+	return { ordered: flow?.ordered ?? [], names: flow?.names ?? {} }
 }
 
 /**
@@ -507,7 +525,9 @@ function loggedStepRow(entry, step) {
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-says-how-it-ended
  */
 function stepStatus(entry) {
-	return entry.status === 'stopped' && !entry.checkId ? 'completed' : (entry.status || '')
+	return entry.status === 'stopped' && !entry.checkId
+		? 'completed'
+		: entry.status || ''
 }
 
 /**
@@ -542,12 +562,28 @@ function unreachedStepRow(nodeId, label) {
  * logged follow in graph order as not reached.
  *
  * @param {object} run The run record.
- * @param {Array<object>} ordered The flow's nodes in graph order.
- * @param {Object<string, string>} names Type to display name.
+ * @param {{ordered?: Array<object>, names?: Object<string, string>}} flow The flow's nodes in graph order and the type to display name map.
  * @return {Array<object>} Rows: nodeId, label, status, times, itemsIn, itemsOut, durationMs, input, output, error, reached.
  * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
-export function stepRows(run, ordered = [], names = {}) {
+export function stepRows(run, flow = {}) {
+	const { ordered, names } = flowShape(flow)
+	const rows = loggedStepRows(run, { ordered, names })
+	const unreached = ordered
+		.filter((node) => !rows.has(node.id))
+		.map((node) => unreachedStepRow(node.id, nodeLabel(node, names)))
+	return [...rows.values(), ...unreached]
+}
+
+/**
+ * The rows of the nodes the run logged, by node id, the last entry winning.
+ *
+ * @param {object} run The run record.
+ * @param {{ordered: Array<object>, names: Object<string, string>}} flow The flow's nodes in graph order and the type names.
+ * @return {Map<string, object>} The rows, in first-logged order.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+function loggedStepRows(run, flow) {
 	const rows = new Map()
 	for (const entry of runLog(run).filter((logged) => logged?.transition)) {
 		const nodeId = entry.transition
@@ -555,16 +591,12 @@ export function stepRows(run, ordered = [], names = {}) {
 			nodeId,
 			loggedStepRow(entry, {
 				nodeId,
-				label: nodeLabel(nodeFor(entry, ordered), names),
+				label: nodeLabel(nodeFor(entry, flow.ordered), flow.names),
 				previous: rows.get(nodeId),
 			}),
 		)
 	}
-
-	const unreached = ordered
-		.filter((node) => !rows.has(node.id))
-		.map((node) => unreachedStepRow(node.id, nodeLabel(node, names)))
-	return [...rows.values(), ...unreached]
+	return rows
 }
 
 /**

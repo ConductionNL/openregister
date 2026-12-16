@@ -76,7 +76,9 @@ test.describe('linked-entity-types — entities REST lifecycle', () => {
 	test.afterAll(async ({ request }) => {
 		if (!entityId) return
 		await request
-			.delete(`/index.php/apps/openregister/api/entities/${entityId}`, { headers: { 'OCS-APIRequest': 'true' } })
+			.delete(`/index.php/apps/openregister/api/entities/${entityId}`, {
+				headers: { 'OCS-APIRequest': 'true' },
+			})
 			.catch(() => {})
 	})
 })

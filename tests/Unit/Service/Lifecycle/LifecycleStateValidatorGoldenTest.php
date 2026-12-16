@@ -146,6 +146,10 @@ class LifecycleStateValidatorGoldenTest extends TestCase {
 					),
 				],
 			],
+			'state name list' => ['annotation' => ['states' => ['open', 'closed']]],
+			'state name list outside enum' => ['annotation' => ['states' => ['open', 'gone']]],
+			'state name list without enum set' => ['annotation' => ['states' => ['open', 'gone']], 'enumSet' => null],
+			'state name list with a non-name' => ['annotation' => ['states' => ['open', 5]]],
 			'two states in order' => ['annotation' => ['states' => ['closed' => ['entry' => ['var' => 'zip']], 'gone' => [], 'open' => 'x']]],
 		];
 

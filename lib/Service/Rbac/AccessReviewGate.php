@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * leak), and may this caller see who else holds access to it (no: 403). One
  * class answers both, so the two endpoints cannot drift on who may ask.
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class AccessReviewGate implements AccessReviewGateInterface {
 
@@ -73,8 +73,9 @@ class AccessReviewGate implements AccessReviewGateInterface {
 	 *
 	 * @return ObjectEntity|null The object, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function resolve(ObjectRef $ref): ?ObjectEntity {
 		$this->objectService->setRegister((string)$ref->register);
 		$this->objectService->setSchema((string)$ref->schema);
@@ -120,6 +121,7 @@ class AccessReviewGate implements AccessReviewGateInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function mayReviewAccess(ObjectEntity $object): bool {
 		$userId = $this->callerUid();
 
@@ -145,8 +147,9 @@ class AccessReviewGate implements AccessReviewGateInterface {
 	 *
 	 * @return bool True when the caller may ask.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function mayReadGrants(ObjectEntity $object): bool {
 		if ($this->mayReviewAccess(object: $object) === true) {
 			return true;

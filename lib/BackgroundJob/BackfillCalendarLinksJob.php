@@ -145,6 +145,7 @@ class BackfillCalendarLinksJob extends QueuedJob {
 	 * @spec exclude Disabled-by-default one-time Tier-2 migration backfill, gated behind the
 	 *       `backfill_calendar_links` app-config flag; not a production capability surface.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		// Enabled by default; "no" is the kill switch, honoured before any scan
 		// (REQ-CAL-INB-004).

@@ -135,7 +135,7 @@ class GeoJsonGeometryValidator {
 	 */
 	public function validateObject(array $object, \OCA\OpenRegister\Db\Schema $schema): array {
 		$errors = [];
-		foreach (($schema->getProperties() ?? []) as $name => $property) {
+		foreach ($schema->getProperties() as $name => $property) {
 			$type = $this->declaredGeoType(property: $property);
 			if ($type === null || isset($object[$name]) === false) {
 				continue;

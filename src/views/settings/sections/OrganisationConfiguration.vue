@@ -19,7 +19,7 @@
 		<div class="setting-row">
 			<div class="setting-label">
 				<label for="default-organisation">{{
-					t('openregister', 'Default Organisation')
+					t('openregister', 'Default organisation')
 				}}</label>
 				<p class="setting-description">
 					{{
@@ -39,7 +39,7 @@
 					:placeholder="t('openregister', 'Select default organisation')"
 					:clearable="false"
 					labelOutside
-					:inputLabel="t('openregister', 'Default Organisation')"
+					:inputLabel="t('openregister', 'Default organisation')"
 					@update:modelValue="handleDefaultOrganisationChange">
 					<template #option="{ name, users, owner }">
 						<div class="organisation-option">
@@ -350,10 +350,7 @@ export default {
 		 */
 		showOrganisationsFailure(error) {
 			console.error('Error loading organisations:', error)
-			this.saveError = this.t(
-				'openregister',
-				'Failed to load organisations',
-			)
+			this.saveError = this.t('openregister', 'Failed to load organisations')
 		},
 
 		/**
@@ -414,7 +411,9 @@ export default {
 		async loadStatistics() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/v1/organisations/statistics'),
+					generateUrl(
+						'/apps/openregister/api/v1/organisations/statistics',
+					),
 				)
 
 				if (response.data) {

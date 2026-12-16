@@ -42,6 +42,7 @@ class BsnFormat implements Format {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		self::assertScalar(data: $data);
 

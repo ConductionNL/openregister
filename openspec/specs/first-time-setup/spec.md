@@ -46,7 +46,6 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - THEN the wizard posts `{ "dataset": <card value> }` to `/api/setup/action/load-demo-data`
 - AND the server loads that dataset
 - AND the server records the dataset as the pick only after the load succeeds
-- @e2e exclude the card and its spinner are CnSetupWizard UI, tested in nextcloud-vue; the posted body is covered by tests/Unit/Controller/SetupControllerTest.php
 
 #### Scenario: An unknown dataset is refused
 
@@ -54,14 +53,12 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN it is posted to `/api/setup/action/load-demo-data`
 - THEN the server answers 400 with `success: false`
 - AND nothing is loaded or stored
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
 #### Scenario: A call without a body keeps working
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
 #### Scenario: A failed load leaves the step open
 
@@ -69,7 +66,6 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN the server answers
 - THEN the answer carries `success: false`
 - AND no pick or decision is stored
-- @e2e exclude needs a load that fails on a live instance; covered by tests/Unit/Controller/SetupControllerTest.php
 
 ### Requirement: Setup status reports every manifest step
 
@@ -81,7 +77,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN an administrator reads `/api/setup/status`
 - THEN `steps` holds an entry for every manifest step id
 - AND the retired load step is not reported
-- @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+- @e2e exclude a status document compared with the bundled manifest, no screen of its own; PHPUnit SetupControllerTest::testStatusReportsEveryManifestStepId reads src/manifest.json and asserts every step id and the absence of load-demo-data; the browser half (the page carries the same status) is the e2e of 'Example data was declined'
 
 ### Requirement: The page and the endpoint report the same setup status
 

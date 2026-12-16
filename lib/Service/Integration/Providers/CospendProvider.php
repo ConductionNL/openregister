@@ -130,18 +130,22 @@ class CospendProvider extends AbstractIntegrationProvider {
 		$this->container = $container;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'cospend';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Costs');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'CurrencyEur';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'workflow';
 	}//end getGroup()
@@ -204,6 +208,7 @@ class CospendProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
+	#[\Override]
 	protected function unlinkedRows(string $objectId): array {
 		$projectMapper = $this->serviceOrNull(serviceName: 'OCA\\Cospend\\Db\\ProjectMapper');
 		if ($projectMapper === null) {
@@ -243,6 +248,7 @@ class CospendProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour;
 	 *              the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->isEnabled(), missing: 'NC Cospend app is not installed');
 	}//end health()

@@ -11,11 +11,23 @@
 import CalendarProviderTab from './CalendarProviderTab.vue'
 import { schemaStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => text }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => text,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/Circle.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/SaveButton.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../store/store.js', () => ({ __esModule: true, schemaStore: { saveSchema: jest.fn() } }))
+jest.mock('vue-material-design-icons/Circle.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/SaveButton.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../store/store.js', () => ({
+	__esModule: true,
+	schemaStore: { saveSchema: jest.fn() },
+}))
 
 const { computed, methods } = CalendarProviderTab
 
@@ -45,15 +57,30 @@ const SCHEMA = {
 
 describe('CalendarProviderTab property options', () => {
 	it('offers date, date-time and legacy date properties as dates, in schema order', () => {
-		expect(computed.datePropertyOptions.call(tab(SCHEMA))).toEqual(['start', 'day', 'legacy'])
+		expect(computed.datePropertyOptions.call(tab(SCHEMA))).toEqual([
+			'start',
+			'day',
+			'legacy',
+		])
 	})
 
 	it('offers only string properties as text fields', () => {
-		expect(computed.stringPropertyOptions.call(tab(SCHEMA))).toEqual(['start', 'day', 'place'])
+		expect(computed.stringPropertyOptions.call(tab(SCHEMA))).toEqual([
+			'start',
+			'day',
+			'place',
+		])
 	})
 
 	it('lists every property name', () => {
-		expect(computed.propertyNames.call(tab(SCHEMA))).toEqual(['start', 'day', 'legacy', 'place', 'count', 'odd'])
+		expect(computed.propertyNames.call(tab(SCHEMA))).toEqual([
+			'start',
+			'day',
+			'legacy',
+			'place',
+			'count',
+			'odd',
+		])
 	})
 
 	it.each([
@@ -71,9 +98,21 @@ describe('CalendarProviderTab property options', () => {
 describe('CalendarProviderTab validity', () => {
 	it.each([
 		['switched off, whatever is missing', { enabled: false }, true],
-		['switched on without a start field', { enabled: true, titleTemplate: '{title}' }, false],
-		['switched on without a title template', { enabled: true, dtstart: 'start', titleTemplate: '' }, false],
-		['switched on with start field and title', { enabled: true, dtstart: 'start', titleTemplate: '{title}' }, true],
+		[
+			'switched on without a start field',
+			{ enabled: true, titleTemplate: '{title}' },
+			false,
+		],
+		[
+			'switched on without a title template',
+			{ enabled: true, dtstart: 'start', titleTemplate: '' },
+			false,
+		],
+		[
+			'switched on with start field and title',
+			{ enabled: true, dtstart: 'start', titleTemplate: '{title}' },
+			true,
+		],
 	])('is %s', (label, config, valid) => {
 		const vm = tab(SCHEMA)
 		vm.localConfig = { ...vm.localConfig, dtstart: null, ...config }
@@ -104,11 +143,43 @@ describe('CalendarProviderTab loading and saving', () => {
 	it('keeps an explicit all-day false rather than resetting it', () => {
 		const vm = tab(null)
 
-		vm.loadConfig({ configuration: { calendarProvider: { enabled: true, allDay: false, color: '#ff0000' } } })
+		vm.loadConfig({
+			configuration: {
+				calendarProvider: { enabled: true, allDay: false, color: '#ff0000' },
+			},
+		})
 
 		expect(vm.localConfig.allDay).toBe(false)
 		expect(vm.localConfig.enabled).toBe(true)
 		expect(vm.localConfig.color).toBe('#ff0000')
+	})
+
+	it('replaces empty stored settings by their default and drops unknown ones', () => {
+		const vm = tab(null)
+
+		vm.loadConfig({
+			configuration: {
+				calendarProvider: {
+					color: '',
+					enabled: 0,
+					dtstart: 'start',
+					legacy: 'x',
+				},
+			},
+		})
+
+		expect(vm.localConfig).toEqual({
+			enabled: false,
+			displayName: '',
+			color: '#0082C9',
+			dtstart: 'start',
+			dtend: null,
+			titleTemplate: '',
+			descriptionTemplate: '',
+			locationField: null,
+			allDay: null,
+		})
+		expect(Object.keys(vm.localConfig).at(-1)).toBe('allDay')
 	})
 
 	it('reloads the provider whenever the schema prop changes', () => {
@@ -134,10 +205,16 @@ describe('CalendarProviderTab loading and saving', () => {
 
 		expect(schemaStore.saveSchema).toHaveBeenCalledWith({
 			id: 7,
-			configuration: { other: 1, calendarProvider: expect.objectContaining({ enabled: true }) },
+			configuration: {
+				other: 1,
+				calendarProvider: expect.objectContaining({ enabled: true }),
+			},
 		})
 		expect(vm.saving).toBe(false)
-		expect(console.error).toHaveBeenCalledWith('Failed to save calendar provider config:', failure)
+		expect(console.error).toHaveBeenCalledWith(
+			'Failed to save calendar provider config:',
+			failure,
+		)
 		console.error.mockRestore()
 	})
 })

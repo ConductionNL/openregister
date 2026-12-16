@@ -12,8 +12,10 @@
 namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -71,37 +73,29 @@ class RegisterMapperIntegrationTest extends TestCase {
 	// =========================================================================
 
 	public function testFindAllReturnsArray(): void {
-		$results = $this->mapper->findAll(_rbac: false, _multitenancy: false);
+		$results = $this->mapper->findAll(_multitenancy: false);
 		$this->assertIsArray($results);
 	}
 
 	public function testFindAllRespectsLimit(): void {
-		$results = $this->mapper->findAll(2, 0, _rbac: false, _multitenancy: false);
+		$results = $this->mapper->findListed(listing: new RegisterListing(query: new ListQuery(limit: 2, offset: 0), multitenancy: false));
 		$this->assertLessThanOrEqual(2, count($results));
 	}
 
 	public function testFindAllRespectsOffset(): void {
-		$all = $this->mapper->findAll(null, null, [], [], [], _rbac: false, _multitenancy: false);
+		$all = $this->mapper->findAll(_multitenancy: false);
 		if (count($all) < 2) {
 			$this->markTestSkipped('Need at least 2 registers for offset test');
 		}
 
-		$offset = $this->mapper->findAll(null, 1, [], [], [], _rbac: false, _multitenancy: false);
+		$offset = $this->mapper->findListed(listing: new RegisterListing(query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: 1), multitenancy: false));
 		$this->assertCount(count($all) - 1, $offset);
 	}
 
 	public function testFindAllWithFilter(): void {
 		$register = $this->createTestRegister();
 
-		$results = $this->mapper->findAll(
-			null,
-			null,
-			['source' => 'internal'],
-			[],
-			[],
-			false,
-			false
-		);
+		$results = $this->mapper->findAll(filters: ['source' => 'internal'], _multitenancy: false);
 
 		$this->assertNotEmpty($results);
 		foreach ($results as $r) {
@@ -110,29 +104,13 @@ class RegisterMapperIntegrationTest extends TestCase {
 	}
 
 	public function testFindAllWithIsNullFilter(): void {
-		$results = $this->mapper->findAll(
-			null,
-			null,
-			['deleted' => 'IS NULL'],
-			[],
-			[],
-			false,
-			false
-		);
+		$results = $this->mapper->findAll(filters: ['deleted' => 'IS NULL'], _multitenancy: false);
 
 		$this->assertIsArray($results);
 	}
 
 	public function testFindAllWithIsNotNullFilter(): void {
-		$results = $this->mapper->findAll(
-			null,
-			null,
-			['source' => 'IS NOT NULL'],
-			[],
-			[],
-			false,
-			false
-		);
+		$results = $this->mapper->findAll(filters: ['source' => 'IS NOT NULL'], _multitenancy: false);
 
 		$this->assertIsArray($results);
 	}

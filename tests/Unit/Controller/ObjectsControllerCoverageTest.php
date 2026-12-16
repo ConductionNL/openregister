@@ -90,7 +90,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 		// its own registry, so the defaults are explicit and a test overrides
 		// them by registering its own.
 		$defaultRenderHandler = $this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class);
-		$defaultRenderHandler->method('renderEntities')->willReturnArgument(0);
+		$defaultRenderHandler->method('renderRows')->willReturnArgument(0);
 		$this->registerService(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class, fn () => $defaultRenderHandler);
 		$this->registerService(OrganisationService::class, fn () => $this->createMock(OrganisationService::class));
 		$this->objectMapper = $this->createMock(MagicMapper::class);
@@ -140,19 +140,19 @@ class ObjectsControllerCoverageTest extends TestCase {
 	}
 
 	/**
-	 * Create a Register mock with magic-mapping enabled for given schema.
+	 * A real register whose (legacy) configuration lists the magic-mapped schemas.
+	 *
+	 * @param int                $id           The register id.
+	 * @param string             $slug         The register slug.
+	 * @param array<int, string> $magicSchemas Schema ids or slugs that are magic mapped.
+	 *
+	 * @return Register The register.
 	 */
-	private function createMagicMappedRegister(int $id, string $slug, array $magicSchemas = []): Register&MockObject {
-		$register = $this->getMockBuilder(Register::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize', 'isMagicMappingEnabledForSchema', 'getConfiguration'])
-			->addMethods(['getId', 'getSlug'])
-			->getMock();
-		$register->method('getId')->willReturn($id);
-		$register->method('getSlug')->willReturn($slug);
-		$register->method('jsonSerialize')->willReturn(['id' => $id, 'slug' => $slug]);
-		$register->method('isMagicMappingEnabledForSchema')->willReturn(!empty($magicSchemas));
-		$register->method('getConfiguration')->willReturn([
+	private function createMagicMappedRegister(int $id, string $slug, array $magicSchemas = []): Register {
+		$register = new Register();
+		$register->setId($id);
+		$register->setSlug($slug);
+		$register->setConfiguration([
 			'enableMagicMapping' => !empty($magicSchemas),
 			'magicMappingSchemas' => $magicSchemas,
 		]);
@@ -161,17 +161,17 @@ class ObjectsControllerCoverageTest extends TestCase {
 	}
 
 	/**
-	 * Create a Schema mock.
+	 * A real schema with an id and a slug.
+	 *
+	 * @param int    $id   The schema id.
+	 * @param string $slug The schema slug.
+	 *
+	 * @return Schema The schema.
 	 */
-	private function createSchemaMock(int $id, string $slug): Schema&MockObject {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->addMethods(['getId', 'getSlug'])
-			->getMock();
-		$schema->method('getId')->willReturn($id);
-		$schema->method('getSlug')->willReturn($slug);
-		$schema->method('jsonSerialize')->willReturn(['id' => $id, 'slug' => $slug]);
+	private function createSchemaMock(int $id, string $slug): Schema {
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setSlug($slug);
 
 		return $schema;
 	}
@@ -183,8 +183,8 @@ class ObjectsControllerCoverageTest extends TestCase {
 	 * constructor-injected mappers, then re-create the controller.
 	 */
 	private function registerDiMappersWithEntities(
-		Register&MockObject $registerEntity,
-		Schema&MockObject $schemaEntity,
+		Register $registerEntity,
+		Schema $schemaEntity,
 	): void {
 		$this->objectService->method('getCurrentRegisterEntity')->willReturn($registerEntity);
 		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schemaEntity);
@@ -454,7 +454,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 		});
 
 		$renderHandler = $this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class);
-		$renderHandler->method('renderEntities')->willReturn([
+		$renderHandler->method('renderRows')->willReturn([
 			['uuid' => 'magic-ext', 'title' => 'Extended', 'relation' => ['uuid' => 'rel-1']],
 		]);
 
@@ -593,11 +593,16 @@ class ObjectsControllerCoverageTest extends TestCase {
 			'_facets' => 'bad_field',
 		]);
 
+		$this->logger->expects($this->once())->method('warning')
+			->with('[ObjectsController] Facets could not be computed', $this->callback(fn (array $context): bool => ($context['exception'] ?? null) instanceof Exception));
+
 		$result = $this->controller->index('1', '2', $this->objectService);
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('facet_error', $data['@self']);
+		// The driver text never reaches the client.
+		$this->assertSame('facets-unavailable', $data['@self']['facet_error']);
 	}
 
 	/**
@@ -868,7 +873,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$renderHandler = $this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class);
 		// renderEntities returns ObjectEntity instances (not arrays) when extend is used.
-		$renderHandler->method('renderEntities')->willReturn([$objEntity]);
+		$renderHandler->method('renderRows')->willReturn([$objEntity]);
 
 		$this->registerService(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class, function () use ($renderHandler) {
 			return $renderHandler;

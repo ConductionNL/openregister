@@ -29,8 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRulesInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
 use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt;
@@ -66,7 +65,7 @@ class WriteBackRefuseRecordedTest extends TestCase {
 		$projections = $this->createMock(TaskProjectionService::class);
 		$projections->expects($this->once())->method('reconcileTask')->with($this->identicalTo($task));
 		$notices  = [];
-		$notifier = $this->createMock(TaskTransitionNotifierInterface::class);
+		$notifier = $this->createMock(NotificationRulesInterface::class);
 		$notifier->expects($this->once())->method('notifyTransition')->willReturnCallback(
 			static function ($notified, TransitionNotice $notice) use (&$notices, $task): void {
 				self::assertSame($task, $notified);
@@ -90,6 +89,6 @@ class WriteBackRefuseRecordedTest extends TestCase {
 		$this->assertSame(0, $auditCalls, 'A recorded refusal must not write a second audit row');
 		$this->assertCount(1, $notices);
 		$this->assertSame(['writeBackActor' => 'anna', 'writeBackReason' => 'completed in another app'], $notices[0]->extra);
-		$this->assertSame(TaskNotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, $notices[0]->context['action']);
+		$this->assertSame(NotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, $notices[0]->context['action']);
 	}//end testARecordedRefusalReconcilesTellsAndLogsWithoutAuditingAgain()
 }//end class

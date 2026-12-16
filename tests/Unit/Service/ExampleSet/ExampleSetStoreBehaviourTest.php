@@ -48,6 +48,7 @@ use Throwable;
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite
  * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
  * @uses \OCA\OpenRegister\Service\Object\PlannedAccountsCheck
@@ -70,6 +71,13 @@ use Throwable;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Contract\ObjectDeletion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetStoreBehaviourTest extends TestCase {
 	/**
@@ -131,13 +139,26 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data The serialised row.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
-	private function entity(array $data): ObjectEntity&MockObject {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('jsonSerialize')->willReturn($data);
+	private function entity(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serialized What the store reads back.
+			 */
+			public function __construct(private readonly array $serialized) {
+				parent::__construct();
+			}
 
-		return $entity;
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serialized;
+			}
+		};
 	}
 
 	public function testWithoutAnObjectServiceEveryCallAnswersSafely(): void {
@@ -332,7 +353,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$ref = new ObjectRef(register: 'crm', schema: 'ticket', id: 't-1');
 
 		$this->assertSame('', $this->store()->update(ref: $ref, data: ['title' => 'New', 'id' => 't-1', '@self' => ['x' => 1]]));
-		$this->assertSame('locked', $this->store(services: [LifecycleActionContext::class => new \stdClass()])->update(ref: $ref, data: ['title' => 'New']));
+		$this->assertSame('locked', $this->store(services: [\OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface::class => new \stdClass()])->update(ref: $ref, data: ['title' => 'New']));
 	}
 
 	public function testAFailedUpdateStillLeavesTheDeclaredState(): void {
@@ -342,7 +363,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 			throw new RuntimeException('locked');
 		});
 
-		$this->assertSame('locked', $this->store(services: [LifecycleActionContext::class => $actions])->update(ref: new ObjectRef(register: 'crm', schema: 'ticket', id: 't-1'), data: []));
+		$this->assertSame('locked', $this->store(services: [\OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface::class => $actions])->update(ref: new ObjectRef(register: 'crm', schema: 'ticket', id: 't-1'), data: []));
 		$this->assertFalse($actions->writesDeclaredState(uuid: 't-1'));
 	}
 

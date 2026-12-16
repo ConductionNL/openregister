@@ -46,6 +46,7 @@ class Version1Date20250908174500 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null Updated schema
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -100,6 +101,7 @@ class Version1Date20250908174500 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info(message: '📋 Post-migration verification...');
 		$output->info(message: '✅ Bulk import operations will now properly deduplicate objects');

@@ -57,6 +57,7 @@ class FederatedObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return string The provider id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'federated';
 	}//end getId()
@@ -68,6 +69,7 @@ class FederatedObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return bool Always true.
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()
@@ -80,6 +82,7 @@ class FederatedObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return ObjectEntity|null The virtual object, or null when absent/unreachable.
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		$peer = $this->peer(binding: $source->binding(), config: $source->config);
 
@@ -118,6 +121,7 @@ class FederatedObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return ObjectEntity[] The matching virtual objects (possibly empty).
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		$peer = $this->peer(binding: $source->binding(), config: $source->config);
 

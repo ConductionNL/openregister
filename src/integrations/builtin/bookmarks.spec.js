@@ -8,9 +8,12 @@
  */
 const mockTab = { name: 'CnBookmarksTab' }
 const mockCard = { name: 'CnBookmarksCard' }
-jest.mock('@conduction/nextcloud-vue/dist/esm/integrations/builtin/bookmarks.js', () => ({
-	bookmarksIntegration: { tab: mockTab, widget: mockCard },
-}))
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/integrations/builtin/bookmarks.js',
+	() => ({
+		bookmarksIntegration: { tab: mockTab, widget: mockCard },
+	}),
+)
 jest.mock('@nextcloud/l10n', () => ({ t: (app, text) => `${app}:${text}` }))
 
 /**
@@ -23,7 +26,10 @@ function registry(hasBookmarks = false) {
 	return { register: jest.fn(), has: jest.fn(() => hasBookmarks) }
 }
 
-const { bookmarksDescriptor, registerBookmarksIntegration } = require('./bookmarks.js')
+const {
+	bookmarksDescriptor,
+	registerBookmarksIntegration,
+} = require('./bookmarks.js')
 
 describe('registerBookmarksIntegration', () => {
 	it('registers the dedicated bookmarks tab and card at once', () => {
@@ -47,7 +53,9 @@ describe('registerBookmarksIntegration', () => {
 	it('takes other components when given', () => {
 		const tab = { name: 'Tab' }
 		const widget = { name: 'Card' }
-		expect(bookmarksDescriptor({ tab, widget })).toEqual(expect.objectContaining({ tab, widget }))
+		expect(bookmarksDescriptor({ tab, widget })).toEqual(
+			expect.objectContaining({ tab, widget }),
+		)
 	})
 
 	it('registers nothing twice, or into something that is not a registry', () => {
@@ -60,7 +68,11 @@ describe('registerBookmarksIntegration', () => {
 
 	it('logs a registration that fails', () => {
 		const error = jest.spyOn(console, 'error').mockImplementation(() => {})
-		const r = { register: jest.fn(() => { throw new Error('full') }) }
+		const r = {
+			register: jest.fn(() => {
+				throw new Error('full')
+			}),
+		}
 		registerBookmarksIntegration(r)
 		expect(error).toHaveBeenCalledWith(
 			'[bookmarks] failed to register bookmarks integration',

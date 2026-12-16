@@ -21,10 +21,10 @@ Developer environment with the local code mounted into Nextcloud (PostgreSQL wit
 docker compose -f docker-compose.dev.yml up -d
 ```
 
-Evaluation image (the app installed from this repository, no live editing):
+Demo image (the app installed from this repository, no live editing; demos and local development only, and both passwords are required):
 
 ```bash
-docker compose -f docker/docker-compose.yml up -d --build
+NEXTCLOUD_ADMIN_PASSWORD=<admin password> POSTGRES_PASSWORD=<db password> docker compose -f docker/docker-compose.yml up -d --build
 docker compose -f docker/docker-compose.yml down -v
 ```
 

@@ -18,6 +18,7 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -55,6 +56,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectCacheInvalidatorTest extends TestCase {
 
@@ -112,7 +114,7 @@ final class ObjectCacheInvalidatorTest extends TestCase {
 			urlGenerator: $urls,
 			l10n: $this->createMock(IL10N::class),
 			sources: new ObjectPreviewSources(
-				objectService: $this->createMock(ObjectOperationsInterface::class),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 				deepLinkRegistry: $registry,
 				schemaMapper: $this->createMock(SchemaMapperInterface::class),
 				registerMapper: $this->createMock(RegisterMapperInterface::class)

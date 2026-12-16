@@ -70,6 +70,7 @@ class BackfillEmailLinkMessageIdJob extends QueuedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->appConfig->getValueString('openregister', self::CONFIG_FLAG, 'yes') === 'no') {
 			$this->logger->info('BackfillEmailLinkMessageIdJob skipped (flag '.self::CONFIG_FLAG.' = no)');

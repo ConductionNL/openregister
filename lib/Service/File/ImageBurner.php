@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use GdImage;
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
 
 /**
  * Decodes with GD (or {@see TiffCodec} for TIFF), paints each region as an opaque fill into the pixel data
@@ -34,7 +35,7 @@ use GdImage;
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
-class ImageBurner {
+class ImageBurner implements ImageBurnerInterface {
 
 	/**
 	 * The image types that can be decoded and encoded, by MIME type: GD's,
@@ -48,11 +49,6 @@ class ImageBurner {
 		'image/webp' => 'webp',
 		'image/tiff' => 'tiff',
 	];
-
-	/**
-	 * The type whose page images {@see burnPdfPages()} burns.
-	 */
-	public const PDF_TYPE = 'application/pdf';
 
 	/**
 	 * The JPEG block grid, with 2x2 chroma subsampling.
@@ -73,6 +69,7 @@ class ImageBurner {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
+	#[\Override]
 	public function burn(string $bytes, string $mimeType, array $regions, string $fileName): string {
 		$format = (self::SUPPORTED[$mimeType] ?? null);
 		if ($format === null) {
@@ -116,6 +113,7 @@ class ImageBurner {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
+	#[\Override]
 	public function burnPdfPages(string $bytes, array $regions, string $fileName): string {
 		return (new PdfImageBurner(burner: $this))->burn(bytes: $bytes, regions: $regions, fileName: $fileName);
 	}//end burnPdfPages()

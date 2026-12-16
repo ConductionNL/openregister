@@ -38,6 +38,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete
  * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperAssertDeletableTest extends TestCase {
 
@@ -122,7 +123,7 @@ class MagicMapperAssertDeletableTest extends TestCase {
 			entity: new ObjectEntity(),
 			register: new \OCA\OpenRegister\Db\Register(),
 			schema: new \OCA\OpenRegister\Db\Schema(),
-			hardDelete: true
+			hardDelete: true, dispatchEvents: true
 		);
 	}//end testAPermanentDeleteAsksTheGuardsBeforeItWrites()
 }//end class

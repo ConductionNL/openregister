@@ -97,6 +97,19 @@ final class DeferredListenerContext {
 	}//end getOrganisationUuid()
 
 	/**
+	 * The same context carrying other entries (entries stored aside, restored).
+	 *
+	 * @param array<int, array<string, mixed>> $entries The entries.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	public function withEntries(array $entries): self {
+		return new self(userId: $this->userId, orgUuid: $this->orgUuid, entries: $entries, cause: $this->cause);
+	}//end withEntries()
+
+	/**
 	 * The per-object entries the job must process.
 	 *
 	 * @return array<int, array<string, mixed>> Entry arrays (uuid/register/schema/version + payload).

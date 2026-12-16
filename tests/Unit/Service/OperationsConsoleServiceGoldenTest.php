@@ -31,11 +31,13 @@ use OCA\OpenRegister\Db\RuleRunSummaryMapper;
 use OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
 use OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper;
+use OCA\OpenRegister\Notifications\Service\NotificationStatistics;
 use OCA\OpenRegister\Kernel\Contracts\NotificationTemplatesInterface;
 use OCA\OpenRegister\Service\OperationsConsoleJobs;
 use OCA\OpenRegister\Service\OperationsConsoleNotifications;
 use OCA\OpenRegister\Service\OperationsConsoleRules;
 use OCA\OpenRegister\Service\OperationsConsoleService;
+use OCA\OpenRegister\Service\OperationsRuns;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
@@ -60,9 +62,9 @@ final class OperationsConsoleServiceGoldenTest extends TestCase {
 		$ruleSummaries->method('findHoldingAnError')->willReturn($summaries);
 
 		return new OperationsConsoleService(
-			new OperationsConsoleJobs($bulk, $jobList),
-			new OperationsConsoleNotifications($dispatches, $queue, $templates),
-			new OperationsConsoleRules($ruleRuns, $ruleSummaries)
+			new OperationsRuns(new OperationsConsoleJobs($bulk, $jobList), new OperationsConsoleRules($ruleRuns, $ruleSummaries)),
+			new OperationsConsoleNotifications(new NotificationStatistics($dispatches, $queue), $templates),
+			$jobList
 		);
 	}
 

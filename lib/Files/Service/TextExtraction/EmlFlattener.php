@@ -92,7 +92,7 @@ final class EmlFlattener {
 				continue;
 			}
 
-			$lines[] = ucfirst($key) . ': ' . $this->renderHeader(key: $key, value: $value);
+			$lines[] = ucfirst($key) . ': ' . $this->renderHeader(value: $value);
 		}
 
 		return $lines;
@@ -101,18 +101,16 @@ final class EmlFlattener {
 	/**
 	 * Render one header value for the flat path.
 	 *
-	 * The value is cast to a string before the date and list cases are looked
-	 * at, as it always was; see the golden test for what that does to a
-	 * parsed date and to an address list.
+	 * A parsed date renders as ATOM and an address list joins with commas;
+	 * anything else is cast to a string. The cast comes last: a parsed date
+	 * cannot be cast and an address list casts to 'Array'.
 	 *
-	 * @param string $key   The header key.
-	 * @param mixed  $value The header value.
+	 * @param mixed $value The header value.
 	 *
 	 * @return string
 	 */
-	private function renderHeader(string $key, mixed $value): string {
-		$rendered = (string)$value;
-		if ($key === 'date' && $value instanceof DateTimeImmutable) {
+	private function renderHeader(mixed $value): string {
+		if ($value instanceof DateTimeImmutable) {
 			return $value->format(DateTimeImmutable::ATOM);
 		}
 
@@ -120,7 +118,7 @@ final class EmlFlattener {
 			return implode(', ', $value);
 		}
 
-		return $rendered;
+		return (string)$value;
 	}//end renderHeader()
 
 	/**

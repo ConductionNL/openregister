@@ -60,7 +60,7 @@ class SurveyResults {
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	public function survey(string $register, string $surveyUuid): ?array {
-		return $this->records->survey(within: SurveyRecords::placeIn(register: $register), surveyUuid: $surveyUuid);
+		return $this->records->survey(within: SurveyPlace::inRegister(register: $register), surveyUuid: $surveyUuid);
 	}//end survey()
 
 	/**
@@ -141,7 +141,7 @@ class SurveyResults {
 		}
 
 		$questions = $this->records->questions(
-			within: SurveyRecords::placeIn(register: $register),
+			within: SurveyPlace::inRegister(register: $register),
 			surveyUuid: (string)($survey['id'] ?? '')
 		);
 
@@ -165,7 +165,7 @@ class SurveyResults {
 	 */
 	private function answerSetsOf(string $register, array $survey): array {
 		$answerSets = $this->records->answerSets(
-			within: SurveyRecords::placeIn(register: $register),
+			within: SurveyPlace::inRegister(register: $register),
 			surveyUuid: (string)($survey['id'] ?? '')
 		);
 

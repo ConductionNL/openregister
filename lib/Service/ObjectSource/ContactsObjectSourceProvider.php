@@ -98,6 +98,7 @@ class ContactsObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'contacts-source';
 	}//end getId()
@@ -117,6 +118,7 @@ class ContactsObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		return $this->findContact(binding: $source->binding(), id: $id);
 	}//end find()
@@ -154,6 +156,7 @@ class ContactsObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		return $this->listContacts(binding: $source->binding(), query: $query);
 	}//end findAll()

@@ -135,6 +135,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	final public function getId(): string {
 		return 'openregister-ref-' . $this->getRegisterSlug() . '-' . $this->getSchemaSlug();
 	}//end getId()
@@ -149,6 +150,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	final public function getSupportedSearchProviderIds(): array {
 		return ['openregister_objects_' . $this->getRegisterSlug() . '_' . $this->getSchemaSlug()];
 	}//end getSupportedSearchProviderIds()
@@ -163,6 +165,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	final public function getTitle(): string {
 		return $this->schemaTitle();
 	}//end getTitle()
@@ -175,6 +178,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 10;
 	}//end getOrder()
@@ -189,6 +193,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	final public function getIconUrl(): string {
 		$schemaId = $this->resolveSchemaId();
 		if ($schemaId !== false) {
@@ -216,6 +221,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function matchReference(string $referenceText): bool {
 		if ($this->isSmartPickerEnabled() === false) {
 			return false;
@@ -242,6 +248,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function resolveReference(string $referenceText): ?IReference {
 		if ($this->matchReference(referenceText: $referenceText) === false) {
 			return null;
@@ -263,6 +270,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function getCachePrefix(string $referenceId): string {
 		if ($this->matchReference(referenceText: $referenceId) === false) {
 			return $referenceId;
@@ -284,6 +292,7 @@ abstract class AbstractSchemaReferenceProvider extends ADiscoverableReferencePro
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function getCacheKey(string $referenceId): ?string {
 		return $this->userId ?? '';
 	}//end getCacheKey()

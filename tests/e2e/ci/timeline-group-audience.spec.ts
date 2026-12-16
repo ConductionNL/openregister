@@ -37,7 +37,10 @@ const SECRET_ENTRY = `Onthulling ${RUN} toegestaan`
 const OPEN_NOTE = `Gebeld met de aanvrager ${RUN}`
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -49,13 +52,22 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 }
 
 /** The messages and total of a list response. */
-async function messages(ctx: APIRequestContext, path: string): Promise<{ texts: string[], total: number }> {
+async function messages(
+	ctx: APIRequestContext,
+	path: string,
+): Promise<{ texts: string[]; total: number }> {
 	const response = await ctx.get(path)
-	expect(response.status(), `listing ${path} failed: ${await response.text()}`).toBe(200)
+	expect(
+		response.status(),
+		`listing ${path} failed: ${await response.text()}`,
+	).toBe(200)
 	const body = await response.json()
 	const results = (body.results ?? []) as Array<Record<string, unknown>>
 
-	return { texts: results.map((r) => String(r.message ?? '')), total: Number(body.total ?? results.length) }
+	return {
+		texts: results.map((r) => String(r.message ?? '')),
+		total: Number(body.total ?? results.length),
+	}
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -71,16 +83,28 @@ test.describe('a note and an entry for named groups', () => {
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
-		const group = await admin.post('/ocs/v1.php/cloud/groups?format=json', { form: { groupid: GROUP } })
+		const group = await admin.post('/ocs/v1.php/cloud/groups?format=json', {
+			form: { groupid: GROUP },
+		})
 		expect(group.ok(), `group: ${await group.text()}`).toBeTruthy()
 		for (const user of [CUSTODIAN, HANDLER]) {
-			const created = await admin.post('/ocs/v1.php/cloud/users?format=json', { form: { userid: user, password: PASS } })
-			expect(created.ok(), `user ${user}: ${await created.text()}`).toBeTruthy()
+			const created = await admin.post('/ocs/v1.php/cloud/users?format=json', {
+				form: { userid: user, password: PASS },
+			})
+			expect(
+				created.ok(),
+				`user ${user}: ${await created.text()}`,
+			).toBeTruthy()
 		}
-		const member = await admin.post(`/ocs/v1.php/cloud/users/${CUSTODIAN}/groups?format=json`, { form: { groupid: GROUP } })
+		const member = await admin.post(
+			`/ocs/v1.php/cloud/users/${CUSTODIAN}/groups?format=json`,
+			{ form: { groupid: GROUP } },
+		)
 		expect(member.ok(), `membership: ${await member.text()}`).toBeTruthy()
 
-		const register = await admin.post(`${API}/registers`, { data: { title: `e2e named groups ${RUN}`, slug: `e2e-ng-${RUN}` } })
+		const register = await admin.post(`${API}/registers`, {
+			data: { title: `e2e named groups ${RUN}`, slug: `e2e-ng-${RUN}` },
+		})
 		expect(register.ok(), `register: ${await register.text()}`).toBeTruthy()
 		registerId = String((await register.json()).id)
 		const schema = await admin.post(`${API}/schemas`, {
@@ -88,15 +112,24 @@ test.describe('a note and an entry for named groups', () => {
 				title: `e2e zaak ${RUN}`,
 				slug: `e2e-zaak-${RUN}`,
 				properties: { title: { type: 'string' } },
-				authorization: { read: ['authenticated'], create: ['authenticated'], update: ['authenticated'] },
+				authorization: {
+					read: ['authenticated'],
+					create: ['authenticated'],
+					update: ['authenticated'],
+				},
 			},
 		})
 		expect(schema.ok(), `schema: ${await schema.text()}`).toBeTruthy()
 		schemaId = String((await schema.json()).id)
-		const linked = await admin.put(`${API}/registers/${registerId}`, { data: { schemas: [Number(schemaId)] } })
+		const linked = await admin.put(`${API}/registers/${registerId}`, {
+			data: { schemas: [Number(schemaId)] },
+		})
 		expect(linked.ok(), `link schema: ${await linked.text()}`).toBeTruthy()
 
-		const created = await admin.post(`${API}/objects/e2e-ng-${RUN}/e2e-zaak-${RUN}`, { data: { title: 'Melding integriteit' } })
+		const created = await admin.post(
+			`${API}/objects/e2e-ng-${RUN}/e2e-zaak-${RUN}`,
+			{ data: { title: 'Melding integriteit' } },
+		)
 		expect(created.ok(), `case: ${await created.text()}`).toBeTruthy()
 		casePath = `${API}/objects/e2e-ng-${RUN}/e2e-zaak-${RUN}/${(await created.json()).id}`
 
@@ -118,19 +151,27 @@ test.describe('a note and an entry for named groups', () => {
 	})
 
 	test('the custodian writes a note and an entry for the group; the handler writes a plain note', async () => {
-		const note = await custodian.post(`${casePath}/notes`, { data: { message: SECRET_NOTE, audienceGroups: [GROUP] } })
+		const note = await custodian.post(`${casePath}/notes`, {
+			data: { message: SECRET_NOTE, audienceGroups: [GROUP] },
+		})
 		expect(note.status(), await note.text()).toBe(201)
 		const written = await note.json()
 		expect(written.audienceGroups).toEqual([GROUP])
 		noteId = Number(written.id)
 
-		const entry = await custodian.post(`${casePath}/timeline`, { data: { message: SECRET_ENTRY, audienceGroups: [GROUP] } })
+		const entry = await custodian.post(`${casePath}/timeline`, {
+			data: { message: SECRET_ENTRY, audienceGroups: [GROUP] },
+		})
 		expect(entry.status(), await entry.text()).toBe(201)
 
-		const open = await handler.post(`${casePath}/notes`, { data: { message: OPEN_NOTE } })
+		const open = await handler.post(`${casePath}/notes`, {
+			data: { message: OPEN_NOTE },
+		})
 		expect(open.status(), await open.text()).toBe(201)
 
-		const publicWithGroups = await custodian.post(`${casePath}/notes`, { data: { message: 'x', visibility: 'public', audienceGroups: [GROUP] } })
+		const publicWithGroups = await custodian.post(`${casePath}/notes`, {
+			data: { message: 'x', visibility: 'public', audienceGroups: [GROUP] },
+		})
 		expect(publicWithGroups.status()).toBe(400)
 	})
 
@@ -141,9 +182,13 @@ test.describe('a note and an entry for named groups', () => {
 		const timeline = await messages(custodian, `${casePath}/timeline`)
 		expect(timeline.texts).toContain(SECRET_ENTRY)
 
-		expect((await custodian.get(`${casePath}/notes/${noteId}/versions`)).status()).toBe(200)
+		expect(
+			(await custodian.get(`${casePath}/notes/${noteId}/versions`)).status(),
+		).toBe(200)
 
-		const search = await custodian.get(`${API}/timeline/search?q=${encodeURIComponent(RUN)}`)
+		const search = await custodian.get(
+			`${API}/timeline/search?q=${encodeURIComponent(RUN)}`,
+		)
 		expect(search.status()).toBe(200)
 		expect(JSON.stringify(await search.json())).toContain(SECRET_ENTRY)
 
@@ -162,14 +207,32 @@ test.describe('a note and an entry for named groups', () => {
 		expect(timeline.texts).not.toContain(SECRET_ENTRY)
 		expect(timeline.texts.some((text) => text.includes(SECRET_NOTE))).toBe(false)
 
-		expect((await handler.get(`${casePath}/notes/${noteId}/versions`)).status()).toBe(404)
-		expect((await handler.put(`${casePath}/notes/${noteId}`, { data: { message: 'overschreven' } })).status()).toBe(404)
-		expect((await handler.post(`${casePath}/notes`, { data: { message: 'antwoord', parentId: noteId } })).status()).toBe(422)
-		expect((await handler.post(`${casePath}/notes/${noteId}/lock`)).status()).toBe(404)
+		expect(
+			(await handler.get(`${casePath}/notes/${noteId}/versions`)).status(),
+		).toBe(404)
+		expect(
+			(
+				await handler.put(`${casePath}/notes/${noteId}`, {
+					data: { message: 'overschreven' },
+				})
+			).status(),
+		).toBe(404)
+		expect(
+			(
+				await handler.post(`${casePath}/notes`, {
+					data: { message: 'antwoord', parentId: noteId },
+				})
+			).status(),
+		).toBe(422)
+		expect(
+			(await handler.post(`${casePath}/notes/${noteId}/lock`)).status(),
+		).toBe(404)
 		const removed = await handler.delete(`${casePath}/notes/${noteId}`)
 		expect(removed.status(), await removed.text()).toBe(404)
 
-		const search = await handler.get(`${API}/timeline/search?q=${encodeURIComponent(RUN)}`)
+		const search = await handler.get(
+			`${API}/timeline/search?q=${encodeURIComponent(RUN)}`,
+		)
 		expect(search.status()).toBe(200)
 		const found = JSON.stringify(await search.json())
 		expect(found).not.toContain(SECRET_ENTRY)
@@ -182,7 +245,7 @@ test.describe('a note and an entry for named groups', () => {
 		expect(sheet).not.toContain(SECRET_NOTE)
 	})
 
-	test('the note survived the handler\'s attempts', async () => {
+	test("the note survived the handler's attempts", async () => {
 		const notes = await messages(custodian, `${casePath}/notes`)
 		expect(notes.texts).toContain(SECRET_NOTE)
 	})

@@ -55,6 +55,7 @@ class FileWriteGuard implements FileWriteGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
+	#[\Override]
 	public function assertWritable(ObjectEntity $object): void {
 		$refusal = $this->refusalFor(object: $object);
 		if ($refusal !== null) {
@@ -73,6 +74,7 @@ class FileWriteGuard implements FileWriteGuardInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
+	#[\Override]
 	public function refusalFor(ObjectEntity $object): ?ObjectStateWriteException {
 		if ($object->isArchived() === true) {
 			return ObjectStateWriteException::archived($object);

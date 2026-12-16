@@ -61,13 +61,6 @@ class ReportRowReader {
 	public const PAGE = 500;
 
 	/**
-	 * The metadata names a filter or field may use without `@self.`.
-	 *
-	 * @var list<string>
-	 */
-	private const METADATA = ['created', 'updated', 'owner', 'organisation', 'uuid', 'name'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface      $registers    Finds the register.
@@ -100,12 +93,7 @@ class ReportRowReader {
 	public function pair(string $registerRef, string $schemaRef): array {
 		$register = $this->registers->find($registerRef);
 		if ($schemaRef === '') {
-			$schemaIds = array_values(($register->getSchemas() ?? []));
-			if (count($schemaIds) !== 1) {
-				throw new InvalidArgumentException('Name the `schema`; this register has '.count($schemaIds).' schemas');
-			}
-
-			$schemaRef = (string)$schemaIds[0];
+			$schemaRef = self::soleSchemaRef(register: $register);
 		}
 
 		$schema = (new SchemaRefInRegister(schemas: $this->schemas, registers: $this->registers))
@@ -113,6 +101,24 @@ class ReportRowReader {
 
 		return [$register, $schema];
 	}//end pair()
+
+	/**
+	 * The id of a register's only schema, for a pair that names none.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the register has none or several schemas.
+	 */
+	private static function soleSchemaRef(Register $register): string {
+		$schemaIds = array_values($register->getSchemas());
+		if (count($schemaIds) !== 1) {
+			throw new InvalidArgumentException('Name the `schema`; this register has '.count($schemaIds).' schemas');
+		}
+
+		return (string)$schemaIds[0];
+	}//end soleSchemaRef()
 
 	/**
 	 * The rendered objects matching a filter, page by page.
@@ -133,7 +139,7 @@ class ReportRowReader {
 	 */
 	public function rows(Register $register, Schema $schema, array $filter, array $fields): Generator {
 		$this->assertReadable(schema: $schema, fields: $fields);
-		$params = self::searchParams(filter: $filter);
+		$params = ReportRowFields::searchParams(filter: $filter);
 
 		$offset = 0;
 		do {
@@ -145,22 +151,10 @@ class ReportRowReader {
 				schema: $schema->getId()
 			);
 			$page = $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
-			$total = (int)($page['total'] ?? 0);
-			if ($total > self::ROW_CAP) {
-				throw new InvalidArgumentException(
-					sprintf('This figure reads at most %d objects and %d match; narrow the period or the filter', self::ROW_CAP, $total)
-				);
-			}
-
+			$total = self::cappedTotal(page: $page);
 			$rows = ($page['results'] ?? []);
-			foreach ($rows as $row) {
-				if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-					$row = $row->jsonSerialize();
-				}
-
-				if (is_array($row) === true) {
-					yield $row;
-				}
+			foreach (self::rowArrays(rows: $rows) as $row) {
+				yield $row;
 			}
 
 			$offset += self::PAGE;
@@ -168,78 +162,43 @@ class ReportRowReader {
 	}//end rows()
 
 	/**
-	 * A field's value on a rendered object: `@self.<x>` or `_<x>` from its metadata, else the property.
+	 * The number of objects a search page says match, refused above the cap.
 	 *
-	 * @param array<string, mixed> $row   The object.
-	 * @param string               $field The field.
+	 * @param array<string, mixed> $page The search page.
 	 *
-	 * @return mixed
+	 * @return int
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @throws InvalidArgumentException When more objects match than one figure reads.
 	 */
-	public static function valueOf(array $row, string $field): mixed {
-		$column = self::metadataColumn(name: $field);
-		if ($column !== null) {
-			return ($row['@self'][$column] ?? null);
+	private static function cappedTotal(array $page): int {
+		$total = (int)($page['total'] ?? 0);
+		if ($total > self::ROW_CAP) {
+			throw new InvalidArgumentException(
+				sprintf('This figure reads at most %d objects and %d match; narrow the period or the filter', self::ROW_CAP, $total)
+			);
 		}
 
-		return ($row[$field] ?? null);
-	}//end valueOf()
+		return $total;
+	}//end cappedTotal()
 
 	/**
-	 * A filter in the object search's spelling: metadata under `@self`.
+	 * A page's results as arrays: serialisable objects rendered, anything else not an array dropped.
 	 *
-	 * @param array<string, mixed> $filter The filter, metadata as `_created` or `@self.created`.
+	 * @param iterable<mixed> $rows The page's results.
 	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When one field has both an exact value and a range.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @return Generator<int, array<string, mixed>>
 	 */
-	public static function searchParams(array $filter): array {
-		$params = [];
-		foreach ($filter as $key => $value) {
-			if (is_array($value) === true && array_key_exists('eq', $value) === true) {
-				if (count($value) > 1) {
-					throw new InvalidArgumentException('The filter on '.$key.' has an exact value and a range');
-				}
-
-				$value = $value['eq'];
+	private static function rowArrays(iterable $rows): Generator {
+		foreach ($rows as $row) {
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$row = $row->jsonSerialize();
 			}
 
-			$column = self::metadataColumn(name: (string)$key);
-			if ($column === null) {
-				$params[(string)$key] = $value;
-				continue;
+			if (is_array($row) === true) {
+				yield $row;
 			}
-
-			$params['@self'][$column] = $value;
 		}
-
-		return $params;
-	}//end searchParams()
-
-	/**
-	 * The `@self` column a name addresses, or null for a property.
-	 *
-	 * @param string $name `@self.created`, `_created` or a property name.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
-	 */
-	public static function metadataColumn(string $name): ?string {
-		if (str_starts_with($name, '@self.') === true) {
-			return substr($name, 6);
-		}
-
-		if (str_starts_with($name, '_') === true && in_array(substr($name, 1), self::METADATA, true) === true) {
-			return substr($name, 1);
-		}
-
-		return null;
-	}//end metadataColumn()
+	}//end rowArrays()
 
 	/**
 	 * Refuse a schema or property the caller may not read.
@@ -261,7 +220,7 @@ class ReportRowReader {
 		}
 
 		foreach ($fields as $field) {
-			if (self::metadataColumn(name: $field) === null && $this->propertyRbac->couldReadProperty($schema, $field) === false) {
+			if (ReportRowFields::metadataColumn(name: $field) === null && $this->propertyRbac->couldReadProperty($schema, $field) === false) {
 				throw new NotAuthorizedException(
 					message: sprintf('This figure reads %s, which you may not read, so it cannot be computed for you.', $field)
 				);

@@ -49,7 +49,10 @@ interface SearchEntry {
 }
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -61,7 +64,10 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 }
 
 /** Search through Nextcloud's unified search, and fail loudly on a refusal. */
-async function search(ctx: APIRequestContext, params: Record<string, string>): Promise<SearchEntry[]> {
+async function search(
+	ctx: APIRequestContext,
+	params: Record<string, string>,
+): Promise<SearchEntry[]> {
 	const res = await ctx.get(SEARCH, { params: { format: 'json', ...params } })
 	expect(res.status(), `unified search refused: ${await res.text()}`).toBe(200)
 	const body = await res.json()
@@ -82,9 +88,15 @@ test.describe('content-search-index: a word in an attached file finds the file',
 		owner = await contextFor(OWNER, PASS)
 		other = await contextFor(OTHER, PASS)
 
-		for (const [ctx, uid] of [[owner, OWNER], [other, OTHER]] as const) {
+		for (const [ctx, uid] of [
+			[owner, OWNER],
+			[other, OTHER],
+		] as const) {
 			const res = await ctx.get(`${API}/registers`)
-			expect(res.status(), `seeded account '${uid}' cannot authenticate; did seed.sh run?`).toBeLessThan(400)
+			expect(
+				res.status(),
+				`seeded account '${uid}' cannot authenticate; did seed.sh run?`,
+			).toBeLessThan(400)
 		}
 
 		const reg = await admin.post(`${API}/registers`, {
@@ -97,7 +109,9 @@ test.describe('content-search-index: a word in an attached file finds the file',
 			data: {
 				title: `e2e content search schema ${RUN}`,
 				description: 'e2e',
-				properties: { title: { type: 'string', title: 'Title', maxLength: 255 } },
+				properties: {
+					title: { type: 'string', title: 'Title', maxLength: 255 },
+				},
 				authorization: {
 					create: [`user:${OWNER}`],
 					read: [`user:${OWNER}`],
@@ -114,7 +128,10 @@ test.describe('content-search-index: a word in an attached file finds the file',
 		const own = await admin.patch(`${API}/registers/${registerId}`, {
 			data: { schemas: [Number(schemaId)] },
 		})
-		expect(own.ok(), `attaching the schema failed: ${await own.text()}`).toBeTruthy()
+		expect(
+			own.ok(),
+			`attaching the schema failed: ${await own.text()}`,
+		).toBeTruthy()
 
 		const obj = await owner.post(`${API}/objects/${registerId}/${schemaId}`, {
 			data: { title: OBJECT_TITLE },
@@ -123,26 +140,36 @@ test.describe('content-search-index: a word in an attached file finds the file',
 		const objBody = await obj.json()
 		objectId = String(objBody['@self']?.id ?? objBody.id)
 
-		const stored = await owner.post(`${API}/objects/${registerId}/${schemaId}/${objectId}/folder/upload`, {
-			multipart: {
-				path: '',
-				'files[]': {
-					name: FILE_NAME,
-					mimeType: 'text/plain',
-					buffer: Buffer.from(`Het besluit over de vergunning noemt de ${WORD} als beschermde soort.`),
+		const stored = await owner.post(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}/folder/upload`,
+			{
+				multipart: {
+					path: '',
+					'files[]': {
+						name: FILE_NAME,
+						mimeType: 'text/plain',
+						buffer: Buffer.from(
+							`Het besluit over de vergunning noemt de ${WORD} als beschermde soort.`,
+						),
+					},
 				},
 			},
-		})
+		)
 		expect(stored.status(), `upload failed: ${await stored.text()}`).toBe(201)
 		fileId = String((await stored.json()).stored[0].id)
 
 		const extracted = await admin.post(`${API}/files/${fileId}/extract`)
-		expect(extracted.status(), `extraction failed: ${await extracted.text()}`).toBe(200)
+		expect(
+			extracted.status(),
+			`extraction failed: ${await extracted.text()}`,
+		).toBe(200)
 	})
 
 	test.afterAll(async () => {
 		if (objectId) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			)
 		}
 		if (schemaId) {
 			await admin.delete(`${API}/schemas/${schemaId}`)
@@ -153,9 +180,13 @@ test.describe('content-search-index: a word in an attached file finds the file',
 	})
 
 	test('Nextcloud loads the provider: the provider list answers and names it', async () => {
-		const res = await owner.get('/ocs/v2.php/search/providers', { params: { format: 'json' } })
+		const res = await owner.get('/ocs/v2.php/search/providers', {
+			params: { format: 'json' },
+		})
 		expect(res.status(), await res.text()).toBe(200)
-		const ids = ((await res.json()).ocs.data as Array<{ id: string }>).map((p) => p.id)
+		const ids = ((await res.json()).ocs.data as Array<{ id: string }>).map(
+			(p) => p.id,
+		)
 		expect(ids).toContain('openregister_objects')
 	})
 

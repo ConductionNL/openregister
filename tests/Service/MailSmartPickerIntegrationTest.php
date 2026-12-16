@@ -280,6 +280,6 @@ class MailSmartPickerIntegrationTest extends TestCase {
 			'title' => 'Smart Picker test object',
 			'description' => 'Used by the integration test for the reference provider',
 		]);
-		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false);
+		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false, false);
 	}
 }

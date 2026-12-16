@@ -15,13 +15,33 @@ use OCA\OpenRegister\Listener\Registrar\ConfigurationListenerRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchBackendSettingsInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Listener\ReferenceCardDeclarationCheckListener;
+use OCA\OpenRegister\Service\Configuration\ConfigurationServiceFactories;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
+use OCA\OpenRegister\Tests\Unit\AppHost\FactoryWiringAssertions;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
 use OCP\AppFramework\IAppContainer;
 
 class ConfigurationServiceRegistrarTest extends TestCase {
+	use FactoryWiringAssertions;
+
+	/**
+	 * Optional dependencies these factories leave out on purpose.
+	 *
+	 * @var array<string,string>
+	 */
+	private const LEFT_OUT = [
+		'OCA\OpenRegister\Service\Settings\ValidationOperationsHandler::$validateHandler' => 'Resolved on first use through the container the factory passes'
+			. ' (getValidateHandler()): building ValidateObject here would be a construction cycle.',
+	];
+
+	/**
+	 * Optional dependencies stored under another property name.
+	 *
+	 * @var array<string,string>
+	 */
+	private const HELD_BY = [];
 
 	/**
 	 * register() registers the configuration, settings and deployment services, in this order.
@@ -67,6 +87,8 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 	 * Every factory builds an instance of the name it is registered under.
 	 *
 	 * The container hands each factory a test double for every service it asks for.
+	 * Each built service, and each parameter object it holds, must also hold
+	 * every nullable object dependency its constructor declares.
 	 *
 	 * @return void
 	 */
@@ -84,7 +106,9 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf($name, $factory($container), $name);
+			$service = $factory($container);
+			$this->assertInstanceOf($name, $service, $name);
+			$this->assertFactorySuppliedEveryOptionalDependency(service: $service, allowList: self::LEFT_OUT, properties: self::HELD_BY);
 		}
 	}//end testEveryFactoryBuildsItsService()
 
@@ -131,4 +155,23 @@ class ConfigurationServiceRegistrarTest extends TestCase {
 		);
 		$this->assertSame($own->listeners, array_slice($context->listeners, 1));
 	}//end testRegistersOnlyTheConfigurationListeners()
+
+	/**
+	 * register() registers exactly the factory list, in its order.
+	 *
+	 * The ImportHandler's two registrations share one factory, as before the
+	 * factories moved out of the registrar.
+	 *
+	 * @return void
+	 */
+	public function testRegistersTheFactoryListUnchanged(): void {
+		$context = new RecordingRegistrationContext();
+		ConfigurationServiceRegistrar::register(context: $context);
+
+		$factories = ConfigurationServiceFactories::all();
+
+		$this->assertSame(expected: array_column(array: $factories, column_key: 0), actual: $context->services);
+		$this->assertCount(expectedCount: 21, haystack: $factories);
+		$this->assertSame(expected: $factories[2][1], actual: $factories[3][1]);
+	}//end testRegistersTheFactoryListUnchanged()
 }//end class

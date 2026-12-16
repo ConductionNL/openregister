@@ -40,8 +40,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Search\Db\ViewMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeService;
 use OCA\OpenRegister\Service\Calendar\DeadlineDateResolver;
 use OCA\OpenRegister\Service\Calendar\DeadlineLookup;
@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\Calendar\IcalendarWriter;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedSources;
+use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
 use OCP\IDateTimeZone;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -77,9 +78,9 @@ class DeclaredDateCalendarsTest extends TestCase {
 	private SchemaMapperInterface $schemas;
 
 	/**
-	 * @var ViewMapperInterface&MockObject
+	 * @var SavedViewsInterface&MockObject
 	 */
-	private ViewMapperInterface $views;
+	private SavedViewsInterface $views;
 
 	/**
 	 * @var IUserManager&MockObject
@@ -121,7 +122,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$this->objects     = $this->createMock(ObjectOperationsInterface::class);
 		$this->schemas     = $this->createMock(SchemaMapperInterface::class);
-		$this->views       = $this->createMock(ViewMapperInterface::class);
+		$this->views       = $this->createMock(SavedViewsInterface::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->termEngine  = $this->createMock(DeadlineDateResolver::class);
 		$this->logger      = $this->createMock(LoggerInterface::class);
@@ -330,11 +331,8 @@ class DeclaredDateCalendarsTest extends TestCase {
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$calendarView = new View();
-		$calendarView->setId(5);
-		$calendarView->setName('Termijnen');
-		$calendarView->setPresentation(['viewType' => 'calendar']);
-		$this->views->method('findAll')->willReturn([$calendarView]);
+		$calendarView = new SavedView(id: 5, uuid: null, name: 'Termijnen', presentation: ['viewType' => 'calendar']);
+		$this->views->method('ownedBy')->willReturn([$calendarView]);
 
 		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
 		$schema    = $this->deadlineSchema();
@@ -383,17 +381,11 @@ class DeclaredDateCalendarsTest extends TestCase {
 	public function testASavedCalendarViewIsACalendarHoldingOnlyItsObjects(): void {
 		$this->termEngineMovesDeadlinesTwoDays();
 
-		$calendarView = new View();
-		$calendarView->setId(5);
-		$calendarView->setName('Mijn termijnen');
-		$calendarView->setPresentation(['viewType' => 'calendar', 'calendar' => ['color' => '#AA0000']]);
-		$tableView = new View();
-		$tableView->setId(6);
-		$tableView->setName('Tabel');
-		$tableView->setPresentation(['viewType' => 'table']);
+		$calendarView = new SavedView(id: 5, uuid: null, name: 'Mijn termijnen', presentation: ['viewType' => 'calendar', 'calendar' => ['color' => '#AA0000']]);
+		$tableView = new SavedView(id: 6, uuid: null, name: 'Tabel', presentation: ['viewType' => 'table']);
 
 		$viewOwners = [];
-		$this->views->expects($this->once())->method('findAll')->with('alice')
+		$this->views->expects($this->once())->method('ownedBy')->with('alice')
 			->willReturnCallback(
 				function () use (&$viewOwners, $calendarView, $tableView): array {
 					$viewOwners[] = $this->currentUser;
@@ -421,7 +413,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 	}
 
 	public function testViewListingFailureAnswersNoViewCalendars(): void {
-		$this->views->method('findAll')->willThrowException(new RuntimeException('no read permission'));
+		$this->views->method('ownedBy')->willThrowException(new RuntimeException('no read permission'));
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains('Could not list saved views'));
 
@@ -506,6 +498,56 @@ class DeclaredDateCalendarsTest extends TestCase {
 	}
 
 	/**
+	 * An event without a readable start is left out of a search with a timerange, and kept without one.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAReadableStartIsOutsideEveryTimerange(): void {
+		$events = new ObjectDateEvents(
+			name: 'View',
+			timeZone: new DateTimeZone('Europe/Amsterdam'),
+			events: [
+				['lines' => ['BEGIN:VEVENT', 'UID:no-start', 'SUMMARY:Geen datum', 'END:VEVENT'], 'years' => []],
+				['lines' => ['BEGIN:VEVENT', 'UID:dated', 'SUMMARY:Zitting', 'DTSTART;VALUE=DATE:20261015', 'END:VEVENT'], 'years' => [2026]],
+			]
+		);
+		$feed = $this->createMock(ObjectDateEventsSourceInterface::class);
+		$feed->method('eventsFor')->willReturn($events);
+
+		$calendars = new DeclaredDateCalendars(
+			$feed,
+			$this->userScope(),
+			$this->views,
+			$this->userManager,
+			new VeventSearchShape(),
+			$this->logger
+		);
+		$scope = new ObjectDateCalendarScope(
+			key: 'openregister-view-12',
+			displayName: 'View',
+			color: '#000000',
+			scopeType: CalendarFeedToken::SCOPE_VIEW,
+			scopeId: '12',
+			principalUri: 'principals/users/bob'
+		);
+
+		$this->assertSame(
+			['no-start', 'dated'],
+			array_column($calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)), 'id')
+		);
+		$this->assertSame(
+			['dated'],
+			array_column(
+				$calendars->searchResults(
+					$scope,
+					new CalendarSearchQuery('', ['timerange' => ['start' => '2026-10-01', 'end' => '2026-10-31']], null, null)
+				),
+				'id'
+			)
+		);
+	}
+
+	/**
 	 * A blank or unreadable timerange bound limits nothing; a readable one still does.
 	 *
 	 * @return void
@@ -537,11 +579,8 @@ class DeclaredDateCalendarsTest extends TestCase {
 	 * @return void
 	 */
 	public function testACalendarViewWithoutANameIsCalledOpenRegister(): void {
-		$view = new View();
-		$view->setId(8);
-		$view->setName('   ');
-		$view->setPresentation(['viewType' => 'calendar']);
-		$this->views->method('findAll')->willReturn([$view]);
+		$view = new SavedView(id: 8, uuid: null, name: '   ', presentation: ['viewType' => 'calendar']);
+		$this->views->method('ownedBy')->willReturn([$view]);
 
 		$calendars = $this->calendars->viewCalendars('principals/users/alice');
 

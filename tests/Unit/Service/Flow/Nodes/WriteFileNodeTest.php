@@ -103,7 +103,10 @@ class WriteFileNodeTest extends TestCase {
 		$user->method('getUID')->willReturn('betalingen');
 		$user->method('isEnabled')->willReturn(true);
 		$users = $this->createMock(IUserManager::class);
-		$users->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ($uid === 'betalingen' ? $user : null));
+		$disabled = $this->createMock(IUser::class);
+		$disabled->method('getUID')->willReturn('vertrokken');
+		$disabled->method('isEnabled')->willReturn(false);
+		$users->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ['betalingen' => $user, 'vertrokken' => $disabled][$uid] ?? null);
 
 		return new WriteFileNode(
 			$this->objects,
@@ -243,4 +246,93 @@ class WriteFileNodeTest extends TestCase {
 
 		$this->assertSame([], $this->written);
 	}//end testBytesTheScannerRefusesAreNotWritten()
+	public function testAnUnknownEncodingIsRefusedAtSaveAndAKnownOneTaken(): void {
+		$this->node()->validateConfig(['fileName' => 'a.txt', 'encoding' => 'base64']);
+		$this->node()->validateConfig(['fileName' => 'a.txt', 'encoding' => '']);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"encoding" must be "text" or "base64"');
+		$this->node()->validateConfig(['fileName' => 'a.txt', 'encoding' => 'utf-16']);
+	}//end testAnUnknownEncodingIsRefusedAtSaveAndAKnownOneTaken()
+
+	public function testNoItemsIsNoWorkEvenWithoutAnActor(): void {
+		$this->assertSame([], $this->node()->execute(new FlowNodeCall(items: [], config: ['fileName' => 'a.txt'], context: [])));
+		$this->assertSame([], $this->written);
+	}//end testNoItemsIsNoWorkEvenWithoutAnActor()
+
+	public function testAFileNameThatIsOnlyAPathStepFailsTheStep(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The file name is empty for object case-1.');
+
+		$this->fire([['uuid' => 'case-1', 'content' => 'x', 'name' => '..']], ['fileName' => '{{name}}']);
+	}//end testAFileNameThatIsOnlyAPathStepFailsTheStep()
+
+	public function testARightsCheckThatFailsCountsAsNoRight(): void {
+		$this->rights = $this->createMock(ObjectUpdateRightsInterface::class);
+		$this->rights->method('mayUpdateObject')->willThrowException(new RuntimeException('rights table offline'));
+
+		try {
+			$this->fire([['uuid' => 'case-1', 'content' => 'x']], ['fileName' => 'a.txt']);
+			$this->fail('a failing rights check let the write through');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('may not change object case-1', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->written);
+	}//end testARightsCheckThatFailsCountsAsNoRight()
+
+	public function testAnItemFoundByItsEnvelopeIdIsWritten(): void {
+		$this->fire([['@self' => ['id' => ' case-9 '], 'content' => 'x']], ['fileName' => 'a.txt']);
+
+		$this->assertSame('case-9', $this->written[0][0]);
+	}//end testAnItemFoundByItsEnvelopeIdIsWritten()
+
+	public function testARunActingAsAnAccountThatIsNotEnabledFailsTheStep(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('This flow run acts as "vertrokken", which is not an enabled user account.');
+
+		$this->node()->execute(new FlowNodeCall(items: [['json' => ['uuid' => 'c', 'content' => 'x']]], config: ['fileName' => 'a.txt'], context: ['runAs' => 'vertrokken']));
+	}//end testARunActingAsAnAccountThatIsNotEnabledFailsTheStep()
+
+	public function testTheConfigFormListsItsFieldsInOrderWithTheEncodingChoices(): void {
+		$form = $this->node()->configForm();
+
+		$this->assertSame(['fileName', 'content', 'encoding', 'uuid', 'share'], array_column($form, 'key'));
+		$this->assertSame(['text', 'text', 'select', 'text', 'boolean'], array_column($form, 'type'));
+		$this->assertTrue($form[0]['required']);
+		$this->assertArrayNotHasKey('required', $form[1]);
+		$this->assertSame(['text', 'base64'], array_column($form[2]['options'], 'value'));
+		$this->assertSame('Base64, decoded first', $form[2]['options'][1]['label']);
+		$this->assertSame('Which object gets the file. Leave empty for the object the step receives.', $form[3]['help']);
+		$this->assertArrayNotHasKey('help', $form[4]);
+	}//end testTheConfigFormListsItsFieldsInOrderWithTheEncodingChoices()
+
+	public function testShareIsPassedOnlyWhenTheStepSaysTrue(): void {
+		$this->fire([['uuid' => 'case-1', 'content' => 'x'], ['uuid' => 'case-2', 'content' => 'y']], ['fileName' => 'a.txt', 'share' => true]);
+		$this->fire([['uuid' => 'case-3', 'content' => 'z']], ['fileName' => 'a.txt', 'share' => 'yes']);
+
+		$this->assertSame([true, true, false], array_map(static fn (array $w): bool => $w[1]->share, $this->written));
+	}//end testShareIsPassedOnlyWhenTheStepSaysTrue()
+
+	public function testARunWithoutRunAsActsAsWhoTriggeredIt(): void {
+		$out = $this->node()->execute(
+			new FlowNodeCall(items: [['json' => ['uuid' => 'c', 'content' => 'x']]], config: ['fileName' => 'a.txt'], context: ['runAs' => ' ', 'triggeredBy' => 'betalingen'])
+		);
+
+		$this->assertSame(['id' => 41, 'name' => 'a.txt'], $out[0]['json']['writtenFile']);
+	}//end testARunWithoutRunAsActsAsWhoTriggeredIt()
+
+	public function testAnItemWithoutJsonIsWrittenFromTheStepConfigAlone(): void {
+		$out = $this->node()->execute(
+			new FlowNodeCall(items: [['json' => 'raw']], config: ['fileName' => 'a.txt', 'content' => 'fixed', 'uuid' => 'case-5'], context: ['runAs' => 'betalingen'])
+		);
+
+		$this->assertSame(['case-5', 'a.txt', 'fixed'], [$this->written[0][0], $this->written[0][1]->fileName, $this->written[0][1]->content]);
+		$this->assertSame([0 => 'raw', 'writtenFile' => ['id' => 41, 'name' => 'a.txt']], $out[0]['json']);
+	}//end testAnItemWithoutJsonIsWrittenFromTheStepConfigAlone()
+
+	public function testItIsAServiceTaskOnObjects(): void {
+		$this->assertSame('serviceTask', $this->node()->getKind());
+		$this->assertSame('objects', $this->node()->getCategory());
+	}//end testItIsAServiceTaskOnObjects()
 }//end class

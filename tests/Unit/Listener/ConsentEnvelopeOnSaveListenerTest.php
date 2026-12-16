@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ConsentEnvelopeOnSaveListener;
+use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -63,7 +64,8 @@ class ConsentEnvelopeOnSaveListenerTest extends TestCase {
 			$this->schemaMapper,
 			$this->userSession,
 			$this->request,
-			$this->createMock(LoggerInterface::class)
+			$this->createMock(LoggerInterface::class),
+			new ConsentEnvelopeEvaluator()
 		);
 	}//end setUp()
 

@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\AggregationCacheInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidatorInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Search\Service\Geo\GeoFilterParserInterface;
 use OCA\OpenRegister\Search\Service\Geo\SpatialFilter;
 use OCA\OpenRegister\Kernel\Contracts\Core\SpatialFilterInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\TimeseriesRequestValidatorInterface;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
 use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicy;
@@ -69,14 +69,26 @@ use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PersonalStateSectionInterface;
+use OCA\OpenRegister\Search\Service\ViewPersonalState;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
+use OCA\OpenRegister\Search\Service\SavedViews;
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
+use OCA\OpenRegister\Search\Service\ViewSeeding;
+use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 
 /**
@@ -119,7 +131,14 @@ final class SearchWiring {
 		PrivateViewCreatorInterface::class => PrivateViewCreator::class,
 		ChunkVectorFactoryInterface::class => ChunkVectorFactory::class,
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
+		PersonalStateSectionInterface::class => ViewPersonalState::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
+		SavedViewsInterface::class => SavedViews::class,
+		ViewSeedInterface::class => ViewSeeding::class,
+		VectorSearchInterface::class => VectorEmbeddings::class,
+		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,
+		VectorIndexInterface::class => ChunkVectorIndex::class,
+		SearchScopesInterface::class => SearchScopeCatalog::class,
 		\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class => \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class,
 	];
 
@@ -136,7 +155,7 @@ final class SearchWiring {
 		$context->registerService(VectorizationService::class, self::buildVectorizationService(...));
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 
 		// The aggregations declaration check runs inside the schema save, in the

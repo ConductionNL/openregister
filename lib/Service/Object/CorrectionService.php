@@ -121,6 +121,7 @@ class CorrectionService implements CorrectionServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function correct(CorrectionTarget $target, array $values, ?string $reason): array {
 		$user = $this->correctingUser();
 
@@ -143,7 +144,7 @@ class CorrectionService implements CorrectionServiceInterface {
 	private function applyCorrection(IUser $user, Correction $correction): array {
 		$target    = $correction->target;
 		$existing  = $this->storedRecord(target: $target);
-		$before    = ($existing->getObject() ?? []);
+		$before    = $existing->getObject();
 		$merged    = array_merge($before, $correction->values);
 		$corrected = $this->objectService->saveObject(
 			object: $merged,

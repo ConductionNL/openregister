@@ -80,13 +80,13 @@ export async function getPack(id) {
  * when the pack was saved by someone else since it was read.
  *
  * @param {number|string} id The pack's row id.
- * @param {object} definition The full definition.
- * @param {string} [expectedUpdatedAt] The `updatedAt` of the pack as it was read.
+ * @param {{definition: object, expectedUpdatedAt: (string|undefined)}} save The full definition, and
+ *     the `updatedAt` of the pack as it was read.
  * @return {Promise<object>} The saved pack.
  *
  * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
  */
-export async function updatePack(id, definition, expectedUpdatedAt) {
+export async function updatePack(id, { definition, expectedUpdatedAt }) {
 	const body = { definition }
 	if (typeof expectedUpdatedAt === 'string' && expectedUpdatedAt !== '') {
 		body.expectedUpdatedAt = expectedUpdatedAt
@@ -242,13 +242,13 @@ const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
  * means the user is not an administrator.
  *
  * @param {unknown} error The rejected axios error.
- * @param {string} fallback The message when the slug is not one this page knows.
- * @param {object} [texts] Slug to text, for the caller's own wording of a slug.
+ * @param {{fallback: string, texts: (object|undefined)}} wording The message when the slug is not one
+ *     this page knows, and slug to text for the caller's own wording of a slug.
  * @return {{message: string, details: Array<string>, code: string, status: number}} The explanation.
  *
  * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
-export function explainError(error, fallback, texts = {}) {
+export function explainError(error, { fallback, texts = {} }) {
 	const status = error?.response?.status || 0
 	const body = error?.response?.data || {}
 	const code = errorCode(body)

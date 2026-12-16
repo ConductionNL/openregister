@@ -83,6 +83,34 @@ class FederationControllerCreateIdentityTest extends TestCase {
 	private ?array $written = null;
 
 	/**
+	 * The trusted organisation the controller handed to saveObject.
+	 *
+	 * @var string|null
+	 */
+	private ?string $trustedOrganisation = null;
+
+	/**
+	 * The organisation the mocked save stores a new object in; null stores the trusted one.
+	 *
+	 * @var string|null
+	 */
+	private ?string $landsIn = null;
+
+	/**
+	 * Whether the mocked delete fails.
+	 *
+	 * @var boolean
+	 */
+	private bool $deleteFails = false;
+
+	/**
+	 * The controller's logger.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * The uuid the controller handed to deleteObject.
 	 *
 	 * @var string|null
@@ -120,6 +148,7 @@ class FederationControllerCreateIdentityTest extends TestCase {
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->objectService = $this->createMock(ObjectService::class);
 		$this->objectService->method('saveObject')->willReturnCallback(
@@ -128,13 +157,22 @@ class FederationControllerCreateIdentityTest extends TestCase {
 				// saveObject is called with named arguments; the object is the
 				// first, however PHPUnit hands it back.
 				$this->written = (array)($args[0] ?? []);
-				return new ObjectEntity();
+				$this->trustedOrganisation = $options->actor->organisation;
+				// The real save stamps the trusted organisation; a case can make it land elsewhere.
+				$entity = new ObjectEntity();
+				$entity->setUuid('created-1');
+				$entity->setOrganisation($this->landsIn ?? $options->actor->organisation);
+				return $entity;
 			}
 		);
 		$this->objectService->method('deleteObject')->willReturnCallback(
 			function (ObjectDeletion $deletion, bool $_rbac = true, bool $_multitenancy = true, bool $_retentionSweep = false): bool {
 				$args = [$deletion->uuid, $deletion->target->register, $deletion->target->schema, $_rbac, $_multitenancy, $_retentionSweep, $deletion->currentUser, $deletion->permanent];
 				$this->deleted = (string)($args[0] ?? '');
+				if ($this->deleteFails === true) {
+					throw new \RuntimeException('delete refused');
+				}
+
 				return true;
 			}
 		);
@@ -151,7 +189,7 @@ class FederationControllerCreateIdentityTest extends TestCase {
 			$this->objectService,
 			$this->createMock(FederationShareService::class),
 			$this->createMock(IThrottler::class),
-			$this->createMock(LoggerInterface::class)
+			$this->logger
 		);
 	}//end controller()
 
@@ -226,6 +264,65 @@ class FederationControllerCreateIdentityTest extends TestCase {
 		$this->assertSame('org-a', $this->written['@self']['organisation'] ?? null);
 		$this->assertSame('Federated addition', $this->written['title'] ?? null);
 	}//end testTheOrganisationPinAndThePayloadSurvive()
+
+	/**
+	 * A create hands the share's organisation to the save as the trusted organisation.
+	 *
+	 * A token request has no user, so SaveObject drops the payload's
+	 * `@self.organisation`; without the trusted organisation the object landed
+	 * in the default organisation, outside the share.
+	 *
+	 * @return void
+	 */
+	public function testACreatePinsTheSharesOrganisationAsTrusted(): void {
+		$controller = $this->controller(['title' => 'Federated addition', '@self' => ['organisation' => 'org-attacker']]);
+
+		$response = $controller->createObject(shareToken: 'tok');
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame('org-a', $this->trustedOrganisation);
+		$this->assertNull($this->deleted);
+	}//end testACreatePinsTheSharesOrganisationAsTrusted()
+
+	/**
+	 * A create that still lands outside the share's organisation is refused and removed.
+	 *
+	 * @return void
+	 */
+	public function testACreateThatLandsElsewhereIsRefusedAndRemoved(): void {
+		$controller = $this->controller(['title' => 'Federated addition']);
+		$this->landsIn = 'org-default';
+
+		$response = $controller->createObject(shareToken: 'tok');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Could not create object'], $response->getData());
+		$this->assertSame('created-1', $this->deleted);
+	}//end testACreateThatLandsElsewhereIsRefusedAndRemoved()
+
+	/**
+	 * A misplaced create whose removal fails is logged and still refused.
+	 *
+	 * @return void
+	 */
+	public function testAMisplacedCreateWhoseRemovalFailsIsLoggedAndRefused(): void {
+		$controller = $this->controller(['title' => 'Federated addition']);
+		$this->landsIn = 'org-default';
+		$this->deleteFails = true;
+		$errors = [];
+		$this->logger->expects($this->exactly(2))->method('error')->willReturnCallback(
+			static function (string $message) use (&$errors): void {
+				$errors[] = $message;
+			}
+		);
+
+		$response = $controller->createObject(shareToken: 'tok');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Could not create object'], $response->getData());
+		$this->assertSame('created-1', $this->deleted);
+		$this->assertSame('[Federation] could not remove a misplaced object: delete refused', $errors[1]);
+	}//end testAMisplacedCreateWhoseRemovalFailsIsLoggedAndRefused()
 
 	/**
 	 * A stored object of the given organisation and confidentiality.

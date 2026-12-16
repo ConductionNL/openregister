@@ -77,6 +77,7 @@ class BagLoadCommand extends Command {
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
 			->setDescription(description: 'Load a BAG address extract (CSV, GeoJSON or NDJSON) into the bag register')
@@ -98,6 +99,7 @@ class BagLoadCommand extends Command {
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$source = trim((string) ($input->getOption('source') ?? ''));
 		if ($source === '') {

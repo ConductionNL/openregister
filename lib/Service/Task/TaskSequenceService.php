@@ -92,6 +92,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
+	#[\Override]
 	public function provision(ResolvedChain $chain, SequenceAnchor $anchor): TaskSequence {
 		$sequence = self::newSequence(chain: $chain);
 		self::anchor(sequence: $sequence, anchor: $anchor);
@@ -112,6 +113,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
+	#[\Override]
 	public function chain(array $template, ?array $tierPositions = null): ResolvedChain {
 		return new ResolvedChain(template: $template, tierPositions: $tierPositions);
 	}//end chain()
@@ -129,6 +131,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
+	#[\Override]
 	public function anchorOf(string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor {
 		return new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId, registerId: $registerId);
 	}//end anchorOf()
@@ -388,6 +391,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-rejection-terminates-the-sequence-and-every-task-it-still-owns
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-completion-that-neither-approves-nor-rejects-ends-the-sequence-as-undecided
 	 */
+	#[\Override]
 	public function onTaskTerminal(Task $task): void {
 		$sequence = $this->runningSequenceOf(task: $task);
 		if ($sequence === null) {

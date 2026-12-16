@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectAuthorizationWriter;
@@ -62,6 +62,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
+ * @uses \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
  * @uses \OCA\OpenRegister\Service\Rbac\ScopeChange
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
@@ -170,7 +171,7 @@ final class ObjectSharingServiceScopeGoldenTest extends TestCase {
 		$groups->method('getUserGroupIds')->willReturn($spec[1] ?? []);
 
 		return new ObjectSharingService(
-			shares: new ObjectShareSurface(folders: $this->createMock(FolderManagementHandler::class), shareManager: $this->createMock(IManager::class), sharerAccess: $this->createMock(SharerFolderAccess::class)),
+			shares: new ObjectShareSurface(folders: $this->createMock(ObjectFolderLookupInterface::class), shareManager: $this->createMock(IManager::class), sharerAccess: $this->createMock(SharerFolderAccess::class)),
 			records: new ObjectGrantRecords(authorizationWriter: $writer, scopeResolver: new ObjectScopeResolver(), grantResolver: $this->createMock(ObjectGrantResolver::class), inheritedGrants: $this->createMock(InheritedGrantLister::class)),
 			context: new ObjectSharingContext(userSession: $session, groupManager: $groups, logger: new NullLogger()),
 			grantManage: new GrantManageGuard(scopeResolver: new ObjectScopeResolver(), specialRights: $this->createMock(OrganisationSpecialRights::class))

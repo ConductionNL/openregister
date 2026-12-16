@@ -39,6 +39,7 @@ final class OrphanCleanupFlag implements OrphanCleanupFlagInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function changedBy(Schema $schema, array $document): bool {
 		$configuration = ($document['configuration'] ?? null);
 		if (is_string($configuration) === true) {

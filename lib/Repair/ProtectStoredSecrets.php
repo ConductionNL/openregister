@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Repair;
 
 use DateTime;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
-use OCA\OpenRegister\Service\Calendar\CalendarFeedTokenServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -78,6 +78,7 @@ class ProtectStoredSecrets implements IRepairStep {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Encrypt stored webhook and consumer secrets and hash stored calendar feed tokens';
 	}//end getName()
@@ -91,6 +92,7 @@ class ProtectStoredSecrets implements IRepairStep {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info(
 			sprintf(
@@ -111,7 +113,7 @@ class ProtectStoredSecrets implements IRepairStep {
 		$sealed = 0;
 		foreach ($this->rows(table: 'openregister_webhooks', columns: ['id', 'secret']) as $row) {
 			$secret = $row['secret'];
-			if (is_string($secret) === false || $secret === '' || SecretAtRest::isSealed(value: $secret) === true) {
+			if (is_string($secret) === false || $secret === '' || str_starts_with($secret, SecretAtRest::PREFIX) === true) {
 				continue;
 			}
 
@@ -155,7 +157,7 @@ class ProtectStoredSecrets implements IRepairStep {
 	private function hashFeedTokens(): int {
 		$hashed = 0;
 		$expiry = $this->defaultExpiry();
-		foreach ($this->rows(table: 'openregister_calendar_feed_tokens', columns: ['id', 'token', 'expires_at']) as $row) {
+		foreach ($this->rows(table: 'openregister_calendar_feeds', columns: ['id', 'token', 'expires_at']) as $row) {
 			$token = (string)$row['token'];
 			if (self::isStoredForm(token: $token) === true) {
 				continue;
@@ -166,7 +168,7 @@ class ProtectStoredSecrets implements IRepairStep {
 				$values['expires_at'] = $expiry;
 			}
 
-			$this->updateRow(table: 'openregister_calendar_feed_tokens', id: (int)$row['id'], values: $values);
+			$this->updateRow(table: 'openregister_calendar_feeds', id: (int)$row['id'], values: $values);
 			$hashed++;
 		}
 
@@ -192,8 +194,8 @@ class ProtectStoredSecrets implements IRepairStep {
 	private function defaultExpiry(): ?string {
 		$seconds = $this->config->getValueInt(
 			'openregister',
-			CalendarFeedTokenServiceInterface::DEFAULT_TTL_KEY,
-			CalendarFeedTokenServiceInterface::DEFAULT_TTL_SECONDS
+			ProcessSettingKeysInterface::FEED_TOKEN_TTL_KEY,
+			ProcessSettingKeysInterface::FEED_TOKEN_TTL_SECONDS
 		);
 		if ($seconds <= 0) {
 			return null;

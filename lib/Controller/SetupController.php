@@ -38,6 +38,7 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 
 /**
  * First-time setup wizard endpoints.
@@ -65,6 +66,16 @@ class SetupController extends Controller {
 	 * @var string
 	 */
 	private const DEMO_DECIDED_KEY = 'demo_data_decided';
+
+	/**
+	 * The step's status for a set that was not queued, by its start outcome; any other outcome is a 400.
+	 *
+	 * @var array<string, int>
+	 */
+	private const EXAMPLE_SET_STATUS = [
+		'busy'        => Http::STATUS_CONFLICT,
+		'unknown-set' => Http::STATUS_NOT_FOUND,
+	];
 
 	/**
 	 * App-config key holding the dataset the operator picked.
@@ -100,21 +111,31 @@ class SetupController extends Controller {
 	private readonly DemoDataServiceInterface $demoDataService;
 
 	/**
+	 * Lists and starts the story example sets (example-set-admin-http).
+	 *
+	 * @var ExampleSetAdminServiceInterface|null
+	 */
+	private readonly ?ExampleSetAdminServiceInterface $exampleSets;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                $request  The request.
-	 * @param SetupControllerServices $services The controller's collaborators.
+	 * @param SetupControllerServices              $services    The controller's collaborators.
+	 * @param ExampleSetAdminServiceInterface|null $exampleSets Lists and starts the story example sets.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		SetupControllerServices $services,
+		?ExampleSetAdminServiceInterface $exampleSets=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->appConfig = $services->appConfig;
 		$this->logger = $services->logger;
 		$this->demoDataService = $services->demoDataService;
+		$this->exampleSets     = $exampleSets;
 	}//end __construct()
 
 	/**
@@ -141,6 +162,9 @@ class SetupController extends Controller {
 				// `optionsSource: datasets` and no options of its own, so a
 				// dataset missing from this list is a dataset nobody can pick.
 				'datasets'  => $this->demoDataService->listChoices(),
+				// The story example sets the enabled apps ship, loaded or not,
+				// with their last run, for the wizard's example-set step.
+				'exampleSets' => $this->exampleSetRows(),
 				'steps'     => $this->steps(demoAnswered: ($demoDecided === true || $picked !== '')),
 			]
 		);
@@ -165,9 +189,11 @@ class SetupController extends Controller {
 	 */
 	private function steps(bool $demoAnswered): array {
 		return [
-			'welcome'   => ['done' => true],
-			'demo-data' => ['done' => $demoAnswered],
-			'done'      => ['done' => true],
+			'welcome'      => ['done' => true],
+			'demo-data'    => ['done' => $demoAnswered],
+			// Optional: answered by loading or skipping a set, like the dataset step.
+			'example-sets' => ['done' => $demoAnswered],
+			'done'         => ['done' => true],
 		];
 
 	}//end steps()
@@ -230,7 +256,8 @@ class SetupController extends Controller {
 	 *
 	 * Admin-only by Nextcloud's default for an un-attributed method.
 	 *
-	 * @param string $actionId One of `load-demo-data` | `install-demo-data` | `skip-demo-data` | `dismiss-setup`.
+	 * @param string $actionId One of `load-demo-data` | `install-demo-data` | `skip-demo-data` | `load-example-set` |
+	 *                         `skip-example-set` | `remove-example-set` | `dismiss-setup`.
 	 *
 	 * @return JSONResponse `{ success, message }`.
 	 *
@@ -238,27 +265,223 @@ class SetupController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function runAction(string $actionId): JSONResponse {
-		// `install-demo-data` is the id the step used before it asked WHICH
-		// dataset, and it still means "import the one this app ships". Kept so
-		// an older manifest, a runbook or a script that posts it keeps working.
-		if (in_array($actionId, ['load-demo-data', 'install-demo-data'], true) === true) {
-			return $this->loadDataset(actionId: $actionId);
+		$handler = ($this->actionHandlers(actionId: $actionId)[$actionId] ?? null);
+		if ($handler === null) {
+			return new JSONResponse(
+				data: ['success' => false, 'message' => 'Unknown setup action: ' . $actionId],
+				statusCode: Http::STATUS_NOT_FOUND,
+			);
 		}
 
-		if ($actionId === 'dismiss-setup') {
-			return $this->dismissSetup();
-		}
-
-		if ($actionId === 'skip-demo-data') {
-			return $this->skipDemoData();
-		}
-
-		return new JSONResponse(
-			data: ['success' => false, 'message' => 'Unknown setup action: ' . $actionId],
-			statusCode: Http::STATUS_NOT_FOUND,
-		);
+		return $handler();
 
 	}//end runAction()
+
+	/**
+	 * The setup actions, by id, each as the call that answers it.
+	 *
+	 * `install-demo-data` is the id the step used before it asked WHICH
+	 * dataset, and it still means "import the one this app ships". Kept so
+	 * an older manifest, a runbook or a script that posts it keeps working.
+	 *
+	 * @param string $actionId The posted action id, which the dataset load echoes in its log.
+	 *
+	 * @return array<string, callable(): JSONResponse>
+	 *
+	 * @spec exclude Setup action dispatch; ADR-042 contract, no per-app behavioural spec.
+	 */
+	private function actionHandlers(string $actionId): array {
+		$loadDataset = fn (): JSONResponse => $this->loadDataset(actionId: $actionId);
+		$skip        = fn (): JSONResponse => $this->skipDemoData();
+
+		return [
+			'load-demo-data'     => $loadDataset,
+			'install-demo-data'  => $loadDataset,
+			'dismiss-setup'      => fn (): JSONResponse => $this->dismissSetup(),
+			'skip-demo-data'     => $skip,
+			'skip-example-set'   => $skip,
+			'load-example-set'   => fn (): JSONResponse => $this->loadExampleSet(),
+			'remove-example-set' => fn (): JSONResponse => $this->runExampleSets(action: 'remove'),
+		];
+
+	}//end actionHandlers()
+
+	/**
+	 * Queue an install (or, with `dryRun`, a check) of the posted story example sets.
+	 *
+	 * Takes the wizard step's `sets` list or a single `set`, with an optional
+	 * `adopt` list. Each set runs as its own background job; the wizard reads
+	 * the result and the passwords of new accounts, shown once, from
+	 * `GET /api/example-sets/{set}/run`. Queuing is the answer to the step, as
+	 * loading a dataset is.
+	 *
+	 * @return JSONResponse `{ success, message, preview, runs }`; 409 while a run of a set is queued or running.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function loadExampleSet(): JSONResponse {
+		$dryRun = filter_var($this->request->getParam('dryRun', false), FILTER_VALIDATE_BOOLEAN);
+		$adopt  = array_values(array_map('strval', array_filter((array) $this->request->getParam('adopt', []), 'is_scalar')));
+
+		$action = 'install';
+		if ($dryRun === true) {
+			$action = 'check';
+		}
+
+		return $this->runExampleSets(action: $action, adopt: $adopt);
+
+	}//end loadExampleSet()
+
+	/**
+	 * Queue one run per posted example set and answer the wizard step.
+	 *
+	 * @param string             $action One of the admin service's actions: `check`, `install` or `remove`.
+	 * @param array<int, string> $adopt  Existing account ids an install or check may use.
+	 *
+	 * @return JSONResponse `{ success, message, preview, runs }`; 202 when every set is queued.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function runExampleSets(string $action, array $adopt=[]): JSONResponse {
+		$sets = $this->postedSets();
+		if ($this->exampleSets === null || $sets === []) {
+			return $this->refusal(message: 'Name the example set to load.');
+		}
+
+		$started = $this->startExampleSets(sets: $sets, start: $this->exampleSetStarter(action: $action, adopt: $adopt));
+
+		if ($action === 'install' && $started['code'] === Http::STATUS_ACCEPTED) {
+			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'example-set');
+		}
+
+		return $this->exampleSetsResponse(started: $started);
+
+	}//end runExampleSets()
+
+	/**
+	 * The call that starts one set's run with this action; a removal adopts no accounts.
+	 *
+	 * @param string             $action One of the admin service's actions: `check`, `install` or `remove`.
+	 * @param array<int, string> $adopt  Existing account ids an install or check may use.
+	 *
+	 * @return callable(string): array<string, mixed>
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function exampleSetStarter(string $action, array $adopt): callable {
+		if ($action === 'remove') {
+			$adopt = [];
+		}
+
+		$exampleSets = $this->exampleSets;
+
+		return static fn (string $set): array => $exampleSets->start(action: $action, set: $set, adopt: $adopt);
+
+	}//end exampleSetStarter()
+
+	/**
+	 * Start one run per set, collecting each answer, and the status of the first set that was not queued.
+	 *
+	 * @param array<int, string>                    $sets  The set ids, at least one.
+	 * @param callable(string): array<string, mixed> $start Starts the run of one set.
+	 *
+	 * @return array{messages: array<int, string>, runs: array<string, mixed>, code: int}
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function startExampleSets(array $sets, callable $start): array {
+		$started = ['messages' => [], 'runs' => [], 'code' => Http::STATUS_ACCEPTED];
+		foreach ($sets as $set) {
+			$outcome = $start($set);
+			$started['messages'][] = $outcome['message'];
+			$started['runs'][$set] = $outcome['run'];
+			$started['code']       = $this->exampleSetStatus(code: $started['code'], outcome: $outcome['outcome']);
+		}
+
+		return $started;
+
+	}//end startExampleSets()
+
+	/**
+	 * The step's status after one more set: the first set that was not queued decides it.
+	 *
+	 * @param integer $code    The status so far.
+	 * @param string  $outcome The outcome of this set's start.
+	 *
+	 * @return integer The status.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function exampleSetStatus(int $code, string $outcome): int {
+		if ($outcome === 'queued' || $code !== Http::STATUS_ACCEPTED) {
+			return $code;
+		}
+
+		return (self::EXAMPLE_SET_STATUS[$outcome] ?? Http::STATUS_BAD_REQUEST);
+
+	}//end exampleSetStatus()
+
+	/**
+	 * The wizard step's answer to the started example sets.
+	 *
+	 * @param array{messages: array<int, string>, runs: array<string, mixed>, code: int} $started The started runs.
+	 *
+	 * @return JSONResponse `{ success, message, preview, runs, run }`.
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function exampleSetsResponse(array $started): JSONResponse {
+		$runs = $started['runs'];
+
+		return new JSONResponse(
+			data: [
+				'success' => ($started['code'] === Http::STATUS_ACCEPTED),
+				'message' => implode(' ', $started['messages']),
+				'preview' => $started['messages'],
+				'runs'    => $runs,
+				// Kept for callers that post one `set` and read its run.
+				'run'     => ($runs[array_key_first($runs)] ?? null),
+			],
+			statusCode: $started['code'],
+		);
+
+	}//end exampleSetsResponse()
+
+	/**
+	 * The set ids posted as the step's `sets` list or as a single `set`, without blanks or repeats.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function postedSets(): array {
+		$posted = $this->request->getParam('sets');
+		if (is_array($posted) === false) {
+			$posted = [$this->request->getParam('set')];
+		}
+
+		$sets = array_filter($posted, static fn ($set): bool => is_string($set) === true && $set !== '');
+
+		return array_values(array_unique($sets));
+
+	}//end postedSets()
+
+	/**
+	 * The example sets for the wizard step, each with the `name` the step shows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 */
+	private function exampleSetRows(): array {
+		$rows = ($this->exampleSets?->sets() ?? []);
+		foreach ($rows as $index => $row) {
+			$rows[$index]['name'] = ($row['name'] ?? ucfirst((string) $row['id']));
+		}
+
+		return $rows;
+
+	}//end exampleSetRows()
 
 	/**
 	 * Record that the wizard was closed or finished.

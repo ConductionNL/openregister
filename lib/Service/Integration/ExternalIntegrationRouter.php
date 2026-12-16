@@ -39,7 +39,6 @@ use LogicException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Support\FleetAppId;
 use OCP\App\IAppManager;
@@ -144,6 +143,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-4
 	 */
+	#[\Override]
 	public function call(IntegrationProvider $provider, UpstreamRequest $request): array {
 		return $this->runCall(run: new UpstreamCallRun(provider: $provider, request: $request, kind: 'call'));
 	}//end call()
@@ -220,6 +220,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 *
 	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
 	 */
+	#[\Override]
 	public function callWithMeta(IntegrationProvider $provider, UpstreamRequest $request): array {
 		return $this->runCallWithMeta(run: new UpstreamCallRun(provider: $provider, request: $request, kind: 'call (with meta)'));
 	}//end callWithMeta()
@@ -310,6 +311,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 *
 	 * @spec openspec/specs/integration-person-lookup/spec.md#requirement-a-call-may-be-recorded-without-its-bodies
 	 */
+	#[\Override]
 	public function sourceConfiguration(IntegrationProvider $provider): array {
 		$this->assertProviderIsExternal(provider: $provider);
 		$this->assertOpenConnectorAvailable();
@@ -332,6 +334,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-4
 	 */
+	#[\Override]
 	public function probe(IntegrationProvider $provider): array {
 		if ($provider->getStorageStrategy() !== 'external') {
 			return self::PROBE_OK;
@@ -544,15 +547,15 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	}//end absentAsNull()
 
 	/**
-	 * The ObjectService the source lookup reads through.
+	 * The object operations the source lookup reads through.
 	 *
-	 * @return ObjectService The object service.
+	 * @return ObjectOperationsInterface The object service, through its Kernel contract.
 	 *
 	 * @throws RuntimeException When the container hands back anything else.
 	 */
-	private function objectService(): ObjectService {
+	private function objectService(): ObjectOperationsInterface {
 		$objectService = $this->container->get(ObjectOperationsInterface::class);
-		if ($objectService instanceof ObjectService === false) {
+		if ($objectService instanceof ObjectOperationsInterface === false) {
 			throw new RuntimeException('The container did not return an ObjectService.');
 		}
 
@@ -915,7 +918,8 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 
 		throw new ProviderUnavailableException(
 			message: sprintf('Upstream service answered HTTP %d.', $status),
-			cause: $cause
+			cause: $cause,
+			upstreamStatus: $status
 		);
 	}//end assertUpstreamOk()
 }//end class

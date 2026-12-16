@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\AppHost\SchemaScopeLookups;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -132,7 +134,7 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 			$urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 				deepLinkRegistry: $deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper

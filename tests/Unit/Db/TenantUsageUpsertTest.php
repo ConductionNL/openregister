@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TenantUsage
  * @uses \OCA\OpenRegister\Db\TenantUsage\UsageBucket
  * @uses \OCA\OpenRegister\Db\UsageMeasurement
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class TenantUsageUpsertTest extends TestCase {
 

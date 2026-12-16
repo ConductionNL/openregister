@@ -683,7 +683,46 @@
 										</span>
 									</dd>
 								</div>
+								<div v-if="selectedCase.extendedUntil">
+									<dt>
+										{{ t('openregister', 'Extension reason') }}
+									</dt>
+									<dd>
+										{{ selectedCase.extensionReason || '—' }}
+									</dd>
+								</div>
 							</dl>
+							<p v-if="selectedCase.extendedUntil" class="caseHint">
+								{{
+									t(
+										'openregister',
+										'The deadline was extended once and cannot be extended again.',
+									)
+								}}
+							</p>
+							<div v-else class="caseInlineForm">
+								<NcTextField
+									v-model="extensionReasonDraft"
+									:label="
+										t('openregister', 'Reason for the extension')
+									" />
+								<NcButton
+									variant="secondary"
+									:disabled="
+										loading || !extensionReasonDraft.trim()
+									"
+									@click="runExtendDeadline">
+									<template #icon>
+										<ClockOutline :size="20" />
+									</template>
+									{{
+										t(
+											'openregister',
+											'Extend deadline by two months',
+										)
+									}}
+								</NcButton>
+							</div>
 						</div>
 
 						<!-- Lifecycle transitions -->
@@ -1028,17 +1067,104 @@ const TIER_ICONS = {
 }
 
 /**
+ * The icon of each tab of the AVG view header, in display order.
+ */
+const TAB_ICONS = {
+	activities: 'ShieldLockOutline',
+	accountability: 'FileDocumentOutline',
+	dsar: 'AccountSearch',
+	cases: 'ClipboardTextClockOutline',
+	compliance: 'ShieldAlertOutline',
+}
+
+/**
+ * The label of each tab of the AVG view header.
+ *
+ * @return {{[id: string]: string}} The labels, by tab id
+ */
+function tabLabels() {
+	return {
+		activities: t('openregister', 'Activities'),
+		accountability: t('openregister', 'Accountability'),
+		dsar: t('openregister', 'DSAR'),
+		cases: t('openregister', 'Cases'),
+		compliance: t('openregister', 'Compliance'),
+	}
+}
+
+/**
+ * The case-management surface state the view opens with: no case selected,
+ * no filters, no drafts and no seam results.
+ *
+ * @return {object} The state
+ */
+function caseSurfaceState() {
+	return {
+		selectedCaseId: null,
+		caseFilters: { status: null, handler: null, overdue: false },
+		regulatorReferenceDraft: '',
+		extensionReasonDraft: '',
+		denialDialogOpen: false,
+		redactionDialogOpen: false,
+		identityResult: null,
+		escalateResult: null,
+	}
+}
+
+/**
+ * The client-side case filters: each keeps a case unless its filter is set
+ * and the case does not match it.
+ *
+ * @type {Array<function(object, object): boolean>}
+ */
+const CASE_FILTERS = [
+	(c, filters) => !filters.status || c.status === filters.status,
+	(c, filters) => !filters.handler || c.handler === filters.handler,
+	(c, filters) => !filters.overdue || Boolean(c.isOverdue),
+]
+
+/**
+ * The case-list query for the filters that are set.
+ *
+ * @param {object} filters The case filters (status, handler, overdue)
+ * @return {object} The query parameters
+ */
+function caseQuery(filters) {
+	const params = {}
+	if (filters.status) params.status = filters.status
+	if (filters.handler) params.handler = filters.handler
+	if (filters.overdue) params.isOverdue = 'true'
+	return params
+}
+
+/**
+ * Read the case schema's lifecycle once; it drives the buttons and never rejects.
+ *
+ * @spec exclude UI plumbing — delegates to avgStore.fetchCaseLifecycle
+ * @return {void}
+ */
+function ensureCaseLifecycle() {
+	if (
+		!avgStore.caseLifecycle
+		&& typeof avgStore.fetchCaseLifecycle === 'function'
+	) {
+		avgStore.fetchCaseLifecycle()
+	}
+}
+
+/**
  * Run a case seam (identity check, regulator escalation) for the selected
  * case, keep its result on the view and reload the case. A failure is
  * surfaced through the store error, so it is swallowed here.
  *
  * @spec exclude UI plumbing — delegates to the given avgStore seam
  * @param {object} view The AVG view
- * @param {string} field The view property that keeps the seam result
- * @param {function(string): Promise<object>} seam The store call, given the selected case id
+ * @param {object} call The seam call
+ * @param {string} call.field The view property that keeps the seam result
+ * @param {function(string): Promise<object>} call.seam The store call, given the selected case id
  * @return {Promise<void>}
  */
-async function runSeam(view, field, seam) {
+async function runSeam(view, { field, seam }) {
 	try {
 		view[field] = await seam(view.selectedCaseId)
 		await view.reloadSelectedCase()
@@ -1131,19 +1257,7 @@ export default {
 				type: '',
 			},
 
-			// Case-management surface state.
-			selectedCaseId: null,
-			caseFilters: {
-				status: null,
-				handler: null,
-				overdue: false,
-			},
-
-			regulatorReferenceDraft: '',
-			denialDialogOpen: false,
-			redactionDialogOpen: false,
-			identityResult: null,
-			escalateResult: null,
+			...caseSurfaceState(),
 		}
 	},
 
@@ -1155,33 +1269,12 @@ export default {
 		 * @return {Array<object>}
 		 */
 		tabs() {
-			return [
-				{
-					id: 'activities',
-					label: t('openregister', 'Activities'),
-					icon: 'ShieldLockOutline',
-				},
-				{
-					id: 'accountability',
-					label: t('openregister', 'Accountability'),
-					icon: 'FileDocumentOutline',
-				},
-				{
-					id: 'dsar',
-					label: t('openregister', 'DSAR'),
-					icon: 'AccountSearch',
-				},
-				{
-					id: 'cases',
-					label: t('openregister', 'Cases'),
-					icon: 'ClipboardTextClockOutline',
-				},
-				{
-					id: 'compliance',
-					label: t('openregister', 'Compliance'),
-					icon: 'ShieldAlertOutline',
-				},
-			]
+			const labels = tabLabels()
+			return Object.entries(TAB_ICONS).map(([id, icon]) => ({
+				id,
+				label: labels[id],
+				icon,
+			}))
 		},
 
 		/**
@@ -1297,17 +1390,9 @@ export default {
 		 * @return {Array<object>}
 		 */
 		filteredCases() {
-			return this.cases.filter((c) => {
-				if (this.caseFilters.status && c.status !== this.caseFilters.status)
-					return false
-				if (
-					this.caseFilters.handler
-					&& c.handler !== this.caseFilters.handler
-				)
-					return false
-				if (this.caseFilters.overdue && !c.isOverdue) return false
-				return true
-			})
+			return this.cases.filter((c) =>
+				CASE_FILTERS.every((keeps) => keeps(c, this.caseFilters)),
+			)
 		},
 
 		/**
@@ -1352,9 +1437,9 @@ export default {
 		availableTransitions() {
 			const status = this.selectedCase?.status
 			if (!status) return []
-			return CASE_LIFECYCLE_TRANSITIONS.filter((tr) =>
-				tr.from.includes(status),
-			)
+			const transitions =
+				avgStore.getCaseTransitions ?? CASE_LIFECYCLE_TRANSITIONS
+			return transitions.filter((tr) => tr.from.includes(status))
 		},
 
 		/**
@@ -1661,13 +1746,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async refreshCases() {
-			const params = {}
-			if (this.caseFilters.status) params.status = this.caseFilters.status
-			if (this.caseFilters.handler) params.handler = this.caseFilters.handler
-			if (this.caseFilters.overdue) params.isOverdue = 'true'
+			ensureCaseLifecycle()
 			try {
 				await Promise.all([
-					avgStore.fetchCases(params),
+					avgStore.fetchCases(caseQuery(this.caseFilters)),
 					this.activePolicyPack
 						? Promise.resolve()
 						: avgStore.fetchActivePolicyPack(),
@@ -1690,6 +1772,7 @@ export default {
 			this.identityResult = null
 			this.escalateResult = null
 			this.regulatorReferenceDraft = ''
+			this.extensionReasonDraft = ''
 			try {
 				await avgStore.fetchCase(this.selectedCaseId)
 				await avgStore.fetchActivePolicyPack({
@@ -1876,6 +1959,24 @@ export default {
 		},
 
 		/**
+		 * Extend the case's legal deadline once by two months, with the typed reason.
+		 *
+		 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-single-extension-adds-two-months
+		 * @return {Promise<void>}
+		 */
+		async runExtendDeadline() {
+			const reason = this.extensionReasonDraft.trim()
+			if (!reason) return
+			try {
+				await avgStore.extendDeadline(this.selectedCaseId, reason)
+				this.extensionReasonDraft = ''
+				await this.reloadSelectedCase()
+			} catch {
+				// surfaced via store error
+			}
+		},
+
+		/**
 		 * Persist a regulator reference on the case (unblocks finaliseDenial).
 		 *
 		 * @spec exclude UI plumbing — delegates to avgStore.updateCase
@@ -1972,7 +2073,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async runVerifyIdentity() {
-			await runSeam(this, 'identityResult', (id) => avgStore.verifyIdentity(id))
+			await runSeam(this, {
+				field: 'identityResult',
+				seam: (id) => avgStore.verifyIdentity(id),
+			})
 		},
 
 		/**
@@ -1982,9 +2086,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async runEscalate() {
-			await runSeam(this, 'escalateResult', (id) =>
-				avgStore.escalateRegulator(id),
-			)
+			await runSeam(this, {
+				field: 'escalateResult',
+				seam: (id) => avgStore.escalateRegulator(id),
+			})
 		},
 	},
 }

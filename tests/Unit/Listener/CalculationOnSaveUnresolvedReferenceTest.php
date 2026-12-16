@@ -253,6 +253,36 @@ class CalculationOnSaveUnresolvedReferenceTest extends TestCase {
 	}//end testACrossTenantReferenceKeepsTheStoredValues()
 
 	/**
+	 * A calculation whose operand is simply not in the record computes nothing,
+	 * keeps the stored value, and names the missing operand in its run log.
+	 *
+	 * This is the `no match` verdict rather than `error`: nothing went wrong,
+	 * the record does not carry what the expression reads. Without the operand
+	 * in the log a field that silently stops updating gives the administrator
+	 * nothing to look at.
+	 *
+	 * @return void
+	 */
+	public function testAnAbsentOperandIsNoMatchAndIsNamedInTheRunLog(): void {
+		$this->objectService->method('find')->willReturn($this->caseType(organisation: 'org-a'));
+		$case = $this->storedCase();
+		$data = $case->getObject();
+		// `title` reads `subject`, which this record does not carry.
+		unset($data['subject']);
+		$case->setObject($data);
+
+		$this->listener->handle(new ObjectUpdatingEvent($case));
+
+		$this->assertSame('old title', $case->getObject()['title'], 'the stored value stays');
+		$trace = $this->traces['calculation:case:title'];
+		$this->assertSame(RuleVocabulary::VERDICT_NO_MATCH, $trace->getVerdict());
+		$this->assertSame('subject', $trace->getOperand());
+		$this->assertSame('null', $trace->getOperandValue());
+		// The calculations whose operands are all there still fired.
+		$this->assertSame(RuleVocabulary::VERDICT_FIRED, $this->traces['calculation:case:statutoryTerm']->getVerdict());
+	}//end testAnAbsentOperandIsNoMatchAndIsNamedInTheRunLog()
+
+	/**
 	 * A reference that resolves empty keeps the stored value and says why.
 	 *
 	 * The calculation that does not read the reference still runs.

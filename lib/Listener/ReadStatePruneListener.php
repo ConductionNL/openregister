@@ -33,9 +33,9 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadNoticeClearingInterface;
 use OCA\OpenRegister\Listener\Support\HandlesObjectDeletion;
 use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\NotificationClearingServiceInterface;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
 
@@ -51,12 +51,12 @@ final class ReadStatePruneListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param ReadStateServiceInterface $readState The read-state primitive, which owns the cleanup.
-	 * @param NotificationClearingServiceInterface $clearing Archives notices whose subject is gone.
+	 * @param ReadNoticeClearingInterface $clearing Archives notices whose subject is gone.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
 		private readonly ReadStateServiceInterface $readState,
-		private readonly NotificationClearingServiceInterface $clearing,
+		private readonly ReadNoticeClearingInterface $clearing,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -74,6 +74,7 @@ final class ReadStatePruneListener implements IEventListener {
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) HandlesObjectDeletion calls this hook with the object and its uuid; pruning needs the uuid only.
 	 */
+	#[\Override]
 	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
 		$this->readState->cleanupForObject(objectUuid: $uuid);
 
@@ -94,6 +95,7 @@ final class ReadStatePruneListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
 	 */
+	#[\Override]
 	private function onDeletionFailure(\Throwable $error): void {
 		$this->logger->debug(
 			sprintf('[ReadStatePruneListener] prune skipped: %s', $error->getMessage())

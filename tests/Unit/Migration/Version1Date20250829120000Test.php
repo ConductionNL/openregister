@@ -11,7 +11,9 @@ use OCA\OpenRegister\Migration\Version1Date20250829120000;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
+use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\Schema\ITable;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -153,14 +155,49 @@ class Version1Date20250829120000Test extends TestCase {
 	 *
 	 * @return void
 	 */
-	private function runCleanup(array $groups, array $records, array $taken, ?IOutput $output = null): void {
+	private function runCleanup(array $groups, array $records, array $taken, ?IOutput $output = null, ?ISchemaWrapper $schema = null): void {
 		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('getQueryBuilder')->willReturnCallback(
 			fn (): IQueryBuilder => $this->queryBuilder($groups, $records, $taken)
 		);
 
+		$schema ??= $this->schemaWith(columns: ['organisation', 'slug']);
 		$migration = new Version1Date20250829120000($connection);
-		$migration->preSchemaChange($output ?? $this->createMock(IOutput::class), static fn () => null, []);
+		$migration->preSchemaChange($output ?? $this->createMock(IOutput::class), static fn () => $schema, []);
+	}
+
+	/**
+	 * A schema in which both tables exist with the given columns.
+	 *
+	 * @param array<int, string> $columns The columns each table carries.
+	 *
+	 * @return ISchemaWrapper The schema double.
+	 */
+	private function schemaWith(array $columns): ISchemaWrapper {
+		$table = $this->createMock(ITable::class);
+		$table->method('hasColumn')->willReturnCallback(static fn (string $name): bool => in_array($name, $columns, true));
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturn(true);
+		$schema->method('getTable')->willReturn($table);
+
+		return $schema;
+	}
+
+	/**
+	 * #562: an upgrade from a release whose tables carry no organisation column yet skips the clean-up instead of failing.
+	 *
+	 * @return void
+	 */
+	public function testATableWithoutTheOrganisationColumnIsSkipped(): void {
+		$this->runCleanup(
+			groups: ['openregister_registers' => [['organisation' => 'o', 'slug' => 'r', 'duplicate_count' => 2]]],
+			records: [],
+			taken: [],
+			schema: $this->schemaWith(columns: ['slug'])
+		);
+
+		$this->assertSame([], $this->groupQueries, 'no query runs against a table without the column');
+		$this->assertSame([], $this->updates);
 	}
 
 	/**

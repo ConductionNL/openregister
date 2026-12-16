@@ -109,6 +109,7 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 	 *
 	 * @spec openspec/specs/dsar-identity-verify-seam/spec.md
 	 */
+	#[\Override]
 	public function identityVerifyProviderId(array $case): ?string {
 		return $this->selectorFor(case: $case, field: self::IDENTITY_SELECTOR);
 	}//end identityVerifyProviderId()
@@ -122,6 +123,7 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 	 *
 	 * @spec openspec/specs/dsar-regulator-escalate-seam/spec.md
 	 */
+	#[\Override]
 	public function regulatorEscalateProviderId(array $case): ?string {
 		return $this->selectorFor(case: $case, field: self::REGULATOR_SELECTOR);
 	}//end regulatorEscalateProviderId()
@@ -148,6 +150,7 @@ class DsarPolicyPackResolver implements DsarPolicyPackResolverInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
+	#[\Override]
 	public function activePackForCase(array $case, bool $systemContext = false): ?array {
 		if ($systemContext === false) {
 			return $this->resolveActivePack(case: $case);

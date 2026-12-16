@@ -10,7 +10,12 @@
 <template>
 	<div class="mask-forms" data-testid="mask-forms">
 		<p class="mask-forms__description">
-			{{ t('openregister', 'How a detected value appears in the anonymised copy. A form that would show too much of a value falls back to the placeholder.') }}
+			{{
+				t(
+					'openregister',
+					'How a detected value appears in the anonymised copy. A form that would show too much of a value falls back to the placeholder.',
+				)
+			}}
 		</p>
 		<div
 			v-for="row in rows"
@@ -45,12 +50,18 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect, NcTextField } from '@nextcloud/vue'
-import { COUNTED_FORMS, DEFAULT_KEEP, MASK_FORM_TYPES, maskFormsFromRows, rowsFromMaskForms } from './maskForms.js'
+import {
+	COUNTED_FORMS,
+	DEFAULT_KEEP,
+	MASK_FORM_TYPES,
+	maskFormsFromRows,
+	rowsFromMaskForms,
+} from './maskForms.js'
 
 /**
  * Per detected type, the form the anonymised copy shows.
  *
- * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+ * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
  */
 export default {
 	name: 'MaskFormSettings',
@@ -75,7 +86,7 @@ export default {
 		 * Take over the stored mask forms when they change.
 		 *
 		 * @param {object} stored The stored mask forms
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		value(stored) {
 			this.rows = rowsFromMaskForms(stored)
@@ -90,10 +101,12 @@ export default {
 		 *
 		 * @param {string} type The entity type
 		 * @return {string} The label
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		typeLabel(type) {
-			const entry = MASK_FORM_TYPES.find((candidate) => candidate.type === type)
+			const entry = MASK_FORM_TYPES.find(
+				(candidate) => candidate.type === type,
+			)
 			return entry.translate ? t('openregister', entry.label) : entry.label
 		},
 
@@ -102,7 +115,7 @@ export default {
 		 *
 		 * @param {string} type The entity type
 		 * @return {Array<{id: string, label: string}>} The options
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		optionsFor(type) {
 			const labels = {
@@ -112,7 +125,9 @@ export default {
 				'email-local': t('openregister', 'Hide the part before the @'),
 				generalise: t('openregister', 'Keep only the year or postcode area'),
 			}
-			return MASK_FORM_TYPES.find((entry) => entry.type === type).forms.map((id) => ({ id, label: labels[id] }))
+			return MASK_FORM_TYPES.find((entry) => entry.type === type).forms.map(
+				(id) => ({ id, label: labels[id] }),
+			)
 		},
 
 		/**
@@ -120,7 +135,7 @@ export default {
 		 *
 		 * @param {object} row The row
 		 * @return {object} The option
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		optionFor(row) {
 			return this.optionsFor(row.type).find((option) => option.id === row.form)
@@ -131,7 +146,7 @@ export default {
 		 *
 		 * @param {string} form The form
 		 * @return {boolean} True for first and last
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		counted(form) {
 			return COUNTED_FORMS.includes(form)
@@ -143,7 +158,7 @@ export default {
 		 * @param {object} row The row
 		 * @param {object|null} option The chosen option
 		 * @return {void}
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		setForm(row, option) {
 			if (!option) {
@@ -162,7 +177,7 @@ export default {
 		 * @param {object} row The row
 		 * @param {string} value The typed count
 		 * @return {void}
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		setKeep(row, value) {
 			const keep = Number.parseInt(value, 10)
@@ -177,7 +192,7 @@ export default {
 		 * Emit the map the rows describe.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		emitChange() {
 			/**
@@ -201,7 +216,8 @@ export default {
 .mask-forms__row {
 	display: flex;
 	align-items: flex-end;
-	gap: var(--default-grid-baseline, 4px) calc(var(--default-grid-baseline, 4px) * 3);
+	gap: var(--default-grid-baseline, 4px)
+		calc(var(--default-grid-baseline, 4px) * 3);
 	margin-block: calc(var(--default-grid-baseline, 4px) * 2);
 	flex-wrap: wrap;
 }

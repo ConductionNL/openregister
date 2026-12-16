@@ -182,13 +182,16 @@ export async function importAnswer(response) {
  * @spec exclude Shared request step of thin API passthroughs.
  */
 export function sendJson(endpoint, request) {
-	return fetch(endpoint, withRequestToken({
-		method: request.method,
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify(request.body),
-	}))
+	return fetch(
+		endpoint,
+		withRequestToken({
+			method: request.method,
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(request.body),
+		}),
+	)
 }
 
 /**
@@ -205,6 +208,51 @@ export function withoutReadOnly(item) {
 	delete cleaned.created
 	delete cleaned.updated
 	return cleaned
+}
+
+/**
+ * Reads in flight, by key, so a second asker shares the first read.
+ *
+ * @type {Map<string, Promise<object>>}
+ */
+const inFlight = new Map()
+
+/**
+ * Run a read once while it is in flight: a second call with the same key gets
+ * the first call's promise. The key is forgotten when the read settles, after
+ * everything the read itself does (a store update included), and by
+ * forgetReadsInFlight() (a write), like storeRequest's shared GETs.
+ *
+ * @param {string} key What is being read.
+ * @param {function(): Promise<object>} read Starts the read.
+ * @return {Promise<object>} The read.
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
+ */
+export function shareInFlight(key, read) {
+	if (inFlight.has(key)) {
+		return inFlight.get(key)
+	}
+	const pending = Promise.resolve()
+		.then(read)
+		.finally(() => {
+			if (inFlight.get(key) === pending) {
+				inFlight.delete(key)
+			}
+		})
+	inFlight.set(key, pending)
+	return pending
+}
+
+/**
+ * The read in flight under one of the keys, or null when none is.
+ *
+ * @param {...string} keys The keys to look under, in order.
+ * @return {Promise<object>|null} The read.
+ * @spec openspec/changes/archive/2026-12-11-object-page-shares-its-context-reads/tasks.md
+ */
+export function readInFlight(...keys) {
+	const key = keys.find((candidate) => inFlight.has(candidate))
+	return key === undefined ? null : inFlight.get(key)
 }
 
 /**
@@ -268,6 +316,7 @@ const readsInFlight = new Map()
  */
 export function forgetReadsInFlight() {
 	readsInFlight.clear()
+	inFlight.clear()
 }
 
 /**

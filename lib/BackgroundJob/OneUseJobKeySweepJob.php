@@ -64,6 +64,7 @@ class OneUseJobKeySweepJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$swept = $this->keys->sweep(now: $this->time->getDateTime());
 		if ($swept > 0) {

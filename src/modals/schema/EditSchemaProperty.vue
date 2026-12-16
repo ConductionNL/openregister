@@ -358,6 +358,13 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			</NcCheckboxRadioSwitch>
 
 			<NcCheckboxRadioSwitch
+				v-if="properties.type === 'string'"
+				v-model="properties.translatable"
+				:disabled="loading">
+				{{ t('openregister', 'Translatable') }}
+			</NcCheckboxRadioSwitch>
+
+			<NcCheckboxRadioSwitch
 				v-model="properties.deprecated"
 				:disabled="loading">
 				{{ t('openregister', 'Deprecated') }}
@@ -380,7 +387,12 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				{{ t('openregister', 'Index for filtering and sorting') }}
 			</NcCheckboxRadioSwitch>
 			<p id="indexedHint" class="indexSwitchHint">
-				{{ t('openregister', 'Keeps filtering and sorting on this field fast on a large schema, without making it a facet. The index is built when the table is synchronised, which can briefly hold up writes on MariaDB.') }}
+				{{
+					t(
+						'openregister',
+						'Keeps filtering and sorting on this field fast on a large schema, without making it a facet. The index is built when the table is synchronised, which can briefly hold up writes on MariaDB.',
+					)
+				}}
 			</p>
 
 			<NcCheckboxRadioSwitch
@@ -390,7 +402,12 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				{{ t('openregister', 'Index for text search') }}
 			</NcCheckboxRadioSwitch>
 			<p id="searchableHint" class="indexSwitchHint">
-				{{ t('openregister', 'Keeps searching inside this field\'s value fast. Needs PostgreSQL with the pg_trgm extension; the switch is off on an instance without it.') }}
+				{{
+					t(
+						'openregister',
+						"Keeps searching inside this field's value fast. Needs PostgreSQL with the pg_trgm extension; the switch is off on an instance without it.",
+					)
+				}}
 			</p>
 
 			<NcCheckboxRadioSwitch v-model="facetableEnabled" :disabled="loading">
@@ -563,7 +580,9 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 					:modelValue="properties.authorization || null"
 					:groups="accessGroups"
 					:required="properties.required === true"
-					:schemaAuthorization="schemaStore.schemaItem?.authorization || null"
+					:schemaAuthorization="
+						schemaStore.schemaItem?.authorization || null
+					"
 					:disabled="loading"
 					@update:modelValue="setPropertyAuthorization" />
 			</div>
@@ -910,7 +929,13 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 					v-for="(oneOfItem, index) in properties.oneOf"
 					:key="index"
 					class="ASP-oneOfItem">
-					<h6>{{ t('openregister', 'oneOf entry {number}', { number: index + 1 }) }}</h6>
+					<h6>
+						{{
+							t('openregister', 'oneOf entry {number}', {
+								number: index + 1,
+							})
+						}}
+					</h6>
 
 					<div class="ASP-selectContainer">
 						<NcSelect
@@ -938,7 +963,13 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="success !== null ? t('openregister', 'Close') : t('openregister', 'Cancel')" @click="closeModal" />
+			<CloseCancelButton
+				:label="
+					success !== null
+						? t('openregister', 'Close')
+						: t('openregister', 'Cancel')
+				"
+				@click="closeModal" />
 
 			<NcButton
 				v-if="success === null"
@@ -993,7 +1024,7 @@ import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLi
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
-	codedStoreOptions,
+	codedStoreOptions as codedStoreChoices,
 	emptyCodedConfig,
 	emptyFacetConfig,
 	emptyPropertyDefinition,
@@ -1001,7 +1032,7 @@ import {
 	hasFormatChoice,
 	itemsTypeSelect,
 	propertyTypeSelect,
-	semanticRoleOptions,
+	semanticRoleOptions as semanticRoleChoices,
 } from './schemaPropertyForm.js'
 
 /**
@@ -1013,9 +1044,9 @@ function codedAndRoleState() {
 	return {
 		propertyTitle: '',
 		codedConfig: emptyCodedConfig(),
-		codedStoreOptions: codedStoreOptions(),
+		codedStoreOptions: codedStoreChoices(),
 		semanticRole: '',
-		semanticRoleOptions: semanticRoleOptions(),
+		semanticRoleOptions: semanticRoleChoices(),
 	}
 }
 
@@ -1343,10 +1374,13 @@ export default {
 			return [
 				{
 					value: 'date_histogram',
-					label: 'Date histogram (group by interval)',
+					label: t('openregister', 'Date histogram (group by interval)'),
 				},
-				{ value: 'date_range', label: 'Date range (predefined ranges)' },
-				{ value: 'terms', label: 'Terms (exact values)' },
+				{
+					value: 'date_range',
+					label: t('openregister', 'Date range (predefined ranges)'),
+				},
+				{ value: 'terms', label: t('openregister', 'Terms (exact values)') },
 			]
 		},
 
@@ -1365,11 +1399,11 @@ export default {
 		 */
 		facetIntervalOptions() {
 			return [
-				{ value: 'day', label: 'Day' },
-				{ value: 'week', label: 'Week' },
-				{ value: 'month', label: 'Month' },
-				{ value: 'quarter', label: 'Quarter' },
-				{ value: 'year', label: 'Year' },
+				{ value: 'day', label: t('openregister', 'Day') },
+				{ value: 'week', label: t('openregister', 'Week') },
+				{ value: 'month', label: t('openregister', 'Month') },
+				{ value: 'quarter', label: t('openregister', 'Quarter') },
+				{ value: 'year', label: t('openregister', 'Year') },
 			]
 		},
 
@@ -1395,26 +1429,35 @@ export default {
 					options: [
 						{
 							value: 'nested-object',
-							label: 'Nested object',
-							description:
-								'Store object data directly within the parent object (embedded)',
+							label: t('openregister', 'Nested object'),
+							description: t(
+								'openregister',
+								'Store the data inside the parent object',
+							),
 						},
 						{
 							value: 'nested-schema',
-							label: 'Nested schema',
-							description:
-								'Store object as separate entity but nest the data in response',
+							label: t('openregister', 'Nested schema'),
+							description: t(
+								'openregister',
+								'Store as a separate object, shown inside the parent in responses',
+							),
 						},
 						{
 							value: 'related-schema',
-							label: 'Related schema',
-							description:
-								'Store object as separate entity and reference by UUID/ID',
+							label: t('openregister', 'Related schema'),
+							description: t(
+								'openregister',
+								'Store as a separate object, linked by its ID',
+							),
 						},
 						{
 							value: 'uri',
-							label: 'URI Reference',
-							description: 'Reference external objects by URI/URL',
+							label: t('openregister', 'URI reference'),
+							description: t(
+								'openregister',
+								'Link to an external object by its URI',
+							),
 						},
 					],
 
@@ -1830,7 +1873,11 @@ export default {
 		 */
 		hydrateMessageRows(messages) {
 			this.messageRows = []
-			if (!messages || typeof messages !== 'object' || Array.isArray(messages)) {
+			if (
+				!messages
+				|| typeof messages !== 'object'
+				|| Array.isArray(messages)
+			) {
 				return
 			}
 			for (const [keyword, message] of Object.entries(messages)) {
@@ -1838,9 +1885,17 @@ export default {
 					this.messageRows.push({ keyword, language: '', message })
 					continue
 				}
-				if (message && typeof message === 'object' && !Array.isArray(message)) {
+				if (
+					message
+					&& typeof message === 'object'
+					&& !Array.isArray(message)
+				) {
 					for (const [language, text] of Object.entries(message)) {
-						this.messageRows.push({ keyword, language, message: typeof text === 'string' ? text : '' })
+						this.messageRows.push({
+							keyword,
+							language,
+							message: typeof text === 'string' ? text : '',
+						})
 					}
 				}
 			}
@@ -1852,7 +1907,11 @@ export default {
 		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		addMessageRow() {
-			this.messageRows.push({ keyword: 'pattern', language: 'nl', message: '' })
+			this.messageRows.push({
+				keyword: 'pattern',
+				language: 'nl',
+				message: '',
+			})
 		},
 
 		/**
@@ -1891,8 +1950,11 @@ export default {
 				}
 			}
 			const messages = {}
-			for (const [keyword, { languages, plain }] of Object.entries(byKeyword)) {
-				messages[keyword] = Object.keys(languages).length > 0 ? languages : plain
+			for (const [keyword, { languages, plain }] of Object.entries(
+				byKeyword,
+			)) {
+				messages[keyword] =
+					Object.keys(languages).length > 0 ? languages : plain
 			}
 			if (Object.keys(messages).length === 0) {
 				delete this.properties['x-error-messages']
@@ -2312,13 +2374,26 @@ export default {
 
 			this.dropUnsetNumbers(newSchemaItem.properties[this.propertyTitle])
 
+			// Only a string property is translatable, and only when switched on:
+			// an untouched property keeps its stored shape.
+			// @spec openspec/specs/register-i18n/spec.md#scenario-translatable-flag-in-schema-ui-editor
+			if (
+				this.properties.type !== 'string'
+				|| this.properties.translatable !== true
+			) {
+				delete newSchemaItem.properties[this.propertyTitle].translatable
+			}
+
 			if (this.properties.required === false) {
 				this.dropFromRequired(newSchemaItem)
 			}
 
 			if (!newSchemaItem?.id) {
 				this.success = false
-				this.error = 'Schema item could not be created, missing schema id'
+				this.error = t(
+					'openregister',
+					'The property could not be created because the schema has no id',
+				)
 				this.loading = false
 				return
 			}
@@ -2354,7 +2429,16 @@ export default {
 		 * @return {void}
 		 */
 		dropUnsetNumbers(property) {
-			const keywords = ['order', 'minLength', 'maxLength', 'minimum', 'maximum', 'multipleOf', 'minItems', 'maxItems']
+			const keywords = [
+				'order',
+				'minLength',
+				'maxLength',
+				'minimum',
+				'maximum',
+				'multipleOf',
+				'minItems',
+				'maxItems',
+			]
 			for (const keyword of keywords) {
 				if (property[keyword] === null || property[keyword] === undefined) {
 					delete property[keyword]
@@ -2369,7 +2453,8 @@ export default {
 		 * @spec exclude Modal save plumbing — keeps the required list in step with the property.
 		 */
 		dropFromRequired(newSchemaItem) {
-			if (!newSchemaItem.required || !Array.isArray(newSchemaItem.required)) return
+			if (!newSchemaItem.required || !Array.isArray(newSchemaItem.required))
+				return
 			newSchemaItem.required = newSchemaItem.required.filter(
 				(requiredProp) =>
 					requiredProp !== this.propertyTitle
@@ -2428,9 +2513,11 @@ export default {
 		 * @spec exclude Modal save plumbing — reads the facet order field.
 		 */
 		hasFacetOrder() {
-			return this.facetConfig.order !== ''
+			return (
+				this.facetConfig.order !== ''
 				&& this.facetConfig.order !== null
 				&& this.facetConfig.order !== undefined
+			)
 		},
 
 		/**

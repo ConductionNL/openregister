@@ -20,6 +20,30 @@
  */
 
 /**
+ * The identifier as the string it is compared as; empty for null or undefined.
+ *
+ * @param {string|number|null|undefined} identifier An id, uuid or slug.
+ * @return {string} The identifier as a string.
+ */
+function identifierText(identifier) {
+	return identifier === null || identifier === undefined ? '' : String(identifier)
+}
+
+/**
+ * Whether the register's uuid or slug, lower-cased as the mapper does, is
+ * `lowered`. A missing uuid or slug never matches.
+ *
+ * @param {object} register A register as the API serialises it.
+ * @param {string} lowered The lower-cased, non-empty identifier.
+ * @return {boolean} True when the uuid or the slug matches.
+ */
+function nameMatches(register, lowered) {
+	return [register.uuid, register.slug].some(
+		(name) => Boolean(name) && String(name).toLowerCase() === lowered,
+	)
+}
+
+/**
  * Whether this register answers to `identifier`.
  *
  * @param {object} register A register as the API serialises it.
@@ -27,20 +51,15 @@
  * @return {boolean} True when the register answers to that name.
  */
 export function registerAnswersTo(register, identifier) {
-	if (!register || identifier === null || identifier === undefined) {
+	const wanted = identifierText(identifier)
+	if (!register || wanted === '') {
 		return false
 	}
-	const wanted = String(identifier)
-	if (wanted === '') {
-		return false
-	}
-	const lowered = wanted.toLowerCase()
 	// The id is compared as a string because route params are strings and the
 	// API returns numbers. The other two are lower-cased, as the mapper does.
 	return (
 		String(register.id ?? '') === wanted
-		|| (register.uuid ? String(register.uuid).toLowerCase() === lowered : false)
-		|| (register.slug ? String(register.slug).toLowerCase() === lowered : false)
+		|| nameMatches(register, wanted.toLowerCase())
 	)
 }
 

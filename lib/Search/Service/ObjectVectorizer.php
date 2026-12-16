@@ -62,6 +62,7 @@ final class ObjectVectorizer implements ObjectVectorizerInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function vectorizeObjects(?array $views, int $batchSize, int $offset): array {
 		$result = $this->vectorization->vectorizeBatch(
 			'object',
@@ -89,6 +90,7 @@ final class ObjectVectorizer implements ObjectVectorizerInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function countObjects(?array $views): int {
 		$count = $this->objects->searchObjects(
 			query: [
@@ -97,7 +99,8 @@ final class ObjectVectorizer implements ObjectVectorizerInterface {
 			],
 			_rbac: false,
 			_multitenancy: false,
-			options: new SearchOptions(views: $views, viewScopeRequired: true)
+			// The view guard binds only when views are named: null is every object.
+			options: new SearchOptions(views: $views, viewScopeRequired: empty($views) === false)
 		);
 
 		if (is_int($count) === true) {

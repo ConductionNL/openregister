@@ -76,4 +76,24 @@ class CommentNoteRowTest extends TestCase {
 		$this->assertNull($row['schemaId']);
 		$this->assertNull($row['created']);
 	}//end testANoteOnAMissingObject()
-}//end class
+
+	public function testATimestampGivenAsADateIsWrittenAsIso(): void {
+		$row = (new CommentNoteRow())->project(
+			comment: ['id' => 8, 'message' => 'x', 'object_id' => 'case-1', 'creation_timestamp' => new \DateTimeImmutable('2026-12-04T09:30:00+00:00')],
+			object: null
+		);
+
+		$this->assertSame('2026-12-04T09:30:00+00:00', $row['created']);
+	}
+
+	public function testAnUnreadableTimestampHasNoMoment(): void {
+		foreach (['', '   ', 12345, null] as $value) {
+			$row = (new CommentNoteRow())->project(
+				comment: ['id' => 9, 'message' => 'x', 'object_id' => 'case-1', 'creation_timestamp' => $value],
+				object: null
+			);
+
+			$this->assertNull($row['created'], var_export($value, true));
+		}
+	}
+}

@@ -5,11 +5,16 @@ SPDX-License-Identifier: EUPL-1.2
 <template>
 	<div
 		class="or-mail-object-card"
-		:class="{ 'or-mail-object-card--drop-target': dropTarget, 'or-mail-object-card--just-linked': justLinked }">
+		:class="{
+			'or-mail-object-card--drop-target': dropTarget,
+			'or-mail-object-card--just-linked': justLinked,
+		}">
 		<div class="or-mail-object-card__body">
 			<span class="or-mail-object-card__kind">
 				<span class="or-mail-object-card__schema">{{ kind }}</span>
-				<span v-if="identifier" class="or-mail-object-card__id">#{{ identifier }}</span>
+				<span v-if="identifier" class="or-mail-object-card__id"
+					>#{{ identifier }}</span
+				>
 			</span>
 			<a
 				class="or-mail-object-card__title"
@@ -82,7 +87,17 @@ import ObjectStatus from './ObjectStatus.vue'
 
 export default {
 	name: 'ConnectedCard',
-	components: { CheckboxMarkedCirclePlusOutline, LinkOff, NcActionButton, NcActions, NcActionSeparator, NoteEditOutline, ObjectStatus, Paperclip, TableLargePlus },
+	components: {
+		CheckboxMarkedCirclePlusOutline,
+		LinkOff,
+		NcActionButton,
+		NcActions,
+		NcActionSeparator,
+		NoteEditOutline,
+		ObjectStatus,
+		Paperclip,
+		TableLargePlus,
+	},
 
 	props: {
 		/** The kind in the reader's words ("Zaak"). */
@@ -112,7 +127,9 @@ export default {
 		 * @return {string}
 		 */
 		label() {
-			return [this.kind.toLocaleLowerCase(), this.identifier || this.name].filter(Boolean).join(' ')
+			return [this.kind.toLocaleLowerCase(), this.identifier || this.name]
+				.filter(Boolean)
+				.join(' ')
 		},
 	},
 

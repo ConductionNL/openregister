@@ -37,7 +37,10 @@ const RIGHTS = `${API}/settings/action-rights`
 const RIGHT = 'flow.update'
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -50,7 +53,7 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 
 test.describe.configure({ mode: 'serial' })
 
-test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who may run somebody else\'s flow', () => {
+test.describe("flow-runs-honour-their-declaration + flow-invitation-path: who may run somebody else's flow", () => {
 	let admin: APIRequestContext
 	let owner: APIRequestContext
 	let other: APIRequestContext
@@ -60,8 +63,12 @@ test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who ma
 
 	/** Set the groups that hold `flow.update`. */
 	async function grantRightTo(groups: string[]): Promise<void> {
-		const res = await admin.put(RIGHTS, { data: { groups: { [RIGHT]: groups } } })
-		expect(res.status(), `setting ${RIGHT} failed: ${await res.text()}`).toBe(200)
+		const res = await admin.put(RIGHTS, {
+			data: { groups: { [RIGHT]: groups } },
+		})
+		expect(res.status(), `setting ${RIGHT} failed: ${await res.text()}`).toBe(
+			200,
+		)
 	}
 
 	/** Run the flow as one user. */
@@ -74,15 +81,25 @@ test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who ma
 		owner = await contextFor(OWNER, PASS)
 		other = await contextFor(OTHER, PASS)
 
-		for (const [ctx, uid] of [[owner, OWNER], [other, OTHER]] as const) {
+		for (const [ctx, uid] of [
+			[owner, OWNER],
+			[other, OTHER],
+		] as const) {
 			const res = await ctx.get(`${API}/flows`)
-			expect(res.status(), `seeded account '${uid}' cannot authenticate; did seed.sh run?`).toBeLessThan(400)
+			expect(
+				res.status(),
+				`seeded account '${uid}' cannot authenticate; did seed.sh run?`,
+			).toBeLessThan(400)
 		}
 
 		const rights = await admin.get(RIGHTS)
 		expect(rights.status(), await rights.text()).toBe(200)
-		const entry = ((await rights.json()).actions as Array<{ action: string, groups: string[] }>)
-			.find((a) => a.action === RIGHT)
+		const entry = (
+			(await rights.json()).actions as Array<{
+				action: string
+				groups: string[]
+			}>
+		).find((a) => a.action === RIGHT)
 		expect(entry, `${RIGHT} is not in the action-rights catalogue`).toBeTruthy()
 		rightBefore = entry!.groups
 
@@ -92,7 +109,16 @@ test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who ma
 				description: 'Created by flow-run-refusal.spec.ts',
 				trigger: 'manual',
 				enabled: true,
-				nodes: [{ id: `end-${RUN}`, type: 'openregister.end', x: 120, y: 120, start: true, config: { message: 'done' } }],
+				nodes: [
+					{
+						id: `end-${RUN}`,
+						type: 'openregister.end',
+						x: 120,
+						y: 120,
+						start: true,
+						config: { message: 'done' },
+					},
+				],
 				edges: [],
 			},
 		})
@@ -112,7 +138,10 @@ test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who ma
 	})
 
 	/** Replace who the flow is shared with, as one user. */
-	async function shareAs(ctx: APIRequestContext, sharedWith: Array<{ type: string, id: string, permission: string }>) {
+	async function shareAs(
+		ctx: APIRequestContext,
+		sharedWith: Array<{ type: string; id: string; permission: string }>,
+	) {
 		return ctx.put(`${API}/flows/${flowId}/shares`, { data: { sharedWith } })
 	}
 
@@ -127,20 +156,26 @@ test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who ma
 		expect([403, 404], await refused.text()).toContain(refused.status())
 		if (refused.status() === 403) {
 			const body = await refused.json()
-			expect(String(body.detail ?? body.error ?? body.message ?? '')).toContain('not shared with you to run')
+			expect(
+				String(body.detail ?? body.error ?? body.message ?? ''),
+			).toContain('not shared with you to run')
 		}
 
 		const adminRun = await run(admin)
 		expect(adminRun.status(), await adminRun.text()).toBe(201)
 	})
 
-	test('the colleague may not retry the owner\'s run either', async () => {
-		const retried = await other.post(`${API}/flow-runs/${ownersRun}/retry`, { data: {} })
+	test("the colleague may not retry the owner's run either", async () => {
+		const retried = await other.post(`${API}/flow-runs/${ownersRun}/retry`, {
+			data: {},
+		})
 		expect([403, 404], await retried.text()).toContain(retried.status())
 	})
 
 	test('the colleague may not invite themselves', async () => {
-		const invited = await shareAs(other, [{ type: 'user', id: OTHER, permission: 'run' }])
+		const invited = await shareAs(other, [
+			{ type: 'user', id: OTHER, permission: 'run' },
+		])
 		expect([403, 404], await invited.text()).toContain(invited.status())
 
 		const list = await owner.get(`${API}/flows/${flowId}/shares`)
@@ -149,7 +184,9 @@ test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who ma
 	})
 
 	test('invited by the owner, the colleague runs it; withdrawn, refused again', async () => {
-		const invited = await shareAs(owner, [{ type: 'user', id: OTHER, permission: 'run' }])
+		const invited = await shareAs(owner, [
+			{ type: 'user', id: OTHER, permission: 'run' },
+		])
 		expect(invited.status(), await invited.text()).toBe(200)
 
 		const allowed = await run(other)
@@ -163,12 +200,16 @@ test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who ma
 	})
 
 	test('an invitation to a group admits its member; a read share does not', async () => {
-		const read = await shareAs(owner, [{ type: 'group', id: GRANTEES, permission: 'read' }])
+		const read = await shareAs(owner, [
+			{ type: 'group', id: GRANTEES, permission: 'read' },
+		])
 		expect(read.status(), await read.text()).toBe(200)
 		const readOnly = await run(other)
 		expect(readOnly.status(), await readOnly.text()).toBe(403)
 
-		const invited = await shareAs(owner, [{ type: 'group', id: GRANTEES, permission: 'run' }])
+		const invited = await shareAs(owner, [
+			{ type: 'group', id: GRANTEES, permission: 'run' },
+		])
 		expect(invited.status(), await invited.text()).toBe(200)
 		const allowed = await run(other)
 		expect(allowed.status(), await allowed.text()).toBe(201)

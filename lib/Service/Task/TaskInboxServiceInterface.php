@@ -77,5 +77,6 @@ interface TaskInboxServiceInterface extends TaskRowSourceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-each-task-row-says-which-verbs-the-caller-may-run-on-it
 	 */
+	#[\Override]
 	public function enrich(TaskInterface $task, ?string $caller = null): array;
 }//end interface

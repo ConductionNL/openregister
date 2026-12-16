@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Share\IManager;
@@ -40,7 +40,7 @@ use Throwable;
  * gate first. A new caller that skips its own guard hands every share on a
  * record to whoever asks.
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class ObjectShareReader {
 
@@ -61,13 +61,13 @@ class ObjectShareReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param FolderManagementHandler $folders      Resolves an object's NC folder, creating it when missing.
+	 * @param ObjectFolderLookupInterface $folders      Resolves an object's NC folder, creating it when missing.
 	 * @param IManager                $shareManager Core share manager.
 	 * @param LoggerInterface         $logger       Where an unresolvable folder is noted.
 	 * @param IRootFolder|null        $rootFolder   Looks a folder up by id without creating anything.
 	 */
 	public function __construct(
-		private readonly FolderManagementHandler $folders,
+		private readonly ObjectFolderLookupInterface $folders,
 		private readonly IManager $shareManager,
 		private readonly LoggerInterface $logger,
 		private readonly ?IRootFolder $rootFolder = null,
@@ -88,7 +88,7 @@ class ObjectShareReader {
 	 *
 	 * @return array<string, array{type: string, share: IShare}> The shares with their type label.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function sharesOn(ObjectEntity $object, array $sharers): array {
 		$folder = $this->resolveFolder(object: $object);
@@ -116,7 +116,7 @@ class ObjectShareReader {
 	 *
 	 * @throws RuntimeException When the folder, its owner or a share type cannot be read.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function completeSharesOn(ObjectEntity $object, array $sharers): array {
 		$folder = $this->existingFolder(object: $object);

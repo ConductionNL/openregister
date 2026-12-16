@@ -20,8 +20,8 @@
 
 namespace OCA\OpenRegister\Service\Settings;
 
-use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
-use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\FacetResultCacheClearerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCacheHandlerInterface;
 
 /**
  * The two schema-level caches the cache settings clear: the schema cache and
@@ -33,14 +33,14 @@ final class SchemaCacheClearers {
 	/**
 	 * Bundle the clearers.
 	 *
-	 * @param SchemaCacheHandler      $schemaCache  Schema cache handler.
-	 * @param FacetResultCacheClearer $facetResults Clears the facet result caches.
+	 * @param SchemaCacheHandlerInterface      $schemaCache  Schema cache handler.
+	 * @param FacetResultCacheClearerInterface $facetResults Clears the facet result caches.
 	 *
 	 * @spec openspec/specs/settings-management/spec.md#requirement-the-capability-must-orchestrate-cache-statistics-clearing-and-warmup
 	 */
 	public function __construct(
-		public readonly SchemaCacheHandler $schemaCache,
-		public readonly FacetResultCacheClearer $facetResults,
+		public readonly SchemaCacheHandlerInterface $schemaCache,
+		public readonly FacetResultCacheClearerInterface $facetResults,
 	) {
 	}//end __construct()
 }//end class

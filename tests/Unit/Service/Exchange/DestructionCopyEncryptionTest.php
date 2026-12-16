@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
  * @uses \OCA\OpenRegister\Service\Exchange\ExportKeySealer
  * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class DestructionCopyEncryptionTest extends TestCase {
 

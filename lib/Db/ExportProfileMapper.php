@@ -60,6 +60,7 @@ class ExportProfileMapper extends QBMapper implements ExportProfileMapperInterfa
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ExportProfile {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -89,6 +90,7 @@ class ExportProfileMapper extends QBMapper implements ExportProfileMapperInterfa
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function findByOwner(string $owner): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'owner', value: $owner));
 		$qb->orderBy('id', 'ASC');
@@ -103,6 +105,7 @@ class ExportProfileMapper extends QBMapper implements ExportProfileMapperInterfa
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function findAll(): array {
 		return $this->findEntities(query: $this->selectAllById());
 	}//end findAll()

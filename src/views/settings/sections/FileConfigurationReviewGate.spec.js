@@ -20,11 +20,18 @@ jest.mock('vue-material-design-icons/Information.vue', () => ({}))
 jest.mock('vue-material-design-icons/Key.vue', () => ({}))
 jest.mock('vue-material-design-icons/Magnify.vue', () => ({}))
 jest.mock('vue-material-design-icons/Refresh.vue', () => ({}))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('../../../components/shared/SettingsCard.vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `[${text}]` }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `[${text}]`,
+}))
 
 const { methods } = FileConfiguration
 
@@ -74,7 +81,9 @@ describe('FileConfiguration review gate setting', () => {
 	})
 
 	it('reads a gate that was never set as off once loaded', async () => {
-		const vm = section(storeWith({ anonymisation: { confidenceThreshold: 0.5 } }))
+		const vm = section(
+			storeWith({ anonymisation: { confidenceThreshold: 0.5 } }),
+		)
 
 		await vm.loadSettings()
 
@@ -113,14 +122,22 @@ describe('FileConfiguration review gate setting', () => {
 
 		await vm.saveSettings()
 
-		expect(store.saveFileSettings.mock.calls[0][0]).not.toHaveProperty('anonymisation')
+		expect(store.saveFileSettings.mock.calls[0][0]).not.toHaveProperty(
+			'anonymisation',
+		)
 	})
 
 	it('labels the switch and warns about unattended pipelines', () => {
-		const template = FileConfiguration.template
-			?? require('fs').readFileSync(require('path').join(__dirname, 'FileConfiguration.vue'), 'utf8')
+		const template =
+			FileConfiguration.template
+			?? require('fs').readFileSync(
+				require('path').join(__dirname, 'FileConfiguration.vue'),
+				'utf8',
+			)
 
 		expect(template).toContain('data-testid="require-review-switch"')
-		expect(template).toContain('Unattended pipelines, such as the Woo pipeline of OpenCatalogi')
+		expect(template).toContain(
+			'Unattended pipelines, such as the Woo pipeline of OpenCatalogi',
+		)
 	})
 })

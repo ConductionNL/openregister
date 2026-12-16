@@ -34,17 +34,21 @@ jest.mock('@nextcloud/axios', () => ({
 	default: { get: jest.fn() },
 }))
 jest.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params = {}) => path.replace(/{(\w+)}/g, (m, key) => params[key]),
+	generateUrl: (path, params = {}) =>
+		path.replace(/{(\w+)}/g, (m, key) => params[key]),
 }))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, key) => vars[key] ?? m),
-	translatePlural: (app, one, many, count) => (count === 1 ? one : many).replace('%n', count),
+	translate: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, key) => vars[key] ?? m),
+	translatePlural: (app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', count),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	NcButton: {
 		name: 'NcButton',
 		emits: ['click'],
-		template: '<button type="button" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+		template:
+			'<button type="button" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
 	},
 }))
 
@@ -77,12 +81,30 @@ jest.mock('./components/EntitiesTab.vue', () => ({
 	render: () => null,
 }))
 
-jest.mock('vue-material-design-icons/ChevronDown.vue', () => ({ name: 'ChevronDown', render: () => null }))
-jest.mock('vue-material-design-icons/ChevronUp.vue', () => ({ name: 'ChevronUp', render: () => null }))
-jest.mock('vue-material-design-icons/Check.vue', () => ({ name: 'Check', render: () => null }))
-jest.mock('vue-material-design-icons/Close.vue', () => ({ name: 'Close', render: () => null }))
-jest.mock('vue-material-design-icons/LinkVariant.vue', () => ({ name: 'LinkVariant', render: () => null }))
-jest.mock('vue-material-design-icons/TextSearch.vue', () => ({ name: 'TextSearch', render: () => null }))
+jest.mock('vue-material-design-icons/ChevronDown.vue', () => ({
+	name: 'ChevronDown',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/ChevronUp.vue', () => ({
+	name: 'ChevronUp',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Check.vue', () => ({
+	name: 'Check',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/Close.vue', () => ({
+	name: 'Close',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/LinkVariant.vue', () => ({
+	name: 'LinkVariant',
+	render: () => null,
+}))
+jest.mock('vue-material-design-icons/TextSearch.vue', () => ({
+	name: 'TextSearch',
+	render: () => null,
+}))
 
 const KEY = 'openregister-mail-sidebar-collapsed'
 
@@ -110,9 +132,13 @@ beforeEach(() => {
 describe('MailSidebar', () => {
 	it('shows a caption head and the subject of the open mail', async () => {
 		const wrapper = await mountSidebar()
-		expect(axios.get).toHaveBeenCalledWith('/apps/mail/api/messages/42', { timeout: 10000 })
+		expect(axios.get).toHaveBeenCalledWith('/apps/mail/api/messages/42', {
+			timeout: 10000,
+		})
 		expect(wrapper.find('.or-mail-panel__caption').text()).toBe('Connections')
-		expect(wrapper.find('.or-mail-panel__subject').text()).toBe('Street light on Lindelaan')
+		expect(wrapper.find('.or-mail-panel__subject').text()).toBe(
+			'Street light on Lindelaan',
+		)
 	})
 
 	it('leaves the subject out when Mail does not answer', async () => {
@@ -131,7 +157,9 @@ describe('MailSidebar', () => {
 		axios.get.mockResolvedValue({ data: { subject: 'Planning' } })
 		mockObserved.messageId.value = 43
 		await flushPromises()
-		expect(axios.get).toHaveBeenLastCalledWith('/apps/mail/api/messages/43', { timeout: 10000 })
+		expect(axios.get).toHaveBeenLastCalledWith('/apps/mail/api/messages/43', {
+			timeout: 10000,
+		})
 		expect(wrapper.find('.or-mail-panel__subject').text()).toBe('Planning')
 	})
 
@@ -145,8 +173,12 @@ describe('MailSidebar', () => {
 	})
 
 	it('marks the panel idle only while no email is open', async () => {
-		expect((await mountSidebar()).classes()).not.toContain('or-mail-sidebar-root--idle')
-		expect((await mountSidebar(null)).classes()).toContain('or-mail-sidebar-root--idle')
+		expect((await mountSidebar()).classes()).not.toContain(
+			'or-mail-sidebar-root--idle',
+		)
+		expect((await mountSidebar(null)).classes()).toContain(
+			'or-mail-sidebar-root--idle',
+		)
 	})
 
 	it('folds out what was found in the mail, and folds it in for the next mail', async () => {
@@ -179,18 +211,28 @@ describe('MailSidebar', () => {
 		localStorage.setItem(KEY, 'true')
 		const wrapper = await mountSidebar()
 		expect(wrapper.find('aside.or-mail-sidebar').exists()).toBe(false)
-		expect(wrapper.find('.or-mail-connections-button').attributes('aria-pressed')).toBe('false')
+		expect(
+			wrapper.find('.or-mail-connections-button').attributes('aria-pressed'),
+		).toBe('false')
 	})
 
 	it('counts the connections on the button, and forgets the count for the next mail', async () => {
 		const wrapper = await mountSidebar()
-		expect(wrapper.find('.or-mail-connections-button__count').exists()).toBe(false)
+		expect(wrapper.find('.or-mail-connections-button__count').exists()).toBe(
+			false,
+		)
 		await wrapper.findComponent({ name: 'ObjectsTab' }).vm.$emit('count', 2)
 		expect(wrapper.find('.or-mail-connections-button__count').text()).toBe('2')
-		expect(wrapper.find('.or-mail-connections-button__count').attributes('aria-label')).toBe('2 connections')
+		expect(
+			wrapper
+				.find('.or-mail-connections-button__count')
+				.attributes('aria-label'),
+		).toBe('2 connections')
 		mockObserved.messageId.value = 43
 		await flushPromises()
-		expect(wrapper.find('.or-mail-connections-button__count').exists()).toBe(false)
+		expect(wrapper.find('.or-mail-connections-button__count').exists()).toBe(
+			false,
+		)
 	})
 
 	it('says what was connected, with Undo that takes it back', async () => {
@@ -199,7 +241,9 @@ describe('MailSidebar', () => {
 			schema: { title: 'Case' },
 			object: { id: 'u-1', identifier: '2026-4833' },
 		})
-		expect(wrapper.find('.or-mail-panel__connected').text()).toContain('Connected to case #2026-4833')
+		expect(wrapper.find('.or-mail-panel__connected').text()).toContain(
+			'Connected to case #2026-4833',
+		)
 		await wrapper.find('.or-mail-panel__undo').trigger('click')
 		await flushPromises()
 		expect(mockUnlinkNow).toHaveBeenCalledWith('u-1')
@@ -209,8 +253,13 @@ describe('MailSidebar', () => {
 	it('keeps the line when Undo fails, and names a connection without a number plainly', async () => {
 		mockUnlinkNow.mockResolvedValueOnce(false)
 		const wrapper = await mountSidebar()
-		await wrapper.findComponent({ name: 'ActionsTab' }).vm.$emit('linked', { schema: { title: 'Case' }, object: { uuid: 'u-2' } })
-		expect(wrapper.find('.or-mail-panel__connected').text()).toContain('Connected to case')
+		await wrapper.findComponent({ name: 'ActionsTab' }).vm.$emit('linked', {
+			schema: { title: 'Case' },
+			object: { uuid: 'u-2' },
+		})
+		expect(wrapper.find('.or-mail-panel__connected').text()).toContain(
+			'Connected to case',
+		)
 		await wrapper.find('.or-mail-panel__undo').trigger('click')
 		await flushPromises()
 		expect(wrapper.find('.or-mail-panel__connected').exists()).toBe(true)
@@ -219,10 +268,14 @@ describe('MailSidebar', () => {
 	it('hands a found value to the search, and labels the attachment action by the connected kind', async () => {
 		const wrapper = await mountSidebar()
 		await wrapper.find('.or-mail-panel__found-toggle').trigger('click')
-		await wrapper.findComponent({ name: 'EntitiesTab' }).vm.$emit('search', 'Lindelaan 14')
+		await wrapper
+			.findComponent({ name: 'EntitiesTab' })
+			.vm.$emit('search', 'Lindelaan 14')
 		expect(mockSearchFor).toHaveBeenCalledWith('Lindelaan 14')
 		expect(mockAddToObject.label.value).toBe('')
-		await wrapper.findComponent({ name: 'ObjectsTab' }).vm.$emit('objects', [{ uuid: 'u-1', schema: 'Case' }])
+		await wrapper
+			.findComponent({ name: 'ObjectsTab' })
+			.vm.$emit('objects', [{ uuid: 'u-1', schema: 'Case' }])
 		expect(mockAddToObject.label.value).toBe('Add to case')
 		mockAddToObject.onAdd({ fileName: 'a.pdf' })
 		expect(mockAddAttachment).toHaveBeenCalledWith({ fileName: 'a.pdf' })

@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Notification;
 
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 
 /**
@@ -49,6 +50,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		return match ($notification->getSubject()) {
 			'security_setting_changed' => $this->securitySettingChanged(notification: $notification, l: $l),
@@ -242,7 +244,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 
 		$url = $this->urlGenerator->linkToRouteAbsolute(routeName: 'files.view.index') . '?dir=' . rawurlencode('/' . trim($folder, '/'));
 		$open = $this->primaryAction(notification: $notification, label: $l->t('Open files'));
-		$notification->addParsedAction($open->setLink(link: $url, requestType: 'GET'));
+		$notification->addParsedAction($open->setLink(link: $url, requestType: IAction::TYPE_WEB));
 
 		return $notification;
 	}//end auditExportReady()

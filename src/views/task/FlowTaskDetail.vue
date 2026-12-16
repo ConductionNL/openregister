@@ -86,7 +86,7 @@
 								<th scope="row">
 									{{ t('openregister', 'Outcome') }}
 								</th>
-								<td>{{ task.outcome }}</td>
+								<td>{{ outcomeLabel(task.outcome) }}</td>
 							</tr>
 							<tr v-if="subjectTitle">
 								<th scope="row">
@@ -106,6 +106,61 @@
 					</table>
 				</section>
 
+				<section
+					v-if="form && task.isTerminal !== true"
+					class="taskForm"
+					data-testid="task-form">
+					<h2>{{ t('openregister', 'Form') }}</h2>
+					<NcNoteCard
+						v-if="formRefusal"
+						type="error"
+						data-testid="task-form-refusal">
+						{{ formRefusal }}
+					</NcNoteCard>
+					<CnTaskFormFields
+						:form="form"
+						:values="formValues"
+						:errors="formErrors"
+						idPrefix="task-form-field"
+						@answer="onAnswer" />
+				</section>
+
+				<section
+					v-if="checklist.length > 0"
+					class="taskChecklist"
+					data-testid="task-checklist">
+					<h2>{{ t('openregister', 'Checklist') }}</h2>
+					<p
+						v-if="task.requireChecklist === true"
+						class="taskChecklistHint">
+						{{
+							t(
+								'openregister',
+								'Check every item before you complete the task.',
+							)
+						}}
+					</p>
+					<NcCheckboxRadioSwitch
+						v-for="item in checklist"
+						:key="item.id"
+						:modelValue="item.checked === true"
+						:disabled="acting || !canComplete"
+						data-testid="task-checklist-item"
+						:data-item-id="item.id"
+						@update:modelValue="(checked) => checkItem(item, checked)">
+						{{ item.label || item.id }}
+					</NcCheckboxRadioSwitch>
+				</section>
+
+				<NcTextArea
+					v-if="canComplete"
+					class="taskComment"
+					data-testid="task-comment"
+					:label="t('openregister', 'Comment')"
+					:helperText="commentHint"
+					:modelValue="comment"
+					@update:modelValue="(value) => (comment = value)" />
+
 				<section v-if="canClaim || canComplete" class="taskActions">
 					<NcButton
 						v-if="canClaim"
@@ -120,7 +175,7 @@
 						:key="outcomeId(outcome)"
 						variant="primary"
 						data-testid="task-complete"
-						:disabled="acting"
+						:disabled="acting || needsComment(outcome)"
 						@click="complete(outcomeId(outcome))">
 						{{ completeLabel(outcome) }}
 					</NcButton>
@@ -135,9 +190,13 @@
 						<thead>
 							<tr>
 								<th scope="col">{{ t('openregister', 'Date') }}</th>
-								<th scope="col">{{ t('openregister', 'Action') }}</th>
+								<th scope="col">
+									{{ t('openregister', 'Action') }}
+								</th>
 								<th scope="col">{{ t('openregister', 'User') }}</th>
-								<th scope="col">{{ t('openregister', 'Reason') }}</th>
+								<th scope="col">
+									{{ t('openregister', 'Reason') }}
+								</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -159,6 +218,7 @@
 </template>
 
 <script>
+import { CnTaskFormFields } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
@@ -166,10 +226,53 @@ import { generateUrl } from '@nextcloud/router'
 import {
 	NcAppContent,
 	NcButton,
+	NcCheckboxRadioSwitch,
 	NcEmptyContent,
 	NcLoadingIcon,
+	NcNoteCard,
+	NcTextArea,
 } from '@nextcloud/vue'
 import ClipboardListOutline from 'vue-material-design-icons/ClipboardListOutline.vue'
+
+/**
+ * Outcomes the server refuses without a comment (TaskInterface::REJECTING_OUTCOMES).
+ */
+const REJECTING_OUTCOMES = ['rejected', 'returned', 'declined', 'denied']
+
+/**
+ * Well-known outcome keys, in either verb form, to the word their labels are
+ * keyed on. Any other key is shown as words of its own.
+ */
+const OUTCOME_WORDS = {
+	approve: 'approve',
+	approved: 'approve',
+	reject: 'reject',
+	rejected: 'reject',
+	decline: 'reject',
+	declined: 'reject',
+	deny: 'reject',
+	denied: 'reject',
+	return: 'return',
+	returned: 'return',
+	advise: 'advise',
+	advised: 'advise',
+	complete: 'complete',
+	completed: 'complete',
+	done: 'complete',
+}
+
+/**
+ * An outcome key as words: `needs_more_info` reads "Needs more info".
+ *
+ * @param {string} key The outcome key.
+ * @return {string} The key as a sentence-case phrase.
+ */
+function humanizeOutcomeKey(key) {
+	const words = String(key ?? '')
+		.replace(/[_-]+/g, ' ')
+		.trim()
+	return words.charAt(0).toUpperCase() + words.slice(1)
+}
 
 /**
  * A URL of the flow task API.
@@ -181,15 +284,40 @@ function flowTaskUrl(path) {
 	return generateUrl(`/apps/openregister/api/v1/flow-tasks/${path}`)
 }
 
+/**
+ * The fields of an outcome object that may carry its wire value, first wins.
+ */
+const OUTCOME_ID_FIELDS = ['id', 'value', 'label']
+
+/**
+ * The wire value of one outcome entry (a string, or {id, label}).
+ *
+ * @param {object|string} outcome The outcome entry
+ * @return {string} The outcome id
+ */
+function outcomeIdOf(outcome) {
+	if (!outcome || typeof outcome !== 'object') {
+		return String(outcome ?? '')
+	}
+	const field = OUTCOME_ID_FIELDS.find(
+		(name) => outcome[name] !== undefined && outcome[name] !== null,
+	)
+	return field === undefined ? '' : String(outcome[field])
+}
+
 export default {
 	name: 'FlowTaskDetail',
 
 	components: {
 		ClipboardListOutline,
+		CnTaskFormFields,
 		NcAppContent,
 		NcButton,
+		NcCheckboxRadioSwitch,
 		NcEmptyContent,
 		NcLoadingIcon,
+		NcNoteCard,
+		NcTextArea,
 	},
 
 	data() {
@@ -199,10 +327,42 @@ export default {
 			notFound: false,
 			acting: false,
 			audit: [],
+			comment: '',
+			formValues: {},
+			formErrors: {},
+			formRefusal: '',
 		}
 	},
 
 	computed: {
+		/**
+		 * The form the task presents, as the server resolved it on this read
+		 * (null when the step declares none). Derived per read from the
+		 * pinned declaration and the live schema: a field the schema no
+		 * longer offers comes back not renderable and shows as a disabled
+		 * row saying why, never as a missing row.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
+		 * @return {object|null} The form description.
+		 */
+		form() {
+			const form = this.task?.form
+			return form && typeof form === 'object' && form.kind ? form : null
+		},
+
+		/**
+		 * The task's checklist items, beside the form and never merged into it.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-checklist-is-presented-beside-the-field-form-never-merged-into-it
+		 * @return {Array<object>} The items.
+		 */
+		checklist() {
+			const items = this.task?.checklist
+			return Array.isArray(items)
+				? items.filter((item) => item && item.id !== undefined)
+				: []
+		},
+
 		/**
 		 * The lifecycle state, in words. The six CMMN states of
 		 * flow-task-entity; an unknown value renders as itself rather than
@@ -300,51 +460,111 @@ export default {
 		},
 
 		/**
-		 * Whether claim is offered: a pooled, non-terminal row. The same
-		 * heuristic CnTasksWidget uses; the server still authorizes.
+		 * What the server says this viewer may do with the task, when it says.
+		 *
+		 * The task row carries `can`, worked out for the signed-in user. It is
+		 * the only answer that knows about a group or position assignee: the
+		 * client cannot tell that `group:vergunningen` includes the viewer.
+		 *
+		 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
+		 * @return {Array<string>|null} The verbs, or null when the row has none.
+		 */
+		allowed() {
+			return Array.isArray(this.task?.can) ? this.task.can : null
+		},
+
+		/**
+		 * Whether claim is offered: what the server allows, else a pooled,
+		 * non-terminal row (the heuristic CnTasksWidget uses).
 		 *
 		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when claim is offered.
 		 */
 		canClaim() {
-			return (
-				!!this.task && !this.task.assignee && this.task.isTerminal !== true
-			)
+			if (!this.task || this.task.isTerminal === true) {
+				return false
+			}
+			if (this.allowed !== null) {
+				return this.allowed.includes('claim')
+			}
+			return !this.task.assignee
 		},
 
 		/**
-		 * Whether complete is offered: the viewer's own open row. A watcher
-		 * fails this check and sees the task with no buttons.
+		 * Whether complete is offered: what the server allows, else the
+		 * viewer's own open row. A watcher fails this check and sees the task
+		 * with no buttons.
 		 *
 		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
 		 * @return {boolean} True when complete is offered.
 		 */
 		canComplete() {
+			if (!this.task || this.task.isTerminal === true) {
+				return false
+			}
+			// A member of the group or position the task is assigned to may
+			// answer it; only the server can tell (flow-typed-principals).
+			if (this.allowed !== null) {
+				return this.allowed.includes('complete')
+			}
+			return this.assignedToViewer
+		},
+
+		/**
+		 * Whether the task is assigned to the signed-in user by uid.
+		 *
+		 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-task-surfaces-speak-the-task-vocabulary
+		 * @return {boolean} True when the viewer is the assignee.
+		 */
+		assignedToViewer() {
 			const uid = getCurrentUser()?.uid || ''
-			return (
-				uid !== ''
-				&& !!this.task
-				&& this.task.assignee === uid
-				&& this.task.isTerminal !== true
-			)
+			return uid !== '' && this.task?.assignee === uid
 		},
 
 		/**
 		 * The outcomes to offer on complete: the row's declared list, else
 		 * one entry for the server's default outcome.
 		 *
-		 * @spec exclude UI plumbing — mirrors CnTasksWidget's outcome fallback
+		 * A flow step stores the outcomes it offers in the task's metadata,
+		 * which is also the list the server checks a completion against.
+		 * Reading only a top-level `outcomes` offered "Complete" alone, and
+		 * the server refused that answer as not one the task offers.
+		 *
+		 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-a-downstream-switch-branches-on-the-outcome
 		 * @return {Array<object|string>} The outcome entries.
 		 */
 		completeOutcomes() {
 			if (this.canComplete === false) {
 				return []
 			}
-			const outcomes = this.task?.outcomes
-			if (Array.isArray(outcomes) && outcomes.length > 0) {
-				return outcomes
+			for (const outcomes of [
+				this.task?.outcomes,
+				this.task?.metadata?.outcomes,
+			]) {
+				if (Array.isArray(outcomes) && outcomes.length > 0) {
+					return outcomes
+				}
 			}
 			return ['done']
+		},
+
+		/**
+		 * The hint under the comment field, shown while a rejecting outcome
+		 * is on offer: the server refuses one without a comment.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+		 * @return {string} The hint, or ''.
+		 */
+		commentHint() {
+			const rejecting = this.completeOutcomes.some((outcome) =>
+				this.isRejecting(outcome),
+			)
+			return rejecting
+				? this.t(
+						'openregister',
+						'A comment is required to reject or return the task.',
+					)
+				: ''
 		},
 	},
 
@@ -356,6 +576,8 @@ export default {
 		 * @spec exclude UI plumbing — param-watch reload, no contract of its own
 		 */
 		'$route.params.uuid': function () {
+			this.comment = ''
+			this.resetForm()
 			this.load()
 		},
 	},
@@ -375,7 +597,13 @@ export default {
 		overdueLabel(task) {
 			const days = Number(task.daysOverdue)
 			if (Number.isFinite(days) && days > 0) {
-				return this.n('openregister', 'Overdue by {days} day', 'Overdue by {days} days', days, { days })
+				return this.n(
+					'openregister',
+					'Overdue by {days} day',
+					'Overdue by {days} days',
+					days,
+					{ days },
+				)
 			}
 			return this.t('openregister', 'Overdue')
 		},
@@ -398,7 +626,13 @@ export default {
 			}
 			return until === 1
 				? this.t('openregister', 'Due tomorrow')
-				: this.n('openregister', 'Due in {days} day', 'Due in {days} days', until, { days: until })
+				: this.n(
+						'openregister',
+						'Due in {days} day',
+						'Due in {days} days',
+						until,
+						{ days: until },
+					)
 		},
 
 		/**
@@ -520,7 +754,156 @@ export default {
 		 * @return {Promise<void>} Resolves when the verb settled.
 		 */
 		complete(outcome) {
-			return this.postVerb('complete', { outcome })
+			const comment = this.comment.trim()
+			const body = comment === '' ? { outcome } : { outcome, comment }
+			if (this.form && this.form.kind === 'fields') {
+				// The declared field values travel as `data`, the key the
+				// object transition endpoint uses; the server's allowlist
+				// is the only validator.
+				body.data = { ...this.formValues }
+			}
+			return this.postVerb('complete', body)
+		},
+
+		/**
+		 * Keep one typed answer and clear that field's flag.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
+		 * @param {{field: string, value: unknown}} answer The answer.
+		 * @return {void}
+		 */
+		onAnswer({ field, value }) {
+			this.formValues = { ...this.formValues, [field]: value }
+			if (this.formErrors[field]) {
+				const { [field]: _, ...rest } = this.formErrors
+				this.formErrors = rest
+			}
+		},
+
+		/**
+		 * Forget the typed answers and their flags (another task, or done).
+		 *
+		 * @spec exclude UI plumbing — resets the form state
+		 * @return {void}
+		 */
+		resetForm() {
+			this.formValues = {}
+			this.formErrors = {}
+			this.formRefusal = ''
+		},
+
+		/**
+		 * Flag the fields a refused completion named, in the server's words,
+		 * and keep what was typed: the form stays open with its values.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
+		 * @param {object} error The failure.
+		 * @return {void}
+		 */
+		flagRefusedFields(error) {
+			const data = error?.response?.data
+			const message = typeof data?.error === 'string' ? data.error : ''
+			const fields = Array.isArray(data?.fields) ? data.fields.map(String) : []
+			this.formRefusal = message
+			this.formErrors = Object.fromEntries(
+				fields.map((field) => [field, message]),
+			)
+		},
+
+		/**
+		 * Check or uncheck one checklist item through the task's own verb;
+		 * the item is task state, never a form value.
+		 *
+		 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-checklist-is-presented-beside-the-field-form-never-merged-into-it
+		 * @param {object} item The checklist item.
+		 * @param {boolean} checked The new state.
+		 * @return {Promise<void>} Resolves when the verb settled.
+		 */
+		async checkItem(item, checked) {
+			await this.actOnTask(async (uuid) => {
+				const response = await axios.patch(
+					flowTaskUrl(
+						`${uuid}/checklist/${encodeURIComponent(String(item.id))}`,
+					),
+					{ checked: checked === true },
+				)
+				if (Array.isArray(response.data?.checklist)) {
+					this.task = { ...this.task, checklist: response.data.checklist }
+				}
+			})
+		},
+
+		/**
+		 * The open task's uuid, or '' before a task is loaded.
+		 *
+		 * @spec exclude UI plumbing — the path segment of every task verb
+		 * @return {string} The uuid.
+		 */
+		taskUuid() {
+			return String(this.task?.uuid || '')
+		},
+
+		/**
+		 * Run one request against the open task. Nothing runs without a
+		 * task uuid.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+		 * @param {function(string): Promise<void>} send Sends the request; receives the task uuid.
+		 * @param {(function(Error): void)|null} onRefused Called with the error after the refusal is shown.
+		 * @return {Promise<boolean>} False when there was no task to act on.
+		 */
+		async actOnTask(send, onRefused = null) {
+			const uuid = this.taskUuid()
+			if (uuid === '') {
+				return false
+			}
+			await this.whileActing(() => send(uuid), onRefused)
+			return true
+		},
+
+		/**
+		 * Run one request while the buttons wait, and show a refusal in the
+		 * server's own words.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
+		 * @param {function(): Promise<void>} run Sends the request.
+		 * @param {(function(Error): void)|null} onRefused Called with the error after the refusal is shown.
+		 * @return {Promise<void>} Resolves when the request settled.
+		 */
+		async whileActing(run, onRefused) {
+			this.acting = true
+			try {
+				await run()
+			} catch (error) {
+				this.showRefusal(error)
+				onRefused?.(error)
+			} finally {
+				this.acting = false
+			}
+		},
+
+		/**
+		 * Whether an outcome entry rejects or returns the task.
+		 *
+		 * @spec exclude UI plumbing — mirrors TaskState::isRejectingOutcome
+		 * @param {object|string} outcome The outcome entry.
+		 * @return {boolean} True for a rejecting outcome.
+		 */
+		isRejecting(outcome) {
+			return REJECTING_OUTCOMES.includes(
+				this.outcomeId(outcome).trim().toLowerCase(),
+			)
+		},
+
+		/**
+		 * Whether an outcome waits for a comment before it can be sent.
+		 *
+		 * @spec exclude UI plumbing — keeps a refused completion from being sent
+		 * @param {object|string} outcome The outcome entry.
+		 * @return {boolean} True while the comment is empty for a rejecting outcome.
+		 */
+		needsComment(outcome) {
+			return this.isRejecting(outcome) && this.comment.trim() === ''
 		},
 
 		/**
@@ -534,17 +917,17 @@ export default {
 		 * @return {Promise<void>} Resolves when the verb settled.
 		 */
 		async postVerb(verb, body) {
-			const uuid = String(this.task?.uuid || '')
-			if (uuid === '') {
-				return
-			}
-			this.acting = true
-			try {
-				await axios.post(flowTaskUrl(`${uuid}/${verb}`), body)
-			} catch (error) {
-				this.showRefusal(error)
-			} finally {
-				this.acting = false
+			const completing = verb === 'complete'
+			const acted = await this.actOnTask(
+				async (uuid) => {
+					await axios.post(flowTaskUrl(`${uuid}/${verb}`), body)
+					if (completing) {
+						this.resetForm()
+					}
+				},
+				completing ? (error) => this.flagRefusedFields(error) : null,
+			)
+			if (acted) {
 				await this.load()
 			}
 		},
@@ -557,29 +940,56 @@ export default {
 		 * @return {string} The outcome id.
 		 */
 		outcomeId(outcome) {
-			if (outcome && typeof outcome === 'object') {
-				return String(outcome.id ?? outcome.value ?? outcome.label ?? '')
-			}
-			return String(outcome ?? '')
+			return outcomeIdOf(outcome)
 		},
 
 		/**
-		 * The button label for one complete entry.
+		 * The button label for one complete entry: its declared label, else
+		 * the translated action of a well-known key, else the key as words.
 		 *
 		 * @spec exclude UI wording — labels the complete button per outcome
 		 * @param {object|string} outcome The outcome entry.
 		 * @return {string} The label.
 		 */
 		completeLabel(outcome) {
-			const id = this.outcomeId(outcome)
-			if (id === 'done') {
-				return this.t('openregister', 'Complete')
+			if (outcome && typeof outcome === 'object' && outcome.label) {
+				return this.t('openregister', 'Complete: {outcome}', {
+					outcome: String(outcome.label),
+				})
 			}
-			const label =
-				outcome && typeof outcome === 'object' && outcome.label
-					? String(outcome.label)
-					: id
-			return this.t('openregister', 'Complete: {outcome}', { outcome: label })
+			const id = this.outcomeId(outcome)
+			const actions = {
+				approve: this.t('openregister', 'Approve'),
+				reject: this.t('openregister', 'Reject'),
+				return: this.t('openregister', 'Send back'),
+				advise: this.t('openregister', 'Give advice'),
+				complete: this.t('openregister', 'Complete'),
+			}
+			return (
+				actions[OUTCOME_WORDS[id]]
+				?? this.t('openregister', 'Complete: {outcome}', {
+					outcome: humanizeOutcomeKey(id),
+				})
+			)
+		},
+
+		/**
+		 * A recorded outcome in words: the translated result of a well-known
+		 * key, else the key as words.
+		 *
+		 * @spec exclude UI wording — labels the stored outcome of a task
+		 * @param {string} outcome The outcome key.
+		 * @return {string} The label.
+		 */
+		outcomeLabel(outcome) {
+			const results = {
+				approve: this.t('openregister', 'Approved'),
+				reject: this.t('openregister', 'Rejected'),
+				return: this.t('openregister', 'Returned'),
+				advise: this.t('openregister', 'Advised'),
+				complete: this.t('openregister', 'Completed'),
+			}
+			return results[OUTCOME_WORDS[outcome]] ?? humanizeOutcomeKey(outcome)
 		},
 
 		/**
@@ -673,6 +1083,19 @@ export default {
 
 .taskAuditTable th {
 	font-weight: 600;
+}
+
+.taskComment {
+	margin-top: 24px;
+}
+
+.taskForm,
+.taskChecklist {
+	margin-top: 24px;
+}
+
+.taskChecklistHint {
+	color: var(--color-text-maxcontrast);
 }
 
 .taskActions {

@@ -32,6 +32,8 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
@@ -107,7 +109,8 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 * Sets retention period and self-clearing flag if provided.
 	 *
 	 * @param SearchTrailMapperInterface $searchTrailMapper Mapper for search trail database operations
-	 * @param RegisterSchemaMappers $mappers The register and schema mappers.
+	 * @param RegisterMapperInterface $registerMapper Names the registers of the trails.
+	 * @param SchemaMapperInterface $schemaMapper Names the schemas of the trails.
 	 * @param int|null $retentionDays Optional retention period in days (default: 365)
 	 * @param bool|null $selfClearing Optional flag to enable/disable self-clearing
 	 *                                (default: false, use cron jobs instead)
@@ -116,14 +119,15 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 */
 	public function __construct(
 		private readonly SearchTrailMapperInterface $searchTrailMapper,
-		RegisterSchemaMappers $mappers,
+		RegisterMapperInterface $registerMapper,
+		SchemaMapperInterface $schemaMapper,
 		?int $retentionDays = null,
 		?bool $selfClearing = null,
 	) {
 		$this->retentionDays = $retentionDays ?? $this->retentionDays;
 		$this->selfClearingEnabled = $selfClearing ?? $this->selfClearingEnabled;
 		$this->queryConfig = new SearchTrailQueryConfig();
-		$this->nameEnricher = new SearchTrailNameEnricher(registerMapper: $mappers->registerMapper, schemaMapper: $mappers->schemaMapper);
+		$this->nameEnricher = new SearchTrailNameEnricher(registerMapper: $registerMapper, schemaMapper: $schemaMapper);
 		$this->statistics = new SearchTrailStatistics();
 		$this->activityInsights = new SearchTrailActivityInsights();
 		$this->userAgentParser = new SearchTrailUserAgentParser();
@@ -141,6 +145,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 	 */
+	#[\Override]
 	public function createSearchTrail(array $query, SearchMeasurement $measured): SearchTrail {
 		try {
 			// Mapper handles filtering of system parameters (starting with _).
@@ -231,6 +236,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-saved-searches-and-search-trails
 	 */
+	#[\Override]
 	public function getSearchTrails(array $config = []): array {
 		$query = $this->queryConfig->process(config: $config);
 		$enrichedTrails = $this->nameEnricher->enrich(trails: $this->findTrails(query: $query));
@@ -257,6 +263,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 *
 	 * @spec exclude Thin find-by-id then name-enrich of a single trail; no analytics or orchestration.
 	 */
+	#[\Override]
 	public function getSearchTrail(int $id): SearchTrail {
 		$trail = $this->searchTrailMapper->find($id);
 
@@ -276,6 +283,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getSearchStatistics(?DateTime $from = null, ?DateTime $to = null): array {
 		$mapper = $this->searchTrailMapper;
 		$stats = $this->statistics->withOutcomeRates(stats: $mapper->getSearchStatistics(from: $from, to: $to));
@@ -297,6 +305,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getPopularSearchTerms(SearchPeriod $period=new SearchPeriod(), int $limit=10): array {
 		$terms = $this->searchTrailMapper->getPopularSearchTerms(limit: $limit, from: $period->from, to: $period->to);
 
@@ -313,6 +322,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getSearchActivity(SearchPeriod $period=new SearchPeriod(), string $interval='day'): array {
 		$activity = $this->searchTrailMapper->getSearchActivityByTime(interval: $interval, from: $period->from, to: $period->to);
 
@@ -334,6 +344,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getRegisterSchemaStatistics(?DateTime $from = null, ?DateTime $to = null): array {
 		$stats = $this->searchTrailMapper->getSearchStatisticsByRegisterSchema(from: $from, to: $to);
 
@@ -350,6 +361,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getUserAgentStatistics(SearchPeriod $period=new SearchPeriod(), int $limit=10): array {
 		$stats = $this->searchTrailMapper->getUserAgentStatistics(limit: $limit, from: $period->from, to: $period->to);
 		$enhancedStats = $this->userAgentParser->withBrowserInfo(stats: $stats);
@@ -381,6 +393,7 @@ class SearchTrailService implements SearchTrailServiceInterface, SearchTrailReco
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) SearchTrailServiceInterface declares the cut-off;
 	 *     expiry is per row, so it is not read.
 	 */
+	#[\Override]
 	public function cleanupSearchTrails(?DateTime $_before = null): array {
 		return $this->clearExpiredLogs(
 			messages: [

@@ -68,6 +68,7 @@ class UnversionedPathDeprecationMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		$path = $this->request->getPathInfo();
 		if (is_string($path) === false || $path === '') {

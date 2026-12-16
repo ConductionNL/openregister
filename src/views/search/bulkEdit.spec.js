@@ -7,7 +7,12 @@
  */
 import fs from 'fs'
 import path from 'path'
-import { bulkEditConfig, bulkEditFields, bulkJobsHref, bulkListQuery } from './bulkEdit.js'
+import {
+	bulkEditConfig,
+	bulkEditFields,
+	bulkJobsHref,
+	bulkListQuery,
+} from './bulkEdit.js'
 
 const schema = {
 	properties: {
@@ -28,7 +33,13 @@ const schema = {
 
 describe('bulkEditFields', () => {
 	it('offers the plain, writable values in form order and nothing per row', () => {
-		expect(bulkEditFields(schema)).toEqual(['title', 'prioriteit', 'amount', 'notes', 'active'])
+		expect(bulkEditFields(schema)).toEqual([
+			'title',
+			'prioriteit',
+			'amount',
+			'notes',
+			'active',
+		])
 	})
 
 	it('offers nothing for a schema without properties', () => {
@@ -39,24 +50,41 @@ describe('bulkEditFields', () => {
 
 describe('bulkEditConfig', () => {
 	it('is the fields once one register and schema are listed', () => {
-		expect(bulkEditConfig(schema, true)).toEqual({ fields: ['title', 'prioriteit', 'amount', 'notes', 'active'] })
+		expect(bulkEditConfig(schema, true)).toEqual({
+			fields: ['title', 'prioriteit', 'amount', 'notes', 'active'],
+		})
 	})
 
 	it('is off before a schema is chosen, or when nothing can be set', () => {
 		expect(bulkEditConfig(schema, false)).toBeNull()
-		expect(bulkEditConfig({ properties: { tags: { type: 'array' } } }, true)).toBeNull()
+		expect(
+			bulkEditConfig({ properties: { tags: { type: 'array' } } }, true),
+		).toBeNull()
 	})
 })
 
 describe('bulkListQuery', () => {
 	it('is the search with empty values dropped, without register and schema', () => {
-		expect(bulkListQuery({ register: 5, schema: 12, _search: 'appel', _order: { title: 'asc' }, _watching: null, _page: 3 }))
-			.toEqual({ _search: 'appel', _order: { title: 'asc' }, _page: 3 })
+		expect(
+			bulkListQuery({
+				register: 5,
+				schema: 12,
+				_search: 'appel',
+				_order: { title: 'asc' },
+				_watching: null,
+				_page: 3,
+			}),
+		).toEqual({ _search: 'appel', _order: { title: 'asc' }, _page: 3 })
 	})
 
 	it('flattens the filters into one key per field, as the search store sends them', () => {
-		expect(bulkListQuery({ register: 5, schema: 12, filters: { prioriteit: ['hoog'], status: [], kleur: 'rood' } }))
-			.toEqual({ prioriteit: ['hoog'], kleur: 'rood' })
+		expect(
+			bulkListQuery({
+				register: 5,
+				schema: 12,
+				filters: { prioriteit: ['hoog'], status: [], kleur: 'rood' },
+			}),
+		).toEqual({ prioriteit: ['hoog'], kleur: 'rood' })
 		expect(bulkListQuery({ register: 5, schema: 12, filters: [] })).toEqual({})
 	})
 
@@ -68,25 +96,43 @@ describe('bulkListQuery', () => {
 
 describe('bulkJobsHref', () => {
 	it('is the Operations page the router knows', () => {
-		const router = { resolve: jest.fn(() => ({ matched: [{}], href: '/index.php/apps/openregister/operations' })) }
+		const router = {
+			resolve: jest.fn(() => ({
+				matched: [{}],
+				href: '/index.php/apps/openregister/operations',
+			})),
+		}
 		expect(bulkJobsHref(router)).toBe('/index.php/apps/openregister/operations')
 		expect(router.resolve).toHaveBeenCalledWith({ name: 'operationsConsole' })
 	})
 
 	it('is empty when the router has no such page, refuses the name, or is absent', () => {
-		expect(bulkJobsHref({ resolve: () => ({ matched: [], href: '/operations' }) })).toBe('')
-		expect(bulkJobsHref({ resolve: () => { throw new Error('No match') } })).toBe('')
+		expect(
+			bulkJobsHref({ resolve: () => ({ matched: [], href: '/operations' }) }),
+		).toBe('')
+		expect(
+			bulkJobsHref({
+				resolve: () => {
+					throw new Error('No match')
+				},
+			}),
+		).toBe('')
 		expect(bulkJobsHref(null)).toBe('')
 	})
 })
 
 describe('SearchIndex passes the bulk edit to CnIndexPage', () => {
 	const source = fs.readFileSync(path.join(__dirname, 'SearchIndex.vue'), 'utf8')
-	const indexPage = source.slice(source.indexOf('<CnIndexPage'), source.indexOf('>', source.indexOf('@quickFilterChange')))
+	const indexPage = source.slice(
+		source.indexOf('<CnIndexPage'),
+		source.indexOf('>', source.indexOf('@quickFilterChange')),
+	)
 
 	it('turns on Change a field, Run a step and Select all matching', () => {
 		expect(indexPage).toContain(':bulkEdit="bulkEdit"')
-		expect(indexPage).toContain(':bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"')
+		expect(indexPage).toContain(
+			':bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"',
+		)
 		expect(indexPage).toContain(':listQuery="bulkQuery"')
 	})
 

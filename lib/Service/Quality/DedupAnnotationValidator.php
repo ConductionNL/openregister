@@ -61,6 +61,7 @@ class DedupAnnotationValidator implements DedupAnnotationValidatorInterface {
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-5
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$annotation = ($schema['x-openregister-dedup'] ?? null);
 		if ($annotation === null) {

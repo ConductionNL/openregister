@@ -34,6 +34,9 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Relation\ObjectRelationService
  * @uses \OCA\OpenRegister\Service\Relation\ObjectRelationStores
  * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
+ * @uses \OCA\OpenRegister\Db\MigrationPack
+ * @uses \OCA\OpenRegister\Db\ObjectRelation
+ * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
 class ObjectRelationServiceReadRemoveTest extends TestCase {
 

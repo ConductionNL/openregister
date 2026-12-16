@@ -100,6 +100,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function resolveAll(array $payload, array $references, mixed $register, ?string $organisation): array {
 		$referrer = new ReferringObject(payload: $payload, register: $register, organisation: $organisation);
 		return $this->resolveReferences(referrer: $referrer, references: $references)['refs'];
@@ -121,6 +122,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function resolveReferences(ReferringObject $referrer, array $references): array {
 		$refs = [];
 		$unresolved = [];

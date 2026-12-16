@@ -67,7 +67,6 @@ with the link, the act, the time and the calling address.
 - **GIVEN** a link used four times
 - **WHEN** the audit trail is read
 - **THEN** four entries name the link, the act, the time and the address
-- @e2e exclude {audit assertion, covered by unit tests}
 
 ### Requirement: A link never sees past the object's own rules (REQ-ABL-004)
 
@@ -115,3 +114,4 @@ and revoking MUST stay limited to the caller's own links.
 - GIVEN a manager who may publish view A
 - WHEN they revoke a link on view B naming view A
 - THEN the answer is 404 and the link stays live
+- @e2e exclude {crafted API request no screen can send (the dialog names the view it lists); asserted in tests/Unit/Service/Sharing/AccessLinkSubjectLinksTest.php testALinkOnAnotherSubjectStaysLive and tests/Unit/Controller/AccessLinkControllerTest.php testARevokeTheSubjectRefusesAnswers404; API checks belong in Newman}

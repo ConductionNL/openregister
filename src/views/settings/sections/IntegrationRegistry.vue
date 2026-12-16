@@ -12,7 +12,9 @@
 		<p v-if="failed" class="integration-registry__error">
 			{{ t('openregister', 'Could not load the integrations') }}
 		</p>
-		<p v-else-if="!loading && rows.length === 0" class="integration-registry__empty">
+		<p
+			v-else-if="!loading && rows.length === 0"
+			class="integration-registry__empty">
 			{{ t('openregister', 'No integrations registered yet.') }}
 		</p>
 		<table v-else-if="rows.length > 0" class="integration-registry__table">
@@ -40,13 +42,19 @@
 					<td>
 						{{ row.label }}
 						<code>{{ row.id }}</code>
-						<code v-if="row.openConnectorSource">{{ row.openConnectorSource }}</code>
+						<code v-if="row.openConnectorSource">{{
+							row.openConnectorSource
+						}}</code>
 					</td>
-					<td><code>{{ row.storage }}</code></td>
+					<td>
+						<code>{{ row.storage }}</code>
+					</td>
 					<td>
 						<template v-if="row.requiredApp">
 							<code>{{ row.requiredApp }}</code>
-							<span v-if="row.requiredAppOk === false" class="integration-registry__badge integration-registry__badge--unavailable">
+							<span
+								v-if="row.requiredAppOk === false"
+								class="integration-registry__badge integration-registry__badge--unavailable">
 								{{ t('openregister', 'Not installed') }}
 							</span>
 						</template>
@@ -55,11 +63,24 @@
 						</template>
 					</td>
 					<td>
-						<span v-if="row.status" class="integration-registry__badge" :class="statusClass(row.status)">{{ row.status }}</span>
-						<span v-if="row.authStatus" class="integration-registry__badge" :class="authClass(row.authStatus)">{{ row.authStatus }}</span>
+						<span
+							v-if="row.status"
+							class="integration-registry__badge"
+							:class="statusClass(row.status)"
+							>{{ row.status }}</span
+						>
+						<span
+							v-if="row.authStatus"
+							class="integration-registry__badge"
+							:class="authClass(row.authStatus)"
+							>{{ row.authStatus }}</span
+						>
 					</td>
 					<td class="integration-registry__actions">
-						<NcButton v-if="row.configureUrl" :href="row.configureUrl" variant="secondary">
+						<NcButton
+							v-if="row.configureUrl"
+							:href="row.configureUrl"
+							variant="secondary">
 							{{ t('openregister', 'Configure') }}
 						</NcButton>
 						<NcButton
@@ -87,7 +108,11 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
 const STATUS_CLASSES = { ok: 'ok', degraded: 'degraded', unavailable: 'unavailable' }
 
 /** The badge modifier for a provider auth status. */
-const AUTH_CLASSES = { configured: 'ok', expired: 'degraded', missing: 'unavailable' }
+const AUTH_CLASSES = {
+	configured: 'ok',
+	expired: 'degraded',
+	missing: 'unavailable',
+}
 
 /**
  * The integration registry on the Integrations tab of the admin page: every
@@ -134,7 +159,9 @@ export default {
 			this.loading = true
 			this.failed = false
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/settings/integrations'))
+				const response = await axios.get(
+					generateUrl('/apps/openregister/api/settings/integrations'),
+				)
 				const rows = response.data?.rows
 				this.rows = Array.isArray(rows) ? rows : []
 			} catch {
@@ -153,7 +180,9 @@ export default {
 		 * @return {string} The class, without a modifier for an unknown status.
 		 */
 		statusClass(status) {
-			const modifier = Object.hasOwn(STATUS_CLASSES, status) ? STATUS_CLASSES[status] : ''
+			const modifier = Object.hasOwn(STATUS_CLASSES, status)
+				? STATUS_CLASSES[status]
+				: ''
 			return modifier ? `integration-registry__badge--${modifier}` : ''
 		},
 
@@ -165,7 +194,9 @@ export default {
 		 * @return {string} The class, without a modifier for an unknown status.
 		 */
 		authClass(authStatus) {
-			const modifier = Object.hasOwn(AUTH_CLASSES, authStatus) ? AUTH_CLASSES[authStatus] : ''
+			const modifier = Object.hasOwn(AUTH_CLASSES, authStatus)
+				? AUTH_CLASSES[authStatus]
+				: ''
 			return modifier ? `integration-registry__badge--${modifier}` : ''
 		},
 	},

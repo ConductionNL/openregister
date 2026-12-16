@@ -237,7 +237,7 @@ class SurvivorshipController extends Controller {
 	 */
 	private function resolveSourcesOf(ObjectEntity $object): array {
 		return $this->sourceRecordResolver->resolveSources(
-			master: new MasterRecord(data: ($object->getObject() ?? []), uuid: (string)$object->getUuid(), register: (string)$object->getRegister()),
+			master: new MasterRecord(data: $object->getObject(), uuid: (string)$object->getUuid(), register: (string)$object->getRegister()),
 			config: $this->survivorshipConfigFor(object: $object)
 		);
 	}//end resolveSourcesOf()
@@ -250,7 +250,7 @@ class SurvivorshipController extends Controller {
 	 * @return JSONResponse The 200 response.
 	 */
 	private function savedResponse(ObjectEntity $saved): JSONResponse {
-		$result = ($saved->getObject() ?? []);
+		$result = $saved->getObject();
 		$result['id'] = $saved->getUuid();
 
 		return new JSONResponse($result);
@@ -296,7 +296,7 @@ class SurvivorshipController extends Controller {
 		$hasValue = ($this->request->getParam('clear', false) !== true)
 			&& $this->request->getParam('value', null) !== null;
 
-		$data = ($object->getObject() ?? []);
+		$data = $object->getObject();
 		$overridesField = $this->overridesFieldFor(object: $object);
 
 		$overrides = $this->overridesIn(value: ($data[$overridesField] ?? []));

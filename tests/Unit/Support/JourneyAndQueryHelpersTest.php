@@ -24,9 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 use OCA\OpenRegister\AppHost\Routes;
 use OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand;
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\JourneyRepeatingCommit;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
+use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,6 +39,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\AppHost\Routes
  * @covers \OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand
  * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class JourneyAndQueryHelpersTest extends TestCase {
 
@@ -73,9 +84,14 @@ final class JourneyAndQueryHelpersTest extends TestCase {
 	}
 
 	public function testAnyRepeatsNeedsANonBlankForEach(): void {
-		$this->assertTrue(JourneyRepeatingCommit::anyRepeats([['schema' => 'a'], ['forEach' => 'children']]));
-		$this->assertFalse(JourneyRepeatingCommit::anyRepeats([]));
-		$this->assertFalse(JourneyRepeatingCommit::anyRepeats([['forEach' => '  '], ['forEach' => ''], ['forEach' => ['children']], ['schema' => 'a']]));
+		$commit = new JourneyRepeatingCommit(
+			submits: $this->createMock(FormSubmitServiceInterface::class),
+			objects: $this->createMock(ObjectOperationsInterface::class),
+			l10n: $this->createMock(IL10N::class)
+		);
+		$this->assertTrue($commit->anyRepeats([['schema' => 'a'], ['forEach' => 'children']]));
+		$this->assertFalse($commit->anyRepeats([]));
+		$this->assertFalse($commit->anyRepeats([['forEach' => '  '], ['forEach' => ''], ['forEach' => ['children']], ['schema' => 'a']]));
 	}
 
 	public function testDeclaredQueryPassesOnlyDeclaredNonEmptyScalars(): void {

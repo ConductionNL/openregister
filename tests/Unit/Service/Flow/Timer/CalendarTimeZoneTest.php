@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
  * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CalendarTimeZoneTest extends TestCase {
 

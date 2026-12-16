@@ -53,6 +53,7 @@ final class BulkJobRefusal implements BulkActionOutcomeInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getOutcome(): string {
 		return BulkJobMember::OUTCOME_REFUSED;
 	}//end getOutcome()
@@ -64,6 +65,7 @@ final class BulkJobRefusal implements BulkActionOutcomeInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getReason(): string {
 		return $this->rule;
 	}//end getReason()
@@ -75,6 +77,7 @@ final class BulkJobRefusal implements BulkActionOutcomeInterface {
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function isApplied(): bool {
 		return false;
 	}//end isApplied()

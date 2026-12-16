@@ -23,7 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Archival\ApprovalRequest;
 use OCA\OpenRegister\Service\Archival\DestructionInfrastructure;
@@ -51,7 +52,6 @@ class DestructionServiceApproveTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$objects = $this->getMockBuilder(MagicMapper::class)->disableOriginalConstructor()->onlyMethods(['update', 'find'])->getMock();
 		$this->jobList = $this->createMock(IJobList::class);
 		$appConfig     = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
@@ -62,7 +62,7 @@ class DestructionServiceApproveTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		$this->service = new DestructionService(
-			new DestructionInfrastructure($objects, $appConfig, $this->jobList),
+			new DestructionInfrastructure($this->createMock(ObjectReaderInterface::class), $this->createMock(ObjectWriterInterface::class), $appConfig, $this->jobList),
 			$session,
 			$this->createMock(LoggerInterface::class)
 		);

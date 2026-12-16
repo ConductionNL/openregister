@@ -72,6 +72,7 @@ use OCA\OpenRegister\Service\Credential\OAuth2Revocation;
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2ConnectionRecord
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2Revocation
  * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CredentialOauth2ControllerTest extends TestCase {
 	/** @var string This instance's own callback URL. */

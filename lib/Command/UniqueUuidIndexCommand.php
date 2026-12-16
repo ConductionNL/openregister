@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Repair\AddUniqueUuidIndex;
 use OCA\OpenRegister\Service\Object\UniqueUuidIndex;
 use Symfony\Component\Console\Command\Command;
 
@@ -56,6 +55,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:unique-uuid-index')
 			->setDescription('Report duplicate uuids per object table, and add the unique uuid index to tables without duplicates.');
@@ -71,6 +71,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
+	#[\Override]
 	protected function announce(MagicTableRun $run): void {
 		$run->output->writeln(sprintf('<info>Checking the unique uuid index of object tables%s</info>', $run->dryRunNote(words: ' (dry run)')));
 	}//end announce()
@@ -84,7 +85,9 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 * @return void
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
+	#[\Override]
 	protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
 		if ($this->index->isUnique(tableName: $target->tableName) === true) {
 			return;
@@ -94,7 +97,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 		$duplicates = $this->index->duplicates(tableName: $target->tableName);
 		if ($duplicates !== []) {
 			$run->failed += 1;
-			$run->output->writeln('  <comment>' . AddUniqueUuidIndex::duplicateReport(target: $target, duplicates: $duplicates) . '</comment>');
+			$run->output->writeln('  <comment>' . $target->duplicateUuidReport(duplicates: $duplicates) . '</comment>');
 			return;
 		}
 
@@ -117,6 +120,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
+	#[\Override]
 	protected function finish(MagicTableRun $run): int {
 		$run->output->writeln(
 			sprintf(

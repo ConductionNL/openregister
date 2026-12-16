@@ -95,6 +95,7 @@ class AuditQueryService implements AuditQueryServiceInterface {
 	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-1.1
 	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function query(ListQuery $query): array {
 		return $this->pageOf(
 			filters: $query->filters,

@@ -59,6 +59,7 @@ class ProblemDetailsBuilder implements ProblemDetailsBuilderInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-10
 	 */
+	#[\Override]
 	public function build(ProblemStatement $statement): array {
 		$description = ($statement->description ?? new ProblemDescription());
 
@@ -127,6 +128,7 @@ class ProblemDetailsBuilder implements ProblemDetailsBuilderInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-10
 	 */
+	#[\Override]
 	public function validationFailed(array $errors, ProblemDescription $description = new ProblemDescription()): array {
 		return $this->build(
 			statement: new ProblemStatement(

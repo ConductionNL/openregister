@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ApplicationRecordsInterface;
 
 /**
  * Interface => mapper map of the Configuration area, behind ConfigurationMapperRegistrar.
@@ -42,6 +43,7 @@ final class ConfigurationMapperBindings {
 	 */
 	public const BINDINGS = [
 		ApplicationMapperInterface::class                 => ApplicationMapper::class,
+		ApplicationRecordsInterface::class                => ApplicationMapper::class,
 		ConfigurationBindingMapperInterface::class        => ConfigurationBindingMapper::class,
 		ConfigurationDeploymentMapperInterface::class     => ConfigurationDeploymentMapper::class,
 		ConfigurationDraftMapperInterface::class          => ConfigurationDraftMapper::class,
@@ -51,7 +53,10 @@ final class ConfigurationMapperBindings {
 		ImportPreviewFinderInterface::class               => ImportPreviewMapper::class,
 		ImportPreviewMapperInterface::class               => ImportPreviewMapper::class,
 		ImportPreviewRowMapperInterface::class            => ImportPreviewRowMapper::class,
+		JobRunCountsInterface::class                      => JobRunMapper::class,
+		JobRunListingInterface::class                     => JobRunMapper::class,
 		JobRunMapperInterface::class                      => JobRunMapper::class,
+		JobRunWriterInterface::class                      => JobRunMapper::class,
 		MigrationPackMapperInterface::class               => MigrationPackMapper::class,
 		RecordTemplateMapperInterface::class              => RecordTemplateMapper::class,
 		TranslationRowStatusInterface::class              => TranslationMapper::class,

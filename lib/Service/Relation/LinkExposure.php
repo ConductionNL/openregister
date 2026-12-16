@@ -97,6 +97,7 @@ class LinkExposure implements LinkExposureInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function declaresExposure(array $relationType): bool {
 		return (array_key_exists(self::KEY, $relationType) === true && is_array($relationType[self::KEY]) === true);
 	}//end declaresExposure()
@@ -194,6 +195,7 @@ class LinkExposure implements LinkExposureInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(array $relationType, array $farProperties, string $typeName): ?string {
 		return $this->declarationRefusal(
 			declaration: new ExposureDeclaration(relationType: $relationType, farProperties: $farProperties, typeName: $typeName)

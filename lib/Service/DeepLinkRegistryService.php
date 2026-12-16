@@ -30,9 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
@@ -117,6 +115,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function add(DeepLinkRegistration $registration): void {
 		$this->store(registration: $this->withEffectiveIcon(registration: $registration));
 	}//end add()
@@ -285,6 +284,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveUrl(int $registerId, int $schemaId, array $objectData, array $contactContext = []): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveUrl(objectData: $objectData, contactContext: $contactContext);
@@ -304,6 +304,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function resolveTaskUrl(int $registerId, int $schemaId, array $taskData): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveTaskUrl(taskData: $taskData);
@@ -323,6 +324,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
+	#[\Override]
 	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveFileUrl(fileData: $fileData);
@@ -339,6 +341,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveIcon(int $registerId, int $schemaId): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->icon;
@@ -359,6 +362,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveDisplayName(int $registerId, int $schemaId): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		if ($registration === null) {
@@ -382,6 +386,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function registrations(): array {
 		if (empty(self::$registrations) === true) {
 			$this->requestRegistrations();
@@ -401,6 +406,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function resolveAppId(int $registerId, int $schemaId): ?string {
 		return $this->resolve(registerId: $registerId, schemaId: $schemaId)?->appId;
 
@@ -419,6 +425,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
+	#[\Override]
 	public function requestRegistrations(?IEventDispatcher $dispatcher = null): void {
 		if (self::$appsAsked === true) {
 			return;
@@ -488,17 +495,24 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	/**
 	 * Fill an ID→slug map with every register or schema that has a slug, read without RBAC or multitenancy.
 	 *
-	 * A failed read is logged as a warning; the rows read before it stay in the map.
+	 * Only the id and slug columns are read: the map needs nothing else, and
+	 * building every register and schema entity for it (as every object save
+	 * did, to link its activity entry) cost a fleet install ~12 ms per save.
+	 * A failed read is logged as a warning and leaves the map empty.
 	 *
 	 * @param array<int, string> $map    The map, filled in place.
 	 * @param string             $plural 'registers' or 'schemas'.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
 	 */
 	private function fillSlugMap(array &$map, string $plural): void {
 		try {
-			foreach ($this->rowsOf(plural: $plural) as $entity) {
-				$this->addSlug(map: $map, entity: $entity);
+			foreach ($this->slugsOf(plural: $plural) as $id => $slug) {
+				if (is_string($slug) === true && $slug !== '') {
+					$map[(int)$id] = $slug;
+				}
 			}
 		} catch (\Exception $e) {
 			$this->logger->warning(
@@ -509,41 +523,21 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	}//end fillSlugMap()
 
 	/**
-	 * Every register, or every schema, without RBAC or multitenancy.
+	 * The id→slug map of every register, or every schema, without RBAC or multitenancy.
 	 *
 	 * @param string $plural 'registers' or 'schemas'.
 	 *
-	 * @return array<int, Register|Schema>
+	 * @return array<int|string, string|null>
+	 *
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-notification-deep-links-shall-use-the-deep-link-registry
 	 */
-	private function rowsOf(string $plural): array {
+	private function slugsOf(string $plural): array {
 		if ($plural === 'registers') {
-			return $this->container->get(RegisterMapperInterface::class)->findAll(
-				_rbac: false,
-				_multitenancy: false
-			);
+			return $this->container->get(RegisterMapperInterface::class)->getIdToSlugMap();
 		}
 
-		return $this->container->get(SchemaMapperInterface::class)->findAll(
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end rowsOf()
-
-	/**
-	 * Add a register or schema to an ID→slug map when it has a non-empty slug.
-	 *
-	 * @param array<int, string> $map    The map, extended in place.
-	 * @param Register|Schema    $entity The row.
-	 *
-	 * @return void
-	 */
-	private function addSlug(array &$map, Register|Schema $entity): void {
-		$slug = $entity->getSlug();
-		$id = $entity->getId();
-		if ($slug !== null && $slug !== '') {
-			$map[$id] = $slug;
-		}
-	}//end addSlug()
+		return $this->container->get(SchemaMapperInterface::class)->getIdToSlugMap();
+	}//end slugsOf()
 
 	/**
 	 * Check whether any registrations exist.

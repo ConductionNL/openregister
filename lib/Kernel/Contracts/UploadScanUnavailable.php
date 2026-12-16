@@ -59,6 +59,7 @@ final class UploadScanUnavailable extends RuntimeException implements UploadRefu
 	 *
 	 * @return int
 	 */
+	#[\Override]
 	public function status(): int {
 		return 503;
 	}//end status()
@@ -68,6 +69,7 @@ final class UploadScanUnavailable extends RuntimeException implements UploadRefu
 	 *
 	 * @return array<string, mixed>
 	 */
+	#[\Override]
 	public function body(): array {
 		return self::BODY;
 	}//end body()

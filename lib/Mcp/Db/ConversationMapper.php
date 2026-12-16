@@ -37,6 +37,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 
 /**
  * ConversationMapper handles database operations for Conversation entities
@@ -111,6 +112,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @return Conversation The inserted conversation entity with database-generated ID
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Conversation {
 		if ($entity instanceof Conversation) {
 			// Step 1: Ensure UUID is set (generate if missing or empty).
@@ -142,6 +144,35 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	}//end insert()
 
 	/**
+	 * Start a conversation: build it from the given fields and insert it.
+	 *
+	 * The uuid and timestamps are minted by insert(); an organisation or
+	 * metadata left null is not written.
+	 *
+	 * @param NewConversation $conversation The fields of the new conversation
+	 *
+	 * @return Conversation The inserted conversation
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	#[\Override]
+	public function start(NewConversation $conversation): Conversation {
+		$entity = new Conversation();
+		$entity->setUserId($conversation->userId);
+		if ($conversation->organisation !== null) {
+			$entity->setOrganisation($conversation->organisation);
+		}
+
+		$entity->setAgentId($conversation->agentId);
+		$entity->setTitle($conversation->title);
+		if ($conversation->metadata !== null) {
+			$entity->setMetadata($conversation->metadata);
+		}
+
+		return $this->insert(entity: $entity);
+	}//end start()
+
+	/**
 	 * Update a conversation entity
 	 *
 	 * Updates conversation entity in database with automatic updated timestamp.
@@ -153,6 +184,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If conversation not found
 	 */
+	#[\Override]
 	public function update(Entity $entity): Conversation {
 		// Step 1: Get old state before update for event payload.
 		// This allows listeners to compare old and new values.
@@ -187,6 +219,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Conversation {
 		$entity = parent::delete(entity: $entity);
 
@@ -206,6 +239,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * @throws DoesNotExistException
 	 * @throws MultipleObjectsReturnedException
 	 */
+	#[\Override]
 	public function find(int $id): Conversation {
 		$qb = $this->db->getQueryBuilder();
 
@@ -226,6 +260,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * @throws DoesNotExistException
 	 * @throws MultipleObjectsReturnedException
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): Conversation {
 		$qb = $this->db->getQueryBuilder();
 
@@ -247,6 +282,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Mcp\Db\Conversation>
 	 */
+	#[\Override]
 	public function findByUser(ConversationScope $scope, ListQuery $page): array {
 		$qb = $this->db->getQueryBuilder();
 		$this->inOrganisation(qb: $this->owned(qb: $qb->select('*'), userId: $scope->userId), organisation: $scope->organisation);
@@ -267,6 +303,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Mcp\Db\Conversation>
 	 */
+	#[\Override]
 	public function findDeletedByUser(ConversationScope $scope, ListQuery $page): array {
 		$qb = $this->db->getQueryBuilder();
 		$this->owned(qb: $qb->select('*'), userId: $scope->userId)->andWhere($qb->expr()->isNotNull('deleted_at'));
@@ -289,6 +326,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @psalm-return list<mixed>
 	 */
+	#[\Override]
 	public function findTitlesByUserAgent(TitleClaim $claim): array {
 		$qb = $this->db->getQueryBuilder();
 		$this->owned(qb: $qb->select('title'), userId: $claim->userId)
@@ -329,6 +367,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @return int Total count
 	 */
+	#[\Override]
 	public function countByUser(ConversationScope $scope): int {
 		$qb = $this->db->getQueryBuilder();
 		$this->inOrganisation(
@@ -345,6 +384,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @return int Count of archived conversations
 	 */
+	#[\Override]
 	public function countDeletedByUser(ConversationScope $scope): int {
 		$qb = $this->db->getQueryBuilder();
 		$this->owned(qb: $qb->select($qb->func()->count('*', 'count')), userId: $scope->userId)->andWhere($qb->expr()->isNotNull('deleted_at'));
@@ -427,6 +467,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function softDelete(int $id): Conversation {
 		$conversation = $this->find(id: $id);
 		$conversation->softDelete();
@@ -445,6 +486,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * @throws DoesNotExistException
 	 * @throws MultipleObjectsReturnedException
 	 */
+	#[\Override]
 	public function restore(int $id): Conversation {
 		$conversation = $this->find(id: $id);
 		$conversation->restore();
@@ -465,6 +507,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @return bool True if user can access
 	 */
+	#[\Override]
 	public function canUserAccessConversation(Entity $conversation, ConversationScope $scope): bool {
 		// The owner only, and, when an organisation is given, only inside it.
 		return $conversation->getUserId() === $scope->userId
@@ -482,6 +525,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 *
 	 * @return bool True if user can modify
 	 */
+	#[\Override]
 	public function canUserModifyConversation(Entity $conversation, string $userId): bool {
 		return $conversation->getUserId() === $userId;
 	}//end canUserModifyConversation()

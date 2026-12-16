@@ -68,6 +68,9 @@ class DeletedControllerSyncFilterTest extends TestCase {
 	private IGroupManager&MockObject $groups;
 	private AuditTrailMapper&MockObject $audit;
 
+	/** Whether the store is wired with a schema mapper. */
+	private bool $withSchemaMapper = true;
+
 	protected function setUp(): void {
 		$this->objects = $this->createMock(MagicMapper::class);
 		// The trash list reads its page and total in one walk; here that walk answers what this test's
@@ -143,7 +146,7 @@ class DeletedControllerSyncFilterTest extends TestCase {
 			$this->createMock(DeletionWindowService::class),
 			$this->createMock(DestroyRightService::class),
 			$this->createMock(RetentionClockService::class),
-			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class)),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		return new DeletedController(
@@ -154,7 +157,7 @@ class DeletedControllerSyncFilterTest extends TestCase {
 					registerMapper: $this->registers,
 					auditTrailMapper: $this->audit,
 					deletion: $deletion,
-					schemaMapper: $this->schemas,
+					schemaMapper: ($this->withSchemaMapper === true ? $this->schemas : null),
 				),
 				access: new DeletedAccess(
 					authorizer: new DeletedObjectAuthorizer(
@@ -226,6 +229,17 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertSame([], $this->calls['count']);
 	}
 
+	public function testADateThatDoesNotExistIsRefusedNotRolledOver(): void {
+		// 31 February parses, with a warning, as 3 March; a sync from it would silently skip three days.
+		$this->params = ['deletedSince' => '2026-02-31'];
+
+		$response = $this->controller()->index();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame('deletedSince', $response->getData()['parameter']);
+		$this->assertSame([], $this->calls['list']);
+	}
+
 	public function testAnUnknownSchemaOrRegisterIsNotFound(): void {
 		foreach ([['schema' => 'does-not-exist'], ['register' => 'nowhere']] as $params) {
 			$this->params = $params;
@@ -234,6 +248,27 @@ class DeletedControllerSyncFilterTest extends TestCase {
 
 			$this->assertSame(404, $response->getStatus());
 			$this->assertSame(array_key_first($params), $response->getData()['parameter']);
+		}
+
+		$this->assertSame([], $this->calls['list']);
+	}
+
+	/**
+	 * A filter sent as a list (`?register[]=school`) names no register: 404 naming it, nothing looked up or listed.
+	 */
+	public function testAFilterSentAsAListIsNotFound(): void {
+		$this->registers = $this->createMock(RegisterMapper::class);
+		$this->registers->expects($this->never())->method('find');
+		$this->schemas = $this->createMock(SchemaMapper::class);
+		$this->schemas->expects($this->never())->method('find');
+
+		foreach ([['register' => ['school']], ['schema' => ['lesson', 'course']]] as $params) {
+			$this->params = $params;
+
+			$response = $this->controller()->index();
+
+			$this->assertSame(404, $response->getStatus());
+			$this->assertSame(['error' => 'Unknown ' . array_key_first($params), 'parameter' => array_key_first($params)], $response->getData());
 		}
 
 		$this->assertSame([], $this->calls['list']);
@@ -363,5 +398,15 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$response = $this->controller()->index();
 		$this->assertCount(1, $asked);
 		$this->assertArrayNotHasKey('destroyedCoverageFrom', $response->getData());
+	}
+
+	public function testWithoutASchemaMapperASchemaFilterIsNotFoundAndNothingIsListed(): void {
+		$this->withSchemaMapper = false;
+		$this->params = ['schema' => 'lesson'];
+
+		$response = $this->controller()->index();
+
+		$this->assertSame([404, ['error' => 'Unknown schema', 'parameter' => 'schema']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([], $this->calls['list']);
 	}
 }

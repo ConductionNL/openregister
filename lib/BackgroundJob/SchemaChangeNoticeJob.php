@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService;
+use OCA\OpenRegister\Service\Schema\SchemaChangeNote;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
@@ -62,12 +63,13 @@ class SchemaChangeNoticeJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$changelogId = 0;
 		$note = null;
 		if (is_array($argument) === true) {
 			$changelogId = (int)($argument['changelogId'] ?? 0);
-			$note = SchemaChangeNoticeService::note(note: ($argument['note'] ?? null));
+			$note = SchemaChangeNote::of(note: ($argument['note'] ?? null));
 		}
 
 		if ($changelogId <= 0) {

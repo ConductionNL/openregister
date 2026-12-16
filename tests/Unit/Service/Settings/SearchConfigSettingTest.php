@@ -24,6 +24,7 @@ use Doctrine\DBAL\Platforms\MySQL80Platform;
 use Doctrine\DBAL\Platforms\PostgreSQL120Platform;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
+use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Search\TextSearchConfiguration
+ * @covers \OCA\OpenRegister\Service\Search\TextSearchSql
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
@@ -113,9 +115,9 @@ final class SearchConfigSettingTest extends TestCase {
 	public function testTheExpressionsNameTheConfigurationAsALiteral(): void {
 		$this->assertSame(
 			"to_tsvector('dutch', COALESCE(CAST(t._name AS TEXT), '') || ' ' || COALESCE(CAST(t._description AS TEXT), '') || ' ' || COALESCE(CAST(t._summary AS TEXT), ''))",
-			TextSearchConfiguration::metadataVector(config: 'dutch', prefix: 't.')
+			TextSearchSql::metadataVector(config: 'dutch', prefix: 't.')
 		);
-		$this->assertSame("to_tsvector('dutch', COALESCE(CAST(\"titel\" AS TEXT), ''))", TextSearchConfiguration::vector(config: 'dutch', column: '"titel"'));
-		$this->assertSame("plainto_tsquery('dutch', :term)", TextSearchConfiguration::query(config: 'dutch', quotedTerm: ':term'));
+		$this->assertSame("to_tsvector('dutch', COALESCE(CAST(\"titel\" AS TEXT), ''))", TextSearchSql::vector(config: 'dutch', column: '"titel"'));
+		$this->assertSame("plainto_tsquery('dutch', :term)", TextSearchSql::query(config: 'dutch', quotedTerm: ':term'));
 	}
 }

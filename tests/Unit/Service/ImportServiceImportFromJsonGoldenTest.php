@@ -8,7 +8,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -17,7 +16,6 @@ use OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IGroupManager;
@@ -77,6 +75,18 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 				'objects' => [['title' => 'From bundle']],
 			],
 		];
+		$exported = [
+			'components' => [
+				'registers' => ['reg-4' => ['slug' => 'reg-4', 'schemas' => ['people', 'other']]],
+				'schemas' => ['people' => ['slug' => 'people'], 'other' => ['slug' => 'other']],
+				'objects' => [
+					['@self' => ['schema' => 'people'], 'title' => 'Ann'],
+					['@self' => ['schema' => 'other'], 'title' => 'Thing'],
+					['@self' => ['schema' => 'elsewhere'], 'title' => 'Lost'],
+				],
+			],
+		];
+		$exportedOne = ['components' => ['registers' => ['reg-4' => ['slug' => 'reg-4']], 'schemas' => ['people' => ['slug' => 'people']], 'objects' => [['@self' => ['schema' => 'people'], 'title' => 'Ann']]]];
 		$singleBundle = ['components' => ['registers' => ['reg' => ['slug' => 'reg']], 'schemas' => ['people' => ['slug' => 'people']]]];
 
 		return [
@@ -96,6 +106,9 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 			'no register, bundle with two schemas and hint' => [['content' => $bundle, 'register' => false]],
 			'no register, bundle with two schemas, no hint' => [['content' => $bundle, 'register' => false, 'schema' => false]],
 			'no register, bundle with one schema' => [['content' => $singleBundle + ['components' => []], 'register' => false, 'schema' => false]],
+			'register, configuration export of two schemas, no schema' => [['content' => $exported, 'schema' => false, 'registerSchemas' => true]],
+			'register, configuration export of one schema, no schema' => [['content' => $exportedOne, 'schema' => false, 'registerSchemas' => true]],
+			'register, configuration export naming none of its schemas' => [['content' => $exported, 'schema' => false]],
 			'dry run' => [['content' => $rows, 'dryRun' => true]],
 			'dry run with pack' => [['content' => $rows, 'dryRun' => true, 'pack' => true]],
 			'pack rows' => [['content' => $rows, 'pack' => true]],
@@ -124,6 +137,9 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 			$register = new Register();
 			$register->setId(4);
 			$register->setSlug('reg-4');
+			if (($case['registerSchemas'] ?? false) === true) {
+				$register->setSchemas([21, 22]);
+			}
 		}
 
 		$schema = null;
@@ -217,6 +233,15 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 		});
 
 		$objectService = $this->createMock(ObjectService::class);
+		$schemaMapper->method('findBySlugInIds')->willReturnCallback(function (string $slug, array $schemaIds) {
+			$this->record(method: 'schemaMapper.findBySlugInIds', args: [$slug, $schemaIds]);
+			$known = ['people' => 21, 'other' => 22];
+			if (isset($known[$slug]) === true && in_array($known[$slug], $schemaIds, true) === true) {
+				return $this->schema(id: $known[$slug], slug: $slug);
+			}
+
+			return null;
+		});
 		$objectService->method('saveObject')->willReturnCallback(function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) {
 			$uuid = $options->uuid;
 			$this->record(method: 'objectService.saveObject', args: [$object, $options->extend, $options->target->register, $options->target->schema, $options->uuid, $_rbac, $_multitenancy, $options->policy->silent, $options->policy->validation, $options->uploadedFiles, $options->actor->currentUser, $options->policy->failIfExists, $options->actor->unowned, $options->policy->dedupOverride, $options->actor->owner]);
@@ -229,7 +254,7 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 			return $saved;
 		});
 
-		$audit = $this->createMock(AuditTrailMapper::class);
+		$audit = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class);
 		$audit->method('setRequestImportJobId')->willReturnCallback(function () {
 			$this->record(method: 'audit.setRequestImportJobId', args: func_get_args());
 		});
@@ -253,8 +278,8 @@ class ImportServiceImportFromJsonGoldenTest extends TestCase {
 			return ['data' => $data, 'errors' => []];
 		});
 
-		$validator = $this->createMock(ValidateObject::class);
-		$validator->method('validateObject')->willReturnCallback(function (array $object) {
+		$validator = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class);
+		$validator->method('validate')->willReturnCallback(function (array $object) {
 			$this->record(method: 'validator.validateObject', args: [$object]);
 			$result = $this->createMock(ValidationResult::class);
 			$result->method('isValid')->willReturn(($object['title'] ?? '') !== 'Two');

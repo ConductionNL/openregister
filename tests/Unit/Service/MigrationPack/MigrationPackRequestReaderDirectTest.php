@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader
  * @uses \OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator
  * @uses \OCA\OpenRegister\Service\MigrationPack\PackTransformValidator
+ * @uses \OCA\OpenRegister\Exception\MigrationPackRequestException
  */
 final class MigrationPackRequestReaderDirectTest extends TestCase {
 
@@ -151,6 +152,31 @@ final class MigrationPackRequestReaderDirectTest extends TestCase {
 				fn () => $this->reader()->previewInput(new MergingRequestFake([], ['definition' => [], 'rows' => $rows])),
 				'invalid-request',
 				'Sample rows must be a list of objects'
+			);
+		}
+	}
+
+	/**
+	 * Only an envelope with a non-null expectedUpdatedAt names a version; it must be an ATOM date-time.
+	 *
+	 * @return void
+	 */
+	public function testExpectedUpdatedAtIsReadFromTheEnvelopeOnly(): void {
+		$reader = $this->reader();
+
+		$this->assertNull($reader->expectedUpdatedAt(new MergingRequestFake([], ['expectedUpdatedAt' => '2026-10-12T10:00:00+00:00'])));
+		$this->assertNull($reader->expectedUpdatedAt(new MergingRequestFake([], ['definition' => []])));
+		$this->assertNull($reader->expectedUpdatedAt(new MergingRequestFake([], ['definition' => [], 'expectedUpdatedAt' => null])));
+		$this->assertSame(
+			'2026-10-12T10:00:00+00:00',
+			$reader->expectedUpdatedAt(new MergingRequestFake([], ['definition' => [], 'expectedUpdatedAt' => '2026-10-12T10:00:00+00:00']))?->format(DATE_ATOM)
+		);
+
+		foreach (['yesterday', 1760263200] as $expected) {
+			$this->assertRefused(
+				fn () => $reader->expectedUpdatedAt(new MergingRequestFake([], ['definition' => [], 'expectedUpdatedAt' => $expected])),
+				'invalid-request',
+				'The expected update time must be the updatedAt of the pack as it was read'
 			);
 		}
 	}

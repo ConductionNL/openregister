@@ -84,6 +84,7 @@ class CasePlanTimerRearmJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$result = $this->rearm->run(now: DateTimeImmutable::createFromInterface($this->time->getDateTime()));

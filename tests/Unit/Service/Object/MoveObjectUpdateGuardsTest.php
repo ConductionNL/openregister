@@ -138,6 +138,13 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
+ * @uses \OCA\OpenRegister\Db\LockTerms
+ * @uses \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChange
+ * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MoveObjectUpdateGuardsTest extends TestCase {
 

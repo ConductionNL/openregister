@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\ViewAlertRecipientException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReachedView;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface;
 use OCA\OpenRegister\Service\View\ViewAlert;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -44,7 +47,7 @@ use Throwable;
  *
  * @spec openspec/specs/saved-search-views/spec.md
  */
-class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCheckInterface {
+class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCheckInterface, ViewerReachInterface {
 
 	/**
 	 * The stateless resolver that reads a view's own share block, made on first use.
@@ -56,14 +59,16 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	/**
 	 * Constructor.
 	 *
-	 * @param CallerContext     $caller      Who is signed in, their groups, and whether they administer the instance.
-	 * @param LoggerInterface   $logger      Where an unreadable membership is noted.
-	 * @param IUserManager|null $userManager Which users exist, for user shares; without it no user share is accepted.
+	 * @param CallerContext              $caller      Who is signed in, their groups, and whether they administer the instance.
+	 * @param LoggerInterface            $logger      Where an unreadable membership is noted.
+	 * @param IUserManager|null          $userManager Which users exist, for user shares; without it no user share is accepted.
+	 * @param AnonymousEnvelopeInterface $envelope    Redacts an answer for a caller who is not signed in.
 	 */
 	public function __construct(
 		private readonly CallerContext $caller,
 		private readonly LoggerInterface $logger,
 		private readonly ?IUserManager $userManager=null,
+		private readonly AnonymousEnvelopeInterface $envelope=new AnonymousEnvelope(),
 	) {
 	}//end __construct()
 
@@ -85,6 +90,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function shareFindings(mixed $sharedWith): array {
 		return $this->shares()->validateShares(
 			sharedWith: $sharedWith,
@@ -106,6 +112,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function currentUid(): string {
 		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
@@ -128,6 +135,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function reachOf(string $userId): ViewerReach {
 		$groups = [];
 		$isAdmin = false;
@@ -160,6 +168,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function reaches(array $view, ViewerReach $reach): bool {
 		if ($reach->isAdmin === true) {
 			return true;
@@ -179,6 +188,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function accessOf(array $view, ViewerReach $reach): ?string {
 		return $this->shares()->accessOf(view: $view, reach: $reach);
 	}//end accessOf()
@@ -199,6 +209,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function refusedFields(ReachedView $reached, array $update): array {
 		// An owner or an administrator may change everything: no difference
 		// to compute.
@@ -232,6 +243,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function assertMayNameRecipients(ReachedView $reached, array $data): void {
 		$refused = $this->refusedOnSave(reached: $reached, data: $data);
 		if ($refused !== []) {
@@ -352,6 +364,7 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function recipientReads(array $view, string $recipient): bool {
 		if (str_starts_with($recipient, ViewAlert::USER_PREFIX) === false) {
 			// A group reads the view when the view is shared with it or public.
@@ -414,4 +427,31 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 		);
 	}//end shareGroupsOf()
 
+	/**
+	 * An object answer for an anonymous reader, as the envelope redacts it.
+	 *
+	 * @param mixed $data The answer.
+	 *
+	 * @return mixed The redacted answer.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	#[\Override]
+	public function redact(mixed $data): mixed {
+		return $this->envelope->redact(data: $data);
+	}//end redact()
+
+	/**
+	 * A register or schema answer for an anonymous reader, as the envelope redacts it.
+	 *
+	 * @param mixed $data The answer.
+	 *
+	 * @return mixed The redacted answer.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	#[\Override]
+	public function redactConfiguration(mixed $data): mixed {
+		return $this->envelope->redactConfiguration(data: $data);
+	}//end redactConfiguration()
 }//end class

@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Files\CallerFileRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -45,16 +45,16 @@ class FileEntityRelationsController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                      $request            The request.
-	 * @param EntityRelationMapperInterface $relations          The relation store.
-	 * @param CallerFileAccess              $fileAccess         Whether the caller may open the file.
-	 * @param DecisionVisibilityInterface   $decisionVisibility Masks a decision the caller may not see.
-	 * @param IUserSession                  $userSession        The caller's session.
+	 * @param IRequest                        $request            The request.
+	 * @param EntityMentionDecisionsInterface $relations          The relation store.
+	 * @param CallerFileRightsInterface       $fileAccess         Whether the caller may open the file.
+	 * @param DecisionVisibilityInterface     $decisionVisibility Masks a decision the caller may not see.
+	 * @param IUserSession                    $userSession        The caller's session.
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly EntityRelationMapperInterface $relations,
-		private readonly CallerFileAccess $fileAccess,
+		private readonly EntityMentionDecisionsInterface $relations,
+		private readonly CallerFileRightsInterface $fileAccess,
 		private readonly DecisionVisibilityInterface $decisionVisibility,
 		private readonly IUserSession $userSession,
 	) {

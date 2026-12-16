@@ -71,6 +71,7 @@ class DeckCardService implements DeckCardServiceInterface {
 	 *
 	 * @return bool True if Deck is available.
 	 */
+	#[\Override]
 	public function isDeckAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser('deck');
 	}//end isDeckAvailable()
@@ -106,6 +107,7 @@ class DeckCardService implements DeckCardServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-8
 	 */
+	#[\Override]
 	public function getCardsForObject(string $objectUuid): array {
 		$links = $this->deckLinkMapper->findByObjectUuid($objectUuid);
 
@@ -370,6 +372,7 @@ class DeckCardService implements DeckCardServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-8
 	 */
+	#[\Override]
 	public function linkOrCreateCard(string $objectUuid, int $registerId, array $data): DeckLink {
 		return $this->linkCardTo(target: new LinkTarget(objectUuid: $objectUuid, registerId: $registerId), data: $data);
 	}//end linkOrCreateCard()
@@ -558,6 +561,7 @@ class DeckCardService implements DeckCardServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-8
 	 */
+	#[\Override]
 	public function getObjectsForBoard(int $boardId): array {
 		// IDOR guard: only return links for a board the caller can access in
 		// Deck. Without this any authenticated user could enumerate board IDs

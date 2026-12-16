@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
@@ -63,6 +64,8 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
@@ -75,6 +78,18 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
  * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Files\Service\File\DocxTextMatch
+ * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
+ * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AnonymiseVerificationTest extends TestCase {
 
@@ -163,8 +178,10 @@ class AnonymiseVerificationTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
-				anonymisationLogs: $logMapper,
-				verdicts: new RedactionVerdictStore(metadataManager: $metadataManager, logger: $logger)
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper,
+					verdicts: new RedactionVerdictStore(metadataManager: $metadataManager, logger: $logger)
+				)
 			),
 			logger: $logger
 		);

@@ -8,7 +8,9 @@
  */
 import { nextTick } from 'vue'
 
-jest.mock('@nextcloud/files', () => ({ registerSidebarTab: jest.fn() }), { virtual: true })
+jest.mock('@nextcloud/files', () => ({ registerSidebarTab: jest.fn() }), {
+	virtual: true,
+})
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: jest.fn(),
@@ -59,6 +61,14 @@ afterAll(() => {
 })
 
 describe('files-sidebar tab update', () => {
+	it('an update before any mount leaves the element alone', async () => {
+		const el = document.createElement('div')
+		await tabs[0].update(el, { id: 7 })
+
+		expect(el._registerObjectsProps).toBeUndefined()
+		expect(el.innerHTML).toBe('')
+	})
+
 	it.each([
 		[0, 'objects'],
 		[1, 'extraction'],

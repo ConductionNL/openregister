@@ -28,11 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\ExportOutcome;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorder;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
 
 final class ExportAuditRecorderTest extends TestCase {
 	public function testACompletedExportIsOneEntryNamingActorProfileAndRowCount(): void {
@@ -56,14 +59,9 @@ final class ExportAuditRecorderTest extends TestCase {
 			)
 			->willReturn(new AuditTrail());
 
-		(new ExportAuditRecorder($mapper, new NullLogger()))->recordCompleted(
-			'Maandelijkse aanlevering',
-			412,
-			'csv',
-			'rendered',
-			7,
-			19,
-			'eigenaar-1'
+		(new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), new NullLogger()))->recordCompletion(
+			new ExportCompletion(profile: 'Maandelijkse aanlevering', rowCount: 412, format: 'csv', valueMode: 'rendered'),
+			new ExportScope(register: 7, schema: 19, actorId: 'eigenaar-1')
 		);
 	}//end testACompletedExportIsOneEntryNamingActorProfileAndRowCount()
 
@@ -80,13 +78,9 @@ final class ExportAuditRecorderTest extends TestCase {
 				}
 			);
 
-		(new ExportAuditRecorder($mapper, new NullLogger()))->recordRefused(
-			'Maandelijkse aanlevering',
-			'export-right-missing',
-			'User behandelaar-1 does not hold the export right on schema zaken.',
-			7,
-			19,
-			'behandelaar-1'
+		(new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), new NullLogger()))->recordRefusal(
+			new ExportRefusal(profile: 'Maandelijkse aanlevering', rule: 'export-right-missing', reason: 'User behandelaar-1 does not hold the export right on schema zaken.'),
+			new ExportScope(register: 7, schema: 19, actorId: 'behandelaar-1')
 		);
 
 		self::assertSame(ExportAuditRecorder::OUTCOME_REFUSED, $captured['outcome']);
@@ -104,6 +98,31 @@ final class ExportAuditRecorderTest extends TestCase {
 			->with('[ExportAudit] Could not record the export', self::callback(static fn (array $context): bool => $context['error'] === 'chain busy'));
 
 		// A hash-chain hiccup must not turn a delivered aanlevering into a failure.
-		(new ExportAuditRecorder($mapper, $logger))->recordCompleted('p', 1, 'csv');
+		(new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), $logger))->recordCompletion(new ExportCompletion(profile: 'p', rowCount: 1, format: 'csv'), new ExportScope(register: null, schema: null, actorId: null));
 	}//end testALedgerThatThrowsDoesNotFailTheExport()
-}//end class
+
+	/**
+	 * A refusal for a named object carries that object's uuid in its summary; one without names none.
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamesTheObjectItWasAskedFor(): void {
+		$summaries = [];
+		$mapper    = $this->createMock(AuditTrailMapper::class);
+		$mapper->method('recordExport')->willReturnCallback(
+			function (ExportOutcome $export) use (&$summaries): AuditTrail {
+				$summaries[] = $export->summary;
+
+				return new AuditTrail();
+			}
+		);
+		$recorder = new ExportAuditRecorder(new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($mapper), new NullLogger());
+		$refusal  = new ExportRefusal(profile: 'planninq-project-export', rule: 'export-right-missing', reason: 'Read but not export.');
+
+		$recorder->recordRefusal($refusal, new ExportScope(register: 3, schema: 7, actorId: null, object: '33333333-3333-4333-8333-333333333333'));
+		$recorder->recordRefusal($refusal, new ExportScope(register: 3, schema: 7, actorId: null));
+
+		self::assertSame('33333333-3333-4333-8333-333333333333', $summaries[0]['object']);
+		self::assertArrayNotHasKey('object', $summaries[1]);
+	}
+}

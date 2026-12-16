@@ -75,6 +75,7 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function actions(): array {
 		$nodeRights = $this->nodeRights->nodeRights();
 		$names      = array_unique(array_merge(array_keys($this->matrix->getMatrix()), array_keys($nodeRights)));
@@ -103,6 +104,7 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function actionsWithGroups(): array {
 		$actions = $this->actions();
 		foreach ($actions as $index => $action) {
@@ -123,6 +125,7 @@ class ActionRightsCatalogue implements ActionRightsCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
+	#[\Override]
 	public function setGroups(array $groups): void {
 		$known   = array_column($this->actions(), 'action');
 		$unknown = array_values(array_diff(array_map('strval', array_keys($groups)), $known));

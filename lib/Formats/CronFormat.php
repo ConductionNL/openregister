@@ -80,6 +80,7 @@ class CronFormat implements Format {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		$fields = $this->fieldsOf(data: $data);
 		if ($fields === null) {

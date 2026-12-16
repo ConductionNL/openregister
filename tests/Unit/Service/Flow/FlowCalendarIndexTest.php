@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowMoment;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Flow\FlowCalendarDue;
 use OCA\OpenRegister\Service\Flow\FlowCalendarIndex;
 use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
@@ -78,9 +79,7 @@ class FlowCalendarIndexTest extends TestCase {
 			flows: $flows,
 			moments: $this->moments,
 			slugs: $slugs,
-			calendars: $this->createMock(WorkingCalendarService::class),
-			logger: new NullLogger(),
-			clock: new TriggerCalendarMoment(new SlaCalculator())
+			due: new FlowCalendarDue(calendars: $this->createMock(WorkingCalendarService::class), logger: new NullLogger(), clock: new TriggerCalendarMoment(new SlaCalculator()))
 		);
 	}//end index()
 

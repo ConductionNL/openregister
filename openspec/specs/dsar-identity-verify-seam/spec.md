@@ -13,6 +13,7 @@ The interface MUST be a narrow PHP contract (identify itself by a stable provide
 - **WHEN** a provider implementing `IdentityVerifyProvider` is inspected
 - **THEN** it MUST expose a stable provider `id` and a verify-for-case operation
 - **AND** that operation MUST return exactly one of `verified`, `failed`, or `needs-more`
+- @e2e exclude {no screen: a PHP interface contract; asserted by GdprSeamRegistriesGoldenTest::testIdentityResult and IdentityVerifyRegistryTest::testResultRejectsInvalidStatus}
 
 #### Scenario: No hard-coded verification lives in the engine
 - **WHEN** the case engine needs to verify a data-subject's identity
@@ -20,6 +21,7 @@ The interface MUST be a narrow PHP contract (identify itself by a stable provide
 - **AND** no jurisdiction-specific or hard-coded identity check MUST be embedded in the engine
 
 @e2e An administrator inspecting the identity-verify seam sees the provider contract exposing a stable id and a three-state verify result, with no built-in NL-specific check.
+- @e2e exclude {no screen: the provider seam is resolved server side; the case page only shows the provider's answer; asserted by DsarCaseControllerTest::testIdentityVerifyFailsClosedThroughRegistry}
 
 ### Requirement: Leaf apps register identity providers into an identity-verify registry
 OpenRegister SHALL ship an `IdentityVerifyRegistry`, a shared per-request service into which any leaf app registers an `IdentityVerifyProvider` from its own bootstrap, following the existing OR `IntegrationRegistry`/`ObjectSourceRegistry` first-wins collision policy.
@@ -29,6 +31,7 @@ The registry MUST collect providers keyed by id, MUST accept the first registrat
 - **WHEN** a leaf app registers an `IdentityVerifyProvider` with a unique id from its bootstrap
 - **THEN** the registry MUST hold that provider under its id
 - **AND** resolution MUST be able to select it by that id
+- @e2e exclude {no screen: provider registration by a leaf app at boot; asserted by IdentityVerifyRegistryTest::testResolveSelectsRegisteredProvider}
 
 #### Scenario: Duplicate provider id is first-wins
 - **WHEN** two providers register the same id
@@ -36,6 +39,7 @@ The registry MUST collect providers keyed by id, MUST accept the first registrat
 - **AND** the registry MUST NOT silently replace the first provider
 
 @e2e A steward registering a second identity provider under an existing id sees the first-wins collision logged and the original provider retained.
+- @e2e exclude {no screen: provider registration by leaf apps at boot, reported in the server log; asserted by GdprSeamRegistriesGoldenTest::testIdentityRegistry}
 
 ### Requirement: The identity provider resolves from the active policy pack selector
 OpenRegister SHALL resolve the active identity provider for a case from the active `dsarPolicyPack`'s `identityVerifyProvider` selector via the registry, never from a hardcoded provider reference.
@@ -45,6 +49,7 @@ Resolution MUST look up the provider registered under the selector id and return
 - **WHEN** a case's active pack sets `identityVerifyProvider` to a registered provider id
 - **THEN** the engine MUST resolve that provider through the registry and use it to verify identity
 - **AND** changing the selector to another registered provider MUST switch verification without a code change
+- @e2e exclude {no screen: the provider seam is resolved server side; the case page only shows the provider's answer; asserted by DsarPolicyPackResolverTest::testJurisdictionSelectsPackSelectors, IdentityVerifyRegistryTest::testResolveSelectsRegisteredProvider and DsarCaseControllerTest::testIdentityVerifyFailsClosedThroughRegistry}
 
 #### Scenario: Engine never calls a hardcoded provider
 - **WHEN** the case engine reaches the `verifying` state
@@ -52,6 +57,7 @@ Resolution MUST look up the provider registered under the selector id and return
 - **AND** it MUST NOT reference any provider by a hardcoded class or id
 
 @e2e A steward points a jurisdiction pack's identityVerifyProvider at a different registered provider and observes a case verify through the newly selected provider without a redeploy.
+- @e2e exclude {no screen: the provider seam is resolved server side; the case page only shows the provider's answer; asserted by DsarCaseControllerTest::testIdentityVerifyFailsClosedThroughRegistry}
 
 ### Requirement: An unbound or unknown identity seam fails closed
 OpenRegister SHALL resolve an unset or unknown `identityVerifyProvider` selector to an OR-shipped fail-closed default provider that returns unverified (`failed`/`needs-more`), never auto-verified and never null.
@@ -61,6 +67,7 @@ Resolution MUST NOT return null and MUST NOT treat "verification unavailable" as
 - **WHEN** the active pack leaves `identityVerifyProvider` unset
 - **THEN** resolution MUST return the OR fail-closed default provider
 - **AND** verifying a case with it MUST yield an unverified result (`failed` or `needs-more`), never `verified`
+- @e2e exclude {no screen: the provider seam is resolved server side; the case page only shows the provider's answer; the seeded pack names the null provider explicitly, so an unset selector cannot be reached from the page; asserted by IdentityVerifyRegistryTest::testUnsetSelectorResolvesFailClosedDefault}
 
 #### Scenario: Unknown provider id does not skip the check
 - **WHEN** the pack names an `identityVerifyProvider` id that is not registered
@@ -68,3 +75,4 @@ Resolution MUST NOT return null and MUST NOT treat "verification unavailable" as
 - **AND** the identity check MUST NOT be silently skipped or treated as satisfied
 
 @e2e On an install with no leaf identity provider bound, a steward advances a case to verifying and sees it fail closed (unverified) rather than auto-passing.
+- @e2e exclude {no screen: the provider seam is resolved server side; the case page only shows the provider's answer; asserted by IdentityVerifyRegistryTest::testUnknownSelectorFallsBackToDefaultUnverified and GdprSeamRegistriesGoldenTest::testIdentityRegistry}

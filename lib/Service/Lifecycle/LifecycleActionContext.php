@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 
 /**
  * Which named transition is being performed on which object, right now.
@@ -53,7 +54,7 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
  * engine would declare on one instance and the listeners would read an empty
  * one, and every named call would silently fall back to value matching.
  */
-class LifecycleActionContext implements LifecycleActionContextInterface, TransitionInFlightInterface {
+class LifecycleActionContext implements LifecycleActionContextInterface, TransitionInFlightInterface, DeclaredStateWritesInterface {
 
 	/**
 	 * Declared actions, a stack per object uuid.
@@ -122,6 +123,7 @@ class LifecycleActionContext implements LifecycleActionContextInterface, Transit
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function declaredFor(string $uuid): ?string {
 		$stack = ($this->declared[$uuid] ?? []);
 		if ($stack === []) {
@@ -180,6 +182,7 @@ class LifecycleActionContext implements LifecycleActionContextInterface, Transit
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function systemAppFor(string $uuid): ?string {
 		$stack = ($this->system[$uuid] ?? []);
 		if ($stack === []) {
@@ -202,6 +205,7 @@ class LifecycleActionContext implements LifecycleActionContextInterface, Transit
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-declared-state-as-the-system
 	 */
+	#[\Override]
 	public function enterDeclaredState(string $uuid): void {
 		$this->declaredState[$uuid] = (($this->declaredState[$uuid] ?? 0) + 1);
 	}//end enterDeclaredState()
@@ -215,6 +219,7 @@ class LifecycleActionContext implements LifecycleActionContextInterface, Transit
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-declared-state-as-the-system
 	 */
+	#[\Override]
 	public function leaveDeclaredState(string $uuid): void {
 		if (isset($this->declaredState[$uuid]) === false) {
 			return;

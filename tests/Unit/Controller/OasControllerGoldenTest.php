@@ -87,8 +87,14 @@ class OasControllerGoldenTest extends TestCase {
 	public function testStrictFlagAcceptsTruthySpellingsCaseInsensitively(): void {
 		$seen = [];
 		$this->oasService->method('createOas')->willReturnCallback(
-			function (?string $registerId, bool $strict) use (&$seen): array {
-				$seen[] = [$registerId, $strict];
+			function (?string $registerId) use (&$seen): array {
+				$seen[] = [$registerId, false];
+				return self::SPEC;
+			}
+		);
+		$this->oasService->method('createStrictOas')->willReturnCallback(
+			function (?string $registerId) use (&$seen): array {
+				$seen[] = [$registerId, true];
 				return self::SPEC;
 			}
 		);
@@ -114,7 +120,7 @@ class OasControllerGoldenTest extends TestCase {
 	public function testStrictRejectionIsA422CarryingTheSummary(): void {
 		$report = $this->report();
 		$this->params = ['strict' => 'true'];
-		$this->oasService->method('createOas')->willThrowException(
+		$this->oasService->method('createStrictOas')->willThrowException(
 			new OasValidationException('OAS failed strict validation', $report)
 		);
 

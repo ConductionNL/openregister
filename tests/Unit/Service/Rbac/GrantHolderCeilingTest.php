@@ -75,4 +75,43 @@ class GrantHolderCeilingTest extends TestCase {
 
 		return $object;
 	}//end record()
+
+	/**
+	 * A rules check that fails withholds that action only, never grants it.
+	 *
+	 * @return void
+	 */
+	public function testARulesCheckThatFailsWithholdsThatAction(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn(new Schema());
+		$rules = $this->createMock(PermissionHandlerInterface::class);
+		$rules->method('hasPermission')->willReturnCallback(
+			static function (PermissionAsk $ask): bool {
+				if ($ask->action === 'update') {
+					throw new \RuntimeException('rules unreadable');
+				}
+
+				return true;
+			}
+		);
+
+		$held = (new GrantHolderCeiling(schemas: $schemas, permissions: $rules))->held(object: $this->record(), uid: 'service-account');
+
+		$this->assertSame(Constants::PERMISSION_READ | Constants::PERMISSION_DELETE, $held);
+	}//end testARulesCheckThatFailsWithholdsThatAction()
+
+	/**
+	 * A failing read check holds nothing, whatever the other actions answer.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadCheckHoldsNothing(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn(new Schema());
+		$rules = $this->createMock(PermissionHandlerInterface::class);
+		$rules->method('hasPermission')->willThrowException(new \RuntimeException('rules unreadable'));
+
+		$this->assertSame(0, (new GrantHolderCeiling(schemas: $schemas, permissions: $rules))->held(object: $this->record(), uid: 'service-account'));
+	}//end testAFailingReadCheckHoldsNothing()
+
 }//end class

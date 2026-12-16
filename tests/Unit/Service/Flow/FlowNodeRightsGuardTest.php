@@ -297,6 +297,40 @@ final class FlowNodeRightsGuardTest extends TestCase {
 	}//end testAStepOnAnEdgeIsCheckedToo()
 
 	/**
+	 * The signed-in caller is judged on the save paths outside FlowController.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testTheSignedInCallerIsJudged(): void {
+		$this->storedMap('{}');
+		$this->nodes->method('get')->willReturn($this->declaringNode(['[]' => 'flow.node.send-email']));
+		$this->access->method('currentUser')->willReturn($this->user);
+		$this->access->method('may')->willReturn(false);
+
+		$this->expectException(FlowNodeRightRefused::class);
+		$this->guard()->assertCallerMayAuthor(document: [], stored: ['nodes' => [['type' => 'openregister.send-email']]]);
+	}//end testTheSignedInCallerIsJudged()
+
+	/**
+	 * Command-line work without a user (install, occ, cron) is the app itself.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testCommandLineWorkWithoutAUserPasses(): void {
+		$this->storedMap('{}');
+		$this->nodes->method('get')->willReturn($this->declaringNode(['[]' => 'flow.node.send-email']));
+		$this->access->method('currentUser')->willReturn(null);
+		$this->access->expects($this->never())->method('may');
+
+		$this->guard()->assertCallerMayAuthor(document: ['nodes' => [['type' => 'openregister.send-email']]]);
+		$this->addToAssertionCount(1);
+	}//end testCommandLineWorkWithoutAUserPasses()
+
+	/**
 	 * The palette says which right each entry needs and locks the ones this caller lacks.
 	 *
 	 * @return void

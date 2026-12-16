@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialKeys;
@@ -34,12 +35,12 @@ use OCA\OpenRegister\Service\Export\Odt\OdtWriterInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjects;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjectsInterface;
 use OCA\OpenRegister\Service\Operations\MovedJobState;
-use OCA\OpenRegister\Service\Operations\MovedJobStateInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MovedJobStateInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategy;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
-use OCA\OpenRegister\Service\Vectorization\Strategies\VectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -63,7 +64,7 @@ final class C09InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, array{class-string, class-string}>
 	 */
 	private const CLASSES = [
-		DoriathCredentialStore::class => [DoriathCredentialKeys::class, ContractBindings::class],
+		DoriathCredentialStore::class => [DoriathCredentialKeys::class, IntegrationWiring::class],
 		FileVectorizationStrategy::class => [FileVectorizationStrategyInterface::class, CoreServiceBindings::class],
 		FlowRunSubjects::class => [FlowRunSubjectsInterface::class, ProcessesServiceBindings::class],
 		MovedJobState::class => [MovedJobStateInterface::class, ContractBindings::class],

@@ -27,11 +27,14 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use DateTime;
+use DateTimeInterface;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
+use OCA\OpenRegister\Controller\Support\AuditorOrAdminGate;
+use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Controller\Support\SearchTrailPageLinks;
 use OCA\OpenRegister\Db\SearchTrail;
-use OCA\OpenRegister\Db\SearchTrailMapperInterface;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCA\OpenRegister\Service\SearchTrailServiceInterface;
 use OCP\AppFramework\Controller;
@@ -74,21 +77,24 @@ class SearchTrailController extends Controller {
 		'total_results' => 'getTotalResults',
 		'response_time' => 'getResponseTime',
 		'execution_type' => 'getExecutionType',
-		'user_id' => 'getUserId',
+		'user_id' => 'getUser',
 		'user_agent' => 'getUserAgent',
 		'ip_address' => 'getIpAddress',
-		'session_id' => 'getSessionId',
+		'session_id' => 'getSession',
 		'created' => 'getCreated',
-		'updated' => 'getUpdated',
 	];
 
 	/**
 	 * Export columns added when metadata is requested.
 	 */
 	private const EXPORT_METADATA_COLUMNS = [
-		'search_parameters' => 'getSearchParameters',
-		'result_metadata' => 'getResultMetadata',
+		'search_parameters' => 'getQueryParameters',
 	];
+
+	/**
+	 * Request keys that shape the export file, never a column filter.
+	 */
+	private const EXPORT_KEYS = ['format', 'includeMetadata'];
 
 	/**
 	 * The search trail service
@@ -100,9 +106,9 @@ class SearchTrailController extends Controller {
 	/**
 	 * Mapper the admin clear-all path deletes through
 	 *
-	 * @var SearchTrailMapperInterface
+	 * @var SearchTrailRowsInterface
 	 */
-	private readonly SearchTrailMapperInterface $searchTrailMapper;
+	private readonly SearchTrailRowsInterface $searchTrailMapper;
 
 	/**
 	 * Active user session for caller identity
@@ -119,6 +125,13 @@ class SearchTrailController extends Controller {
 	private readonly IGroupManager $groupManager;
 
 	/**
+	 * The auditor group that reads the instance-wide trails besides administrators (#2001).
+	 *
+	 * @var AuditorGroupInterface|null
+	 */
+	private readonly ?AuditorGroupInterface $auditorGroup;
+
+	/**
 	 * Constructor for SearchTrailController
 	 *
 	 * @param IRequest $request The request object
@@ -133,6 +146,7 @@ class SearchTrailController extends Controller {
 		$this->searchTrailMapper = $services->searchTrailMapper;
 		$this->userSession = $services->userSession;
 		$this->groupManager = $services->groupManager;
+		$this->auditorGroup = $services->auditorGroup;
 	}//end __construct()
 
 	/**
@@ -166,6 +180,24 @@ class SearchTrailController extends Controller {
 
 		return $gate->refusal(forbidden: 'Forbidden: this search-trail operation is admin-only');
 	}//end requireAdmin()
+
+	/**
+	 * Gate the instance-wide search-trail reads on administrators and the auditor group.
+	 *
+	 * A privacy officer or security analyst reads these without being made a
+	 * server administrator; writing, exporting and deleting stay admin-only
+	 * through requireAdmin(). Without an auditor group this admits
+	 * administrators only (#2001).
+	 *
+	 * @return JSONResponse|null 401/403 response when blocked, null when allowed.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
+	 */
+	private function requireAuditorOrAdmin(): ?JSONResponse {
+		$gate = new AuditorOrAdminGate(userSession: $this->userSession, groupManager: $this->groupManager, auditors: $this->auditorGroup);
+
+		return $gate->refusal(forbidden: 'Forbidden: this search-trail read is for administrators and the auditor group');
+	}//end requireAuditorOrAdmin()
 
 	/**
 	 * The response with the data a builder returns, or the error response when it throws.
@@ -336,14 +368,19 @@ class SearchTrailController extends Controller {
 	/**
 	 * A date from a request value.
 	 *
+	 * An empty or whitespace-only value is no date: PHP would read it as "now",
+	 * and a cleanup with `before=` would then remove every trail.
+	 *
 	 * @param mixed $value The request value.
 	 *
-	 * @return DateTime|null The date, or null when the value is null.
+	 * @return DateTime|null The date, or null when the value is null or blank.
 	 *
 	 * @throws \Exception When the value is not a valid date.
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
 	 */
 	private function optionalDate(mixed $value): ?DateTime {
-		if ($value === null) {
+		if ($value === null || (is_string($value) === true && trim($value) === '')) {
 			return null;
 		}
 
@@ -447,8 +484,11 @@ class SearchTrailController extends Controller {
 	/**
 	 * Get all search trail logs
 	 *
-	 * Admin-only at the framework level (no @NoAdminRequired). Body
-	 * `requireAdmin()` stays as defence-in-depth — wave-3 C7.
+	 * Open to administrators and the auditor group an administrator names
+	 * (#2001): @NoAdminRequired lets the call through to `requireAuditorOrAdmin()`.
+	 * Wave-3 C7.
+	 *
+	 * @NoAdminRequired
 	 *
 	 * @NoCSRFRequired
 	 *
@@ -457,7 +497,7 @@ class SearchTrailController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
 	 */
 	public function index(): JSONResponse {
-		$denial = $this->requireAdmin();
+		$denial = $this->requireAuditorOrAdmin();
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -490,13 +530,16 @@ class SearchTrailController extends Controller {
 	/**
 	 * Get a specific search trail log by ID
 	 *
-	 * Admin-only at the framework level (no @NoAdminRequired). Body
-	 * `requireAdmin()` stays as defence-in-depth — wave-3 C7. IDs
+	 * Open to administrators and the auditor group an administrator names
+	 * (#2001): @NoAdminRequired lets the call through to `requireAuditorOrAdmin()`.
+	 * Wave-3 C7. IDs
 	 * are sequential so without the gate any authed caller could
 	 * enumerate every tenant's recorded searches (IP, user ID,
 	 * user-agent, query string).
 	 *
 	 * @param int $id The search trail ID
+	 *
+	 * @NoAdminRequired
 	 *
 	 * @NoCSRFRequired
 	 *
@@ -505,7 +548,7 @@ class SearchTrailController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
 	 */
 	public function show(int $id): JSONResponse {
-		$denial = $this->requireAdmin();
+		$denial = $this->requireAuditorOrAdmin();
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -527,14 +570,17 @@ class SearchTrailController extends Controller {
 	 * each panel carrying the status and body its own endpoint answers, so one
 	 * failing panel does not fail the others.
 	 *
+	 * @NoAdminRequired
+	 *
 	 * @NoCSRFRequired
 	 *
 	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
 	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
 	 */
 	public function panels(): JSONResponse {
-		$denial = $this->requireAdmin();
+		$denial = $this->requireAuditorOrAdmin();
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -568,6 +614,8 @@ class SearchTrailController extends Controller {
 	/**
 	 * Get search statistics for a given period
 	 *
+	 * @NoAdminRequired
+	 *
 	 * @NoCSRFRequired
 	 *
 	 * @return JSONResponse JSON response with search statistics
@@ -575,7 +623,7 @@ class SearchTrailController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
 	 */
 	public function statistics(): JSONResponse {
-		$denial = $this->requireAdmin();
+		$denial = $this->requireAuditorOrAdmin();
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -589,6 +637,8 @@ class SearchTrailController extends Controller {
 	/**
 	 * Get popular search terms
 	 *
+	 * @NoAdminRequired
+	 *
 	 * @NoCSRFRequired
 	 *
 	 * @return JSONResponse JSON response with popular search terms
@@ -596,7 +646,7 @@ class SearchTrailController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
 	 */
 	public function popularTerms(): JSONResponse {
-		$denial = $this->requireAdmin();
+		$denial = $this->requireAuditorOrAdmin();
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -632,6 +682,8 @@ class SearchTrailController extends Controller {
 	/**
 	 * Get search activity by time period
 	 *
+	 * @NoAdminRequired
+	 *
 	 * @NoCSRFRequired
 	 *
 	 * @return JSONResponse JSON response with search activity data
@@ -639,7 +691,7 @@ class SearchTrailController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
 	 */
 	public function activity(): JSONResponse {
-		$denial = $this->requireAdmin();
+		$denial = $this->requireAuditorOrAdmin();
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -662,6 +714,8 @@ class SearchTrailController extends Controller {
 	/**
 	 * Get search statistics by register and schema
 	 *
+	 * @NoAdminRequired
+	 *
 	 * @NoCSRFRequired
 	 *
 	 * @return JSONResponse JSON response with register schema statistics
@@ -669,7 +723,7 @@ class SearchTrailController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
 	 */
 	public function registerSchemaStats(): JSONResponse {
-		$denial = $this->requireAdmin();
+		$denial = $this->requireAuditorOrAdmin();
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -702,6 +756,8 @@ class SearchTrailController extends Controller {
 	/**
 	 * Get user agent statistics
 	 *
+	 * @NoAdminRequired
+	 *
 	 * @NoCSRFRequired
 	 *
 	 * @return JSONResponse JSON response with user agent statistics
@@ -709,7 +765,7 @@ class SearchTrailController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
 	 */
 	public function userAgentStats(): JSONResponse {
-		$denial = $this->requireAdmin();
+		$denial = $this->requireAuditorOrAdmin();
 		if ($denial !== null) {
 			return $denial;
 		}
@@ -802,6 +858,9 @@ class SearchTrailController extends Controller {
 	 * >
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function cleanup(): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -867,7 +926,7 @@ class SearchTrailController extends Controller {
 	 */
 	private function exportQuery(array $params): array {
 		return [
-			'filters' => $params['filters'],
+			'filters' => array_diff_key($params['filters'], array_flip(self::EXPORT_KEYS)),
 			'search' => $params['search'],
 			'from' => $params['from'],
 			'to' => $params['to'],
@@ -894,7 +953,7 @@ class SearchTrailController extends Controller {
 		foreach ($trails as $trail) {
 			$row = [];
 			foreach ($columns as $column => $getter) {
-				$row[$column] = $trail->$getter();
+				$row[$column] = self::exportCell(value: $trail->$getter());
 			}
 
 			$exportData[] = $row;
@@ -902,6 +961,21 @@ class SearchTrailController extends Controller {
 
 		return $exportData;
 	}//end exportRows()
+
+	/**
+	 * An export cell: a date as ISO 8601, anything else as it is.
+	 *
+	 * @param mixed $value The value the trail holds.
+	 *
+	 * @return mixed The cell.
+	 */
+	private static function exportCell(mixed $value): mixed {
+		if ($value instanceof DateTimeInterface) {
+			return $value->format(DateTimeInterface::ATOM);
+		}
+
+		return $value;
+	}//end exportCell()
 
 	/**
 	 * The export file of the rows: content, filename, content type and size.
@@ -949,6 +1023,9 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse JSON response with deletion result
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function destroy(int $id): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -983,6 +1060,9 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse JSON response with multiple deletion result
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function destroyMultiple(): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -1085,6 +1165,9 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse A JSON response indicating success or failure
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function clearAll(): JSONResponse {
 		$denial = $this->requireAdmin();

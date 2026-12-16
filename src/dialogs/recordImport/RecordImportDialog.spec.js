@@ -1,5 +1,10 @@
 import RecordImportDialog from './RecordImportDialog.vue'
-import { dryRunImport, proposeMapping, runImport, watchImportProgress } from '../../services/recordImport.js'
+import {
+	dryRunImport,
+	proposeMapping,
+	runImport,
+	watchImportProgress,
+} from '../../services/recordImport.js'
 import { navigationStore } from '../../store/store.js'
 
 // The dialog: mapping confirmation, dry run vs import, progress and the result view.
@@ -7,19 +12,38 @@ import { navigationStore } from '../../store/store.js'
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('../../modals/object/l10n.js', () => ({
 	__esModule: true,
-	t: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key])),
-	n: (app, singular, plural, count, vars = {}) => (count === 1 ? singular : plural).replace(/\{(\w+)\}/g, (_, key) => String(vars[key])),
+	t: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key])),
+	n: (app, singular, plural, count, vars = {}) =>
+		(count === 1 ? singular : plural).replace(/\{(\w+)\}/g, (_, key) =>
+			String(vars[key]),
+		),
 }))
 jest.mock('../../store/store.js', () => ({
-	navigationStore: { setDialog: jest.fn(), clearTransferData: jest.fn(), getTransferData: jest.fn(() => null) },
+	navigationStore: {
+		setDialog: jest.fn(),
+		clearTransferData: jest.fn(),
+		getTransferData: jest.fn(() => null),
+	},
 }))
 jest.mock('../../services/recordImport.js', () => {
 	const actual = jest.requireActual('../../services/recordImport.js')
-	return { ...actual, proposeMapping: jest.fn(), dryRunImport: jest.fn(), runImport: jest.fn(), watchImportProgress: jest.fn(() => jest.fn()) }
+	return {
+		...actual,
+		proposeMapping: jest.fn(),
+		dryRunImport: jest.fn(),
+		runImport: jest.fn(),
+		watchImportProgress: jest.fn(() => jest.fn()),
+	}
 })
 
 const FILE = { name: 'people.csv' }
-const PROPOSAL = { columns: ['ref', 'Plaats', 'postcode'], properties: ['reference', 'city'], mapped: { ref: 'reference', Plaats: 'city' }, unmatched: ['postcode'] }
+const PROPOSAL = {
+	columns: ['ref', 'Plaats', 'postcode'],
+	properties: ['reference', 'city'],
+	mapped: { ref: 'reference', Plaats: 'city' },
+	unmatched: ['postcode'],
+}
 
 /**
  * A bare dialog context: its data, computed values as getters, and bound methods.
@@ -27,7 +51,9 @@ const PROPOSAL = { columns: ['ref', 'Plaats', 'postcode'], properties: ['referen
  * @return {object} The context
  */
 function context() {
-	navigationStore.getTransferData.mockReturnValue({ recordImport: { file: FILE, register: 5, schema: 7 } })
+	navigationStore.getTransferData.mockReturnValue({
+		recordImport: { file: FILE, register: 5, schema: 7 },
+	})
 	const ctx = RecordImportDialog.data()
 	for (const [name, getter] of Object.entries(RecordImportDialog.computed)) {
 		Object.defineProperty(ctx, name, { get: getter.bind(ctx) })
@@ -47,7 +73,9 @@ describe('RecordImportDialog', () => {
 
 		await ctx.loadProposal()
 
-		expect(proposeMapping).toHaveBeenCalledWith(expect.objectContaining({ file: FILE, register: 5, schema: 7 }))
+		expect(proposeMapping).toHaveBeenCalledWith(
+			expect.objectContaining({ file: FILE, register: 5, schema: 7 }),
+		)
 		expect(ctx.undecided).toEqual(['postcode'])
 		expect(ctx.canRun).toBe(false)
 
@@ -57,7 +85,13 @@ describe('RecordImportDialog', () => {
 
 	it('dry-runs with the confirmed decisions, an ignored column sent as null', async () => {
 		proposeMapping.mockResolvedValue(PROPOSAL)
-		dryRunImport.mockResolvedValue({ dryRun: true, createdCount: 1, updatedCount: 1, failedCount: 0, failures: [] })
+		dryRunImport.mockResolvedValue({
+			dryRun: true,
+			createdCount: 1,
+			updatedCount: 1,
+			failedCount: 0,
+			failures: [],
+		})
 		const ctx = context()
 		await ctx.loadProposal()
 
@@ -67,10 +101,12 @@ describe('RecordImportDialog', () => {
 		await ctx.run(true)
 
 		expect(runImport).not.toHaveBeenCalled()
-		expect(dryRunImport).toHaveBeenCalledWith(expect.objectContaining({
-			decisions: { ref: 'reference', Plaats: 'city', postcode: null },
-			identifier: 'reference',
-		}))
+		expect(dryRunImport).toHaveBeenCalledWith(
+			expect.objectContaining({
+				decisions: { ref: 'reference', Plaats: 'city', postcode: null },
+				identifier: 'reference',
+			}),
+		)
 		expect(ctx.result.dryRun).toBe(true)
 		expect(ctx.busy).toBe(false)
 	})
@@ -81,7 +117,10 @@ describe('RecordImportDialog', () => {
 			dryRun: false,
 			createdCount: 2,
 			failedCount: 1,
-			failures: [{ line: 3, reason: 'invalid' }, { line: null, reason: 'unplaced' }],
+			failures: [
+				{ line: 3, reason: 'invalid' },
+				{ line: null, reason: 'unplaced' },
+			],
 			failedRows: 'ref,reason\nA2,invalid\n',
 			referenceCacheHits: 4,
 			referenceCacheMisses: 1,
@@ -93,7 +132,9 @@ describe('RecordImportDialog', () => {
 
 		await ctx.run(false)
 
-		expect(runImport).toHaveBeenCalledWith(expect.objectContaining({ identifier: null }))
+		expect(runImport).toHaveBeenCalledWith(
+			expect.objectContaining({ identifier: null }),
+		)
 		expect(ctx.resultRows).toEqual([
 			{ label: 'Created', value: 2 },
 			{ label: 'Updated', value: 0 },
@@ -103,7 +144,9 @@ describe('RecordImportDialog', () => {
 			{ label: 'Reference cache misses', value: 1 },
 			{ label: 'Duration (seconds)', value: '1.50' },
 		])
-		expect(ctx.shownFailures.map((failure) => ctx.failureText(failure))).toEqual(['Line 3: invalid', 'unplaced'])
+		expect(ctx.shownFailures.map((failure) => ctx.failureText(failure))).toEqual(
+			['Line 3: invalid', 'unplaced'],
+		)
 		expect(ctx.failedFile.name).toBe('people-failed.csv')
 	})
 
@@ -121,7 +164,9 @@ describe('RecordImportDialog', () => {
 	})
 
 	it('shows the server message of a refused request and stops being busy', async () => {
-		proposeMapping.mockRejectedValue({ response: { data: { error: '"notes.pdf" is not a record file' } } })
+		proposeMapping.mockRejectedValue({
+			response: { data: { error: '"notes.pdf" is not a record file' } },
+		})
 		const ctx = context()
 
 		await ctx.loadProposal()
@@ -178,9 +223,12 @@ describe('RecordImportDialog', () => {
 			return stop
 		})
 		let finish
-		runImport.mockImplementation(() => new Promise((resolve) => {
-			finish = resolve
-		}))
+		runImport.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					finish = resolve
+				}),
+		)
 		const ctx = context()
 		await ctx.loadProposal()
 		ctx.setDecision('postcode', ctx.IGNORE)
@@ -192,7 +240,9 @@ describe('RecordImportDialog', () => {
 		expect(ctx.rowsRead).toBe(150)
 		const token = watchImportProgress.mock.calls[0][0].token
 		expect(token).toMatch(/^[0-9a-f]{32}$/)
-		expect(runImport).toHaveBeenCalledWith(expect.objectContaining({ progressToken: token }))
+		expect(runImport).toHaveBeenCalledWith(
+			expect.objectContaining({ progressToken: token }),
+		)
 		expect(stop).not.toHaveBeenCalled()
 
 		finish({ createdCount: 3, failedCount: 0, failures: [] })

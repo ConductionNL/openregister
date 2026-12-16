@@ -123,6 +123,7 @@ class AppointmentAttendeeService implements AppointmentAttendeeServiceInterface 
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function mayRead(string $objectUuid): bool {
 		try {
 			return $this->objects->find(
@@ -152,6 +153,7 @@ class AppointmentAttendeeService implements AppointmentAttendeeServiceInterface 
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	public function recordAttendeeResponse(AttendeeResponse $response): array {
 		$attendee = trim($response->attendee);
 		if ($attendee === '') {
@@ -265,6 +267,7 @@ class AppointmentAttendeeService implements AppointmentAttendeeServiceInterface 
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function responsesFor(string $objectUuid): array {
 		$object = WriteCause::asLookup(fn () => $this->objects->find(id: $objectUuid));
 

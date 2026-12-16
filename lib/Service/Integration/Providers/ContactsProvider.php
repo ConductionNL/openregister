@@ -87,18 +87,22 @@ class ContactsProvider extends AbstractIntegrationProvider {
 		$this->l10n = $description->l10n;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'contacts';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Contacts');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'AccountBox';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'comms';
 	}//end getGroup()
@@ -185,6 +189,7 @@ class ContactsProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing IAppManager::isInstalled — no standalone health
 	 *              behaviour; the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->appManager->isInstalled(self::REQUIRED_APP) === true, missing: 'NC Contacts app is not installed');
 	}//end health()

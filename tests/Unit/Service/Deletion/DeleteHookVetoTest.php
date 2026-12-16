@@ -69,6 +69,6 @@ final class DeleteHookVetoTest extends TestCase {
 		$this->expectException(HookStoppedException::class);
 		$this->expectExceptionMessage('This case still has an open bezwaar.');
 
-		$mapper->deleteObjectEntity($object, new Register(), new Schema());
+		$mapper->deleteObjectEntity($object, new Register(), new Schema(), false, true);
 	}//end testAGuardThatStopsPropagationStillVetoesTheDelete()
 }//end class

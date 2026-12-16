@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Publishes how long webhook deliveries take.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class WebhookDurationMetricsProvider implements IMetricsProvider {
 
@@ -66,8 +66,9 @@ final class WebhookDurationMetricsProvider implements IMetricsProvider {
 	 *
 	 * @return array<int, MetricSample>
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		try {
 			$stats = $this->logs->deliveryDurationStats(boundsMs: self::BUCKETS_MS);

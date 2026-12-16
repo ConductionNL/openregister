@@ -40,10 +40,12 @@ use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
-use OCA\OpenRegister\Mcp\Db\Conversation;
+use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -135,9 +137,9 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *
 	 * Handles organisation-related operations and permissions.
 	 *
-	 * @var OrganisationServiceInterface Organisation service instance
+	 * @var TenancyInterface Organisation service instance
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Logger
@@ -174,11 +176,12 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *
 	 * @param IRequest $request HTTP request object
 	 * @param ChatControllerServices $services The chat controller services.
-	 * @param string $userId Current user ID for chat context
+	 * @param string|null $userId Current user ID for chat context; null for an anonymous request,
+	 *                            which the security middleware refuses with a 401 before any action runs
 	 *
 	 * @return void
 	 */
-	public function __construct(IRequest $request, ChatControllerServices $services, string $userId) {
+	public function __construct(IRequest $request, ChatControllerServices $services, ?string $userId) {
 		// Call parent constructor to initialize base controller.
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -193,7 +196,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 		$this->db = $services->platform->db;
 		$this->logger = $services->platform->logger;
 		$this->l10n = $services->platform->l10n;
-		$this->userId = $userId;
+		$this->userId = (string)$userId;
 	}//end __construct()
 
 	/**
@@ -264,13 +267,13 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *
 	 * @param string $uuid Conversation UUID
 	 *
-	 * @return Conversation The conversation entity
+	 * @return Entity&ConversationInterface The conversation entity
 	 *
 	 * @throws Exception If conversation not found
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function loadExistingConversation(string $uuid): Conversation {
+	private function loadExistingConversation(string $uuid): Entity&ConversationInterface {
 		try {
 			return $this->conversationMapper->findByUuid($uuid);
 		} catch (Exception $e) {
@@ -283,25 +286,22 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *
 	 * @param string $agentUuid Agent UUID
 	 *
-	 * @return Conversation The newly created conversation
+	 * @return Entity&ConversationInterface The newly created conversation
 	 *
 	 * @throws Exception If agent not found
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function createNewConversation(string $agentUuid): Conversation {
+	private function createNewConversation(string $agentUuid): Entity&ConversationInterface {
 		$organisation = $this->organisationService->getActiveOrganisation();
 		$agent        = $this->findAgent(agentUuid: $agentUuid);
 		$defaultTitle = $this->chatService->ensureUniqueTitle(
 			claim: new TitleClaim(baseTitle: 'New Conversation', userId: $this->userId, agentId: $agent->getId())
 		);
 
-		$conversation = new Conversation();
-		$conversation->setUserId($this->userId);
-		$conversation->setOrganisation($organisation?->getUuid());
-		$conversation->setAgentId($agent->getId());
-		$conversation->setTitle($defaultTitle);
-		$conversation = $this->conversationMapper->insert($conversation);
+		$conversation = $this->conversationMapper->start(
+			new NewConversation(userId: $this->userId, agentId: $agent->getId(), title: $defaultTitle, organisation: $organisation?->getUuid())
+		);
 		$this->logConversationCreated(conversation: $conversation, agentId: $agent->getId());
 
 		return $conversation;
@@ -310,12 +310,12 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	/**
 	 * Log a conversation created for a message.
 	 *
-	 * @param Conversation $conversation The inserted conversation
+	 * @param Entity&ConversationInterface $conversation The inserted conversation
 	 * @param int          $agentId      The agent it was created for
 	 *
 	 * @return void
 	 */
-	private function logConversationCreated(Conversation $conversation, int $agentId): void {
+	private function logConversationCreated(Entity&ConversationInterface $conversation, int $agentId): void {
 		$this->logger->info(
 			message: '[ChatController] New conversation created',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $conversation->getUuid(),
@@ -346,13 +346,13 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @param string $conversationUuid Conversation UUID (empty if creating new)
 	 * @param string $agentUuid Agent UUID (empty if using existing conversation)
 	 *
-	 * @return Conversation The resolved or created conversation
+	 * @return Entity&ConversationInterface The resolved or created conversation
 	 *
 	 * @throws Exception If both parameters are empty or if entities not found
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function resolveConversation(string $conversationUuid, string $agentUuid): Conversation {
+	private function resolveConversation(string $conversationUuid, string $agentUuid): Entity&ConversationInterface {
 		// Load existing conversation by UUID.
 		if (empty($conversationUuid) === false) {
 			return $this->loadExistingConversation(uuid: $conversationUuid);
@@ -370,7 +370,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	/**
 	 * Verify that the current user has access to the conversation.
 	 *
-	 * @param Conversation $conversation The conversation to check
+	 * @param Entity&ConversationInterface $conversation The conversation to check
 	 *
 	 * @return void
 	 *
@@ -378,7 +378,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	private function verifyConversationAccess(Conversation $conversation): void {
+	private function verifyConversationAccess(Entity&ConversationInterface $conversation): void {
 		if ($conversation->getUserId() !== $this->userId) {
 			throw new Exception('You do not have access to this conversation', 403);
 		}
@@ -434,12 +434,12 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	/**
 	 * Run a message through the ChatService.
 	 *
-	 * @param Conversation $conversation The conversation the caller may use
+	 * @param Entity&ConversationInterface $conversation The conversation the caller may use
 	 * @param array        $params       The normalised request (extractMessageRequestParams)
 	 *
 	 * @return array The ChatService result plus the conversation UUID
 	 */
-	private function processMessage(Conversation $conversation, array $params): array {
+	private function processMessage(Entity&ConversationInterface $conversation, array $params): array {
 		$request = new ChatMessageRequest(
 			conversationId: $conversation->getId(),
 			userId: $this->userId,
@@ -511,7 +511,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *     messages?: list<array{content: null|string, conversationId: int|null,
 	 *     created: null|string, id: int, role: null|string, sources: array|null,
 	 *     uuid: null|string}>, total?: int, conversationId?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -571,12 +571,30 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 			);
 		}
 
-		if ($this->conversationMapper->find($conversationId)->getUserId() !== $this->userId) {
+		try {
+			$owner = $this->conversationMapper->find($conversationId)->getUserId();
+		} catch (DoesNotExistException) {
+			return $this->conversationNotFound();
+		}
+
+		if ($owner !== $this->userId) {
 			return $this->accessDenied();
 		}
 
 		return null;
 	}//end refuseConversation()
+
+	/**
+	 * The 404 response for a conversation that does not exist.
+	 *
+	 * @return JSONResponse The refusal
+	 */
+	private function conversationNotFound(): JSONResponse {
+		return new JSONResponse(
+			data: $this->errorBody(error: $this->l10n->t('Conversation not found'), message: $this->l10n->t('The requested conversation does not exist')),
+			statusCode: 404
+		);
+	}//end conversationNotFound()
 
 	/**
 	 * The 403 response for a conversation the current user does not own.
@@ -599,7 +617,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @psalm-return JSONResponse<200|400|403|500,
 	 *     array{error?: 'Access denied'|'Failed to clear conversation'|
 	 *     'Missing conversationId', message: string, conversationId?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -684,7 +702,12 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 			);
 		}
 
-		$conversation = $this->conversationMapper->findByUuid($conversationUuid);
+		try {
+			$conversation = $this->conversationMapper->findByUuid($conversationUuid);
+		} catch (DoesNotExistException) {
+			return $this->conversationNotFound();
+		}
+
 		if ($conversation->getUserId() !== $this->userId) {
 			return $this->accessDenied();
 		}
@@ -696,13 +719,19 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * Create or update the current user's feedback on a message of a
 	 * conversation they own.
 	 *
-	 * @param Conversation $conversation The conversation
+	 * @param Entity&ConversationInterface $conversation The conversation
 	 * @param array        $input        The messageId, type (positive or negative) and comment
 	 *
 	 * @return JSONResponse The saved feedback, or 404 when the message is not in the conversation
 	 */
-	private function saveFeedback(Conversation $conversation, array $input): JSONResponse {
-		if ($this->messageMapper->find($input['messageId'])->getConversationId() !== $conversation->getId()) {
+	private function saveFeedback(Entity&ConversationInterface $conversation, array $input): JSONResponse {
+		try {
+			$messageConversation = $this->messageMapper->find($input['messageId'])->getConversationId();
+		} catch (DoesNotExistException) {
+			$messageConversation = null;
+		}
+
+		if ($messageConversation !== $conversation->getId()) {
 			return $this->feedbackError(
 				texts: [$this->l10n->t('Message not found'), $this->l10n->t('Message does not belong to this conversation')],
 				statusCode: 404
@@ -787,12 +816,12 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	/**
 	 * Create the acting user's feedback on a message.
 	 *
-	 * @param Conversation                                                                     $conversation The conversation the message belongs to.
+	 * @param Entity&ConversationInterface                                                     $conversation The conversation the message belongs to.
 	 * @param array{messageId: int, type: string, comment: string, organisation: string|null} $input        The submitted feedback.
 	 *
 	 * @return Feedback The created feedback.
 	 */
-	private function createFeedback(Conversation $conversation, array $input): Feedback {
+	private function createFeedback(Entity&ConversationInterface $conversation, array $input): Feedback {
 		$feedback = new Feedback();
 		$feedback->setMessageId($input['messageId']);
 		$feedback->setConversationId($conversation->getId());
@@ -866,7 +895,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to get chat statistics', message?: string,
 	 *     total_agents?: int, total_conversations?: int, total_messages?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */

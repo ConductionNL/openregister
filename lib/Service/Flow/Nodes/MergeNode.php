@@ -67,6 +67,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.merge';
 	}//end getId()
@@ -76,6 +77,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Merge');
 	}//end getDisplayName()
@@ -85,6 +87,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Combine the items arriving from several branches into one list.');
 	}//end getDescription()
@@ -94,6 +97,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/menu.svg');
 	}//end getIcon()
@@ -105,6 +109,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['mode', 'key'];
 	}//end configKeys()
@@ -116,6 +121,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -146,6 +152,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @throws UnexpectedValueException When the mode is unknown or a key is missing.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$mode = (string)($config['mode'] ?? 'append');
 		if (in_array($mode, self::MODES, true) === false) {
@@ -288,6 +295,7 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_GATEWAY;
 

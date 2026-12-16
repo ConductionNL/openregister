@@ -54,6 +54,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -679,4 +680,62 @@ class MagicRbacHandlerRegisterCascadeBypassTest extends TestCase {
 		$this->assertSame('a-later-mode', $widen('a-later-mode')['mode']);
 
 	}//end testAdmitOrganisationlessWidensOnlyTheExcludingModes()
+	/**
+	 * Register read blocks and whether they admit the org-less rows for a signed-in teacher.
+	 *
+	 * @return array<string, array{0: array, 1: bool}>
+	 */
+	public static function readBlockVerdicts(): array {
+		$crossing = ['group' => 'teachers', 'crossOrganisation' => true];
+
+		return [
+			'a group the caller is in reads every row' => [['teachers'], true],
+			'public, inherited by a signed-in caller, reads every row' => [['public'], true],
+			'authenticated stays in the organisation' => [['authenticated'], false],
+			'a held crossing rule lifts the filter' => [[$crossing], true],
+			'a rule that stays in the organisation keeps it, crossing or not' => [['authenticated', $crossing], false],
+			'a held match on another field stays in the organisation' => [[['group' => 'teachers', 'match' => ['status' => 'open']], $crossing], false],
+			'a rule of no shape is not held' => [[42, $crossing], true],
+			'a conditional public rule neither lifts nor keeps' => [[['group' => 'public', 'match' => ['status' => 'open']], $crossing], true],
+			'a crossing rule for every signed-in user does not cross' => [[['group' => 'authenticated', 'crossOrganisation' => true]], false],
+			'... and does not keep the filter either' => [[['group' => 'authenticated', 'crossOrganisation' => true], $crossing], true],
+			'a crossing rule for a named user does not cross' => [[['user' => 'juf-01', 'crossOrganisation' => true]], false],
+			'... and does not keep the filter either ' => [[['user' => 'juf-01', 'crossOrganisation' => true], $crossing], true],
+			'a group rule the caller is not in is not held' => [[['group' => 'directie', 'match' => ['status' => 'open']], $crossing], true],
+		];
+	}//end readBlockVerdicts()
+
+	/**
+	 * Each rule of a register's read block bears on the organisation filter by its verdict.
+	 *
+	 * @param array $read     The register's read rules.
+	 * @param bool  $expected Whether the org-less rows are admitted.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('readBlockVerdicts')]
+	public function testEachRegisterRuleBearsOnTheFilterByItsVerdict(array $read, bool $expected): void {
+		$register = new Register();
+		$register->setId(99);
+		$register->setTitle('learniq');
+		$register->setAuthorization(['read' => $read]);
+		$this->registerMapper->method('getFirstRegisterWithSchema')->willReturn(99);
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->mockUser(uid: 'juf-01', groups: ['teachers']);
+
+		$this->assertSame(
+			$expected,
+			$this->handler->admitsOrganisationlessRowsThroughCascade(schema: $this->createSchema(authorization: null), action: 'read')
+		);
+	}//end testEachRegisterRuleBearsOnTheFilterByItsVerdict()
+	/**
+	 * The caller's groups are quoted for SQL, and an empty or non-string group id is left out.
+	 *
+	 * @return void
+	 */
+	public function testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds(): void {
+		$this->mockUser(uid: 'juf-01', groups: ['teachers', '', 7, "o'brien-groep"]);
+
+		$this->assertSame(["'teachers'", "'o''brien-groep'"], $this->handler->quotedCallerGroups());
+	}//end testQuotedCallerGroupsLeaveOutEmptyAndNonStringIds()
 }//end class

@@ -147,4 +147,55 @@ class SearchIndexListenerTest extends TestCase {
 
 		$this->listener(enabled: true)->handle(new ObjectCreatedEvent($this->object()));
 	}
+
+	/**
+	 * An event that is not an object write touches neither the state nor the index.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatIsNotAnObjectWriteIsIgnored(): void {
+		$this->state->expects($this->never())->method('enabled');
+		$this->store->expects($this->never())->method('upsert');
+		$this->store->expects($this->never())->method('remove');
+
+		(new SearchIndexListener(store: $this->store, state: $this->state, logger: $this->logger))->handle(new \OCP\EventDispatcher\Event());
+	}
+
+	/**
+	 * An object with no uuid has no row to key: nothing is written or removed.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutAUuidIsNotIndexed(): void {
+		$this->store->expects($this->never())->method('upsert');
+		$this->store->expects($this->never())->method('remove');
+		$this->logger->expects($this->never())->method('warning');
+
+		$listener = $this->listener(enabled: true);
+		$unkeyed = $this->object();
+		$unkeyed->setUuid(null);
+		$listener->handle(new ObjectCreatedEvent($unkeyed));
+		$listener->handle(new ObjectDeletedEvent($unkeyed));
+		$unkeyed->setUuid('');
+		$listener->handle(new ObjectUpdatedEvent($unkeyed, $this->object()));
+	}
+
+	/**
+	 * A row is keyed on numeric register and schema ids; an object naming them by slug is left to the table sync.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutNumericRegisterAndSchemaIdsIsNotWritten(): void {
+		$this->store->expects($this->never())->method('upsert');
+		$this->state->expects($this->never())->method('markCut');
+		$this->logger->expects($this->never())->method('warning');
+
+		$listener = $this->listener(enabled: true);
+		$bySlug = $this->object();
+		$bySlug->setRegister('zaken');
+		$listener->handle(new ObjectCreatedEvent($bySlug));
+		$bySchemaSlug = $this->object();
+		$bySchemaSlug->setSchema('klacht');
+		$listener->handle(new ObjectCreatedEvent($bySchemaSlug));
+	}
 }

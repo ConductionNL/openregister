@@ -36,7 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Portal;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Exception\PortalPartyNotFoundException;
 use Throwable;
 
@@ -89,15 +89,15 @@ class PortalPartyResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface|null $objects Reads the case object. Nullable
-	 *                                           so the resolver stays
-	 *                                           constructible bare; ABSENT, a
-	 *                                           resolution by uuid throws, so
-	 *                                           the firing fails rather than
-	 *                                           matching nobody quietly.
+	 * @param ObjectReaderInterface|null $objects Reads the case object. Nullable
+	 *                                            so the resolver stays
+	 *                                            constructible bare; ABSENT, a
+	 *                                            resolution by uuid throws, so
+	 *                                            the firing fails rather than
+	 *                                            matching nobody quietly.
 	 */
 	public function __construct(
-		private readonly ?MagicMapperInterface $objects = null,
+		private readonly ?ObjectReaderInterface $objects = null,
 	) {
 
 	}//end __construct()
@@ -181,20 +181,37 @@ class PortalPartyResolver {
 				continue;
 			}
 
-			foreach ($list as $entry) {
-				if (is_array($entry) === false || $this->entryHasRole(entry: $entry, role: $role) === false) {
-					continue;
-				}
-
-				$reference = $this->referenceOf(value: $entry);
-				if ($reference !== '') {
-					return $reference;
-				}
+			$reference = $this->fromPartyList(list: $list, role: $role);
+			if ($reference !== '') {
+				return $reference;
 			}
 		}
 
 		return '';
 	}//end fromPartyLists()
+
+	/**
+	 * The reference of the first entry in one party list that has the role.
+	 *
+	 * @param array<int|string, mixed> $list The party list.
+	 * @param string                   $role The role asked for.
+	 *
+	 * @return string The reference, or '' when no entry has one.
+	 */
+	private function fromPartyList(array $list, string $role): string {
+		foreach ($list as $entry) {
+			if (is_array($entry) === false || $this->entryHasRole(entry: $entry, role: $role) === false) {
+				continue;
+			}
+
+			$reference = $this->referenceOf(value: $entry);
+			if ($reference !== '') {
+				return $reference;
+			}
+		}
+
+		return '';
+	}//end fromPartyList()
 
 	/**
 	 * Whether a list entry is marked with the role, case-insensitively.
@@ -233,6 +250,22 @@ class PortalPartyResolver {
 			return '';
 		}
 
+		$direct = self::directReferenceOf(value: $value);
+		if ($direct !== '') {
+			return $direct;
+		}
+
+		return $this->nestedReferenceOf(value: $value);
+	}//end referenceOf()
+
+	/**
+	 * The first non-blank scalar under one of the reference keys.
+	 *
+	 * @param array<int|string, mixed> $value The entry.
+	 *
+	 * @return string The reference, or '' when none is set.
+	 */
+	private static function directReferenceOf(array $value): string {
 		foreach (self::REFERENCE_KEYS as $key) {
 			$candidate = ($value[$key] ?? null);
 			if (is_scalar($candidate) === true && trim((string)$candidate) !== '') {
@@ -240,8 +273,8 @@ class PortalPartyResolver {
 			}
 		}
 
-		return $this->nestedReferenceOf(value: $value);
-	}//end referenceOf()
+		return '';
+	}//end directReferenceOf()
 
 	/**
 	 * The reference one level down, inside the known nesting containers.

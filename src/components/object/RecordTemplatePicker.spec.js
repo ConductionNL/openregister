@@ -24,14 +24,23 @@ jest.mock('@nextcloud/vue', () => ({
 	NcSelect: { name: 'NcSelect', render: () => null },
 }))
 
-const schema = { id: 9, properties: { categorie: { type: 'string' }, spoed: { type: 'boolean' } } }
+const schema = {
+	id: 9,
+	properties: { categorie: { type: 'string' }, spoed: { type: 'boolean' } },
+}
 
 describe('RecordTemplatePicker', () => {
 	beforeEach(() => fetchRecordTemplates.mockReset())
 
 	it('lists the templates of its register and schema and forgets an earlier choice', async () => {
 		fetchRecordTemplates.mockResolvedValue([{ id: 't1', name: 'Afval' }])
-		const ctx = { register: 3, schema, chosen: { id: 'old' }, dropped: [{ field: 'x' }], templates: [] }
+		const ctx = {
+			register: 3,
+			schema,
+			chosen: { id: 'old' },
+			dropped: [{ field: 'x' }],
+			templates: [],
+		}
 
 		await RecordTemplatePicker.methods.load.call(ctx)
 
@@ -43,20 +52,33 @@ describe('RecordTemplatePicker', () => {
 
 	it('emits the values that still fit and names the dropped field', () => {
 		const ctx = { schema, $emit: jest.fn(), dropped: [], chosen: null }
-		const template = { id: 't1', values: { categorie: 'Afval', spoed: 'ja', wijk: 'Noord' } }
+		const template = {
+			id: 't1',
+			values: { categorie: 'Afval', spoed: 'ja', wijk: 'Noord' },
+		}
 
 		RecordTemplatePicker.methods.choose.call(ctx, template)
 
 		expect(ctx.chosen).toBe(template)
 		expect(ctx.$emit).toHaveBeenCalledWith('apply', {
 			values: { categorie: 'Afval' },
-			dropped: [{ field: 'spoed', reason: 'type' }, { field: 'wijk', reason: 'missing' }],
+			dropped: [
+				{ field: 'spoed', reason: 'type' },
+				{ field: 'wijk', reason: 'missing' },
+			],
 		})
-		expect(RecordTemplatePicker.computed.droppedFields.call(ctx)).toBe('spoed, wijk')
+		expect(RecordTemplatePicker.computed.droppedFields.call(ctx)).toBe(
+			'spoed, wijk',
+		)
 	})
 
 	it('clears without applying anything', () => {
-		const ctx = { schema, $emit: jest.fn(), dropped: [{ field: 'x' }], chosen: { id: 't1' } }
+		const ctx = {
+			schema,
+			$emit: jest.fn(),
+			dropped: [{ field: 'x' }],
+			chosen: { id: 't1' },
+		}
 
 		RecordTemplatePicker.methods.choose.call(ctx, null)
 
@@ -66,7 +88,14 @@ describe('RecordTemplatePicker', () => {
 	})
 
 	it('keys its list on the register and schema', () => {
-		expect(RecordTemplatePicker.computed.scopeKey.call({ register: 3, schema })).toBe('3:9')
-		expect(RecordTemplatePicker.computed.scopeKey.call({ register: null, schema: null })).toBe(':')
+		expect(
+			RecordTemplatePicker.computed.scopeKey.call({ register: 3, schema }),
+		).toBe('3:9')
+		expect(
+			RecordTemplatePicker.computed.scopeKey.call({
+				register: null,
+				schema: null,
+			}),
+		).toBe(':')
 	})
 })

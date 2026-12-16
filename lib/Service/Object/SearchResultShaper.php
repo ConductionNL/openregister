@@ -22,6 +22,8 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\AppFramework\IAppContainer;
 
@@ -81,12 +83,9 @@ final class SearchResultShaper {
 	private function rendered(array|int $result, SearchRenderRequest $request): array {
 		$query = $request->query;
 
-		return $this->renderHandler->renderEntities(
+		return $this->renderHandler->renderRows(
 			entities: $result,
-			_extend: $query['_extend'] ?? [],
-			_filter: $query['_filter'] ?? null,
-			_fields: $query['_fields'] ?? null,
-			_unset: $query['_unset'] ?? null,
+			selection: RenderSelection::fromQuery(query: $query, extend: ($query['_extend'] ?? [])),
 			_rbac: $request->rbac,
 			_multitenancy: $request->multitenancy
 		);
@@ -166,7 +165,7 @@ final class SearchResultShaper {
 	 */
 	private static function schemaHasPropertyAuthorization(SchemaMapperInterface $schemaMapper, mixed $schemaId): bool {
 		try {
-			return $schemaMapper->find($schemaId)->hasPropertyAuthorization();
+			return (new PropertyAuthorization())->hasAny(properties: $schemaMapper->find($schemaId)->getProperties());
 		} catch (\Exception $e) {
 			return false;
 		}

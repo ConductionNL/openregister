@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\ExtendingFormValues;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,6 +54,47 @@ class ExtendingFormValuesTest extends TestCase {
 		$properties['caseType']['x-openregister-extends-form']['values']['arrayKey'] = 'missing';
 		$this->assertNull(ExtendingFormValues::fromProperties($properties));
 	}//end testASchemaWithoutADeclarationHasNoReader()
+
+	/**
+	 * Each way a values block can fall short of an array declaration yields no reader.
+	 *
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function unusableValues(): array {
+		$declared = ['mode' => 'array', 'arrayKey' => 'properties', 'nameKey' => 'name', 'valueKey' => 'value'];
+		return [
+			'another mode'     => [array_merge($declared, ['mode' => 'object'])],
+			'no mode'          => [array_diff_key($declared, ['mode' => true])],
+			'no name key'      => [array_merge($declared, ['nameKey' => ''])],
+			'no value key'     => [array_diff_key($declared, ['valueKey' => true])],
+			'target not array' => [array_merge($declared, ['arrayKey' => 'title'])],
+		];
+	}//end unusableValues()
+
+	/**
+	 * A values block that is no usable array declaration gives no reader.
+	 *
+	 * @param array<string, mixed> $values The values block.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('unusableValues')]
+	public function testAnUnusableValuesBlockHasNoReader(array $values): void {
+		$properties = $this->properties();
+		$properties['caseType']['x-openregister-extends-form']['values'] = $values;
+		$this->assertNull(actual: ExtendingFormValues::fromProperties(properties: $properties));
+	}//end testAnUnusableValuesBlockHasNoReader()
+
+	/**
+	 * A values block that is not an object at all gives no reader.
+	 *
+	 * @return void
+	 */
+	public function testAScalarValuesBlockHasNoReader(): void {
+		$properties = $this->properties();
+		$properties['caseType']['x-openregister-extends-form']['values'] = 'array';
+		$this->assertNull(actual: ExtendingFormValues::fromProperties(properties: $properties));
+	}//end testAScalarValuesBlockHasNoReader()
 
 	/**
 	 * Only a name that is no top-level property and no reserved key is accepted.
@@ -105,4 +147,43 @@ class ExtendingFormValuesTest extends TestCase {
 		$values = ExtendingFormValues::fromProperties($this->properties());
 		$this->assertSame(['title' => 'x'], $values->fold(['title' => 'x']));
 	}//end testAnObjectWithoutExtraAnswersIsUnchanged()
+
+	/**
+	 * Booleans, lists and a null keep a readable text form; a stored array that is no list starts fresh.
+	 *
+	 * @return void
+	 */
+	public function testNonTextAnswersAreStoredAsTheirTextForm(): void {
+		$values = ExtendingFormValues::fromProperties($this->properties());
+		$object = $values->fold([
+			'properties' => 'not a list',
+			'akkoord' => true,
+			'spoed' => false,
+			'kamers' => ['woonkamer', 'keuken'],
+			'opmerking' => null,
+		]);
+
+		$this->assertSame(
+			[
+				['name' => 'akkoord', 'value' => 'true'],
+				['name' => 'spoed', 'value' => 'false'],
+				['name' => 'kamers', 'value' => '["woonkamer","keuken"]'],
+				['name' => 'opmerking', 'value' => null],
+			],
+			$object['properties']
+		);
+	}//end testNonTextAnswersAreStoredAsTheirTextForm()
+
+	/**
+	 * When the entry's value is not declared a string, the answer is stored as it came.
+	 *
+	 * @return void
+	 */
+	public function testAnUntypedValueKeepsItsOwnType(): void {
+		$properties = $this->properties();
+		$properties['properties']['items']['properties']['value'] = ['type' => 'integer'];
+		$object = ExtendingFormValues::fromProperties($properties)->fold(['akkoord' => true, 'kamers' => 3]);
+
+		$this->assertSame([['name' => 'akkoord', 'value' => true], ['name' => 'kamers', 'value' => 3]], $object['properties']);
+	}//end testAnUntypedValueKeepsItsOwnType()
 }//end class

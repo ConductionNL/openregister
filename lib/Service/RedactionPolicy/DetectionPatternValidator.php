@@ -84,7 +84,7 @@ final class DetectionPatternValidator {
 			return [];
 		}
 
-		return $this->regexProblems(regex: self::compiled(pattern: $text));
+		return $this->regexProblems(regex: $this->compiled(pattern: $text));
 	}//end problemsOf()
 
 	/**
@@ -96,7 +96,7 @@ final class DetectionPatternValidator {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
-	public static function compiled(string $pattern): string {
+	public function compiled(string $pattern): string {
 		return self::DELIMITER.$pattern.self::DELIMITER.'u';
 	}//end compiled()
 
@@ -111,7 +111,7 @@ final class DetectionPatternValidator {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid pattern answers false; @ silences its warning.
 	 */
-	public static function matchAllBounded(string $regex, string $text): array {
+	public function matchAllBounded(string $regex, string $text): array {
 		$previous = ini_set('pcre.backtrack_limit', (string)self::BACKTRACK_LIMIT);
 		$matches = [];
 		try {
@@ -145,7 +145,7 @@ final class DetectionPatternValidator {
 		}
 
 		foreach ($this->testTexts() as $text) {
-			[$result, $error] = self::matchAllBounded(regex: $regex, text: $text);
+			[$result, $error] = $this->matchAllBounded(regex: $regex, text: $text);
 			if ($result === false && in_array($error, [PREG_BACKTRACK_LIMIT_ERROR, PREG_JIT_STACKLIMIT_ERROR, PREG_RECURSION_LIMIT_ERROR], true) === true) {
 				return [sprintf('the pattern exceeds the backtrack limit (%d) on a %d KB test text', self::BACKTRACK_LIMIT, intdiv(self::TEST_TEXT_BYTES, 1024))];
 			}

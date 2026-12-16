@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-readiness-endpoint
+ * @spec openspec/specs/production-observability/spec.md#requirement-readiness-endpoint
  */
 
 declare(strict_types=1);

@@ -67,6 +67,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -78,6 +79,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Action inputs');
 	}//end getDisplayName()
@@ -89,6 +91,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Make the inputs the action was run with readable as {{inputs.name}}.');
 	}//end getDescription()
@@ -100,6 +103,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/rename.svg');
 	}//end getIcon()
@@ -111,6 +115,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return [];
 	}//end configKeys()
@@ -126,6 +131,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		// The step's configKeys() is empty: the step reads the action's inputs from the run,
 		// not from its own configuration.
@@ -143,6 +149,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
 
@@ -201,6 +208,7 @@ class ActionInputsNode extends LogicNodeBase implements IFlowNode, IFlowNodeConf
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 	}//end getKind()

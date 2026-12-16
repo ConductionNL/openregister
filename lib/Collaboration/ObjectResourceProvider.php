@@ -28,9 +28,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Collaboration;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
 use OCP\Collaboration\Resources\IProvider;
 use OCP\Collaboration\Resources\IResource;
 use OCP\IURLGenerator;
@@ -71,18 +71,18 @@ class ObjectResourceProvider implements IProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface       $objects     The object read path.
-	 * @param SchemaMapperInterface           $schemas     The schemas, for the opt-in.
-	 * @param ObjectPreviewFormatterInterface $formatter   The object's card: name, icon, link.
-	 * @param IURLGenerator                   $urls        Builds the object's reference address.
-	 * @param IUserSession                    $userSession The signed-in user.
+	 * @param ObjectOperationsInterface $objects     The object read path.
+	 * @param SchemaMapperInterface     $schemas     The schemas, for the opt-in.
+	 * @param ObjectPreviewInterface    $formatter   The object's card: name, icon, link.
+	 * @param IURLGenerator             $urls        Builds the object's reference address.
+	 * @param IUserSession              $userSession The signed-in user.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ObjectPreviewFormatterInterface $formatter,
+		private readonly ObjectPreviewInterface $formatter,
 		private readonly IURLGenerator $urls,
 		private readonly IUserSession $userSession,
 	) {
@@ -95,6 +95,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
+	#[\Override]
 	public function getType(): string {
 		return self::TYPE;
 	}//end getType()
@@ -112,6 +113,7 @@ class ObjectResourceProvider implements IProvider {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
+	#[\Override]
 	public function getResourceRichObject(IResource $resource): array {
 		$ref = self::parse(resourceId: $resource->getId());
 		if ($ref === null || $this->mayJoin(schemaId: $ref['schema']) === false) {
@@ -147,6 +149,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
+	#[\Override]
 	public function canAccessResource(IResource $resource, ?IUser $user): bool {
 		$ref = self::parse(resourceId: $resource->getId());
 		if ($ref === null || $user === null) {
@@ -198,17 +201,16 @@ class ObjectResourceProvider implements IProvider {
 	/**
 	 * The register id, schema id and uuid a resource id names.
 	 *
+	 * Delegates to {@see ObjectResourceId::parse()}.
+	 *
 	 * @param string $resourceId `<registerId>/<schemaId>/<uuid>`.
 	 *
 	 * @return array{register: int, schema: int, uuid: string}|null Null for any other shape.
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function parse(string $resourceId): ?array {
-		if (preg_match('#^(\d+)/(\d+)/([A-Za-z0-9-]+)$#', $resourceId, $match) !== 1) {
-			return null;
-		}
-
-		return ['register' => (int)$match[1], 'schema' => (int)$match[2], 'uuid' => $match[3]];
+		return ObjectResourceId::parse(resourceId: $resourceId);
 	}//end parse()
 }//end class

@@ -141,6 +141,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 	protected function setUp(): void {
@@ -576,6 +577,26 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->assertSame(['org-existing'], array_keys($this->organisations));
 	}
 
+	public function testAnOrganisationThatCannotBeDeletedIsNamedAsFailedAndStaysRecorded(): void {
+		$file = $this->castFile();
+		$file['cast']['openregisterOrganisations'] = [['key' => 'gemeente', 'name' => 'Gemeente Demo', 'slug' => 'demo']];
+		$this->app(app: 'openregister', fragment: $file);
+		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['organization' => '{{organisation:demo}}']]]]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->organisationDeleteFails = true;
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(0, $removed['removed']['organisations']);
+		$this->assertContains('OpenRegister organisation org-1', $removed['failed']);
+		$this->assertSame(['org-1'], array_keys($this->organisations));
+		$this->assertSame(['org-1'], $this->record->read(set: 'demo')['organisations'], 'it stays in the record for the next remove');
+
+		$this->organisationDeleteFails = false;
+		$this->assertSame(1, $this->remover->remove(set: 'demo')['removed']['organisations']);
+		$this->assertSame([], $this->organisations);
+	}
+
 	public function testAnOrganisationWithAMemberTheSetDidNotAddSurvivesRemoveAndIsNamed(): void {
 		$file = $this->castFile();
 		$file['cast']['openregisterOrganisations'] = [['key' => 'gemeente', 'name' => 'Gemeente Demo', 'slug' => 'demo']];
@@ -596,6 +617,36 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		unset($this->accounts->users['real.person']);
 		$again = $this->remover->remove(set: 'demo');
 		$this->assertSame(1, $again['removed']['organisations'], 'once only its own accounts and leftovers of deleted ones are members it goes');
+		$this->assertSame([], $this->organisations);
+	}
+
+	/**
+	 * An organisation the set made that an object outside the record belongs to survives remove and is named.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
+	 */
+	public function testAnOrganisationThatAnObjectOutsideTheRecordBelongsToSurvivesRemoveAndIsNamed(): void {
+		$file = $this->castFile();
+		$file['cast']['openregisterOrganisations'] = [['key' => 'gemeente', 'name' => 'Gemeente Demo', 'slug' => 'demo']];
+		$this->app(app: 'openregister', fragment: $file);
+		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => ['organization' => '{{organisation:demo}}']]]]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$this->organisationObjects['org-1'] = 1;
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(1, $removed['removed']['objects'], 'the set\'s own object still goes');
+		$this->assertSame(0, $removed['removed']['organisations']);
+		$this->assertSame(['org-1'], array_keys($this->organisations), 'a tenant an outside object belongs to is not deleted');
+		$this->assertSame(['OpenRegister organisation org-1, which objects the set did not remove still belong to'], $removed['left']);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame(['org-1'], $this->record->read(set: 'demo')['organisations'], 'it stays in the record');
+
+		$this->organisationObjects = [];
+		$again = $this->remover->remove(set: 'demo');
+		$this->assertSame(1, $again['removed']['organisations'], 'once no object belongs to it any more it goes');
 		$this->assertSame([], $this->organisations);
 	}
 

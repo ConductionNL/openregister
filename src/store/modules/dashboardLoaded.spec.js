@@ -28,12 +28,24 @@ describe('hasLoadedPanels', () => {
 
 describe('hasLoadedCharts', () => {
 	it('is false while every chart is empty, even with a statistics panel loaded', () => {
-		expect(hasLoadedCharts({ chartData: { auditTrailActions: null }, statisticsData: { auditTrailStats: { total: 1 } } })).toBe(false)
+		expect(
+			hasLoadedCharts({
+				chartData: { auditTrailActions: null },
+				statisticsData: { auditTrailStats: { total: 1 } },
+			}),
+		).toBe(false)
 		expect(hasLoadedCharts({ chartData: null })).toBe(false)
 		expect(hasLoadedCharts({})).toBe(false)
 	})
 
 	it('is true once a chart holds an answer', () => {
-		expect(hasLoadedCharts({ chartData: { auditTrailActions: null, objectsBySize: { labels: [] } } })).toBe(true)
+		expect(
+			hasLoadedCharts({
+				chartData: {
+					auditTrailActions: null,
+					objectsBySize: { labels: [] },
+				},
+			}),
+		).toBe(true)
 	})
 })

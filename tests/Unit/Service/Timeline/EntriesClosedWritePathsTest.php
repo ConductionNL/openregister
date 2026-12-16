@@ -29,7 +29,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\ICommentsManager;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -101,9 +101,11 @@ final class EntriesClosedWritePathsTest extends TestCase {
 		$notes = new NoteService(
 			commentsManager: $comments,
 			accounts: new NoteAccounts(userSession: $session, userManager: $this->createMock(IUserManager::class)),
-			visibility: $this->createMock(TimelineVisibilityServiceInterface::class),
 			versions: $this->createMock(NoteVersionService::class),
-			closures: $this->closures(closed: ['case-1'])
+			timeline: new \OCA\OpenRegister\Files\Service\NoteTimeline(
+				visibility: $this->createMock(ObjectTimelineInterface::class),
+				closures: $this->closures(closed: ['case-1'])
+			)
 		);
 
 		$this->expectException(EntriesClosedException::class);

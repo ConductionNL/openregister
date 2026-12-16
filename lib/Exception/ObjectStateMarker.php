@@ -33,6 +33,22 @@ namespace OCA\OpenRegister\Exception;
 final class ObjectStateMarker {
 
 	/**
+	 * The archived refusal, with the user and the date as `%s` (a TEMPLATE of ErrorMessageTranslationMiddleware).
+	 */
+	public const ARCHIVED_TEMPLATE = 'Cannot write to this object: it was archived by %s on %s. Restore it from the archive before changing it.';
+
+	/**
+	 * The frozen refusal naming the state it froze on (a TEMPLATE of ErrorMessageTranslationMiddleware).
+	 */
+	public const FROZEN_ON_STATE_TEMPLATE = 'Cannot write to this object: it was frozen by %s on %s on entering the state "%s".'
+		.' Unfreeze it before changing it.';
+
+	/**
+	 * The frozen refusal without a state (a TEMPLATE of ErrorMessageTranslationMiddleware).
+	 */
+	public const FROZEN_TEMPLATE = 'Cannot write to this object: it was frozen by %s on %s. Unfreeze it before changing it.';
+
+	/**
 	 * The stored marker.
 	 *
 	 * @var array<string, mixed>
@@ -67,10 +83,12 @@ final class ObjectStateMarker {
 	/**
 	 * The refusal sentence of an archived object.
 	 *
+	 * The sentence is one of the middleware's TEMPLATES, so it is translated with its values in place.
+	 *
 	 * @return string The sentence.
 	 */
 	public function archivedMessage(): string {
-		return $this->sentence(state: 'archived', because: '') . 'Restore it from the archive before changing it.';
+		return sprintf(self::ARCHIVED_TEMPLATE, $this->by(), $this->at());
 	}//end archivedMessage()
 
 	/**
@@ -79,23 +97,32 @@ final class ObjectStateMarker {
 	 * @return string The sentence.
 	 */
 	public function frozenMessage(): string {
-		$because = '';
 		$entered = $this->field(key: 'state');
 		if ($entered !== null) {
-			$because = ' on entering the state "' . $entered . '"';
+			return sprintf(self::FROZEN_ON_STATE_TEMPLATE, $this->by(), $this->at(), $entered);
 		}
 
-		return $this->sentence(state: 'frozen', because: $because) . 'Unfreeze it before changing it.';
+		return sprintf(self::FROZEN_TEMPLATE, $this->by(), $this->at());
 	}//end frozenMessage()
 
 	/**
-	 * The shared opening of both refusals, up to and including its full stop.
+	 * Who set the marker, or the stand-in when it was not recorded.
 	 *
-	 * @param string $state The state word.
-	 * @param string $because The optional clause after the date.
-	 *
-	 * @return string The opening.
+	 * @return string The user.
 	 */
+	private function by(): string {
+		return ($this->field(key: 'by') ?? 'an unknown user');
+	}//end by()
+
+	/**
+	 * When the marker was set, or the stand-in when it was not recorded.
+	 *
+	 * @return string The date.
+	 */
+	private function at(): string {
+		return ($this->field(key: 'at') ?? 'an unrecorded date');
+	}//end at()
+
 	/**
 	 * The sentence a preserved object's content-write refusal carries.
 	 *
@@ -107,18 +134,4 @@ final class ObjectStateMarker {
 		return 'Cannot write to this object\'s content: it is in the preservation (statisch) regime. '
 			. 'Its references still resolve and it stays readable; change the retention regime before editing it.';
 	}//end preservedMessage()
-
-	/**
-	 * The refusal sentence for a marked object: what happened, by whom and when.
-	 *
-	 * @param string $state   What happened to the object (locked, archived, ...).
-	 * @param string $because Why, appended as is.
-	 *
-	 * @return string The sentence.
-	 */
-	private function sentence(string $state, string $because): string {
-		return 'Cannot write to this object: it was ' . $state . ' by '
-			. ($this->field(key: 'by') ?? 'an unknown user') . ' on ' . ($this->field(key: 'at') ?? 'an unrecorded date')
-			. $because . '. ';
-	}//end sentence()
 }//end class

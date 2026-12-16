@@ -119,6 +119,10 @@ class NamedConditionEvaluatorGoldenTest extends TestCase {
 				['==' => [true, true], 'and' => [self::ref('hoog'), self::ref('laag')]],
 				'!hoog, laag: a named condition sits inside "==", which this evaluator cannot compose',
 			],
+			'relative time inside if' => [
+				['if' => [['$age' => ['property' => 'ontvangen', 'olderThan' => ['value' => 6, 'unit' => 'weeks']]], true, false]],
+				'!$age: a relative-time condition sits inside "if", which this evaluator cannot compose',
+			],
 			'and with a scalar' => [
 				['and' => 'nope', 'or' => [self::ref('hoog')]],
 				'!hoog: a named condition sits inside "and", which this evaluator cannot compose',

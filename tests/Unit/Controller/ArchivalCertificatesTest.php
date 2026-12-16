@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
 use OCA\OpenRegister\Service\Archival\DestructionListCreator;
 use OCA\OpenRegister\Service\Archival\ArchivalRegisterMappers;
@@ -78,17 +79,17 @@ class ArchivalCertificatesTest extends TestCase {
 
 		$objectMapper = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['find', 'findAllListed', 'update'])
+			->onlyMethods(['find', 'findUnscoped', 'findAllListed', 'update'])
 			->getMock();
-		$objectMapper->method('find')->willReturnCallback(
-			function (string|int $identifier): ObjectEntity {
-				if (isset($this->objects[(string)$identifier]) === false) {
-					throw new DoesNotExistException('no such object');
-				}
-
-				return $this->objects[(string)$identifier];
+		$findStored = function (string|int $identifier): ObjectEntity {
+			if (isset($this->objects[(string)$identifier]) === false) {
+				throw new DoesNotExistException('no such object');
 			}
-		);
+
+			return $this->objects[(string)$identifier];
+		};
+		$objectMapper->method('find')->willReturnCallback($findStored);
+		$objectMapper->method('findUnscoped')->willReturnCallback($findStored);
 		$objectMapper->method('findAllListed')->willReturnCallback(
 			function (MagicListRequest $request): array {
 				$filters = $request->query->filters;
@@ -111,7 +112,7 @@ class ArchivalCertificatesTest extends TestCase {
 		$schemaMapper->method('find')->willReturn(new Schema());
 
 		$repository = new DestructionListRepository(
-			new ArchivalRegisterMappers(new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper)),
+			new ArchivalRegisterMappers(new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), $objectMapper, $this->createMock(ObjectWriterInterface::class)),
 			$settings,
 			$this->createMock(LoggerInterface::class)
 		);

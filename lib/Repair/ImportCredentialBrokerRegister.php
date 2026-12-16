@@ -43,12 +43,6 @@ class ImportCredentialBrokerRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/credential_broker_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * Name of the register in the step's output lines.
@@ -71,6 +65,7 @@ class ImportCredentialBrokerRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister credential-broker register (credential schema + example objects)';
 	}//end getName()

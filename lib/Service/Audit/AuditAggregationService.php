@@ -78,6 +78,7 @@ class AuditAggregationService implements AuditAggregationServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function windowSeconds(): int {
 		$stored = $this->appConfig->getValueInt('openregister', self::CONFIG_KEY, 0);
 
@@ -93,6 +94,7 @@ class AuditAggregationService implements AuditAggregationServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function setWindowSeconds(int $seconds): int {
 		$clamped = $this->clamp(seconds: $seconds);
 		$this->appConfig->setValueInt('openregister', self::CONFIG_KEY, $clamped);
@@ -130,6 +132,7 @@ class AuditAggregationService implements AuditAggregationServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function isWithinWindow(?DateTimeInterface $previous, DateTimeInterface $now): bool {
 		$window = $this->windowSeconds();
 		if ($window === 0 || $previous === null) {
@@ -160,6 +163,7 @@ class AuditAggregationService implements AuditAggregationServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function fold(array $previous, array $incoming): array {
 		$edits = $this->editCount(previous: $previous);
 

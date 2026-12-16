@@ -26,6 +26,8 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
+use OCP\Files\Node;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -87,6 +89,7 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof NodeWrittenEvent) === false) {
 			return;
@@ -94,14 +97,45 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 
 		$node   = $event->getNode();
 		$writer = $this->userSession->getUser();
+		if ($this->isObjectFileWrittenByUser(node: $node, writer: $writer) === false) {
+			return;
+		}
+
+		$this->stampAuthor(node: $node, writer: $writer);
+	}//end handle()
+
+	/**
+	 * Whether a written node is an object's file, written by a user other than the object account.
+	 *
+	 * @param Node       $node   The written node.
+	 * @param IUser|null $writer The user who wrote it.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true File $node
+	 * @psalm-assert-if-true IUser $writer
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
+	 */
+	private function isObjectFileWrittenByUser(Node $node, ?IUser $writer): bool {
 		if (($node instanceof File) === false || $writer === null || $writer->getUID() === self::ACCOUNT) {
-			return;
+			return false;
 		}
 
-		if (str_starts_with($node->getPath(), '/' . self::ACCOUNT . '/files/') === false) {
-			return;
-		}
+		return str_starts_with($node->getPath(), '/' . self::ACCOUNT . '/files/');
+	}//end isObjectFileWrittenByUser()
 
+	/**
+	 * Record the writer as the author of the file's current version, acting as the object account.
+	 *
+	 * @param File  $node   The object's file.
+	 * @param IUser $writer The user who wrote it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
+	 */
+	private function stampAuthor(File $node, IUser $writer): void {
 		$account = $this->userManager->get(self::ACCOUNT);
 		$manager = $this->versionManager();
 		if ($account === null || $manager === null) {
@@ -119,7 +153,7 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 		} finally {
 			$this->userSession->setVolatileActiveUser($writer);
 		}
-	}//end handle()
+	}//end stampAuthor()
 
 	/**
 	 * The files_versions manager when it can store version metadata, else null.
@@ -137,13 +171,25 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 			return null;
 		}
 
-		if (is_object($manager) === false
-			|| method_exists($manager, 'setMetadataValue') === false
-			|| method_exists($manager, 'getRevision') === false
-		) {
+		if (self::canStoreMetadata(manager: $manager) === false) {
 			return null;
 		}
 
 		return $manager;
 	}//end versionManager()
+
+	/**
+	 * Whether a resolved version manager can read revisions and store metadata on them.
+	 *
+	 * @param mixed $manager The resolved service.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true object $manager
+	 */
+	private static function canStoreMetadata(mixed $manager): bool {
+		return is_object($manager) === true
+			&& method_exists($manager, 'setMetadataValue') === true
+			&& method_exists($manager, 'getRevision') === true;
+	}//end canStoreMetadata()
 }//end class

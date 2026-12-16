@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Federation\ShareGrantor;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,7 +45,7 @@ class FederationShareServiceTest extends TestCase {
 	/**
 	 * The grantor mock.
 	 *
-	 * @var ShareGrantor
+	 * @var FederationShareGrantorInterface
 	 */
 	private $grantor;
 
@@ -71,6 +71,13 @@ class FederationShareServiceTest extends TestCase {
 	private $secureRandom;
 
 	/**
+	 * The logger mock.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $logger;
+
+	/**
 	 * The service under test.
 	 *
 	 * @var FederationShareService
@@ -84,7 +91,7 @@ class FederationShareServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->shareMapper = $this->createMock(FederatedShareMapper::class);
-		$this->grantor = $this->createMock(ShareGrantor::class);
+		$this->grantor = $this->createMock(FederationShareGrantorInterface::class);
 		$this->refusal = static fn (FederatedShare $share): ?string => null;
 		$this->grantor->method('userId')->willReturn('alice');
 		$this->grantor->method('organisation')->willReturn('org-a');
@@ -97,14 +104,13 @@ class FederationShareServiceTest extends TestCase {
 		$this->secureRandom = $this->createMock(ISecureRandom::class);
 
 		$this->secureRandom->method('generate')->willReturn(str_repeat('a', 48));
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new FederationShareService(
 			$this->shareMapper,
 			$this->grantor,
-			$this->secureRandom,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class),
-			(new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()
+			new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class), lifetime: (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()),
+			new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $this->secureRandom, logger: $this->logger)
 		);
 	}//end setUp()
 
@@ -387,12 +393,96 @@ class FederationShareServiceTest extends TestCase {
 	}//end testRevokingAShareWithinTheCallersRightsWrites()
 
 	/**
+	 * Creating a share is logged with who granted what to whom, and never with its token.
+	 *
+	 * @return void
+	 */
+	public function testCreatingAShareIsLoggedWithItsActorAndWithoutItsToken(): void {
+		$this->shareMapper->method('createFromArray')->willReturn(new FederatedShare());
+		$logged = [];
+		$this->logger->expects($this->once())->method('info')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged = ['message' => $message, 'context' => $context];
+			}
+		);
+
+		$this->service->createOutgoingShare(
+			['scope' => 'schema', 'register' => '1', 'schema' => '2', 'permissions' => 'read-write', 'sharedWith' => 'partner@remote.example']
+		);
+
+		$this->assertStringContainsString('Created an outgoing share', $logged['message']);
+		$this->assertSame('alice', $logged['context']['actor']);
+		$this->assertSame('schema', $logged['context']['scope']);
+		$this->assertSame('read-write', $logged['context']['permissions']);
+		$this->assertSame('partner@remote.example', $logged['context']['sharedWith']);
+		$this->assertStringNotContainsString(str_repeat('a', 48), (string)json_encode($logged));
+	}//end testCreatingAShareIsLoggedWithItsActorAndWithoutItsToken()
+
+	/**
+	 * A refused share is logged as a warning naming the caller, and its token is not.
+	 *
+	 * @return void
+	 */
+	public function testARefusedShareIsLogged(): void {
+		$this->refusal = static fn (FederatedShare $share): ?string => 'no right';
+		$logged = [];
+		$this->logger->expects($this->once())->method('warning')->willReturnCallback(
+			function (string $message, array $context) use (&$logged): void {
+				$logged = ['message' => $message, 'context' => $context];
+			}
+		);
+
+		try {
+			$this->service->createOutgoingShare(['scope' => 'schema', 'schema' => 'zaak', 'permissions' => 'read']);
+			$this->fail('the share was not refused');
+		} catch (NotAuthorizedException $e) {
+			$this->assertStringContainsString('Refused to create a share: no right', $logged['message']);
+			$this->assertSame('alice', $logged['context']['actor']);
+			$this->assertStringNotContainsString(str_repeat('a', 48), (string)json_encode($logged));
+		}
+	}//end testARefusedShareIsLogged()
+
+	/**
+	 * Revoking a share is logged with who revoked it; the stored owner names only the creator.
+	 *
+	 * @return void
+	 */
+	public function testRevokingAShareIsLoggedWithItsActor(): void {
+		$stored = (new FederatedShare())->hydrate(object: ['status' => 'accepted', 'shareToken' => str_repeat('a', 48)]);
+		$this->shareMapper->method('find')->willReturn($stored);
+		$this->shareMapper->method('updateFromArray')->willReturn($stored);
+		$this->logger->expects($this->once())->method('info')->with(
+			$this->stringContains('Changed a share status'),
+			['actor' => 'alice', 'share' => 7, 'status' => 'revoked', 'previous' => 'accepted']
+		);
+
+		$this->service->setStatus(id: 7, status: 'revoked');
+	}//end testRevokingAShareIsLoggedWithItsActor()
+
+	/**
+	 * A refused revoke is logged as a warning naming the caller.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRevokeIsLogged(): void {
+		$this->shareMapper->method('find')->willReturn(new FederatedShare());
+		$this->refusal = static fn (FederatedShare $share): ?string => 'no';
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Refused to change a share: no'),
+			['actor' => 'alice', 'share' => 7, 'status' => 'revoked']
+		);
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->service->setStatus(id: 7, status: 'revoked');
+	}//end testARefusedRevokeIsLogged()
+
+	/**
 	 * A failing organisation lookup leaves the share without one.
 	 *
 	 * @return void
 	 */
 	public function testAFailingOrganisationLookupLeavesNoOrganisation(): void {
-		$grantor = $this->createMock(ShareGrantor::class);
+		$grantor = $this->createMock(FederationShareGrantorInterface::class);
 		$grantor->method('organisation')->willThrowException(new \RuntimeException('down'));
 		$grantor->method('refusal')->willReturn(null);
 		$captured = null;
@@ -402,7 +492,7 @@ class FederationShareServiceTest extends TestCase {
 				return new FederatedShare();
 			}
 		);
-		$service = new FederationShareService($this->shareMapper, $grantor, $this->secureRandom, $this->createMock(LoggerInterface::class), $this->createMock(\OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class), (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime());
+		$service = new FederationShareService($this->shareMapper, $grantor, new \OCA\OpenRegister\Service\Federation\FederationShareRules(creatorCheck: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class), lifetime: (new \OCA\OpenRegister\Tests\Unit\Service\Federation\Support\FixedClock($this))->lifetime()), new \OCA\OpenRegister\Service\Federation\FederationShareRuntime(secureRandom: $this->secureRandom, logger: $this->createMock(LoggerInterface::class)));
 
 		$service->createOutgoingShare(['scope' => 'schema', 'schema' => 'zaak', 'permissions' => 'read']);
 

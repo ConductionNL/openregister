@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Notification;
 
 use OCP\IL10N;
+use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 
 /**
@@ -38,6 +39,7 @@ class ReportSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		return match ($notification->getSubject()) {
 			'scheduled_report_delivered' => $this->delivered(notification: $notification, l: $l),
@@ -72,7 +74,7 @@ class ReportSubjectRenderer extends SubjectRenderer {
 			$folder = '/' . trim((string)($parameters['folder'] ?? 'Reports/'), '/');
 			$filesUrl = $this->urlGenerator->linkToRouteAbsolute(routeName: 'files.view.index') . '?dir=' . rawurlencode($folder);
 			$notification->addParsedAction(
-				$this->primaryAction(notification: $notification, label: $l->t('Open files'))->setLink(link: $filesUrl, requestType: 'GET')
+				$this->primaryAction(notification: $notification, label: $l->t('Open files'))->setLink(link: $filesUrl, requestType: IAction::TYPE_WEB)
 			);
 		}
 

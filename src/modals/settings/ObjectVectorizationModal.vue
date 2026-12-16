@@ -54,7 +54,7 @@
 				id="max-objects"
 				v-model="maxObjects"
 				min="0"
-				:label="t('openregister', 'Max Objects (0 = all)')"
+				:label="t('openregister', 'Max objects (0 = all)')"
 				:hint="
 					t(
 						'openregister',
@@ -386,7 +386,11 @@ export default {
 		 * @return {Promise<number>} The number of objects the batch processed
 		 */
 		async vectorizeBatch(views, batchSize) {
-			const response = await vectorizeObjects({ views, batchSize, offset: this.processed })
+			const response = await vectorizeObjects({
+				views,
+				batchSize,
+				offset: this.processed,
+			})
 			const counts = batchCounts(response)
 			this.processed += counts.processed
 			this.vectorized += counts.vectorized

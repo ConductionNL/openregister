@@ -74,6 +74,9 @@ class DerivedGrantsController extends Controller {
 	 * @return JSONResponse What the re-run did.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function reapply(): JSONResponse {
 		$rules = $this->store->rules();

@@ -306,7 +306,7 @@ class ParentChangeRecomputesChildrenTest extends TestCase {
 			$entity->setSchema((string)$table['case']->getId());
 			$entity->setObject(['title' => 'Boom ' . $i, 'caseType' => $caseType, 'caseTypeName' => self::OLD_NAME]);
 			$entity->setOwner($this->officer?->getUID());
-			$mapper->insertObjectEntity($entity, $table['register'], $table['case'], false);
+			$mapper->insertObjectEntity($entity, $table['register'], $table['case'], false, false);
 			$uuids[] = (string)$entity->getUuid();
 		}
 

@@ -36,13 +36,10 @@ use OCP\AppFramework\Db\Entity;
  * @method void setName(?string $name)
  * @method string|null getDescription()
  * @method void setDescription(?string $description)
- * @method array|null getDomains()
  * @method void setDomains(?array $domains)
- * @method array|null getIps()
  * @method void setIps(?array $ips)
  * @method string|null getAuthorizationType()
  * @method void setAuthorizationType(?string $authorizationType)
- * @method array|null getAuthorizationConfiguration()
  * @method void setAuthorizationConfiguration(?array $authorizationConfiguration)
  * @method string|null getUserId()
  * @method void setUserId(?string $userId)
@@ -244,6 +241,7 @@ class Consumer extends Entity implements JsonSerializable {
 	 *
 	 * @return array An array representation of the Consumer entity for JSON serialization
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

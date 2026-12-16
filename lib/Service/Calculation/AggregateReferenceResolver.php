@@ -39,8 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -58,7 +58,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	/**
 	 * Wire the aggregation runner used to fold referenced objects and the logger.
 	 *
-	 * @param AggregationRunner $aggregationRunner Ad-hoc aggregation runner (RBAC + tenant scoped).
+	 * @param AdhocAggregationInterface $aggregationRunner Ad-hoc aggregation runner (RBAC + tenant scoped).
 	 * @param LoggerInterface $logger PSR logger for unresolved-aggregate warnings.
 	 *
 	 * @return void
@@ -66,7 +66,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
 	 */
 	public function __construct(
-		private readonly AggregationRunner $aggregationRunner,
+		private readonly AdhocAggregationInterface $aggregationRunner,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -108,6 +108,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function resolveOutcome(ReferringObject $referrer, array $aggregates): array {
 		$values = [];
 		$failed = [];

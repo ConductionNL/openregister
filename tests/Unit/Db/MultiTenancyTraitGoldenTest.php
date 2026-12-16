@@ -59,6 +59,7 @@ use Stringable;
  * @method void setOrganisation(?string $organisation)
  * @method string|null getOwner()
  * @method void setOwner(?string $owner)
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TenancyGoldenEntity extends Entity {
 

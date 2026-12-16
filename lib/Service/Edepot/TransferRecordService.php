@@ -102,6 +102,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
 	 *   (Requirement: Durable transfer-list objects served over the API)
 	 */
+	#[\Override]
 	public function saveTransferList(array $transferList): array {
 		$uuid = (string)($transferList['uuid'] ?? '');
 
@@ -134,6 +135,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function loadTransferList(string $uuid): ?array {
 		$object = $this->lookup(uuid: $uuid);
 		if ($object === null) {
@@ -151,6 +153,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Index returns persisted transfer lists)
 	 */
+	#[\Override]
 	public function listTransferLists(): array {
 		try {
 			$rows = $this->rows(filters: ['register' => self::REGISTER_SLUG, 'schema' => self::TRANSFER_SCHEMA_SLUG]);

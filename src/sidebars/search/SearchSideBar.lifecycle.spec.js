@@ -11,6 +11,10 @@
  */
 import SearchSideBar from './SearchSideBar.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexSidebar: {} }))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -44,7 +48,9 @@ jest.mock('../../store/store.js', () => ({
 	},
 }))
 
-const { objectStore, registerStore, schemaStore, viewsStore } = jest.requireMock('../../store/store.js')
+const { objectStore, registerStore, schemaStore, viewsStore } = jest.requireMock(
+	'../../store/store.js',
+)
 const { methods, computed, watch, mounted } = SearchSideBar
 
 /**
@@ -146,6 +152,32 @@ describe('mounting the search sidebar', () => {
 		expect(vm.applyViewConfiguration).toHaveBeenCalledWith(defaultView)
 	})
 
+	it('applies the default view once the view list has loaded it', async () => {
+		const defaultView = { id: 9, name: 'Default on reload' }
+		viewsStore.fetchViews = jest.fn().mockImplementation(async () => {
+			viewsStore.getDefaultView = defaultView
+		})
+		const vm = mountable()
+
+		mounted.call(vm)
+		await flush()
+
+		expect(vm.applyViewConfiguration).toHaveBeenCalledTimes(1)
+		expect(vm.applyViewConfiguration).toHaveBeenCalledWith(defaultView)
+		expect(vm.applyQueryParamsFromRoute).toHaveBeenCalledTimes(2)
+	})
+
+	it('applies an already loaded default view only once', async () => {
+		const defaultView = { id: 7, name: 'Default pets' }
+		viewsStore.getDefaultView = defaultView
+		const vm = mountable()
+
+		mounted.call(vm)
+		await flush()
+
+		expect(vm.applyViewConfiguration).toHaveBeenCalledTimes(1)
+	})
+
 	it('keeps the name empty for an active view without one', () => {
 		viewsStore.activeView = { id: 3 }
 		const vm = mountable()
@@ -215,13 +247,37 @@ describe('search terms from the route', () => {
 describe('the view picker values', () => {
 	it('maps every saved view to an option, by id or else uuid', () => {
 		viewsStore.getAllViews = [
-			{ id: 1, name: 'Pets', description: 'All pets', isDefault: true, isPublic: false },
-			{ uuid: 'u-2', name: 'Cats', description: '', isDefault: false, isPublic: true },
+			{
+				id: 1,
+				name: 'Pets',
+				description: 'All pets',
+				isDefault: true,
+				isPublic: false,
+			},
+			{
+				uuid: 'u-2',
+				name: 'Cats',
+				description: '',
+				isDefault: false,
+				isPublic: true,
+			},
 		]
 
 		expect(computed.viewOptions.call(sidebar())).toEqual([
-			{ value: 1, label: 'Pets', description: 'All pets', isDefault: true, isPublic: false },
-			{ value: 'u-2', label: 'Cats', description: '', isDefault: false, isPublic: true },
+			{
+				value: 1,
+				label: 'Pets',
+				description: 'All pets',
+				isDefault: true,
+				isPublic: false,
+			},
+			{
+				value: 'u-2',
+				label: 'Cats',
+				description: '',
+				isDefault: false,
+				isPublic: true,
+			},
 		])
 	})
 
@@ -231,10 +287,16 @@ describe('the view picker values', () => {
 
 	it('selects the active view by id, or else by uuid', () => {
 		viewsStore.activeView = { id: 4, uuid: 'u-4', name: 'Dogs' }
-		expect(computed.selectedViewValue.call(sidebar())).toEqual({ value: 4, label: 'Dogs' })
+		expect(computed.selectedViewValue.call(sidebar())).toEqual({
+			value: 4,
+			label: 'Dogs',
+		})
 
 		viewsStore.activeView = { uuid: 'u-5', name: 'Birds' }
-		expect(computed.selectedViewValue.call(sidebar())).toEqual({ value: 'u-5', label: 'Birds' })
+		expect(computed.selectedViewValue.call(sidebar())).toEqual({
+			value: 'u-5',
+			label: 'Birds',
+		})
 	})
 })
 
@@ -244,7 +306,9 @@ describe('the search placeholder', () => {
 	})
 
 	it('invites more terms once there is one', () => {
-		expect(computed.searchPlaceholder.call(sidebar({ searchTerms: ['cat'] }))).toBe('Add more search terms...')
+		expect(
+			computed.searchPlaceholder.call(sidebar({ searchTerms: ['cat'] })),
+		).toBe('Add more search terms...')
 	})
 })
 
@@ -256,7 +320,9 @@ describe('the properties of the selected schemas', () => {
 	 * @return {Array<object>} The list
 	 */
 	function list(selectedSchemas) {
-		return computed.selectedSchemasWithProperties.call(sidebar({ selectedSchemas }))
+		return computed.selectedSchemasWithProperties.call(
+			sidebar({ selectedSchemas }),
+		)
 	}
 
 	it('is empty without a selection', () => {
@@ -267,7 +333,12 @@ describe('the properties of the selected schemas', () => {
 	it('lists each selected schema with its own and inherited properties', () => {
 		schemaStore.schemaList = [
 			{ id: 1, title: 'Animal', properties: { name: { type: 'string' } } },
-			{ id: 2, name: 'pet', allOf: [{ id: 1 }], properties: { owner: { type: 'string' } } },
+			{
+				id: 2,
+				name: 'pet',
+				allOf: [{ id: 1 }],
+				properties: { owner: { type: 'string' } },
+			},
 			{ id: 3, properties: { legs: { type: 'integer' } } },
 		]
 
@@ -287,7 +358,9 @@ describe('the properties of the selected schemas', () => {
 			{ id: 2, title: 'Full', properties: { a: {} } },
 		]
 
-		expect(list([1, 2, 9])).toEqual([{ id: 2, title: 'Full', properties: { a: {} } }])
+		expect(list([1, 2, 9])).toEqual([
+			{ id: 2, title: 'Full', properties: { a: {} } },
+		])
 	})
 })
 
@@ -302,7 +375,10 @@ describe('facet discovery', () => {
 
 		expect(vm.facetableFields).toBeNull()
 		expect(vm.facetsLoading).toBe(false)
-		expect(console.error).toHaveBeenCalledWith('Error loading complete faceting data:', failure)
+		expect(console.error).toHaveBeenCalledWith(
+			'Error loading complete faceting data:',
+			failure,
+		)
 	})
 
 	it('offers the search schema properties as facetable fields', async () => {
@@ -313,8 +389,13 @@ describe('facet discovery', () => {
 
 		await vm.discoverFacets()
 
-		expect(objectStore.refetchSearchCollection).toHaveBeenCalledWith({ _facets: 'extend', _limit: 0 })
-		expect(vm.facetableFields).toEqual({ object_fields: { colour: { type: 'string' } } })
+		expect(objectStore.refetchSearchCollection).toHaveBeenCalledWith({
+			_facets: 'extend',
+			_limit: 0,
+		})
+		expect(vm.facetableFields).toEqual({
+			object_fields: { colour: { type: 'string' } },
+		})
 		expect(vm.facetData).toEqual({ colour: [] })
 	})
 
@@ -374,7 +455,10 @@ describe('a faceted search that fails', () => {
 		await vm.performSearchWithFacets()
 
 		expect(vm.syncSearchParamsAndRefetch).toHaveBeenCalledTimes(1)
-		expect(console.error).toHaveBeenCalledWith('Error performing search with facets:', failure)
+		expect(console.error).toHaveBeenCalledWith(
+			'Error performing search with facets:',
+			failure,
+		)
 		expect(vm.searchLoading).toBe(false)
 	})
 

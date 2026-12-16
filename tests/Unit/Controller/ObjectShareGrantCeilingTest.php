@@ -63,6 +63,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\GrantTerms
  * @uses \OCA\OpenRegister\Service\Rbac\LinkInvitation
  * @uses \OCA\OpenRegister\Service\Rbac\LinkProtection
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectShareGrantCeilingTest extends TestCase {
 

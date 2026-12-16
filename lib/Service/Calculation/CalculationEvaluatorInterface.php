@@ -46,6 +46,7 @@ interface CalculationEvaluatorInterface extends ExpressionEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-1
 	 */
+	#[\Override]
 	public function evaluate(array $object, mixed $expression, ?SequenceContext $sequenceContext = null): mixed;
 
 	/**

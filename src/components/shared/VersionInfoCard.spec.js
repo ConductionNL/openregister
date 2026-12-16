@@ -20,7 +20,8 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: ['variant', 'disabled'],
 		emits: ['click'],
-		template: '<button class="nc-button" :data-variant="variant" :disabled="disabled" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
+		template:
+			'<button class="nc-button" :data-variant="variant" :disabled="disabled" @click="$emit(\'click\')"><slot name="icon" /><slot /></button>',
 	},
 }))
 jest.mock('vue-material-design-icons/Check.vue', () => ({
@@ -65,7 +66,7 @@ function items(wrapper) {
 describe('VersionInfoCard', () => {
 	it('lists the name and version under the default labels', () => {
 		const wrapper = mountCard()
-		expect(wrapper.find('h2').text()).toBe('Version Information')
+		expect(wrapper.find('h2').text()).toBe('Version information')
 		expect(wrapper.find('h4').text()).toBe('📦 Application Information')
 		expect(items(wrapper)).toEqual([
 			'Application Name:OpenRegister',
@@ -80,7 +81,12 @@ describe('VersionInfoCard', () => {
 			labels: { appName: 'App', version: 'V', configuredVersion: 'Conf' },
 			additionalItems: [{ label: 'Solr', value: 'down', statusClass: 'bad' }],
 		})
-		expect(items(wrapper)).toEqual(['App:OpenRegister', 'V:1.2.3', 'Conf:1.2.0', 'Solr:down'])
+		expect(items(wrapper)).toEqual([
+			'App:OpenRegister',
+			'V:1.2.3',
+			'Conf:1.2.0',
+			'Solr:down',
+		])
 		expect(wrapper.find('.bad').text()).toBe('down')
 	})
 
@@ -114,7 +120,11 @@ describe('VersionInfoCard', () => {
 	})
 
 	it('does not emit again while updating', () => {
-		const wrapper = mountCard({ showUpdateButton: true, isUpToDate: false, updating: true })
+		const wrapper = mountCard({
+			showUpdateButton: true,
+			isUpToDate: false,
+			updating: true,
+		})
 		const button = wrapper.find('.nc-button')
 		expect(button.text()).toBe('Updating...')
 		expect(button.find('.spinner').exists()).toBe(true)

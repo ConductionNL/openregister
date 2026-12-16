@@ -227,7 +227,7 @@ final class TransferObjectGatherer {
 	 * @return array<mixed> The references, or [] when malformed.
 	 */
 	private static function fileReferences(ObjectEntity $object): array {
-		$objectData = ($object->getObject() ?? []);
+		$objectData = $object->getObject();
 		$fileRefs   = ($objectData['_files'] ?? $objectData['bijlagen'] ?? []);
 		if (is_array($fileRefs) === false) {
 			return [];

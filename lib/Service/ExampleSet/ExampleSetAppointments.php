@@ -32,10 +32,9 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use DateTime;
 use DateTimeZone;
-use OCA\OpenRegister\Db\CalendarLink;
-use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
-use OCA\OpenRegister\Service\Party\PartyService;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectLinkSeedsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TaskSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -49,7 +48,12 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	/**
 	 * The appointment fields a fragment may set.
 	 */
-	public const FIELDS = ['object', 'owner', 'calendar', 'summary', 'start', 'end', 'location', 'description', 'attendees'];
+	public const FIELDS = ['object', 'owner', 'calendar', 'summary', 'start', 'end', 'location', 'description', 'attendees', 'public'];
+
+	/**
+	 * The fields of an appointment's `public` block: what the person the object is about reads (calendar-link-public-words).
+	 */
+	public const PUBLIC_FIELDS = ['summary', 'location'];
 
 	/**
 	 * The fields an appointment needs, with what each holds.
@@ -90,6 +94,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'appointments';
 	}//end part()
@@ -101,6 +106,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'appointment';
 	}//end noun()
@@ -115,6 +121,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -124,6 +131,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 				fn (): string => $this->ownerRefusal(owner: (string) $data['owner'], users: $users),
 				fn (): string => $rules->datesRefusal(data: $data, fields: ['start', 'end']),
 				fn (): string => $this->attendeesRefusal(attendees: ($data['attendees'] ?? [])),
+				fn (): string => $this->publicRefusal(public: ($data['public'] ?? null)),
 			]
 		);
 	}//end refusal()
@@ -137,6 +145,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$objectUuid = (string) $row->data['object'];
 		$target     = $this->target(uuid: $objectUuid);
@@ -164,7 +173,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	private function placeAppointment(ExampleSetRow $row, array $target): array {
 		$event = $this->createEvent(data: $row->data);
 		$link  = $this->link(target: $target, event: $event);
-		$this->describe(link: $link, data: $row->data);
+		$link  = $this->describe(link: $link, data: $row->data);
 		$this->insertLink(link: $link, app: $row->app);
 
 		return $event;
@@ -193,61 +202,70 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 * @param array{object: string, register: int, schema: int}                   $target The object or task and its register and schema.
 	 * @param array{calendarUri: string, calendar: int, uid: string, uri: string} $event  Where the event is.
 	 *
-	 * @return CalendarLink
+	 * @return array<string, mixed> The link's fields.
 	 */
-	private function link(array $target, array $event): CalendarLink {
-		$link = new CalendarLink();
-		$link->setObjectUuid($target['object']);
-		$link->setRegisterId($target['register']);
-		$link->setSchemaId($target['schema']);
-		$link->setCalendarUri($event['calendarUri']);
-		$link->setCalendarId($event['calendar']);
-		$link->setEventUid($event['uid']);
-		$link->setEventUri($event['uri']);
-
-		return $link;
+	private function link(array $target, array $event): array {
+		return [
+			'objectUuid' => $target['object'],
+			'registerId' => $target['register'],
+			'schemaId' => $target['schema'],
+			'calendarUri' => $event['calendarUri'],
+			'calendarId' => $event['calendar'],
+			'eventUid' => $event['uid'],
+			'eventUri' => $event['uri'],
+		];
 	}//end link()
 
 	/**
 	 * Put the summary, the start and end and the location of the appointment on its link.
 	 *
-	 * @param CalendarLink         $link The link.
+	 * @param array<string, mixed> $link The link's fields.
 	 * @param array<string, mixed> $data The filled appointment fields.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The link's fields, described.
 	 */
-	private function describe(CalendarLink $link, array $data): void {
-		$link->setSummary((string) $data['summary']);
-		$this->setWhenAndWhere(link: $link, data: $data);
+	private function describe(array $link, array $data): array {
+		$link['summary'] = (string) $data['summary'];
+		$link = [...$link, ...$this->whenAndWhere(data: $data)];
+		// Only an appointment with a `public` block is shown to the person the
+		// object is about, in its own words; without one the link stays internal.
+		$public = ($data['public'] ?? null);
+		if (is_array($public) === true) {
+			$link['publicSummary']  = $this->textOrNull(value: ($public['summary'] ?? null));
+			$link['publicLocation'] = $this->textOrNull(value: ($public['location'] ?? null));
+		}
+
+		return $link;
 	}//end describe()
 
 	/**
 	 * Store the link, recorded as made now by the app that ships the fragment.
 	 *
-	 * @param CalendarLink $link The link.
-	 * @param string       $app  The app that ships the fragment, recorded as the linker.
+	 * @param array<string, mixed> $link The link's fields.
+	 * @param string               $app  The app that ships the fragment, recorded as the linker.
 	 *
 	 * @return void
 	 */
-	private function insertLink(CalendarLink $link, string $app): void {
-		$link->setLinkedBy($app);
-		$link->setLinkedAt(new DateTime());
-		$this->container->get(CalendarLinkMapperInterface::class)->insert($link);
+	private function insertLink(array $link, string $app): void {
+		$link['linkedBy'] = $app;
+		$link['linkedAt'] = new DateTime();
+		$this->container->get(ObjectLinkSeedsInterface::class)->seed(kind: 'calendar', fields: $link);
 	}//end insertLink()
 
 	/**
-	 * Put the start, end and location on the link; the link table holds wall time without a zone and is read back as UTC.
+	 * The start, end and location of the link; the link table holds wall time without a zone and is read back as UTC.
 	 *
-	 * @param CalendarLink         $link The link.
 	 * @param array<string, mixed> $data The filled appointment fields.
 	 *
-	 * @return void
+	 * @return array{dtstart: DateTime, dtend: DateTime|null, location: string|null}
 	 */
-	private function setWhenAndWhere(CalendarLink $link, array $data): void {
-		$link->setDtstart((new DateTime((string) $data['start']))->setTimezone(new DateTimeZone('UTC')));
-		$link->setDtend($this->dateOrNull(value: ($data['end'] ?? null))?->setTimezone(new DateTimeZone('UTC')));
-		$link->setLocation($this->textOrNull(value: ($data['location'] ?? null)));
-	}//end setWhenAndWhere()
+	private function whenAndWhere(array $data): array {
+		return [
+			'dtstart' => (new DateTime((string) $data['start']))->setTimezone(new DateTimeZone('UTC')),
+			'dtend' => $this->dateOrNull(value: ($data['end'] ?? null))?->setTimezone(new DateTimeZone('UTC')),
+			'location' => $this->textOrNull(value: ($data['location'] ?? null)),
+		];
+	}//end whenAndWhere()
 
 	/**
 	 * The register and schema an appointment's link names: those of the object, or, for a task (which is no object),
@@ -258,14 +276,13 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 * @return array{register: int, schema: int}|null
 	 */
 	private function target(string $uuid): ?array {
-		$object = $this->container->get(PartyService::class)->findUnscoped(uuid: $uuid);
+		$object = $this->container->get(TrustedObjectReadInterface::class)->findUnscoped(uuid: $uuid);
 		if ($object !== null) {
 			return ['register' => (int) $object->getRegister(), 'schema' => (int) $object->getSchema()];
 		}
 
-		try {
-			$task = $this->container->get(TaskMapper::class)->findByUuid($uuid);
-		} catch (Throwable) {
+		$task = $this->container->get(TaskSeedInterface::class)->find(uuid: $uuid);
+		if ($task === null) {
 			return null;
 		}
 
@@ -281,6 +298,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->caldav()->getCalendarObject((int) $entry['calendar'], (string) $entry['uri']) === null;
@@ -298,10 +316,10 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-appointments-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
-			$links = $this->container->get(CalendarLinkMapperInterface::class);
-			$links->deleteByObjectAndEvent(objectUuid: (string) $entry['object'], eventUid: (string) $entry['uid']);
+			$this->container->get(ObjectLinkSeedsInterface::class)->unseed(kind: 'calendar', linkId: (string) $entry['object'].'/'.(string) $entry['uid']);
 			if ($this->lost(entry: $entry) === false) {
 				$this->caldav()->deleteCalendarObject((int) $entry['calendar'], (string) $entry['uri']);
 			}
@@ -485,6 +503,40 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 
 		return new DateTime((string) $value);
 	}//end dateOrNull()
+
+	/**
+	 * Why an appointment's `public` block cannot be used, or '' when it is absent or sound.
+	 *
+	 * @param mixed $public The block: a non-empty `summary` and an optional `location`, both text.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
+	 */
+	private function publicRefusal(mixed $public): string {
+		if ($public === null) {
+			return '';
+		}
+
+		if (is_array($public) === false || array_is_list($public) === true) {
+			return 'an appointment\'s "public" is an object with a "summary" and an optional "location"';
+		}
+
+		$unknown = array_diff(array_keys($public), self::PUBLIC_FIELDS);
+		if ($unknown !== []) {
+			return 'an appointment\'s "public" has an unknown field "'.(string) reset($unknown).'"';
+		}
+
+		if ($this->textOrNull(value: ($public['summary'] ?? null)) === null) {
+			return 'an appointment\'s "public" needs a "summary"';
+		}
+
+		if (isset($public['location']) === true && is_string($public['location']) === false) {
+			return 'an appointment\'s "public" "location" is text';
+		}
+
+		return '';
+	}//end publicRefusal()
 
 	/**
 	 * A non-empty text, or null.

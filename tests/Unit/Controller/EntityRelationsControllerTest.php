@@ -19,12 +19,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Db\DecisionMetadataEdit;
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EntityRelationsControllerFactory;
 use OCA\OpenRegister\Controller\EntityRelationsController;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
-use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -77,7 +77,7 @@ class EntityRelationsControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;
 
-	private EntityRelationMapper&MockObject $mapper;
+	private EntityMentionDecisionsInterface&MockObject $mapper;
 
 	private IUserSession&MockObject $userSession;
 
@@ -101,7 +101,7 @@ class EntityRelationsControllerTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->request = $this->createMock(IRequest::class);
-		$this->mapper = $this->createMock(EntityRelationMapper::class);
+		$this->mapper = $this->createMock(EntityMentionDecisionsInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->rootFolder = $this->createMock(IRootFolder::class);
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
@@ -137,7 +137,7 @@ class EntityRelationsControllerTest extends TestCase {
 			),
 			policies: new ReviewPolicyResolver(
 				schemaMapper: $this->schemaMapper,
-				fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class)),
+				fileSettings: new FileSettingsHandler(appConfig: $this->createMock(IAppConfig::class), rules: new FileSettingRules()),
 				fileOwners: new ReviewPolicyFileOwners($this->rootFolder, $this->createMock(ManagedFileOwnerLookup::class)),
 				logger: $this->logger
 			)
@@ -286,13 +286,34 @@ class EntityRelationsControllerTest extends TestCase {
 	}//end testAFileOfNoObjectIsStillRefused()
 
 	/**
+	 * A file whose owning object cannot be looked up is refused, and the failure is logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function testAFileWhoseOwnerCannotBeLookedUpIsRefused(): void {
+		$relation = new EntityRelation();
+		$relation->setFileId(7);
+		$this->userSession->method('getUser')->willReturn($this->user);
+		$this->mapper->method('find')->willReturn($relation);
+		$this->mapper->expects($this->never())->method('updateDecisionMetadata');
+		$this->permissionHandler->expects($this->never())->method('hasPermission');
+		$this->logger->expects($this->atLeastOnce())->method('warning');
+
+		$response = $this->controllerOverAnObjectsFile(object: null, lookupFails: true)->update(42);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+	}//end testAFileWhoseOwnerCannotBeLookedUpIsRefused()
+
+	/**
 	 * A controller whose reviewer has no copy of file 7, which sits in the openregister home and belongs to `$object`.
 	 *
 	 * @param \OCA\OpenRegister\Db\ObjectEntity|null $object The owning object, or null for none.
 	 *
 	 * @return EntityRelationsController
 	 */
-	private function controllerOverAnObjectsFile(?\OCA\OpenRegister\Db\ObjectEntity $object): EntityRelationsController {
+	private function controllerOverAnObjectsFile(?\OCA\OpenRegister\Db\ObjectEntity $object, bool $lookupFails=false): EntityRelationsController {
 		$own = $this->createMock(Folder::class);
 		$own->method('getById')->willReturn([]);
 		$managedFile = $this->createMock(File::class);
@@ -302,7 +323,11 @@ class EntityRelationsControllerTest extends TestCase {
 			static fn (string $uid): Folder => ($uid === 'openregister' ? $openRegisterHome : $own)
 		);
 		$lookup = $this->createMock(ManagedFileOwnerLookup::class);
-		$lookup->method('find')->with($managedFile)->willReturn($object);
+		if ($lookupFails === true) {
+			$lookup->method('find')->willThrowException(new \RuntimeException('owner table unreadable'));
+		} else {
+			$lookup->method('find')->with($managedFile)->willReturn($object);
+		}
 		$owners = new \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners(rootFolder: $this->rootFolder, owners: $lookup);
 
 		return EntityRelationsControllerFactory::create(
@@ -388,13 +413,7 @@ class EntityRelationsControllerTest extends TestCase {
 		$this->mapper
 			->expects($this->once())
 			->method('updateDecisionMetadata')
-			->with(
-				$this->callback(
-					fn (DecisionMetadataEdit $edit): bool => $edit->relation === $relation
-						&& $edit->fields === ['bases' => ['uuid-a']]
-						&& $edit->actingUser === $this->user
-				)
-			)
+			->with($this->identicalTo($relation), ['bases' => ['uuid-a']], $this->identicalTo($this->user))
 			->willReturn($updatedRelation);
 
 		$controller = $this->makeController();
@@ -488,9 +507,8 @@ class EntityRelationsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($this->user);
 		$this->mapper->method('find')->willReturn($relation);
 
-		$emailLink = new \OCA\OpenRegister\Db\EmailLink();
-		// EmailLink::objectUuid defaults to null — no setter call needed.
-		$this->emailLinkMapper->method('find')->willReturn($emailLink);
+		// The link names no parent object.
+		$this->emailLinkMapper->method('parentOf')->willReturn(['objectUuid' => null, 'registerId' => null]);
 
 		$controller = $this->makeController();
 		$response = $controller->update(42);

@@ -64,6 +64,7 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	 *
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
+	#[\Override]
 	public function validate(ValidationContext $context, Schema $schema): ?ValidationError {
 		$value = $context->currentData();
 		if (self::isMultipleOf(value: $value, divisor: $this->divisor) === true) {
@@ -99,23 +100,78 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 			return Helper::isMultipleOf(number: $value, divisor: $divisor);
 		}
 
+		[$numerator, $denominator] = self::onOneScale(number: $number, step: $step);
+		$exact = self::remainderIsZero(numerator: $numerator, denominator: $denominator);
+		if ($exact === null) {
+			return Helper::isMultipleOf(number: $value, divisor: $divisor);
+		}
+
+		return $exact;
+	}//end isMultipleOf()
+
+	/**
+	 * Both numbers as whole digit strings on the larger of their two scales.
+	 *
+	 * @param array{digits: string, scale: int} $number The number checked.
+	 * @param array{digits: string, scale: int} $step   The divisor.
+	 *
+	 * @return array{0: string, 1: string} The numerator and the denominator.
+	 */
+	private static function onOneScale(array $number, array $step): array {
 		$scale = max($number['scale'], $step['scale']);
-		$numerator = $number['digits'].str_repeat('0', $scale - $number['scale']);
-		$denominator = $step['digits'].str_repeat('0', $scale - $step['scale']);
+
+		return [
+			$number['digits'].str_repeat('0', $scale - $number['scale']),
+			$step['digits'].str_repeat('0', $scale - $step['scale']),
+		];
+	}//end onOneScale()
+
+	/**
+	 * Whether a whole number divides another without remainder, or null when it cannot be told exactly.
+	 *
+	 * @param string $numerator   The digits of the number.
+	 * @param string $denominator The digits of the divisor.
+	 *
+	 * @return boolean|null Null past 18 digits without bcmath.
+	 */
+	private static function remainderIsZero(string $numerator, string $denominator): ?bool {
 		if ($denominator === '0') {
 			return $numerator === '0';
 		}
 
-		if (strlen($numerator) <= 18 && strlen($denominator) <= 18) {
+		if (self::fitsAnInteger(digits: $numerator) === true && self::fitsAnInteger(digits: $denominator) === true) {
 			return ((int) $numerator % (int) $denominator) === 0;
 		}
 
-		if (function_exists('bcmod') === true) {
-			return bcmod($numerator, $denominator, 0) === '0';
+		return self::bcRemainderIsZero(numerator: $numerator, denominator: $denominator);
+	}//end remainderIsZero()
+
+	/**
+	 * Whether bcmath finds no remainder, or null when bcmath is not installed.
+	 *
+	 * @param string $numerator   The digits of the number.
+	 * @param string $denominator The digits of the divisor, not zero.
+	 *
+	 * @return boolean|null
+	 */
+	private static function bcRemainderIsZero(string $numerator, string $denominator): ?bool {
+		if (function_exists('bcmod') === false) {
+			return null;
 		}
 
-		return Helper::isMultipleOf(number: $value, divisor: $divisor);
-	}//end isMultipleOf()
+		return bcmod($numerator, $denominator, 0) === '0';
+	}//end bcRemainderIsZero()
+
+	/**
+	 * Whether a digit string of at most 18 digits, which a 64-bit integer always holds.
+	 *
+	 * @param string $digits The digits.
+	 *
+	 * @return boolean
+	 */
+	private static function fitsAnInteger(string $digits): bool {
+		return strlen($digits) <= 18;
+	}//end fitsAnInteger()
 
 	/**
 	 * The unsigned digits and decimal scale of a number's shortest round-trip form.
@@ -125,7 +181,7 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	 * @return array{digits: string, scale: int}|null Null when the number has no such form.
 	 */
 	private static function decimal(int|float $value): ?array {
-		if (is_float($value) === true && (is_finite($value) === false || ini_get('serialize_precision') !== '-1')) {
+		if (self::encodesExactly(value: $value) === false) {
 			return null;
 		}
 
@@ -134,6 +190,33 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 			return null;
 		}
 
+		return self::digitsAndScale(parts: $parts);
+	}//end decimal()
+
+	/**
+	 * Whether json_encode writes the number's shortest round-trip form: any integer, and a
+	 * finite float while serialize_precision is -1.
+	 *
+	 * @param integer|float $value The number.
+	 *
+	 * @return boolean
+	 */
+	private static function encodesExactly(int|float $value): bool {
+		if (is_float($value) === false) {
+			return true;
+		}
+
+		return is_finite($value) === true && ini_get('serialize_precision') === '-1';
+	}//end encodesExactly()
+
+	/**
+	 * The unsigned digits and scale of a number matched as whole part, fraction and exponent.
+	 *
+	 * @param array<int, string> $parts The match: whole digits, fraction digits, exponent.
+	 *
+	 * @return array{digits: string, scale: int}
+	 */
+	private static function digitsAndScale(array $parts): array {
 		$fraction = ($parts[2] ?? '');
 		$scale = strlen($fraction) - (int) ($parts[3] ?? 0);
 		$digits = $parts[1].$fraction;
@@ -142,14 +225,25 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 			$scale = 0;
 		}
 
-		$digits = ltrim($digits, '0');
-		if ($digits === '') {
-			$digits = '0';
-		}
-
 		return [
-			'digits' => $digits,
+			'digits' => self::withoutLeadingZeros(digits: $digits),
 			'scale' => $scale,
 		];
-	}//end decimal()
+	}//end digitsAndScale()
+
+	/**
+	 * Digits without leading zeros, and `0` for none left.
+	 *
+	 * @param string $digits The digits.
+	 *
+	 * @return string
+	 */
+	private static function withoutLeadingZeros(string $digits): string {
+		$digits = ltrim($digits, '0');
+		if ($digits === '') {
+			return '0';
+		}
+
+		return $digits;
+	}//end withoutLeadingZeros()
 }//end class

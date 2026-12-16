@@ -70,6 +70,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string Widget id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister-integrations';
 	}//end getId()
@@ -79,6 +80,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string Translated title.
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('OpenRegister integrations');
 	}//end getTitle()
@@ -88,6 +90,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return int Order index.
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 50;
 	}//end getOrder()
@@ -98,6 +101,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string Empty (icon provided via getIconUrl).
 	 */
+	#[\Override]
 	public function getIconClass(): string {
 		return 'icon-openregister';
 	}//end getIconClass()
@@ -107,6 +111,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string Icon URL.
 	 */
+	#[\Override]
 	public function getIconUrl(): string {
 		return $this->urlGenerator->getAbsoluteURL(
 			$this->urlGenerator->imagePath(AppIdentity::APP_ID, 'app-dark.svg')
@@ -120,6 +125,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @return string|null Absolute URL.
 	 */
+	#[\Override]
 	public function getUrl(): ?string {
 		return $this->urlGenerator->linkToRouteAbsolute('openregister.dashboard.page');
 	}//end getUrl()
@@ -137,6 +143,7 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *   IWidget::load() implementation; no injectable alternative (IUtil, etc.)
 	 *   exists in the NC AppFramework.
 	 */
+	#[\Override]
 	public function load(): void {
 		EntryScripts::add(appId: AppIdentity::APP_ID, entry: 'userDashboard', fallbackScript: 'openregister-user-dashboard');
 	}//end load()

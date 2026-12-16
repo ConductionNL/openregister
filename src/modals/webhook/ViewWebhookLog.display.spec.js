@@ -9,16 +9,26 @@
  * @copyright 2026 Conduction B.V.
  */
 import axios from '@nextcloud/axios'
-import ViewWebhookLog from './ViewWebhookLog.vue'
+import ViewWebhookLog, { withRequestBody } from './ViewWebhookLog.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ t: (app, s) => s }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (p) => p }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-material-design-icons/Refresh.vue', () => ({}))
 jest.mock('../../store/store.js', () => ({
-	navigationStore: { getTransferData: jest.fn(), setModal: jest.fn(), clearTransferData: jest.fn() },
+	navigationStore: {
+		getTransferData: jest.fn(),
+		setModal: jest.fn(),
+		clearTransferData: jest.fn(),
+	},
 }))
 
 const { navigationStore } = jest.requireMock('../../store/store.js')
@@ -46,14 +56,22 @@ describe('ViewWebhookLog display', () => {
 		navigationStore.getTransferData.mockReturnValue({ log })
 		const vm = modal()
 		vm.loadLogData()
-		expect(vm.logItem).toEqual({ id: 1, payload: { a: 1 }, requestBody: '{"a":1}' })
+		expect(vm.logItem).toEqual({
+			id: 1,
+			payload: { a: 1 },
+			requestBody: '{"a":1}',
+		})
 		expect(log.requestBody).toBeUndefined()
 
-		navigationStore.getTransferData.mockReturnValue({ log: { id: 2, payload: 'raw', requestBody: '' } })
+		navigationStore.getTransferData.mockReturnValue({
+			log: { id: 2, payload: 'raw', requestBody: '' },
+		})
 		vm.loadLogData()
 		expect(vm.logItem.requestBody).toBe('raw')
 
-		navigationStore.getTransferData.mockReturnValue({ log: { id: 3, payload: 'p', requestBody: 'kept' } })
+		navigationStore.getTransferData.mockReturnValue({
+			log: { id: 3, payload: 'p', requestBody: 'kept' },
+		})
 		vm.loadLogData()
 		expect(vm.logItem.requestBody).toBe('kept')
 	})
@@ -82,7 +100,9 @@ describe('ViewWebhookLog display', () => {
 		ViewWebhookLog.mounted.call(vm)
 		expect(vm.loadLogData).toHaveBeenCalled()
 		expect(vm.loadWebhooks).toHaveBeenCalled()
-		expect(ViewWebhookLog.computed.navigationStore.call(vm)).toBe(navigationStore)
+		expect(ViewWebhookLog.computed.navigationStore.call(vm)).toBe(
+			navigationStore,
+		)
 	})
 
 	it('names webhooks and formats dates and JSON', () => {
@@ -90,7 +110,9 @@ describe('ViewWebhookLog display', () => {
 		expect(vm.getWebhookName(1)).toBe('Orders')
 		expect(vm.getWebhookName(2)).toBe('#2')
 		expect(vm.formatDate('')).toBe('-')
-		expect(vm.formatDate('2026-01-02T03:04:05Z')).toBe(new Date('2026-01-02T03:04:05Z').toLocaleString())
+		expect(vm.formatDate('2026-01-02T03:04:05Z')).toBe(
+			new Date('2026-01-02T03:04:05Z').toLocaleString(),
+		)
 		expect(vm.formatJson('')).toBe('-')
 		expect(vm.formatJson('{"a":1}')).toBe('{\n  "a": 1\n}')
 		expect(vm.formatJson('not json')).toBe('not json')
@@ -104,5 +126,20 @@ describe('ViewWebhookLog display', () => {
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
 		expect(navigationStore.clearTransferData).toHaveBeenCalled()
 		expect(vm.logItem).toBeNull()
+	})
+})
+
+describe('withRequestBody', () => {
+	it('keeps an own request body and leaves the entry untouched', () => {
+		const log = { requestBody: '{"a":1}', payload: { b: 2 } }
+		const item = withRequestBody(log)
+		expect(item).toEqual({ requestBody: '{"a":1}', payload: { b: 2 } })
+		expect(item).not.toBe(log)
+	})
+
+	it('uses a text payload as is and serialises an object payload', () => {
+		expect(withRequestBody({ payload: 'raw' }).requestBody).toBe('raw')
+		expect(withRequestBody({ payload: { b: 2 } }).requestBody).toBe('{"b":2}')
+		expect(withRequestBody({}).requestBody).toBeUndefined()
 	})
 })

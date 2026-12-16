@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:camunda="http://camunda.org/schema/1.0/dmn" id="Definitions_1x2y3z" name="DRD" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.28.0" modeler:executionPlatform="Camunda Platform" modeler:executionPlatformVersion="7.22.0">
+  <decision id="parcelCarrier" name="Parcel carrier" camunda:historyTimeToLive="180">
+    <decisionTable id="DecisionTable_0q1w2e" hitPolicy="FIRST">
+      <input id="Input_1" label="Weight (kg)">
+        <inputExpression id="InputExpression_1" typeRef="double">
+          <text>weight</text>
+        </inputExpression>
+      </input>
+      <input id="Input_2" label="Country">
+        <inputExpression id="InputExpression_2" typeRef="string">
+          <text>country</text>
+        </inputExpression>
+      </input>
+      <output id="Output_1" label="Carrier" name="carrier" typeRef="string" />
+      <output id="Output_2" label="Days" name="days" typeRef="integer" />
+      <rule id="DecisionRule_light">
+        <description>Letterbox parcels</description>
+        <inputEntry id="UnaryTests_1">
+          <text>&lt; 2</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_2">
+          <text>-</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_1">
+          <text>"letterbox"</text>
+        </outputEntry>
+        <outputEntry id="LiteralExpression_2">
+          <text>2</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_heavy">
+        <inputEntry id="UnaryTests_3">
+          <text>&gt;= 2</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_4">
+          <text>"NL","BE"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_3">
+          <text>"freight"</text>
+        </outputEntry>
+        <outputEntry id="LiteralExpression_4">
+          <text>3</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape dmnElementRef="parcelCarrier">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

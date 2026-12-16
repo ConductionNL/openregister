@@ -29,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\MdiIconSvgInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\DataDisplayResponse;
@@ -63,8 +62,9 @@ class IconController extends Controller {
 	 * geometry from a curated allow-list, so it is safe without authentication.
 	 * Unknown icon names return 404 so the caller falls back to its own icon.
 	 *
-	 * Icons are fetched many-per-page, so the rate-limit ceiling is deliberately
-	 * high — set it near the data endpoints and a single dense screen trips it.
+	 * Icons are fetched many-per-page, so the action carries no OpenRegister
+	 * rate limit of its own (Nextcloud core's limits and brute-force
+	 * protection still apply).
 	 *
 	 * @param string $name The MDI icon reference (e.g. "Dog", "mdi-dog").
 	 *
@@ -74,7 +74,6 @@ class IconController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 240, period: 60)]
 	public function mdi(string $name): DataDisplayResponse {
 		$svg = $this->iconSvg->svg(icon: $name);
 		if ($svg === null) {

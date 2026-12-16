@@ -172,4 +172,43 @@ final class SupportBundleServiceTest extends TestCase {
 		$this->assertSame('32.0.1.2', $facts['nextcloud']);
 		$this->assertArrayHasKey('openregister', $facts['dependencies']);
 	}
+
+	/**
+	 * Every part that cannot be read degrades on its own and the bundle is still produced,
+	 * so the bundle an administrator needs most is never the one that fails.
+	 *
+	 * @return void
+	 */
+	public function testABundleIsProducedWhenEveryPartFails(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getAppKeys')->willThrowException(new \RuntimeException('appconfig offline'));
+		$config->method('getAppValue')->willReturn('');
+		$config->method('getSystemValueString')->willReturn('32.0.1.2');
+
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getAppVersion')->willReturnCallback(
+			static function (string $appId): string {
+				if ($appId === 'integriq') {
+					throw new \RuntimeException('not installed');
+				}
+
+				return '2.1.32';
+			}
+		);
+
+		$runs = $this->createMock(JobRunMapper::class);
+		$runs->method('findRecent')->willThrowException(new \RuntimeException('job table missing'));
+
+		$check = $this->createMock(ConsistencyCheckService::class);
+		$check->method('check')->willThrowException(new \RuntimeException('check timed out'));
+
+		$bundle = (new SupportBundleService($config, $apps, $runs, $check))->build();
+
+		$this->assertSame([], $bundle['configuration']);
+		$this->assertSame([], $bundle['recentFailures']);
+		$this->assertSame(['unavailable' => 'check timed out'], $bundle['consistency']);
+		$this->assertSame('2.1.32', $bundle['instance']['version']);
+		$this->assertArrayNotHasKey('integriq', $bundle['instance']['dependencies'], 'an app that is not there is left out, not reported empty');
+		$this->assertArrayHasKey('opencatalogi', $bundle['instance']['dependencies']);
+	}
 }

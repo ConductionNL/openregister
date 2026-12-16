@@ -47,12 +47,6 @@ class ImportTranslationGlossaryRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/translation_glossary_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * Name of the register in the step's output lines.
@@ -82,6 +76,7 @@ class ImportTranslationGlossaryRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister translation-glossary register (glossary terms and style guides for AI translation)';
 	}//end getName()

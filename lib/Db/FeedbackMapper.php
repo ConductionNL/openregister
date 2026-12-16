@@ -31,7 +31,6 @@ use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCA\OpenRegister\Notifications\Db\Message;
-use OCA\OpenRegister\Mcp\Db\Conversation;
 
 /**
  * Class FeedbackMapper
@@ -40,8 +39,6 @@ use OCA\OpenRegister\Mcp\Db\Conversation;
  *
  * @template-extends QBMapper<Feedback>
  *
- * @method Feedback insert(Entity $entity)
- * @method Feedback update(Entity $entity)
  * @method Feedback insertOrUpdate(Entity $entity)
  * @method Feedback delete(Entity $entity)
  * @method Feedback find(int|string $id)
@@ -69,6 +66,7 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 	 * @return Feedback Inserted entity
 	 * @psalm-return Feedback
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Feedback {
 		// Generate UUID if not set.
 		if (empty($entity->getUuid()) === true) {
@@ -94,6 +92,7 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 	 * @return Feedback Updated entity
 	 * @psalm-return Feedback
 	 */
+	#[\Override]
 	public function update(Entity $entity): Feedback {
 		$entity->setUpdated(new DateTime());
 		return parent::update(entity: $entity);
@@ -107,6 +106,7 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 	 *
 	 * @return Feedback|null
 	 */
+	#[\Override]
 	public function findByMessage(int $messageId, string $userId): ?Feedback {
 		$qb = $this->db->getQueryBuilder();
 
@@ -129,6 +129,7 @@ class FeedbackMapper extends QBMapper implements FeedbackMapperInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function deleteByConversation(int $conversationId): void {
 		$qb = $this->db->getQueryBuilder();
 

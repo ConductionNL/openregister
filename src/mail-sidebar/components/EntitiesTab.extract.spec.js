@@ -42,7 +42,9 @@ function idleTab() {
  * @return {Array<Array<string>>} The pairs, in extraction order
  */
 function extract(envelope) {
-	return idleTab().vm.extractEntities(envelope).map((e) => [e.type, e.value])
+	return idleTab()
+		.vm.extractEntities(envelope)
+		.map((e) => [e.type, e.value])
 }
 
 let errorSpy
@@ -88,8 +90,9 @@ describe('EntitiesTab extraction', () => {
 	})
 
 	it('finds a grouped IBAN in the body and stores it without spaces', () => {
-		const ibans = extract({ body: 'Pay to BE68 5390 0754 7034 please' })
-			.filter(([type]) => type === 'IBAN')
+		const ibans = extract({ body: 'Pay to BE68 5390 0754 7034 please' }).filter(
+			([type]) => type === 'IBAN',
+		)
 		expect(ibans).toEqual([['IBAN', 'BE68539007547034']])
 	})
 
@@ -126,7 +129,11 @@ describe('EntitiesTab extraction', () => {
 
 	it('gives each entity an id from its type and lower-cased value', () => {
 		const [entity] = idleTab().vm.extractEntities({ body: 'Info@X.nl' })
-		expect(entity).toEqual({ id: 'EMAIL:info@x.nl', type: 'EMAIL', value: 'Info@X.nl' })
+		expect(entity).toEqual({
+			id: 'EMAIL:info@x.nl',
+			type: 'EMAIL',
+			value: 'Info@X.nl',
+		})
 	})
 })
 
@@ -149,7 +156,9 @@ describe('EntitiesTab loading', () => {
 		expect(errorSpy).toHaveBeenCalledWith('[EntitiesTab] Load failed:', failure)
 		expect(wrapper.vm.entities).toEqual([])
 		expect(wrapper.vm.loading).toBe(false)
-		expect(wrapper.find('.or-tab-empty').text()).toBe('t:No entities detected for this email.')
+		expect(wrapper.find('.or-tab-empty').text()).toBe(
+			't:No entities detected for this email.',
+		)
 	})
 
 	it('clears the entities without a request when the message closes', async () => {
@@ -170,10 +179,25 @@ describe('EntitiesTab rendering', () => {
 	it('names each kind in a word, the sender by its role', () => {
 		const vm = idleTab().vm
 		const kinds = [
-			{ type: 'PERSON', role: 'sender' }, { type: 'PERSON' }, { type: 'ADDRESS' }, { type: 'EMAIL' },
-			{ type: 'PHONE' }, { type: 'IBAN' }, { type: 'URL' }, { type: 'ORG' },
+			{ type: 'PERSON', role: 'sender' },
+			{ type: 'PERSON' },
+			{ type: 'ADDRESS' },
+			{ type: 'EMAIL' },
+			{ type: 'PHONE' },
+			{ type: 'IBAN' },
+			{ type: 'URL' },
+			{ type: 'ORG' },
 		].map(vm.kindLabel)
-		expect(kinds).toEqual(['t:sender', 't:person', 't:address', 't:email address', 't:phone number', 'IBAN', 't:link', 't:other'])
+		expect(kinds).toEqual([
+			't:sender',
+			't:person',
+			't:address',
+			't:email address',
+			't:phone number',
+			'IBAN',
+			't:link',
+			't:other',
+		])
 	})
 
 	it('lists each found value with its kind and a Search action that hands the value on', async () => {
@@ -186,7 +210,12 @@ describe('EntitiesTab rendering', () => {
 		})
 
 		const rows = wrapper.findAll('.or-entity-item')
-		expect(rows.map((row) => [row.find('.or-entity-value').text(), row.find('.or-entity-kind').text()])).toEqual([
+		expect(
+			rows.map((row) => [
+				row.find('.or-entity-value').text(),
+				row.find('.or-entity-kind').text(),
+			]),
+		).toEqual([
 			['Jana Koehler', 't:sender'],
 			['Lindelaan 14, Zuiddrecht', 't:address'],
 		])
@@ -195,6 +224,10 @@ describe('EntitiesTab rendering', () => {
 	})
 
 	it('finds a Dutch street address in the body', () => {
-		expect(extract({ body: 'The light in front of Lindelaan 14, Zuiddrecht is out.' })).toEqual([['ADDRESS', 'Lindelaan 14, Zuiddrecht']])
+		expect(
+			extract({
+				body: 'The light in front of Lindelaan 14, Zuiddrecht is out.',
+			}),
+		).toEqual([['ADDRESS', 'Lindelaan 14, Zuiddrecht']])
 	})
 })

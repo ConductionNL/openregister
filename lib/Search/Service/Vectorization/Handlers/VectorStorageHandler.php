@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Vectorization\Handlers;
 
 use Exception;
+use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingCodec;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -66,6 +67,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function storeVector(StoredVector $vector): int {
 		return $this->storeVectorInDatabase(vector: $vector);
 	}//end storeVector()
@@ -131,7 +133,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 			'chunk_index' => $qb->createNamedParameter($vector->chunkIndex, \PDO::PARAM_INT),
 			'total_chunks' => $qb->createNamedParameter($vector->totalChunks, \PDO::PARAM_INT),
 			'chunk_text' => $qb->createNamedParameter($chunkText),
-			'embedding' => $qb->createNamedParameter(serialize($vector->embedding), \PDO::PARAM_LOB),
+			'embedding' => $qb->createNamedParameter(EmbeddingCodec::encode(embedding: $vector->embedding), \PDO::PARAM_LOB),
 			'embedding_model' => $qb->createNamedParameter($vector->model),
 			'embedding_dimensions' => $qb->createNamedParameter($vector->dimensions, \PDO::PARAM_INT),
 			'metadata' => $qb->createNamedParameter($this->metadataJson(vector: $vector)),
@@ -336,6 +338,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#2.2
 	 */
+	#[\Override]
 	public function backfillEmbeddingVectors(int $batchSize = 100, int $afterId = 0): array {
 		$tally = $this->emptyTally(afterId: $afterId);
 
@@ -486,32 +489,14 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	}//end logUnparseableBlob()
 
 	/**
-	 * Decode a stored embedding BLOB.
-	 *
-	 * PostgreSQL returns BLOB columns as stream resources (live-verified on
-	 * PG16); they are normalised to a string first. SEC-SVC-9: embeddings are
-	 * plain float arrays; never allow object instantiation during unserialize.
-	 * The error-control operator suppresses the E_WARNING malformed input
-	 * emits — the false return value is handled by the caller.
+	 * Decode a stored embedding BLOB: JSON, or the legacy PHP-serialized form (EmbeddingCodec).
 	 *
 	 * @param mixed $blob Raw column value
 	 *
 	 * @return mixed The decoded value, false when undecodable
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator)  @unserialize: malformed BLOBs emit
-	 *   E_WARNING; the false return is handled explicitly (row skipped + logged).
 	 */
 	private function decodeEmbeddingBlob(mixed $blob): mixed {
-		if (is_resource($blob) === true) {
-			$blob = stream_get_contents($blob);
-		}
-
-		if (is_string($blob) === false) {
-			return false;
-		}
-
-		// NOSEMGREP: php.lang.security.unserialize-use.unserialize-use -- Allowed_classes is false, so no object can be created.
-		return @unserialize($blob, ['allowed_classes' => false]);
+		return EmbeddingCodec::decode(stored: $blob) ?? false;
 	}//end decodeEmbeddingBlob()
 
 	/**

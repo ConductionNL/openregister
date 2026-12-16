@@ -34,6 +34,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @covers \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals
  * @covers \OCA\OpenRegister\Service\Flow\FlowTenantMembership
  * @covers \OCA\OpenRegister\Db\Flow
@@ -81,6 +82,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
  * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
+ * @uses \OCA\OpenRegister\Exception\DatabaseErrorChain
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 	public function testACronScheduleInAPublishedManifestFiresAsAFlowRun(): void {
@@ -241,6 +245,26 @@ class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 
 		$data = ['application' => 'app-1', 'manifest' => ['schedules' => [$this->schedule(['cron' => '0 5 * * *'])]]];
 		$this->listener->handle(new ObjectUpdatedEvent($this->object($data, 'version-2'), $prior));
+
+		$this->assertSame('0 3 * * *', $this->flow()->getCron());
+	}
+
+	public function testAVersionWhoseManifestTextIsUnreadablePublishesNoSchedule(): void {
+		$this->version = $this->object(['application' => 'app-1', 'manifest' => '{"schedules": [unclosed'], self::VERSION);
+		$after = $this->object(['slug' => 'crm', 'productionVersion' => self::VERSION], 'app-1');
+		$after->setOrganisation(self::ORGANISATION);
+
+		$this->listener->handle(new ObjectUpdatedEvent($after, $this->object(['slug' => 'crm'], 'app-1')));
+
+		$this->assertSame([], $this->flows);
+	}
+
+	public function testAVersionWhoseManifestIsJsonTextPublishesItsSchedules(): void {
+		$this->version = $this->object(['application' => 'app-1', 'manifest' => json_encode(['schedules' => [$this->schedule()]])], self::VERSION);
+		$after = $this->object(['slug' => 'crm', 'productionVersion' => self::VERSION], 'app-1');
+		$after->setOrganisation(self::ORGANISATION);
+
+		$this->listener->handle(new ObjectUpdatedEvent($after, $this->object(['slug' => 'crm'], 'app-1')));
 
 		$this->assertSame('0 3 * * *', $this->flow()->getCron());
 	}

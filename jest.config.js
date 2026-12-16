@@ -20,7 +20,10 @@ module.exports = {
 	globals: {
 		'vue-jest': {
 			transform: {
-				'^js$': require('path').join(__dirname, 'tests/jest/vueScriptTransformer.js'),
+				'^js$': require('path').join(
+					__dirname,
+					'tests/jest/vueScriptTransformer.js',
+				),
 			},
 		},
 	},

@@ -88,6 +88,7 @@ class CalendarProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'calendar';
 	}//end getId()
@@ -99,6 +100,7 @@ class CalendarProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Meetings');
 	}//end getLabel()
@@ -110,6 +112,7 @@ class CalendarProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Calendar';
 	}//end getIcon()
@@ -121,6 +124,7 @@ class CalendarProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'comms';
 	}//end getGroup()
@@ -242,6 +246,7 @@ class CalendarProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->appManager->isInstalled(self::REQUIRED_APP) === true, missing: 'NC Calendar app is not installed');
 	}//end health()

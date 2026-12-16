@@ -14,12 +14,19 @@ jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s }))
 jest.mock('../shared/ConfirmDialogFrame.vue', () => ({}))
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { setDialog: jest.fn() },
-	objectStore: { currentType: 'object', getCollection: jest.fn(() => []), setFilters: jest.fn(), refreshObjectList: jest.fn() },
+	objectStore: {
+		currentType: 'object',
+		getCollection: jest.fn(() => []),
+		setFilters: jest.fn(),
+		refreshObjectList: jest.fn(),
+	},
 	registerStore: { registerList: [], refreshRegisterList: jest.fn() },
 	schemaStore: { getSchemaStats: jest.fn(), deleteSchema: jest.fn() },
 }))
 
-const { navigationStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { navigationStore, registerStore, schemaStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * A plain dialog instance with its own and its mixins' data, and bound methods.
@@ -28,16 +35,23 @@ const { navigationStore, registerStore, schemaStore } = jest.requireMock('../../
  */
 function dialog() {
 	const vm = {}
-	for (const mixin of DeleteSchema.mixins) Object.assign(vm, mixin.data ? mixin.data.call(vm) : {})
+	for (const mixin of DeleteSchema.mixins)
+		Object.assign(vm, mixin.data ? mixin.data.call(vm) : {})
 	Object.assign(vm, DeleteSchema.data.call(vm))
 	for (const mixin of DeleteSchema.mixins) {
-		for (const [name, fn] of Object.entries(mixin.methods || {})) vm[name] = fn.bind(vm)
+		for (const [name, fn] of Object.entries(mixin.methods || {}))
+			vm[name] = fn.bind(vm)
 	}
-	for (const [name, fn] of Object.entries(DeleteSchema.methods)) vm[name] = fn.bind(vm)
+	for (const [name, fn] of Object.entries(DeleteSchema.methods))
+		vm[name] = fn.bind(vm)
 	return vm
 }
 
-const flush = () => new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve))
+function flush() {
+	return new Promise((resolve) =>
+		jest.requireActual('timers').setImmediate(resolve),
+	)
+}
 
 beforeEach(() => {
 	jest.clearAllMocks()
@@ -64,6 +78,18 @@ describe('DeleteSchema.countFromStats', () => {
 			{ id: '...', name: 'Object' },
 			{ id: '...', name: 'Object' },
 		])
+	})
+
+	it('finds the register when the list carries schema objects (the _extend[]=schemas shape)', async () => {
+		registerStore.registerList = [
+			{ id: 1, title: 'Other', schemas: [{ id: 3, title: 'Thing' }] },
+			{ id: 2, title: 'People', schemas: [{ id: 7, title: 'Person' }] },
+		]
+		schemaStore.getSchemaStats.mockResolvedValueOnce({ objects: { total: 1 } })
+		const vm = dialog()
+		await vm.countFromStats()
+		expect(vm.registerName).toBe('People')
+		expect(vm.objects).toHaveLength(1)
 	})
 
 	it('leaves the dialog empty when the stats count no objects', async () => {
@@ -162,9 +188,23 @@ describe('DeleteSchema.deleteSchema', () => {
 describe('DeleteSchema.closeDialog', () => {
 	it('closes the dialog and resets the counted objects', () => {
 		const vm = dialog()
-		Object.assign(vm, { success: true, loading: true, error: 'x', objects: [{}], registerName: 'People', isUpdated: true })
+		Object.assign(vm, {
+			success: true,
+			loading: true,
+			error: 'x',
+			objects: [{}],
+			registerName: 'People',
+			isUpdated: true,
+		})
 		vm.closeDialog()
 		expect(navigationStore.setDialog).toHaveBeenCalledWith(false)
-		expect(vm).toMatchObject({ success: false, loading: false, error: false, objects: [], registerName: '', isUpdated: false })
+		expect(vm).toMatchObject({
+			success: false,
+			loading: false,
+			error: false,
+			objects: [],
+			registerName: '',
+			isUpdated: false,
+		})
 	})
 })

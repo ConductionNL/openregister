@@ -72,6 +72,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Mark the read rules that read across organisations by a field bound to the caller\'s organisation';
 	}//end getName()
@@ -85,6 +86,7 @@ class MarkImplicitCrossOrganisationReadRules implements IRepairStep {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$schemas = (new SchemaListing(schemaMapper: $this->schemaMapper, logger: $this->logger))->allOrSkip(step: 'MarkImplicitCrossOrganisationReadRules');
 		if ($schemas === null) {

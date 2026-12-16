@@ -28,7 +28,8 @@
         },
         "configKeys": {
             "returned": [
-                "next"
+                "next",
+                "runAs"
             ]
         },
         "configForm": {
@@ -38,6 +39,13 @@
                     "label": "Afterwards, go to",
                     "type": "text",
                     "help": "\"stay\" keeps the person on the record, \"next\" opens the next record in their list, \"list\" returns to the list. Empty means \"stay\"."
+                },
+                {
+                    "key": "runAs",
+                    "label": "Run as user",
+                    "type": "text",
+                    "help": "Only for a flow a case starts without a person, like a stage task. The account those runs act as. A person who runs the flow always acts as themselves.",
+                    "required": false
                 }
             ]
         },

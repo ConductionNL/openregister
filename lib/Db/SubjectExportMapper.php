@@ -76,6 +76,7 @@ class SubjectExportMapper extends QBMapper implements SubjectExportMapperInterfa
 	 *
 	 * @throws DoesNotExistException When no such export exists.
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): SubjectExport {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -92,6 +93,7 @@ class SubjectExportMapper extends QBMapper implements SubjectExportMapperInterfa
 	 *
 	 * @return SubjectExport The persisted request.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): SubjectExport {
 		$export = new SubjectExport();
 		$export->hydrate($data);
@@ -121,6 +123,7 @@ class SubjectExportMapper extends QBMapper implements SubjectExportMapperInterfa
 	 *
 	 * @return SubjectExport The updated export.
 	 */
+	#[\Override]
 	public function save(SubjectExport $export): SubjectExport {
 		$export->setUpdated(new DateTime());
 

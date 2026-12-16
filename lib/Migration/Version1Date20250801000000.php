@@ -42,6 +42,7 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -55,6 +56,7 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema wrapper instance from closure.
 		$schema = $schemaClosure();
@@ -70,7 +72,8 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 					Types::JSON,
 					[
 						'notnull' => false,
-						'default' => '[]',
+						// No default: MySQL refuses a literal default on a JSON column (#2727, #4311); the entity defaults it in PHP.
+						'default' => null,
 					]
 				);
 				$output->info(message: 'Added users column to organisations table');
@@ -126,6 +129,7 @@ class Version1Date20250801000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No post-schema changes required.
 	}//end postSchemaChange()

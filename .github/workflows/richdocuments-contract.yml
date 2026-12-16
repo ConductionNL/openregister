@@ -17,6 +17,8 @@ name: Richdocuments Contract
 #   latest  the newest release of nextcloud-releases/richdocuments, resolved at
 #           run time, so a new release turns this red without a commit here.
 #   pinned  the release the Office path was built and verified against.
+#   lines   the newest release of each older richdocuments line that pairs
+#           with a Nextcloud major OpenRegister supports (34, 33, 32).
 # The schedule is what makes `latest` useful: it runs when richdocuments
 # releases, not only when OpenRegister changes.
 #
@@ -59,7 +61,10 @@ jobs:
         # Office path has been checked against the new version.
         # v11.1.2 is the richdocuments line for Nextcloud 34, which
         # OpenRegister still supports; it passed the suite on 2026-10-05.
-        richdocuments: [latest, v12.0.1, v11.1.2]
+        # v10.3.4 (Nextcloud 33) and v9.2.4 (Nextcloud 32) are the newest
+        # releases of the two oldest lines in OpenRegister's NC 32-35 range
+        # (#4474); both passed the suite on 2026-12-11.
+        richdocuments: [latest, v12.0.1, v11.1.2, v10.3.4, v9.2.4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

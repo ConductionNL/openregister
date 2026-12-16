@@ -129,6 +129,12 @@ class TaskCalendarProjectorGoldenTest extends TestCase {
 				return ['id' => $id, 'uri' => 'personal'];
 			}
 		);
+		// A person without a task calendar whose list cannot be made either: the recorded skip path.
+		$calendars->method('ensureForUser')->willReturnCallback(
+			static function (string $uid): array {
+				throw new NoVtodoCalendarException('no calendar for ' . $uid);
+			}
+		);
 
 		$states = $this->createMock(TaskProjectionStateMapper::class);
 		$states->method('findForTask')->willReturnCallback(

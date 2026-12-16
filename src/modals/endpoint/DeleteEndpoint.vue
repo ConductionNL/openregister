@@ -9,14 +9,20 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 		:name="t('openregister', 'Delete endpoint')"
 		size="small"
 		closable
-		closeLabel="Cancel"
-		confirmLabel="Delete"
+		:closeLabel="t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete')"
 		showConfirm
 		@cancel="navigationStore.setDialog(false)"
 		@confirm="deleteEndpoint()">
 		<div class="modal">
 			<p>
-				{{ t('openregister', 'Are you sure you want to delete the endpoint {name}?', { name: endpointStore.endpointItem?.name }) }}
+				{{
+					t(
+						'openregister',
+						'Are you sure you want to delete the endpoint {name}?',
+						{ name: endpointStore.endpointItem?.name },
+					)
+				}}
 			</p>
 			<p>{{ t('openregister', 'This action cannot be undone.') }}</p>
 		</div>

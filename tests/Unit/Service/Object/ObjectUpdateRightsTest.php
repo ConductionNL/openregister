@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/flow-engine/spec.md
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectUpdateRightsTest extends TestCase {
 

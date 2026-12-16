@@ -47,6 +47,7 @@ abstract class OpenRegisterActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getGroupIdentifier(): string {
 		return 'openregister';
 	}//end getGroupIdentifier()
@@ -58,6 +59,7 @@ abstract class OpenRegisterActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function getGroupName(): string {
 		return $this->l->t('Open Register');
 	}//end getGroupName()
@@ -69,6 +71,7 @@ abstract class OpenRegisterActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function canChangeStream(): bool {
 		return true;
 	}//end canChangeStream()
@@ -80,6 +83,7 @@ abstract class OpenRegisterActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function isDefaultEnabledStream(): bool {
 		return true;
 	}//end isDefaultEnabledStream()
@@ -91,6 +95,7 @@ abstract class OpenRegisterActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function canChangeMail(): bool {
 		return true;
 	}//end canChangeMail()
@@ -102,6 +107,7 @@ abstract class OpenRegisterActivitySetting extends ActivitySettings {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function isDefaultEnabledMail(): bool {
 		return false;
 	}//end isDefaultEnabledMail()

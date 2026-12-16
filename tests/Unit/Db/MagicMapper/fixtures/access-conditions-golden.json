@@ -344,67 +344,73 @@
     "lifecycle drafts only user=NULL missing=[]": [
         "_deleted IS NULL",
         "_archived IS NULL",
-        "(_status IS NULL OR _status <> 'draft')"
+        "_status = 'draft'"
     ],
     "basic drafts only user=NULL missing=[]": [
         null,
         [
             "fn(t._deleted IS NULL)",
             "isNull(t._archived)",
-            "fn((t._status IS NULL OR t._status <> 'draft'))"
+            "fn(t._status = 'draft')"
         ]
     ],
     "lifecycle drafts only user=NULL missing=[\"_archived\",\"_status\",\"_deleted\"]": [
-        "_deleted IS NULL"
+        "_deleted IS NULL",
+        "1=0"
     ],
     "basic drafts only user=NULL missing=[\"_archived\",\"_status\",\"_deleted\"]": [
         null,
         [
-            "fn(t._deleted IS NULL)"
+            "fn(t._deleted IS NULL)",
+            "fn(1=0)"
         ]
     ],
     "lifecycle drafts only user='' missing=[]": [
         "_deleted IS NULL",
         "_archived IS NULL",
-        "(_status IS NULL OR _status <> 'draft')"
+        "_status = 'draft'"
     ],
     "basic drafts only user='' missing=[]": [
         null,
         [
             "fn(t._deleted IS NULL)",
             "isNull(t._archived)",
-            "fn((t._status IS NULL OR t._status <> 'draft'))"
+            "fn(t._status = 'draft')"
         ]
     ],
     "lifecycle drafts only user='' missing=[\"_archived\",\"_status\",\"_deleted\"]": [
-        "_deleted IS NULL"
+        "_deleted IS NULL",
+        "1=0"
     ],
     "basic drafts only user='' missing=[\"_archived\",\"_status\",\"_deleted\"]": [
         null,
         [
-            "fn(t._deleted IS NULL)"
+            "fn(t._deleted IS NULL)",
+            "fn(1=0)"
         ]
     ],
     "lifecycle drafts only user='alice' missing=[]": [
         "_deleted IS NULL",
         "_archived IS NULL",
-        "((_status IS NULL OR _status <> 'draft') OR _owner = 'alice')"
+        "_status = 'draft'"
     ],
     "basic drafts only user='alice' missing=[]": [
         null,
         [
             "fn(t._deleted IS NULL)",
             "isNull(t._archived)",
-            "fn(((t._status IS NULL OR t._status <> 'draft') OR t._owner = :p1=\"alice\"))"
+            "fn(t._status = 'draft')"
         ]
     ],
     "lifecycle drafts only user='alice' missing=[\"_archived\",\"_status\",\"_deleted\"]": [
-        "_deleted IS NULL"
+        "_deleted IS NULL",
+        "1=0"
     ],
     "basic drafts only user='alice' missing=[\"_archived\",\"_status\",\"_deleted\"]": [
         null,
         [
-            "fn(t._deleted IS NULL)"
+            "fn(t._deleted IS NULL)",
+            "fn(1=0)"
         ]
     ],
     "lifecycle drafts any user=NULL missing=[]": [

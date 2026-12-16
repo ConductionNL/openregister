@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { auditTrailStore, navigationStore } from '../store/store.js'
 
 /**
@@ -107,13 +108,9 @@ export default {
 				await navigator.clipboard.writeText(
 					this.formatChanges(auditTrailStore.auditTrailItem.changed),
 				)
-				OC.Notification.showSuccess(
-					this.t('openregister', 'Changes copied to clipboard'),
-				)
+				showSuccess(this.t('openregister', 'Changes copied to clipboard'))
 			} catch {
-				OC.Notification.showError(
-					this.t('openregister', 'Failed to copy changes'),
-				)
+				showError(this.t('openregister', 'Failed to copy changes'))
 			}
 		},
 	},

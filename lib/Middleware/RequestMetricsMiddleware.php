@@ -44,7 +44,7 @@ use Throwable;
  * rethrows it: the response is still made by the middlewares that handle it.
  * Recording never fails a request.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 class RequestMetricsMiddleware extends Middleware {
 
@@ -80,8 +80,9 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @return Response The same response.
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		$durationMs = $this->elapsedMs();
 		try {
@@ -116,7 +117,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @return array{request_id: string, user: string|null, method: string, path: string, register: string|null, schema: string|null}
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-structured-logging
+	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
 	 */
 	private function requestContext(): array {
 		$path = (string) parse_url((string) $this->request->getRequestUri(), PHP_URL_PATH);
@@ -157,8 +158,9 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @throws Exception Always the exception it was given.
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		$type = self::errorTypeOf(exception: $exception);
 		try {
@@ -189,7 +191,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-structured-logging
+	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
 	 */
 	private function logDatabaseError($controller, string $methodName, Exception $exception): void {
 		try {
@@ -220,7 +222,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-structured-logging
+	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
 	 */
 	public static function withoutLiterals(string $message): string {
 		return (string) preg_replace(['/\'(?:[^\'\\\\]|\\\\.)*\'/s', '/"(?:[^"\\\\]|\\\\.)*"/s'], ["'?'", '"?"'], $message);
@@ -233,7 +235,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-structured-logging
+	 * @spec openspec/specs/production-observability/spec.md#requirement-structured-logging
 	 */
 	public static function traceOf(Throwable $exception): string {
 		$lines = [];
@@ -261,7 +263,7 @@ class RequestMetricsMiddleware extends Middleware {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public static function errorTypeOf(Throwable $exception): string {
 		for ($current = $exception; $current !== null; $current = $current->getPrevious()) {

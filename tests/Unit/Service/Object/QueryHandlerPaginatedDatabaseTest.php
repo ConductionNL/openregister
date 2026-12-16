@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\ContentSearchHandler;
+use OCA\OpenRegister\Service\Object\ContentSearchGuards;
 use OCA\OpenRegister\Service\Object\ContentSearchWidening;
 use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\GetObject;
@@ -118,6 +119,10 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 			'facetable true'                   => ['query' => ['_facetable' => true]],
 			'facetable string'                 => ['query' => ['_facetable' => 'true']],
 			'facetable other string'           => ['query' => ['_facetable' => '1']],
+			'facets ignore a posture in query' => [
+				'query'        => ['_facets' => 'x', '_facetable' => true, '_rbac' => false, '_multitenancy' => false],
+				'multitenancy' => true,
+			],
 		];
 	}//end cases()
 
@@ -148,6 +153,30 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 	public function testThePaginatedSearchAnswersAsRecorded(array $case, array $expected): void {
 		$this->assertSame($expected, $this->runCase(case: $case));
 	}//end testThePaginatedSearchAnswersAsRecorded()
+
+	/**
+	 * The facet path reads with the search's own posture, never one carried in the query.
+	 *
+	 * @return void
+	 */
+	public function testTheFacetPathReadsWithTheArgumentsPosture(): void {
+		$recorded = $this->runCase(
+			case: ['query' => ['_facets' => 'x', '_facetable' => true, '_rbac' => false, '_multitenancy' => false], 'multitenancy' => true]
+		);
+
+		$facetQueries = [];
+		foreach ($recorded['calls'] as $call) {
+			if (in_array($call[0], ['getFacetsForObjects', 'getFacetableFields'], true) === true) {
+				$facetQueries[$call[0]] = ($call[1][0] ?? $call[1]['baseQuery'] ?? []);
+			}
+		}
+
+		$this->assertCount(2, $facetQueries);
+		foreach ($facetQueries as $method => $facetQuery) {
+			$this->assertTrue($facetQuery['_rbac'], $method.' must read with RBAC on');
+			$this->assertTrue($facetQuery['_multitenancy'], $method.' must read with multitenancy on');
+		}
+	}//end testTheFacetPathReadsWithTheArgumentsPosture()
 
 	/**
 	 * Run one case and record the collaborator calls and the response.
@@ -197,9 +226,9 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 		);
 
 		$render = $this->createMock(RenderObject::class);
-		$render->method('renderEntities')->willReturnCallback(
-			static function (...$args) use ($calls): array {
-				$calls[] = ['renderEntities', $args];
+		$render->method('renderRows')->willReturnCallback(
+			static function (array $entities, \OCA\OpenRegister\Kernel\Contracts\RenderSelection $selection, bool $_rbac = true, bool $_multitenancy = true) use ($calls): array {
+				$calls[] = ['renderRows', [$entities, $selection->extend, $selection->filter, $selection->fields, $selection->unset, $_rbac, $_multitenancy]];
 				return [['rendered' => true]];
 			}
 		);
@@ -236,9 +265,9 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 
 		$content = $this->createMock(ContentSearchHandler::class);
 		$content->method('widen')->willReturnCallback(
-			static function (ContentSearchWidening $widening, bool $_rbac = true, bool $_multitenancy = true) use ($calls): array {
+			static function (ContentSearchWidening $widening, ContentSearchGuards $guards) use ($calls): array {
 				$page    = $widening->page;
-				$args    = [$widening->query, $page->results, $page->total, $page->limit, $_rbac, $_multitenancy, $page->offset, $widening->activeOrgUuid];
+				$args    = [$widening->query, $page->results, $page->total, $page->limit, $guards->rbac, $guards->multitenancy, $page->offset, $widening->activeOrgUuid];
 				$calls[] = ['augmentWithChunkMatches', $args];
 				return ['results' => [['id' => 'chunk-hit']], 'total' => 99];
 			}

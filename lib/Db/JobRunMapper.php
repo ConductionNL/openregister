@@ -83,6 +83,7 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function findRecent(?JobRunFilter $filter = null, int $limit = self::DEFAULT_LIMIT, int $offset = 0): array {
 		return $this->findPage(filter: $filter ?? new JobRunFilter(), query: new ListQuery(limit: $limit, offset: $offset));
 	}//end findRecent()
@@ -97,6 +98,7 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function findPage(JobRunFilter $filter, ListQuery $query): array {
 		$qb = $this->newestFirst(limit: $query->limit, offset: ($query->offset ?? 0));
 		$this->narrow(qb: $qb, filter: $filter);
@@ -138,6 +140,7 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function countRecent(?string $jobClass = null, ?string $outcome = null, ?DateTime $since = null, ?DateTime $until = null): int {
 		return $this->countMatching(filter: new JobRunFilter(jobClass: $jobClass, outcome: $outcome, since: $since, until: $until));
 	}//end countRecent()
@@ -151,6 +154,7 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function countMatching(JobRunFilter $filter): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('*', 'total'))->from($this->getTableName());
@@ -193,6 +197,7 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
 	 */
+	#[\Override]
 	public function findRunning(string $jobClass): ?JobRun {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -226,6 +231,7 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
+	#[\Override]
 	public function failuresSince(string $jobClass, DateTime $since): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -271,6 +277,7 @@ class JobRunMapper extends QBMapper implements JobRunMapperInterface {
 	 *
 	 * @spec exclude Upgrade plumbing for moved job classes; the run log itself is unchanged.
 	 */
+	#[\Override]
 	public function renameJobClass(string $from, string $to): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())

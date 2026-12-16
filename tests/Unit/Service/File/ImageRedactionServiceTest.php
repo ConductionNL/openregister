@@ -40,7 +40,9 @@ use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
+use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -55,6 +57,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\File\OfficeMediaBurner
  * @covers \OCA\OpenRegister\Service\File\PdfImageBurner
  * @covers \OCA\OpenRegister\Service\File\TiffCodec
+ * @covers \OCA\OpenRegister\Service\File\TiffBytes
+ * @covers \OCA\OpenRegister\Service\File\TiffPageRows
+ * @covers \OCA\OpenRegister\Service\File\TiffPageShape
  * @uses   \OCA\OpenRegister\Files\Db\AnonymisationLog
  * @uses   \OCA\OpenRegister\Service\File\ImageDetection
  * @uses   \OCA\OpenRegister\Service\File\ImageRegion
@@ -69,6 +74,14 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
  * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
  * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
+ * @uses \OCA\OpenRegister\Service\File\PdfScanPage
+ * @uses \OCA\OpenRegister\Service\File\PdfTextLayerWords
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
+ * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Service\File\TiffLzwDecoder
+ * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
+ * @uses \OCA\OpenRegister\Service\File\PdfImageUnreadableException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ImageRedactionServiceTest extends TestCase {
 
@@ -304,6 +317,39 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame(1, $relation->getPage());
 		$this->assertEqualsWithDelta(['x' => 0.25, 'y' => 0.1, 'w' => 0.15, 'h' => 0.025], $relation->getBox(), 1e-9);
 	}//end testAFindingStoredAfterTheOcrIsLocatedOnItsWords()
+
+	public function testAScanWhoseOcrLayerWasReadAsTextIsLocatedOnItsTextLayer(): void {
+		$this->ocrWords(null);
+		$this->relations->method('findEntitiesForFile')->with(42)->willReturn(
+			[['relation_id' => 5, 'entity_id' => 3, 'confidence' => 0.85, 'entity_type' => 'SSN', 'entity_value' => '123456782']]
+		);
+		$relation = new EntityRelation();
+		$relation->setId(5);
+		$this->relations->method('find')->with(5)->willReturn($relation);
+		$this->relations->expects($this->once())->method('update')->with($this->identicalTo($relation));
+		$service = new ImageRedactionService(
+			$this->chunks,
+			$this->relations,
+			$this->entities,
+			new ImageRegionDetectorRegistry($this->anonymiq),
+			new OcrWordLocator(),
+			new ImageBurner(),
+			$this->runs,
+			null,
+			null,
+			null,
+			new PdfTextLayerWords()
+		);
+		$scan = PdfImageFixture::onePage(PdfImageFixture::jpegImage(), 'BSN 123456782');
+
+		$located = $service->locateTextFindings($this->file('scan.pdf', 'application/pdf', $scan));
+
+		$this->assertSame(1, $located);
+		$this->assertSame(1, $relation->getPage());
+		$box = $relation->getBox();
+		$this->assertGreaterThan(0.1, $box['x'], 'The BSN starts after "BSN ".');
+		$this->assertEqualsWithDelta(0.38, $box['y'], 0.01, 'From one font size above the baseline at 50 pt of 100.');
+	}//end testAScanWhoseOcrLayerWasReadAsTextIsLocatedOnItsTextLayer()
 
 	public function testWithoutOcrWordsNoFindingIsLocated(): void {
 		$this->ocrWords(null);
@@ -625,6 +671,46 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame(['anonymiq' => ['status' => 'ran', 'reason' => null]], $detection->detectors);
 	}//end testAScannedPdfWithOcrWordsAlsoHandsItsPageImage()
 
+	public function testARunRecordsOnlyTheClassesTheDetectorChecked(): void {
+		$this->ocrWords(self::janJansen());
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->expects($this->exactly(2))->method('detect')->willReturnOnConsecutiveCalls(
+			['regions' => [], 'detector' => ['name' => 'anonymiq', 'version' => '0.4.1', 'classes' => ['FACE', 'SIGNATURE']]],
+			['regions' => [], 'detector' => ['name' => 'anonymiq', 'version' => '0.4.1', 'classes' => ['SIGNATURE']]]
+		);
+
+		$page = static fn (int $image): string => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << /XObject << /Im1 '.$image.' 0 R >> >> /Contents 5 0 R >>';
+		$pdf = PdfImageFixture::pdf(
+			[
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
+				$page(6),
+				$page(7),
+				PdfImageFixture::stream('/Filter /FlateDecode', (string)gzcompress('q 100 0 0 100 0 0 cm /Im1 Do Q')),
+				PdfImageFixture::jpegImage(),
+				PdfImageFixture::jpegImage(),
+			]
+		);
+		$detection = $this->pdfService()->detectImage($this->file('scan.pdf', 'application/pdf', $pdf));
+
+		$this->assertSame(['anonymiq' => ['status' => 'ran', 'reason' => null, 'classes' => ['SIGNATURE']]], $detection->detectors);
+		$this->assertSame(['SIGNATURE'], $detection->checkedClasses());
+		$this->assertSame(['SIGNATURE'], $detection->toArray()['checkedClasses']);
+	}//end testARunRecordsOnlyTheClassesTheDetectorChecked()
+
+	public function testADetectorThatDoesNotNameItsClassesLeavesThemUnknown(): void {
+		$this->ocrWords(self::janJansen());
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->method('detect')->willReturn(['regions' => [], 'detector' => ['name' => 'anonymiq', 'version' => '0.4.1']]);
+
+		$pdf = PdfImageFixture::onePage(PdfImageFixture::jpegImage());
+		$detection = $this->pdfService()->detectImage($this->file('scan.pdf', 'application/pdf', $pdf));
+
+		$this->assertNull($detection->checkedClasses());
+	}//end testADetectorThatDoesNotNameItsClassesLeavesThemUnknown()
+
 	public function testARegionIsUniformFillAfterBurning(): void {
 		$region = new ImageRegion(null, ['x' => 0.25, 'y' => 0.25, 'w' => 0.5, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
 
@@ -896,6 +982,65 @@ final class ImageRedactionServiceTest extends TestCase {
 			$regions[0]->toArray()
 		);
 	}//end testDecidedRegionsLeaveOutSkippedAndTextOnlyRelations()
+
+	public function testARelationWhoseEntityCannotBeReadIsDecidedWithoutAType(): void {
+		$boxed = new EntityRelation();
+		$boxed->setId(4);
+		$boxed->setEntityId(11);
+		$boxed->setPage(1);
+		$boxed->setBox(['x' => 0.1, 'y' => 0.1, 'w' => 0.2, 'h' => 0.2]);
+		$this->relations->method('findByFileId')->willReturn([$boxed]);
+		$this->entities->expects($this->once())->method('find')->with(11)->willThrowException(new RuntimeException('gone'));
+
+		$regions = $this->service()->decidedRegions($this->file('a.png', 'image/png'));
+
+		$this->assertCount(1, $regions);
+		$this->assertSame('', $regions[0]->toArray()['entityType']);
+	}//end testARelationWhoseEntityCannotBeReadIsDecidedWithoutAType()
+
+	public function testWithoutARunLogTheDetectionIsAnsweredUnrecorded(): void {
+		$this->ocrWords(null);
+		$this->runs->expects($this->never())->method('insert');
+		$service = new ImageRedactionService(
+			$this->chunks,
+			$this->relations,
+			$this->entities,
+			new ImageRegionDetectorRegistry($this->anonymiq),
+			new OcrWordLocator(),
+			new ImageBurner()
+		);
+
+		$detection = $service->detectImage($this->file('photo.png', 'image/png'));
+
+		$this->assertFalse($detection->detected);
+		$this->assertSame(ImageRedactionService::NO_OCR, $detection->reason);
+	}//end testWithoutARunLogTheDetectionIsAnsweredUnrecorded()
+
+	public function testAPdfWhosePageImagesCannotBeReadFailsTheDetectorWithTheReason(): void {
+		$this->ocrWords(self::janJansen());
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->expects($this->never())->method('detect');
+		$pages = $this->createMock(PdfPageImagesInterface::class);
+		$pages->expects($this->once())->method('pageImages')->willThrowException(new RuntimeException('the PDF is corrupt or encrypted.'));
+		$service = new ImageRedactionService(
+			$this->chunks,
+			$this->relations,
+			$this->entities,
+			new ImageRegionDetectorRegistry($this->anonymiq),
+			new OcrWordLocator(),
+			new ImageBurner(),
+			$this->runs,
+			null,
+			null,
+			$pages
+		);
+
+		$detection = $service->detectImage($this->file('scan.pdf', 'application/pdf'));
+
+		$this->assertSame('failed', $detection->detectors['anonymiq']['status']);
+		$this->assertSame('the PDF is corrupt or encrypted.', $detection->detectors['anonymiq']['reason']);
+	}//end testAPdfWhosePageImagesCannotBeReadFailsTheDetectorWithTheReason()
 
 	/**
 	 * The seam detects exactly the image types the anonymisation pipeline names, with today's values.

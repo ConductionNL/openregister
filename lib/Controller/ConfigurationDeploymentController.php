@@ -143,6 +143,9 @@ class ConfigurationDeploymentController extends Controller {
 	 * @return JSONResponse The opened set, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function create(): JSONResponse {
 		try {
@@ -202,6 +205,9 @@ class ConfigurationDeploymentController extends Controller {
 	 * @return JSONResponse The pending value, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function draftValue(string $id): JSONResponse {
 		$layer = (string)($this->request->getParam(key: 'layer') ?? ConfigurationLayerInterface::INSTANCE);
@@ -256,6 +262,9 @@ class ConfigurationDeploymentController extends Controller {
 	 * @return JSONResponse The approved set, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function approve(string $id): JSONResponse {
 		try {
@@ -276,6 +285,9 @@ class ConfigurationDeploymentController extends Controller {
 	 * @return JSONResponse The recorded deployment, or the refusal naming the value.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function deploy(string $id): JSONResponse {
 		try {
@@ -296,6 +308,9 @@ class ConfigurationDeploymentController extends Controller {
 	 * @return JSONResponse The discarded set, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function discard(string $id): JSONResponse {
 		try {
@@ -358,6 +373,9 @@ class ConfigurationDeploymentController extends Controller {
 	 * @return JSONResponse The recorded rollback, or the refusal.
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function rollback(string $id): JSONResponse {
 		try {

@@ -44,110 +44,110 @@ jest.mock(
 )
 // Stub each imported icon so the rendered markup stays independent of the
 // icon library.
-jest.mock(
-	'vue-material-design-icons/AccountCheckOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/AccountSearch.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/AlertCircleOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/AlertOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Archive.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ArrowLeft.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/BankOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/CheckCircleOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/CheckboxMarkedCircleOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ClipboardTextClockOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ClockOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/DatabaseSearchOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Download.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/EyeOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/FileDocumentEditOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/FileDocumentOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Magnify.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/MagnifyClose.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Marker.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/OpenInNew.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Pencil.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Plus.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Refresh.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ShieldAlertOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ShieldLockOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/TrashCanOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
+jest.mock('vue-material-design-icons/AccountCheckOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/AccountSearch.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/AlertOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Archive.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/BankOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/CheckCircleOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/CheckboxMarkedCircleOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ClipboardTextClockOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ClockOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/DatabaseSearchOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/FileDocumentEditOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Magnify.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/MagnifyClose.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Marker.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/OpenInNew.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Plus.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ShieldAlertOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ShieldLockOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
 
 const computedCall = (key, ctx) => AvgIndex.computed[key].call(ctx)
 const methodCall = (key, ctx, ...args) => AvgIndex.methods[key].call(ctx, ...args)
@@ -164,7 +164,9 @@ describe('AvgIndex — store-backed computed values', () => {
 
 	it('reads DSAR results, the compliance report, loading and error from the store', () => {
 		expect(computedCall('dsarResults', {})).toEqual([{ uuid: 'o1' }])
-		expect(computedCall('complianceReport', {})).toEqual({ totals: { unannotatedSchemasWithPii: 2 } })
+		expect(computedCall('complianceReport', {})).toEqual({
+			totals: { unannotatedSchemasWithPii: 2 },
+		})
 		expect(computedCall('loading', {})).toBe(true)
 		expect(computedCall('error', {})).toBe('Boom')
 	})
@@ -175,11 +177,21 @@ describe('AvgIndex — store-backed computed values', () => {
 
 		expect(options[0]).toEqual({ value: null, label: 'All statuses' })
 		expect(options.length).toBeGreaterThan(1)
-		expect(options.slice(1).every((o) => o.label === `label:${o.value}`)).toBe(true)
+		expect(options.slice(1).every((o) => o.label === `label:${o.value}`)).toBe(
+			true,
+		)
 	})
 
 	it('offers each distinct handler once after an "All handlers" option', () => {
-		const ctx = { cases: [{ handler: 'ann' }, { handler: 'bob' }, { handler: 'ann' }, { handler: '' }, {}] }
+		const ctx = {
+			cases: [
+				{ handler: 'ann' },
+				{ handler: 'bob' },
+				{ handler: 'ann' },
+				{ handler: '' },
+				{},
+			],
+		}
 
 		expect(computedCall('handlerFilterOptions', ctx)).toEqual([
 			{ value: null, label: 'All handlers' },
@@ -189,15 +201,35 @@ describe('AvgIndex — store-backed computed values', () => {
 	})
 
 	it('shows finalise only when a finaliseDenial transition is available', () => {
-		expect(computedCall('finaliseVisible', { availableTransitions: [{ action: 'assign' }, { action: 'finaliseDenial' }] })).toBe(true)
-		expect(computedCall('finaliseVisible', { availableTransitions: [{ action: 'assign' }] })).toBe(false)
+		expect(
+			computedCall('finaliseVisible', {
+				availableTransitions: [
+					{ action: 'assign' },
+					{ action: 'finaliseDenial' },
+				],
+			}),
+		).toBe(true)
+		expect(
+			computedCall('finaliseVisible', {
+				availableTransitions: [{ action: 'assign' }],
+			}),
+		).toBe(false)
 	})
 
 	it('gives the case evidence and redactions only when they are lists', () => {
-		const selectedCase = { evidence: [{ type: 'log' }], redactions: [{ field: 'name' }] }
-		expect(computedCall('caseEvidence', { selectedCase })).toEqual([{ type: 'log' }])
-		expect(computedCall('caseRedactions', { selectedCase })).toEqual([{ field: 'name' }])
-		expect(computedCall('caseEvidence', { selectedCase: { evidence: 'x' } })).toEqual([])
+		const selectedCase = {
+			evidence: [{ type: 'log' }],
+			redactions: [{ field: 'name' }],
+		}
+		expect(computedCall('caseEvidence', { selectedCase })).toEqual([
+			{ type: 'log' },
+		])
+		expect(computedCall('caseRedactions', { selectedCase })).toEqual([
+			{ field: 'name' },
+		])
+		expect(
+			computedCall('caseEvidence', { selectedCase: { evidence: 'x' } }),
+		).toEqual([])
 		expect(computedCall('caseRedactions', { selectedCase: null })).toEqual([])
 	})
 })
@@ -215,7 +247,9 @@ describe('AvgIndex — activities and DSAR actions', () => {
 
 	it('formats a time, and leaves an empty one empty', () => {
 		const value = '2026-11-14T10:00:00Z'
-		expect(methodCall('formatTime', {}, value)).toBe(new Date(value).toLocaleString())
+		expect(methodCall('formatTime', {}, value)).toBe(
+			new Date(value).toLocaleString(),
+		)
 		expect(methodCall('formatTime', {}, '')).toBe('')
 		expect(methodCall('formatTime', {}, null)).toBe('')
 	})
@@ -233,7 +267,11 @@ describe('AvgIndex — activities and DSAR actions', () => {
 	})
 
 	it('closes the dialog, and after a save also refreshes the activities', () => {
-		const ctx = { dialogOpen: true, dialogActivity: { uuid: 'a1' }, refreshActivities: jest.fn() }
+		const ctx = {
+			dialogOpen: true,
+			dialogActivity: { uuid: 'a1' },
+			refreshActivities: jest.fn(),
+		}
 		ctx.closeDialog = () => methodCall('closeDialog', ctx)
 
 		methodCall('onActivitySaved', ctx)
@@ -260,8 +298,12 @@ describe('AvgIndex — activities and DSAR actions', () => {
 	})
 
 	it('runs an access request for the subject, leaving out an empty type', async () => {
-		await methodCall('runAccess', { dsar: { subject: 'jan@example.org', type: '' } })
-		await methodCall('runAccess', { dsar: { subject: 'jan@example.org', type: 'email' } })
+		await methodCall('runAccess', {
+			dsar: { subject: 'jan@example.org', type: '' },
+		})
+		await methodCall('runAccess', {
+			dsar: { subject: 'jan@example.org', type: 'email' },
+		})
 
 		expect(mockStore.runAccess.mock.calls).toEqual([
 			[{ subject: 'jan@example.org', type: undefined }],
@@ -270,9 +312,15 @@ describe('AvgIndex — activities and DSAR actions', () => {
 	})
 
 	it('runs an erasure as a dry run only', async () => {
-		await methodCall('runErasureDryRun', { dsar: { subject: 'jan', type: 'bsn' } })
+		await methodCall('runErasureDryRun', {
+			dsar: { subject: 'jan', type: 'bsn' },
+		})
 
-		expect(mockStore.runErasure).toHaveBeenCalledWith({ subject: 'jan', type: 'bsn', dryRun: true })
+		expect(mockStore.runErasure).toHaveBeenCalledWith({
+			subject: 'jan',
+			type: 'bsn',
+			dryRun: true,
+		})
 	})
 
 	it('swallows a failed access request or dry run', async () => {
@@ -285,8 +333,12 @@ describe('AvgIndex — activities and DSAR actions', () => {
 	})
 
 	it('builds the subject query without an empty type', () => {
-		expect(methodCall('subjectQuery', { dsar: { subject: 'jan', type: '' } })).toEqual({ subject: 'jan', type: undefined })
-		expect(methodCall('subjectQuery', { dsar: { subject: 'jan', type: 'bsn' } })).toEqual({ subject: 'jan', type: 'bsn' })
+		expect(
+			methodCall('subjectQuery', { dsar: { subject: 'jan', type: '' } }),
+		).toEqual({ subject: 'jan', type: undefined })
+		expect(
+			methodCall('subjectQuery', { dsar: { subject: 'jan', type: 'bsn' } }),
+		).toEqual({ subject: 'jan', type: 'bsn' })
 	})
 })
 
@@ -299,7 +351,9 @@ describe('AvgIndex — case list and case detail', () => {
 			fetchCase: jest.fn().mockResolvedValue(null),
 			updateCase: jest.fn().mockResolvedValue(null),
 			collectEvidence: jest.fn().mockResolvedValue({}),
-			escalateRegulator: jest.fn().mockResolvedValue({ status: 'sent', reference: 'AP-1' }),
+			escalateRegulator: jest
+				.fn()
+				.mockResolvedValue({ status: 'sent', reference: 'AP-1' }),
 		})
 	})
 
@@ -315,8 +369,14 @@ describe('AvgIndex — case list and case detail', () => {
 	})
 
 	it('refreshes the cases with the filters set, and fetches the policy pack once', async () => {
-		await methodCall('refreshCases', { caseFilters: { status: 'received', handler: 'ann', overdue: true }, activePolicyPack: null })
-		await methodCall('refreshCases', { caseFilters: { status: null, handler: null, overdue: false }, activePolicyPack: { pack: 1 } })
+		await methodCall('refreshCases', {
+			caseFilters: { status: 'received', handler: 'ann', overdue: true },
+			activePolicyPack: null,
+		})
+		await methodCall('refreshCases', {
+			caseFilters: { status: null, handler: null, overdue: false },
+			activePolicyPack: { pack: 1 },
+		})
 
 		expect(mockStore.fetchCases.mock.calls).toEqual([
 			[{ status: 'received', handler: 'ann', isOverdue: 'true' }],
@@ -328,10 +388,12 @@ describe('AvgIndex — case list and case detail', () => {
 	it('swallows a failed case refresh', async () => {
 		mockStore.fetchCases.mockRejectedValue(new Error('down'))
 
-		await expect(methodCall('refreshCases', { caseFilters: {}, activePolicyPack: {} })).resolves.toBeUndefined()
+		await expect(
+			methodCall('refreshCases', { caseFilters: {}, activePolicyPack: {} }),
+		).resolves.toBeUndefined()
 	})
 
-	it('selects a case: resets the panels, loads it, then its jurisdiction\'s pack', async () => {
+	it("selects a case: resets the panels, loads it, then its jurisdiction's pack", async () => {
 		const ctx = {
 			selectedCaseId: null,
 			identityResult: { status: 'ok' },
@@ -348,7 +410,9 @@ describe('AvgIndex — case list and case detail', () => {
 		expect(ctx.escalateResult).toBeNull()
 		expect(ctx.regulatorReferenceDraft).toBe('')
 		expect(mockStore.fetchCase).toHaveBeenCalledWith('c9')
-		expect(mockStore.fetchActivePolicyPack).toHaveBeenCalledWith({ jurisdiction: 'NL' })
+		expect(mockStore.fetchActivePolicyPack).toHaveBeenCalledWith({
+			jurisdiction: 'NL',
+		})
 	})
 
 	it('goes back to the list and clears the case panels', () => {
@@ -356,11 +420,17 @@ describe('AvgIndex — case list and case detail', () => {
 
 		methodCall('backToList', ctx)
 
-		expect(ctx).toEqual({ selectedCaseId: null, identityResult: null, escalateResult: null })
+		expect(ctx).toEqual({
+			selectedCaseId: null,
+			identityResult: null,
+			escalateResult: null,
+		})
 	})
 
 	it('labels a transition from its camel-cased action', () => {
-		expect(methodCall('transitionLabel', {}, 'finaliseDenial')).toBe('Finalise Denial')
+		expect(methodCall('transitionLabel', {}, 'finaliseDenial')).toBe(
+			'Finalise Denial',
+		)
 		expect(methodCall('transitionLabel', {}, 'assign')).toBe('Assign')
 	})
 
@@ -370,42 +440,74 @@ describe('AvgIndex — case list and case detail', () => {
 	})
 
 	it('describes the deadline: overdue, days left, or unknown', () => {
-		expect(methodCall('deadlineText', {}, { isOverdue: true, daysRemaining: 3 })).toBe('Overdue')
-		expect(methodCall('deadlineText', {}, { isOverdue: false, daysRemaining: 3 })).toBe('3 day(s) left')
+		expect(
+			methodCall('deadlineText', {}, { isOverdue: true, daysRemaining: 3 }),
+		).toBe('Overdue')
+		expect(
+			methodCall('deadlineText', {}, { isOverdue: false, daysRemaining: 3 }),
+		).toBe('3 day(s) left')
 		expect(methodCall('deadlineText', {}, { isOverdue: false })).toBe('—')
 	})
 
 	it('describes the days remaining, counting overdue days as positive', () => {
 		expect(methodCall('daysRemainingText', {}, {})).toBe('—')
-		expect(methodCall('daysRemainingText', {}, { daysRemaining: -4 })).toBe('Overdue by 4 day(s)')
-		expect(methodCall('daysRemainingText', {}, { isOverdue: true, daysRemaining: 0 })).toBe('Overdue by 0 day(s)')
-		expect(methodCall('daysRemainingText', {}, { daysRemaining: 12 })).toBe('12 day(s) remaining')
+		expect(methodCall('daysRemainingText', {}, { daysRemaining: -4 })).toBe(
+			'Overdue by 4 day(s)',
+		)
+		expect(
+			methodCall(
+				'daysRemainingText',
+				{},
+				{ isOverdue: true, daysRemaining: 0 },
+			),
+		).toBe('Overdue by 0 day(s)')
+		expect(methodCall('daysRemainingText', {}, { daysRemaining: 12 })).toBe(
+			'12 day(s) remaining',
+		)
 	})
 
 	it('records a regulator reference, clears the draft and reloads the case', async () => {
-		const ctx = { selectedCaseId: 'c1', regulatorReferenceDraft: 'AP-2026-1', reloadSelectedCase: jest.fn().mockResolvedValue() }
+		const ctx = {
+			selectedCaseId: 'c1',
+			regulatorReferenceDraft: 'AP-2026-1',
+			reloadSelectedCase: jest.fn().mockResolvedValue(),
+		}
 
 		await methodCall('recordRegulatorReference', ctx)
 
-		expect(mockStore.updateCase).toHaveBeenCalledWith('c1', { regulatorReference: 'AP-2026-1' })
+		expect(mockStore.updateCase).toHaveBeenCalledWith('c1', {
+			regulatorReference: 'AP-2026-1',
+		})
 		expect(ctx.regulatorReferenceDraft).toBe('')
 		expect(ctx.reloadSelectedCase).toHaveBeenCalledTimes(1)
 	})
 
 	it('records nothing without a draft, and keeps the draft when the update fails', async () => {
-		const empty = { selectedCaseId: 'c1', regulatorReferenceDraft: '', reloadSelectedCase: jest.fn() }
+		const empty = {
+			selectedCaseId: 'c1',
+			regulatorReferenceDraft: '',
+			reloadSelectedCase: jest.fn(),
+		}
 		await methodCall('recordRegulatorReference', empty)
 		expect(mockStore.updateCase).not.toHaveBeenCalled()
 
 		mockStore.updateCase.mockRejectedValue(new Error('refused'))
-		const failing = { selectedCaseId: 'c1', regulatorReferenceDraft: 'AP-1', reloadSelectedCase: jest.fn() }
+		const failing = {
+			selectedCaseId: 'c1',
+			regulatorReferenceDraft: 'AP-1',
+			reloadSelectedCase: jest.fn(),
+		}
 		await methodCall('recordRegulatorReference', failing)
 		expect(failing.regulatorReferenceDraft).toBe('AP-1')
 		expect(failing.reloadSelectedCase).not.toHaveBeenCalled()
 	})
 
 	it('closes both case dialogs after a mutation and reloads the case', async () => {
-		const ctx = { denialDialogOpen: true, redactionDialogOpen: true, reloadSelectedCase: jest.fn().mockResolvedValue() }
+		const ctx = {
+			denialDialogOpen: true,
+			redactionDialogOpen: true,
+			reloadSelectedCase: jest.fn().mockResolvedValue(),
+		}
 
 		await methodCall('onCaseMutated', ctx)
 
@@ -415,7 +517,10 @@ describe('AvgIndex — case list and case detail', () => {
 	})
 
 	it('harvests evidence for the case and reloads it; a failure reloads nothing', async () => {
-		const ctx = { selectedCaseId: 'c1', reloadSelectedCase: jest.fn().mockResolvedValue() }
+		const ctx = {
+			selectedCaseId: 'c1',
+			reloadSelectedCase: jest.fn().mockResolvedValue(),
+		}
 		await methodCall('harvestEvidence', ctx)
 		expect(mockStore.collectEvidence).toHaveBeenCalledWith('c1')
 		expect(ctx.reloadSelectedCase).toHaveBeenCalledTimes(1)
@@ -426,7 +531,11 @@ describe('AvgIndex — case list and case detail', () => {
 	})
 
 	it('escalates to the regulator and keeps the answer for the case panel', async () => {
-		const ctx = { selectedCaseId: 'c1', escalateResult: null, reloadSelectedCase: jest.fn().mockResolvedValue() }
+		const ctx = {
+			selectedCaseId: 'c1',
+			escalateResult: null,
+			reloadSelectedCase: jest.fn().mockResolvedValue(),
+		}
 
 		await methodCall('runEscalate', ctx)
 
@@ -437,7 +546,11 @@ describe('AvgIndex — case list and case detail', () => {
 
 	it('keeps no escalation answer when the escalation fails', async () => {
 		mockStore.escalateRegulator.mockRejectedValue(new Error('refused'))
-		const ctx = { selectedCaseId: 'c1', escalateResult: null, reloadSelectedCase: jest.fn() }
+		const ctx = {
+			selectedCaseId: 'c1',
+			escalateResult: null,
+			reloadSelectedCase: jest.fn(),
+		}
 
 		await methodCall('runEscalate', ctx)
 

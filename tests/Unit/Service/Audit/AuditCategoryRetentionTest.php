@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Service\Audit\AdministrativeRetention;
-use OCA\OpenRegister\Service\Audit\AuditCategory;
+use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
@@ -44,12 +44,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AdministrativeRetention::class)]
 #[CoversClass(AdministrativeRetentionPeriod::class)]
 #[UsesClass(AuditTrail::class)]
 #[UsesClass(AuditTrailMapper::class)]
 #[UsesClass(AuditTrailMapperServices::class)]
 #[UsesClass(AuditCategory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
 final class AuditCategoryRetentionTest extends TestCase {
 
 	/** @var array<string, string> The stored settings. */
@@ -131,6 +133,25 @@ final class AuditCategoryRetentionTest extends TestCase {
 		$this->assertSame('P6M', $retention->period());
 		$this->assertSame(6, AdministrativeRetention::interval(period: 'P6M')->m);
 		$this->assertSame(36, AdministrativeRetention::interval(period: 'PT36H')->h);
+	}
+
+	/**
+	 * A duration of the right shape whose number no interval can hold is refused the same way, the cause kept.
+	 *
+	 * @return void
+	 */
+	public function testADurationTooLargeForAnIntervalIsRefused(): void {
+		$retention = new AdministrativeRetention(appConfig: $this->appConfig());
+
+		try {
+			$retention->store(period: 'P99999999999999999999Y');
+			$this->fail('Stored an out-of-range duration');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('ISO 8601 duration such as P10Y, got "P99999999999999999999Y"', $e->getMessage());
+			$this->assertInstanceOf(\Throwable::class, $e->getPrevious());
+		}
+
+		$this->assertSame([], $this->stored);
 	}
 
 	/**

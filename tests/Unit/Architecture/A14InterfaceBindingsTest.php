@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
 use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
 use OCA\OpenRegister\Service\ObjectSource\TablesSchemaSyncService;
 use OCA\OpenRegister\Service\ObjectSource\TablesTableReader;
@@ -70,6 +71,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 		PageWidgetRegistryInterface::class => [IntegrationRegistry::class, IntegrationRegistrar::class],
 		TablesCatalogueInterface::class => [TablesTableReader::class, ObjectSourceRegistrar::class],
 		TablesSchemaReconcilerInterface::class => [TablesSchemaSyncService::class, ObjectSourceRegistrar::class],
+		TablesSchemaRetirementInterface::class => [TablesSchemaSyncService::class, ObjectSourceRegistrar::class],
 	];
 
 	/**
@@ -89,7 +91,7 @@ final class A14InterfaceBindingsTest extends TestCase {
 		],
 		IntegrationIdIndexInterface::class => [
 			'Repair/LogDanglingLinkedTypes.php',
-			'Service/Integration/PropertyReferenceTypeValidator.php',
+			// PropertyReferenceTypeValidator types against IntegrationCatalogueInterface since Y52 (#14819), pinned in Y52IntegrationsCorePortsTest.
 			'Service/LinkedEntityIntegrations.php',
 			'Service/LinkedEntityService.php',
 		],
@@ -104,9 +106,9 @@ final class A14InterfaceBindingsTest extends TestCase {
 		],
 		TablesSchemaReconcilerInterface::class => [
 			'Command/TablesSyncCommand.php',
-			'Listener/TablesTableDeletedListener.php',
 			'Repair/SeedTablesVirtualSchemas.php',
 		],
+		TablesSchemaRetirementInterface::class => ['Listener/TablesTableDeletedListener.php'],
 	];
 
 	/**

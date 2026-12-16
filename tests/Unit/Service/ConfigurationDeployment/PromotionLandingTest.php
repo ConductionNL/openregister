@@ -37,11 +37,17 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PromotionLanding::class)]
 #[UsesClass(ConfigurationAddress::class)]
 #[UsesClass(ConfigurationDraftTarget::class)]
 #[UsesClass(DeploymentRefusedException::class)]
 #[UsesClass(PromotionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class PromotionLandingTest extends TestCase {
 
 	private ConfigurationTransferInterface&MockObject $export;

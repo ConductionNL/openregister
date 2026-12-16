@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ActivityFilter;
-use OCA\OpenRegister\Service\ActivityEntriesOptions;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
 use Exception;
 use OCA\OpenRegister\Controller\ActivityLinksController;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ActivityFilterService;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ActivityLinksControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
@@ -79,9 +79,9 @@ class ActivityLinksControllerTest extends TestCase {
 	/**
 	 * Timeline visibility service mock.
 	 *
-	 * @var TimelineVisibilityService&MockObject
+	 * @var ObjectTimelineInterface&MockObject
 	 */
-	private TimelineVisibilityService&MockObject $visibility;
+	private ObjectTimelineInterface&MockObject $visibility;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -90,7 +90,7 @@ class ActivityLinksControllerTest extends TestCase {
 		$this->filterService = $this->createMock(ActivityFilterService::class);
 		$this->objectService = $this->createMock(ObjectService::class);
 
-		$this->visibility = $this->createMock(TimelineVisibilityService::class);
+		$this->visibility = $this->createMock(ObjectTimelineInterface::class);
 
 		$this->controller = ActivityLinksControllerFactory::create(
 			'openregister',
@@ -348,4 +348,74 @@ class ActivityLinksControllerTest extends TestCase {
 		$this->assertTrue($response->getData()['canSetVisibility']);
 		$this->assertCount(1, $response->getData()['results']);
 	}//end testTheFeedLeavesAHandlerUnfiltered()
+
+	public function testTheFiltersAreTrimmedBlankOnesDroppedAndNumbersRead(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->mockObject(uuid: 'zaak-1');
+		$params = ['type' => '  files ', 'actor' => '   ', 'after' => '1779000000', 'cursor' => '42', 'limit' => '5'];
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => ($params[$key] ?? $default)
+		);
+		$seen = null;
+		$this->filterService->expects($this->once())->method('getActivityEntries')->willReturnCallback(
+			function (ActivityFilter $filter, ActivityEntriesOptions $options) use (&$seen): array {
+				$seen = [$filter, $options];
+				return ['results' => [], 'total' => 0, 'nextCursor' => null];
+			}
+		);
+
+		$this->assertSame(200, $this->controller->index('reg', 'sch', 'obj')->getStatus());
+
+		[$filter] = $seen;
+		$this->assertSame('zaak-1', $filter->objectUuid);
+		$this->assertSame('files', $filter->type);
+		$this->assertNull($filter->actor, 'a blank actor is no actor filter');
+		$this->assertSame(1779000000, $filter->after);
+		$this->assertSame(42, $filter->cursor());
+	}//end testTheFiltersAreTrimmedBlankOnesDroppedAndNumbersRead()
+
+	public function testAnEmptyCursorIsNoCursor(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->mockObject();
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => (['cursor' => '', 'after' => ''][$key] ?? $default)
+		);
+		$seen = null;
+		$this->filterService->method('getActivityEntries')->willReturnCallback(
+			function (ActivityFilter $filter) use (&$seen): array {
+				$seen = $filter;
+				return ['results' => [], 'total' => 0, 'nextCursor' => null];
+			}
+		);
+
+		$this->controller->index('reg', 'sch', 'obj');
+
+		$this->assertNull($seen->cursor());
+		$this->assertNull($seen->after);
+	}//end testAnEmptyCursorIsNoCursor()
+
+	public function testAnObjectThatDoesNotExistIs404OnTheFeed(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setObject')->willReturnSelf();
+		$this->objectService->method('getObject')->willThrowException(new DoesNotExistException('gone'));
+		$this->filterService->expects($this->never())->method('getActivityEntries');
+
+		$response = $this->controller->index('reg', 'sch', 'gone');
+
+		$this->assertSame([404, ['error' => 'Object not found']], [$response->getStatus(), $response->getData()]);
+	}//end testAnObjectThatDoesNotExistIs404OnTheFeed()
+
+	public function testTheDropdownOfAnObjectTheReadFindsNothingForIs404(): void {
+		$this->filterService->method('isActivityAvailable')->willReturn(true);
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setObject')->willReturnSelf();
+		$this->objectService->method('getObject')->willReturn(null);
+		$this->filterService->expects($this->never())->method('getActivityActors');
+		$this->request->method('getParam')->willReturn('reg/sch/missing');
+
+		$this->assertSame(404, $this->controller->actors()->getStatus());
+	}//end testTheDropdownOfAnObjectTheReadFindsNothingForIs404()
 }//end class

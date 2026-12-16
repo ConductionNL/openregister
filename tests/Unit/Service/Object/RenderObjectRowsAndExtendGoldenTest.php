@@ -220,7 +220,7 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	 *
 	 * @return RenderObject
 	 */
-	private function translatingHandler(bool $all = false): RenderObject {
+	private function translatingHandler(bool $all = false, ?string $translatedName = null): RenderObject {
 		$language = $this->createMock(LanguageService::class);
 		$language->method('shouldReturnAllTranslations')->willReturn($all);
 		$translation = $this->createMock(TranslationHandler::class);
@@ -228,6 +228,9 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 			static fn (array $objectData, TranslationScope $scope): array => $objectData + [
 				'translatedWith' => [$scope->schema->getSlug(), $scope->register?->getSlug()],
 			]
+		);
+		$translation->method('translatedName')->willReturnCallback(
+			static fn (array $stored, array $resolved, Schema $schema, ?string $name): ?string => ($name === null ? null : $translatedName)
 		);
 		$schema = new Schema();
 		$schema->setSlug('s');
@@ -313,5 +316,34 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 		$this->translatingHandler(all: true)->resolveTranslationsForRows($rows);
 
 		$this->assertSame([['@self' => ['schema' => 7]]], $rows);
+	}
+
+	/**
+	 * A row whose name has a translation for this reader carries the
+	 * translated name: on the entity, and under `@self` of an array row.
+	 *
+	 * @return void
+	 */
+	public function testRowsCarryTheTranslatedName(): void {
+		$entity = new ObjectEntity();
+		$entity->setSchema('7');
+		$entity->setName('Bike shed');
+		$entity->setObject(['title' => ['nl' => 'Fietsenhok', 'en' => 'Bike shed']]);
+		$unnamed = new ObjectEntity();
+		$unnamed->setSchema('7');
+		$unnamed->setObject([]);
+		$rows = [
+			$entity,
+			$unnamed,
+			['@self' => ['schema' => 7, 'name' => 'Bike shed']],
+			['@self' => ['schema' => 7, 'name' => ['not' => 'a string']]],
+		];
+
+		$this->translatingHandler(translatedName: 'Fietsenhok')->resolveTranslationsForRows($rows);
+
+		$this->assertSame('Fietsenhok', $entity->getName());
+		$this->assertNull($unnamed->getName());
+		$this->assertSame('Fietsenhok', $rows[2]['@self']['name']);
+		$this->assertSame(['not' => 'a string'], $rows[3]['@self']['name']);
 	}
 }

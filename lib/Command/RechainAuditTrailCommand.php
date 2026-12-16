@@ -64,6 +64,7 @@ class RechainAuditTrailCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:rechain-audit-trail')
 			->setDescription(
@@ -89,6 +90,7 @@ class RechainAuditTrailCommand extends Command {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$before = $this->hashes->verifyChain();
 		$output->writeln('<info>Before:</info>');

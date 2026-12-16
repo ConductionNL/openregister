@@ -61,6 +61,7 @@ class FacetResultCacheClearer implements FacetResultCacheClearerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function clearAll(): void {
 		foreach (self::CACHE_NAMES as $cacheName) {
 			$this->clearNamespace(cacheName: $cacheName);

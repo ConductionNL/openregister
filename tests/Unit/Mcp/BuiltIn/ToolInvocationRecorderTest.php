@@ -12,8 +12,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
-use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit;
 use OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder;
@@ -26,13 +26,14 @@ use RuntimeException;
  * theirs: the key-sorted argument digest, a summary, and nothing raw.
  *
  * @covers \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationRecorder
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditedObject
- * @uses \OCA\OpenRegister\Db\AuditTrail\ToolInvocation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolAuditTarget
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\AuditedInvocation
  * @uses \OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome
+ * @uses \OCA\OpenRegister\Db\AuditTrail
  */
 class ToolInvocationRecorderTest extends TestCase
 {

@@ -69,6 +69,7 @@ class GeoFeatureCollectionBuilder implements GeoFeatureCollectionBuilderInterfac
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
+	#[\Override]
 	public function buildFeatureCollection(array $rows, FeatureShape $shape=new FeatureShape()): array {
 		return $this->collect(rows: $rows, shape: $shape);
 	}//end buildFeatureCollection()
@@ -165,6 +166,7 @@ class GeoFeatureCollectionBuilder implements GeoFeatureCollectionBuilderInterfac
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
+	#[\Override]
 	public function buildWfsResponse(array $rows, GetFeatureRequest $request=new GetFeatureRequest()): array {
 		$collection = $this->collect(rows: $rows, shape: new FeatureShape(geoProperty: $request->geoProperty));
 		return $this->capped(collection: $collection, maxFeatures: $request->maxFeatures);

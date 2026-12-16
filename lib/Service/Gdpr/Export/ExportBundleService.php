@@ -85,6 +85,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
+	#[\Override]
 	public function generate(string $caseUuid): array {
 		$case = $this->requireCase(caseUuid: $caseUuid);
 		$data = $case->getObject();
@@ -117,6 +118,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
+	#[\Override]
 	public function download(string $caseUuid, string $token): ?SignedBundle {
 		// Case scope is enforced twice: the token is bound to the case, and the
 		// case is loaded under the caller's RBAC. Both must pass, and the case
@@ -147,6 +149,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
+	#[\Override]
 	public function assembleRegulatorDossier(string $caseUuid): array {
 		$case = $this->requireCase(caseUuid: $caseUuid);
 		$data = $case->getObject();
@@ -256,9 +259,7 @@ class ExportBundleService implements ExportBundleServiceInterface {
 	private function historyOf(ObjectEntity $case, string $caseUuid): array {
 		$history = [];
 		try {
-			foreach ($this->sources->auditTrailMapper->findByObjectUntil(objectUuid: (string)$case->getUuid()) as $entry) {
-				$history[] = $entry->jsonSerialize();
-			}
+			$history = $this->sources->auditRecorder->historyOf(objectUuid: (string)$case->getUuid());
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: sprintf('[ExportBundleService] dossier history read failed for case "%s": %s', $caseUuid, $e->getMessage())

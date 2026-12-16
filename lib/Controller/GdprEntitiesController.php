@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices;
 use OCA\OpenRegister\Controller\Support\OrganisationScopeFilter;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -78,9 +78,9 @@ class GdprEntitiesController extends Controller {
 	/**
 	 * Entity relation mapper
 	 *
-	 * @var EntityRelationMapperInterface
+	 * @var EntityMentionDecisionsInterface
 	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
+	private readonly EntityMentionDecisionsInterface $entityRelationMapper;
 
 	/**
 	 * Database connection
@@ -113,9 +113,9 @@ class GdprEntitiesController extends Controller {
 	/**
 	 * Org-scoping helper
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var TenancyInterface
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly TenancyInterface $organisationService;
 
 	/**
 	 * Masks another reviewer's hidden decision
@@ -735,12 +735,8 @@ class GdprEntitiesController extends Controller {
 	 * @return IQueryBuilder The unpaginated list query.
 	 */
 	private function entityListQuery(?array $orgUuids, array $filters): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-
-		$subQb = $this->db->getQueryBuilder();
-		$subQb->select($subQb->func()->count('*'))
-			->from('openregister_entity_relations', 'r')
-			->where($subQb->expr()->eq('r.entity_id', 'e.id'));
+		$qb    = $this->db->getQueryBuilder();
+		$subQb = $this->relationCountQuery();
 
 		$qb->select(
 			'e.id',
@@ -759,6 +755,20 @@ class GdprEntitiesController extends Controller {
 
 		return $qb;
 	}//end entityListQuery()
+
+	/**
+	 * The correlated sub-query counting an entity's relations (`e.id` is the outer entity).
+	 *
+	 * @return IQueryBuilder The relation count sub-query.
+	 */
+	private function relationCountQuery(): IQueryBuilder {
+		$subQb = $this->db->getQueryBuilder();
+		$subQb->select($subQb->func()->count('*'))
+			->from('openregister_entity_relations', 'r')
+			->where($subQb->expr()->eq('r.entity_id', 'e.id'));
+
+		return $subQb;
+	}//end relationCountQuery()
 
 	/**
 	 * Count the entities matching the list scope and filters.
@@ -951,7 +961,7 @@ class GdprEntitiesController extends Controller {
 	 * @return array<int, string> Accessible organisation UUIDs.
 	 */
 	private function accessibleOrganisationUuids(): array {
-		$uuid = (string)$this->organisationService->getActiveOrganisation()?->getUuid();
+		$uuid = (string)$this->organisationService->activeOrganisationUuid();
 		if ($uuid === '') {
 			return [];
 		}

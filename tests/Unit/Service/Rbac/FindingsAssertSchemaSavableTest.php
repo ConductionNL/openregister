@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FindingsAssertSchemaSavableTest extends TestCase {
 

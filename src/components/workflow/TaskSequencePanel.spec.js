@@ -35,7 +35,9 @@ function mountPanel(chains) {
 		global: {
 			mocks: {
 				t: (app, text, vars = {}) =>
-					text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
+					text.replace(/{(\w+)}/g, (m, key) =>
+						key in vars ? vars[key] : m,
+					),
 			},
 		},
 	})

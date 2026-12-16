@@ -93,6 +93,7 @@ class PdokGeocoder implements PdokGeocoderInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-005
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		if ($this->transport !== null) {
 			return true;
@@ -124,6 +125,7 @@ class PdokGeocoder implements PdokGeocoderInterface {
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-005
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-006
 	 */
+	#[\Override]
 	public function geocodeFree(string $query, ?GeocodeOptions $options = null): array {
 		$options ??= new GeocodeOptions();
 
@@ -182,6 +184,7 @@ class PdokGeocoder implements PdokGeocoderInterface {
 	 *
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-005
 	 */
+	#[\Override]
 	public function reverseGeocode(float $longitude, float $latitude): ?array {
 		$payload = $this->request(
 			endpoint: 'reverse',

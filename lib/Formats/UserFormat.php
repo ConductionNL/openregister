@@ -65,6 +65,7 @@ class UserFormat implements Format {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		if (is_string($data) === false) {
 			return false;

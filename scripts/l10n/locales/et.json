@@ -37,8 +37,6 @@
 		"sk-...": "A literal API-key prefix example shown verbatim; not prose.",
 		"org-...": "A literal organisation-id prefix example shown verbatim; not prose.",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Literal HTTP header example; header names are protocol tokens and are never translated.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Literal HTTP header example with an escaped newline; header names are protocol tokens.",
-		"objectType: object\\naction: created": "Literal CloudEvents payload example; the field names are protocol tokens.",
 		"objectType: object\naction: created": "Literal CloudEvents payload example; the field names are protocol tokens and are never translated.",
 		"Bucket": "Object-storage term, used unchanged in this locale's technical language.",
 		"Driver": "Database-driver term, used unchanged in this locale's technical language.",
@@ -49,7 +47,8 @@
 		"Link": "Same spelling and meaning in Estonian.",
 		"Register #{id}": "'Register' is identical in Estonian and the rest is a number sign and a placeholder.",
 		"Token": "'Token' is the established Estonian loanword for a signed credential and is already used unchanged elsewhere in this app (API-tokenid).",
-		"Audit": "Menu section label for the audit area. 'Audit' is the established Estonian term (used for audits and audit trails), spelled the same as the English."
+		"Audit": "Menu section label for the audit area. 'Audit' is the established Estonian term (used for audits and audit trails), spelled the same as the English.",
+		"_register_::_registers_": "Plural key: 'register' / 'registrit'. Estonian 'register' (EKI ÕS: register, registri), as recorded for 'Register'; the counted form differs from English. or-x12 7 Dec 2026."
 	},
 	"corrections": {
 		"Add a contact from any of your address books to associate it with this object.": "Formal 2nd-person-plural imperative replaced with the informal singular. et's measured register in this bundle is INFORMAL and detectors/et.js flags the -ge/-ke form; the rest of the bundle already uses the bare-stem imperative.",
@@ -215,7 +214,6 @@
 		"There are no webhook log entries matching your filters.": "Formal address replaced with the informal. et's measured register in this bundle is INFORMAL: detectors/et.js flags both the -ge/-ke imperative and the formal pronoun 'teie/teil', where this bundle uses the bare-stem imperative and 'sinu/sul'.",
 		"This action will submit a deactivation request to your administrators.": "Formal address replaced with the informal. et's measured register in this bundle is INFORMAL: detectors/et.js flags both the -ge/-ke imperative and the formal pronoun 'teie/teil', where this bundle uses the bare-stem imperative and 'sinu/sul'.",
 		"This will permanently delete ALL embeddings (vectors) from the database. You will need to re-vectorize all objects and files. This action cannot be undone.\n\nAre you sure you want to continue?": "Formal address replaced with the informal. et's measured register in this bundle is INFORMAL: detectors/et.js flags both the -ge/-ke imperative and the formal pronoun 'teie/teil', where this bundle uses the bare-stem imperative and 'sinu/sul'.",
-		"This will permanently delete ALL embeddings (vectors) from the database. You will need to re-vectorize all objects and files. This action cannot be undone.\\n\\nAre you sure you want to continue?": "Formal address replaced with the informal. et's measured register in this bundle is INFORMAL: detectors/et.js flags both the -ge/-ke imperative and the formal pronoun 'teie/teil', where this bundle uses the bare-stem imperative and 'sinu/sul'.",
 		"Tip: Only enable views that need semantic search to minimize embedding costs. Simple lookup tables rarely need vectorization.": "Formal address replaced with the informal. et's measured register in this bundle is INFORMAL: detectors/et.js flags both the -ge/-ke imperative and the formal pronoun 'teie/teil', where this bundle uses the bare-stem imperative and 'sinu/sul'.",
 		"Tip: only enable views that need semantic search to minimize embedding costs. Simple lookup tables rarely need vectorization.": "Formal address replaced with the informal. et's measured register in this bundle is INFORMAL: detectors/et.js flags both the -ge/-ke imperative and the formal pronoun 'teie/teil', where this bundle uses the bare-stem imperative and 'sinu/sul'.",
 		"To add files larger than or equal to 512MB, go to the": "Formal address replaced with the informal. et's measured register in this bundle is INFORMAL: detectors/et.js flags both the -ge/-ke imperative and the formal pronoun 'teie/teil', where this bundle uses the bare-stem imperative and 'sinu/sul'.",
@@ -280,6 +278,7 @@
 		"On by default. Oversight checks contributed by apps can stop a running flow. Turning this off applies to every flow that has not chosen for itself.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Browser notification client is still loading. Please try again in a moment.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
 		"Calls the installed OpenAnonymiser ExApp directly through AppAPI, no endpoint needed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
-		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026."
+		"This is a preview only. No object or merge operation is written until you confirm.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Failed to invalidate app store cache: {error}": "TITLE-CASE: the English key went to sentence case in #13530 (fleet rule: no Title Case in user-facing text); this value still mirrored the old Title Case. Words after the first lowercased, proper nouns, acronyms and terms capitalised in the key kept. Wording unchanged. or-x12 7 Dec 2026."
 	}
 }

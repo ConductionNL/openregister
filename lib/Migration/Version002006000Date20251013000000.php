@@ -40,6 +40,7 @@ class Version002006000Date20251013000000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -278,6 +279,7 @@ class Version002006000Date20251013000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info(message: 'File texts table created successfully');
 	}//end postSchemaChange()

@@ -34,8 +34,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Service\Rbac\CallerContext;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -57,7 +59,7 @@ class ReadEventVisibility {
 	 *
 	 * @var string
 	 */
-	public const CONFIG_KEY = 'audit.readEventsVisibleTo';
+	public const CONFIG_KEY = AuditSettingsInterface::READ_EVENTS_VISIBLE_TO_KEY;
 
 	/**
 	 * The audit action of a read.
@@ -81,12 +83,14 @@ class ReadEventVisibility {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig    $appConfig Where the groups are configured.
-	 * @param CallerContext $caller    The caller's session, and administrators and group membership.
+	 * @param IAppConfig    $appConfig    Where the groups are configured.
+	 * @param IUserSession  $userSession  The caller's session.
+	 * @param IGroupManager $groupManager Administrators and group membership.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly CallerContext $caller,
+		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groupManager,
 	) {
 	}//end __construct()
 
@@ -103,7 +107,7 @@ class ReadEventVisibility {
 	 */
 	public function maySeeReadEvents(?string $userId = null): bool {
 		if ($userId === null) {
-			$userId = $this->caller->userSession->getUser()?->getUID();
+			$userId = $this->userSession->getUser()?->getUID();
 		}
 
 		if ($userId === null || $userId === '') {
@@ -122,12 +126,12 @@ class ReadEventVisibility {
 	 */
 	private function isAdminOrReadEventReader(string $userId): bool {
 		try {
-			if ($this->caller->groupManager->isAdmin($userId) === true) {
+			if ($this->groupManager->isAdmin($userId) === true) {
 				return true;
 			}
 
 			foreach ($this->groups() as $group) {
-				if ($this->caller->groupManager->isInGroup($userId, $group) === true) {
+				if ($this->groupManager->isInGroup($userId, $group) === true) {
 					return true;
 				}
 			}

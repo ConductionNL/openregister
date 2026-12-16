@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -86,15 +87,29 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 		$this->formatter = new ObjectPreviewFormatter(
 			$urls,
 			$l10n,
-			new ObjectPreviewSources($this->objects, $this->deepLinks, $this->schemas, $this->registers),
+			new ObjectPreviewSources(new OneServiceContainer(ObjectOperationsInterface::class, $this->objects), $this->deepLinks, $this->schemas, $this->registers),
 			$this->logger
 		);
 	}
 
-	private function object(array $data): ObjectEntity&MockObject {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn($data);
-		return $object;
+	private function object(array $data): ObjectEntity {
+		return new class($data) extends ObjectEntity {
+			/**
+			 * @param array<string, mixed> $serialized The serialized object.
+			 */
+			public function __construct(private readonly array $serialized) {
+				parent::__construct();
+			}
+
+			/**
+			 * The serialized form this double stands for.
+			 *
+			 * @return array
+			 */
+			public function jsonSerialize(): array {
+				return $this->serialized;
+			}
+		};
 	}
 
 	private function titled(string $class, ?string $title, ?string $icon = null): Schema|Register {

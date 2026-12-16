@@ -159,6 +159,38 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 	}//end testItRefusesToReSealWhenTheVerdictCannotBeStored()
 
 	/**
+	 * A config backend that THROWS on the verdict write refuses the re-seal the
+	 * same way a silently dropped write does, and names the failure.
+	 */
+	public function testItRefusesToReSealWhenTheVerdictWriteThrows(): void {
+		$hashes = $this->createMock(AuditHashService::class);
+		$hashes->expects($this->never())->method('rechainAll');
+
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$config->method('setValueString')->willThrowException(new \RuntimeException('appconfig is read-only'));
+
+		$step = new RechainAuditTrailForFlowAttribution(
+			db: $this->emptyDb(),
+			config: $config,
+			logger: new NullLogger(),
+			hashes: $hashes
+		);
+
+		$warnings = [];
+		$output   = $this->createMock(IOutput::class);
+		$output->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+
+		$step->run($output);
+
+		$this->assertContains('Could not store the pre-verification verdict: appconfig is read-only', $warnings);
+	}//end testItRefusesToReSealWhenTheVerdictWriteThrows()
+
+	/**
 	 * 🔴 It does not run twice.
 	 *
 	 * After the first pass every row is sealed under v2, so a second pre-verify

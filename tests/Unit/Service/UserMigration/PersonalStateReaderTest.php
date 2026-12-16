@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
  * @uses \OCA\OpenRegister\Search\Db\View
  * @uses \OCA\OpenRegister\Notifications\Db\Watcher
+ * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
  */
 final class PersonalStateReaderTest extends TestCase {
 
@@ -100,16 +101,6 @@ final class PersonalStateReaderTest extends TestCase {
 	}//end testOwnedViewsAreReadByOwner()
 
 	/**
-	 * The watches of the user, read by the user column.
-	 */
-	public function testWatchesAreReadByUser(): void {
-		$watches = $this->reader(rows: [['id' => 4, 'user_id' => 'alice', 'object_uuid' => 'obj-1', 'register' => '3', 'schema' => '9']])->watches(userId: 'alice');
-
-		$this->assertSame(['table' => 'openregister_watchers', 'column' => 'user_id', 'value' => 'alice', 'order' => 'id ASC'], $this->sorted());
-		$this->assertSame('obj-1', $watches[0]->getObjectUuid());
-	}//end testWatchesAreReadByUser()
-
-	/**
 	 * The calendar feed tokens of the user, read by the user column.
 	 */
 	public function testFeedTokensAreReadByUser(): void {
@@ -123,6 +114,21 @@ final class PersonalStateReaderTest extends TestCase {
 		$this->assertArrayNotHasKey('token', $tokens[0]);
 		$this->assertNull($tokens[0]['createdAt']);
 	}//end testFeedTokensAreReadByUser()
+
+	/**
+	 * A feed token's stored moments are read as dates, whether the database gives a string or a date; an empty one is none.
+	 */
+	public function testFeedTokenMomentsAreReadAsDates(): void {
+		$created = new \DateTime('2026-11-02T09:30:00+00:00');
+		$tokens  = $this->reader(
+			rows: [['id' => 2, 'user_id' => 'alice', 'label' => 'Agenda', 'created_at' => $created, 'expires_at' => '2027-01-01 00:00:00', 'revoked_at' => '']]
+		)->feedTokens(userId: 'alice');
+
+		$this->assertSame($created, $tokens[0]['createdAt']);
+		$this->assertSame('2027-01-01 00:00:00', $tokens[0]['expiresAt']?->format('Y-m-d H:i:s'));
+		$this->assertNull($tokens[0]['revokedAt']);
+		$this->assertNull($tokens[0]['lastReadAt']);
+	}//end testFeedTokenMomentsAreReadAsDates()
 
 	/**
 	 * The timeline entries the user wrote, read by the author column.

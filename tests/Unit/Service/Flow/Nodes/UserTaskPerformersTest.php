@@ -77,6 +77,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
  * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
  * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
  */
 final class UserTaskPerformersTest extends TestCase {
 

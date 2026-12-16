@@ -27,7 +27,7 @@ use DateTime;
 use OCA\OpenRegister\Event\ViewCreatedEvent;
 use OCA\OpenRegister\Event\ViewDeletedEvent;
 use OCA\OpenRegister\Event\ViewUpdatedEvent;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\RbacChecks;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
@@ -165,6 +165,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-alert-sweep-is-bounded
 	 */
+	#[\Override]
 	public function findWithAlerts(int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -205,6 +206,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @spec openspec/specs/mariadb-ci-matrix/spec.md#requirement-a-text-identifier-is-never-bound-as-an-integer
 	 */
+	#[\Override]
 	public function find($id, bool $_rbac = true, bool $_multitenancy = true): View {
 		// Step 1: Verify RBAC permission to read views.
 		// Throws exception if user doesn't have required permissions.
@@ -266,6 +268,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Search\Db\View>
 	 */
+	#[\Override]
 	public function findAll(?string $owner = null): array {
 		// Verify RBAC permission to read.
 		$this->verifyRbacPermission(action: 'read', entityType: 'view');
@@ -338,6 +341,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function findAllFor(ViewerReach $reach): array {
 		$this->verifyRbacPermission(action: 'read', entityType: 'view');
 
@@ -410,6 +414,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
 	 */
+	#[\Override]
 	public function insert(Entity $entity): View {
 		// Verify RBAC permission to create.
 		$this->verifyRbacPermission(action: 'create', entityType: 'view');
@@ -442,6 +447,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 * @return View The updated view
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
 	 */
+	#[\Override]
 	public function update(Entity $entity): View {
 		// Verify RBAC permission to update.
 		$this->verifyRbacPermission(action: 'update', entityType: 'view');
@@ -473,6 +479,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): View {
 		// Verify RBAC permission to delete.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'view');

@@ -49,6 +49,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(TokenGrantRateLimiter::class)]
 #[CoversClass(TokenRateLimitExceededException::class)]
 #[UsesClass(AuthorizationService::class)]
@@ -138,6 +139,7 @@ final class TokenGrantRateLimiterTest extends TestCase {
 
 	private function service(TokenGrantSource $grants): AuthorizationService {
 		$user = $this->createMock(IUser::class);
+		$user->method('isEnabled')->willReturn(true);
 		$user->method('getUID')->willReturn('leverancier');
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($user);

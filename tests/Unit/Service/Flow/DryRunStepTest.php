@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\DryRunStep
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeCall
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DryRunStepTest extends TestCase {
 

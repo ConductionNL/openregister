@@ -70,6 +70,7 @@ class DependencyConsole implements DependencyConsoleInterface {
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function overview(): array {
 		$breaker      = $this->breakers->breaker();
 		$dependencies = [];
@@ -102,6 +103,7 @@ class DependencyConsole implements DependencyConsoleInterface {
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function reset(string $key): ?array {
 		$breaker = $this->breakers->breaker();
 		if (in_array($key, $breaker->knownKeys(), true) === false) {
@@ -129,7 +131,7 @@ class DependencyConsole implements DependencyConsoleInterface {
 			$this->audit->record(
 				action: self::RESET_ACTION,
 				changed: [
-					'dependency' => DependencyUnavailableException::classOf(key: $key),
+					'dependency' => BreakerKeys::classOf(key: $key),
 					'key' => $key,
 					'state' => ['old' => $before, 'new' => 'closed'],
 				]

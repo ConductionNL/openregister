@@ -20,10 +20,10 @@ const PLUS_PATH = 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z'
  * Give one attachment its action, or update the one it has.
  *
  * @param {Element} el The `.attachment` element.
- * @param {string} label The action's label; empty hides it.
- * @param {function(object): void} onAdd Called with the attachment's payload.
+ * @param {{label: string, onAdd: function(object): void}} action The action's label (empty hides it) and what is
+ *   called with the attachment's payload.
  */
-export function decorateAttachment(el, label, onAdd) {
+export function decorateAttachment(el, { label, onAdd }) {
 	let button = el.querySelector(`:scope > .${ACTION_CLASS}`)
 	if (!button) {
 		button = document.createElement('button')
@@ -53,14 +53,22 @@ export function useAddToObject(label, onAdd) {
 	let observer = null
 	const scan = () => {
 		for (const el of document.querySelectorAll(ATTACHMENT_SELECTOR)) {
-			decorateAttachment(el, label.value, onAdd)
+			decorateAttachment(el, { label: label.value, onAdd })
 		}
 	}
 
 	onMounted(() => {
 		scan()
 		observer = new MutationObserver((mutations) => {
-			if (mutations.some((m) => [...m.addedNodes].some((node) => node.nodeType === 1 && !node.classList?.contains(ACTION_CLASS)))) {
+			if (
+				mutations.some((m) =>
+					[...m.addedNodes].some(
+						(node) =>
+							node.nodeType === 1
+							&& !node.classList?.contains(ACTION_CLASS),
+					),
+				)
+			) {
 				scan()
 			}
 		})
@@ -74,4 +82,3 @@ export function useAddToObject(label, onAdd) {
 		observer = null
 	})
 }
-

@@ -63,6 +63,7 @@ final class FacetWeekLabels implements FacetWeekRelabelInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
+	#[\Override]
 	public function declaration(): string {
 		return $this->calendar->getFirstWeekOfYear();
 	}//end declaration()
@@ -76,6 +77,7 @@ final class FacetWeekLabels implements FacetWeekRelabelInterface {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
+	#[\Override]
 	public function relabel(array $facets): array {
 		if (self::isWeekHistogram(facet: $facets) === true) {
 			$facets['buckets'] = array_map(fn (mixed $bucket): mixed => $this->bucket(bucket: $bucket), $facets['buckets']);

@@ -33,48 +33,24 @@ interface ExportAuditRecorderInterface {
 	/**
 	 * Record a completed export.
 	 *
-	 * @param string      $profile  The profile name, or `ad-hoc` when the caller named no profile.
-	 * @param int         $rowCount How many rows left the instance.
-	 * @param string      $format   The format written.
-	 * @param string|null $valueMode The value mode the file was written in, when a profile chose one.
-	 * @param int|null    $register The register exported.
-	 * @param int|null    $schema   The schema exported.
-	 * @param string|null $actorId  The principal the export ran as, when it is not the session user.
+	 * @param ExportCompletion $completion The profile, the row count, the format and the value mode.
+	 * @param ExportScope      $scope      The register and schema exported, and the principal when it is not the session user.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function recordCompleted(
-		string $profile,
-		int $rowCount,
-		string $format,
-		?string $valueMode = null,
-		?int $register = null,
-		?int $schema = null,
-		?string $actorId = null,
-	): void;
+	public function recordCompletion(ExportCompletion $completion, ExportScope $scope): void;
 
 	/**
 	 * Record a refused export.
 	 *
-	 * @param string      $profile  The profile name, or `ad-hoc` when the caller named no profile.
-	 * @param string      $rule     The rule that refused.
-	 * @param string      $reason   The sentence the caller was given.
-	 * @param int|null    $register The register that was asked for.
-	 * @param int|null    $schema   The schema that was asked for.
-	 * @param string|null $actorId  The principal that was refused, when it is not the session user.
+	 * @param ExportRefusal $refusal The profile asked for, the rule that refused and the reason given.
+	 * @param ExportScope   $scope   The register and schema asked for, and the principal when it is not the session user.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function recordRefused(
-		string $profile,
-		string $rule,
-		string $reason,
-		?int $register = null,
-		?int $schema = null,
-		?string $actorId = null,
-	): void;
+	public function recordRefusal(ExportRefusal $refusal, ExportScope $scope): void;
 }//end interface

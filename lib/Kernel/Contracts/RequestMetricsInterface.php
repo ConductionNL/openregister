@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * and bound in IntegrationWiring::BINDINGS, so the request middleware (Platform)
  * and the object cache (Core) do not name the Integrations class.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 interface RequestMetricsInterface {
 

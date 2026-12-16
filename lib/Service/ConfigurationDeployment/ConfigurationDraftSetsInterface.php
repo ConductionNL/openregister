@@ -1,0 +1,106 @@
+<?php
+
+/**
+ * OpenRegister configuration drafts contract
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\ConfigurationDeployment
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\ConfigurationDeployment;
+
+use OCA\OpenRegister\Db\ConfigurationDraftSet;
+
+/**
+ * Opens, loads, approves, discards and lists configuration draft sets.
+ *
+ * One role of ConfigurationDraftsInterface: a caller that needs only this role types against it.
+ */
+interface ConfigurationDraftSetsInterface {
+	/**
+	 * Whether this instance requires an approver other than the author.
+	 *
+	 * @return boolean True when four eyes are required.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public function requiresFourEyes(): bool;
+
+	/**
+	 * Open a set.
+	 *
+	 * @param string      $name        The name an operator will recognise it by.
+	 * @param string|null $description What it is for.
+	 *
+	 * @return ConfigurationDraftSet The opened set.
+	 *
+	 * @throws DeploymentRefusedException When the name is empty.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public function openSet(string $name, ?string $description = null): ConfigurationDraftSet;
+
+	/**
+	 * Read a set back, or refuse by name.
+	 *
+	 * @param string $uuid The set uuid.
+	 *
+	 * @return ConfigurationDraftSet The set.
+	 *
+	 * @throws DeploymentRefusedException When no such set exists.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public function loadSet(string $uuid): ConfigurationDraftSet;
+
+	/**
+	 * Approve a set for deployment; under four eyes the author may not approve their own set.
+	 *
+	 * @param string $setUuid The set to approve.
+	 *
+	 * @return ConfigurationDraftSet The approved set.
+	 *
+	 * @throws DeploymentRefusedException When the set is closed, empty, or self-approved under four eyes.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public function approveSet(string $setUuid): ConfigurationDraftSet;
+
+	/**
+	 * Abandon a set without deploying it.
+	 *
+	 * @param string $setUuid The set to discard.
+	 *
+	 * @return ConfigurationDraftSet The discarded set.
+	 *
+	 * @throws DeploymentRefusedException When the set has already been deployed.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public function discardSet(string $setUuid): ConfigurationDraftSet;
+
+	/**
+	 * List sets, newest first.
+	 *
+	 * @param string|null $state Optional state filter.
+	 * @param integer     $limit How many at most.
+	 *
+	 * @return ConfigurationDraftSet[] The sets.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md
+	 */
+	public function listSets(?string $state = null, int $limit = 100): array;
+}//end interface

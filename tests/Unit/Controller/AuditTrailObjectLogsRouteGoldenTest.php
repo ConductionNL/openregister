@@ -29,6 +29,10 @@ use OCA\OpenRegister\Service\LogService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use PHPUnit\Framework\TestCase;
 
+// The data provider below calls another test class by name. Load that file here, by its
+// own path, so PHPUnit's later include of it is skipped and the class is declared once.
+require_once __DIR__ . '/ObjectsControllerRequestParamsGoldenTest.php';
+
 /**
  * The object API history route answers as it did on ObjectsController.
  */

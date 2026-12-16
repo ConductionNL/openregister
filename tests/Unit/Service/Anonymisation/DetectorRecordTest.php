@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Anonymisation\BackendState
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
  * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DetectorRecordTest extends TestCase {
 

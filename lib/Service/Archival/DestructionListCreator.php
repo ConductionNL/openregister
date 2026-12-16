@@ -77,6 +77,7 @@ class DestructionListCreator implements DestructionListCreatorInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function createFor(array $uuids): array {
 		$location = $this->listLocation();
 		$judged = $this->judge(uuids: $uuids);
@@ -92,7 +93,7 @@ class DestructionListCreator implements DestructionListCreatorInterface {
 		$saved = $this->store(location: $location, listData: $listData);
 		$this->logCreated(saved: $saved, judged: $judged);
 
-		return ['list' => (($saved->getObject() ?? $listData) + ['uuid' => $saved->getUuid()]), 'refused' => $judged['refused']];
+		return ['list' => ($saved->getObject() + ['uuid' => $saved->getUuid()]), 'refused' => $judged['refused']];
 	}//end createFor()
 
 	/**
@@ -109,7 +110,7 @@ class DestructionListCreator implements DestructionListCreatorInterface {
 		$target  = new ObjectFindTarget(register: $location['register'], schema: $location['schema']);
 		$options = new ObjectSaveOptions(target: $target, policy: new SavePolicy(silent: true));
 
-		return $this->writer->saveObject->saveObject(data: $listData, options: $options, _rbac: false, _multitenancy: false);
+		return $this->writer->objectWriter->saveUnscoped(data: $listData, options: $options);
 	}//end store()
 
 	/**
@@ -203,7 +204,7 @@ class DestructionListCreator implements DestructionListCreatorInterface {
 		}
 
 		try {
-			return $this->writer->objectMapper->find($uuid, null, null, false, false, false);
+			return $this->writer->objectReader->findUnscoped(identifier: $uuid);
 		} catch (Throwable $e) {
 			return null;
 		}

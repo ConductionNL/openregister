@@ -27,14 +27,15 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -50,14 +51,15 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionServices
  * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
  */
 class ContextChatSubmissionListenerEdgesTest extends TestCase {
 
 	/** @var SchemaMapperInterface&MockObject */
 	private SchemaMapperInterface $schemaMapper;
 
-	/** @var PermissionHandlerInterface&MockObject */
-	private PermissionHandlerInterface $permissionHandler;
+	/** @var ObjectAccessInterface&MockObject */
+	private ObjectAccessInterface $permissionHandler;
 
 	/** @var IContentManager&MockObject */
 	private IContentManager $contentManager;
@@ -75,7 +77,7 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 		parent::setUp();
 
 		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
-		$this->permissionHandler = $this->createMock(PermissionHandlerInterface::class);
+		$this->permissionHandler = $this->createMock(ObjectAccessInterface::class);
 		$this->contentManager = $this->createMock(IContentManager::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -83,6 +85,11 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 		$this->container->method('get')->willReturnCallback(
 			fn (string $id) => $id === IContentManager::class ? $this->contentManager : null
 		);
+	}
+
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
 	}
 
 	private function listener(?ListenerDeferralInterface $deferral = null): ContextChatSubmissionListener {
@@ -158,6 +165,30 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 		$this->logger->expects($this->exactly(2))
 			->method('debug')
 			->with($this->stringContains('Context Chat unavailable: no context chat'));
+
+		$listener = $this->listener();
+
+		$this->assertTrue($listener->submitIfEligible($this->object()));
+		$listener->remove($this->object());
+	}
+
+	/**
+	 * On a Nextcloud without OCP\ContextChat the content manager is never even
+	 * asked for: nothing is submitted or removed, and there is nothing to log.
+	 */
+	public function testANextcloudWithoutContextChatNeverAsksForTheContentManager(): void {
+		FunctionShadow::override(
+			'interface_exists',
+			static fn (array $args, callable $real): mixed => $args[0] === 'OCP\\ContextChat\\IContentManager' ? false : $real(...$args)
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$this->container = $container;
+		$this->schemaMapper->method('find')->willReturn($this->optedInSchema());
+		$this->publiclyReadable(['alice']);
+		$this->contentManager->expects($this->never())->method('submitContent');
+		$this->contentManager->expects($this->never())->method('deleteContent');
+		$this->logger->expects($this->never())->method('debug');
 
 		$listener = $this->listener();
 
@@ -287,7 +318,7 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	public function testADeferredEventWithoutAnObjectEnqueuesNothing(): void {
 		$deferral = $this->createMock(ListenerDeferralInterface::class);
 		$deferral->method('isDeferralEnabled')->willReturn(true);
-		$deferral->expects($this->never())->method('defer');
+		$deferral->expects($this->never())->method('deferEntry');
 		$this->schemaMapper->expects($this->never())->method('find');
 
 		$this->listener($deferral)->handle(new Event());

@@ -126,7 +126,7 @@ class BreakerRegistry {
 			$name = substr($key, strlen('outbound:'));
 		}
 
-		if ($name === $key && $key !== self::llmKey()) {
+		if ($name === $key && $key !== BreakerKeys::llmKey()) {
 			return null;
 		}
 
@@ -170,7 +170,7 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function outboundKey(string $hostOrName): string {
-		return 'outbound:' . strtolower(trim($hostOrName));
+		return BreakerKeys::outboundKey(hostOrName: $hostOrName);
 	}//end outboundKey()
 
 	/**
@@ -183,7 +183,7 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function webhookKey(string $host): string {
-		return 'webhook:' . strtolower(trim($host));
+		return BreakerKeys::webhookKey(host: $host);
 	}//end webhookKey()
 
 	/**
@@ -196,7 +196,7 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function sourceKey(string|int $sourceId): string {
-		return 'source:' . (string) $sourceId;
+		return BreakerKeys::sourceKey(sourceId: $sourceId);
 	}//end sourceKey()
 
 	/**
@@ -207,7 +207,7 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public static function llmKey(): string {
-		return 'llm';
+		return BreakerKeys::llmKey();
 	}//end llmKey()
 
 	/**
@@ -246,18 +246,37 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function thresholds(): BreakerThresholds {
-		$defaults = new BreakerThresholds();
+		return new BreakerThresholds(trip: $this->trip(), backoff: $this->backoff(), counts: new BreakerWindow());
+	}//end thresholds()
 
-		return new BreakerThresholds(
+	/**
+	 * The counts at which a breaker opens, from appconfig with the design defaults as fallback.
+	 *
+	 * @return BreakerTrip The trip counts.
+	 */
+	private function trip(): BreakerTrip {
+		$defaults = new BreakerTrip();
+
+		return new BreakerTrip(
 			minCalls: $this->positiveInt(key: 'breaker_min_calls', default: $defaults->minCalls),
 			minFailures: $this->positiveInt(key: 'breaker_min_failures', default: $defaults->minFailures),
 			failurePercent: $this->boundedInt(key: 'breaker_failure_percent', default: $defaults->failurePercent, min: 1, max: 100),
+		);
+	}//end trip()
+
+	/**
+	 * How long an open breaker waits, from appconfig with the design defaults as fallback.
+	 *
+	 * @return BreakerBackoff The cool-downs.
+	 */
+	private function backoff(): BreakerBackoff {
+		$defaults = new BreakerBackoff();
+
+		return new BreakerBackoff(
 			coolDown: $this->positiveInt(key: 'breaker_cool_down', default: $defaults->coolDown),
 			maxCoolDown: $this->positiveInt(key: 'breaker_max_cool_down', default: $defaults->maxCoolDown),
-			window: $defaults->window,
-			bucket: $defaults->bucket,
 		);
-	}//end thresholds()
+	}//end backoff()
 
 	/**
 	 * A positive integer threshold, or its default.

@@ -9,8 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\CaseItemTransitionedEvent;
@@ -55,11 +54,12 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Event\ObjectUnlockedEvent
  * @uses \OCA\OpenRegister\Event\ObjectRevertedEvent
  * @uses \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionActor
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
+ * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
  */
 class FlowTriggerListenerTest extends TestCase {
 	private FlowTriggerService $triggers;
@@ -111,7 +111,7 @@ class FlowTriggerListenerTest extends TestCase {
 			}
 		);
 
-		return new FlowTriggerSlugs(new SchemaCatalog($registers, $schemas, $this->createMock(MagicMapperInterface::class)), new NullLogger());
+		return new FlowTriggerSlugs(new RegisterScopedSchemaResolver($registers, $schemas), new NullLogger());
 	}
 
 	private function object(): ObjectEntity {

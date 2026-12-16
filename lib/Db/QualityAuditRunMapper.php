@@ -69,6 +69,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
+	#[\Override]
 	public function find(int $id): QualityAuditRun {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -88,6 +89,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
+	#[\Override]
 	public function findByAudit(int $auditId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -110,6 +112,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
+	#[\Override]
 	public function persist(QualityAuditRun $run): QualityAuditRun {
 		if ($run->getId() === null) {
 			if ($run->getUuid() === null) {
@@ -132,6 +135,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
+	#[\Override]
 	public function addFailures(int $runId, array $failures): void {
 		foreach ($failures as $failure) {
 			$qb = $this->db->getQueryBuilder();
@@ -157,6 +161,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
+	#[\Override]
 	public function findFailures(int $runId, ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -186,6 +191,7 @@ class QualityAuditRunMapper extends QBMapper implements QualityAuditRunMapperInt
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
 	 */
+	#[\Override]
 	public function deleteByAudit(int $auditId): void {
 		$runIds = [];
 		foreach ($this->findByAudit(auditId: $auditId, query: ListQuery::unbounded()) as $run) {

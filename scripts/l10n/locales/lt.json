@@ -32,12 +32,12 @@
 		"sk-...": "A literal API-key prefix example shown verbatim; not prose.",
 		"org-...": "A literal organisation-id prefix example shown verbatim; not prose.",
 		"X-Custom-Header: value\nAuthorization: Bearer token": "Literal HTTP header example; header names are protocol tokens and are never translated.",
-		"X-Custom-Header: value\\nAuthorization: Bearer token": "Literal HTTP header example with an escaped newline; header names are protocol tokens.",
-		"objectType: object\\naction: created": "Literal CloudEvents payload example; the field names are protocol tokens.",
 		"objectType: object\naction: created": "Literal CloudEvents payload example; the field names are protocol tokens and are never translated.",
 		"myapp": "Literal example app id inside a code sample; an identifier, not prose, so Lithuanian leaves it as written.",
 		"{property} - {other}": "Two placeholders joined by a hyphen; nothing translatable remains in the value.",
-		"Id": "Identifier acronym in the source's own casing; invariant in Lithuanian, and the finished locales keep this casing rather than diverging on it alone."
+		"Id": "Identifier acronym in the source's own casing; invariant in Lithuanian, and the finished locales keep this casing rather than diverging on it alone.",
+		"_schema_::_schemas_": "Plural key: 'schema' / 'schemos' / 'schemų'. Lithuanian 'schema' (DLKŽ), as recorded for 'Schema'; only the nominative singular matches English. or-x12 7 Dec 2026.",
+		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / '{count} schemos' / '{count} schemų'. Lithuanian 'schema' (DLKŽ), as recorded for 'Schema'. or-x12 7 Dec 2026."
 	},
 	"corrections": {
 		"Apply redaction": "\"redagavimas\" is the same word this app uses for EDIT (\"Redaguoti\"), so a redaction control read as an edit control; corrected to \"užtemdymas\"",

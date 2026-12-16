@@ -31,7 +31,7 @@ use RuntimeException;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * Golden outcomes of SelectielijstResolver.
@@ -80,7 +80,7 @@ class SelectielijstResolverGoldenTest extends TestCase {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn(new Schema());
 
-		return new SelectielijstResolver(new SelectielijstStorage(settings: $handler, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), writer: $this->createMock(SaveObjectWriterInterface::class)), new NullLogger());
+		return new SelectielijstResolver(new SelectielijstStorage(settings: $handler, catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), new NullLogger());
 	}
 
 	/**

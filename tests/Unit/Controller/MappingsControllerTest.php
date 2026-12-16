@@ -10,7 +10,7 @@ use OCA\OpenRegister\Controller\MappingsController;
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Service\MappingService;
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -30,7 +30,7 @@ class MappingsControllerTest extends TestCase {
 	private IAppConfig&MockObject $config;
 	private MappingMapper&MockObject $mappingMapper;
 	private MappingService&MockObject $mappingService;
-	private OrganisationService&MockObject $organisationService;
+	private TenancyInterface&MockObject $organisationService;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
@@ -40,7 +40,7 @@ class MappingsControllerTest extends TestCase {
 		$this->config = $this->createMock(IAppConfig::class);
 		$this->mappingMapper = $this->createMock(MappingMapper::class);
 		$this->mappingService = $this->createMock(MappingService::class);
-		$this->organisationService = $this->createMock(OrganisationService::class);
+		$this->organisationService = $this->createMock(TenancyInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = MappingsControllerFactory::create(
@@ -174,6 +174,16 @@ class MappingsControllerTest extends TestCase {
 			->willReturn($mapping);
 
 		$this->controller->create();
+	}
+
+	public function testCreateWithoutANameAnswers400AndCreatesNothing(): void {
+		$this->request->method('getParams')->willReturn(['id' => 5]);
+		$this->mappingMapper->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame(['error' => 'name is required', 'field' => 'name'], $result->getData());
 	}
 
 	public function testCreateReturns500OnException(): void {

@@ -94,6 +94,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function notifyConfigurationUpdate(ConfigurationInterface $configuration): int {
 		// Log start of notification process for monitoring.
 		$this->logger->info(
@@ -253,6 +254,7 @@ class NotificationService implements NotificationServiceInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function markConfigurationUpdated(ConfigurationInterface $configuration): void {
 		$notification = $this->notificationManager->createNotification();
 

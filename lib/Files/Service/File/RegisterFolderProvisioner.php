@@ -66,6 +66,7 @@ class RegisterFolderProvisioner implements RegisterFolderProvisionerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-an-app-imported-register-has-its-files-folder-when-the-import-returns-req-rfai-001
 	 */
+	#[\Override]
 	public function ensureFolders(iterable $registers): array {
 		$tally = ['provisioned' => 0, 'present' => 0, 'failed' => 0];
 

@@ -196,4 +196,27 @@ class AttachTargetFilterTest extends TestCase {
 
 		$this->assertCount(AttachTargetFilter::MAX_RESULTS, $this->filter->searchResults($hits, ['case']));
 	}//end testSearchResultsAreBounded()
+
+	public function testMalformedCandidatesAndHitsAreSkipped(): void {
+		$candidates = [
+			'not a candidate',
+			['schema' => '  ', 'register' => 'zaken', 'writable' => true, 'hasFilesLeaf' => true],
+			['schema' => 'case', 'register' => 'zaken', 'label' => ' Zaak ', 'writable' => true, 'hasFilesLeaf' => true],
+		];
+
+		$this->assertSame(
+			[['schema' => 'case', 'register' => 'zaken', 'label' => 'Zaak']],
+			$this->filter->offerableSchemas($candidates)
+		);
+
+		$hits = [
+			'not a hit',
+			['objectUuid' => 'u-1', 'title' => ' Dossier ', 'schema' => 'case', 'register' => 'zaken'],
+		];
+
+		$this->assertSame(
+			[['objectUuid' => 'u-1', 'title' => 'Dossier', 'schema' => 'case', 'register' => 'zaken']],
+			$this->filter->searchResults($hits, ['case'])
+		);
+	}//end testMalformedCandidatesAndHitsAreSkipped()
 }//end class

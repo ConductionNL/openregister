@@ -2,20 +2,16 @@
     "web / mysql / anonymous / none": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "(((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "(((r._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = 'organisation') AND (r._status IS NULL OR r._status <> 'draft')) AND ((COALESCE(r._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(r._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(r._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "((((rel._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')) AND ((COALESCE(rel._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(rel._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(rel._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1)))))",
-        "row predicate": "((((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1)))))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -32,48 +28,65 @@
             null,
             [
                 "#2 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-                "#2 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#2 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#2 param :p1 = 1, 2",
+                "#2 param :p2 = 0, 2",
+                "#2 expr.eq(:p1, :p2, NULL)",
+                "#2 andWhere(eq(:p1, :p2, NULL))"
             ]
         ],
         "qb update": [
             null,
             [
                 "#3 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-                "#3 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#3 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#3 param :p3 = 1, 2",
+                "#3 param :p4 = 0, 2",
+                "#3 expr.eq(:p3, :p4, NULL)",
+                "#3 andWhere(eq(:p3, :p4, NULL))"
             ]
         ],
         "logs": [
             {
-                "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
             },
             {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
+            },
+            {
+                "log": "debug",
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
     "web / mysql / anonymous / empty": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft'))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "((r._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = 'organisation') AND (r._status IS NULL OR r._status <> 'draft'))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "(((rel._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')))",
-        "row predicate": "(((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -89,27 +102,48 @@
         "qb read": [
             null,
             [
-                "#2 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#2 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#2 param :p1 = 1, 2",
+                "#2 param :p2 = 0, 2",
+                "#2 expr.eq(:p1, :p2, NULL)",
+                "#2 andWhere(eq(:p1, :p2, NULL))"
             ]
         ],
         "qb update": [
             null,
             [
-                "#3 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#3 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#3 param :p3 = 1, 2",
+                "#3 param :p4 = 0, 2",
+                "#3 expr.eq(:p3, :p4, NULL)",
+                "#3 andWhere(eq(:p3, :p4, NULL))"
             ]
         ],
         "logs": [
             {
-                "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
             },
             {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
+            },
+            {
+                "log": "debug",
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
@@ -3751,20 +3785,16 @@
     "web / mysql / anonymous evaluation / none": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "(((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "(((r._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = 'organisation') AND (r._status IS NULL OR r._status <> 'draft')) AND ((COALESCE(r._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(r._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(r._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "((((rel._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')) AND ((COALESCE(rel._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(rel._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(rel._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1)))))",
-        "row predicate": "((((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1)))))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -3781,48 +3811,65 @@
             null,
             [
                 "#2 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-                "#2 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#2 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#2 param :p1 = 1, 2",
+                "#2 param :p2 = 0, 2",
+                "#2 expr.eq(:p1, :p2, NULL)",
+                "#2 andWhere(eq(:p1, :p2, NULL))"
             ]
         ],
         "qb update": [
             null,
             [
                 "#3 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-                "#3 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#3 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#3 param :p3 = 1, 2",
+                "#3 param :p4 = 0, 2",
+                "#3 expr.eq(:p3, :p4, NULL)",
+                "#3 andWhere(eq(:p3, :p4, NULL))"
             ]
         ],
         "logs": [
             {
-                "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
             },
             {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
+            },
+            {
+                "log": "debug",
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
     "web / mysql / anonymous evaluation / empty": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft'))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "((r._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = 'organisation') AND (r._status IS NULL OR r._status <> 'draft'))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "(((rel._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')))",
-        "row predicate": "(((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -3838,27 +3885,48 @@
         "qb read": [
             null,
             [
-                "#2 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#2 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#2 param :p1 = 1, 2",
+                "#2 param :p2 = 0, 2",
+                "#2 expr.eq(:p1, :p2, NULL)",
+                "#2 andWhere(eq(:p1, :p2, NULL))"
             ]
         ],
         "qb update": [
             null,
             [
-                "#3 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#3 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#3 param :p3 = 1, 2",
+                "#3 param :p4 = 0, 2",
+                "#3 expr.eq(:p3, :p4, NULL)",
+                "#3 andWhere(eq(:p3, :p4, NULL))"
             ]
         ],
         "logs": [
             {
-                "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
             },
             {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
+            },
+            {
+                "log": "debug",
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
@@ -24828,20 +24896,16 @@
     "web / postgres / anonymous / none": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "(((_authorization IS NULL OR ((_authorization)::jsonb ->> 'scope') IS NULL OR ((_authorization)::jsonb ->> 'scope') = '' OR ((_authorization)::jsonb ->> 'scope') = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization::text, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(COALESCE(_authorization, '{}')::jsonb -> 'deny' -> 'read', '[]'::jsonb) @> '[\"public\"]'::jsonb) OR (COALESCE(COALESCE(_authorization, '{}')::jsonb -> 'deny' -> 'read', '[]'::jsonb) @> '[{\"group\":\"public\"}]'::jsonb))))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "(((r._authorization IS NULL OR ((r._authorization)::jsonb ->> 'scope') IS NULL OR ((r._authorization)::jsonb ->> 'scope') = '' OR ((r._authorization)::jsonb ->> 'scope') = 'organisation') AND (r._status IS NULL OR r._status <> 'draft')) AND ((COALESCE(r._authorization::text, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(COALESCE(r._authorization, '{}')::jsonb -> 'deny' -> 'update', '[]'::jsonb) @> '[\"public\"]'::jsonb) OR (COALESCE(COALESCE(r._authorization, '{}')::jsonb -> 'deny' -> 'update', '[]'::jsonb) @> '[{\"group\":\"public\"}]'::jsonb))))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "((((rel._authorization IS NULL OR ((rel._authorization)::jsonb ->> 'scope') IS NULL OR ((rel._authorization)::jsonb ->> 'scope') = '' OR ((rel._authorization)::jsonb ->> 'scope') = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')) AND ((COALESCE(rel._authorization::text, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(COALESCE(rel._authorization, '{}')::jsonb -> 'deny' -> 'read', '[]'::jsonb) @> '[\"public\"]'::jsonb) OR (COALESCE(COALESCE(rel._authorization, '{}')::jsonb -> 'deny' -> 'read', '[]'::jsonb) @> '[{\"group\":\"public\"}]'::jsonb)))))",
-        "row predicate": "((((_authorization IS NULL OR ((_authorization)::jsonb ->> 'scope') IS NULL OR ((_authorization)::jsonb ->> 'scope') = '' OR ((_authorization)::jsonb ->> 'scope') = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization::text, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(COALESCE(_authorization, '{}')::jsonb -> 'deny' -> 'read', '[]'::jsonb) @> '[\"public\"]'::jsonb) OR (COALESCE(COALESCE(_authorization, '{}')::jsonb -> 'deny' -> 'read', '[]'::jsonb) @> '[{\"group\":\"public\"}]'::jsonb)))))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -24858,48 +24922,65 @@
             null,
             [
                 "#2 andWhere(((COALESCE(t._authorization::text, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(COALESCE(t._authorization, '{}')::jsonb -> 'deny' -> 'read', '[]'::jsonb) @> '[\"public\"]'::jsonb) OR (COALESCE(COALESCE(t._authorization, '{}')::jsonb -> 'deny' -> 'read', '[]'::jsonb) @> '[{\"group\":\"public\"}]'::jsonb))))",
-                "#2 expr.orX(((t._authorization IS NULL OR ((t._authorization)::jsonb ->> 'scope') IS NULL OR ((t._authorization)::jsonb ->> 'scope') = '' OR ((t._authorization)::jsonb ->> 'scope') = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#2 andWhere(orX(((t._authorization IS NULL OR ((t._authorization)::jsonb ->> 'scope') IS NULL OR ((t._authorization)::jsonb ->> 'scope') = '' OR ((t._authorization)::jsonb ->> 'scope') = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#2 param :p1 = 1, 2",
+                "#2 param :p2 = 0, 2",
+                "#2 expr.eq(:p1, :p2, NULL)",
+                "#2 andWhere(eq(:p1, :p2, NULL))"
             ]
         ],
         "qb update": [
             null,
             [
                 "#3 andWhere(((COALESCE(t._authorization::text, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(COALESCE(t._authorization, '{}')::jsonb -> 'deny' -> 'update', '[]'::jsonb) @> '[\"public\"]'::jsonb) OR (COALESCE(COALESCE(t._authorization, '{}')::jsonb -> 'deny' -> 'update', '[]'::jsonb) @> '[{\"group\":\"public\"}]'::jsonb))))",
-                "#3 expr.orX(((t._authorization IS NULL OR ((t._authorization)::jsonb ->> 'scope') IS NULL OR ((t._authorization)::jsonb ->> 'scope') = '' OR ((t._authorization)::jsonb ->> 'scope') = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#3 andWhere(orX(((t._authorization IS NULL OR ((t._authorization)::jsonb ->> 'scope') IS NULL OR ((t._authorization)::jsonb ->> 'scope') = '' OR ((t._authorization)::jsonb ->> 'scope') = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#3 param :p3 = 1, 2",
+                "#3 param :p4 = 0, 2",
+                "#3 expr.eq(:p3, :p4, NULL)",
+                "#3 andWhere(eq(:p3, :p4, NULL))"
             ]
         ],
         "logs": [
             {
-                "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
             },
             {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
+            },
+            {
+                "log": "debug",
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
     "web / postgres / anonymous / empty": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "((_authorization IS NULL OR ((_authorization)::jsonb ->> 'scope') IS NULL OR ((_authorization)::jsonb ->> 'scope') = '' OR ((_authorization)::jsonb ->> 'scope') = 'organisation') AND (_status IS NULL OR _status <> 'draft'))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "((r._authorization IS NULL OR ((r._authorization)::jsonb ->> 'scope') IS NULL OR ((r._authorization)::jsonb ->> 'scope') = '' OR ((r._authorization)::jsonb ->> 'scope') = 'organisation') AND (r._status IS NULL OR r._status <> 'draft'))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "(((rel._authorization IS NULL OR ((rel._authorization)::jsonb ->> 'scope') IS NULL OR ((rel._authorization)::jsonb ->> 'scope') = '' OR ((rel._authorization)::jsonb ->> 'scope') = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')))",
-        "row predicate": "(((_authorization IS NULL OR ((_authorization)::jsonb ->> 'scope') IS NULL OR ((_authorization)::jsonb ->> 'scope') = '' OR ((_authorization)::jsonb ->> 'scope') = 'organisation') AND (_status IS NULL OR _status <> 'draft')))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -24915,27 +24996,48 @@
         "qb read": [
             null,
             [
-                "#2 expr.orX(((t._authorization IS NULL OR ((t._authorization)::jsonb ->> 'scope') IS NULL OR ((t._authorization)::jsonb ->> 'scope') = '' OR ((t._authorization)::jsonb ->> 'scope') = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#2 andWhere(orX(((t._authorization IS NULL OR ((t._authorization)::jsonb ->> 'scope') IS NULL OR ((t._authorization)::jsonb ->> 'scope') = '' OR ((t._authorization)::jsonb ->> 'scope') = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#2 param :p1 = 1, 2",
+                "#2 param :p2 = 0, 2",
+                "#2 expr.eq(:p1, :p2, NULL)",
+                "#2 andWhere(eq(:p1, :p2, NULL))"
             ]
         ],
         "qb update": [
             null,
             [
-                "#3 expr.orX(((t._authorization IS NULL OR ((t._authorization)::jsonb ->> 'scope') IS NULL OR ((t._authorization)::jsonb ->> 'scope') = '' OR ((t._authorization)::jsonb ->> 'scope') = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#3 andWhere(orX(((t._authorization IS NULL OR ((t._authorization)::jsonb ->> 'scope') IS NULL OR ((t._authorization)::jsonb ->> 'scope') = '' OR ((t._authorization)::jsonb ->> 'scope') = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#3 param :p3 = 1, 2",
+                "#3 param :p4 = 0, 2",
+                "#3 expr.eq(:p3, :p4, NULL)",
+                "#3 andWhere(eq(:p3, :p4, NULL))"
             ]
         ],
         "logs": [
             {
-                "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
             },
             {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
+            },
+            {
+                "log": "debug",
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
@@ -32484,20 +32586,16 @@
     "cli / mysql / anonymous / none": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "(((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "(((r._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = 'organisation') AND (r._status IS NULL OR r._status <> 'draft')) AND ((COALESCE(r._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(r._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(r._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "((((rel._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')) AND ((COALESCE(rel._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(rel._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(rel._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1)))))",
-        "row predicate": "((((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1)))))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -32523,20 +32621,16 @@
     "cli / mysql / anonymous / empty": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft'))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "((r._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = 'organisation') AND (r._status IS NULL OR r._status <> 'draft'))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "(((rel._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')))",
-        "row predicate": "(((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -38447,8 +38541,8 @@
         },
         "alias predicate": "TRUE",
         "row predicate": null,
-        "qualifies read": true,
-        "qualifies update": true,
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -38482,8 +38576,8 @@
         },
         "alias predicate": "TRUE",
         "row predicate": null,
-        "qualifies read": true,
-        "qualifies update": true,
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -44376,20 +44470,16 @@
     "organisation context / mysql / anonymous / none": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "(((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "(((r._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = 'organisation') AND (r._status IS NULL OR r._status <> 'draft')) AND ((COALESCE(r._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(r._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(r._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "((((rel._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')) AND ((COALESCE(rel._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(rel._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(rel._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1)))))",
-        "row predicate": "((((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')) AND ((COALESCE(_authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(_authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1)))))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -44406,48 +44496,65 @@
             null,
             [
                 "#2 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.read'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-                "#2 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#2 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#2 param :p1 = 1, 2",
+                "#2 param :p2 = 0, 2",
+                "#2 expr.eq(:p1, :p2, NULL)",
+                "#2 andWhere(eq(:p1, :p2, NULL))"
             ]
         ],
         "qb update": [
             null,
             [
                 "#3 andWhere(((COALESCE(t._authorization, '') NOT LIKE '%\"deny\"%') OR NOT ((COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[\"public\"]'), 0) = 1) OR (COALESCE(JSON_CONTAINS(COALESCE(JSON_EXTRACT(t._authorization, '$.deny.update'), JSON_ARRAY()), '[{\"group\":\"public\"}]'), 0) = 1))))",
-                "#3 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#3 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#3 param :p3 = 1, 2",
+                "#3 param :p4 = 0, 2",
+                "#3 expr.eq(:p3, :p4, NULL)",
+                "#3 andWhere(eq(:p3, :p4, NULL))"
             ]
         ],
         "logs": [
             {
-                "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
             },
             {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
+            },
+            {
+                "log": "debug",
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },
     "organisation context / mysql / anonymous / empty": {
         "sql read": {
             "bypass": false,
-            "conditions": [
-                "((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft'))"
-            ]
+            "conditions": []
         },
         "sql update prefixed": {
             "bypass": false,
-            "conditions": [
-                "((r._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(r._authorization, '$.scope'))) = 'organisation') AND (r._status IS NULL OR r._status <> 'draft'))"
-            ]
+            "conditions": []
         },
-        "alias predicate": "(((rel._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(rel._authorization, '$.scope'))) = 'organisation') AND (rel._status IS NULL OR rel._status <> 'draft')))",
-        "row predicate": "(((_authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(_authorization, '$.scope'))) = 'organisation') AND (_status IS NULL OR _status <> 'draft')))",
-        "qualifies read": true,
-        "qualifies update": true,
+        "alias predicate": "FALSE",
+        "row predicate": "1 = 0",
+        "qualifies read": false,
+        "qualifies update": false,
         "bypasses multitenancy": false,
         "bypasses multitenancy update": false,
         "cascade admits organisationless": false,
@@ -44463,27 +44570,48 @@
         "qb read": [
             null,
             [
-                "#2 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#2 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#2 param :p1 = 1, 2",
+                "#2 param :p2 = 0, 2",
+                "#2 expr.eq(:p1, :p2, NULL)",
+                "#2 andWhere(eq(:p1, :p2, NULL))"
             ]
         ],
         "qb update": [
             null,
             [
-                "#3 expr.orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft')))",
-                "#3 andWhere(orX(((t._authorization IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) IS NULL OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = '' OR (JSON_UNQUOTE(JSON_EXTRACT(t._authorization, '$.scope'))) = 'organisation') AND (t._status IS NULL OR t._status <> 'draft'))))"
+                "#3 param :p3 = 1, 2",
+                "#3 param :p4 = 0, 2",
+                "#3 expr.eq(:p3, :p4, NULL)",
+                "#3 andWhere(eq(:p3, :p4, NULL))"
             ]
         ],
         "logs": [
             {
-                "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "log": "info",
+                "message": "[MagicRbacHandler] Anonymous caller refused by the default: this schema declares no authorization, so it requires a signed-in caller. To admit anonymous callers, declare authorization on the schema (or its register) with the `public` group for the verb",
+                "context": {
+                    "plane": "object",
+                    "schemaId": "1",
+                    "schema": null,
+                    "action": "read",
+                    "cause": "absent-default"
+                }
             },
             {
                 "log": "debug",
-                "message": "[MagicRbacHandler] No authorization configured, schema is open to non-private rows",
-                "context": []
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "read"
+                }
+            },
+            {
+                "log": "debug",
+                "message": "[MagicRbacHandler] No access conditions met, denying all",
+                "context": {
+                    "userId": null,
+                    "action": "update"
+                }
             }
         ]
     },

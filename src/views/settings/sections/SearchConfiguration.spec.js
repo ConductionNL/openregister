@@ -11,11 +11,19 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { flushPromises, mount } from '@vue/test-utils'
 import SearchConfiguration from './SearchConfiguration.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), patch: jest.fn() } }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), patch: jest.fn() },
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
-jest.mock('../../../components/shared/SettingsSection.vue', () => mockStub('SettingsSection'))
+jest.mock('../../../components/shared/SettingsSection.vue', () =>
+	mockStub('SettingsSection'),
+)
 
 /**
  * A stand-in component that renders its attributes and every slot.
@@ -30,7 +38,11 @@ function mockStub(name) {
 		inheritAttrs: false,
 		render() {
 			const slots = Object.values(this.$slots).map((s) => s({}))
-			return h('div', { ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] }, slots)
+			return h(
+				'div',
+				{ ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] },
+				slots,
+			)
 		},
 	}
 }
@@ -42,14 +54,17 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const made = {}
-	return new Proxy({ __esModule: true }, {
-		get(target, key) {
-			if (key in target || typeof key !== 'string') return target[key]
-			made[key] = made[key] || mockStub(key)
-			return made[key]
+	return new Proxy(
+		{ __esModule: true },
+		{
+			get(target, key) {
+				if (key in target || typeof key !== 'string') return target[key]
+				made[key] = made[key] || mockStub(key)
+				return made[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 }
 
 /**
@@ -60,13 +75,25 @@ function mockLibrary() {
  */
 async function mountIt(config) {
 	axios.get.mockResolvedValue({ data: config })
-	const wrapper = mount(SearchConfiguration, { global: { mocks: { t: (app, text) => text } } })
+	const wrapper = mount(SearchConfiguration, {
+		global: { mocks: { t: (app, text) => text } },
+	})
 	await flushPromises()
 	return wrapper
 }
 
-const ON = { active: 'database', accentInsensitive: { enabled: true, available: true, reason: '' } }
-const UNAVAILABLE = { active: 'database', accentInsensitive: { enabled: false, available: false, reason: 'the unaccent extension could not be created' } }
+const ON = {
+	active: 'database',
+	accentInsensitive: { enabled: true, available: true, reason: '' },
+}
+const UNAVAILABLE = {
+	active: 'database',
+	accentInsensitive: {
+		enabled: false,
+		available: false,
+		reason: 'the unaccent extension could not be created',
+	},
+}
 
 describe('SearchConfiguration', () => {
 	beforeEach(() => {
@@ -75,7 +102,9 @@ describe('SearchConfiguration', () => {
 
 	it('reads the state from the search backend settings', async () => {
 		const wrapper = await mountIt(ON)
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/search-backend')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/settings/search-backend',
+		)
 		const toggle = wrapper.find('.stub-NcCheckboxRadioSwitch')
 		expect(toggle.attributes('modelvalue')).toBe('true')
 		expect(toggle.attributes('disabled')).toBe('false')
@@ -84,24 +113,46 @@ describe('SearchConfiguration', () => {
 
 	it('disables the switch and names the reason where folding is unavailable', async () => {
 		const wrapper = await mountIt(UNAVAILABLE)
-		expect(wrapper.find('.stub-NcCheckboxRadioSwitch').attributes('disabled')).toBe('true')
-		expect(wrapper.find('.stub-NcNoteCard').text()).toContain('the unaccent extension could not be created')
+		expect(
+			wrapper.find('.stub-NcCheckboxRadioSwitch').attributes('disabled'),
+		).toBe('true')
+		expect(wrapper.find('.stub-NcNoteCard').text()).toContain(
+			'the unaccent extension could not be created',
+		)
 	})
 
 	it('switches folding off with a PATCH and shows the new state', async () => {
 		const wrapper = await mountIt(ON)
-		axios.patch.mockResolvedValue({ data: { accentInsensitive: { enabled: false, available: true, reason: '' } } })
+		axios.patch.mockResolvedValue({
+			data: {
+				accentInsensitive: { enabled: false, available: true, reason: '' },
+			},
+		})
 		await wrapper.vm.save(false)
-		expect(axios.patch).toHaveBeenCalledWith('/apps/openregister/api/v1/settings/search-backend', { accentInsensitive: false })
-		expect(wrapper.vm.state).toEqual({ enabled: false, available: true, reason: '' })
+		expect(axios.patch).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/settings/search-backend',
+			{ accentInsensitive: false },
+		)
+		expect(wrapper.vm.state).toEqual({
+			enabled: false,
+			available: true,
+			reason: '',
+		})
 		expect(showSuccess).toHaveBeenCalledWith('Configuration saved')
 	})
 
 	it('shows the server refusal and keeps the state', async () => {
 		const wrapper = await mountIt(ON)
-		axios.patch.mockRejectedValue({ response: { status: 400, data: { error: 'Accent-insensitive search is not available: x.' } } })
+		axios.patch.mockRejectedValue({
+			response: {
+				status: 400,
+				data: { error: 'Accent-insensitive search is not available: x.' },
+			},
+		})
 		await wrapper.vm.save(true)
-		expect(showError).toHaveBeenCalledWith('Accent-insensitive search is not available: x.')
+		expect(showError).toHaveBeenCalledWith(
+			'Accent-insensitive search is not available: x.',
+		)
 		expect(wrapper.vm.state.enabled).toBe(true)
 		expect(wrapper.vm.saving).toBe(false)
 	})

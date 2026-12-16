@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ApprovalPositionFormCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations;
 use OCP\IL10N;
 use Throwable;
@@ -55,12 +56,14 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskFormReader $forms Parses a form record and names unrenderable fields.
-	 * @param IL10N          $l10n  Translations, for refusals an author reads.
+	 * @param TaskFormReader                    $forms              Parses a form record and names unrenderable fields.
+	 * @param IL10N                             $l10n               Translations, for refusals an author reads.
+	 * @param SchemaConfigurationCheckInterface $configurationCheck What a schema write stores the body's configuration as.
 	 */
 	public function __construct(
 		private readonly TaskFormReader $forms,
 		private readonly IL10N $l10n,
+		private readonly SchemaConfigurationCheckInterface $configurationCheck,
 	) {
 	}//end __construct()
 
@@ -86,28 +89,47 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
+	#[\Override]
 	public function violations(array $data): array {
 		$schema     = $this->bodySchema(data: $data);
 		$violations = [];
 		foreach (ApprovalChainDeclarations::chainsOf(data: $data) as $chainKey => $chain) {
 			$approvers = array_values((array)($chain['approvers'] ?? []));
 			foreach ($approvers as $index => $approver) {
-				if (is_array($approver) === false || array_key_exists('form', $approver) === false) {
-					continue;
-				}
-
-				$where = $this->l10n->t(
-					'Approval chain "%1$s", position %2$d (%3$s)',
-					[(string)$chainKey, ($index + 1), trim((string)($approver['role'] ?? ''))]
+				$violations = array_merge(
+					$violations,
+					$this->positionViolations(position: ['chain' => (string)$chainKey, 'index' => $index, 'approver' => $approver], schema: $schema)
 				);
-				foreach ($this->formViolations(declared: $approver['form'], schema: $schema) as $reason) {
-					$violations[] = $where . ': ' . $reason;
-				}
 			}
 		}
 
 		return $violations;
 	}//end violations()
+
+	/**
+	 * The refusals of one approval position's form, each prefixed with where the position is.
+	 *
+	 * @param array{chain: string, index: int, approver: mixed} $position The chain key, the position's index and its entry.
+	 * @param Schema                                            $schema   The schema the body describes.
+	 *
+	 * @return array<int, string> The refusals, empty when the position declares no form or a valid one.
+	 */
+	private function positionViolations(array $position, Schema $schema): array {
+		$approver = $position['approver'];
+		if (is_array($approver) === false || array_key_exists('form', $approver) === false) {
+			return [];
+		}
+
+		$where = $this->l10n->t(
+			'Approval chain "%1$s", position %2$d (%3$s)',
+			[$position['chain'], ($position['index'] + 1), trim((string)($approver['role'] ?? ''))]
+		);
+
+		return array_map(
+			static fn (string $reason): string => $where . ': ' . $reason,
+			$this->formViolations(declared: $approver['form'], schema: $schema)
+		);
+	}//end positionViolations()
 
 	/**
 	 * Why one position form cannot be filled in.
@@ -124,17 +146,7 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 		}
 
 		try {
-			$form = $this->forms->fromRecord(record: $record);
-			if ($form->isExternal() === true) {
-				$this->forms->validate(form: $form);
-				return [];
-			}
-
-			if ($form->hasForm() === false) {
-				return [];
-			}
-
-			$fields = $this->forms->declaredFields(form: $form, schema: $schema);
+			$fields = $this->fieldsToCheck(record: $record, schema: $schema);
 		} catch (UnexpectedValueException $refused) {
 			return [$refused->getMessage()];
 		}
@@ -154,6 +166,31 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	}//end formViolations()
 
 	/**
+	 * The fields a position form asks for that must render; none for an external form, which is
+	 * validated instead, or for a record without a form.
+	 *
+	 * @param array<string, mixed> $record The form record the declaration resolves to.
+	 * @param Schema               $schema The schema the body describes.
+	 *
+	 * @return array<int, array{field: string, required: bool}> The declared fields.
+	 *
+	 * @throws UnexpectedValueException When the form is refused.
+	 */
+	private function fieldsToCheck(array $record, Schema $schema): array {
+		$form = $this->forms->fromRecord(record: $record);
+		if ($form->isExternal() === true) {
+			$this->forms->validate(form: $form);
+			return [];
+		}
+
+		if ($form->hasForm() === false) {
+			return [];
+		}
+
+		return $this->forms->declaredFields(form: $form, schema: $schema);
+	}//end fieldsToCheck()
+
+	/**
 	 * The schema the body describes, to judge fields and actions against.
 	 *
 	 * @param array<string, mixed> $data The schema body.
@@ -165,7 +202,12 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 		$schema->setSlug(trim((string)($data['slug'] ?? '')));
 		$schema->setProperties((array)($data['properties'] ?? []));
 		try {
-			$schema->setConfiguration((array)($data['configuration'] ?? []));
+			$schema->setConfiguration(
+				$this->configurationCheck->checked(
+					configuration: (array)($data['configuration'] ?? []),
+					properties: (array)($data['properties'] ?? [])
+				) ?? []
+			);
 		} catch (Throwable) {
 			// A configuration the vocabulary refuses is answered by the save
 			// itself; only a lifecycle action form needs it here, and that

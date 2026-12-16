@@ -43,13 +43,17 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 
 			<!-- OrConfigurations board: the backup actions stand as their own row of outlined buttons. -->
 			<div class="configurationBackupActions">
-				<NcButton variant="secondary" @click="navigationStore.setModal('instanceBackup')">
+				<NcButton
+					variant="secondary"
+					@click="navigationStore.setModal('instanceBackup')">
 					<template #icon>
 						<Lock :size="20" />
 					</template>
 					{{ t('openregister', 'Make an encrypted backup') }}
 				</NcButton>
-				<NcButton variant="secondary" @click="navigationStore.setModal('instanceRestore')">
+				<NcButton
+					variant="secondary"
+					@click="navigationStore.setModal('instanceRestore')">
 					<template #icon>
 						<BackupRestore :size="20" />
 					</template>
@@ -120,8 +124,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 						<template #column-status="{ row: configuration }">
 							<div class="statusPillsContainer">
 								<template v-if="configuration.isLocal">
-									<span
-										class="configBadge configBadge--local">
+									<span class="configBadge configBadge--local">
 										<CheckCircle :size="16" />
 										{{ t('openregister', 'Local') }}
 									</span>
@@ -149,26 +152,18 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 										+ configuration.syncStatus
 									">
 									<Sync
-										v-if="
-											configuration.syncStatus
-											=== 'success'
-										"
+										v-if="configuration.syncStatus === 'success'"
 										:size="16" />
 									<AlertCircle
 										v-else-if="
-											configuration.syncStatus
-											=== 'failed'
+											configuration.syncStatus === 'failed'
 										"
 										:size="16" />
 									<ClockOutline v-else :size="16" />
-									{{
-										getSyncStatusText(configuration)
-									}}
+									{{ getSyncStatusText(configuration) }}
 								</span>
 								<span
-									v-if="
-										hasUpdateAvailable(configuration)
-									"
+									v-if="hasUpdateAvailable(configuration)"
 									class="configBadge configBadge--update">
 									<Update :size="16" />
 									{{ t('openregister', 'Update available') }}
@@ -200,7 +195,8 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 							{{ t('openregister', 'Actions') }}
 						</template>
 						<template #row-actions="{ row: configuration }">
-							<ActionMenu :actions="configurationActions(configuration)" />
+							<ActionMenu
+								:actions="configurationActions(configuration)" />
 						</template>
 					</CnDataTable>
 				</template>
@@ -309,7 +305,7 @@ export default {
 		headerActions() {
 			return [
 				{
-					label: 'Create configuration',
+					label: t('openregister', 'Create configuration'),
 					icon: Plus,
 					run: () => {
 						configurationStore.setConfigurationItem(null)
@@ -317,7 +313,7 @@ export default {
 					},
 				},
 				{
-					label: 'Import configuration',
+					label: t('openregister', 'Import configuration'),
 					icon: CloudUpload,
 					run: () => navigationStore.setModal('importConfiguration'),
 				},
@@ -333,11 +329,19 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'title',
+					label: t('openregister', 'Title'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'sourceType', label: t('openregister', 'Source') },
 				{ key: 'localVersion', label: t('openregister', 'Local version') },
 				{ key: 'remoteVersion', label: t('openregister', 'Remote version') },
-				{ key: 'status', label: t('openregister', 'Status'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'status',
+					label: t('openregister', 'Status'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'updated', label: t('openregister', 'Updated') },
 			]
 		},
@@ -421,19 +425,19 @@ export default {
 				viewAction(() => this.handleView(configuration)),
 				editAction(() => this.handleEdit(configuration)),
 				{
-					label: 'Check version',
+					label: t('openregister', 'Check version'),
 					icon: Sync,
 					run: () => this.checkVersion(configuration),
 					hidden: !this.isRemoteConfiguration(configuration),
 				},
 				{
-					label: 'Preview update',
+					label: t('openregister', 'Preview update'),
 					icon: EyeOutline,
 					run: () => this.previewUpdate(configuration),
 					hidden: !this.hasUpdateAvailable(configuration),
 				},
 				{
-					label: 'Export',
+					label: t('openregister', 'Export'),
 					icon: Download,
 					run: () => this.handleExport(configuration),
 				},

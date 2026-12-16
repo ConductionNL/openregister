@@ -17,14 +17,20 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * of the computed's object (EditSchema.vue now imports it under another name).
  *
  * Hermetic: two schemas of its own, removed at the end.
+ *
+ * @e2e schema-catalogue-metadata::a-functional-administrator-classifies-a-record-type
+ * @e2e schema-catalogue-metadata::a-data-steward-lists-the-internal-record-types
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
+import * as path from 'path'
 import { resolveBaseUrl } from './base-url.ts'
 
 const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
+/** The administrator's session from global setup: it carries the dismissed tour and setup wizard. */
+const STORAGE_STATE = path.resolve(__dirname, '.auth', 'admin.json')
 const RUN = Math.random().toString(36).slice(2, 10)
 const CLASSIFIED = `Catalogued ${RUN}`
 const PLAIN = `Undescribed ${RUN}`
@@ -34,7 +40,13 @@ const schemaIds: string[] = []
 
 /** Create one schema through the API and remember it for removal. */
 async function createSchema(title: string): Promise<string> {
-	const res = await api.post(`${API}/schemas`, { data: { title, slug: title.toLowerCase().replace(/\s+/g, '-'), properties: { title: { type: 'string' } } } })
+	const res = await api.post(`${API}/schemas`, {
+		data: {
+			title,
+			slug: title.toLowerCase().replace(/\s+/g, '-'),
+			properties: { title: { type: 'string' } },
+		},
+	})
 	expect(res.status(), await res.text()).toBe(201)
 	const id = String((await res.json()).id)
 	schemaIds.push(id)
@@ -43,7 +55,10 @@ async function createSchema(title: string): Promise<string> {
 
 /** Narrow the schemas list to this run, so both schemas are on the first page. */
 async function searchThisRun(page: Page): Promise<void> {
-	const search = page.getByRole('searchbox').or(page.getByPlaceholder('Search')).first()
+	const search = page
+		.getByRole('searchbox')
+		.or(page.getByPlaceholder('Search'))
+		.first()
 	if (await search.isVisible().catch(() => false)) {
 		await search.fill(RUN)
 	}
@@ -52,6 +67,8 @@ async function searchThisRun(page: Page): Promise<void> {
 test.describe.configure({ mode: 'serial' })
 
 test.describe('a schema classified for a catalogue', () => {
+	test.use({ storageState: STORAGE_STATE })
+
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
 			baseURL: BASE,
@@ -72,27 +89,40 @@ test.describe('a schema classified for a catalogue', () => {
 		await api.dispose()
 	})
 
-	test('the classification is set on the Catalogue tab and saved', async ({ page }) => {
+	// @e2e schema-catalogue-metadata::a-functional-administrator-classifies-a-record-type
+	test('the classification is set on the Catalogue tab and saved', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/schemas')
 		await searchThisRun(page)
-		const card = page.locator('.registerSchemaCard').filter({ hasText: CLASSIFIED })
+		const card = page
+			.locator('.registerSchemaCard')
+			.filter({ hasText: CLASSIFIED })
 		await card.getByRole('button', { name: 'Actions' }).click()
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
 
 		const dialog = page.getByRole('dialog', { name: 'Edit schema' })
 		await dialog.getByRole('tab', { name: 'Catalogue' }).click()
 		await dialog.getByRole('combobox').first().click()
-		await expect(page.getByRole('option'), 'the four classifications are offered').toHaveCount(4)
+		await expect(
+			page.getByRole('option'),
+			'the four classifications are offered',
+		).toHaveCount(4)
 		await page.getByRole('option', { name: 'Internal' }).click()
 		await dialog.getByRole('button', { name: 'Save' }).click()
 
-		await expect.poll(async () => {
-			const res = await api.get(`${API}/schemas/${schemaIds[0]}`)
-			return (await res.json()).classification
-		}).toBe('internal')
+		await expect
+			.poll(async () => {
+				const res = await api.get(`${API}/schemas/${schemaIds[0]}`)
+				return (await res.json()).classification
+			})
+			.toBe('internal')
 	})
 
-	test('the table shows the label and its header filter keeps only that classification', async ({ page }) => {
+	// @e2e schema-catalogue-metadata::a-data-steward-lists-the-internal-record-types
+	test('the table shows the label and its header filter keeps only that classification', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/schemas')
 		await page.getByRole('button', { name: 'Table', exact: true }).click()
 		await searchThisRun(page)

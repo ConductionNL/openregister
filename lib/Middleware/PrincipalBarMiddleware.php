@@ -74,6 +74,7 @@ class PrincipalBarMiddleware extends Middleware {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::beforeController().
 	 */
+	#[\Override]
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if (in_array(strtoupper((string) $this->call->request->getMethod()), self::READS, true) === true) {
 			return;
@@ -104,6 +105,7 @@ class PrincipalBarMiddleware extends Middleware {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
+	#[\Override]
 	public function afterException(Controller|string $controller, string $methodName, \Exception $exception): JSONResponse {
 		if (($exception instanceof PrincipalBarredException) === false) {
 			throw $exception;

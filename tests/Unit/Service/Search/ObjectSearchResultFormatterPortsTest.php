@@ -107,4 +107,30 @@ final class ObjectSearchResultFormatterPortsTest extends TestCase {
 		$this->assertSame(ObjectPreviewFormatter::class, ContractBindings::BINDINGS[RegisterSchemaLabelsInterface::class]);
 		$this->assertTrue(is_subclass_of(ObjectPreviewFormatter::class, RegisterSchemaLabelsInterface::class));
 	}
+
+	/**
+	 * #2060: a register-i18n title (a language map, or its JSON text) shows in the reader's language.
+	 *
+	 * @return void
+	 */
+	public function testATranslatedTitleShowsInTheReadersLanguage(): void {
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRoute')->willReturn('/or/x');
+		$deepLinks = $this->createMock(AppDeepLinksInterface::class);
+		$labels = $this->createMock(RegisterSchemaLabelsInterface::class);
+		$titleIn = function (string $language, mixed $title) use ($urls, $deepLinks, $labels): string {
+			$factory = $this->createMock(\OCP\L10N\IFactory::class);
+			$factory->method('findLanguage')->willReturn($language);
+			$formatter = new ObjectSearchResultFormatter($urls, $deepLinks, $labels, null, $factory);
+
+			return (string)$formatter->format(['title' => $title, '@self' => ['id' => 'u-1', 'register' => 3, 'schema' => 5]], null)->jsonSerialize()['title'];
+		};
+
+		$this->assertSame('Beschikking Standaard', $titleIn('nl', '{"nl":"Beschikking Standaard","en":"Standard decision"}'));
+		$this->assertSame('Standard decision', $titleIn('en', ['nl' => 'Beschikking Standaard', 'en' => 'Standard decision']));
+		$this->assertSame('Beschikking Standaard', $titleIn('nl_NL', ['nl' => 'Beschikking Standaard']));
+		$this->assertSame('Standard decision', $titleIn('de', ['nl' => 'Beschikking Standaard', 'en' => 'Standard decision']));
+		$this->assertSame('Beschikking Standaard', $titleIn('de', ['nl' => 'Beschikking Standaard']));
+		$this->assertSame('{draft}', $titleIn('nl', '{draft}'));
+	}
 }

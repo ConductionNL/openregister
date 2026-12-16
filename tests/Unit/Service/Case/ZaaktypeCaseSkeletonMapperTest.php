@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\EventCatalogService
  * @uses \OCA\OpenRegister\Service\Case\CaseDefinitionNode
  * @uses \OCA\OpenRegister\Service\Case\CasePlanValidation
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ZaaktypeCaseSkeletonMapperTest extends TestCase {
 

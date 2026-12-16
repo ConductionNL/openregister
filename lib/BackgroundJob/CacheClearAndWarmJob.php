@@ -64,6 +64,7 @@ class CacheClearAndWarmJob extends RecordedQueuedJob {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The recorded-job base declares the job argument;
 	 *     this job takes none.
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		$this->cache->clearAllCaches();
 		$this->cache->warmupNameCache();

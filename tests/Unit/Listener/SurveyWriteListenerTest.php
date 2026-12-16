@@ -222,6 +222,24 @@ class SurveyWriteListenerTest extends TestCase {
 	}//end testAnUpdatedAnswerSetKeepsItsVersion()
 
 	/**
+	 * An updated answer set that never named a version takes the survey's current one.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdatedAnswerSetWithoutAVersionTakesTheSurveys(): void {
+		$this->records->method('schemaSlugOf')->willReturn(SurveyRecords::ANSWER_SET);
+		$this->records->method('survey')->willReturn(['id' => 's-1', 'anonymity' => 'attributed', 'version' => '3']);
+		$this->records->expects($this->never())->method('questions');
+
+		$stored = self::object(['survey' => 's-1', 'answers' => []], 'as-1');
+		$new = self::object(['survey' => 's-1', 'surveyVersion' => 9, 'answers' => []], 'as-1');
+
+		$this->listener->handle(new ObjectUpdatingEvent(newObject: $new, oldObject: $stored));
+
+		$this->assertSame(3, $new->getObject()['surveyVersion']);
+	}//end testAnUpdatedAnswerSetWithoutAVersionTakesTheSurveys()
+
+	/**
 	 * A submission without the required question is refused and names it.
 	 *
 	 * @return void
@@ -239,6 +257,49 @@ class SurveyWriteListenerTest extends TestCase {
 		$this->assertTrue($event->isPropagationStopped());
 		$this->assertSame('This question still needs an answer: "How would you rate the handling?".', $event->getErrors()['message']);
 	}//end testAMissingRequiredAnswerIsRefusedByName()
+
+	/**
+	 * A brand-new survey is not judged against a stored one: there is nothing to
+	 * compare, so the answers are never read.
+	 *
+	 * @return void
+	 */
+	public function testANewSurveyIsWrittenWithoutReadingAnswers(): void {
+		$this->records->method('schemaSlugOf')->willReturn(SurveyRecords::SURVEY);
+		$this->records->expects($this->never())->method('hasAnswers');
+
+		$event = new ObjectCreatingEvent(
+			self::object(['title' => 'KTO', 'anonymity' => 'anonymous', 'questions' => self::questions()])
+		);
+		$this->listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testANewSurveyIsWrittenWithoutReadingAnswers()
+
+	/**
+	 * An answer entry that is not an object is dropped, and the answers around
+	 * it are still judged: a malformed entry must not read as an answer to the
+	 * required question.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerEntryThatIsNotAnObjectIsDropped(): void {
+		$this->records->method('schemaSlugOf')->willReturn(SurveyRecords::ANSWER_SET);
+		$this->records->method('survey')->willReturn(['id' => 's-1', 'anonymity' => 'attributed', 'version' => 1]);
+		$this->records->method('questions')->willReturn(self::questions());
+
+		$answerSet = self::object(
+			['survey' => 's-1', 'answers' => ['score', ['question' => 'remarks', 'value' => 'Fine']]],
+			'as-1'
+		);
+		$event = new ObjectCreatingEvent($answerSet);
+
+		$this->listener->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame('This question still needs an answer: "How would you rate the handling?".', $event->getErrors()['message']);
+	}//end testAnAnswerEntryThatIsNotAnObjectIsDropped()
 
 	/**
 	 * A required question answered by its uuid instead of its slug counts as answered.

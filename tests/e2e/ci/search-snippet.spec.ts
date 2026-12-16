@@ -43,13 +43,18 @@ const FILE_NAME = `nota-${RUN}.txt`
 const TEXT = `Geachte heer,\nMail ${EMAIL} of bel 06-12345678 over de aanvraag voor de ${WORD}.\n`
 
 /** The file settings this spec changes, so afterAll can put them back. */
-const TOUCHED = ['entityRecognitionEnabled', 'entityRecognitionMethod', 'extractionScope', 'extractionMode'] as const
+const TOUCHED = [
+	'entityRecognitionEnabled',
+	'entityRecognitionMethod',
+	'extractionScope',
+	'extractionMode',
+] as const
 
 /** One row's `@self` as the search answers it. */
 interface RowSelf {
 	id: string
 	matchedFileId?: number
-	snippet?: { source: string, fileId?: number, property?: string, text: string }
+	snippet?: { source: string; fileId?: number; property?: string; text: string }
 }
 
 let admin: APIRequestContext
@@ -73,21 +78,35 @@ async function visitorSearch(term: string, snippet = true): Promise<RowSelf[]> {
 	if (snippet === true) {
 		params._snippet = 'true'
 	}
-	const res = await visitor.get(`${API}/objects/${registerId}/${schemaId}`, { params })
-	expect(res.status(), `the visitor's search was refused: ${await res.text()}`).toBe(200)
-	return ((await res.json()).results as Array<{ '@self': RowSelf }>).map((row) => row['@self'])
+	const res = await visitor.get(`${API}/objects/${registerId}/${schemaId}`, {
+		params,
+	})
+	expect(
+		res.status(),
+		`the visitor's search was refused: ${await res.text()}`,
+	).toBe(200)
+	return ((await res.json()).results as Array<{ '@self': RowSelf }>).map(
+		(row) => row['@self'],
+	)
 }
 
 /** Publish or depublish the anonymised copy. */
 async function setCopyPublished(published: boolean): Promise<void> {
 	const res = await admin.post(`${objectPath()}/files/batch`, {
-		data: { action: published === true ? 'publish' : 'depublish', fileIds: [copyId] },
+		data: {
+			action: published === true ? 'publish' : 'depublish',
+			fileIds: [copyId],
+		},
 	})
-	expect(res.status(), `changing the copy's publication failed: ${await res.text()}`).toBe(200)
+	expect(
+		res.status(),
+		`changing the copy's publication failed: ${await res.text()}`,
+	).toBe(200)
 	expect((await res.json()).summary.failed).toBe(0)
 }
 
-test.describe.serial('search-dutch-language-quality 2.3: the matched passage comes from the published anonymised copy', () => {
+test.describe
+	.serial('search-dutch-language-quality 2.3: the matched passage comes from the published anonymised copy', () => {
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
@@ -97,15 +116,23 @@ test.describe.serial('search-dutch-language-quality 2.3: the matched passage com
 				Accept: 'application/json',
 			},
 		})
-		visitor = await pwRequest.newContext({ baseURL: BASE, extraHTTPHeaders: { Accept: 'application/json' } })
+		visitor = await pwRequest.newContext({
+			baseURL: BASE,
+			extraHTTPHeaders: { Accept: 'application/json' },
+		})
 
 		const settings = await admin.get(`${API}/settings/files`)
-		expect(settings.status(), `reading the file settings failed: ${await settings.text()}`).toBe(200)
+		expect(
+			settings.status(),
+			`reading the file settings failed: ${await settings.text()}`,
+		).toBe(200)
 		const stored = await settings.json()
 		for (const key of TOUCHED) {
 			before[key] = stored[key]
 		}
-		requireReviewBefore = ((stored.anonymisation as Record<string, unknown> | undefined)?.requireReview) === true
+		requireReviewBefore =
+			(stored.anonymisation as Record<string, unknown> | undefined)
+				?.requireReview === true
 		const prepared = await admin.patch(`${API}/settings/files`, {
 			data: {
 				entityRecognitionEnabled: true,
@@ -115,9 +142,14 @@ test.describe.serial('search-dutch-language-quality 2.3: the matched passage com
 				anonymisation: { requireReview: false },
 			},
 		})
-		expect(prepared.status(), `preparing the file settings failed: ${await prepared.text()}`).toBe(200)
+		expect(
+			prepared.status(),
+			`preparing the file settings failed: ${await prepared.text()}`,
+		).toBe(200)
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e search snippet ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e search snippet ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
@@ -125,38 +157,66 @@ test.describe.serial('search-dutch-language-quality 2.3: the matched passage com
 			data: {
 				title: `e2e search snippet schema ${RUN}`,
 				description: 'e2e',
-				properties: { title: { type: 'string', title: 'Title', maxLength: 255 } },
+				properties: {
+					title: { type: 'string', title: 'Title', maxLength: 255 },
+				},
 				authorization: { read: ['public'] },
 			},
 		})
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
-		const own = await admin.patch(`${API}/registers/${registerId}`, { data: { schemas: [Number(schemaId)] } })
-		expect(own.ok(), `attaching the schema failed: ${await own.text()}`).toBeTruthy()
+		const own = await admin.patch(`${API}/registers/${registerId}`, {
+			data: { schemas: [Number(schemaId)] },
+		})
+		expect(
+			own.ok(),
+			`attaching the schema failed: ${await own.text()}`,
+		).toBeTruthy()
 
-		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Besluit Dorpsstraat ${RUN}` } })
+		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: `Besluit Dorpsstraat ${RUN}` },
+		})
 		expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
 		const objBody = await obj.json()
 		objectId = String(objBody['@self']?.id ?? objBody.id)
 
 		const upload = await admin.post(`${objectPath()}/folder/upload`, {
-			multipart: { path: '', 'files[]': { name: FILE_NAME, mimeType: 'text/plain', buffer: Buffer.from(TEXT) } },
+			multipart: {
+				path: '',
+				'files[]': {
+					name: FILE_NAME,
+					mimeType: 'text/plain',
+					buffer: Buffer.from(TEXT),
+				},
+			},
 		})
 		expect(upload.status(), `upload failed: ${await upload.text()}`).toBe(201)
 		originalId = Number((await upload.json()).stored[0].id)
 
 		const extracted = await admin.post(`${API}/files/${originalId}/extract`)
-		expect(extracted.status(), `extracting the original failed: ${await extracted.text()}`).toBe(200)
+		expect(
+			extracted.status(),
+			`extracting the original failed: ${await extracted.text()}`,
+		).toBe(200)
 
 		const anonymised = await admin.post(`${API}/files/${originalId}/anonymize`)
-		expect(anonymised.status(), `anonymising failed: ${await anonymised.text()}`).toBe(200)
+		expect(
+			anonymised.status(),
+			`anonymising failed: ${await anonymised.text()}`,
+		).toBe(200)
 		const anonymisedBody = await anonymised.json()
-		expect(anonymisedBody.verification.verdict, 'the copy was not verified clean').toBe('clean')
+		expect(
+			anonymisedBody.verification.verdict,
+			'the copy was not verified clean',
+		).toBe('clean')
 		copyId = Number(anonymisedBody.anonymized_file_id)
 
 		const copyExtracted = await admin.post(`${API}/files/${copyId}/extract`)
-		expect(copyExtracted.status(), `extracting the copy failed: ${await copyExtracted.text()}`).toBe(200)
+		expect(
+			copyExtracted.status(),
+			`extracting the copy failed: ${await copyExtracted.text()}`,
+		).toBe(200)
 
 		await setCopyPublished(true)
 	})
@@ -171,7 +231,12 @@ test.describe.serial('search-dutch-language-quality 2.3: the matched passage com
 		if (registerId) {
 			await admin.delete(`${API}/registers/${registerId}`)
 		}
-		await admin.patch(`${API}/settings/files`, { data: { ...before, anonymisation: { requireReview: requireReviewBefore } } })
+		await admin.patch(`${API}/settings/files`, {
+			data: {
+				...before,
+				anonymisation: { requireReview: requireReviewBefore },
+			},
+		})
 		await admin.dispose()
 		await visitor.dispose()
 	})
@@ -185,7 +250,10 @@ test.describe.serial('search-dutch-language-quality 2.3: the matched passage com
 		const snippet = rows[0].snippet
 		expect(snippet, 'the row carries no snippet').toBeDefined()
 		expect(snippet?.source).toBe('content')
-		expect(snippet?.fileId, 'the snippet does not quote the anonymised copy').toBe(copyId)
+		expect(
+			snippet?.fileId,
+			'the snippet does not quote the anonymised copy',
+		).toBe(copyId)
 		expect(snippet?.text).toContain(`<mark>${WORD}</mark>`)
 		expect(snippet?.text).not.toContain(EMAIL)
 		expect(snippet?.text).not.toContain('06-12345678')
@@ -195,8 +263,14 @@ test.describe.serial('search-dutch-language-quality 2.3: the matched passage com
 	test('a search that matches only the original finds the object but quotes nothing', async () => {
 		const rows = await visitorSearch(EMAIL)
 
-		expect(rows, 'the e-mail address in the original should still find the object').toHaveLength(1)
-		expect(rows[0].matchedFileId, 'the hit should come through the original').toBe(originalId)
+		expect(
+			rows,
+			'the e-mail address in the original should still find the object',
+		).toHaveLength(1)
+		expect(
+			rows[0].matchedFileId,
+			'the hit should come through the original',
+		).toBe(originalId)
 		expect(rows[0].snippet, JSON.stringify(rows[0].snippet)).toBeUndefined()
 	})
 
@@ -208,6 +282,9 @@ test.describe.serial('search-dutch-language-quality 2.3: the matched passage com
 		await setCopyPublished(false)
 		const unpublished = await visitorSearch(WORD)
 		expect(unpublished).toHaveLength(1)
-		expect(unpublished[0].snippet, 'a copy that is not published was quoted').toBeUndefined()
+		expect(
+			unpublished[0].snippet,
+			'a copy that is not published was quoted',
+		).toBeUndefined()
 	})
 })

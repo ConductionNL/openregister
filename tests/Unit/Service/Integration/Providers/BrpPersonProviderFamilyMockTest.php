@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers take positional args by convention; mirroring BrpPersonProviderTest.
 
+use OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
@@ -38,6 +39,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Exception\ProviderUnavailableException
  * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
+ * @uses \OCA\OpenRegister\Service\Integration\Providers\BrpResidentScope
+ * @uses \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BrpPersonProviderFamilyMockTest extends TestCase {
 
@@ -78,7 +82,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 		$this->router->expects($this->never())->method('callWithMeta');
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertSame(2, $answer['total']);
 		$this->assertSame(['Nina Overvaart', 'Roos Janssen'], array_column($answer['results'], 'name'));
@@ -98,7 +102,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	public function testAMockReferenceResolvesBackToTheChild(): void {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 		$provider = $this->provider();
-		$reference = $provider->lookupFamily(bsn: self::RESIDENT)['results'][1]['reference'];
+		$reference = $provider->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false)['results'][1]['reference'];
 
 		$this->assertSame('999995145', $provider->resolveFamilyReference(bsn: self::RESIDENT, reference: $reference));
 		$this->assertNull($provider->resolveFamilyReference(bsn: '999993653', reference: $reference));
@@ -112,7 +116,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	public function testOnlyTheAskedRelationsAreAnswered(): void {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner']);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner'], sameAddressOnly: false);
 
 		$this->assertSame(0, $answer['total']);
 		$this->assertNull($answer['relativesMeta']);
@@ -128,7 +132,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willReturn(['mock' => false]);
 		$this->router->expects($this->once())->method('callWithMeta')->willReturn(['body' => ['personen' => []], 'meta' => []]);
 
-		$this->assertSame(0, $this->provider()->lookupFamily(bsn: self::RESIDENT)['total']);
+		$this->assertSame(0, $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false)['total']);
 		$this->assertSame([], $this->asked);
 	}//end testARealSourceIsCalledUpstream()
 
@@ -141,7 +145,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$this->router->method('sourceConfiguration')->willThrowException(new ProviderUnavailableException('brp', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN));
 		$this->router->method('callWithMeta')->willThrowException(new ProviderUnavailableException('brp', ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN));
 
-		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT);
+		$answer = $this->provider()->lookupFamily(bsn: self::RESIDENT, relations: ['partner', 'child'], sameAddressOnly: false);
 
 		$this->assertTrue($answer['unavailable']);
 		$this->assertSame([], $this->asked);
@@ -274,9 +278,7 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new BrpPersonProvider(
-			router: $this->router,
-			appManager: $this->createMock(IAppManager::class),
-			l10n: $l10n,
+			routing: new ConnectorRouting(router: $this->router, appManager: $this->createMock(IAppManager::class), l10n: $l10n),
 			logger: $this->createMock(LoggerInterface::class),
 			config: $config,
 			mockRegister: new BrpMockRegister(container: $container),

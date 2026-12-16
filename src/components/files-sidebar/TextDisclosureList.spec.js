@@ -47,7 +47,12 @@ describe('TextDisclosureList', () => {
 			data: {
 				fileId: 9,
 				disclosures: [
-					{ service: 'presidio', host: 'presidio.example.org', at: '2026-12-05T10:00:00+00:00', bytes: 2048 },
+					{
+						service: 'presidio',
+						host: 'presidio.example.org',
+						at: '2026-12-05T10:00:00+00:00',
+						bytes: 2048,
+					},
 				],
 			},
 		})
@@ -57,10 +62,23 @@ describe('TextDisclosureList', () => {
 		expect(axios.get).toHaveBeenCalledWith(URL)
 		const items = wrapper.findAll('.text-disclosures__item')
 		expect(items).toHaveLength(1)
-		expect(items.at(0).find('.text-disclosures__service').text()).toBe('presidio')
-		expect(items.at(0).find('.text-disclosures__host').text()).toBe('presidio.example.org')
-		expect(items.at(0).find('time').attributes('datetime')).toBe('2026-12-05T10:00:00+00:00')
-		expect(items.at(0).find('.text-disclosures__bytes').text()).toBe(new Intl.NumberFormat(undefined, { style: 'unit', unit: 'kilobyte', unitDisplay: 'short', maximumFractionDigits: 1 }).format(2))
+		expect(items.at(0).find('.text-disclosures__service').text()).toBe(
+			'presidio',
+		)
+		expect(items.at(0).find('.text-disclosures__host').text()).toBe(
+			'presidio.example.org',
+		)
+		expect(items.at(0).find('time').attributes('datetime')).toBe(
+			'2026-12-05T10:00:00+00:00',
+		)
+		expect(items.at(0).find('.text-disclosures__bytes').text()).toBe(
+			new Intl.NumberFormat(undefined, {
+				style: 'unit',
+				unit: 'kilobyte',
+				unitDisplay: 'short',
+				maximumFractionDigits: 1,
+			}).format(2),
+		)
 	})
 
 	it('says so when the text never left the server', async () => {
@@ -69,7 +87,9 @@ describe('TextDisclosureList', () => {
 		const wrapper = await mountList()
 
 		expect(wrapper.findAll('.text-disclosures__item')).toHaveLength(0)
-		expect(wrapper.text()).toContain('The text of this file was not sent outside this server.')
+		expect(wrapper.text()).toContain(
+			'The text of this file was not sent outside this server.',
+		)
 	})
 
 	it('shows a failure instead of claiming nothing was sent', async () => {
@@ -78,7 +98,9 @@ describe('TextDisclosureList', () => {
 
 		const wrapper = await mountList()
 
-		expect(wrapper.text()).toContain('Could not load where the text of this file was sent')
+		expect(wrapper.text()).toContain(
+			'Could not load where the text of this file was sent',
+		)
 		expect(wrapper.text()).not.toContain('was not sent outside this server')
 	})
 
@@ -89,6 +111,8 @@ describe('TextDisclosureList', () => {
 		await wrapper.setProps({ fileId: 12 })
 		await flushPromises()
 
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/files/12/anonymisation/disclosures')
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/openregister/api/files/12/anonymisation/disclosures',
+		)
 	})
 })

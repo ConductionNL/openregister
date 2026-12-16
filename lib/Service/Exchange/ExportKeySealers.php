@@ -82,6 +82,7 @@ class ExportKeySealers implements ExportKeySealersInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
+	#[\Override]
 	public function sealerFor(string $organisation): ?CopySealerInterface {
 		if (trim($organisation) === '') {
 			return null;
@@ -125,7 +126,7 @@ class ExportKeySealers implements ExportKeySealersInterface {
 				continue;
 			}
 
-			$data = ($object->getObject() ?? []);
+			$data = $object->getObject();
 			if (($data['provider'] ?? null) !== BrokeredKeys::EXPORT_PROVIDER || ($data['organisation'] ?? null) !== $organisation) {
 				continue;
 			}

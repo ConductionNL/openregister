@@ -48,6 +48,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class ThrottleDraftAndLookupServicesTest extends TestCase {
 

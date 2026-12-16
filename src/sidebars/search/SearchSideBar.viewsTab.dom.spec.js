@@ -1,3 +1,4 @@
+import { showError, showSuccess } from '@nextcloud/dialogs'
 /**
  * The rendered Views tab and active facet filters of the search sidebar:
  * which saved views it lists, in what order and with which badges, what its
@@ -9,7 +10,15 @@
  */
 import { mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
-
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
+// OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
+beforeEach(() => {
+	showError.mockClear()
+	showSuccess.mockClear()
+})
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnIndexSidebar: {
 		name: 'CnIndexSidebar',
@@ -26,14 +35,18 @@ jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue-material-design-icons/CogOutline.vue', () => mockStub('CogOutline'))
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => mockStub('ContentSaveOutline'))
+jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () =>
+	mockStub('ContentSaveOutline'),
+)
 jest.mock('vue-material-design-icons/Delete.vue', () => mockStub('Delete'))
 jest.mock('vue-material-design-icons/Filter.vue', () => mockStub('Filter'))
 jest.mock('vue-material-design-icons/Magnify.vue', () => mockStub('Magnify'))
 jest.mock('vue-material-design-icons/Pencil.vue', () => mockStub('Pencil'))
 jest.mock('vue-material-design-icons/Star.vue', () => mockStub('Star'))
 jest.mock('vue-material-design-icons/StarOutline.vue', () => mockStub('StarOutline'))
-jest.mock('vue-material-design-icons/ViewDashboardOutline.vue', () => mockStub('ViewDashboardOutline'))
+jest.mock('vue-material-design-icons/ViewDashboardOutline.vue', () =>
+	mockStub('ViewDashboardOutline'),
+)
 jest.mock('../../modals/view/DeleteView.vue', () => mockStub('DeleteView'))
 jest.mock('../../modals/view/EditView.vue', () => mockStub('EditView'))
 jest.mock('../../store/store.js', () => ({}))
@@ -77,12 +90,15 @@ function mockStub(name) {
 			const attrs = {}
 			for (const [key, value] of Object.entries(this.$attrs)) {
 				if (key === 'onClick') attrs.onClick = value
-				else if (!/^on[A-Z]/.test(key) && typeof value !== 'object') attrs[key] = value
+				else if (!/^on[A-Z]/.test(key) && typeof value !== 'object')
+					attrs[key] = value
 			}
 			return h(
 				`x-${name}`,
 				attrs,
-				Object.keys(this.$slots).map((slot) => this.$slots[slot]({ title: 'Pets', description: 'All pets' })),
+				Object.keys(this.$slots).map((slot) =>
+					this.$slots[slot]({ title: 'Pets', description: 'All pets' }),
+				),
 			)
 		},
 	}
@@ -91,7 +107,7 @@ function mockStub(name) {
 /**
  * Anything at all: the store parts these tests do not read.
  */
-const anything = new Proxy(function() {}, {
+const anything = new Proxy(function () {}, {
 	get(target, key) {
 		if (key === Symbol.toPrimitive) return () => ''
 		if (key === Symbol.iterator) return [][Symbol.iterator].bind([])
@@ -181,7 +197,6 @@ beforeEach(() => {
 	globalThis.OC = {
 		getCurrentUser: () => ({ uid: 'me' }),
 		requestToken: 'tok',
-		Notification: { showTemporary: jest.fn() },
 	}
 	globalThis.fetch = jest.fn()
 })
@@ -229,9 +244,13 @@ describe('search sidebar views tab', () => {
 		expect(rows[1].find('.viewRowDescription--empty').text()).toBe(
 			'No description provided',
 		)
-		expect(button(rows[0], 'Remove from favorites').attributes('variant')).toBe('primary')
+		expect(button(rows[0], 'Remove from favorites').attributes('variant')).toBe(
+			'primary',
+		)
 		expect(rows[0].find('x-Star').exists()).toBe(true)
-		expect(button(rows[1], 'Add to favorites').attributes('variant')).toBe('secondary')
+		expect(button(rows[1], 'Add to favorites').attributes('variant')).toBe(
+			'secondary',
+		)
 		expect(rows[1].find('x-StarOutline').exists()).toBe(true)
 	})
 
@@ -333,16 +352,21 @@ describe('search sidebar views tab', () => {
 			views: [{ id: 7, name: 'Fav', favoredBy: ['other', 'me'] }],
 		})
 
-		await button(wrapper.find('.viewRow'), 'Remove from favorites').trigger('click')
+		await button(wrapper.find('.viewRow'), 'Remove from favorites').trigger(
+			'click',
+		)
 		await new Promise((resolve) => setTimeout(resolve, 0))
 
-		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/openregister/api/v1/views/7', {
-			method: 'PATCH',
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
-			body: JSON.stringify({ favoredBy: ['other'] }),
-		})
+		expect(globalThis.fetch).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/views/7',
+			{
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
+				body: JSON.stringify({ favoredBy: ['other'] }),
+			},
+		)
 		expect(stores.viewsStore.fetchViews).toHaveBeenCalledTimes(1)
-		expect(OC.Notification.showTemporary).toHaveBeenCalledWith('Removed from favorites')
+		expect(showSuccess).toHaveBeenCalledWith('Removed from favorites')
 	})
 })
 
@@ -363,15 +387,23 @@ describe('search sidebar active facet filters', () => {
 	 * @return {Array<string>} The labels
 	 */
 	function labels(wrapper) {
-		return wrapper.findAll('.facet-group .facet-label').map((node) => node.text())
+		return wrapper
+			.findAll('.facet-group .facet-label')
+			.map((node) => node.text())
 	}
 
 	it('shows a loader while the facet data loads', async () => {
 		const wrapper = await sidebar({
-			state: { facetableFields: {}, facetDataLoading: true, facetData: FACETS },
+			state: {
+				facetableFields: {},
+				facetDataLoading: true,
+				facetData: FACETS,
+			},
 		})
 
-		expect(wrapper.find('.loading-container').text()).toBe('Loading filter data...')
+		expect(wrapper.find('.loading-container').text()).toBe(
+			'Loading filter data...',
+		)
 		expect(wrapper.find('.active-facets-container').exists()).toBe(false)
 	})
 
@@ -379,8 +411,15 @@ describe('search sidebar active facet filters', () => {
 		const wrapper = await sidebar({
 			state: {
 				facetableFields: {
-					'@self': { register: { description: 'Register', facet_types: ['terms'] } },
-					object_fields: { colour: { title: 'Colour of thing', facet_types: ['terms'] } },
+					'@self': {
+						register: {
+							description: 'Register',
+							facet_types: ['terms'],
+						},
+					},
+					object_fields: {
+						colour: { title: 'Colour of thing', facet_types: ['terms'] },
+					},
 				},
 				facetData: FACETS,
 			},
@@ -430,7 +469,9 @@ describe('search sidebar active facet filters', () => {
 		expect(wrapper.vm.facetFilters).toEqual({})
 		expect(wrapper.vm.enabledFacets).toEqual({})
 		expect(wrapper.vm.facetData).toBe(null)
-		expect(stores.objectStore.updateSearchParams).toHaveBeenCalledWith({ filters: {} })
+		expect(stores.objectStore.updateSearchParams).toHaveBeenCalledWith({
+			filters: {},
+		})
 		expect(stores.objectStore.refetchSearchCollection).not.toHaveBeenCalled()
 		expect(wrapper.find('.active-facets-container').exists()).toBe(false)
 	})

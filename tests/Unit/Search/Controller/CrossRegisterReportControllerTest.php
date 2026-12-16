@@ -114,6 +114,13 @@ class CrossRegisterReportControllerTest extends TestCase {
 		$this->assertSame('sum', $response->getData()['metric']);
 	}//end testRegistersAndFieldArePassedOn()
 
+	public function testABlankMetricCounts(): void {
+		$this->stubParams(['metric' => '  ']);
+		$this->report->expects($this->once())->method('totals')->with('count', null, [])->willReturn(['total' => 2, 'byRegister' => []]);
+
+		$this->assertSame('count', $this->controller()->aggregate()->getData()['metric']);
+	}//end testABlankMetricCounts()
+
 	public function testAnInvalidMetricIsABadRequest(): void {
 		$this->stubParams(['metric' => 'avg', 'field' => 'bedrag']);
 		$this->report->method('totals')->willThrowException(new \InvalidArgumentException('avg cannot be combined'));
@@ -176,6 +183,23 @@ class CrossRegisterReportControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $this->controller()->aggregate()->getStatus());
 	}//end testASeriesWithoutARangeCoversTheLastTwelveBuckets()
 
+	public function testASeriesWithOnlyAFromKeepsTheGivenRange(): void {
+		$this->stubParams(['interval' => 'day', 'from' => ' 2026-03-01 ']);
+		$this->report->expects($this->once())->method('series')->willReturnCallback(
+			function (array $registerRefs, string $gap, array $range): array {
+				$this->assertSame([], $registerRefs);
+				$this->assertSame('day', $gap);
+				$this->assertSame(['from' => '2026-03-01', 'to' => ''], $range);
+				return ['labels' => [], 'series' => []];
+			}
+		);
+
+		$this->assertSame(
+			['labels' => [], 'series' => [], 'metric' => 'count', 'interval' => 'day'],
+			$this->controller()->aggregate()->getData()
+		);
+	}//end testASeriesWithOnlyAFromKeepsTheGivenRange()
+
 	public function testASeriesOfAnotherMetricOrAnUnknownIntervalIsRefused(): void {
 		$this->report->expects($this->never())->method('series');
 
@@ -188,6 +212,7 @@ class CrossRegisterReportControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $sum->getStatus());
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $fortnight->getStatus());
-		$this->assertStringContainsString('interval', $fortnight->getData()['error']);
+		$this->assertSame(['error' => 'a cross-register time series counts objects; use metric=count'], $sum->getData());
+		$this->assertSame(['error' => '`interval` must be one of: hour, day, week, month, quarter, year'], $fortnight->getData());
 	}//end testASeriesOfAnotherMetricOrAnUnknownIntervalIsRefused()
 }//end class

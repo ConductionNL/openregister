@@ -41,6 +41,7 @@ use ReflectionMethod;
  *
  * @spec openspec/specs/oas-validation/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(OasController::class)]
 #[CoversClass(NlGovConformanceService::class)]
 #[UsesClass(OasControllerServices::class)]
@@ -124,6 +125,18 @@ class OasControllerConformanceTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Register not found'], $response->getData());
+	}
+
+	public function testAGeneratorFailureIsAServerError(): void {
+		$oas = $this->createMock(OasServiceInterface::class);
+		$oas->method('createOas')->willThrowException(new \RuntimeException('Schema 12 has no properties'));
+		$probe = $this->createMock(NlGovResponseProbe::class);
+		$probe->expects($this->never())->method('probe');
+
+		$controller = $this->controller(oas: $oas, probe: $probe);
+
+		$this->assertSame(500, $controller->conformance(id: '7')->getStatus());
+		$this->assertSame(500, $controller->probe(id: '7')->getStatus());
 	}
 
 	public function testWithoutTheServiceTheReportIsUnavailable(): void {

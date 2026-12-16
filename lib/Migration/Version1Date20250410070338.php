@@ -44,6 +44,7 @@ class Version1Date20250410070338 extends SimpleMigrationStep {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -74,7 +75,8 @@ class Version1Date20250410070338 extends SimpleMigrationStep {
 				'text',
 				[
 					'notnull' => false,
-					'default' => '',
+					// No default: MySQL refuses a literal default on a TEXT column (#4311).
+					'default' => null,
 				]
 			);
 			$table->addColumn(

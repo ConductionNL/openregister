@@ -16,9 +16,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 final class SchemaArchivalVocabularyTest extends TestCase {
 	protected function setUp(): void {
@@ -35,10 +35,8 @@ final class SchemaArchivalVocabularyTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Helper: invoke the private validatedConfiguration() so we can
-	 * assert directly on the strip behaviour without spinning up the
-	 * full setConfiguration → Server::get path the codebase uses at
-	 * runtime.
+	 * Helper: set the configuration and run the Core check a schema write
+	 * runs, so we can assert directly on the strip behaviour.
 	 *
 	 * @param Schema $schema Schema instance.
 	 * @param array $rawInput Raw configuration array.
@@ -46,8 +44,9 @@ final class SchemaArchivalVocabularyTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function invokeValidateConfigurationArray(Schema $schema, array $rawInput): array {
-		$method = (new ReflectionClass($schema))->getMethod('validatedConfiguration');
-		return ($method->invoke($schema, $rawInput) ?? []);
+		$schema->setConfiguration($rawInput);
+
+		return (CheckedSchema::settled($schema)->getConfiguration() ?? []);
 	}//end invokeValidateConfigurationArray()
 
 	public function testArchivalAnnotationSurvivesConfigurationRoundTrip(): void {
@@ -116,6 +115,7 @@ final class SchemaArchivalVocabularyTest extends TestCase {
 	public function testHasArchivalAnnotationIsTrueWhenTheAnnotationIsDeclared(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-archival' => ['retention' => ['default' => 'P30D']]]);
+		CheckedSchema::settled($schema);
 
 		self::assertTrue($schema->hasArchivalAnnotation());
 	}//end testHasArchivalAnnotationIsTrueWhenTheAnnotationIsDeclared()
@@ -128,6 +128,7 @@ final class SchemaArchivalVocabularyTest extends TestCase {
 	public function testHasArchivalAnnotationIsFalseWithoutTheAnnotation(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status']]);
+		CheckedSchema::settled($schema);
 
 		self::assertFalse($schema->hasArchivalAnnotation());
 
@@ -143,6 +144,7 @@ final class SchemaArchivalVocabularyTest extends TestCase {
 	public function testHasArchivalAnnotationIsFalseForANonArrayValue(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-archival' => true]);
+		CheckedSchema::settled($schema);
 
 		self::assertFalse($schema->hasArchivalAnnotation());
 	}//end testHasArchivalAnnotationIsFalseForANonArrayValue()

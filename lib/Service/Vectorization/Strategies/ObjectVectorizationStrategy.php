@@ -67,6 +67,7 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function fetchEntities(array $options): array {
 		$views = $options['views'] ?? null;
 		$limit = $options['batch_size'] ?? 25;
@@ -106,7 +107,8 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 			// With the flag the view resolves exempt - a background job carries its
 			// own authorization exactly as a publication link does - and a view
 			// that cannot be applied fails the run rather than silently widening it.
-			options: new SearchOptions(views: $views, viewScopeRequired: true)
+			// No views (null) means every object, so the guard binds only when views are named.
+			options: new SearchOptions(views: $views, viewScopeRequired: empty($views) === false)
 		);
 	}//end searchViewObjects()
 
@@ -175,6 +177,7 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function extractVectorizationItems($entity): array {
 		// Get object data.
 		$objectData = $this->objectDataOf(entity: $entity);
@@ -225,6 +228,7 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function prepareVectorMetadata($entity, array $item): array {
 		$objectData = $this->objectDataOf(entity: $entity);
 		$objectId = $this->objectIdOf(objectData: $objectData);
@@ -250,12 +254,11 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 * @return mixed The object data.
 	 */
 	private function objectDataOf($entity): mixed {
-		$objectData = $entity->jsonSerialize();
 		if (is_array($entity) === true) {
-			$objectData = $entity;
+			return $entity;
 		}
 
-		return $objectData;
+		return $entity->jsonSerialize();
 	}//end objectDataOf()
 
 	/**
@@ -441,6 +444,7 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function getEntityIdentifier($entity) {
 		return $this->objectIdOf(objectData: $this->objectDataOf(entity: $entity));
 	}//end getEntityIdentifier()

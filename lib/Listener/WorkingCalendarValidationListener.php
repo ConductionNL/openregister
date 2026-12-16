@@ -92,6 +92,7 @@ class WorkingCalendarValidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 	 */
+	#[\Override]
 	protected function validate(ObjectCreatingEvent | ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		try {
 			if ($this->guard->isWorkingCalendar(object: $object) === true) {

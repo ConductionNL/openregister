@@ -51,6 +51,7 @@ final class PrivateViewCreator implements PrivateViewCreatorInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
+	#[\Override]
 	public function createPrivateView(string $name, string $description, array $query, string $owner): int {
 		$view = $this->views->create(
 			edit: new ViewEdit(

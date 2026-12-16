@@ -17,6 +17,19 @@ import { getWidgetTypeEntry, loadLazyComponent } from '@conduction/nextcloud-vue
 import { dashboardWidgets } from './dashboardWidgets.js'
 
 /**
+ * The widget's type when its renderer still has to be asked for: not a slot
+ * (`custom`) widget, not a type already started, not a widget without a type.
+ *
+ * @param {object} widget A widget definition
+ * @param {Array<string>} started The types already asked for
+ * @return {string|null} The type, or null when there is nothing to load
+ */
+function preloadableType(widget, started) {
+	const type = widget && widget.type
+	return !type || type === 'custom' || started.includes(type) ? null : type
+}
+
+/**
  * Start loading the registry renderer of every library-typed widget the
  * Dashboard shows. Slot (`custom`) widgets live in the view chunk itself and
  * an unknown type has nothing to load. Loading is fire-and-forget: the
@@ -29,17 +42,27 @@ import { dashboardWidgets } from './dashboardWidgets.js'
 export function preloadDashboardWidgets(widgets = dashboardWidgets()) {
 	const started = []
 	for (const widget of widgets) {
-		const type = widget && widget.type
-		if (!type || type === 'custom' || started.includes(type)) {
+		const type = preloadableType(widget, started)
+		if (type === null) {
 			continue
 		}
-		const entry = getWidgetTypeEntry(type)
-		if (entry && entry.renderer) {
-			loadLazyComponent(entry.renderer)
+		const renderer = rendererOf(type)
+		if (renderer) {
+			loadLazyComponent(renderer)
 			started.push(type)
 		}
 	}
 	return started
+}
+
+/**
+ * The registry renderer of a widget type, if the registry knows one.
+ *
+ * @param {string} type The widget type.
+ * @return {unknown} The renderer (a lazy component), or null.
+ */
+function rendererOf(type) {
+	return getWidgetTypeEntry(type)?.renderer || null
 }
 
 /**

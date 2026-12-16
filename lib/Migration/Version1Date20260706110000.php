@@ -81,6 +81,7 @@ class Version1Date20260706110000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-searchable-property-index/tasks.md#1.1
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$platform = $this->connection->getDatabasePlatform();
 

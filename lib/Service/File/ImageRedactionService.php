@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use DateTime;
@@ -32,7 +33,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
 use Symfony\Component\Uid\Uuid;
@@ -73,11 +74,12 @@ class ImageRedactionService {
 	 * @param GdprEntityMapperInterface     $entities  The entities.
 	 * @param ImageRegionDetectorRegistry $detectors The registered detectors.
 	 * @param OcrWordLocator              $locator   Finds values among OCR words.
-	 * @param ImageBurner                 $burner    Burns regions into pixels.
+	 * @param ImageBurnerInterface        $burner    Burns regions into pixels.
 	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
 	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
 	 * @param PdfPageImagesInterface|null $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
+	 * @param PdfTextLayerWords|null      $textLayer Places a scanned PDF's text-layer words on its page image; none locates nothing without OCR words.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md
 	 *
@@ -89,11 +91,12 @@ class ImageRedactionService {
 		private readonly GdprEntityMapperInterface $entities,
 		private readonly ImageRegionDetectorRegistry $detectors,
 		private readonly OcrWordLocator $locator,
-		private readonly ImageBurner $burner,
+		private readonly ImageBurnerInterface $burner,
 		private readonly ?AnonymisationLogMapper $runs = null,
 		private readonly ?OfficeMediaBurner $media = null,
 		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
 		private readonly ?PdfPageImagesInterface $pdfImages = null,
+		private readonly ?PdfTextLayerWords $textLayer = null,
 	) {
 	}//end __construct()
 
@@ -109,35 +112,106 @@ class ImageRedactionService {
 	public function detectImage(File $file): ImageDetection {
 		$fileId = (int)$file->getId();
 		$ocr = $this->ocrWordsOf(fileId: $fileId);
-		$words = $ocr['words'];
 		$mimeType = (string)$file->getMimeType();
 		$pages = $this->pagesOf(file: $file, mimeType: $mimeType);
-		if ($ocr['chunkId'] === null || $words === []) {
-			// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
-			if ($ocr['anchorChunkId'] === null || $mimeType !== PdfPageImagesInterface::MIME_TYPE || ($pages['images'] ?? []) === []) {
-				return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
-			}
-
-			$ocr['chunkId'] = $ocr['anchorChunkId'];
+		$chunkId = $this->detectionChunkId(ocr: $ocr, pages: $pages);
+		if ($chunkId === null) {
+			return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
 		}
 
-		$regions = $this->textRegions(fileId: $fileId, words: $words);
+		$regions = $this->textRegions(fileId: $fileId, words: $ocr['words']);
+		$target  = ['fileId' => $fileId, 'chunkId' => $chunkId, 'sourceOrganisation' => $ocr['organisation']];
+		$found   = $this->runDetectors(pages: $pages, target: $target);
+		$detection = new ImageDetection(detected: true, regions: array_merge($regions, $found['regions']), detectors: $found['statuses']);
+
+		return $this->recordRun(file: $file, detection: $detection);
+	}//end detectImage()
+
+	/**
+	 * Run every registered detector over the pages and store what each finds.
+	 *
+	 * @param array<string, mixed>                                                     $pages  The rendered pages.
+	 * @param array{fileId: int, chunkId: int, sourceOrganisation: string|null} $target Where a found region is stored.
+	 *
+	 * @return array{regions: list<ImageRegion>, statuses: array<string, array<string, mixed>>} The stored regions and each detector's status.
+	 */
+	private function runDetectors(array $pages, array $target): array {
+		$regions  = [];
 		$statuses = [];
 		foreach ($this->detectors->all() as $name => $detector) {
 			$run = $this->runDetector(detector: $detector, pages: $pages);
-			$statuses[$name] = ['status' => $run['status'], 'reason' => $run['reason']];
+			$statuses[$name] = $this->detectorStatus(run: $run);
 			foreach ($run['regions'] as $region) {
-				$regions[] = $this->storeDetectorRegion(
-					region: $region,
-					fileId: $fileId,
-					chunkId: $ocr['chunkId'],
-					organisation: $this->entityOrganisation?->forSource(sourceOrganisation: $ocr['organisation']) ?? $ocr['organisation']
-				);
+				$regions[] = $this->storeDetectorRegion(region: $region, target: $target);
 			}
 		}
 
-		return $this->recordRun(file: $file, detection: new ImageDetection(detected: true, regions: $regions, detectors: $statuses));
-	}//end detectImage()
+		return ['regions' => $regions, 'statuses' => $statuses];
+	}//end runDetectors()
+
+	/**
+	 * The chunk a detection is stored on: the OCR chunk when it holds words, else, for a
+	 * born-digital PDF with page images, the file's anchor chunk; null when neither applies.
+	 *
+	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr   The file's OCR words,
+	 *                                                                                                         from ocrWordsOf().
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages The images, from pagesOf().
+	 *
+	 * @return int|null
+	 */
+	private function detectionChunkId(array $ocr, array $pages): ?int {
+		if ($ocr['chunkId'] !== null && $ocr['words'] !== []) {
+			return $ocr['chunkId'];
+		}
+
+		return $this->pageImagesChunkId(anchorChunkId: $ocr['anchorChunkId'], pages: $pages);
+	}//end detectionChunkId()
+
+	/**
+	 * The anchor chunk of a born-digital PDF whose page images the detectors can look at; null otherwise.
+	 *
+	 * Only a PDF has `images`: pagesOf() reads page images for the PDF MIME type alone.
+	 *
+	 * @param int|null                                                                 $anchorChunkId The file's anchor chunk.
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages         The images, from pagesOf().
+	 *
+	 * @return int|null
+	 */
+	private function pageImagesChunkId(?int $anchorChunkId, array $pages): ?int {
+		// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
+		if (($pages['images'] ?? []) === []) {
+			return null;
+		}
+
+		return $anchorChunkId;
+	}//end pageImagesChunkId()
+
+	/**
+	 * The status a detector run reports: its status and reason, and its classes when it said them.
+	 *
+	 * @param array{status: string, reason: ?string, regions: list<ImageRegion>, classes: list<string>|null} $run The run, from runDetector().
+	 *
+	 * @return array{status: string, reason: ?string, classes?: list<string>}
+	 */
+	private function detectorStatus(array $run): array {
+		$status = ['status' => $run['status'], 'reason' => $run['reason']];
+		if ($run['classes'] !== null) {
+			$status['classes'] = $run['classes'];
+		}
+
+		return $status;
+	}//end detectorStatus()
+
+	/**
+	 * The organisation a detector's new entity belongs to: the resolver's answer, else the chunks' own.
+	 *
+	 * @param string|null $sourceOrganisation The organisation of the file's chunks.
+	 *
+	 * @return string|null
+	 */
+	private function regionOrganisation(?string $sourceOrganisation): ?string {
+		return $this->entityOrganisation?->forSource(sourceOrganisation: $sourceOrganisation) ?? $sourceOrganisation;
+	}//end regionOrganisation()
 
 	/**
 	 * Whether detection hands a PDF's page images to the detectors.
@@ -160,20 +234,32 @@ class ImageRedactionService {
 	 * A finding stored after the OCR words (a detection, or a finding an officer
 	 * added by hand) has no box until it is located, and a scan or image is only
 	 * redacted through boxes. So the anonymise path locates the findings right
-	 * before it reads the decided regions. A file without OCR words has no
-	 * place to locate anything, so it is left as it is. No detector runs and no
-	 * detection run is recorded.
+	 * before it reads the decided regions. A PDF without stored OCR words is
+	 * located on the text layer of its scanned pages (a page that is one image
+	 * drawn over the whole page), so a scan whose OCR layer was read as text is
+	 * burned too. A file with neither has no place to locate anything, so it is
+	 * left as it is. No detector runs and no detection run is recorded.
 	 *
 	 * @param File $file The scan or image.
 	 *
 	 * @return int The number of findings that got a page and box.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-scans-ocr-text-layer-places-its-findings-on-the-page-image-req-ais-006
 	 */
 	public function locateTextFindings(File $file): int {
 		$fileId = (int)$file->getId();
+		$words = $this->ocrWordsOf(fileId: $fileId)['words'];
+		if ($words === [] && $this->textLayer !== null && (string)$file->getMimeType() === PdfPageImagesInterface::MIME_TYPE) {
+			// A scan with an OCR text layer was read as text, so no OCR words were stored; its text layer places the words.
+			$words = $this->textLayer->words(bytes: (string)$file->getContent());
+		}
 
-		return count($this->textRegions(fileId: $fileId, words: $this->ocrWordsOf(fileId: $fileId)['words']));
+		if ($words === []) {
+			return 0;
+		}
+
+		return count($this->textRegions(fileId: $fileId, words: $words));
 	}//end locateTextFindings()
 
 	/**
@@ -196,14 +282,23 @@ class ImageRedactionService {
 			return $detection;
 		}
 
-		$outcome = $detection->toArray();
-		$step = [
-			'outcome' => 'ran',
-			'objectDetection' => $outcome['objectDetection'],
-			'objectDetectionReason' => $outcome['objectDetectionReason'],
-			'detectors' => $outcome['detectors'],
-			'regions' => count($outcome['regions']),
-		];
+		$run = $this->detectionLog(file: $file, detection: $detection);
+		$run->setSteps((string)json_encode(['image-detection' => $this->detectionStep(detection: $detection)]));
+		$run->setCreated(new DateTime());
+		$this->runs->insert(entity: $run);
+
+		return $detection;
+	}//end recordRun()
+
+	/**
+	 * The log row of a detection run: a success, or a failure with the reason when the file was not detected.
+	 *
+	 * @param File           $file      The file that was detected.
+	 * @param ImageDetection $detection The outcome.
+	 *
+	 * @return AnonymisationLog The row, without steps or creation time yet.
+	 */
+	private function detectionLog(File $file, ImageDetection $detection): AnonymisationLog {
 		$run = new AnonymisationLog();
 		$run->setFileId((int)$file->getId());
 		$run->setMimeType((string)$file->getMimeType());
@@ -211,17 +306,37 @@ class ImageRedactionService {
 		$run->setStatus(AnonymisationLog::STATUS_SUCCESS);
 		$run->setReplacements(0);
 		if ($detection->detected === false) {
-			$step['outcome'] = 'skipped';
 			$run->setStatus(AnonymisationLog::STATUS_FAILURE);
 			$run->setReason($detection->reason);
 		}
 
-		$run->setSteps((string)json_encode(['image-detection' => $step]));
-		$run->setCreated(new DateTime());
-		$this->runs->insert(entity: $run);
+		return $run;
+	}//end detectionLog()
 
-		return $detection;
-	}//end recordRun()
+	/**
+	 * The `image-detection` step of a detection run: `skipped` when the file was not detected.
+	 *
+	 * @param ImageDetection $detection The outcome.
+	 *
+	 * @return array<string, mixed> The step.
+	 */
+	private function detectionStep(ImageDetection $detection): array {
+		$outcome = $detection->toArray();
+
+		$step    = [
+			'outcome' => 'ran',
+			'objectDetection' => $outcome['objectDetection'],
+			'objectDetectionReason' => $outcome['objectDetectionReason'],
+			'detectors' => $outcome['detectors'],
+			'checkedClasses' => $outcome['checkedClasses'],
+			'regions' => count($outcome['regions']),
+		];
+		if ($detection->detected === false) {
+			$step['outcome'] = 'skipped';
+		}
+
+		return $step;
+	}//end detectionStep()
 
 	/**
 	 * The file's decided regions: every relation with a box not marked skipAnonymization.
@@ -240,18 +355,30 @@ class ImageRedactionService {
 				continue;
 			}
 
-			$regions[] = new ImageRegion(
-				page: $relation->getPage(),
-				box: OcrWords::box(value: $box, label: 'relation.box'),
-				entityType: $this->entityTypeOf(relation: $relation),
-				confidence: (float)$relation->getConfidence(),
-				source: (string)$relation->getDetectionMethod(),
-				relationId: $relation->getId()
-			);
+			$regions[] = $this->decidedRegion(relation: $relation, box: $box);
 		}
 
 		return $regions;
 	}//end decidedRegions()
+
+	/**
+	 * The region a stored relation with a box decides.
+	 *
+	 * @param EntityRelation       $relation The relation.
+	 * @param array<string, mixed> $box      Its box.
+	 *
+	 * @return ImageRegion The region.
+	 */
+	private function decidedRegion(EntityRelation $relation, array $box): ImageRegion {
+		return new ImageRegion(
+			page: $relation->getPage(),
+			box: OcrWords::box(value: $box, label: 'relation.box'),
+			entityType: $this->entityTypeOf(relation: $relation),
+			confidence: (float)$relation->getConfidence(),
+			source: (string)$relation->getDetectionMethod(),
+			relationId: $relation->getId()
+		);
+	}//end decidedRegion()
 
 	/**
 	 * Burn the regions into the pixels and write the `_anonymized` sibling.
@@ -308,10 +435,17 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnOfficeMedia(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		$media = ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
-
-		return $media->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+		return $this->mediaBurner()->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
 	}//end burnOfficeMedia()
+
+	/**
+	 * The media burner: the injected one, else the default over this service's image burner.
+	 *
+	 * @return OfficeMediaBurner
+	 */
+	private function mediaBurner(): OfficeMediaBurner {
+		return ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
+	}//end mediaBurner()
 
 	/**
 	 * Whether a type is a document whose embedded images this seam burns: DOCX, ODT or PDF.
@@ -323,7 +457,7 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnsEmbeddedImages(string $mimeType): bool {
-		return OfficeMediaBurner::handles(mimeType: $mimeType) === true || $mimeType === ImageBurner::PDF_TYPE;
+		return $this->mediaBurner()->handles(mimeType: $mimeType) === true || $mimeType === ImageBurnerInterface::PDF_TYPE;
 	}//end burnsEmbeddedImages()
 
 	/**
@@ -346,11 +480,11 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		if ($mimeType === ImageBurner::PDF_TYPE) {
+		if ($mimeType === ImageBurnerInterface::PDF_TYPE) {
 			return $this->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
 		}
 
-		if (OfficeMediaBurner::handles(mimeType: $mimeType) === false) {
+		if ($this->mediaBurner()->handles(mimeType: $mimeType) === false) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s files hold no images this seam burns.', $mimeType));
 		}
 
@@ -398,34 +532,40 @@ class ImageRedactionService {
 		$regions = [];
 		foreach ($this->relations->findEntitiesForFile($fileId) as $row) {
 			$value = (string)($row['entity_value'] ?? '');
-			if (isset($places[$value]) === false) {
-				$places[$value] = $this->locator->locate(value: $value, words: $words);
-			}
-
+			$places[$value] ??= $this->locator->locate(value: $value, words: $words);
 			$nth = ($seen[$value] ?? 0);
 			$seen[$value] = ($nth + 1);
-			if (isset($places[$value][$nth]) === false) {
-				continue;
+			if (isset($places[$value][$nth]) === true) {
+				$regions[] = $this->placeTextRelation(row: $row, place: $places[$value][$nth]);
 			}
-
-			$place = $places[$value][$nth];
-			$relation = $this->relations->find((int)$row['relation_id']);
-			$relation->setPage($place['page']);
-			$relation->setBox($place['box']);
-			$this->relations->update($relation);
-
-			$regions[] = new ImageRegion(
-				page: $place['page'],
-				box: $place['box'],
-				entityType: (string)($row['entity_type'] ?? ''),
-				confidence: (float)($row['confidence'] ?? 0.0),
-				source: ImageRegion::SOURCE_OCR,
-				relationId: (int)$row['relation_id']
-			);
-		}//end foreach
+		}
 
 		return $regions;
 	}//end textRegions()
+
+	/**
+	 * Store page and box on a text entity's relation and return its region.
+	 *
+	 * @param array<string, mixed>                                                      $row   The relation row.
+	 * @param array{page: int|null, box: array{x: float, y: float, w: float, h: float}} $place Where its value appears.
+	 *
+	 * @return ImageRegion The located region.
+	 */
+	private function placeTextRelation(array $row, array $place): ImageRegion {
+		$relation = $this->relations->find((int)$row['relation_id']);
+		$relation->setPage($place['page']);
+		$relation->setBox($place['box']);
+		$this->relations->update($relation);
+
+		return new ImageRegion(
+			page: $place['page'],
+			box: $place['box'],
+			entityType: (string)($row['entity_type'] ?? ''),
+			confidence: (float)($row['confidence'] ?? 0.0),
+			source: ImageRegion::SOURCE_OCR,
+			relationId: (int)$row['relation_id']
+		);
+	}//end placeTextRelation()
 
 	/**
 	 * The images a detector looks at: a standalone image as itself, a PDF's page images by page.
@@ -444,8 +584,20 @@ class ImageRedactionService {
 			return ['reason' => sprintf('page images of %s files are not handed to detectors yet', $mimeType)];
 		}
 
+		return $this->pdfPagesOf(file: $file, pdfImages: $this->pdfImages);
+	}//end pagesOf()
+
+	/**
+	 * The page images of a PDF, by page, or why there are none.
+	 *
+	 * @param File                   $file      The PDF.
+	 * @param PdfPageImagesInterface $pdfImages Reads its page images.
+	 *
+	 * @return array{images?: array<int, string>, reason?: string}
+	 */
+	private function pdfPagesOf(File $file, PdfPageImagesInterface $pdfImages): array {
 		try {
-			$pages = $this->pdfImages->pageImages(bytes: (string)$file->getContent(), fileName: (string)$file->getName());
+			$pages = $pdfImages->pageImages(bytes: (string)$file->getContent(), fileName: (string)$file->getName());
 		} catch (Throwable $e) {
 			return ['reason' => $e->getMessage()];
 		}
@@ -455,7 +607,28 @@ class ImageRedactionService {
 		}
 
 		return ['images' => $pages['images']];
-	}//end pagesOf()
+	}//end pdfPagesOf()
+
+	/**
+	 * The classes every page's detector looked for so far: the first page's, then their intersection.
+	 * A page whose detector reports no classes leaves them as they were.
+	 *
+	 * @param array<string>|null $known   The classes so far, or null before the first page.
+	 * @param array<string>|null $offered The classes this page's detector reports, or null.
+	 *
+	 * @return array<string>|null
+	 */
+	private function sharedClasses(?array $known, ?array $offered): ?array {
+		if ($offered === null) {
+			return $known;
+		}
+
+		if ($known === null) {
+			return $offered;
+		}
+
+		return array_values(array_intersect($known, $offered));
+	}//end sharedClasses()
 
 	/**
 	 * Run one detector over the file's images.
@@ -467,78 +640,180 @@ class ImageRedactionService {
 	 * @param IImageRegionDetector                                                $detector The detector.
 	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages    The images, from pagesOf().
 	 *
-	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>} The run.
+	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>, classes: list<string>|null} The run.
+	 *   `classes`: checked on every page; null when unsaid.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	private function runDetector(IImageRegionDetector $detector, array $pages): array {
 		if ($detector->isInstalled() === false) {
-			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => [], 'classes' => null];
 		}
 
-		$images = ($pages['images'] ?? []);
-		if (isset($pages['standalone']) === true) {
-			$images = [0 => $pages['standalone']];
-		}
-
+		$images = $this->detectableImages(pages: $pages);
 		if ($images === []) {
-			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => [], 'classes' => null];
 		}
 
-		$regions = [];
 		try {
-			foreach ($images as $page => $bytes) {
-				$onPage = null;
-				if ($page > 0) {
-					$onPage = $page;
-				}
-
-				$answer = $detector->detect(imageBytes: $bytes, page: $onPage);
-				$source = $answer['detector']['name'] . ' ' . $answer['detector']['version'];
-				foreach ($answer['regions'] as $region) {
-					$found = ImageRegion::fromDetector(region: $region, source: $source);
-					if ($onPage !== null) {
-						$found = new ImageRegion(
-							page: $onPage,
-							box: $found->box,
-							entityType: $found->entityType,
-							confidence: $found->confidence,
-							source: $found->source
-						);
-					}
-
-					$regions[] = $found;
-				}
-			}
+			$found = $this->detectPages(detector: $detector, images: $images);
 		} catch (Throwable $e) {
-			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => []];
+			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => [], 'classes' => null];
 		}
 
-		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $regions];
+		return ['status' => ImageDetection::DETECTOR_RAN, 'reason' => null, 'regions' => $found['regions'], 'classes' => $found['classes']];
 	}//end runDetector()
+
+	/**
+	 * Hand every image to a detector and gather its regions and the classes it checked on every page.
+	 *
+	 * @param IImageRegionDetector $detector The detector.
+	 * @param array<int, string>   $images   Image bytes by page (0: a standalone image).
+	 *
+	 * @return array{regions: list<ImageRegion>, classes: list<string>|null} `classes`: null as soon as one page does not say.
+	 *
+	 * @throws Throwable When the detector fails on a page.
+	 */
+	private function detectPages(IImageRegionDetector $detector, array $images): array {
+		$regions = [];
+		$offers  = [];
+		foreach ($images as $page => $bytes) {
+			$onPage   = $this->pageNumber(page: $page);
+			$answer   = $detector->detect(imageBytes: $bytes, page: $onPage);
+			$offers[] = ($answer['detector']['classes'] ?? null);
+			array_push($regions, ...$this->answerRegions(answer: $answer, onPage: $onPage));
+		}
+
+		return ['regions' => $regions, 'classes' => $this->checkedClasses(offers: $offers)];
+	}//end detectPages()
+
+	/**
+	 * Classes checked on every page: the intersection; unknown as soon as one page does not say.
+	 *
+	 * @param list<list<string>|null> $offers The classes each page's answer offered, null when it did not say.
+	 *
+	 * @return list<string>|null The classes, or null when unknown.
+	 */
+	private function checkedClasses(array $offers): ?array {
+		$classes = null;
+		foreach ($offers as $offered) {
+			if ($offered === null) {
+				return null;
+			}
+
+			$classes = $this->sharedClasses(known: $classes, offered: $offered);
+		}
+
+		return $classes;
+	}//end checkedClasses()
+
+	/**
+	 * The page a detector is told about: a PDF page's number, none for a standalone image (0).
+	 *
+	 * @param int $page The image's key.
+	 *
+	 * @return int|null
+	 */
+	private function pageNumber(int $page): ?int {
+		if ($page > 0) {
+			return $page;
+		}
+
+		return null;
+	}//end pageNumber()
+
+	/**
+	 * The images a detector reads: the standalone image, else the pages' images.
+	 *
+	 * @param array<string, mixed> $pages The rendered pages.
+	 *
+	 * @return array<int, string> Image bytes by page.
+	 */
+	private function detectableImages(array $pages): array {
+		if (isset($pages['standalone']) === true) {
+			return [0 => $pages['standalone']];
+		}
+
+		return ($pages['images'] ?? []);
+	}//end detectableImages()
+
+	/**
+	 * The regions of one detector answer, placed on its page when it has one.
+	 *
+	 * @param array<string, mixed> $answer The detector's answer.
+	 * @param int|null             $onPage The page, null for a standalone image.
+	 *
+	 * @return list<ImageRegion> The regions.
+	 */
+	private function answerRegions(array $answer, ?int $onPage): array {
+		$source = $answer['detector']['name'].' '.$answer['detector']['version'];
+		$found  = [];
+		foreach ($answer['regions'] as $region) {
+			$found[] = $this->onPage(region: ImageRegion::fromDetector(region: $region, source: $source), page: $onPage);
+		}
+
+		return $found;
+	}//end answerRegions()
+
+	/**
+	 * A detector region placed on a page; unchanged for a standalone image.
+	 *
+	 * @param ImageRegion $region The region.
+	 * @param int|null    $page   The page, null for a standalone image.
+	 *
+	 * @return ImageRegion The region on its page.
+	 */
+	private function onPage(ImageRegion $region, ?int $page): ImageRegion {
+		if ($page === null) {
+			return $region;
+		}
+
+		return new ImageRegion(
+			page: $page,
+			box: $region->box,
+			entityType: $region->entityType,
+			confidence: $region->confidence,
+			source: $region->source
+		);
+	}//end onPage()
 
 	/**
 	 * Store a detector's region as an EntityRelation, once per file.
 	 *
-	 * @param ImageRegion $region  The region.
-	 * @param int         $fileId  The file.
-	 * @param int         $chunkId The file's metadata chunk, which holds its OCR words.
-	 * @param string|null $organisation The organisation of the file's chunks; the entity belongs to it.
+	 * The entity belongs to the organisation the file's chunks resolve to.
+	 *
+	 * @param ImageRegion                                                       $region The region.
+	 * @param array{fileId: int, chunkId: int, sourceOrganisation: string|null} $target The file, its OCR chunk and its chunks' organisation.
 	 *
 	 * @return ImageRegion The region with its relation.
 	 */
-	private function storeDetectorRegion(ImageRegion $region, int $fileId, int $chunkId, ?string $organisation=null): ImageRegion {
-		$entity = $this->regionEntity(region: $region, organisation: $organisation);
+	private function storeDetectorRegion(ImageRegion $region, array $target): ImageRegion {
+		$organisation = $this->regionOrganisation(sourceOrganisation: $target['sourceOrganisation']);
+		$entity       = $this->regionEntity(region: $region, organisation: $organisation);
 		foreach ($this->relations->findByEntityId((int)$entity->getId()) as $existing) {
-			if ($existing->getFileId() === $fileId) {
+			if ($existing->getFileId() === $target['fileId']) {
 				return $region->withRelation(relationId: (int)$existing->getId());
 			}
 		}
 
-		$relation = new EntityRelation();
+		$relation = $this->regionRelation(region: $region);
 		$relation->setEntityId((int)$entity->getId());
-		$relation->setChunkId($chunkId);
-		$relation->setFileId($fileId);
+		$relation->setChunkId($target['chunkId']);
+		$relation->setFileId($target['fileId']);
+		$stored = $this->relations->insert($relation);
+
+		return $region->withRelation(relationId: (int)$stored->getId());
+	}//end storeDetectorRegion()
+
+	/**
+	 * A new relation carrying a detector region's place, confidence and source.
+	 *
+	 * @param ImageRegion $region The region.
+	 *
+	 * @return EntityRelation The relation, without entity, chunk or file yet.
+	 */
+	private function regionRelation(ImageRegion $region): EntityRelation {
+		$relation = new EntityRelation();
 		$relation->setPositionStart(0);
 		$relation->setPositionEnd(0);
 		$relation->setConfidence($region->confidence);
@@ -546,10 +821,9 @@ class ImageRedactionService {
 		$relation->setPage($region->page);
 		$relation->setBox($region->box);
 		$relation->setCreatedAt(new DateTime());
-		$stored = $this->relations->insert($relation);
 
-		return $region->withRelation(relationId: (int)$stored->getId());
-	}//end storeDetectorRegion()
+		return $relation;
+	}//end regionRelation()
 
 	/**
 	 * The entity a detector region stands for: its type at its place.
@@ -558,9 +832,49 @@ class ImageRedactionService {
 	 * @param string|null $organisation The organisation the file belongs to; looked up and stamped within it.
 	 *
 	 * @return GdprEntity The entity.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function regionEntity(ImageRegion $region, ?string $organisation=null): GdprEntity {
-		$value = sprintf(
+		$value    = $this->regionValue(region: $region);
+		$existing = $this->entities->findOneInOrganisation($value, $region->entityType, $organisation);
+		if ($existing !== null) {
+			return $existing;
+		}
+
+		return $this->insertRegionEntity(region: $region, organisation: $organisation);
+	}//end regionEntity()
+
+	/**
+	 * Store a new entity for a detector region, stamped with the organisation.
+	 *
+	 * @param ImageRegion $region       The region.
+	 * @param string|null $organisation The organisation the file belongs to.
+	 *
+	 * @return GdprEntity The stored entity.
+	 */
+	private function insertRegionEntity(ImageRegion $region, ?string $organisation): GdprEntity {
+		$entity = new GdprEntity();
+		$entity->setUuid((string)Uuid::v4());
+		$entity->setOrganisation($organisation);
+		$entity->setType($region->entityType);
+		$entity->setValue($this->regionValue(region: $region));
+		$entity->setCategory(EntityCategory::forType(type: $region->entityType));
+		$entity->setDetectedAt(new DateTime());
+		$entity->setUpdatedAt(new DateTime());
+
+		return $this->entities->insert($entity);
+	}//end insertRegionEntity()
+
+	/**
+	 * The value a detector region's entity is stored under: its type and place.
+	 *
+	 * @param ImageRegion $region The region.
+	 *
+	 * @return string The value.
+	 */
+	private function regionValue(ImageRegion $region): string {
+		return sprintf(
 			'%s region p%d %.4F,%.4F,%.4F,%.4F',
 			$region->entityType,
 			($region->page ?? 1),
@@ -569,22 +883,7 @@ class ImageRedactionService {
 			$region->box['w'],
 			$region->box['h']
 		);
-		$existing = $this->entities->findOneInOrganisation($value, $region->entityType, $organisation);
-		if ($existing !== null) {
-			return $existing;
-		}
-
-		$entity = new GdprEntity();
-		$entity->setUuid((string)Uuid::v4());
-		$entity->setOrganisation($organisation);
-		$entity->setType($region->entityType);
-		$entity->setValue($value);
-		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $region->entityType));
-		$entity->setDetectedAt(new DateTime());
-		$entity->setUpdatedAt(new DateTime());
-
-		return $this->entities->insert($entity);
-	}//end regionEntity()
+	}//end regionValue()
 
 	/**
 	 * The entity type of a stored relation.
@@ -621,26 +920,61 @@ class ImageRedactionService {
 				continue;
 			}
 
-			$words = ($chunk->getPositionReference()['ocrWords'] ?? null);
-			if (is_array($words) === false) {
-				$words = [];
-			}
-
-			return [
-				'chunkId' => (int)$chunk->getId(),
-				'anchorChunkId' => (int)$chunk->getId(),
-				'organisation' => $chunk->getOrganisation(),
-				'words' => OcrWords::normalise(words: $words),
-			];
+			return $this->metadataChunkWords(
+				chunk: ['chunkId' => (int)$chunk->getId(), 'organisation' => $chunk->getOrganisation()],
+				positionReference: $chunk->getPositionReference()
+			);
 		}
 
+		return $this->anchorWithoutWords(anchor: $anchor);
+	}//end ocrWordsOf()
+
+	/**
+	 * A file without an OCR metadata chunk: no words, anchored on its first chunk if it has one.
+	 *
+	 * @param array{chunkId: int, organisation: string|null}|null $anchor The file's first chunk.
+	 *
+	 * @return array{chunkId: null, anchorChunkId: int|null, organisation: string|null, words: array{}} The anchor.
+	 */
+	private function anchorWithoutWords(?array $anchor): array {
 		return [
 			'chunkId' => null,
 			'anchorChunkId' => ($anchor['chunkId'] ?? null),
 			'organisation' => ($anchor['organisation'] ?? null),
 			'words' => [],
 		];
-	}//end ocrWordsOf()
+	}//end anchorWithoutWords()
+
+	/**
+	 * The chunk id, organisation and OCR words of a file's metadata chunk.
+	 *
+	 * Takes the chunk's values, not the chunk: lib/Service does not name the Files entity class (H15).
+	 *
+	 * @param array{chunkId: int, organisation: string|null} $chunk             The metadata chunk's id (index -1) and
+	 *                                                                         organisation.
+	 * @param mixed                                          $positionReference The chunk's position reference, where the
+	 *                                                                         OCR words are kept.
+	 *
+	 * @return array{chunkId: int, anchorChunkId: int, organisation: string|null, words: list<array{text: string, page: int|null,
+	 *     box: array{x: float, y: float, w: float, h: float}}>} The chunk and words.
+	 */
+	private function metadataChunkWords(array $chunk, mixed $positionReference): array {
+		$words = null;
+		if (is_array($positionReference) === true) {
+			$words = ($positionReference['ocrWords'] ?? null);
+		}
+
+		if (is_array($words) === false) {
+			$words = [];
+		}
+
+		return [
+			'chunkId' => $chunk['chunkId'],
+			'anchorChunkId' => $chunk['chunkId'],
+			'organisation' => $chunk['organisation'],
+			'words' => OcrWords::normalise(words: $words),
+		];
+	}//end metadataChunkWords()
 
 	/**
 	 * `<name>_anonymized.<ext>`, the name the text path writes.

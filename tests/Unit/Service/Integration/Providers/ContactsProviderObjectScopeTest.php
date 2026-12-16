@@ -67,4 +67,11 @@ class ContactsProviderObjectScopeTest extends TestCase {
 		$this->expectExceptionCode(404);
 		$this->provider->delete(new ObjectRef(register: 'reg', schema: 'sch', id: 'abc-123'), '77');
 	}
+
+	public function testAContactListThatCannotBeReadIsEmpty(): void {
+		$this->contacts->expects($this->once())->method('getContactsForObject')->with('abc-123')
+			->willThrowException(new \RuntimeException('contacts app gone'));
+
+		$this->assertSame([], $this->provider->list(new ObjectRef(register: 'reg', schema: 'sch', id: 'abc-123')));
+	}
 }

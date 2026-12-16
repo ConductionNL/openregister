@@ -89,6 +89,7 @@ class TenantDeprovisionJob extends TimedJob {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-deprovisioned-organisations-must-transition-to-archived-with-data-retention
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$this->logger->info('[TenantDeprovisionJob] Starting deprovisioning check');
 

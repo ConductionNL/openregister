@@ -47,6 +47,12 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
  * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
+ * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
  */
 class FilePublishingHandlerGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;

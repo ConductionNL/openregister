@@ -135,5 +135,6 @@ interface ScheduledReportInterface extends JsonSerializable {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 }//end interface

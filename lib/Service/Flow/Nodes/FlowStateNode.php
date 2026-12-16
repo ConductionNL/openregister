@@ -64,6 +64,7 @@ use OCP\IURLGenerator;
  * @link https://OpenRegister.app
  */
 class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy, IFlowNodeConfigForm {
+	use FormFieldsTrait;
 
 	/**
 	 * Read one key into the item.
@@ -161,6 +162,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.flow-state';
 	}//end getId()
@@ -170,6 +172,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Flow state');
 	}//end getDisplayName()
@@ -179,6 +182,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Remember something between runs of this flow — a counter, a cursor, or a table of slots.');
 	}//end getDescription()
@@ -188,6 +192,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/history.svg');
 	}//end getIcon()
@@ -204,6 +209,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return self::CONFIG_KEYS;
 
@@ -221,74 +227,88 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'operation',
-				'label' => $this->l10n->t('Operation'),
-				'type' => 'text',
-				'help' => $this->l10n->t('One of: get, set, forget, claim, release. Which other fields apply depends on it.'),
-				'required' => true,
-			],
-			[
-				'key' => 'key',
-				'label' => $this->l10n->t('State key'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The name the value is kept under. Needed for get, set and forget.'),
-			],
-			[
-				'key' => 'as',
-				'label' => $this->l10n->t('Read into field'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'get only: the item field the value lands in. Defaults to the state key. The value used when the key '
-						. 'is unset ("default") is edited in the JSON pane.'
-				),
-			],
-			[
-				'key' => 'from',
-				'label' => $this->l10n->t('Store the item field'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'set only: the item field whose value is stored. Leave empty to store the fixed "value", which is '
-						. 'edited in the JSON pane.'
-				),
-			],
-			[
-				'key' => 'slots',
-				'label' => $this->l10n->t('Slot table'),
-				'type' => 'text',
-				'help' => $this->l10n->t('claim and release: the state key of the table of slots.'),
-			],
-			[
-				'key' => 'capacity',
-				'label' => $this->l10n->t('Capacity'),
-				'type' => 'number',
-				'help' => $this->l10n->t('claim only: how many slots the table has. At least one.'),
-			],
-			[
-				'key' => 'leaseSeconds',
-				'label' => $this->l10n->t('Lease in seconds'),
-				'type' => 'number',
-				'help' => $this->l10n->t('claim only: after how long a held slot counts as free again. Zero or empty keeps it until it is released.'),
-			],
-			[
-				'key' => 'holder',
-				'label' => $this->l10n->t('Holder field'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'claim and release: the item field that names who holds the slot. Defaults to "holder". Extra fields '
-						. 'to keep on the slot ("record") are edited in the JSON pane.'
-				),
-			],
-			[
-				'key' => 'slot',
-				'label' => $this->l10n->t('Slot field'),
-				'type' => 'text',
-				'help' => $this->l10n->t('release only: the item field that names the slot to give back. Defaults to "slot".'),
-			],
-		];
+		return array_merge($this->keyFields(), $this->valueFields(), $this->claimFields(), $this->holderFields());
 	}//end configForm()
+
+	/**
+	 * The operation and the state key that get, set and forget read or write.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function keyFields(): array {
+		return [
+			$this->requiredField(field: new NodeFormField(key: 'operation', label: $this->l10n->t('Operation'), type: 'text', help: $this->l10n->t(
+				'One of: get, set, forget, claim, release. Which other fields apply depends on it.'
+			))),
+			$this->field(field: new NodeFormField(key: 'key', label: $this->l10n->t('State key'), type: 'text', help: $this->l10n->t(
+				'The name the value is kept under. Needed for get, set and forget.'
+			))),
+		];
+	}//end keyFields()
+
+	/**
+	 * Where get puts the value it reads and where set takes the value it stores.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function valueFields(): array {
+		return [
+			$this->field(field: new NodeFormField(key: 'as', label: $this->l10n->t('Read into field'), type: 'text', help: $this->l10n->t(
+				'get only: the item field the value lands in. Defaults to the state key. The value used when the key '
+					. 'is unset ("default") is edited in the JSON pane.'
+			))),
+			$this->field(field: new NodeFormField(key: 'from', label: $this->l10n->t('Store the item field'), type: 'text', help: $this->l10n->t(
+				'set only: the item field whose value is stored. Leave empty to store the fixed "value", which is '
+					. 'edited in the JSON pane.'
+			))),
+		];
+	}//end valueFields()
+
+	/**
+	 * The slot table claim and release work on, with its capacity and lease.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function claimFields(): array {
+		return [
+			$this->field(field: new NodeFormField(key: 'slots', label: $this->l10n->t('Slot table'), type: 'text', help: $this->l10n->t(
+				'claim and release: the state key of the table of slots.'
+			))),
+			$this->field(field: new NodeFormField(key: 'capacity', label: $this->l10n->t('Capacity'), type: 'number', help: $this->l10n->t(
+				'claim only: how many slots the table has. At least one.'
+			))),
+			$this->field(field: new NodeFormField(key: 'leaseSeconds', label: $this->l10n->t('Lease in seconds'), type: 'number', help: $this->l10n->t(
+				'claim only: after how long a held slot counts as free again. Zero or empty keeps it until it is released.'
+			))),
+		];
+	}//end claimFields()
+
+	/**
+	 * The item fields that name who holds a slot and which slot release gives back.
+	 *
+	 * @return array<int, array<string, mixed>> The field descriptions.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
+	 */
+	private function holderFields(): array {
+		return [
+			$this->field(field: new NodeFormField(key: 'holder', label: $this->l10n->t('Holder field'), type: 'text', help: $this->l10n->t(
+				'claim and release: the item field that names who holds the slot. Defaults to "holder". Extra fields '
+					. 'to keep on the slot ("record") are edited in the JSON pane.'
+			))),
+			$this->field(field: new NodeFormField(key: 'slot', label: $this->l10n->t('Slot field'), type: 'text', help: $this->l10n->t(
+				'release only: the item field that names the slot to give back. Defaults to "slot".'
+			))),
+		];
+	}//end holderFields()
 
 	/**
 	 * Validate the authored configuration.
@@ -299,6 +319,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @throws InvalidArgumentException When the configuration cannot run.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$operation = (string)($config['operation'] ?? '');
 		$this->validateOperation(operation: $operation);
@@ -493,6 +514,7 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

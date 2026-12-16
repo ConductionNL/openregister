@@ -65,6 +65,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
+	#[\Override]
 	public function routeId(IRequest $request, int $dispatchedId): int {
 		$routeId = (string)($this->routeParams(request: $request)['id'] ?? '');
 		if (ctype_digit($routeId) === true) {
@@ -98,6 +99,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
+	#[\Override]
 	public function definition(IRequest $request): array {
 		$params = $request->getParams();
 		if (is_array($params['definition'] ?? null) === true) {
@@ -166,17 +168,40 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
+	#[\Override]
 	public function expectedUpdatedAt(IRequest $request): ?DateTimeImmutable {
 		$params = $request->getParams();
-		if (is_array($params['definition'] ?? null) === false
-			|| array_key_exists('expectedUpdatedAt', $params) === false
-			|| $params['expectedUpdatedAt'] === null
-		) {
+		if (self::namesVersion(params: $params) === false) {
 			return null;
 		}
 
-		$expected = $params['expectedUpdatedAt'];
-		$parsed   = false;
+		return $this->parsedVersion(expected: $params['expectedUpdatedAt']);
+	}//end expectedUpdatedAt()
+
+	/**
+	 * Whether an update request names the version it was based on: an envelope with a non-null `expectedUpdatedAt`.
+	 *
+	 * @param array<mixed> $params The request parameters.
+	 *
+	 * @return bool
+	 */
+	private static function namesVersion(array $params): bool {
+		return is_array($params['definition'] ?? null) === true
+			&& array_key_exists('expectedUpdatedAt', $params) === true
+			&& $params['expectedUpdatedAt'] !== null;
+	}//end namesVersion()
+
+	/**
+	 * The named version as a date-time, in the format the API answers `updatedAt`.
+	 *
+	 * @param mixed $expected The `expectedUpdatedAt` as sent.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @throws MigrationPackRequestException When it is not such a date-time.
+	 */
+	private function parsedVersion(mixed $expected): DateTimeImmutable {
+		$parsed = false;
 		if (is_string($expected) === true) {
 			$parsed = DateTimeImmutable::createFromFormat(DATE_ATOM, $expected);
 		}
@@ -189,7 +214,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 		}
 
 		return $parsed;
-	}//end expectedUpdatedAt()
+	}//end parsedVersion()
 
 	/**
 	 * Read the pack document from the uploaded `file` of an import request.
@@ -202,6 +227,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#migration-packs-must-be-manageable-via-admin-gated-rest-crud-with-json-file-importexport
 	 */
+	#[\Override]
 	public function uploadedDefinition(IRequest $request): array {
 		$uploadedFile = $request->getUploadedFile('file');
 		if (is_array($uploadedFile) === false || empty($uploadedFile['tmp_name']) === true) {
@@ -241,6 +267,7 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
+	#[\Override]
 	public function previewInput(IRequest $request): array {
 		$definition = $request->getParam('definition');
 		if (is_array($definition) === false) {
@@ -286,14 +313,23 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 			);
 		}
 
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				throw $this->rowsAreNotAList();
-			}
+		if (self::allRowsAreObjects(rows: $rows) === false) {
+			throw $this->rowsAreNotAList();
 		}
 
 		return $rows;
 	}//end sampleRows()
+
+	/**
+	 * Whether every sample row is an object (an array).
+	 *
+	 * @param array<mixed> $rows The sample rows.
+	 *
+	 * @return bool
+	 */
+	private static function allRowsAreObjects(array $rows): bool {
+		return array_filter($rows, static fn (mixed $row): bool => is_array($row) === false) === [];
+	}//end allRowsAreObjects()
 
 	/**
 	 * The refusal for sample rows that are not a list of objects.

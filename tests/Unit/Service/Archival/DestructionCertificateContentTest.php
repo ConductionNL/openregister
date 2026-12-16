@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\Archival\DestructionInfrastructure;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
@@ -70,6 +72,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\ExecutedDestruction
  * @uses \OCA\OpenRegister\Service\RetentionRules
  * @uses \OCA\OpenRegister\Service\RetentionStores
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DestructionCertificateContentTest extends TestCase {
 	private DestructionService $destructionService;
@@ -100,16 +103,13 @@ class DestructionCertificateContentTest extends TestCase {
 			->getMock();
 
 		$this->destructionService = new DestructionService(
-			new DestructionInfrastructure($objectMapper, $appConfig, $this->jobList),
+			new DestructionInfrastructure($this->createMock(ObjectReaderInterface::class), $this->createMock(ObjectWriterInterface::class), $appConfig, $this->jobList),
 			$userSession,
 			$this->createMock(LoggerInterface::class)
 		);
 
 		$this->retentionService = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper),
-				$this->createMock(AuditTrailMapper::class)
-			),
+			new RetentionStores(objectMapper: $objectMapper, schemaMapper: $this->createMock(SchemaMapper::class), registerMapper: $this->createMock(RegisterMapper::class), auditMapper: $this->createMock(AuditTrailMapper::class)),
 			new RetentionRules(
 				$this->createMock(ObjectRetentionHandler::class),
 				$this->createMock(RetentionRowScanner::class),

@@ -39,7 +39,6 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
@@ -115,7 +114,6 @@ class ContextsController extends Controller {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
-	#[AnonRateLimit(limit: 120, period: 60)]
 	public function register(string $register): DataResponse {
 		try {
 			$registerEntity = $this->catalog->registers()->find($register);
@@ -150,7 +148,6 @@ class ContextsController extends Controller {
 	 *
 	 * @spec openspec/specs/json-ld-output/spec.md
 	 */
-	#[AnonRateLimit(limit: 120, period: 60)]
 	public function schema(string $register, string $schema): DataResponse {
 		try {
 			$registerEntity = $this->catalog->registers()->find($register);

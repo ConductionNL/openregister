@@ -131,6 +131,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Event\ExampleSetInstalledEvent
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses \OCA\OpenRegister\Service\Party\PartyLinkSeeds
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ExampleSetPartiesTest extends ExampleSetTestCase {
 	/**

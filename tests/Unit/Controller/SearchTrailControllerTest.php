@@ -6,6 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\SearchTrailController;
+use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCA\OpenRegister\Service\SearchTrailService;
@@ -16,6 +17,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -735,6 +737,45 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertStringContainsString('Invalid date format', $data['error']);
 	}
 
+	/**
+	 * A blank `before` is no date: the cleanup keeps its default instead of removing every trail up to now.
+	 *
+	 * @param string $blank The blank `before` value
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md
+	 */
+	#[DataProvider('blankDates')]
+	public function testCleanupTreatsABlankBeforeAsNoDate(string $blank): void {
+		$this->request->method('getParam')
+			->willReturnMap([
+				['before', null, $blank],
+			]);
+
+		$this->searchTrailService->expects($this->once())
+			->method('cleanupSearchTrails')
+			->with(null)
+			->willReturn(['success' => true, 'deleted' => 0]);
+
+		$result = $this->controller->cleanup();
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+	}
+
+	/**
+	 * Blank request values.
+	 *
+	 * @return array<string, array{string}>
+	 */
+	public static function blankDates(): array {
+		return [
+			'empty'      => [''],
+			'spaces'     => ['   '],
+			'tab'        => ["\t"],
+		];
+	}
+
 	public function testCleanupReturns500OnException(): void {
 		$this->request->method('getParam')->willReturn(null);
 		$this->searchTrailService->method('cleanupSearchTrails')
@@ -805,67 +846,31 @@ class SearchTrailControllerTest extends TestCase {
 	// ─── export() tests ───
 
 	/**
-	 * Create a mock trail object that exposes the methods the export() method expects.
+	 * A real search trail with the fields the export reads.
 	 *
-	 * The export() method calls methods like getUserId(), getSessionId(), getSearchParameters(),
-	 * getResultMetadata(), getUpdated() which don't exist on SearchTrail entity.
-	 * We need a proper mock to test the success path.
+	 * @param array<string, mixed> $data Overrides of the defaults.
+	 *
+	 * @return SearchTrail The trail.
 	 */
-	private function createExportableTrailMock(array $data = []): object {
-		$defaults = [
-			'id' => 1,
+	private function createExportableTrailMock(array $data = []): SearchTrail {
+		$data = array_merge([
 			'searchTerm' => 'test query',
-			'requestUri' => '/api/objects/1/2',
-			'resultCount' => 5,
-			'totalResults' => 10,
-			'responseTime' => 120,
-			'executionType' => 'sync',
-			'userId' => 'admin',
-			'userAgent' => 'Mozilla/5.0',
-			'ipAddress' => '127.0.0.1',
-			'sessionId' => 'sess-abc123',
-			'created' => '2024-06-01T10:00:00Z',
-			'updated' => '2024-06-01T10:00:00Z',
-			'searchParameters' => ['_search' => 'test'],
-			'resultMetadata' => ['facets' => []],
-		];
-		$data = array_merge($defaults, $data);
+			'queryParameters' => ['_search' => 'test'],
+		], $data);
 
-		$trail = $this->getMockBuilder(\stdClass::class)
-			->addMethods([
-				'getId',
-				'getSearchTerm',
-				'getRequestUri',
-				'getResultCount',
-				'getTotalResults',
-				'getResponseTime',
-				'getExecutionType',
-				'getUserId',
-				'getUserAgent',
-				'getIpAddress',
-				'getSessionId',
-				'getCreated',
-				'getUpdated',
-				'getSearchParameters',
-				'getResultMetadata',
-			])
-			->getMock();
-
-		$trail->method('getId')->willReturn($data['id']);
-		$trail->method('getSearchTerm')->willReturn($data['searchTerm']);
-		$trail->method('getRequestUri')->willReturn($data['requestUri']);
-		$trail->method('getResultCount')->willReturn($data['resultCount']);
-		$trail->method('getTotalResults')->willReturn($data['totalResults']);
-		$trail->method('getResponseTime')->willReturn($data['responseTime']);
-		$trail->method('getExecutionType')->willReturn($data['executionType']);
-		$trail->method('getUserId')->willReturn($data['userId']);
-		$trail->method('getUserAgent')->willReturn($data['userAgent']);
-		$trail->method('getIpAddress')->willReturn($data['ipAddress']);
-		$trail->method('getSessionId')->willReturn($data['sessionId']);
-		$trail->method('getCreated')->willReturn($data['created']);
-		$trail->method('getUpdated')->willReturn($data['updated']);
-		$trail->method('getSearchParameters')->willReturn($data['searchParameters']);
-		$trail->method('getResultMetadata')->willReturn($data['resultMetadata']);
+		$trail = new SearchTrail();
+		$trail->setId(1);
+		$trail->setSearchTerm($data['searchTerm']);
+		$trail->setRequestUri('/api/objects/1/2');
+		$trail->setResultCount(5);
+		$trail->setTotalResults(10);
+		$trail->setResponseTime(120);
+		$trail->setExecutionType('sync');
+		$trail->setUser('admin');
+		$trail->setUserAgent('Mozilla/5.0');
+		$trail->setIpAddress('127.0.0.1');
+		$trail->setSession('sess-abc123');
+		$trail->setQueryParameters($data['queryParameters']);
 
 		return $trail;
 	}
@@ -898,14 +903,13 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertIsArray($exportContent);
 		$this->assertCount(1, $exportContent);
 		$this->assertSame('test query', $exportContent[0]['search_term']);
-		// Without includeMetadata, search_parameters and result_metadata should not be in export.
+		// Without includeMetadata, search_parameters should not be in export.
 		$this->assertArrayNotHasKey('search_parameters', $exportContent[0]);
 	}
 
 	public function testExportJsonFormatWithMetadata(): void {
 		$trail = $this->createExportableTrailMock([
-			'searchParameters' => ['_search' => 'test', 'status' => 'published'],
-			'resultMetadata' => ['facets' => ['type' => 3]],
+			'queryParameters' => ['_search' => 'test', 'status' => 'published'],
 		]);
 
 		$this->request->method('getParams')->willReturn([]);
@@ -927,8 +931,9 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertTrue($data['success']);
 
 		$exportContent = json_decode($data['data']['content'], true);
-		$this->assertArrayHasKey('search_parameters', $exportContent[0]);
-		$this->assertArrayHasKey('result_metadata', $exportContent[0]);
+		$this->assertSame(['_search' => 'test', 'status' => 'published'], $exportContent[0]['search_parameters']);
+		$this->assertSame('admin', $exportContent[0]['user_id']);
+		$this->assertSame('sess-abc123', $exportContent[0]['session_id']);
 	}
 
 	public function testExportCsvFormat(): void {
@@ -1832,7 +1837,10 @@ class SearchTrailControllerTest extends TestCase {
 		$result = $method === 'destroy' ? $controller->destroy(1) : $controller->$method();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		// The instance-wide reads also admit the auditor group (#2001); the rest stays admin-only.
+		$reads = ['statistics', 'popularTerms', 'activity', 'registerSchemaStats', 'userAgentStats'];
+		$expected = in_array($method, $reads, true) === true ? 'administrators and the auditor group' : 'admin-only';
+		$this->assertStringContainsString($expected, $result->getData()['error']);
 	}
 
 	public function testClearAllWithNothingToClear(): void {
@@ -1864,7 +1872,7 @@ class SearchTrailControllerTest extends TestCase {
 		$result = $controller->index();
 
 		$this->assertEquals(403, $result->getStatus());
-		$this->assertStringContainsString('admin-only', $result->getData()['error']);
+		$this->assertStringContainsString('administrators and the auditor group', $result->getData()['error']);
 	}
 
 	public function testExportReturns401WhenAnonymous(): void {

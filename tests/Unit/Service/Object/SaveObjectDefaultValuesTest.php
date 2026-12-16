@@ -104,6 +104,8 @@ use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SaveObjectDefaultValuesTest extends TestCase {
 
@@ -263,5 +265,17 @@ final class SaveObjectDefaultValuesTest extends TestCase {
 			$handler->applyPropertyDefaults($this->schema, ['d' => '', 'e' => 'mine'])
 		);
 		$this->assertSame(['e' => 'E', 'f' => 'E'], $handler->applyAlwaysDefaults($this->schema, ['e' => 'mine']));
+	}
+
+	/**
+	 * The slug handler SaveObject builds is the one it hands out, every time, so a caller computes the slug the save will store.
+	 */
+	public function testGetSlugHandlerHandsOutTheHandlerTheSaveUses(): void {
+		$handler = $this->saveObject();
+		$slugs   = $handler->getSlugHandler();
+
+		$this->assertInstanceOf(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class, $slugs);
+		$this->assertSame($slugs, $handler->getSlugHandler());
+		$this->assertNotSame($slugs, $this->saveObject()->getSlugHandler(), 'each SaveObject builds its own');
 	}
 }

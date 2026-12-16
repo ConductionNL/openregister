@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Dmn\DecisionTableStore;
@@ -134,5 +135,73 @@ class DecisionTableStoreTest extends TestCase {
 		$this->expectException(UnexpectedValueException::class);
 		$this->expectExceptionMessage('could not be read');
 		$this->store([], unreadable: true)->find('parcel-carrier');
+	}
+
+	public function testFindReadableReadsWithTheCallersRightsNotAsTheSystem(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$entity  = new ObjectEntity();
+		$entity->setUuid('u-1');
+		$entity->setObject(self::shippingTable());
+		$objects->expects($this->once())->method('searchObjectsBySlug')
+			->with($this->anything(), [], true, true)
+			->willReturn([$entity]);
+		$store = new DecisionTableStore($objects, new DecisionTableValidator(), new DecisionTableEvaluator());
+
+		$this->assertSame('Parcel carrier', $store->findReadable('parcel-carrier')['name']);
+	}
+
+	public function testFindSystemReadSkipsRbacAndMultitenancy(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$entity  = new ObjectEntity();
+		$entity->setUuid('u-1');
+		$entity->setObject(self::shippingTable());
+		$objects->expects($this->once())->method('searchObjectsBySlug')
+			->with($this->anything(), [], false, false)
+			->willReturn([$entity]);
+		$store = new DecisionTableStore($objects, new DecisionTableValidator(), new DecisionTableEvaluator());
+
+		$this->assertSame('Parcel carrier', $store->find('parcel-carrier')['name']);
+	}
+
+	public function testFindReadableAnswersNullForATableTheCallerCannotSee(): void {
+		$store = $this->store([['u-1', self::shippingTable()]]);
+		$this->assertNull($store->findReadable('other-table'));
+		$this->assertNull($store->findReadable('  '));
+	}
+
+	public function testFindReadableExportsAStoredTableEvenWhenItCannotRun(): void {
+		$broken = self::shippingTable();
+		$broken['hitPolicy'] = 'NOT-A-POLICY';
+		$store = $this->store([['u-1', $broken]]);
+
+		$this->assertSame('NOT-A-POLICY', $store->findReadable('u-1')['hitPolicy']);
+	}
+
+	public function testFindReadableRefusesTwoReadableTablesWithOneKey(): void {
+		$store = $this->store([['u-1', self::shippingTable()], ['u-2', self::shippingTable()]]);
+		$this->expectException(UnexpectedValueException::class);
+		$store->findReadable('parcel-carrier');
+	}
+
+	/**
+	 * The import writes into the decision-table register through the save options' target.
+	 * saveObject() does not read the target from `@self`: the old createObject() call left the
+	 * schema unset and the save failed 500 on a live instance (decision-table-dmn-interchange 4.1).
+	 */
+	public function testCreateAsCallerSavesIntoTheRegisterWithTheCallersRights(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$saved   = new ObjectEntity();
+		$saved->setUuid('u-new');
+		$objects->expects($this->once())->method('saveObject')->with(
+			$this->equalTo(self::shippingTable()),
+			$this->callback(static fn (ObjectSaveOptions $o): bool => $o->target->register === DecisionTableStore::REGISTER
+				&& $o->target->schema === DecisionTableStore::SCHEMA),
+			true,
+			true
+		)->willReturn($saved);
+		$objects->expects($this->never())->method('createObject');
+
+		$store = new DecisionTableStore($objects, new DecisionTableValidator(), new DecisionTableEvaluator());
+		$this->assertSame('u-new', $store->createAsCaller(self::shippingTable()));
 	}
 }

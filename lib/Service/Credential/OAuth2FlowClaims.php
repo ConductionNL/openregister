@@ -101,7 +101,7 @@ final readonly class OAuth2FlowClaims {
 			return null;
 		}
 
-		return OAuth2InstanceHost::normalise(candidate: $host);
+		return OAuth2InstanceOrigin::normalise(candidate: $host);
 	}//end pinnedHost()
 
 	/**

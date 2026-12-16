@@ -152,6 +152,7 @@ class JobAlertService implements JobAlertServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
+	#[\Override]
 	public function administer(?int $threshold, ?int $periodMinutes): array {
 		if ($threshold !== null) {
 			$this->config->setAppValue(self::APP_ID, self::SETTING_THRESHOLD, (string)max(1, $threshold));

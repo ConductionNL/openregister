@@ -88,6 +88,7 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function embedText(string $text): array {
 		$url = rtrim($this->config['base_url'] ?? 'https://api.fireworks.ai/inference/v1', '/') . '/embeddings';
 
@@ -115,6 +116,7 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function getEmbeddingLength(): int {
 		// Return expected dimensions based on model.
 		return match ($this->model) {
@@ -135,6 +137,7 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function embedDocument(Document $document): Document {
 		$document->embedding = $this->embedText(text: $document->content);
 		return $document;
@@ -149,6 +152,7 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
+	#[\Override]
 	public function embedDocuments(array $documents): array {
 		foreach ($documents as $document) {
 			$document->embedding = $this->embedText(text: $document->content);

@@ -38,6 +38,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Service\Export\ExportRefusal;
+use OCA\OpenRegister\Service\Export\ExportScope;
 
 #[CoversClass(PublicExportService::class)]
 #[CoversClass(PublicExportResult::class)]
@@ -110,13 +113,9 @@ final class PublicExportServiceTest extends TestCase {
 			new ExportRefusedException(rule: 'not-public', reason: 'Exporting this schema requires an account.', statusCode: 401)
 		);
 		$this->exports->expects($this->never())->method('csvFor');
-		$this->audit->expects($this->once())->method('recordRefused')->with(
-			'ad-hoc',
-			'not-public',
-			'Exporting this schema requires an account.',
-			4,
-			7,
-			'anonymous'
+		$this->audit->expects($this->once())->method('recordRefusal')->with(
+			new ExportRefusal(profile: 'ad-hoc', rule: 'not-public', reason: 'Exporting this schema requires an account.'),
+			new ExportScope(register: 4, schema: 7, actorId: 'anonymous')
 		);
 
 		$result = $this->service()->export(request: $this->request(), format: 'csv');
@@ -183,14 +182,9 @@ final class PublicExportServiceTest extends TestCase {
 			}
 		);
 		$this->exports->method('countExportTotal')->willReturn(23500);
-		$this->audit->expects($this->once())->method('recordCompleted')->with(
-			'ad-hoc',
-			10000,
-			'xml',
-			null,
-			4,
-			7,
-			'anonymous'
+		$this->audit->expects($this->once())->method('recordCompletion')->with(
+			new ExportCompletion(profile: 'ad-hoc', rowCount: 10000, format: 'xml', valueMode: null),
+			new ExportScope(register: 4, schema: 7, actorId: 'anonymous')
 		);
 
 		$result = $this->service()->export(request: $this->request(), format: 'xml');
@@ -220,7 +214,10 @@ final class PublicExportServiceTest extends TestCase {
 		$this->rights->method('refusalForAnonymous')->willReturn(null);
 		$this->exports->method('csvFor')->willReturn("a\n");
 		$this->exports->method('countExportTotal')->willReturn(23500);
-		$this->audit->expects($this->once())->method('recordCompleted')->with('ad-hoc', 3500, 'csv', null, 4, 7, 'anonymous');
+		$this->audit->expects($this->once())->method('recordCompletion')->with(
+			new ExportCompletion(profile: 'ad-hoc', rowCount: 3500, format: 'csv', valueMode: null),
+			new ExportScope(register: 4, schema: 7, actorId: 'anonymous')
+		);
 
 		$result = $this->service()->export(request: $this->request(page: 3), format: 'csv');
 

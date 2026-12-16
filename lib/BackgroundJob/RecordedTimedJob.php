@@ -79,6 +79,7 @@ abstract class RecordedTimedJob extends TimedJob implements RecordsItsRuns {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
 	 */
+	#[\Override]
 	final protected function run($argument): void {
 		if ($this->schedule->mayRun(jobClass: static::class, moment: new DateTime()) === false) {
 			// Disabled, or outside its window. Not a run, so not a row: a

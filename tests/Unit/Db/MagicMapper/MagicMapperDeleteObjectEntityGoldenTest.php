@@ -61,7 +61,7 @@ class MagicMapperDeleteObjectEntityGoldenTest extends TestCase {
 	public function testAHardDeleteRemovesTheRowByUuid(): void {
 		$entity = $this->entity(uuid: 'u-1');
 
-		$result = $this->mapper(refuse: false)->deleteObjectEntity(entity: $entity, register: new Register(), schema: new Schema(), hardDelete: true);
+		$result = $this->mapper(refuse: false)->deleteObjectEntity(entity: $entity, register: new Register(), schema: new Schema(), hardDelete: true, dispatchEvents: true);
 
 		$this->assertSame($entity, $result);
 		$this->assertSame(['guard u-1', 'table', 'delete openregister_table_x', 'param u-1', 'where _uuid = :u-1', 'execute'], $this->trace);
@@ -76,7 +76,7 @@ class MagicMapperDeleteObjectEntityGoldenTest extends TestCase {
 	public function testASoftDeleteMarksAndWritesTheEntity(): void {
 		$entity = $this->entity(uuid: 'u-2');
 
-		$result = $this->mapper(refuse: false)->deleteObjectEntity(entity: $entity, register: new Register(), schema: new Schema());
+		$result = $this->mapper(refuse: false)->deleteObjectEntity(entity: $entity, register: new Register(), schema: new Schema(), hardDelete: false, dispatchEvents: true);
 
 		$this->assertSame($entity, $result);
 		$this->assertSame(['guard u-2', 'table', 'update u-2 deletedBy=alice'], $this->trace);
@@ -93,7 +93,7 @@ class MagicMapperDeleteObjectEntityGoldenTest extends TestCase {
 		$entity = $this->entity(uuid: 'u-3');
 		$entity->setDeleted(['deletedBy' => 'bob', 'deletedReason' => 'earlier']);
 
-		$this->mapper(refuse: false)->deleteObjectEntity(entity: $entity, register: new Register(), schema: new Schema(), hardDelete: false);
+		$this->mapper(refuse: false)->deleteObjectEntity(entity: $entity, register: new Register(), schema: new Schema(), hardDelete: false, dispatchEvents: true);
 
 		$this->assertSame(['guard u-3', 'table', 'update u-3 deletedBy=bob'], $this->trace);
 		$this->assertSame(['deletedBy' => 'bob', 'deletedReason' => 'earlier'], $entity->getDeleted());
@@ -119,7 +119,7 @@ class MagicMapperDeleteObjectEntityGoldenTest extends TestCase {
 		foreach ([true, false] as $hard) {
 			$this->trace = [];
 			try {
-				$this->mapper(refuse: true)->deleteObjectEntity(entity: $this->entity(uuid: 'u-5'), register: new Register(), schema: new Schema(), hardDelete: $hard);
+				$this->mapper(refuse: true)->deleteObjectEntity(entity: $this->entity(uuid: 'u-5'), register: new Register(), schema: new Schema(), hardDelete: $hard, dispatchEvents: true);
 				$this->fail('a refusing guard must stop the delete');
 			} catch (HookStoppedException $e) {
 				$this->assertSame('refused', $e->getMessage());
@@ -136,7 +136,7 @@ class MagicMapperDeleteObjectEntityGoldenTest extends TestCase {
 	 */
 	public function testAnEntityWithoutUuidIsRefused(): void {
 		try {
-			$this->mapper(refuse: false)->deleteObjectEntity(entity: new ObjectEntity(), register: new Register(), schema: new Schema(), hardDelete: true);
+			$this->mapper(refuse: false)->deleteObjectEntity(entity: new ObjectEntity(), register: new Register(), schema: new Schema(), hardDelete: true, dispatchEvents: true);
 			$this->fail('an entity without uuid must be refused');
 		} catch (Exception $e) {
 			$this->assertSame('Cannot delete object entity without UUID', $e->getMessage());

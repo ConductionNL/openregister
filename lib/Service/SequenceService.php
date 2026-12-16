@@ -70,6 +70,7 @@ class SequenceService implements SequenceServiceInterface {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
+	#[\Override]
 	public function reserveNext(SequenceScope $sequence): int {
 		$scope = $sequence->toArray();
 		$this->db->beginTransaction();
@@ -178,6 +179,7 @@ class SequenceService implements SequenceServiceInterface {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
+	#[\Override]
 	public function advanceTo(SequenceScope $sequence, int $reserved): void {
 		if ($reserved < 1) {
 			return;

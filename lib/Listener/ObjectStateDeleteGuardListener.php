@@ -68,6 +68,7 @@ class ObjectStateDeleteGuardListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent === false || $this->retention->isRunning() === true) {
 			return;

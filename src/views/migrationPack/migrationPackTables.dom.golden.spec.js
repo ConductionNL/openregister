@@ -15,18 +15,31 @@ import { tableText } from '../../../tests/unit/support/tableGolden.js'
 
 let mockAdmin = true
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => path }))
-jest.mock('@nextcloud/auth', () => ({ __esModule: true, getCurrentUser: () => ({ uid: 'u', isAdmin: mockAdmin }) }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => path,
+}))
+jest.mock('@nextcloud/auth', () => ({
+	__esModule: true,
+	getCurrentUser: () => ({ uid: 'u', isAdmin: mockAdmin }),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	getCanonicalLocale: () => 'en-GB',
 	translate: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
 	translatePlural: (app, one, many, count) => `n:${count}:${many}`,
 }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 jest.mock('@conduction/nextcloud-vue', () => {
-	const { CnDataTableStub } = jest.requireActual('../../../tests/unit/support/tableGolden.js')
+	const { CnDataTableStub } = jest.requireActual(
+		'../../../tests/unit/support/tableGolden.js',
+	)
 	// A cell without a slot as the library's formatValue draws it: text cut at
 	// 100 characters plus an ellipsis, an empty value as a dash.
 	const formatValue = (value) => {
@@ -45,26 +58,63 @@ jest.mock('@conduction/nextcloud-vue', () => {
 				for (const col of this.columns) {
 					$slots[`column-${col.key}`] ||= ({ value }) => formatValue(value)
 				}
-				return CnDataTableStub.render.call(new Proxy(this, {
-					get: (target, key) => (key === '$slots' ? $slots : target[key]),
-				}))
+				return CnDataTableStub.render.call(
+					new Proxy(this, {
+						get: (target, key) =>
+							key === '$slots' ? $slots : target[key],
+					}),
+				)
 			},
 		},
 	}
 })
-jest.mock('vue-material-design-icons/Download.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Eye.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Pencil.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('vue-material-design-icons/Upload.vue', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Eye.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('vue-material-design-icons/Upload.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 jest.mock('../../dialogs/migrationPack/DeleteMigrationPackDialog.vue', () => ({
 	__esModule: true,
-	default: { name: 'DeleteMigrationPackDialog', props: ['pack'], render: () => null },
+	default: {
+		name: 'DeleteMigrationPackDialog',
+		props: ['pack'],
+		render: () => null,
+	},
 }))
 
 const PACKS = [
-	{ id: 2, name: 'Zeta', packSlug: 'zeta', sourceFormat: 'csv', version: '1.0', builtin: true, updatedAt: null },
-	{ id: 1, packSlug: 'alpha', sourceFormat: 'xlsx', version: '2', builtin: false, updatedAt: null },
+	{
+		id: 2,
+		name: 'Zeta',
+		packSlug: 'zeta',
+		sourceFormat: 'csv',
+		version: '1.0',
+		builtin: true,
+		updatedAt: null,
+	},
+	{
+		id: 1,
+		packSlug: 'alpha',
+		sourceFormat: 'xlsx',
+		version: '2',
+		builtin: false,
+		updatedAt: null,
+	},
 ]
 
 /**
@@ -74,10 +124,17 @@ const PACKS = [
  * @return {Promise<object>} The wrapper
  */
 async function mountList(packs) {
-	jest.requireMock('@nextcloud/axios').default.get.mockResolvedValue({ data: { results: packs } })
+	jest.requireMock('@nextcloud/axios').default.get.mockResolvedValue({
+		data: { results: packs },
+	})
 	const wrapper = mount(MigrationPacksIndex, {
 		global: {
-			stubs: { 'router-link': { props: ['to'], template: '<a :data-to="JSON.stringify(to)"><slot /></a>' } },
+			stubs: {
+				'router-link': {
+					props: ['to'],
+					template: '<a :data-to="JSON.stringify(to)"><slot /></a>',
+				},
+			},
 			mocks: { $router: { push: jest.fn() } },
 		},
 	})
@@ -90,17 +147,36 @@ describe('MigrationPacksIndex table', () => {
 		mockAdmin = true
 	})
 
-	it.each([true, false])('shows every pack with its buttons (admin %s)', async (admin) => {
-		mockAdmin = admin
-		const wrapper = await mountList(PACKS)
-		expect(tableText(wrapper)).toMatchSnapshot()
-		expect(wrapper.findAll('tbody a').map((a) => a.attributes('data-to'))).toMatchSnapshot()
-		expect(wrapper.findAll('tbody button').map((b) => b.attributes())).toMatchSnapshot()
-	})
+	it.each([true, false])(
+		'shows every pack with its buttons (admin %s)',
+		async (admin) => {
+			mockAdmin = admin
+			const wrapper = await mountList(PACKS)
+			expect(tableText(wrapper)).toMatchSnapshot()
+			expect(
+				wrapper.findAll('tbody a').map((a) => a.attributes('data-to')),
+			).toMatchSnapshot()
+			expect(
+				wrapper.findAll('tbody button').map((b) => b.attributes()),
+			).toMatchSnapshot()
+		},
+	)
 
 	it('lets the name and slug wrap and leaves a missing format blank', async () => {
-		const wrapper = await mountList([{ id: 1, name: 'One', packSlug: 'one', sourceFormat: null, version: null, builtin: false, updatedAt: null }])
-		const wrapping = wrapper.findComponent({ name: 'CnDataTable' }).props('columns')
+		const wrapper = await mountList([
+			{
+				id: 1,
+				name: 'One',
+				packSlug: 'one',
+				sourceFormat: null,
+				version: null,
+				builtin: false,
+				updatedAt: null,
+			},
+		])
+		const wrapping = wrapper
+			.findComponent({ name: 'CnDataTable' })
+			.props('columns')
 			.filter((column) => column.cellClass === 'cn-cell--wrap')
 			.map((column) => column.key)
 		expect(wrapping).toEqual(['name', 'packSlug'])
@@ -118,15 +194,24 @@ describe('MigrationPacksIndex table', () => {
 		const wrapper = await mountList(PACKS)
 		const buttons = wrapper.findAll('tbody tr')[0].findAll('button')
 		await buttons[0].trigger('click')
-		expect(wrapper.vm.$router.push).toHaveBeenCalledWith({ name: 'migration-pack-detail', params: { id: '1' } })
+		expect(wrapper.vm.$router.push).toHaveBeenCalledWith({
+			name: 'migration-pack-detail',
+			params: { id: '1' },
+		})
 		await buttons[2].trigger('click')
-		expect(wrapper.findComponent({ name: 'DeleteMigrationPackDialog' }).props('pack')).toEqual(wrapper.vm.packs[0])
+		expect(
+			wrapper
+				.findComponent({ name: 'DeleteMigrationPackDialog' })
+				.props('pack'),
+		).toEqual(wrapper.vm.packs[0])
 	})
 })
 
 describe('PackPreviewPanel tables', () => {
 	it('asks a sample value per source column and keeps what is typed', async () => {
-		const wrapper = mount(PackPreviewPanel, { props: { definition: null, columns: ['Naam', 'Datum'] } })
+		const wrapper = mount(PackPreviewPanel, {
+			props: { definition: null, columns: ['Naam', 'Datum'] },
+		})
 		expect(tableText(wrapper)).toMatchSnapshot()
 		const inputs = wrapper.findAll('input')
 		expect(inputs.map((i) => i.attributes('aria-label'))).toMatchSnapshot()
@@ -136,7 +221,9 @@ describe('PackPreviewPanel tables', () => {
 	})
 
 	it('shows the fields the import would write and the row problems', async () => {
-		const wrapper = mount(PackPreviewPanel, { props: { definition: null, columns: [] } })
+		const wrapper = mount(PackPreviewPanel, {
+			props: { definition: null, columns: [] },
+		})
 		await wrapper.setData({
 			result: {
 				data: { naam: 'Jan', leeftijd: 4, adres: { stad: 'Ede' } },
@@ -152,22 +239,43 @@ describe('PackPreviewPanel tables', () => {
 
 	it('keeps a long problem whole and lets the free text wrap', async () => {
 		const long = 'A long sentence that runs on. '.repeat(6).trim()
-		const wrapper = mount(PackPreviewPanel, { props: { definition: null, columns: [] } })
-		await wrapper.setData({ result: { data: { naam: long }, errors: [{ source: 'Datum', target: 'geboren', message: long }] } })
-		expect(wrapper.findAll('tbody td').map((cell) => cell.text()).filter((text) => text.includes(long))).toHaveLength(2)
-		const [fields, problems] = wrapper.findAllComponents({ name: 'CnDataTable' }).map((table) => table.props('columns')
-			.filter((column) => column.cellClass === 'cn-cell--wrap')
-			.map((column) => column.key))
+		const wrapper = mount(PackPreviewPanel, {
+			props: { definition: null, columns: [] },
+		})
+		await wrapper.setData({
+			result: {
+				data: { naam: long },
+				errors: [{ source: 'Datum', target: 'geboren', message: long }],
+			},
+		})
+		expect(
+			wrapper
+				.findAll('tbody td')
+				.map((cell) => cell.text())
+				.filter((text) => text.includes(long)),
+		).toHaveLength(2)
+		const [fields, problems] = wrapper
+			.findAllComponents({ name: 'CnDataTable' })
+			.map((table) =>
+				table
+					.props('columns')
+					.filter((column) => column.cellClass === 'cn-cell--wrap')
+					.map((column) => column.key),
+			)
 		expect(fields).toEqual(['name', 'value'])
 		expect(problems).toEqual(['source', 'target', 'message'])
 		wrapper.unmount()
 	})
 
 	it('says so when no field came out', async () => {
-		const wrapper = mount(PackPreviewPanel, { props: { definition: null, columns: [] } })
+		const wrapper = mount(PackPreviewPanel, {
+			props: { definition: null, columns: [] },
+		})
 		await wrapper.setData({ result: { data: {}, errors: [] } })
 		expect(wrapper.findAll('table')).toHaveLength(0)
-		expect(wrapper.text()).toContain('No fields: every mapping was empty or failed.')
+		expect(wrapper.text()).toContain(
+			'No fields: every mapping was empty or failed.',
+		)
 		wrapper.unmount()
 	})
 })

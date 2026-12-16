@@ -33,9 +33,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Config\Types;
 
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
+use OCA\OpenRegister\Service\Config\BundleManageGuard;
 use OCA\OpenRegister\Service\Config\IShareableConfigType;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
-use OCA\OpenRegister\Service\RegisterService;
+use OCA\OpenRegister\Service\RegisterServiceInterface;
 use Throwable;
 use UnexpectedValueException;
 
@@ -46,14 +47,16 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterService $registerService Loads the register to share.
+	 * @param RegisterServiceInterface $registerService Loads the register to share.
 	 * @param ConfigurationTransferInterface $configService Exports and imports the bundle.
 	 * @param BundleCrossingGuard $crossingGuard Judges the bundle's schemas for the caller.
+	 * @param BundleManageGuard $manageGuard Refuses overwriting a definition the caller may not manage, and seeding objects.
 	 */
 	public function __construct(
-		private readonly RegisterService $registerService,
+		private readonly RegisterServiceInterface $registerService,
 		private readonly ConfigurationTransferInterface $configService,
 		private readonly BundleCrossingGuard $crossingGuard,
+		private readonly BundleManageGuard $manageGuard,
 	) {
 
 	}//end __construct()
@@ -63,6 +66,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.registers';
 	}//end getId()
@@ -72,6 +76,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return string The name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return 'Registers & schemas';
 	}//end getDisplayName()
@@ -81,6 +86,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return string The topic.
 	 */
+	#[\Override]
 	public function getTopic(): string {
 		return 'openregister-register';
 	}//end getTopic()
@@ -100,6 +106,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function serialise(array $selection): array {
 		$ref = trim((string)($selection['register'] ?? ''));
 		if ($ref === '') {
@@ -129,10 +136,15 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return array The import result (`{registers, schemas, ...}`).
 	 *
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller
+	 *                                                              may not manage, or seeds objects.
+	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function deserialise(array $bundle): array {
 		$this->crossingGuard->assertAllowed(bundle: $bundle);
+		$this->manageGuard->assertAllowed(bundle: $bundle);
 
 		$version = (string)($bundle['info']['version'] ?? '1.0.0');
 

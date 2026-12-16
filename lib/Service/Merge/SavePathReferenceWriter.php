@@ -61,7 +61,9 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 	 * @return bool True when the move was written.
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
+	#[\Override]
 	public function write(ReferenceMove $move, string $actor): bool {
 		try {
 			$entity = WriteCause::asLookup(fn () => $this->objects->find(id: $move->objectUuid, _rbac: true, _multitenancy: true));
@@ -69,7 +71,7 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 				return false;
 			}
 
-			$data = MergeService::normaliseRoundTripDates(data: ($entity->getObject() ?? []));
+			$data = RoundTripDates::normalise(data: ($entity->getObject() ?? []));
 			$data[$move->path] = $move->after;
 			$entity->setObject($data);
 			$this->objects->saveObject(

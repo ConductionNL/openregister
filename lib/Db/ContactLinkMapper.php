@@ -70,6 +70,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
+	#[\Override]
 	public function find(int $id): ContactLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -86,6 +87,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @return ContactLink[] Array of contact links.
 	 */
+	#[\Override]
 	public function findByContactUid(string $contactUid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -110,6 +112,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @return ContactLink|null The link, or null when no row exists.
 	 */
+	#[\Override]
 	public function findByObjectAndContact(string $objectUuid, string $contactUid): ?ContactLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -137,6 +140,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
+	#[\Override]
 	public function findByObjectContactAndRole(PersonLinkRef $ref): ContactLink|null {
 		$qb = $this->objectContactQuery(objectUuid: $ref->objectUuid, contactUid: $ref->contactUid);
 		$this->applyRoleCondition(qb: $qb, role: $ref->role);
@@ -227,6 +231,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
+	#[\Override]
 	public function findByPartyUuid(string $partyUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -246,6 +251,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function findPartiesForObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -266,6 +272,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function findPrimaryParty(string $objectUuid): ?ContactLink {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -295,6 +302,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
 	 */
+	#[\Override]
 	public function findByOperationMemo(string $operationId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

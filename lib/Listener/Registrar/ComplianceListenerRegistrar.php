@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener\Registrar;
 
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -39,9 +40,11 @@ use OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener;
 use OCA\OpenRegister\Listener\ArchivalNominationListener;
 use OCA\OpenRegister\Listener\ContentReportRemovalListener;
 use OCA\OpenRegister\Listener\EntityEditAuditListener;
+use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
 use OCA\OpenRegister\Listener\QualityScoreOnSaveListener;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
+use OCA\OpenRegister\Service\Archival\DraftTrailRedactionListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -91,6 +94,9 @@ final class ComplianceListenerRegistrar {
 		foreach ($entityEvents as $entityEvent) {
 			$context->registerEventListener($entityEvent, EntityEditAuditListener::class);
 		}
+
+		// A refused folder bind (self-folder-access-control): one folder_access_denied row.
+		$context->registerEventListener(FolderAccessDeniedEvent::class, FolderAccessDeniedAuditListener::class);
 	}//end authorizationAudit()
 
 	/**
@@ -160,4 +166,18 @@ final class ComplianceListenerRegistrar {
 	public static function archivalNomination(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectTransitionedEvent::class, ArchivalNominationListener::class);
 	}//end archivalNomination()
+
+	/**
+	 * A removed draft: what its saves wrote in the audit trail loses its values (openregister#4708).
+	 *
+	 * @param IRegistrationContext $context      The registration context.
+	 * @param string               $draftRemoved The event class of a draft's delete.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function draftTrailRedaction(IRegistrationContext $context, string $draftRemoved): void {
+		$context->registerEventListener($draftRemoved, DraftTrailRedactionListener::class);
+	}//end draftTrailRedaction()
 }//end class

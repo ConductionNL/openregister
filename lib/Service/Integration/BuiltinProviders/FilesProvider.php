@@ -35,9 +35,9 @@ namespace OCA\OpenRegister\Service\Integration\BuiltinProviders;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Exception\NotImplementedException;
-use OCA\OpenRegister\Files\Service\File\FileRestrictionGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\EntityFolderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\FileFolderServiceInterface;
 use OCA\OpenRegister\Service\Integration\CoreIntegrationProvider;
 use OCP\IL10N;
 use Psr\Container\ContainerInterface;
@@ -50,7 +50,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param FileFolderServiceInterface $fileService File service.
+	 * @param EntityFolderInterface $fileService Lists an object's files.
 	 * @param ContainerInterface $container DI container — used to
 	 *                                      resolve an ObjectEntity-
 	 *                                      producing mapper at call
@@ -63,7 +63,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 * @return void
 	 */
 	public function __construct(
-		private FileFolderServiceInterface $fileService,
+		private EntityFolderInterface $fileService,
 		private ContainerInterface $container,
 		private IL10N $l10n,
 	) {
@@ -74,6 +74,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Stable provider identifier.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'files';
 	}//end getId()
@@ -83,6 +84,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Translated, human-readable provider label.
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Files');
 	}//end getLabel()
@@ -92,6 +94,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string MDI icon name for the provider.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Paperclip';
 	}//end getIcon()
@@ -101,6 +104,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Storage strategy hint for the registry.
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'magic-column';
 	}//end getStorageStrategy()
@@ -134,8 +138,8 @@ class FilesProvider extends CoreIntegrationProvider {
 				return [];
 			}
 
-			$nodes = $this->fileService->getFilesForEntity($object);
-			$nodes = $this->container->get(FileRestrictionGuardInterface::class)->readableNodes(nodes: $nodes);
+			$nodes = $this->fileService->getFilesForEntity(entity: $object, sharedFilesOnly: false);
+			$nodes = $this->container->get(FileReadRestrictionInterface::class)->readableNodes(nodes: $nodes);
 
 			return $this->normalize(nodes: $nodes);
 		} catch (\Throwable $e) {

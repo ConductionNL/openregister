@@ -27,8 +27,16 @@ export function registerFormSchema(extraProperties = {}) {
 		properties: {
 			title: required(t('openregister', 'Title'), 1),
 			slug: required(t('openregister', 'Slug'), 2),
-			description: { type: 'string', title: t('openregister', 'Description'), order: 3 },
-			schemas: { type: 'array', title: t('openregister', 'Schemas'), order: 4 },
+			description: {
+				type: 'string',
+				title: t('openregister', 'Description'),
+				order: 3,
+			},
+			schemas: {
+				type: 'array',
+				title: t('openregister', 'Schemas'),
+				order: 4,
+			},
 			...extraProperties,
 		},
 		required: ['title', 'slug'],

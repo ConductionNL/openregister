@@ -53,6 +53,7 @@ use RuntimeException;
 /**
  * The derived copies of one record, reached or left whole.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AnonymisationDerivedCopies::class)]
 #[CoversClass(StateHistoryAnonymisationTarget::class)]
 #[CoversClass(ContentIndexAnonymisationTarget::class)]

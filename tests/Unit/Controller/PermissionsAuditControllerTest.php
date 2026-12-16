@@ -86,6 +86,18 @@ class PermissionsAuditControllerTest extends TestCase {
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('findAll')->willReturn($schemas);
+		$schemaMapper->method('findBySlugInIds')->willReturnCallback(
+			static function (string $slug, array $schemaIds) use ($schemas): ?Schema {
+				foreach ($schemas as $candidate) {
+					if ($candidate->getSlug() === $slug && in_array($candidate->getId(), array_map('intval', $schemaIds), true) === true) {
+						return $candidate;
+					}
+				}
+
+				return null;
+			}
+		);
+		$schemaMapper->method('find')->willThrowException(new \RuntimeException('looked up outside any register'));
 
 		return PermissionsAuditControllerFactory::create(
 			appName: 'openregister',
@@ -429,5 +441,18 @@ class PermissionsAuditControllerTest extends TestCase {
 		$this->assertSame(403, $controller->compareRoles(register: '1')->getStatus());
 	}//end testTheThreeReportsRefuseANonAdminWith403()
 
+	public function testASchemaSlugIsLookedUpInsideTheRegisterTheFilterNamed(): void {
+		$register = $this->registerWith(['read' => ['directie']]);
+		$register->setSchemas([7]);
+
+		$response = $this->controllerFor(
+			mode: DenyEnforcementMode::MODE_STAGING,
+			registers: [$register],
+			schemas: [$this->schemaWith(['read' => ['behandelaars']])]
+		)->scopeAudit(register: 'zaken', schema: 'zaak');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(1, $response->getData()['schemaCount']);
+	}//end testASchemaSlugIsLookedUpInsideTheRegisterTheFilterNamed()
 
 }//end class

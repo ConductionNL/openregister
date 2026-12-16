@@ -59,6 +59,7 @@ final class ConsumerGrantListing implements ConsumerGrantsInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
+	#[\Override]
 	public function consumerGrants(): array {
 		return array_values(array_map(static fn (Consumer $consumer): array => self::row(consumer: $consumer), $this->consumers->findAll()));
 	}//end consumerGrants()

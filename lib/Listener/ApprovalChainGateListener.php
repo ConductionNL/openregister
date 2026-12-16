@@ -86,6 +86,7 @@ class ApprovalChainGateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#req-007
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === true) {
 			$this->gateUpdate(event: $event);

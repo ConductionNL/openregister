@@ -74,6 +74,7 @@ class EvidenceHarvestService implements EvidenceHarvestServiceInterface {
 	 *
 	 * @spec openspec/specs/dsar-evidence-collection/spec.md
 	 */
+	#[\Override]
 	public function harvest(string $caseUuid): array {
 		$case = CasePayload::loaded(case: $this->accessor->load(caseUuid: $caseUuid), caseUuid: $caseUuid);
 		$data = $case->getObject();

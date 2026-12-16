@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\TableQuery;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -155,7 +156,7 @@ final class RootScopeTest extends TestCase {
 	private function rootPage(MagicSearchHandler $handler, array $query, Schema $schema): array {
 		$page   = $this->listQuery(table: 't');
 		$scope  = new ReflectionMethod(MagicSearchHandler::class, 'applyRootScope');
-		$hidden = $scope->invoke($handler, $page, $query, self::search(schema: $schema));
+		$hidden = $scope->invoke($handler, $page, new TableQuery(query: $query, tableSearch: self::search(schema: $schema)));
 		$page->select('t._uuid')->orderBy('t._uuid');
 		$uuids = array_map(static fn (array $row): string => (string) $row['_uuid'], $page->executeQuery()->fetchAll());
 
@@ -185,6 +186,25 @@ final class RootScopeTest extends TestCase {
 		}
 	}
 
+	public function testThePageAndItsCountReadTheHiddenParentsOnce(): void {
+		$handler = $this->handler();
+
+		[$first] = $this->rootPage($handler, ['_roots' => true, '_rbac' => false, '_limit' => 20], self::schema());
+		[$again] = $this->rootPage($handler, ['_roots' => true, '_rbac' => false], self::schema());
+
+		$this->assertSame($first, $again);
+		$this->assertCount(2, $this->asked);
+	}
+
+	public function testAnotherAccessContextReadsTheHiddenParentsAgain(): void {
+		$handler = $this->handler();
+
+		$this->rootPage($handler, ['_roots' => true, '_rbac' => false], self::schema());
+		$this->rootPage($handler, ['_roots' => true, '_rbac' => true], self::schema());
+
+		$this->assertCount(4, $this->asked);
+	}
+
 	public function testWithoutHiddenParentsOnlyTheRootsRemain(): void {
 		$handler = $this->handler();
 		$this->raw->executeStatement("DELETE FROM t WHERE _uuid IN ('b-1', 'ghost-1')");
@@ -194,6 +214,18 @@ final class RootScopeTest extends TestCase {
 		$this->assertSame([], $hidden);
 		$this->assertSame(['root-a'], $uuids);
 		$this->assertCount(2, $this->asked);
+	}
+
+	public function testWithoutAnyParentTheParentsAreNotLookedUp(): void {
+		$handler = $this->handler();
+		$this->raw->executeStatement('DELETE FROM t WHERE parent_department IS NOT NULL');
+
+		[$hidden, $uuids] = $this->rootPage($handler, ['_roots' => true], self::schema());
+
+		$this->assertSame([], $hidden);
+		$this->assertSame(['root-a'], $uuids);
+		// Only the referenced-parents read: with none referenced, no readable-parents read follows.
+		$this->assertCount(1, $this->asked);
 	}
 
 	public function testNothingChangesUnlessAskedOrWithoutAHierarchy(): void {

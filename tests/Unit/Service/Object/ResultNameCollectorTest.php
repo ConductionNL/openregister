@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\ResultNameCollector
  * @uses   \OCA\OpenRegister\Formats\UuidFormat
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ResultNameCollectorTest extends TestCase {
 	private const A = '550e8400-e29b-41d4-a716-446655440000';

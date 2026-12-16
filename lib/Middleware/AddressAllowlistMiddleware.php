@@ -92,6 +92,7 @@ class AddressAllowlistMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
+	#[\Override]
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		foreach ($this->surfaces(method: new DispatchedMethod(controller: $controller, methodName: $methodName)) as $surface) {
 			if ($this->policy->allowsAddress(surface: $surface, address: $this->call->request->getRemoteAddress()) === false) {
@@ -114,6 +115,7 @@ class AddressAllowlistMiddleware extends Middleware {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
+	#[\Override]
 	public function afterException(Controller|string $controller, string $methodName, \Exception $exception): JSONResponse {
 		if (($exception instanceof AddressNotAllowedException) === false) {
 			throw $exception;

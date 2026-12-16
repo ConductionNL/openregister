@@ -21,6 +21,7 @@ use OCA\OpenRegister\AppHost\Listener\GenericDeepLinkRegistrationListener;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -55,6 +56,7 @@ class GenericDeepLinkRegistrationListenerCacheTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		@unlink($this->appDir . '/src/manifest.json');
 		@rmdir($this->appDir . '/src');
 		@rmdir($this->appDir);
@@ -173,6 +175,32 @@ class GenericDeepLinkRegistrationListenerCacheTest extends TestCase {
 		$this->assertSame([], $this->registeredSchemas($this->listener()));
 		$this->assertSame(1, $this->writes);
 		$this->assertSame([[]], array_values($this->store));
+	}
+
+	public function testAManifestThatCannotBeStatedIsReadWithoutTheCache(): void {
+		file_put_contents($this->manifestPath(), $this->manifestFor(['pet']));
+		FunctionShadow::override(
+			'stat',
+			fn (array $args, callable $real): mixed => $args[0] === $this->manifestPath() ? false : $real(...$args)
+		);
+
+		$this->assertSame(['pet'], $this->registeredSchemas($this->listener()));
+		$this->assertSame(['pet'], $this->registeredSchemas($this->listener()));
+		$this->assertSame(0, $this->writes);
+		$this->assertSame([], $this->store);
+	}
+
+	public function testAManifestThatCannotBeReadRegistersNothingAndIsNotCached(): void {
+		file_put_contents($this->manifestPath(), $this->manifestFor(['pet']));
+		FunctionShadow::override(
+			'file_get_contents',
+			fn (array $args, callable $real): mixed => $args[0] === $this->manifestPath() ? false : $real(...$args)
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$this->assertSame([], $this->registeredSchemas($this->listener($logger)));
+		$this->assertSame(0, $this->writes);
 	}
 
 	public function testACacheFactoryThatFailsFallsBackToReadingTheManifest(): void {

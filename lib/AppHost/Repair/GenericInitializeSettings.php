@@ -120,6 +120,7 @@ class GenericInitializeSettings implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return sprintf('Initialize %s register and schemas via ConfigurationService', $this->appId);
 	}//end getName()
@@ -139,6 +140,7 @@ class GenericInitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: Install Plumbing via Repair Steps
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$output->info(sprintf('Initializing %s configuration...', $this->appId));
 

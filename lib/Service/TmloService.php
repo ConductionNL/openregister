@@ -79,6 +79,13 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	public const EXPORT_PREFIX = 'or';
 
 	/**
+	 * The `retention` keys that carry an archival fact the MDTO generator reads.
+	 *
+	 * @var array<int, string>
+	 */
+	private const RETENTION_ARCHIVAL_KEYS = ['archiefnominatie', 'bewaartermijn', 'archiefactiedatum'];
+
+	/**
 	 * All valid archiefnominatie values
 	 *
 	 * @var string[]
@@ -175,6 +182,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-2
 	 */
+	#[\Override]
 	public function isTmloEnabled(Register $register): bool {
 		$config = $register->getConfiguration();
 		return ($config['tmloEnabled'] ?? false) === true;
@@ -213,6 +221,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-2
 	 */
+	#[\Override]
 	public function populateDefaults(ObjectEntity $object, RegisterSchema $table): ObjectEntity {
 		if ($this->isTmloEnabled(register: $table->register) === false) {
 			return $object;
@@ -302,6 +311,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-3
 	 */
+	#[\Override]
 	public function validateFieldValues(array $tmlo): array {
 		// Validate archiefnominatie and archiefstatus against their allowed values.
 		$errors = $this->enumFieldErrors(tmlo: $tmlo);
@@ -401,6 +411,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-4
 	 */
+	#[\Override]
 	public function validateStatusTransition(array $tmlo, string $oldStatus): array {
 		$newStatus = ($tmlo['archiefstatus'] ?? null);
 
@@ -512,6 +523,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	 *
 	 * @spec openspec/specs/tmlo-export/spec.md#requirement-mdto-compliant-xml-export
 	 */
+	#[\Override]
 	public function generateMdtoXml(ObjectEntity $object): string {
 		if ($this->hasTmlo(object: $object) === false) {
 			throw new InvalidArgumentException(
@@ -540,6 +552,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	 *
 	 * @spec openspec/specs/tmlo-export/spec.md#requirement-mdto-compliant-xml-export
 	 */
+	#[\Override]
 	public function generateBatchMdtoXml(array $objects): string {
 		$dom = new DOMDocument('1.0', 'UTF-8');
 		$dom->formatOutput = true;
@@ -557,15 +570,39 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	}//end generateBatchMdtoXml()
 
 	/**
-	 * Whether the object carries a non-empty TMLO metadata array.
+	 * Whether the object carries archival metadata to export.
+	 *
+	 * Either a non-empty `tmlo` block, or a `retention` block holding an
+	 * archival fact the MDTO generator reads (appraisal, retention period or
+	 * action date). The retention engine writes only `retention`, and the one
+	 * MDTO generator reads that block first, so refusing such an object with
+	 * "no TMLO metadata" made `/api/tmlo/*` disagree with the e-Depot export
+	 * about the same object (#11038).
 	 *
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/tmlo-export/spec.md#requirement-mdto-compliant-xml-export
 	 */
 	private function hasTmlo(ObjectEntity $object): bool {
 		$tmlo = $object->getTmlo();
-		return is_array($tmlo) === true && empty($tmlo) === false;
+		if (is_array($tmlo) === true && empty($tmlo) === false) {
+			return true;
+		}
+
+		$retention = $object->getRetention();
+		if (is_array($retention) === false) {
+			return false;
+		}
+
+		foreach (self::RETENTION_ARCHIVAL_KEYS as $key) {
+			if (($retention[$key] ?? null) !== null && $retention[$key] !== '') {
+				return true;
+			}
+		}
+
+		return false;
 	}//end hasTmlo()
 
 	/**

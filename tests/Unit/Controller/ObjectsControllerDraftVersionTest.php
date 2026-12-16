@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -81,6 +82,15 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  *
  * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @uses \OCA\OpenRegister\Controller\Support\EmptyValueStripper
+ * @uses \OCA\OpenRegister\Controller\Support\ShownEntity
+ * @uses \OCA\OpenRegister\Db\DraftVersion
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
+ * @uses \OCA\OpenRegister\Service\Object\VerbListing
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerDraftVersionTest extends TestCase {
 
@@ -155,7 +165,12 @@ class ObjectsControllerDraftVersionTest extends TestCase {
 
 	public function testADraftTheCallerMayNotSeeAnswersNotFound(): void {
 		$this->drafts->expects($this->once())->method('find')
-			->with($this->isInstanceOf(ObjectEntity::class), $this->isInstanceOf(Schema::class), 'update-1', 'bob')
+			->with(
+				$this->callback(
+					static fn (DraftAccess $access): bool => $access->object instanceof ObjectEntity && $access->schema instanceof Schema && $access->caller === 'bob'
+				),
+				'update-1'
+			)
 			->willReturn(null);
 		$this->drafts->expects($this->never())->method('merged');
 
@@ -163,5 +178,27 @@ class ObjectsControllerDraftVersionTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Not Found'], $response->getData());
+	}
+
+	public function testAVisibleDraftIsRenderedMergedAndStampedWithItsVersion(): void {
+		$draft = new \OCA\OpenRegister\Db\DraftVersion();
+		$draft->setName('Spelling fix');
+		$draft->setBaseVersion('1.0.0');
+		$this->drafts->expects($this->once())->method('find')->willReturn($draft);
+		$this->drafts->expects($this->once())->method('merged')->willReturn(['title' => 'New title']);
+		$this->objectService->method('renderEntity')->willReturnCallback(
+			static function (ObjectEntity $entity): array {
+				return ['title' => $entity->getObject()['title'], '@self' => ['id' => 'obj-1']];
+			}
+		);
+
+		$response = $this->controller->show('obj-1', 'zaken', 'persoon', $this->objectService);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('New title', $response->getData()['title']);
+		$this->assertSame(
+			['key' => 'update-1', 'name' => 'Spelling fix', 'base' => '1.0.0'],
+			$response->getData()['@self']['_version']
+		);
 	}
 }//end class

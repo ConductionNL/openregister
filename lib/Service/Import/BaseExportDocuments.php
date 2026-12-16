@@ -28,6 +28,9 @@ use ZipArchive;
 /**
  * Every decoded `.json` entry of a zip archive, or the file itself decoded.
  *
+ * An instance, not a static helper: it reads a file off disk, so the readers
+ * hold one (phpmd StaticAccess).
+ *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
  */
 final class BaseExportDocuments {
@@ -44,7 +47,7 @@ final class BaseExportDocuments {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
-	public static function read(string $filePath, string $product): array {
+	public function read(string $filePath, string $product): array {
 		if (is_file($filePath) === false || is_readable($filePath) === false) {
 			throw new InvalidArgumentException('The '.$product.' export "'.basename($filePath).'" cannot be read.');
 		}

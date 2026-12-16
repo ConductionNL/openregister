@@ -24,9 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfillAuditInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionClassConstant;
@@ -35,9 +36,10 @@ use ReflectionMethod;
 /**
  * AuditedObject.
  *
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @covers \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @covers \OCA\OpenRegister\Db\AuditTrailMapper::stampTarget
  * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuditedObjectTest extends TestCase {
 
@@ -67,6 +69,7 @@ class AuditedObjectTest extends TestCase {
 
 	public function testTheSlugBackfillCapIsOwnedByThePort(): void {
 		$this->assertSame(1000, AuditTrailMapperInterface::SLUG_BACKFILL_MAX_CHANGES);
-		$this->assertSame(AuditTrailMapperInterface::class, (new ReflectionClassConstant(AuditTrailMapper::class, 'SLUG_BACKFILL_MAX_CHANGES'))->getDeclaringClass()->getName());
+		// The Core port's slug-backfill role owns it; the mapper interface extends that role.
+		$this->assertSame(SlugBackfillAuditInterface::class, (new ReflectionClassConstant(AuditTrailMapper::class, 'SLUG_BACKFILL_MAX_CHANGES'))->getDeclaringClass()->getName());
 	}//end testTheSlugBackfillCapIsOwnedByThePort()
 }//end class

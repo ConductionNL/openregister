@@ -191,9 +191,8 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 
 	/**
 	 * The six CMMN plan-item states (ADR-098 D4). Nothing else is persistable.
+	 * The first, `STATE_AVAILABLE`, is declared on TaskInterface and inherited.
 	 */
-	public const STATE_AVAILABLE = 'available';
-
 	public const STATE_ENABLED = 'enabled';
 
 	public const STATE_ACTIVE = 'active';
@@ -778,6 +777,7 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-one-lifecycle-with-every-legacy-value-mapped-onto-it
 	 */
+	#[\Override]
 	public function isInTerminalState(): bool {
 		return in_array($this->state, self::TERMINAL_STATES, true);
 	}//end isInTerminalState()
@@ -796,6 +796,7 @@ class Task extends Entity implements JsonSerializable, TaskInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));

@@ -7,16 +7,28 @@ import { objectName } from './objectName.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.dialog === 'copyObject'"
-		:name="'Copy ' + (objectName(objectStore.objectItem) || 'Object')"
+		:name="
+			t('openregister', 'Copy {name}', {
+				name:
+					objectName(objectStore.objectItem)
+					|| t('openregister', 'Object'),
+			})
+		"
 		size="normal"
 		noClose>
 		<div v-if="success === null">
 			<p>
-				{{ t('openregister', 'Create a copy of {name}', { name: objectName(objectStore.objectItem) }) }}
+				{{
+					t('openregister', 'Create a copy of {name}', {
+						name: objectName(objectStore.objectItem),
+					})
+				}}
 			</p>
 
 			<div class="form-group">
-				<label for="copyName">{{ t('openregister', 'Name for the copy:') }}</label>
+				<label for="copyName">{{
+					t('openregister', 'Name for the copy:')
+				}}</label>
 				<NcTextField
 					id="copyName"
 					v-model="copyName"
@@ -27,14 +39,20 @@ import { objectName } from './objectName.js'
 		</div>
 
 		<NcNoteCard v-if="success" type="success">
-			<p>{{ t('openregister', 'Object successfully copied as "{name}"', { name: copyName }) }}</p>
+			<p>
+				{{
+					t('openregister', 'Object successfully copied as "{name}"', {
+						name: copyName,
+					})
+				}}
+			</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
 		</NcNoteCard>
 
 		<template #actions>
-			<CloseCancelButton :label="success === null ? 'Cancel' : 'Close'" @click="closeDialog" />
+			<CloseCancelButton :success="success !== null" @click="closeDialog" />
 			<NcButton
 				v-if="success === null"
 				:disabled="loading || !copyName.trim()"
@@ -52,12 +70,7 @@ import { objectName } from './objectName.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcTextField } from '@nextcloud/vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import {
@@ -112,6 +125,18 @@ export default {
 		},
 	},
 
+	/**
+	 * The modal host mounts this dialog only once it is open, so the watcher
+	 * above never sees the dialog open: start with the default name here.
+	 *
+	 * @spec openspec/specs/entity-management-modals/spec.md#a-modal-mounts-when-opened-and-unmounts-when-closed
+	 */
+	mounted() {
+		if (navigationStore.dialog === 'copyObject') {
+			this.copyName = this.defaultCopyName
+		}
+	},
+
 	methods: {
 		/**
 		 * @spec openspec/specs/entity-management-modals/spec.md
@@ -152,7 +177,7 @@ export default {
 		 */
 		refusedEmptyName() {
 			if (!this.copyName.trim()) {
-				this.error = 'Please provide a name for the copy'
+				this.error = t('openregister', 'Please provide a name for the copy')
 				return true
 			}
 			return false
@@ -195,7 +220,8 @@ export default {
 		showCopyFailure(error) {
 			this.success = false
 			this.error =
-				error.message || 'An error occurred while copying the object'
+				error.message
+				|| t('openregister', 'An error occurred while copying the object')
 		},
 
 		/**

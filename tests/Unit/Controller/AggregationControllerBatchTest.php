@@ -108,6 +108,22 @@ class AggregationControllerBatchTest extends TestCase {
 		$this->assertSame('hit', $results[1]['cache']);
 	}//end testEachReadIsAnsweredInOrderWithItsOwnQuery()
 
+	public function testATimeseriesReadIsValidatedOnItsOwnSchemaAndRuns(): void {
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$this->runner->expects($this->once())->method('findSchema')->with('lead', 'crm')->willReturn($schema);
+		$this->validator->expects($this->once())->method('validate')
+			->with($this->callback(static fn (array $input): bool => $input['field'] === '_created' && $input['interval'] === 'month'), $schema)
+			->willReturn(AggregationQuery::create(metric: 'count'));
+		$this->runner->method('runAdhocByRef')->willReturn(['buckets' => [['key' => '2026-01', 'value' => 3]], 'backend' => 'sql', 'cached' => false]);
+
+		$results = $this->withReads(
+			[['kind' => 'timeseries', 'register' => 'crm', 'schema' => 'lead', 'query' => 'field=_created&interval=month&from=2026-01-01&to=2026-02-01']]
+		)->batch()->getData()['results'];
+
+		$this->assertSame(200, $results[0]['status']);
+		$this->assertSame([['key' => '2026-01', 'value' => 3]], $results[0]['data']['buckets']);
+	}//end testATimeseriesReadIsValidatedOnItsOwnSchemaAndRuns()
+
 	public function testAReadBodyIsTheBodyItsGetReturns(): void {
 		$this->runner->method('runAdhocByRef')->willReturn(['value' => 7, 'backend' => 'sql', 'cached' => false]);
 		$this->request->method('getParam')->willReturnCallback(
@@ -253,6 +269,21 @@ class AggregationControllerBatchTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame('A batch carries at most 50 reads', $response->getData()['error']);
 	}//end testABatchOverTheCapIsRefused()
+
+	public function testAMalformedReadIsRefusedNamingItsIndexAndTheReadShape(): void {
+		$read = ['kind' => 'value', 'register' => 'r', 'schema' => 's'];
+
+		$response = $this->withReads([$read, $read, ['kind' => 'value', 'register' => 0.5, 'schema' => 's']])->batch();
+
+		$this->assertSame(
+			'Malformed read at index 2: kind is one of value, grouped, timeseries, register and schema are required scalars and query is a string',
+			$response->getData()['error']
+		);
+		$this->assertSame(
+			'reads must be a list of { kind, register, schema, query } entries',
+			(new AggregationBatch($this->request, new AggregationControllerServices($this->runner, $this->validator)))->respond(['a' => $read])->getData()['error']
+		);
+	}//end testAMalformedReadIsRefusedNamingItsIndexAndTheReadShape()
 
 	public function testIntegerReferencesAreAccepted(): void {
 		$this->assertTrue(AggregationBatch::isWellFormed(['kind' => 'timeseries', 'register' => 3, 'schema' => 12]));

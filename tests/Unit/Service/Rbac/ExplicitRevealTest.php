@@ -78,7 +78,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\CauseFrame
@@ -107,6 +107,8 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExplicitRevealTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
@@ -235,6 +237,50 @@ class ExplicitRevealTest extends TestCase {
 			$this->assertSame(1, $reveals->count());
 		}
 	}//end testAGrantRevealsThatObjectOnlyAndIsRecorded()
+
+	/**
+	 * An empty or absent value has nothing to mask: it is returned as it is and not listed as masked.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyValueIsNotMasked(): void {
+		$masker = $this->masker(['sensitive'], new ExplicitReveal(), new RevealCollector());
+
+		foreach (['', null] as $empty) {
+			[$out, $masked] = $masker->maskObject(schema: $this->schema(), object: ['id' => '11111111-1111-4111-8111-111111111111', 'citizenServiceNumber' => $empty]);
+			$this->assertSame($empty, $out['citizenServiceNumber']);
+			$this->assertSame([], $masked);
+		}
+
+		[$out, $masked] = $masker->maskObject(schema: $this->schema(), object: ['id' => '11111111-1111-4111-8111-111111111111']);
+		$this->assertArrayNotHasKey('citizenServiceNumber', $out);
+		$this->assertSame([], $masked);
+	}//end testAnEmptyValueIsNotMasked()
+
+	/**
+	 * A granted reveal that cannot be recorded still shows the value, and the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testARevealThatCannotBeRecordedLeavesTheReadUnaffected(): void {
+		$reveal = new ExplicitReveal();
+		$reveal->grantFor(objectId: '11111111-1111-4111-8111-111111111111', reveal: 'citizenServiceNumber');
+		[$handler, $session] = $this->rules(groups: ['sensitive'], reveals: new RevealCollector());
+		$broken = $this->createMock(RevealCollector::class);
+		$broken->method('isAudited')->willReturn(true);
+		$broken->method('recordReveal')->willThrowException(new \RuntimeException('audit table locked'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[ExplicitRevealMasker] Could not record a reveal; the read is unaffected',
+			$this->callback(static fn (array $context): bool => $context['property'] === 'citizenServiceNumber' && $context['error'] === 'audit table locked')
+		);
+		$masker = new ExplicitRevealMasker($reveal, $handler, $session, new RevealRecording($logger, $broken));
+
+		[$out, $masked] = $masker->maskObject(schema: $this->schema(), object: ['id' => '11111111-1111-4111-8111-111111111111', 'citizenServiceNumber' => self::BSN]);
+
+		$this->assertSame(self::BSN, $out['citizenServiceNumber']);
+		$this->assertSame([], $masked);
+	}//end testARevealThatCannotBeRecordedLeavesTheReadUnaffected()
 
 	/**
 	 * A grant gives nothing to a reader without read rights: the check runs first.
@@ -373,7 +419,7 @@ class ExplicitRevealTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject(['citizenServiceNumber' => self::BSN]);
 
-		$rows = (new HistoryEntryRedactor($properties))->redact(rows: [$entry], readable: new ReadableObject(object: $object, schema: $schema));
+		$rows = (new HistoryEntryRedactor($properties, new ExplicitReveal()))->redact(rows: [$entry], readable: new ReadableObject(object: $object, schema: $schema));
 
 		$this->assertSame(['old' => '*****0000', 'new' => self::MASK], $rows[0]['changed']['citizenServiceNumber']);
 		$this->assertNull($rows[0]['changed']['@self']['new']['name']);
@@ -396,7 +442,7 @@ class ExplicitRevealTest extends TestCase {
 		$service = (new ReflectionClass(McpResourcesService::class))->newInstanceWithoutConstructor();
 		$reflection = new ReflectionClass($service);
 		$catalog = new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapperInterface::class));
-		foreach (['catalog' => $catalog, 'objectService' => $objects] as $name => $value) {
+		foreach (['catalog' => $catalog, 'objectService' => $objects, 'reveal' => new ExplicitReveal()] as $name => $value) {
 			$property = $reflection->getProperty($name);
 			$property->setValue($service, $value);
 		}

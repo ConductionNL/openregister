@@ -37,7 +37,7 @@ use OCA\OpenRegister\BackgroundJob\Support\PreDestructionPass;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\AppraisalInterface;
 use OCA\OpenRegister\Service\Archival\RecordStateInterface;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
@@ -103,6 +103,7 @@ class DestructionCheckJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$logger = $this->container->get(LoggerInterface::class);
 		$logger->info('[DestructionCheckJob] Starting destruction check');
@@ -231,15 +232,13 @@ class DestructionCheckJob extends TimedJob {
 	 * @return ObjectEntity The saved list.
 	 */
 	private function saveDestructionList(array $settings, array $listData): ObjectEntity {
-		$saveObject = $this->container->get(SaveObjectWriterInterface::class);
-		return $saveObject->saveObject(
+		$objectWriter = $this->container->get(ObjectWriterInterface::class);
+		return $objectWriter->saveUnscoped(
 			data: $listData,
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: $settings['destructionListRegister'], schema: $settings['destructionListSchema']),
 				policy: new SavePolicy(silent: true)
-			),
-			_rbac: false,
-			_multitenancy: false
+			)
 		);
 	}//end saveDestructionList()
 

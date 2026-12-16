@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\EntityChangeDetector
  *
  * @spec openspec/specs/activity-provider/spec.md#requirement-a-register-save-that-changes-nothing-publishes-nothing
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EntityChangeDetectorGoldenTest extends TestCase {
 	/**

@@ -33,8 +33,8 @@ use OCA\OpenRegister\AppHost\SchemaScopedProvider;
 use OCA\OpenRegister\AppHost\SchemaScopeLookups;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use OCP\IUser;
 use OCP\Search\IProvider;
 use OCP\Search\ISearchQuery;
@@ -103,7 +103,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 * Constructor for AbstractSchemaSearchProvider.
 	 *
 	 * @param ObjectOperationsInterface $objectService The object service for search operations
-	 * @param ObjectSearchResultFormatterInterface $resultFormatter Shared result-formatting service
+	 * @param SearchResultEntryFormatterInterface $resultFormatter Shared result-formatting service
 	 * @param SchemaScopeLookups $lookups The register and schema mappers and the logger
 	 *
 	 * @return void
@@ -112,7 +112,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly ObjectSearchResultFormatterInterface $resultFormatter,
+		private readonly SearchResultEntryFormatterInterface $resultFormatter,
 		SchemaScopeLookups $lookups,
 	) {
 		$this->registerMapper = $lookups->registerMapper;
@@ -145,6 +145,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	final public function getId(): string {
 		return 'openregister_objects_' . $this->getRegisterSlug() . '_' . $this->getSchemaSlug();
 	}//end getId()
@@ -158,6 +159,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	final public function getName(): string {
 		return $this->schemaTitle();
 	}//end getName()
@@ -175,6 +177,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
 		return 10;
@@ -198,6 +201,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		unset($user);
 

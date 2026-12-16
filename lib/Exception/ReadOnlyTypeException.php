@@ -57,6 +57,7 @@ class ReadOnlyTypeException extends AppendOnlyException {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
+	#[\Override]
 	public function toResponseBody(): array {
 		return [
 			'error' => 'SCHEMA_READ_ONLY',

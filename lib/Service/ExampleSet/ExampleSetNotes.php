@@ -84,6 +84,7 @@ class ExampleSetNotes extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-leave-notes-of-the-sets-own-accounts-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'notes';
 	}//end part()
@@ -95,6 +96,7 @@ class ExampleSetNotes extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-leave-notes-of-the-sets-own-accounts-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'note';
 	}//end noun()
@@ -109,6 +111,7 @@ class ExampleSetNotes extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-leave-notes-of-the-sets-own-accounts-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$refusal = $this->userObjectRefusal(data: $data, users: $users);
 		if ($refusal !== '') {
@@ -135,6 +138,7 @@ class ExampleSetNotes extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-leave-notes-of-the-sets-own-accounts-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		try {
@@ -177,6 +181,7 @@ class ExampleSetNotes extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-leave-notes-of-the-sets-own-accounts-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			$this->comments()->get((string) $entry['id']);
@@ -196,6 +201,7 @@ class ExampleSetNotes extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-takes-away-the-notes-and-read-states-a-set-wrote
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$this->comments()->delete((string) $entry['id']);

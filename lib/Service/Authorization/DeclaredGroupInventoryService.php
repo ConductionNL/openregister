@@ -70,6 +70,7 @@ class DeclaredGroupInventoryService implements DeclaredGroupInventoryInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function inventory(): array {
 		$declared  = $this->reconciler->collectDeclared();
 		$liveState = $this->provisioner->inventory(groups: $declared);

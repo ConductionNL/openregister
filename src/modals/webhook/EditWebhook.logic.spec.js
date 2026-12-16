@@ -13,7 +13,10 @@ import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import EditWebhook from './EditWebhook.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/dialogs', () => ({ showSuccess: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ t: (app, text) => text }))
@@ -47,7 +50,10 @@ const { computed, methods } = EditWebhook
 function modal(state = {}) {
 	const vm = EditWebhook.data.call({})
 	for (const [name, fn] of Object.entries(computed)) {
-		Object.defineProperty(vm, name, { get: () => fn.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => fn.call(vm),
+			configurable: true,
+		})
 	}
 	for (const [name, fn] of Object.entries(methods)) {
 		if (!(name in state)) vm[name] = fn.bind(vm)
@@ -128,8 +134,16 @@ describe('EditWebhook fields', () => {
 		vm.updateSendCloudEvent(true)
 		vm.updateWaitForResponse(true)
 		vm.updateAllowPrivateTargets(false)
-		expect(vm.configuration).toMatchObject({ sendCloudEvent: true, waitForResponse: true, allowPrivateTargets: false })
-		expect(vm.webhookItem.configuration).toMatchObject({ sendCloudEvent: true, waitForResponse: true, allowPrivateTargets: false })
+		expect(vm.configuration).toMatchObject({
+			sendCloudEvent: true,
+			waitForResponse: true,
+			allowPrivateTargets: false,
+		})
+		expect(vm.webhookItem.configuration).toMatchObject({
+			sendCloudEvent: true,
+			waitForResponse: true,
+			allowPrivateTargets: false,
+		})
 	})
 
 	it('picks a mapping and drops a stale preview', () => {
@@ -146,13 +160,18 @@ describe('EditWebhook headers and filters', () => {
 	it('parses header lines, keeping colons in the value', () => {
 		const vm = modal()
 		vm.updateHeaders('X-A: 1\nAuthorization: Bearer a:b\nnot a header\n')
-		expect(vm.webhookItem.headers).toEqual({ 'X-A': '1', Authorization: 'Bearer a:b' })
+		expect(vm.webhookItem.headers).toEqual({
+			'X-A': '1',
+			Authorization: 'Bearer a:b',
+		})
 		vm.updateHeaders('   ')
 		expect(vm.webhookItem.headers).toEqual({})
 	})
 
 	it('shows the headers as lines', () => {
-		expect(modal({ webhookItem: { headers: { a: '1', b: '2' } } }).headersText).toBe('a: 1\nb: 2')
+		expect(
+			modal({ webhookItem: { headers: { a: '1', b: '2' } } }).headersText,
+		).toBe('a: 1\nb: 2')
 		expect(modal({ webhookItem: { headers: 'bad' } }).headersText).toBe('')
 		expect(modal().headersPlaceholder).toContain('X-Custom-Header')
 		expect(modal().filtersPlaceholder).toContain('objectType')
@@ -161,34 +180,72 @@ describe('EditWebhook headers and filters', () => {
 	it('parses filters, splitting comma lists', () => {
 		const vm = modal()
 		vm.updateFilters('action: created, updated\nobjectType: object\njunk')
-		expect(vm.webhookItem.filters).toEqual({ action: ['created', 'updated'], objectType: 'object' })
+		expect(vm.webhookItem.filters).toEqual({
+			action: ['created', 'updated'],
+			objectType: 'object',
+		})
 		vm.webhookItem = null
 		vm.updateFilters('')
 		expect(vm.webhookItem.filters).toEqual({})
 	})
 
 	it('shows the filters as lines, joining lists', () => {
-		expect(modal({ webhookItem: { filters: { action: ['a', 'b'], type: 'x' } } }).filtersText).toBe('action: a, b\ntype: x')
+		expect(
+			modal({ webhookItem: { filters: { action: ['a', 'b'], type: 'x' } } })
+				.filtersText,
+		).toBe('action: a, b\ntype: x')
 		expect(modal({ webhookItem: {} }).filtersText).toBe('')
 	})
 })
 
 describe('EditWebhook events and mappings', () => {
 	it('lists the properties of the selected event', () => {
-		const vm = modal({ availableEvents: [{ class: 'E', properties: ['a', 'b'] }, { class: 'F' }] })
+		const vm = modal({
+			availableEvents: [
+				{ class: 'E', properties: ['a', 'b'] },
+				{ class: 'F' },
+			],
+		})
 		expect(vm.eventPropertyOptions).toEqual([])
 		vm.selectedEvent = 'E'
-		expect(vm.eventPropertyOptions).toEqual([{ value: 'a', label: 'a' }, { value: 'b', label: 'b' }])
+		expect(vm.eventPropertyOptions).toEqual([
+			{ value: 'a', label: 'a' },
+			{ value: 'b', label: 'b' },
+		])
 		vm.selectedEvent = 'F'
 		expect(vm.eventPropertyOptions).toEqual([])
 	})
 
 	it('loads the events as options', async () => {
-		axios.get.mockResolvedValueOnce({ data: { events: [{ class: 'E', name: 'Created', category: 'Object', description: 'd', type: 't', properties: ['p'] }] } })
+		axios.get.mockResolvedValueOnce({
+			data: {
+				events: [
+					{
+						class: 'E',
+						name: 'Created',
+						category: 'Object',
+						description: 'd',
+						type: 't',
+						properties: ['p'],
+					},
+				],
+			},
+		})
 		const vm = modal()
 		await vm.loadAvailableEvents()
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/webhooks/events')
-		expect(vm.eventOptions).toEqual([{ value: 'E', label: 'Created (Object)', description: 'd', category: 'Object', type: 't', properties: ['p'] }])
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/webhooks/events',
+		)
+		expect(vm.eventOptions).toEqual([
+			{
+				value: 'E',
+				label: 'Created (Object)',
+				description: 'd',
+				category: 'Object',
+				type: 't',
+				properties: ['p'],
+			},
+		])
 		expect(vm.loadingEvents).toBe(false)
 
 		axios.get.mockRejectedValueOnce(new Error('x'))
@@ -198,11 +255,19 @@ describe('EditWebhook events and mappings', () => {
 	})
 
 	it('loads the mappings as options, empty on failure', async () => {
-		axios.get.mockResolvedValueOnce({ data: { results: [{ id: 1, name: 'M' }, { id: 2 }] } })
+		axios.get.mockResolvedValueOnce({
+			data: { results: [{ id: 1, name: 'M' }, { id: 2 }] },
+		})
 		const vm = modal()
 		await vm.loadMappings()
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/mappings', { params: { _limit: 500 } })
-		expect(vm.mappingOptions).toEqual([{ value: 1, label: 'M' }, { value: 2, label: '2' }])
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/mappings',
+			{ params: { _limit: 500 } },
+		)
+		expect(vm.mappingOptions).toEqual([
+			{ value: 1, label: 'M' },
+			{ value: 2, label: '2' },
+		])
 
 		axios.get.mockRejectedValueOnce(new Error('x'))
 		await vm.loadMappings()
@@ -212,16 +277,25 @@ describe('EditWebhook events and mappings', () => {
 
 	it('previews the payload for the mapping and event', async () => {
 		axios.post.mockResolvedValueOnce({ data: { body: 1 } })
-		const vm = modal({ webhookItem: { mapping: 3, configuration: { a: 1 } }, selectedEvent: 'E' })
+		const vm = modal({
+			webhookItem: { mapping: 3, configuration: { a: 1 } },
+			selectedEvent: 'E',
+		})
 		await vm.previewPayload()
-		expect(axios.post).toHaveBeenCalledWith('/apps/openregister/api/v1/webhooks/preview', { mapping: 3, configuration: { a: 1 }, event: 'E' })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/webhooks/preview',
+			{ mapping: 3, configuration: { a: 1 }, event: 'E' },
+		)
 		expect(vm.preview).toEqual({ body: 1 })
 
 		axios.post.mockRejectedValueOnce(new Error('x'))
 		vm.webhookItem = {}
 		vm.selectedEvent = null
 		await vm.previewPayload()
-		expect(axios.post).toHaveBeenLastCalledWith('/apps/openregister/api/v1/webhooks/preview', { mapping: null, configuration: {}, event: undefined })
+		expect(axios.post).toHaveBeenLastCalledWith(
+			'/apps/openregister/api/v1/webhooks/preview',
+			{ mapping: null, configuration: {}, event: undefined },
+		)
 		expect(vm.previewError).toBe('Could not preview the payload')
 		expect(vm.previewing).toBe(false)
 	})
@@ -249,7 +323,11 @@ describe('EditWebhook opening, saving and closing', () => {
 	})
 
 	it('loads events and mappings before initialising, and re-initialises on reopening', async () => {
-		const vm = modal({ loadAvailableEvents: jest.fn(), loadMappings: jest.fn(), initializeWebhook: jest.fn() })
+		const vm = modal({
+			loadAvailableEvents: jest.fn(),
+			loadMappings: jest.fn(),
+			initializeWebhook: jest.fn(),
+		})
 		await EditWebhook.created.call(vm)
 		expect(vm.loadAvailableEvents).toHaveBeenCalled()
 		expect(vm.loadMappings).toHaveBeenCalled()
@@ -284,7 +362,9 @@ describe('EditWebhook opening, saving and closing', () => {
 	})
 
 	it('shows the server error or a fallback on a failed save', async () => {
-		webhookStore.saveWebhook.mockRejectedValueOnce({ response: { data: { error: 'URL not allowed' } } })
+		webhookStore.saveWebhook.mockRejectedValueOnce({
+			response: { data: { error: 'URL not allowed' } },
+		})
 		const vm = modal({ webhookItem: { name: 'H', url: 'u' } })
 		await vm.saveWebhook()
 		expect(vm.error).toBe('URL not allowed')

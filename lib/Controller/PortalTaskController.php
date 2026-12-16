@@ -63,6 +63,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
@@ -157,7 +158,6 @@ class PortalTaskController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(int $limit = 25, int $offset = 0): JSONResponse {
 		return $this->asSubject(
 			action: fn (PortalSubject $subject): JSONResponse => new JSONResponse(
@@ -177,7 +177,6 @@ class PortalTaskController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
-	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $uuid): JSONResponse {
 		return $this->asSubject(
 			action: fn (PortalSubject $subject): JSONResponse => new JSONResponse(
@@ -203,6 +202,7 @@ class PortalTaskController extends Controller {
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 30, period: 60)]
+	#[UserRateLimit(limit: 120, period: 60)]
 	public function complete(string $uuid, string $outcome = PortalTaskServiceInterface::DEFAULT_OUTCOME, ?string $comment = null): JSONResponse {
 		$completion = ['uuid' => $uuid, 'outcome' => $outcome, 'comment' => $comment];
 		return $this->asSubject(action: fn (PortalSubject $subject): JSONResponse => $this->completeAs(subject: $subject, completion: $completion));
@@ -234,6 +234,9 @@ class PortalTaskController extends Controller {
 	 * @return JSONResponse The settled row; 404 when no such request exists.
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function deliveryDelivered(string $uuid): JSONResponse {
 		return ($this->refuseUnlessAdmin() ?? $this->settled(mark: fn (): PortalTaskDelivery => $this->delivery->markDelivered(uuid: $uuid)));
@@ -248,6 +251,9 @@ class PortalTaskController extends Controller {
 	 * @return JSONResponse The settled row; 404 when no such request exists.
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function deliveryFailed(string $uuid, string $error = ''): JSONResponse {
 		return ($this->refuseUnlessAdmin() ?? $this->settledAsFailed(uuid: $uuid, error: $error));

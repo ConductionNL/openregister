@@ -45,7 +45,7 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
@@ -71,21 +71,35 @@ class AccessLinkReaderTest extends TestCase {
 	private ObjectService&MockObject $objects;
 	private SchemaMapper&MockObject $schemas;
 	private PropertyRbacHandler&MockObject $properties;
-	private PublicTimeline&MockObject $timeline;
+	private ObjectTimelineInterface&MockObject $timeline;
 	private LoggerInterface&MockObject $logger;
 	private IUserManager&MockObject $users;
 	private AccessLinkReader $reader;
+	private Schema $schema;
+	private bool $anonymous = false;
 
 	protected function setUp(): void {
 		parent::setUp();
 
 		$this->objects = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable and says it is inside.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(
+			function (callable $operation): mixed {
+				$this->anonymous = true;
+				try {
+					return $operation();
+				} finally {
+					$this->anonymous = false;
+				}
+			}
+		);
 		$this->schemas = $this->createMock(SchemaMapper::class);
 		$this->properties = $this->createMock(PropertyRbacHandler::class);
-		$this->timeline = $this->createMock(PublicTimeline::class);
+		$this->timeline = $this->createMock(ObjectTimelineInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->schemas->method('find')->willReturn(new Schema());
+		$this->schema = new Schema();
+		$this->schemas->method('find')->willReturnCallback(fn (): Schema => $this->schema);
 		$this->users = $this->createMock(IUserManager::class);
 
 		$this->reader = new AccessLinkReader(
@@ -99,7 +113,8 @@ class AccessLinkReaderTest extends TestCase {
 				properties: $this->properties,
 				timeline: $this->timeline
 			),
-			logger: $this->logger
+			logger: $this->logger,
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}
 
@@ -134,7 +149,7 @@ class AccessLinkReaderTest extends TestCase {
 
 	public function testTheReadIsFilteredThroughThePropertyRulesAndNotServedRaw(): void {
 		$this->objects->method('find')->willReturn($this->object());
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 		$this->properties->expects($this->once())
 			->method('filterReadableProperties')
 			->willReturn(['onderwerp' => 'Bezwaar']);
@@ -164,11 +179,12 @@ class AccessLinkReaderTest extends TestCase {
 				properties: $this->properties,
 				timeline: $this->timeline
 			),
-			logger: $this->logger
+			logger: $this->logger,
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 
 		$this->objects->method('find')->willReturn($this->object());
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 		$this->properties->expects($this->never())->method('filterReadableProperties');
 
 		$body = $reader->read(link: $this->link());
@@ -194,7 +210,7 @@ class AccessLinkReaderTest extends TestCase {
 			'occurredAt' => '2026-05-04T09:12:00+02:00',
 		]];
 		$this->timeline->expects($this->once())
-			->method('forObject')
+			->method('publicEntries')
 			->willReturn($published);
 
 		$body = $this->reader->read(link: $this->link());
@@ -208,7 +224,7 @@ class AccessLinkReaderTest extends TestCase {
 	public function testTheOwnerOrganisationFolderAndAuthorizationAreNotPublished(): void {
 		$this->objects->method('find')->willReturn($this->object());
 		$this->properties->method('filterReadableProperties')->willReturn(['onderwerp' => 'Bezwaar']);
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 
 		$body = $this->reader->read(link: $this->link());
 
@@ -252,7 +268,7 @@ class AccessLinkReaderTest extends TestCase {
 		$object->setFiles([['id' => '99', 'name' => 'advies.pdf']]);
 		$this->objects->method('find')->willReturn($object);
 		$this->properties->method('filterReadableProperties')->willReturn([]);
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 
 		$this->assertNull(
 			$this->reader->read(link: $this->link(subjectType: AccessLink::SUBJECT_FILE, subjectId: 'object-uuid/12'))
@@ -264,7 +280,7 @@ class AccessLinkReaderTest extends TestCase {
 		$object->setFiles([['id' => '12', 'name' => 'advies.pdf']]);
 		$this->objects->method('find')->willReturn($object);
 		$this->properties->method('filterReadableProperties')->willReturn([]);
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 
 		$body = $this->reader->read(link: $this->link(subjectType: AccessLink::SUBJECT_FILE, subjectId: 'object-uuid/12'));
 
@@ -385,7 +401,7 @@ class AccessLinkReaderTest extends TestCase {
 			->with(...FindCallShape::findArgs('object-uuid', [], false, null, null, false, false, false, false))
 			->willReturn($this->object());
 		$this->properties->method('filterReadableProperties')->willReturn([]);
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 
 		$this->reader->read(link: $this->link());
 	}
@@ -432,7 +448,7 @@ class AccessLinkReaderTest extends TestCase {
 	 */
 	public function testThePropertyRulesReadTheRecordsOwnMetadata(): void {
 		$this->objects->method('find')->willReturn($this->object(['onderwerp' => 'Bezwaar', '@self' => ['organisation' => 'elders']]));
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 		$seen = null;
 		$this->properties->method('filterReadableProperties')->willReturnCallback(
 			static function (Schema $schema, array $object) use (&$seen): array {
@@ -445,6 +461,63 @@ class AccessLinkReaderTest extends TestCase {
 
 		$this->assertSame('gemeente', $seen['@self']['organisation'] ?? null);
 	}//end testThePropertyRulesReadTheRecordsOwnMetadata()
+
+	/**
+	 * A holder with a session is judged as nobody: a signed-in non-member who
+	 * opens a link must not read the people on a record (found live, planninq
+	 * Newman 'no served object carries people or a description').
+	 *
+	 * @return void
+	 */
+	public function testThePropertyRulesJudgeTheHolderAsNobodyEvenWithASession(): void {
+		$inside = null;
+		$this->properties->method('filterReadableProperties')->willReturnCallback(
+			function (Schema $schema, array $object) use (&$inside): array {
+				$inside = $this->anonymous;
+				return ['onderwerp' => 'Bezwaar'];
+			}
+		);
+
+		$published = $this->reader->publish(object: $this->object());
+
+		$this->assertTrue($inside, 'the property rules must run inside runAsAnonymous');
+		$this->assertArrayNotHasKey('bsn', $published);
+	}//end testThePropertyRulesJudgeTheHolderAsNobodyEvenWithASession()
+
+	/**
+	 * `objectDescriptionField` copies a property into `@self.description`; a
+	 * withheld property must not come back through that copy.
+	 *
+	 * @return void
+	 */
+	public function testACopyOfAWithheldPropertyIsLeftOutOfSelf(): void {
+		$this->schema->setConfiguration(['objectNameField' => 'onderwerp', 'objectDescriptionField' => 'toelichting']);
+		$object = $this->object(['onderwerp' => 'Bezwaar', 'toelichting' => 'Vraag Pieter om de verf']);
+		$object->setDescription('Vraag Pieter om de verf');
+		$this->properties->method('filterReadableProperties')->willReturn(['onderwerp' => 'Bezwaar']);
+
+		$published = $this->reader->publish(object: $object);
+
+		$this->assertArrayNotHasKey('description', $published['@self'], 'a copy of a withheld property must be withheld');
+		$this->assertSame('Bezwaar 2026-001', $published['@self']['name'], 'a copy of a readable property stays');
+		$this->assertStringNotContainsString('Pieter', (string)json_encode($published));
+	}//end testACopyOfAWithheldPropertyIsLeftOutOfSelf()
+
+	/**
+	 * The same copy stays when its property is readable.
+	 *
+	 * @return void
+	 */
+	public function testACopyOfAReadablePropertyStaysInSelf(): void {
+		$this->schema->setConfiguration(['objectDescriptionField' => 'toelichting']);
+		$object = $this->object(['onderwerp' => 'Bezwaar', 'toelichting' => 'Openbaar']);
+		$object->setDescription('Openbaar');
+		$this->properties->method('filterReadableProperties')->willReturnArgument(1);
+
+		$published = $this->reader->publish(object: $object);
+
+		$this->assertSame('Openbaar', $published['@self']['description']);
+	}//end testACopyOfAReadablePropertyStaysInSelf()
 
 	// ---- records-draft-versions 4.2: a preview link serves the merged draft. ----
 
@@ -461,7 +534,8 @@ class AccessLinkReaderTest extends TestCase {
 				properties: $this->properties,
 				timeline: $this->timeline
 			),
-			logger: $this->logger
+			logger: $this->logger,
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}
 
@@ -483,7 +557,7 @@ class AccessLinkReaderTest extends TestCase {
 		$this->objects->expects($this->once())->method('find')
 			->with('object-uuid', $this->anything(), false, false)
 			->willReturn($published);
-		$this->timeline->method('forObject')->willReturn([]);
+		$this->timeline->method('publicEntries')->willReturn([]);
 		$this->properties->method('filterReadableProperties')->willReturnCallback(static fn (Schema $schema, array $object): array => $object);
 		$reader = $this->previewReader(drafts: $drafts);
 		$link = $this->link(subjectType: AccessLink::SUBJECT_OBJECT_DRAFT, subjectId: 'draft-uuid');

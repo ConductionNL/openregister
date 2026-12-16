@@ -47,6 +47,9 @@ use JsonSerializable;
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/office-document-sanitization/spec.md
+ *
+ * @SuppressWarnings(PHPMD.LongVariable) The promoted properties are the report's JSON keys in the stored
+ *                                       audit result and are passed by name; a shorter name changes that contract.
  */
 final class SanitizationReport implements JsonSerializable {
 	/**
@@ -166,6 +169,7 @@ final class SanitizationReport implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'commentsRemoved' => $this->commentsRemoved,

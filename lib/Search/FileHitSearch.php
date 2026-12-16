@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FileOwnerLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -69,20 +70,45 @@ final class FileHitSearch {
 	private const EXCERPT_FALLBACK = 120;
 
 	/**
+	 * The objects, resolved on the first file hit that names one.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objects = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ChunkMapperInterface      $chunks  The file-chunk table.
-	 * @param FileOwnerLookupInterface  $files   The file cache: a file's name and owning object.
-	 * @param ObjectOperationsInterface $objects The objects, read with RBAC and tenancy applied (no audit row).
-	 * @param LoggerInterface           $logger  Where an unresolvable hit is noted.
+	 * The object service comes from the container on first use, not here:
+	 * this file arm is built with OpenRegister's search provider, which
+	 * Nextcloud constructs for unified-search requests that ask for other
+	 * providers, and the object service is ~11 ms of construction.
+	 *
+	 * @param ChunkMapperInterface     $chunks    The file-chunk table.
+	 * @param FileOwnerLookupInterface $files     The file cache: a file's name and owning object.
+	 * @param ContainerInterface       $container Resolves the objects, read with RBAC and tenancy applied (no audit row).
+	 * @param LoggerInterface          $logger    Where an unresolvable hit is noted.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		private readonly ChunkMapperInterface $chunks,
 		private readonly FileOwnerLookupInterface $files,
-		private readonly ObjectOperationsInterface $objects,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The objects, read with RBAC and tenancy applied (no audit row).
+	 *
+	 * @return ObjectOperationsInterface The object service.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function objects(): ObjectOperationsInterface {
+		return $this->objects ??= $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 
 	/**
 	 * The file hits for a term among the given schemas, one per file, best chunk first.
@@ -104,7 +130,7 @@ final class FileHitSearch {
 	 */
 	public function search(string $term, array $schemaIds, int $limit): array {
 		$term = trim($term);
-		if ($term === '' || $limit <= 0 || $schemaIds === []) {
+		if (self::asksNothing(term: $term, schemaIds: $schemaIds, limit: $limit) === true) {
 			return [];
 		}
 
@@ -112,30 +138,72 @@ final class FileHitSearch {
 			search: new KeywordChunkSearch(query: $term, limit: $limit, filters: ['source_type' => 'file'], unrankedFallback: true)
 		);
 
-		$allowed = array_flip(array_map('intval', $schemaIds));
-		$hits    = [];
+		return $this->hitsOf(chunkHits: $chunkHits, allowed: array_flip(array_map('intval', $schemaIds)), term: $term);
+	}//end search()
+
+	/**
+	 * Whether a search cannot match anything: no term, no page or no schema.
+	 *
+	 * @param string    $term      The trimmed search term.
+	 * @param list<int> $schemaIds The searchable schemas.
+	 * @param int       $limit     The page size.
+	 *
+	 * @return bool
+	 */
+	private static function asksNothing(string $term, array $schemaIds, int $limit): bool {
+		return $term === '' || $limit <= 0 || $schemaIds === [];
+	}//end asksNothing()
+
+	/**
+	 * One hit per file, in chunk order, for the files whose readable object is in a searched schema.
+	 *
+	 * @param array<int, array<string, mixed>> $chunkHits The chunk hits.
+	 * @param array<int, int>                  $allowed   The searched schema ids, as keys.
+	 * @param string                           $term      The search term.
+	 *
+	 * @return list<array<string, mixed>> The hits.
+	 */
+	private function hitsOf(array $chunkHits, array $allowed, string $term): array {
+		$hits = [];
 		foreach ($chunkHits as $chunk) {
 			$fileId = self::fileIdOf(chunk: $chunk);
 			if ($fileId <= 0 || isset($hits[$fileId]) === true) {
 				continue;
 			}
 
-			$object = $this->readableOwner(fileId: $fileId);
-			if ($object === null || isset($allowed[(int) $object->getSchema()]) === false) {
-				continue;
+			$hit = $this->hitFor(chunk: $chunk, allowed: $allowed, term: $term);
+			if ($hit !== null) {
+				$hits[$fileId] = $hit;
 			}
-
-			$hits[$fileId] = [
-				'fileId'   => $fileId,
-				'fileName' => $this->fileName(fileId: $fileId),
-				'member'   => self::memberOf(chunk: $chunk),
-				'excerpt'  => self::excerpt(text: (string) ($chunk['chunk_text'] ?? ''), term: $term),
-				'object'   => $object,
-			];
-		}//end foreach
+		}
 
 		return array_values($hits);
-	}//end search()
+	}//end hitsOf()
+
+	/**
+	 * The hit of one file chunk, or null when its object is unreadable or outside the searched schemas.
+	 *
+	 * @param array<string, mixed> $chunk   The chunk hit; its file id is above zero.
+	 * @param array<int, int>      $allowed The searched schema ids, as keys.
+	 * @param string               $term    The search term.
+	 *
+	 * @return array<string, mixed>|null The hit.
+	 */
+	private function hitFor(array $chunk, array $allowed, string $term): ?array {
+		$fileId = self::fileIdOf(chunk: $chunk);
+		$object = $this->readableOwner(fileId: $fileId);
+		if ($object === null || isset($allowed[(int) $object->getSchema()]) === false) {
+			return null;
+		}
+
+		return [
+			'fileId'   => $fileId,
+			'fileName' => $this->fileName(fileId: $fileId),
+			'member'   => self::memberOf(chunk: $chunk),
+			'excerpt'  => self::excerpt(text: (string) ($chunk['chunk_text'] ?? ''), term: $term),
+			'object'   => $object,
+		];
+	}//end hitFor()
 
 	/**
 	 * The path inside a zip a chunk was found in, or null when it is not a member's text.
@@ -182,7 +250,7 @@ final class FileHitSearch {
 				return null;
 			}
 
-			$object = $this->objects->findSilent(id: $uuid, _rbac: true, _multitenancy: true);
+			$object = $this->objects()->findSilent(id: $uuid, _rbac: true, _multitenancy: true);
 		} catch (Throwable $e) {
 			$this->logger->debug(
 				'[FileHitSearch] A matching file chunk was left out: its object could not be read: {error}',

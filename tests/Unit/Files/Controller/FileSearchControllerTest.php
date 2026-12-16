@@ -9,7 +9,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
 use OCA\OpenRegister\Files\Controller\Support\FileSearchControllerServices;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
-use OCA\OpenRegister\Search\Service\VectorizationService;
+use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 class FileSearchControllerTest extends TestCase {
 	private FileSearchController $controller;
 	private IRequest&MockObject $request;
-	private VectorizationService&MockObject $vectorService;
+	private VectorSearchInterface&MockObject $vectorService;
 	private ChunkMapper&MockObject $chunkMapper;
 	private LoggerInterface&MockObject $logger;
 
@@ -37,7 +37,7 @@ class FileSearchControllerTest extends TestCase {
 		parent::setUp();
 
 		$this->request = $this->createMock(IRequest::class);
-		$this->vectorService = $this->createMock(VectorizationService::class);
+		$this->vectorService = $this->createMock(VectorSearchInterface::class);
 		$this->chunkMapper = $this->createMock(ChunkMapper::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
@@ -329,6 +329,58 @@ class FileSearchControllerTest extends TestCase {
 		$this->assertEquals(0.7, $data['weights']['keyword']);
 		$this->assertEquals(0.3, $data['weights']['vector']);
 		$this->assertEquals(1, $data['total']);
+	}
+
+	/**
+	 * Characterisation: without weights from the service, the response echoes the
+	 * requested weights, the request carries them, and the keys keep their order.
+	 */
+	public function testHybridSearchFallsBackToTheRequestedWeights(): void {
+		$this->request->method('getParam')
+			->willReturnMap([
+				['query', '', 'fallback'],
+				['limit', 10, 4],
+				['keyword_weight', 0.5, '0.9'],
+				['semantic_weight', 0.5, '0.1'],
+			]);
+
+		$serviceResponse = $this->makeHybridServiceResponse(2);
+		unset($serviceResponse['weights'], $serviceResponse['search_time_ms']);
+
+		$this->chunkMapper->expects($this->once())->method('searchByKeyword')
+			->with(new KeywordChunkSearch(query: 'fallback', limit: 4 * HybridSearchRequest::CANDIDATE_FACTOR, filters: ['source_type' => 'file']))
+			->willReturn([['entity_id' => 'k']]);
+		$this->vectorService->expects($this->once())->method('hybridSearch')
+			->with(new HybridSearchRequest(query: 'fallback', keywordResults: [['entity_id' => 'k']], limit: 4, weights: ['keyword' => 0.9, 'vector' => 0.1]))
+			->willReturn($serviceResponse);
+
+		$data = $this->controller->hybridSearch()->getData();
+
+		$this->assertSame(['success', 'query', 'results', 'total', 'search_time_ms', 'source_breakdown', 'weights', 'search_type'], array_keys($data));
+		$this->assertSame(['keyword' => 0.9, 'vector' => 0.1], $data['weights']);
+		$this->assertNull($data['search_time_ms']);
+		$this->assertSame(2, $data['total']);
+	}
+
+	/**
+	 * Characterisation: a failing search is logged and answered 500 with the reason.
+	 */
+	public function testSemanticSearchFailureAnswers500(): void {
+		$this->request->method('getParam')
+			->willReturnMap([
+				['query', '', 'boom'],
+				['limit', 10, 10],
+			]);
+		$this->vectorService->method('semanticSearch')->willThrowException(new \RuntimeException('index offline'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'[FileSearchController] Semantic search failed',
+			$this->callback(fn (array $context): bool => array_keys($context) === ['file', 'line', 'error'] && $context['error'] === 'index offline')
+		);
+
+		$result = $this->controller->semanticSearch();
+
+		$this->assertSame(500, $result->getStatus());
+		$this->assertSame(['success' => false, 'message' => 'Semantic search failed: index offline'], $result->getData());
 	}
 
 	/**

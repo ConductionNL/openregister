@@ -10,6 +10,8 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * @e2e deletion::restore-with-related-records
  * @e2e deletion::a-restore-never-overwrites-a-field-changed-since
+ * @e2e deletion-audit-trail::the-manager-sees-what-will-come-back
+ * @e2e deletion-audit-trail::a-later-edit-is-not-overwritten
  *
  * A lead with two activities that cascade on its delete and two contacts whose
  * `lead` is set to null on it. The lead is deleted: the activities go with it
@@ -81,15 +83,25 @@ test.describe('restore with related records', () => {
 	let edited = ''
 
 	/** Create one object and answer its uuid. */
-	async function create(schemaId: string, data: Record<string, unknown>): Promise<string> {
-		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+	async function create(
+		schemaId: string,
+		data: Record<string, unknown>,
+	): Promise<string> {
+		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data,
+		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		return uuidOf(await res.json())
 	}
 
 	/** One object as the object API answers it now: its status and body. */
-	async function read(schemaId: string, uuid: string): Promise<{ status: number, body: Record<string, any> }> {
-		const res = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+	async function read(
+		schemaId: string,
+		uuid: string,
+	): Promise<{ status: number; body: Record<string, any> }> {
+		const res = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		const status = res.status()
 		return { status, body: status === 200 ? await res.json() : {} }
 	}
@@ -137,7 +149,9 @@ test.describe('restore with related records', () => {
 			data: {
 				title: `Restore with cascade ${RUN}`,
 				slug: `restore-cascade-${RUN}`,
-				schemas: [schemas.lead, schemas.activity, schemas.contact].map(Number),
+				schemas: [schemas.lead, schemas.activity, schemas.contact].map(
+					Number,
+				),
 			},
 		})
 		expect(register.status(), await register.text()).toBeLessThan(300)
@@ -145,8 +159,12 @@ test.describe('restore with related records', () => {
 
 		lead = await create(schemas.lead, { name: LEAD_NAME })
 		otherLead = await create(schemas.lead, { name: `Other lead ${RUN}` })
-		activities.push(await create(schemas.activity, { subject: `Call ${RUN}`, lead }))
-		activities.push(await create(schemas.activity, { subject: `Visit ${RUN}`, lead }))
+		activities.push(
+			await create(schemas.activity, { subject: `Call ${RUN}`, lead }),
+		)
+		activities.push(
+			await create(schemas.activity, { subject: `Visit ${RUN}`, lead }),
+		)
 		untouched = await create(schemas.contact, { name: `Anna ${RUN}`, lead })
 		edited = await create(schemas.contact, { name: `Bram ${RUN}`, lead })
 	})
@@ -165,7 +183,9 @@ test.describe('restore with related records', () => {
 		]
 		for (const [schemaId, uuid] of objects) {
 			if (uuid) {
-				await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+				await admin.delete(
+					`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+				)
 			}
 		}
 		if (registerId) {
@@ -180,7 +200,9 @@ test.describe('restore with related records', () => {
 	})
 
 	test('deleting the lead takes its activities and unlinks its contacts', async () => {
-		const res = await admin.delete(`${API}/objects/${registerId}/${schemas.lead}/${lead}`)
+		const res = await admin.delete(
+			`${API}/objects/${registerId}/${schemas.lead}/${lead}`,
+		)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 
 		for (const uuid of activities) {
@@ -194,30 +216,45 @@ test.describe('restore with related records', () => {
 	})
 
 	test('someone points the second contact at another lead after the delete', async () => {
-		const res = await admin.put(`${API}/objects/${registerId}/${schemas.contact}/${edited}`, {
-			data: { name: `Bram ${RUN}`, lead: otherLead },
-		})
+		const res = await admin.put(
+			`${API}/objects/${registerId}/${schemas.contact}/${edited}`,
+			{
+				data: { name: `Bram ${RUN}`, lead: otherLead },
+			},
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		expect((await read(schemas.contact, edited)).body.lead).toBe(otherLead)
 	})
 
-	test('the preview lists what comes back, and the restore leaves the changed contact alone', async ({ page }) => {
+	test('the preview lists what comes back, and the restore leaves the changed contact alone', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/deleted`, { waitUntil: 'domcontentloaded' })
 		await dismissSetupWizard(page)
 
 		const row = page.locator('tr').filter({ hasText: LEAD_NAME })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
-		const dialog = page.getByRole('dialog', { name: 'Restore with related records' })
+		const dialog = page.getByRole('dialog', {
+			name: 'Restore with related records',
+		})
 		// The list loads its registers and schemas after the rows and redraws, which closes an open row menu; open
 		// it again until the choice lands.
 		await expect(async () => {
 			await row.getByRole('button', { name: 'Actions' }).click()
-			await page.getByRole('menuitem', { name: 'Restore with related records' }).click({ timeout: 3_000 })
+			await page
+				.getByRole('menuitem', { name: 'Restore with related records' })
+				.click({ timeout: 3_000 })
 			await expect(dialog).toBeVisible({ timeout: 3_000 })
 		}).toPass({ timeout: 30_000 })
-		await expect(dialog.getByRole('heading', { name: 'Will be restored (2)' })).toBeVisible({ timeout: 30_000 })
-		await expect(dialog.getByRole('heading', { name: 'References put back (1)' })).toBeVisible()
-		await expect(dialog.getByRole('heading', { name: 'Changed since the delete (1)' })).toBeVisible()
+		await expect(
+			dialog.getByRole('heading', { name: 'Will be restored (2)' }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog.getByRole('heading', { name: 'References put back (1)' }),
+		).toBeVisible()
+		await expect(
+			dialog.getByRole('heading', { name: 'Changed since the delete (1)' }),
+		).toBeVisible()
 
 		await dialog.getByRole('button', { name: 'Restore', exact: true }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })

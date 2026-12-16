@@ -117,6 +117,7 @@ class ApiCallerMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$this->servedVersion = null;
 		if ($this->isApiRequest() === false) {
@@ -141,6 +142,7 @@ class ApiCallerMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-every-api-call-records-its-caller-and-a-caller-carries-a-limit-and-an-address-binding-req-avs-003
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		$this->recordServedCall();
 		return $response;
@@ -190,6 +192,7 @@ class ApiCallerMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		return $this->refusalResponse(exception: $exception);
 

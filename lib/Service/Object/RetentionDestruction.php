@@ -50,6 +50,7 @@ final class RetentionDestruction implements RetentionDestructionInterface {
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
+	#[\Override]
 	public function run(callable $operation): mixed {
 		self::$depth++;
 		try {
@@ -66,6 +67,7 @@ final class RetentionDestruction implements RetentionDestructionInterface {
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
+	#[\Override]
 	public function isRunning(): bool {
 		return self::$depth > 0;
 	}//end isRunning()

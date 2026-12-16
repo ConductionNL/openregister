@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Edepot;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\TrailQueryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use Psr\Log\LoggerInterface;
@@ -111,9 +111,9 @@ class MdtoEventMapper {
 	/**
 	 * Source of the event history.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var TrailQueryInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly TrailQueryInterface $auditTrailMapper;
 
 	/**
 	 * Logger for truncation and lookup failures.

@@ -78,6 +78,7 @@ class RollbackApprovalMigrationCommand extends Command {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-every-in-flight-approval-survives-the-migration-at-the-same-position
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:approval:rollback-to-steps')
 			->setDescription(
@@ -101,6 +102,7 @@ class RollbackApprovalMigrationCommand extends Command {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-every-in-flight-approval-survives-the-migration-at-the-same-position
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = new ApprovalRollbackRun(dryRun: ((bool)$input->getOption('dry-run') === true), output: $output);
 

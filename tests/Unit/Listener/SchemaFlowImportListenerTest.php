@@ -15,6 +15,8 @@ use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Listener\SchemaFlowImportListener;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
+use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use PHPUnit\Framework\TestCase;
@@ -446,4 +448,101 @@ class SchemaFlowImportListenerTest extends TestCase {
 		$this->assertCount(1, $this->inserted);
 		$this->assertFalse((bool)$this->inserted[0]->getEnabled(), 'published, but inert until adopted');
 	}//end testAFirstImportPublishesVersionOneAsNobody()
+
+	/**
+	 * A container whose node-rights guard refuses every graph that holds a send-email step.
+	 *
+	 * @param array<int, array{0: array, 1: array|null}> $asked Records each (document, stored) the guard is asked about.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function refusingContainer(array &$asked): ContainerInterface {
+		$guard = $this->createMock(FlowNodeRightsGuardInterface::class);
+		$guard->method('assertCallerMayAuthor')->willReturnCallback(
+			static function (array $document, ?array $stored = null) use (&$asked): void {
+				$asked[] = [$document, $stored];
+				foreach ([$document, ($stored ?? [])] as $graph) {
+					foreach ((array)($graph['nodes'] ?? []) as $node) {
+						if (($node['type'] ?? '') === 'openregister.send-email') {
+							throw new FlowNodeRightRefused(nodeType: 'openregister.send-email', step: 'mail', right: 'flow.node.send-email');
+						}
+					}
+				}
+			}
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id) => ($id === FlowNodeRightsGuardInterface::class ? $guard : throw new \RuntimeException('not registered'))
+		);
+
+		return $container;
+	}//end refusingContainer()
+
+	/**
+	 * A declared flow with a step the saver may not author is skipped, not stored.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testANewDeclaredFlowWithARestrictedStepIsSkipped(): void {
+		$asked    = [];
+		$listener = $this->listener([], $this->refusingContainer($asked));
+		$this->fire($listener, $this->schema([
+			['name' => 'Relay', 'nodes' => [['id' => 'mail', 'type' => 'openregister.send-email', 'config' => []]], 'edges' => []],
+			['name' => 'Harvest', 'nodes' => [['id' => 'a']], 'edges' => []],
+		]));
+
+		$this->assertCount(1, $this->inserted, 'the sibling still arrives');
+		$this->assertSame('Harvest', $this->inserted[0]->getName());
+	}//end testANewDeclaredFlowWithARestrictedStepIsSkipped()
+
+	/**
+	 * Rewriting a stored flow's graph to add a restricted step is refused; the stored flow is not updated.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testAChangedGraphWithARestrictedStepIsNotWritten(): void {
+		$existing = new Flow();
+		$existing->setUuid('u1');
+		$existing->setApp('openregister');
+		$existing->setName('Triage');
+		$existing->setTriggerSchema('case');
+		$existing->setNodes([['id' => 'a']]);
+		$existing->setEdges([]);
+
+		$asked    = [];
+		$listener = $this->listener([$existing], $this->refusingContainer($asked));
+		$this->fire($listener, $this->schema([
+			['name' => 'Triage', 'nodes' => [['id' => 'mail', 'type' => 'openregister.send-email', 'config' => []]], 'edges' => []],
+		]));
+
+		$this->assertSame([], $this->updated);
+		$this->assertSame(['nodes' => [['id' => 'a']], 'edges' => []], $asked[0][1], 'the stored graph is judged too');
+	}//end testAChangedGraphWithARestrictedStepIsNotWritten()
+
+	/**
+	 * An unchanged graph re-imports without asking: a later save by a schema
+	 * manager does not trip over a step an administrator shipped.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 */
+	public function testAnUnchangedGraphReimports(): void {
+		$mail     = [['id' => 'mail', 'type' => 'openregister.send-email', 'config' => []]];
+		$existing = new Flow();
+		$existing->setUuid('u1');
+		$existing->setApp('openregister');
+		$existing->setName('Triage');
+		$existing->setTriggerSchema('case');
+		$existing->setNodes($mail);
+		$existing->setEdges([]);
+
+		$asked    = [];
+		$listener = $this->listener([$existing], $this->refusingContainer($asked));
+		$this->fire($listener, $this->schema([
+			['name' => 'Triage', 'description' => 'reworded', 'nodes' => $mail, 'edges' => []],
+		]));
+
+		$this->assertSame([], $asked);
+		$this->assertCount(1, $this->updated);
+	}//end testAnUnchangedGraphReimports()
 }//end class

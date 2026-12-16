@@ -50,6 +50,7 @@ class Version1Date20261113140100 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/design.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

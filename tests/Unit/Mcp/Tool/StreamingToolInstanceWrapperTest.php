@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;
 
 use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel;
+use OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope;
 use OCA\OpenRegister\Mcp\Tool\StreamingToolInstanceWrapper;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -42,6 +43,12 @@ class FakeMcpTool {
 		$this->invocations[] = ['name' => 'softFail', 'args' => $args];
 		return ['isError' => true, 'error' => 'forbidden', 'message' => 'no'];
 	}//end softFail()
+
+	public function encodedSoftFail(array $args): string {
+		// McpProviderBridge::__call answers JSON text (OR#269), envelope included.
+		$this->invocations[] = ['name' => 'encodedSoftFail', 'args' => $args];
+		return (string)json_encode(McpToolErrorEnvelope::of(code: 'unknown_function', message: 'No MCP tool registered for function: x'));
+	}//end encodedSoftFail()
 
 	public function hardFail(array $args): never {
 		$this->invocations[] = ['name' => 'hardFail', 'args' => $args];
@@ -119,6 +126,16 @@ class StreamingToolInstanceWrapperTest extends TestCase {
 		$this->assertTrue($this->captured[1]['isError'], 'isError envelope must propagate to the SSE frame');
 
 	}//end testSoftFailureSurfacesIsErrorOnToolResult()
+
+	public function testAnEnvelopeAnsweredAsJsonTextSurfacesIsError(): void {
+		// #14263: chat tools reached through McpProviderBridge return JSON text.
+		$wrapper = new StreamingToolInstanceWrapper(wrapped: new FakeMcpTool(), channel: $this->channel);
+
+		$wrapper->encodedSoftFail([]);
+
+		$this->assertSame('tool_result', $this->captured[1]['kind']);
+		$this->assertTrue($this->captured[1]['isError']);
+	}//end testAnEnvelopeAnsweredAsJsonTextSurfacesIsError()
 
 	public function testHardThrowEmitsErrorToolResultAndReraises(): void {
 		$tool = new FakeMcpTool();

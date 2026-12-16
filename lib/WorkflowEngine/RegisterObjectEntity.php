@@ -73,6 +73,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('OpenRegister object');
 	}//end getName()
@@ -82,6 +83,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urlGenerator->imagePath('core', 'categories/files.svg');
 	}//end getIcon()
@@ -92,6 +94,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 *
 	 * @return array<int, GenericEntityEvent>
 	 */
+	#[\Override]
 	public function getEvents(): array {
 		return [
 			new GenericEntityEvent($this->l10n->t('OpenRegister object created'), ObjectCreatedEvent::class),
@@ -110,6 +113,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 * @return void
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IEntity fixes the signature.
 	 */
+	#[\Override]
 	public function prepareRuleMatcher(IRuleMatcher $ruleMatcher, string $eventName, Event $event): void {
 		$object = (new LifecycleEventObject())->of(event: $event);
 		if ($object !== null) {
@@ -130,6 +134,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 * @return bool
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IEntity fixes the signature.
 	 */
+	#[\Override]
 	public function isLegitimatedForUserId(string $userId): bool {
 		return true;
 	}//end isLegitimatedForUserId()

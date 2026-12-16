@@ -80,6 +80,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
+	#[\Override]
 	public function notAuthenticated(): JSONResponse {
 		return $this->error(
 			error: 'not-authenticated',
@@ -94,6 +95,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
+	#[\Override]
 	public function adminRequired(): JSONResponse {
 		return $this->error(
 			error: 'admin-required',
@@ -108,6 +110,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#migration-packs-must-be-manageable-via-admin-gated-rest-crud-with-json-file-importexport
 	 */
+	#[\Override]
 	public function notFound(): JSONResponse {
 		return $this->error(
 			error: 'pack-not-found',
@@ -125,6 +128,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
+	#[\Override]
 	public function refused(MigrationPackRefusedException $exception): JSONResponse {
 		if ($exception instanceof MigrationPackRequestException) {
 			return $this->badRequest(exception: $exception);
@@ -217,6 +221,7 @@ class MigrationPackErrorResponder implements MigrationPackErrorResponderInterfac
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
+	#[\Override]
 	public function unexpected(string $action, Throwable $exception, array $context = []): JSONResponse {
 		$logMessage = '[MigrationPacksController] Error during migration pack ' . $action . ': ' . $exception->getMessage();
 		$this->logger->error(message: $logMessage, context: array_merge($context, ['exception' => $exception]));

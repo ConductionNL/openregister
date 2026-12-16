@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
  * @uses \OCA\OpenRegister\Service\Flow\FlowToken
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget
+ * @uses \OCA\OpenRegister\Service\Export\ExportPage
  */
 final class ChildRunAndRequestObjectsTest extends TestCase {
 

@@ -67,7 +67,7 @@ class UploadHandler {
 	 *
 	 * @psalm-return JSONResponse<400, array{error?: string, 'MIME-type'?: string,
 	 *     message?: 'Expected only 1 file.', 'Content-Type'?: string},
-	 *     array<never, never>>|array
+	 *     array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
@@ -97,7 +97,7 @@ class UploadHandler {
 	 * @return array|JSONResponse A PHP array with the uploaded json data or a JSONResponse in case of an error.
 	 *
 	 * @psalm-return JSONResponse<400, array{error?: string, 'MIME-type'?: string,
-	 *     message?: 'Expected only 1 file.'}, array<never, never>>|array
+	 *     message?: 'Expected only 1 file.'}, array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
@@ -166,7 +166,7 @@ class UploadHandler {
 	 *
 	 * @return array|JSONResponse A PHP array with the uploaded json data or a JSONResponse in case of an error.
 	 *
-	 * @psalm-return JSONResponse<400, array{error: string, 'MIME-type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400, array{error: string, 'MIME-type'?: string}, array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
@@ -194,7 +194,7 @@ class UploadHandler {
 	 *
 	 * @throws GuzzleException
 	 *
-	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
@@ -224,7 +224,7 @@ class UploadHandler {
 	 *
 	 * @return array|JSONResponse A PHP array with the uploaded json data or a JSONResponse in case of an error.
 	 *
-	 * @psalm-return JSONResponse<400, array{error: 'Failed to decode JSON input'}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400, array{error: 'Failed to decode JSON input'}, array{}>|array
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */

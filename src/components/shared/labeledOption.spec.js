@@ -72,8 +72,8 @@ describe('LabeledOption', () => {
 
 	it('keeps an empty icon span for an option without an icon', () => {
 		const props = { label: 'None', description: 'Off' }
-		expect(html(mount(LabeledOption, { props: { ...props, withIcon: true } }))).toBe(
-			html(mount(OLD_WITH_ICON, { props })),
-		)
+		expect(
+			html(mount(LabeledOption, { props: { ...props, withIcon: true } })),
+		).toBe(html(mount(OLD_WITH_ICON, { props })))
 	})
 })

@@ -164,12 +164,32 @@ function firstSet(raw, fields) {
  */
 function entryTexts(raw, type) {
 	const fallback = TYPE_FALLBACK_FIELDS.get(type) || NO_FALLBACK_FIELDS
-	const title =
-		firstSet(raw, [...RELATION_FIELDS.title, ...fallback.title]) || ''
+	const title = firstSet(raw, [...RELATION_FIELDS.title, ...fallback.title]) || ''
 	const subtitle =
-		firstSet(raw, [...RELATION_FIELDS.subtitle, ...fallback.subtitle])
-		|| ''
+		firstSet(raw, [...RELATION_FIELDS.subtitle, ...fallback.subtitle]) || ''
 	return { title, subtitle }
+}
+
+/**
+ * The buckets of a typed envelope in display order: each type with the
+ * envelope keys it may arrive under, first filled key wins.
+ */
+const TYPED_BUCKETS = [
+	['email', ['emails']],
+	['event', ['events']],
+	['contact', ['contacts']],
+	['deck', ['deck', 'deckCards']],
+]
+
+/**
+ * The first filled bucket among `keys` of the envelope, else an empty list.
+ *
+ * @param {object|null} data The envelope
+ * @param {Array<string>} keys The keys the bucket may arrive under
+ * @return {Iterable<object>} The bucket
+ */
+function bucketOf(data, keys) {
+	return keys.map((key) => data?.[key]).find(Boolean) || []
 }
 
 /**
@@ -180,19 +200,9 @@ function entryTexts(raw, type) {
  * @return {Array<object>} The items
  */
 function typedItems(data) {
-	const buckets = {
-		email: data?.emails || [],
-		event: data?.events || [],
-		contact: data?.contacts || [],
-		deck: data?.deck || data?.deckCards || [],
-	}
-	const items = []
-	for (const [type, bucket] of Object.entries(buckets)) {
-		for (const item of bucket) {
-			items.push({ ...item, type })
-		}
-	}
-	return items
+	return TYPED_BUCKETS.flatMap(([type, keys]) =>
+		[...bucketOf(data, keys)].map((item) => ({ ...item, type })),
+	)
 }
 
 /**

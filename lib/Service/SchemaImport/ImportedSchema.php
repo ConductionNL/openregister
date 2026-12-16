@@ -89,6 +89,7 @@ final class ImportedSchema implements ImportedSchemaInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function unknownRequested(): array {
 		return $this->unknownRequested;
 	}//end unknownRequested()
@@ -105,6 +106,7 @@ final class ImportedSchema implements ImportedSchemaInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function toSchemaArray(array $baseConfiguration = []): array {
 		$configuration = $baseConfiguration;
 

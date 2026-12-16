@@ -125,18 +125,22 @@ class FormsProvider extends AbstractIntegrationProvider {
 		$this->logger = $leaf->logger;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'forms';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Forms');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'ClipboardText';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'workflow';
 	}//end getGroup()
@@ -158,6 +162,7 @@ class FormsProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing isEnabled() — no standalone health behaviour;
 	 *       the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->isEnabled(), missing: 'NC Forms app is not installed');
 	}//end health()
@@ -406,7 +411,7 @@ class FormsProvider extends AbstractIntegrationProvider {
 	private function formData(array $row): array {
 		$formId = (int)($row['id'] ?? 0);
 		$expires = (int)($row['expires'] ?? 0);
-		$status = FormsAppRows::status(state: (int)($row['state'] ?? 0), expires: $expires);
+		$status = $this->formsRows()->status(state: (int)($row['state'] ?? 0), expires: $expires);
 
 		return [
 			'id' => $formId,
@@ -449,6 +454,15 @@ class FormsProvider extends AbstractIntegrationProvider {
 			return 0;
 		}
 
-		return FormsAppRows::submissionCount(db: $this->db, formId: $formId);
+		return $this->formsRows()->submissionCount(formId: $formId);
 	}//end countSubmissions()
+
+	/**
+	 * The NC Forms rows over the database this provider holds.
+	 *
+	 * @return FormsAppRows
+	 */
+	private function formsRows(): FormsAppRows {
+		return new FormsAppRows(db: $this->db);
+	}//end formsRows()
 }//end class

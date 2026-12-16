@@ -42,6 +42,10 @@ use OCA\OpenRegister\Event\AbstractObjectEntityEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ChangeGateListener;
+use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
+use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
@@ -67,6 +71,12 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConfigurationValidator::class)]
 #[UsesClass(ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\GatedWrite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\NewDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
 class ChangeGateListenerTest extends TestCase {
 
 	/** @var DraftVersionMapper&MockObject */
@@ -110,11 +120,15 @@ class ChangeGateListenerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 
 		return new ChangeGateListener(
-			$this->schemas,
-			new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
-			$this->draftVersions,
-			$session,
-			$this->groups,
+			new ChangeGateRecords(
+				$this->schemas,
+				new DraftFinder(
+					objects: $this->createMock(ObjectOperationsInterface::class),
+					versions: new DraftService($this->draftVersions, $this->createMock(PermissionCheckInterface::class)),
+					versionRows: $this->draftVersions
+				)
+			),
+			new ChangeGateCaller($session, $this->groups),
 			$this->logger
 		);
 	}

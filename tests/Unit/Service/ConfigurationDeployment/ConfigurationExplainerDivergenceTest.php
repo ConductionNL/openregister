@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+ * @spec openspec/specs/schema-import/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationScope
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ConfigurationExplainerDivergenceTest extends TestCase {
 
@@ -86,7 +87,7 @@ final class ConfigurationExplainerDivergenceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md#requirement-the-instance-reports-where-it-differs-from-what-was-shipped-req-lca-002
+	 * @spec openspec/specs/schema-import/spec.md#requirement-the-instance-reports-where-it-differs-from-what-was-shipped-req-lca-002
 	 */
 	public function testTheBaselineKeyCarriesTheDivergence(): void {
 		$answer = $this->explainer()->explain(
@@ -105,7 +106,7 @@ final class ConfigurationExplainerDivergenceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
+	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function testOtherKeysAndScopesAreUnchanged(): void {
 		$other = $this->explainer()->explain(configKey: 'object.retention', scope: new ConfigurationScope(subject: 'schema:learner-profile'));

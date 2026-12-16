@@ -21,8 +21,14 @@ const fs = require('fs')
 const path = require('path')
 
 const ROOT = path.resolve(__dirname, '..')
-const LIBRARY_ENTRY = path.join(ROOT, 'node_modules/@conduction/nextcloud-vue/dist/esm/index.js')
-const NEXTCLOUD_VUE_ENTRY = path.join(ROOT, 'node_modules/@nextcloud/vue/dist/index.mjs')
+const LIBRARY_ENTRY = path.join(
+	ROOT,
+	'node_modules/@conduction/nextcloud-vue/dist/esm/index.js',
+)
+const NEXTCLOUD_VUE_ENTRY = path.join(
+	ROOT,
+	'node_modules/@nextcloud/vue/dist/index.mjs',
+)
 
 /**
  * The names an ES module's `export { ... }` lists declare, `a as b` counted as `b`.
@@ -34,7 +40,11 @@ function exportedNames(source) {
 	const names = new Set()
 	for (const match of source.matchAll(/export\s*\{([^}]*)\}/g)) {
 		for (const part of match[1].split(',')) {
-			const name = part.trim().split(/\s+as\s+/).pop().trim()
+			const name = part
+				.trim()
+				.split(/\s+as\s+/)
+				.pop()
+				.trim()
 			if (name !== '') {
 				names.add(name)
 			}
@@ -58,7 +68,10 @@ function sourceFiles(dir) {
 			if (entry.name !== '__mocks__' && entry.name !== '__tests__') {
 				files.push(...sourceFiles(full))
 			}
-		} else if (/\.(js|vue)$/.test(entry.name) && !/\.(spec|test)\.js$/.test(entry.name)) {
+		} else if (
+			/\.(js|vue)$/.test(entry.name)
+			&& !/\.(spec|test)\.js$/.test(entry.name)
+		) {
 			files.push(full)
 		}
 	}
@@ -74,10 +87,15 @@ function sourceFiles(dir) {
  */
 function importedNames(source) {
 	const names = []
-	const pattern = /import\s*\{([^}]*)\}\s*from\s*['"]@conduction\/nextcloud-vue['"]/g
+	const pattern =
+		/import\s*\{([^}]*)\}\s*from\s*['"]@conduction\/nextcloud-vue['"]/g
 	for (const match of source.matchAll(pattern)) {
 		for (const part of match[1].split(',')) {
-			const name = part.replace(/\/\/.*$/gm, '').trim().split(/\s+as\s+/)[0].trim()
+			const name = part
+				.replace(/\/\/.*$/gm, '')
+				.trim()
+				.split(/\s+as\s+/)[0]
+				.trim()
 			if (name !== '') {
 				names.push(name)
 			}
@@ -101,7 +119,10 @@ describe('imports from @conduction/nextcloud-vue', () => {
 	})
 
 	it('finds the named imports in src/', () => {
-		const objectDetails = fs.readFileSync(path.join(ROOT, 'src/views/object/ObjectDetails.vue'), 'utf8')
+		const objectDetails = fs.readFileSync(
+			path.join(ROOT, 'src/views/object/ObjectDetails.vue'),
+			'utf8',
+		)
 		expect(importedNames(objectDetails)).toContain('CnPagination')
 	})
 

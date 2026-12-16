@@ -13,6 +13,7 @@ use OCA\OpenRegister\Mcp\Tool\ToolCallTrail;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -349,5 +350,82 @@ class AgentToolTest extends TestCase {
 
 		$result = $this->tool->executeFunction('delete_agent', ['uuid-1']);
 		$this->assertTrue($result['success']);
+	}
+
+	// ------------------------------------------------------------------
+	// Failure answers and logs (characterisation)
+	// ------------------------------------------------------------------
+
+	/**
+	 * Each operation, the mapper method that fails, and the action and argument its failure names.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string, 3: array<string, string>}>
+	 */
+	public static function failingOperations(): array {
+		return [
+			'list' => ['list_agents', 'findAll', 'list agents', []],
+			'get' => ['get_agent', 'findByUuid', 'get agent', ['uuid' => 'u-1']],
+			'create' => ['create_agent', 'insert', 'create agent', ['name' => 'Bot']],
+			'update' => ['update_agent', 'findByUuid', 'update agent', ['uuid' => 'u-1']],
+			'delete' => ['delete_agent', 'findByUuid', 'delete agent', ['uuid' => 'u-1']],
+		];
+	}
+
+	#[DataProvider('failingOperations')]
+	public function testFailureIsLoggedAndAnsweredWithTheAction(string $function, string $method, string $action, array $context): void {
+		$this->agentMapper->method($method)->willThrowException(new \Exception('DB down'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'[AgentTool] Failed to '.$action,
+			$this->callback(function (array $logged) use ($context): bool {
+				$this->assertSame(['file', 'line', ...array_keys($context), 'error'], array_keys($logged));
+				$this->assertSame('DB down', $logged['error']);
+				foreach ($context as $key => $value) {
+					$this->assertSame($value, $logged[$key]);
+				}
+				return true;
+			})
+		);
+
+		$args = $function === 'list_agents' ? [] : (array_values($context) ?: ['u-1']);
+		$result = $this->tool->executeFunction($function, $args);
+
+		$this->assertSame(['success' => false, 'error' => 'Failed to '.$action.': DB down'], $result);
+	}
+
+	#[DataProvider('missingAgentOperations')]
+	public function testMissingAgentIsAnsweredWithItsUuid(string $function): void {
+		$this->agentMapper->method('findByUuid')->willThrowException(new DoesNotExistException('gone'));
+		$this->logger->expects($this->never())->method('error');
+
+		$result = $this->tool->executeFunction($function, ['u-9']);
+
+		$this->assertSame(['success' => false, 'error' => "Agent with UUID 'u-9' not found."], $result);
+	}
+
+	/**
+	 * The operations that load one agent by UUID.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function missingAgentOperations(): array {
+		return ['get' => ['get_agent'], 'update' => ['update_agent'], 'delete' => ['delete_agent']];
+	}
+
+	public function testStepsAreTracedWithTheirArguments(): void {
+		$this->agentMapper->method('findAll')->willReturn([]);
+		$this->agentMapper->method('count')->willReturn(0);
+		$this->logger->expects($this->once())->method('info')->with(
+			'[AgentTool] Listing agents',
+			$this->callback(function (array $logged): bool {
+				$this->assertSame(['file', 'line', 'limit', 'offset'], array_keys($logged));
+				$this->assertSame([7, 3], [$logged['limit'], $logged['offset']]);
+				return true;
+			})
+		);
+
+		$result = $this->tool->listAgents(7, 3);
+
+		$this->assertSame(['agents' => [], 'total' => 0, 'limit' => 7, 'offset' => 3], $result['data']);
+		$this->assertSame('Found 0 agents.', $result['message']);
 	}
 }

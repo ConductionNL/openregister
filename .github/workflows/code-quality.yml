@@ -176,7 +176,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@main
+    uses: ConductionNL/.github/.github/workflows/quality.yml@2c9a9e528f274ce1b95720872c80e652c85bb259 # main 2026-12-12
     with:
       app-name: openregister
       php-version: "8.3"
@@ -215,6 +215,17 @@ jobs:
       # the app, without the suite: a migration that only fails there (a
       # reserved column name, as in #4909) turns it red in about 3 minutes.
       database-install-matrix: '["mariadb"]'
+      # Four PHPUnit processes per leg instead of one. The unsharded legs died
+      # on the 2 GB memory limit a quarter to a third of the way through the
+      # suite (main runs 49060492963, 49196744018): with ~86k tests, PHPUnit
+      # holds ~1.1 GB just for the built TestCase objects (13-14 KB each,
+      # spread evenly, no single provider) before the first test has run, and
+      # coverage collection on every leg adds to what grows from there. A
+      # shard builds only its own files' tests, and only the coverage leg's
+      # shards collect coverage (merged again in the `PHPUnit shards` job).
+      # The per-test leaks found so far were fixed in the tests themselves
+      # (#15729 #15831 #15845); this removes the suite-size floor.
+      phpunit-shards: 4
       enable-newman: true
       # An LLM stub plus integriq and hermiq, which chat-streaming and the flow
       # engine collection need on a fresh instance. A script for the same eval
@@ -467,7 +478,13 @@ jobs:
       #
       # The frontend coverage ratchet runs in the `frontend-coverage` job below,
       # not here: a frontend-checks leg cannot upload the report it produces.
-      frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "format", "check:schema-l10n", "test:newman-route-ratchet"]'
+      #
+      # `typecheck` (tsc --noEmit) is listed because tsconfig.json says
+      # `strict: true` and nothing ever ran tsc, so the setting promised a check
+      # that did not exist (#2789). It covers the .ts files under src/ (48 on
+      # this tree); .vue files carry no lang="ts" and stay with eslint.
+      # Measured on this tree before enabling: PASSES, 0 errors, so no baseline.
+      frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "format", "check:schema-l10n", "test:newman-route-ratchet", "typecheck"]'
       # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
       #
       # The fleet's CI was not slow, it was QUEUED. A Code Quality run does
@@ -508,7 +525,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24"
           cache: "npm"

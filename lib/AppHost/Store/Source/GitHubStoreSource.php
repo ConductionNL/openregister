@@ -125,6 +125,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function sourceId(): string {
 		return 'github';
 	}//end sourceId()
@@ -138,6 +139,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 	 *
 	 * @return array{outcome: string, cards: array<int, array<string, mixed>>}
 	 */
+	#[\Override]
 	public function search(StoreManifest $manifest, string $query, ?string $kind): array {
 		return $this->find(manifest: $manifest, search: new StoreSearch(query: $query, kind: $kind));
 	}//end search()
@@ -155,6 +157,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-store-must-declare-its-discovery-source-defaulting-to-openregister
 	 */
+	#[\Override]
 	public function find(StoreManifest $manifest, StoreSearch $search): array {
 		$topics = $this->topicsFor(manifest: $manifest, kind: $search->kind);
 		if ($topics === []) {

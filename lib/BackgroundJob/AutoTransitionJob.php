@@ -114,7 +114,8 @@ class AutoTransitionJob extends ActorForwardedJob {
 			userSession: $actor->userSession,
 			userManager: $actor->userManager,
 			organisation: $actor->organisation,
-			logger: $actor->logger
+			logger: $actor->logger,
+			entryStore: $actor->entryStore
 		);
 		$this->userManager = $actor->userManager;
 		$this->resolver = $moves->resolver;
@@ -131,6 +132,7 @@ class AutoTransitionJob extends ActorForwardedJob {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		if ($this->actorIsUsable(userId: $context->getUserId()) === false) {
 			return;

@@ -14,8 +14,7 @@
 		@confirm="deleteView()">
 		<p v-if="!success">
 			{{ t('openregister', 'Are you sure you want to permanently delete') }}
-			<b>{{ view?.name || t('openregister', 'Untitled view') }}</b
-			>?
+			<b>{{ view?.name || t('openregister', 'Untitled view') }}</b>?
 			{{ t('openregister', 'This action cannot be undone.') }}
 		</p>
 
@@ -77,7 +76,10 @@ export default {
 		deletedParts() {
 			return [
 				t('openregister', 'The saved view and all its search configuration'),
-				t('openregister', 'Any favorites and sharing settings for this view'),
+				t(
+					'openregister',
+					'Any favorites and sharing settings for this view',
+				),
 			]
 		},
 	},

@@ -63,6 +63,7 @@ class AdminGate implements AdminGateInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
+	#[\Override]
 	public function isAdmin(): bool {
 		if ($this->userSession === null || $this->groupManager === null) {
 			return false;
@@ -90,6 +91,7 @@ class AdminGate implements AdminGateInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function refusal(string $doing): JSONResponse {
 		return new JSONResponse(
 			data: [

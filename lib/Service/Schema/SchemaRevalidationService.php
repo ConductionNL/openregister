@@ -126,6 +126,7 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function startRevalidation(RevalidationRequest $request, ?string $startedBy = null): SchemaRun {
 		$this->assertNoActiveRun(schemaId: $request->schemaId);
 
@@ -159,6 +160,7 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function processBatch(SchemaRun $run, int $batchSize = self::DEFAULT_BATCH): bool {
 		$schema = $this->validationSchema(run: $run);
 		$objects = $this->nextBatch(run: $run, batchSize: $batchSize);

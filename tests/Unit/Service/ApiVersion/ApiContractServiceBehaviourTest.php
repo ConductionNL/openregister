@@ -30,13 +30,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\ApiVersion\ApiContractService
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersion
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ApiContractServiceBehaviourTest extends TestCase
 {
     private function service(array $document, ?string $expectedRegister = null): ApiContractService
     {
         $oas = $this->createMock(OasService::class);
-        $oas->expects($this->once())->method('createOas')->with($expectedRegister, false)->willReturn($document);
+        $oas->expects($this->once())->method('createOas')->with($expectedRegister)->willReturn($document);
         return new ApiContractService($oas);
     }//end service()
 

@@ -301,6 +301,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function getFiltersArray(): array {
 		if ($this->filters === null || $this->filters === '') {
 			return [];
@@ -322,6 +323,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function getRecipientsArray(): array {
 		if ($this->recipients === null || $this->recipients === '') {
 			return [];
@@ -342,6 +344,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
+	#[\Override]
 	public function getKindOrDefault(): string {
 		if ($this->kind === null || $this->kind === '') {
 			return self::KIND_EXPORT;
@@ -357,6 +360,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
+	#[\Override]
 	public function getOptionsArray(): array {
 		if ($this->options === null || $this->options === '') {
 			return [];
@@ -377,6 +381,7 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

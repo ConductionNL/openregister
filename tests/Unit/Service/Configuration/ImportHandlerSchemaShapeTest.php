@@ -61,6 +61,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerSchemaShapeTest extends TestCase {
 
@@ -76,17 +79,19 @@ class ImportHandlerSchemaShapeTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
-				shapeValidator: new OasRequestValidator()
-			),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
+					shapeValidator: new OasRequestValidator()
+				),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end handler()
 
@@ -134,4 +139,35 @@ class ImportHandlerSchemaShapeTest extends TestCase {
 			slugsAndIdsMap: []
 		);
 	}//end testAWellShapedSchemaReachesTheSlugCheck()
+
+	/**
+	 * A schema as OpenRegister's own export writes it, with a null description
+	 * and no properties (an empty map decodes as `[]`), passes the shape check.
+	 *
+	 * @return void
+	 */
+	public function testAnExportedSchemaWithoutPropertiesOrDescriptionPasses(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage("missing a 'slug'");
+
+		$this->handler()->importSchema(
+			definition: new ImportedSchemaLookup(data: ['title' => 'Demo', 'description' => null, 'properties' => []]),
+			slugsAndIdsMap: []
+		);
+	}//end testAnExportedSchemaWithoutPropertiesOrDescriptionPasses()
+
+	/**
+	 * A non-empty list of properties is still refused: it is not a map.
+	 *
+	 * @return void
+	 */
+	public function testANonEmptyPropertiesListIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('imported schema fails OAS-shape validation');
+
+		$this->handler()->importSchema(
+			definition: new ImportedSchemaLookup(data: ['slug' => 'demo', 'title' => 'Demo', 'properties' => [['type' => 'string']]]),
+			slugsAndIdsMap: []
+		);
+	}//end testANonEmptyPropertiesListIsRefused()
 }//end class

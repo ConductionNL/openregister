@@ -2640,6 +2640,47 @@ class RegistersControllerTest extends TestCase {
 	}//end testAnUnchangedBlockAndAnAdministratorsEditAreNotJudged()
 
 	/**
+	 * An editor outside the register's manage rule is refused before anything is judged or stored.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateByANonManagerIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update', 'delete']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')], authorization: ['manage' => ['beheer']]);
+		$this->request->method('getParams')->willReturn(['title' => 'Woo']);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame(['error' => 'User does not have permission to manage this register'], $result->getData());
+		$this->assertSame([], $this->askedAbout);
+	}//end testAnUpdateByANonManagerIsRefused()
+
+	/**
+	 * Removing the last administrator of a register is refused with a 409 naming the register,
+	 * by its title, else its slug, else its id.
+	 *
+	 * @return void
+	 */
+	public function testRemovingTheLastAdministratorIsRefused(): void {
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(['authorization' => ['read' => ['redactie']]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(409, $result->getStatus());
+		$this->assertSame('last_administrator', $result->getData()['reason']);
+		$this->assertSame('Woo', $result->getData()['name']);
+
+		$register = $this->registerMapper->find(1);
+		$register->setTitle(null);
+		$register->setSlug(null);
+		$this->assertSame('1', $this->controller->update(1)->getData()['name']);
+	}//end testRemovingTheLastAdministratorIsRefused()
+
+	/**
 	 * An administrator may add any right through the register block.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
@@ -2714,6 +2755,45 @@ class RegistersControllerTest extends TestCase {
 	}//end testARoleDefinitionWithinTheEditorsRightsOrAssignedNowhereIsStored()
 
 	/**
+	 * A role the register's stored block already assigns reaches every schema the register decides,
+	 * so an action its definition gains is judged there even when the request sends no block.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleTheStoredRegisterBlockAssignsIsJudgedOnTheSchemasItDecides(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(
+			schemas: [$this->schemaFor(id: 5, slug: 'publicatie')],
+			authorization: ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]]
+		);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'delete']]]]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARoleTheStoredRegisterBlockAssignsIsJudgedOnTheSchemasItDecides()
+
+	/**
+	 * A configuration whose role definitions gain nothing is not judged.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testRoleDefinitionsThatGainNothingAreNotJudged(): void {
+		$this->editorHolds(actions: []);
+		$this->managedRegister(
+			schemas: [$this->schemaFor(id: 5, slug: 'publicatie')],
+			authorization: ['manage' => ['admin'], 'roles' => ['editor' => ['stagiairs']]]
+		);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => []]]);
+		$this->registerService->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$this->assertSame(200, $this->controller->update(1)->getStatus());
+		$this->assertSame([], $this->askedAbout);
+	}//end testRoleDefinitionsThatGainNothingAreNotJudged()
+
+	/**
 	 * A signed-in non-administrator who holds these actions, through a real GrantCeiling.
 	 *
 	 * @param array<int, string> $actions The actions the editor holds on every schema.
@@ -2734,14 +2814,15 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * The stored register `woo`, which the editor manages through group `admin`, holding these schemas.
 	 *
-	 * @param array<int, Schema> $schemas The schemas.
+	 * @param array<int, Schema>   $schemas       The schemas.
+	 * @param array<string, mixed> $authorization The register's stored block.
 	 *
 	 * @return void
 	 */
-	private function managedRegister(array $schemas): void {
+	private function managedRegister(array $schemas, array $authorization = ['manage' => ['admin'], 'read' => ['redactie']]): void {
 		$register = $this->createRealRegister(1, 'Woo');
 		$register->setSlug('woo');
-		$register->setAuthorization(['manage' => ['admin'], 'read' => ['redactie']]);
+		$register->setAuthorization($authorization);
 		$this->setRegisterSchemas($register, array_map(static fn (Schema $schema): int => $schema->getId(), $schemas));
 		$this->registerMapper->method('find')->willReturn($register);
 		$this->schemaMapper->method('findMultiple')->willReturn($schemas);

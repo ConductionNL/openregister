@@ -44,7 +44,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Db\SchemaCatalog;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
  * Test class for RetentionService
@@ -76,10 +76,7 @@ class RetentionServiceTest extends TestCase {
 		$this->rowScanner = $this->createMock(RetentionRowScanner::class);
 
 		$this->service = new RetentionService(
-			new RetentionStores(
-				new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper),
-				$this->auditMapper
-			),
+			new RetentionStores(objectMapper: $this->objectMapper, schemaMapper: $this->schemaMapper, registerMapper: $this->registerMapper, auditMapper: $this->auditMapper),
 			new RetentionRules(
 				$this->settingsHandler,
 				$this->rowScanner,
@@ -92,7 +89,7 @@ class RetentionServiceTest extends TestCase {
 				// selectielijst derivation tests below assert which ROW was
 				// applied, and a mocked resolver would assert only that this class
 				// asked something.
-				new SelectielijstResolver(new SelectielijstStorage(settings: $this->settingsHandler, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper), writer: $this->createMock(SaveObjectWriterInterface::class)), $this->logger)
+				new SelectielijstResolver(new SelectielijstStorage(settings: $this->settingsHandler, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), $this->logger)
 			),
 			$this->userSession,
 			$this->logger,
@@ -257,7 +254,7 @@ class RetentionServiceTest extends TestCase {
 
 		$related = new ObjectEntity();
 		$related->setObject(['ingangsdatum' => '2020-03-01']);
-		$this->objectMapper->method('find')->willReturn($related);
+		$this->objectMapper->method('findOne')->willReturn($related);
 
 		$schema = new Schema();
 		$schema->setArchive([
@@ -285,7 +282,7 @@ class RetentionServiceTest extends TestCase {
 		$related = new ObjectEntity();
 		$related->setObject(['startdatum' => '2021-06-15']);
 		$this->objectMapper->expects($this->once())
-			->method('find')
+			->method('findOne')
 			->with('first-uuid')
 			->willReturn($related);
 
@@ -314,7 +311,7 @@ class RetentionServiceTest extends TestCase {
 		$object->setObject(['besluit' => 'missing-uuid']);
 		$object->setCreated(new \DateTime('2019-01-01'));
 
-		$this->objectMapper->method('find')->willThrowException(new \Exception('not found'));
+		$this->objectMapper->method('findOne')->willThrowException(new \Exception('not found'));
 
 		$schema = new Schema();
 		$schema->setArchive([
@@ -737,7 +734,7 @@ class RetentionServiceTest extends TestCase {
 	 */
 	public function testACorrectedDateMovesTheDestructionDate(): void {
 		$object = $this->client(data: ['relationshipEndedAt' => '2026-11-15'], date: '2028-10-01');
-		$this->auditMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditMapper->expects($this->never())->method('writeObjectEvent');
 
 		$result = $this->service->recalculateActionDate(new RecordUpdate($object, $this->clientSchema(), ['relationshipEndedAt' => '2026-10-01']));
 
@@ -750,7 +747,7 @@ class RetentionServiceTest extends TestCase {
 	public function testAClearedDateClearsTheDestructionDateWithAnAuditEntry(): void {
 		$object = $this->client(data: ['relationshipEndedAt' => null], date: '2028-10-01');
 		$this->auditMapper->expects($this->once())
-			->method('recordObjectEvent')
+			->method('writeObjectEvent')
 			->with(AuditTrailEvents::matching([
 				$object,
 				'archival.destruction_date_removed',
@@ -805,7 +802,7 @@ class RetentionServiceTest extends TestCase {
 
 		$newClient = new ObjectEntity();
 		$newClient->setObject(['relationshipEndedAt' => '2027-03-01']);
-		$this->objectMapper->method('find')->with('client-b')->willReturn($newClient);
+		$this->objectMapper->method('findOne')->with('client-b')->willReturn($newClient);
 
 		$contact = $this->client(data: ['client' => 'client-b'], date: '2028-10-01');
 

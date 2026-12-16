@@ -145,7 +145,7 @@ final class RegisterStatistics {
 	 */
 	private function knownSchemas(Register $register, array $schemasById): array {
 		$schemas = [];
-		foreach (($register->getSchemas() ?? []) as $schemaId) {
+		foreach ($register->getSchemas() as $schemaId) {
 			if (isset($schemasById[(int) $schemaId]) === true) {
 				$schemas[] = $schemasById[(int) $schemaId];
 			}

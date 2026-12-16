@@ -23,7 +23,9 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			:loadingGroups="loadingGroups"
 			:availableTags="availableTags"
 			:catalogueVocabulary="catalogueVocabulary"
-			:objectCount="schemaStore.schemaItem?.stats?.objects?.total || 0"
+			:objectCount="
+				schemaStore.schemaItem?.stats?.objects?.total || objectCount
+			"
 			showExtendSchema
 			showAnalyzeProperties
 			showValidateObjects
@@ -128,6 +130,7 @@ import { NcButton } from '@nextcloud/vue'
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 // Imported under another name: the template compiler binds an import before a computed of the same name.
 import { catalogueVocabulary as vocabularyOfTheCatalogue } from '../../services/schemaCatalogue.js'
+import { schemaObjectCount } from './schemaObjectCount.js'
 
 /**
  * The schema an `allOf` entry names, by id, uuid or slug.
@@ -167,8 +170,57 @@ function draftSaveError(error) {
 	return (
 		error?.response?.data?.error
 		|| error.message
-		|| 'An error occurred while saving the draft'
+		|| t('openregister', 'An error occurred while saving the draft')
 	)
+}
+
+/**
+ * The name a schema is offered under: its title, else its name, else its id.
+ *
+ * @param {object} schema The schema
+ * @return {string} The name
+ */
+function schemaName(schema) {
+	return schema.title || schema.name || `Schema ${schema.id}`
+}
+
+/**
+ * The id a schema option carries: its id, else its uuid, else its slug.
+ *
+ * @param {object} schema The schema
+ * @return {string|number} The id
+ */
+function schemaOptionId(schema) {
+	return schema.id || schema.uuid || schema.slug
+}
+
+/**
+ * The component reference of a schema: by slug, else title, else id.
+ *
+ * @param {object} schema The schema
+ * @return {string} The reference
+ */
+function schemaReference(schema) {
+	return `#/components/schemas/${schema.slug || schema.title || schema.id}`
+}
+
+/**
+ * A schema as an option to extend.
+ *
+ * @param {object} schema The schema
+ * @return {object} The option
+ */
+function extensionOption(schema) {
+	const name = schemaName(schema)
+	return {
+		id: schemaOptionId(schema),
+		title: name,
+		label: name,
+		description: schema.description || schema.summary || '',
+		slug: schema.slug,
+		properties: schema.properties || {},
+		reference: schemaReference(schema),
+	}
 }
 
 export default {
@@ -178,6 +230,10 @@ export default {
 		CnDialog,
 		NcButton,
 	},
+
+	// The schema page opens this editor on a schema read without its stats, so
+	// the count the Delete objects and Delete buttons depend on is read here.
+	mixins: [schemaObjectCount],
 
 	data() {
 		return {
@@ -217,15 +273,7 @@ export default {
 						&& schema.uuid !== currentUuid
 						&& schema.slug !== currentSlug,
 				)
-				.map((schema) => ({
-					id: schema.id || schema.uuid || schema.slug,
-					title: schema.title || schema.name || `Schema ${schema.id}`,
-					label: schema.title || schema.name || `Schema ${schema.id}`,
-					description: schema.description || schema.summary || '',
-					slug: schema.slug,
-					properties: schema.properties || {},
-					reference: `#/components/schemas/${schema.slug || schema.title || schema.id}`,
-				}))
+				.map(extensionOption)
 		},
 
 		/**
@@ -260,12 +308,23 @@ export default {
 	 * @spec exclude Vue lifecycle hook loading initial modal data
 	 */
 	mounted() {
+		if (schemaStore.schemaItem?.id) {
+			this.loadObjectCount()
+		}
 		this.loadRegistersAndSchemas()
 		this.loadUserGroups()
 		this.fetchAvailableTags()
 	},
 
 	methods: {
+		/**
+		 * A failed object count needs nothing more here: the mixin marks it in
+		 * countFailed, and the server still refuses to delete a populated schema.
+		 *
+		 * @spec exclude Modal data-load plumbing — the mixin's failure hook.
+		 */
+		logCountFailure() {},
+
 		/**
 		 * @spec exclude form-state loader for registers and schemas
 		 */
@@ -310,7 +369,9 @@ export default {
 		 */
 		async fetchAvailableTags() {
 			try {
-				const response = await fetch('/index.php/apps/openregister/api/v1/tags')
+				const response = await fetch(
+					'/index.php/apps/openregister/api/v1/tags',
+				)
 				if (response.ok) {
 					const tags = await response.json()
 					this.availableTags = Array.isArray(tags) ? tags : []
@@ -392,7 +453,11 @@ export default {
 			this.pendingBreaking = null
 			this.$refs.schemaFormDialog.setResult({
 				error:
-					error.message || 'An error occurred while saving the schema',
+					error.message
+					|| t(
+						'openregister',
+						'An error occurred while saving the schema',
+					),
 			})
 		},
 

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SourcesControllerServices;
 use OCA\OpenRegister\Controller\Support\SourcesDomain;
 use OCA\OpenRegister\Controller\Support\SourcesMappers;
+use OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface;
 use OCA\OpenRegister\Controller\Support\SourcesPlatform;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
@@ -69,6 +70,10 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\FlowRun
  * @uses   \OCA\OpenRegister\Service\Flow\StoredFlowWriter
  * @uses   \OCA\OpenRegister\Service\Sync\SourceRefused
+ * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SourcesControllerHarvestFlowTest extends TestCase {
 
@@ -115,6 +120,7 @@ class SourcesControllerHarvestFlowTest extends TestCase {
 					pipeline: $this->pipeline,
 					connectionFactory: $this->createMock(DbalConnectionFactoryInterface::class),
 					introspectionService: $this->createMock(DatabaseIntrospectionServiceInterface::class),
+					queryPreview: $this->createMock(QueryPreviewInterface::class),
 					sourceService: $this->service,
 					flows: new StoredFlowWriter(
 						mapper: $this->createMock(FlowMapperInterface::class),
@@ -189,5 +195,29 @@ class SourcesControllerHarvestFlowTest extends TestCase {
 		$this->flows->method('run')->willThrowException(new DoesNotExistException('gone'));
 
 		$this->assertSame(404, $this->controller->syncNow(4)->getStatus());
+	}
+
+	public function testAnUpdateTheServiceRefusesIs422NamingTheField(): void {
+		$this->request->method('getParams')->willReturn(['schedule' => 'not a cron']);
+		$this->service->method('update')->willThrowException(new SourceRefused(field: 'schedule', message: 'not a schedule'));
+		$this->mapper->expects($this->never())->method('updateFromArray');
+
+		$response = $this->controller->update(4);
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame(['error' => 'not a schedule', 'field' => 'schedule'], $response->getData());
+	}
+
+	public function testSyncNowOnAFlowThatCannotStartIs409WithTheReason(): void {
+		$source = new Source();
+		$source->setFlowId('src-1');
+		$this->mapper->method('find')->willReturn($source);
+		$this->flows->method('run')->willThrowException(new \RuntimeException('a run is already active'));
+
+		$response = $this->controller->syncNow(4);
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame('a run is already active', $response->getData()['message']);
+		$this->assertArrayHasKey('error', $response->getData());
 	}
 }

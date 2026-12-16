@@ -16,7 +16,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\SetupStatusReader;
+use OCA\OpenRegister\Controller\Support\ShellAppReads;
 use OCA\OpenRegister\Controller\Support\ShellBootReads;
+use OCA\OpenRegister\Controller\Support\ShellUserReads;
 use OCA\OpenRegister\Controller\UiController;
 use OCA\OpenRegister\Search\Controller\DashboardController;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
@@ -31,6 +33,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -69,14 +72,13 @@ class ShellBootReadsTest extends TestCase {
 		$demo = $this->createMock(DemoDataServiceInterface::class);
 		$demo->method('listChoices')->willReturn([['id' => 'gemeente', 'label' => 'Gemeente']]);
 
+		$logger = $this->createMock(LoggerInterface::class);
+
 		return new ShellBootReads(
 			$this->initialState,
 			$this->userSession,
-			$this->groupManager,
-			$this->config,
-			new SetupStatusReader($this->appConfig, $demo),
-			$organisations,
-			$this->createMock(LoggerInterface::class)
+			new ShellUserReads($this->config, $this->groupManager, new SetupStatusReader($this->appConfig, $demo)),
+			new ShellAppReads($this->config, $organisations, $logger)
 		);
 	}
 
@@ -143,6 +145,15 @@ class ShellBootReadsTest extends TestCase {
 		);
 	}
 
+	public function testAnEmptyStoredPreferenceIsLeftOutSoItReadsAsUnset(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences(['pref_cleared' => '', 'pref_cnlandingpage' => '"Schemas"']);
+
+		$this->reads()->provide();
+
+		$this->assertEquals(['values' => (object) ['cnlandingpage' => '"Schemas"']], $this->provided['user_preferences']);
+	}
+
 	/**
 	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
 	 */
@@ -189,13 +200,151 @@ class ShellBootReadsTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'version'   => 1,
-				'completed' => true,
-				'datasets'  => [['id' => 'gemeente', 'label' => 'Gemeente']],
-				'steps'     => ['welcome' => ['done' => true], 'demo-data' => ['done' => true], 'done' => ['done' => true]],
+				'version'     => 1,
+				'completed'   => true,
+				'datasets'    => [['id' => 'gemeente', 'label' => 'Gemeente']],
+				'exampleSets' => [],
+				'steps'       => ['welcome' => ['done' => true], 'demo-data' => ['done' => true], 'example-sets' => ['done' => true], 'done' => ['done' => true]],
 			],
 			$this->provided['setup_status']
 		);
+	}
+
+	/**
+	 * Store the roadmap opt-out as the app config holds it.
+	 *
+	 * @param string|\Throwable $stored The stored value, or what the read throws.
+	 */
+	private function roadmapFlag(string|\Throwable $stored): void {
+		$stub = $this->config->method('getAppValue')
+			->with('openregister', 'features_roadmap_enabled', '1');
+		if ($stored instanceof \Throwable) {
+			$stub->willThrowException($stored);
+		} else {
+			$stub->willReturn($stored);
+		}
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: bool}>
+	 */
+	public static function roadmapFlagValues(): array {
+		return [
+			'absent reads as the default' => ['1', false],
+			'off as occ stores a boolean' => ['0', true],
+			'off as the OCS config API stores it' => ['false', true],
+			'on spelled out' => ['true', false],
+			'on in capitals' => ['YES', false],
+			'an unknown word is off, as getValueBool reads it' => ['maybe', true],
+		];
+	}
+
+	#[DataProvider('roadmapFlagValues')]
+	public function testTheRoadmapOptOutIsCarriedAsGetValueBoolWouldReadIt(string $stored, bool $disabled): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$this->roadmapFlag($stored);
+
+		$this->reads()->provide();
+
+		$this->assertSame($disabled, $this->provided['features_roadmap_disabled']);
+	}
+
+	public function testAFailedRoadmapReadIsLeftOutAndTheOtherReadsStay(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$this->roadmapFlag(new \RuntimeException('config down'));
+
+		$this->reads()->provide();
+
+		$this->assertArrayNotHasKey('features_roadmap_disabled', $this->provided);
+		$this->assertArrayHasKey('walkthrough_preferences', $this->provided);
+	}
+
+	/**
+	 * While the page is on, the shipped features manifest is carried (#2412).
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
+	 */
+	public function testAnEnabledRoadmapCarriesTheShippedFeaturesManifest(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$this->roadmapFlag('1');
+
+		$this->reads()->provide();
+
+		$shipped = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/'.ShellBootReads::FEATURES_MANIFEST), true);
+		$this->assertNotSame([], $shipped);
+		$this->assertSame($shipped, $this->provided['features_roadmap_features']);
+	}
+
+	/**
+	 * A disabled page carries no features list.
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
+	 */
+	public function testADisabledRoadmapCarriesNoFeatures(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+		$this->roadmapFlag('0');
+
+		$this->reads()->provide();
+
+		$this->assertArrayNotHasKey('features_roadmap_features', $this->provided);
+	}
+
+	/**
+	 * A missing or malformed manifest is left out, so the tab shows its empty state.
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrMalformedManifestIsLeftOut(): void {
+		$root = sys_get_temp_dir().'/or-features-'.bin2hex(random_bytes(4));
+		mkdir($root.'/docs', 0777, true);
+
+		$this->reads()->provideFeaturesManifest($root);
+		file_put_contents($root.'/'.ShellBootReads::FEATURES_MANIFEST, '{"not": "a list"}');
+		$this->reads()->provideFeaturesManifest($root);
+		unlink($root.'/'.ShellBootReads::FEATURES_MANIFEST);
+		rmdir($root.'/docs');
+		rmdir($root);
+
+		$this->assertArrayNotHasKey('features_roadmap_features', $this->provided);
+	}
+
+	/**
+	 * A well-formed manifest under the given app root is carried as the features list.
+	 *
+	 * @spec openspec/specs/features-roadmap-menu/spec.md#requirement-manifest-consumption-in-the-app
+	 *
+	 * @return void
+	 */
+	public function testAWellFormedManifestUnderTheGivenRootIsCarried(): void {
+		$root = sys_get_temp_dir().'/or-features-'.bin2hex(random_bytes(4));
+		mkdir($root.'/docs', 0777, true);
+		file_put_contents($root.'/'.ShellBootReads::FEATURES_MANIFEST, '[{"id":"tabs"},{"id":"search"}]');
+
+		$this->reads()->provideFeaturesManifest($root);
+		unlink($root.'/'.ShellBootReads::FEATURES_MANIFEST);
+		rmdir($root.'/docs');
+		rmdir($root);
+
+		$this->assertSame([['id' => 'tabs'], ['id' => 'search']], $this->provided['features_roadmap_features']);
+	}
+
+	public function testAGuestPageDoesNotReadTheRoadmapFlag(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->config->expects($this->never())->method('getAppValue');
+
+		$this->reads()->provide();
+
+		$this->assertSame([], $this->provided);
 	}
 
 	public function testAUserPageCarriesWhatGetOrganisationsWouldAnswer(): void {
@@ -243,7 +392,7 @@ class ShellBootReadsTest extends TestCase {
 		$response = (new UiController('openregister', $this->createMock(IRequest::class), $this->reads()))->registers();
 
 		$this->assertSame('index', $response->getTemplateName());
-		$this->assertSame(['walkthrough_preferences', 'user_preferences', 'setup_status'], array_keys($this->provided));
+		$this->assertSame(['walkthrough_preferences', 'user_preferences', 'features_roadmap_disabled', 'setup_status'], array_keys($this->provided));
 	}
 
 	public function testTheSpaRenderWithoutReadsStillRenders(): void {
@@ -265,6 +414,6 @@ class ShellBootReadsTest extends TestCase {
 		$response = (new DashboardController($this->createMock(IRequest::class), $services))->page();
 
 		$this->assertSame('index', $response->getTemplateName());
-		$this->assertSame(['walkthrough_preferences', 'user_preferences'], array_keys($this->provided));
+		$this->assertSame(['walkthrough_preferences', 'user_preferences', 'features_roadmap_disabled'], array_keys($this->provided));
 	}
 }

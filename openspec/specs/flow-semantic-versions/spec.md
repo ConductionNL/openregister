@@ -80,6 +80,7 @@ it would make an idempotent operation fail.
 - **GIVEN** a published step carrying `assignee` and `title`
 - **WHEN** a draft that drops `assignee` from it is published
 - **THEN** the change MUST be classified MAJOR
+- @e2e exclude {the graph diff over a node's configuration; the editor's step forms write only declared keys, so a browser cannot drop one without also removing the step. PHPUnit FlowGraphDiffTest::testARemovedConfigKeyOnASurvivingNodeIsMajor and ::testAKeyThatWentWithItsNodeIsCountedOnce}
 
 #### Scenario: Adding is minor
 

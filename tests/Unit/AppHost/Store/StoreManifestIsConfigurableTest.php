@@ -104,4 +104,19 @@ final class StoreManifestIsConfigurableTest extends TestCase {
 		$this->assertFalse($manifest->enabled);
 		$this->assertFalse($manifest->isConfigurable('registryUrl'));
 	}
+
+	/**
+	 * Declared shareable types select federated discovery, in declaration order; none keeps the objects API.
+	 *
+	 * @return void
+	 */
+	public function testDeclaredTypesSelectFederatedDiscovery(): void {
+		$federated = StoreManifest::fromManifest('larpinq', ['store' => ['types' => ['configuration', '', 'flow', 7]]]);
+		$plain     = StoreManifest::fromManifest('larpinq', ['store' => []]);
+
+		$this->assertSame(['configuration', 'flow'], $federated->declaredTypes());
+		$this->assertTrue($federated->isFederated());
+		$this->assertSame([], $plain->declaredTypes());
+		$this->assertFalse($plain->isFederated());
+	}
 }//end class

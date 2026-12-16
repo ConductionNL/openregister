@@ -187,6 +187,13 @@ class SearchIndexSyncJobTest extends TestCase {
 	private bool $stale = false;
 
 	/**
+	 * Whether the stale-row probe fails.
+	 *
+	 * @var boolean
+	 */
+	private bool $probeFails = false;
+
+	/**
 	 * Tables whose row read fails.
 	 *
 	 * @var array<int, string>
@@ -269,6 +276,10 @@ class SearchIndexSyncJobTest extends TestCase {
 				}
 
 				if (str_contains($sql, 'LEFT JOIN') === true) {
+					if ($this->probeFails === true) {
+						throw new RuntimeException('function to_timestamp does not exist');
+					}
+
 					$found = false;
 					if ($this->stale === true) {
 						$found = 1;
@@ -519,4 +530,64 @@ class SearchIndexSyncJobTest extends TestCase {
 
 		$this->assertSame([2], $this->state->cut);
 	}//end testCutTextMarksTheSchema()
+	/**
+	 * A stale-row probe that fails counts as out of sync: the table is rebuilt, not trusted.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStaleProbeRebuildsTheTable(): void {
+		$this->tables        = ['oc_openregister_table_1_2'];
+		$this->rows          = ['oc_openregister_table_1_2' => [['_id' => 1, '_uuid' => 'u1']]];
+		$this->state->synced = ['1_2' => 1000];
+		$this->probeFails    = true;
+		$this->store->method('countTable')->willReturn(1);
+		$this->store->expects($this->once())->method('removeTable')->with(1, 2);
+		$this->store->expects($this->once())->method('insertRows');
+
+		$this->assertTrue($this->job()->sync(deadline: time() + 60));
+		$this->assertSame([['oc_openregister_table_1_2', '0']], $this->reads);
+	}//end testAFailingStaleProbeRebuildsTheTable()
+
+	/**
+	 * An empty table is done after one read: nothing is inserted and it is recorded as synced.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyTableIsSyncedAfterOneRead(): void {
+		$this->tables = ['oc_openregister_table_1_2'];
+		$this->store->expects($this->never())->method('insertRows');
+
+		$this->assertTrue($this->job()->sync(deadline: time() + 60));
+		$this->assertSame([['oc_openregister_table_1_2', '0']], $this->reads);
+		$this->assertSame(['1_2'], array_keys($this->state->synced));
+		$this->assertNull($this->state->cursorValue);
+	}//end testAnEmptyTableIsSyncedAfterOneRead()
+
+	/**
+	 * A deadline that passes after a full chunk stops before the next read and keeps the cursor there.
+	 *
+	 * @return void
+	 */
+	public function testADeadlinePassingBetweenChunksKeepsTheCursor(): void {
+		$rows = [];
+		for ($id = 1; $id <= SearchIndexSyncJob::CHUNK + 3; $id++) {
+			$rows[] = ['_id' => $id, '_uuid' => 'u'.$id];
+		}
+
+		$this->tables = ['oc_openregister_table_1_2'];
+		$this->rows   = ['oc_openregister_table_1_2' => $rows];
+		$deadline     = time() + 1;
+		// The first chunk takes until the deadline.
+		$this->store->expects($this->once())->method('insertRows')->willReturnCallback(static function () use ($deadline): void {
+			while (time() < $deadline) {
+				usleep(20000);
+			}
+		});
+
+		$this->assertFalse($this->job()->sync(deadline: $deadline));
+		$this->assertSame([['oc_openregister_table_1_2', '0']], $this->reads);
+		$this->assertSame(SearchIndexSyncJob::CHUNK, $this->state->cursorValue['lastId']);
+		$this->assertSame([], $this->state->synced);
+	}//end testADeadlinePassingBetweenChunksKeepsTheCursor()
+
 }//end class

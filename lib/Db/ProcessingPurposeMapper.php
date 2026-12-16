@@ -61,6 +61,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ProcessingPurpose {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -74,6 +75,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function findByCode(string $code): ?ProcessingPurpose {
 		$found = $this->findOneByFilledColumn(name: 'code', value: $code);
 		if ($found instanceof ProcessingPurpose) {
@@ -113,6 +115,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function resolveReference(string $reference): ?ProcessingPurpose {
 		if ($reference === '') {
 			return null;
@@ -136,6 +139,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function findAll(?string $status = null, ?string $organisationId = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -162,6 +166,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function insert($entity): ProcessingPurpose {
 		(new NewRowStamps())->onInsert(entity: $entity);
 
@@ -177,6 +182,7 @@ class ProcessingPurposeMapper extends QBMapper implements ProcessingPurposeMappe
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function update($entity): ProcessingPurpose {
 		$entity->setUpdated(new DateTime());
 

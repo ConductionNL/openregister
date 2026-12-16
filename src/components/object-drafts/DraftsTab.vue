@@ -25,7 +25,12 @@ SPDX-License-Identifier: EUPL-1.2
 		<NcEmptyContent
 			v-else-if="drafts.length === 0"
 			:name="t('openregister', 'No drafts')"
-			:description="t('openregister', 'A draft holds changes to this object that are not published yet.')">
+			:description="
+				t(
+					'openregister',
+					'A draft holds changes to this object that are not published yet.',
+				)
+			">
 			<template #icon>
 				<FileDocumentEditOutline :size="44" />
 			</template>
@@ -40,8 +45,9 @@ SPDX-License-Identifier: EUPL-1.2
 				<div class="drafts-tab__head">
 					<strong>{{ draft.name || draft.key }}</strong>
 					<span class="drafts-tab__meta">
-						{{ t('openregister', 'Key') }}: {{ draft.key }}
-						· {{ t('openregister', 'Created by') }}: {{ draft.createdBy || '—' }}
+						{{ t('openregister', 'Key') }}: {{ draft.key }} ·
+						{{ t('openregister', 'Created by') }}:
+						{{ draft.createdBy || '—' }}
 					</span>
 					<span class="drafts-tab__meta">
 						{{ t('openregister', 'Changed fields') }}:
@@ -50,10 +56,14 @@ SPDX-License-Identifier: EUPL-1.2
 				</div>
 
 				<div class="drafts-tab__actions">
-					<NcButton :disabled="busy === draft.key" @click="openEditor(draft)">
+					<NcButton
+						:disabled="busy === draft.key"
+						@click="openEditor(draft)">
 						{{ t('openregister', 'Edit') }}
 					</NcButton>
-					<NcButton :disabled="busy === draft.key" @click="toggleCompare(draft)">
+					<NcButton
+						:disabled="busy === draft.key"
+						@click="toggleCompare(draft)">
 						{{ t('openregister', 'Compare') }}
 					</NcButton>
 					<NcButton
@@ -82,25 +92,47 @@ SPDX-License-Identifier: EUPL-1.2
 				</div>
 
 				<NcNoteCard v-if="confirmDiscard === draft.key" type="warning">
-					<p>{{ t('openregister', 'Discard this draft? The published object stays as it is.') }}</p>
+					<p>
+						{{
+							t(
+								'openregister',
+								'Discard this draft? The published object stays as it is.',
+							)
+						}}
+					</p>
 					<div class="drafts-tab__actions">
 						<NcButton @click="confirmDiscard = ''">
 							{{ t('openregister', 'Cancel') }}
 						</NcButton>
-						<NcButton variant="error" data-testid="draft-discard-confirm" @click="discard(draft)">
+						<NcButton
+							variant="error"
+							data-testid="draft-discard-confirm"
+							@click="discard(draft)">
 							{{ t('openregister', 'Discard') }}
 						</NcButton>
 					</div>
 				</NcNoteCard>
 
 				<NcNoteCard v-if="conflicts[draft.key]" type="error">
-					<p>{{ t('openregister', 'Promoting would overwrite changes published since this draft was made.') }}</p>
+					<p>
+						{{
+							t(
+								'openregister',
+								'Promoting would overwrite changes published since this draft was made.',
+							)
+						}}
+					</p>
 					<ul>
-						<li v-for="conflict in conflicts[draft.key]" :key="conflict.field">
+						<li
+							v-for="conflict in conflicts[draft.key]"
+							:key="conflict.field">
 							{{ conflict.field }}
 						</li>
 					</ul>
-					<NcButton v-if="isAdmin" variant="error" @click="promote(draft, true)">
+					<NcButton
+						v-if="isAdmin"
+						variant="error"
+						@click="promote(draft, true)">
 						{{ t('openregister', 'Promote anyway') }}
 					</NcButton>
 				</NcNoteCard>
@@ -156,6 +188,16 @@ import {
 	readDraft,
 	schemaPreviewUrl,
 } from './draftsApi.js'
+
+/**
+ * The message a failed draft call shows: the server's own, else the error's.
+ *
+ * @param {Error} err The failure.
+ * @return {string} The message; empty when there is none.
+ */
+function failureMessage(err) {
+	return err.response?.data?.error || err.message || ''
+}
 
 /**
  * DraftsTab — the named drafts of an object beside its published version.
@@ -218,7 +260,11 @@ export default {
 		 * @return {{register: (string|number), schema: (string|number), id: string}}
 		 */
 		target() {
-			return { register: this.register, schema: this.schema, id: this.objectId }
+			return {
+				register: this.register,
+				schema: this.schema,
+				id: this.objectId,
+			}
 		},
 
 		/**
@@ -243,10 +289,7 @@ export default {
 			this.loading = true
 			this.clearFailure()
 			try {
-				const [drafts, template] = await Promise.all([
-					listDrafts(this.target),
-					schemaPreviewUrl(this.schema),
-				])
+				const [drafts, template] = await this.readDraftsAndTemplate()
 				this.drafts = drafts
 				this.previewTemplate = template
 			} catch (err) {
@@ -254,6 +297,19 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The object's drafts and the schema's preview template, read together.
+		 *
+		 * @spec exclude read plumbing of load()
+		 * @return {Promise<Array>} The drafts and the template.
+		 */
+		readDraftsAndTemplate() {
+			return Promise.all([
+				listDrafts(this.target),
+				schemaPreviewUrl(this.schema),
+			])
 		},
 
 		/**
@@ -269,7 +325,9 @@ export default {
 				return
 			}
 
-			const merged = await this.run(draft, () => readDraft(this.target, draft.key))
+			const merged = await this.run(draft, () =>
+				readDraft(this.target, draft.key),
+			)
 			if (merged === undefined) {
 				return
 			}
@@ -308,9 +366,17 @@ export default {
 				return
 			}
 
-			const merged = await this.run(draft, () => readDraft(this.target, draft.key))
+			const merged = await this.run(draft, () =>
+				readDraft(this.target, draft.key),
+			)
 			if (merged !== undefined) {
-				this.comparisons = { ...this.comparisons, [draft.key]: compareRows(draft.changedFields, this.published, merged) }
+				this.comparisons = {
+					...this.comparisons,
+					[draft.key]: compareRows(draft.changedFields, {
+						published: this.published,
+						merged,
+					}),
+				}
 			}
 		},
 
@@ -324,18 +390,35 @@ export default {
 		 */
 		async promote(draft, force) {
 			this.conflicts = { ...this.conflicts, [draft.key]: null }
-			const saved = await this.run(draft, () => promoteDraft(this.target, draft.key, force), (err) => {
-				if (err.response?.status === 409) {
-					this.conflicts = { ...this.conflicts, [draft.key]: err.response.data?.conflicts || [] }
-					return true
-				}
-
-				return false
-			})
+			const saved = await this.run(draft, () =>
+				promoteDraft(this.target, { key: draft.key, force }).catch((err) =>
+					this.keepConflict(draft, err),
+				),
+			)
 			if (saved !== undefined) {
 				this.drafts = this.drafts.filter((d) => d.key !== draft.key)
 				this.$emit('promoted', saved)
 			}
+		},
+
+		/**
+		 * Keep the conflicting fields of a refused promotion; any other refusal is passed on.
+		 *
+		 * @param {object} draft The draft.
+		 * @param {Error} err The refusal.
+		 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-are-managed-on-the-object-page
+		 * @return {undefined} Nothing: the draft was not promoted.
+		 */
+		keepConflict(draft, err) {
+			if (err.response?.status !== 409) {
+				throw err
+			}
+
+			this.conflicts = {
+				...this.conflicts,
+				[draft.key]: err.response.data?.conflicts || [],
+			}
+			return undefined
 		},
 
 		/**
@@ -364,7 +447,9 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async preview(draft) {
-			const link = await this.run(draft, () => previewDraft(this.target, draft.key))
+			const link = await this.run(draft, () =>
+				previewDraft(this.target, draft.key),
+			)
 			if (link?.previewUrl) {
 				window.open(link.previewUrl, '_blank', 'noopener')
 			}
@@ -374,21 +459,20 @@ export default {
 		 * Run one call for a draft: mark it busy, keep its failure message.
 		 *
 		 * @param {object} draft The draft.
-		 * @param {() => Promise<(object|boolean)>} call The call.
-		 * @param {(err: Error) => boolean} [handled] Returns true for an error it dealt with itself.
+		 * @param {() => Promise<(object|boolean|undefined)>} call The call; it may settle a refusal itself.
 		 * @spec exclude per-draft busy and error state, UI plumbing
 		 * @return {Promise<(object|boolean|undefined)>} The call's answer, or undefined on a failure.
 		 */
-		async run(draft, call, handled = () => false) {
+		async run(draft, call) {
 			this.busy = draft.key
 			this.failures = { ...this.failures, [draft.key]: '' }
 			try {
 				return await call()
 			} catch (err) {
-				if (!handled(err)) {
-					this.failures = { ...this.failures, [draft.key]: err.response?.data?.error || err.message || '' }
+				this.failures = {
+					...this.failures,
+					[draft.key]: failureMessage(err),
 				}
-
 				return undefined
 			} finally {
 				this.busy = ''

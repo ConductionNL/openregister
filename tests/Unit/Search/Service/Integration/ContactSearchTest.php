@@ -53,17 +53,49 @@ class ContactSearchTest extends TestCase {
 			->with('jans', ['FN', 'EMAIL', 'ORG'], $this->arrayHasKey('limit'))
 			->willReturn(
 				[
-					['UID' => 'c-1', 'FN' => 'Jansen, Piet', 'EMAIL' => ['piet@example.nl', 'p@werk.nl'], 'ORG' => 'Gemeente', 'addressbook-key' => '3'],
+					['UID' => 'c-1', 'FN' => 'Jansen, Piet', 'EMAIL' => ['piet@example.nl', 'p@werk.nl'], 'ORG' => 'Gemeente', 'addressbook-key' => '3', 'URI' => 'piet.vcf'],
 				]
 			);
 
 		$rows = $this->search()->search(query: 'jans');
 
 		$this->assertSame(
-			[['uid' => 'c-1', 'fullName' => 'Jansen, Piet', 'email' => 'piet@example.nl', 'organisation' => 'Gemeente', 'addressbook' => '3']],
+			[
+				[
+					'uid' => 'c-1',
+					'fullName' => 'Jansen, Piet',
+					'email' => 'piet@example.nl',
+					'organisation' => 'Gemeente',
+					'addressbook' => '3',
+					'contactUid' => 'c-1',
+					'displayName' => 'Jansen, Piet',
+					'org' => 'Gemeente',
+					'addressbookId' => 3,
+					'contactUri' => 'piet.vcf',
+				],
+			],
 			$rows
 		);
 	}//end testAPartialNameFindsTheContact()
+
+	/**
+	 * A row from an address book without a numeric key (a system or remote
+	 * book) carries no addressbookId and an empty contactUri when the manager
+	 * gives none: the picker cannot link it as a stored card.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutANumericAddressBookHasNoAddressbookId(): void {
+		$this->contacts->method('search')->willReturn(
+			value: [['UID' => 'c-9', 'FN' => 'Systeem', 'addressbook-key' => 'z-server-generated--system']]
+		);
+
+		$rows = $this->search()->search(query: 'syst');
+
+		$this->assertNull(actual: $rows[0]['addressbookId']);
+		$this->assertSame(expected: '', actual: $rows[0]['contactUri']);
+		$this->assertSame(expected: 'c-9', actual: $rows[0]['contactUid']);
+	}//end testARowWithoutANumericAddressBookHasNoAddressbookId()
 
 	/**
 	 * A contact without a UID cannot be opened, so it is left out; one

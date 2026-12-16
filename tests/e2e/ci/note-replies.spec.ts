@@ -129,7 +129,11 @@ test.describe('note replies over HTTP', () => {
 				title: `e2e note replies schema ${RUN}`,
 				description: 'e2e',
 				properties: {
-					zaaknummer: { type: 'string', title: 'Zaaknummer', maxLength: 64 },
+					zaaknummer: {
+						type: 'string',
+						title: 'Zaaknummer',
+						maxLength: 64,
+					},
 				},
 				authorization: {
 					read: ['authenticated'],
@@ -149,7 +153,9 @@ test.describe('note replies over HTTP', () => {
 	test.afterAll(async () => {
 		for (const uuid of [caseUuid, otherCaseUuid]) {
 			if (uuid !== '') {
-				await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+				await admin.delete(
+					`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+				)
 				await admin.delete(`${API}/deleted/${uuid}?force=true`)
 			}
 		}
@@ -167,7 +173,10 @@ test.describe('note replies over HTTP', () => {
 		const question = await admin.post(notesOf(caseUuid), {
 			data: { message: 'Is the permit attached?' },
 		})
-		expect(question.ok(), `question create failed: ${await question.text()}`).toBeTruthy()
+		expect(
+			question.ok(),
+			`question create failed: ${await question.text()}`,
+		).toBeTruthy()
 		const asked = await question.json()
 		questionId = String(asked.id)
 		expect(asked.parentId, 'a note without parentId is top-level').toBeNull()
@@ -178,7 +187,10 @@ test.describe('note replies over HTTP', () => {
 		expect(reply.ok(), `reply create failed: ${await reply.text()}`).toBeTruthy()
 		const answered = await reply.json()
 		replyId = String(answered.id)
-		expect(String(answered.parentId), 'the answer carries the parent it replies to').toBe(questionId)
+		expect(
+			String(answered.parentId),
+			'the answer carries the parent it replies to',
+		).toBe(questionId)
 
 		const rows = await listed(handler, caseUuid)
 		const q = find(rows, questionId)
@@ -195,7 +207,10 @@ test.describe('note replies over HTTP', () => {
 		const elsewhere = await admin.post(notesOf(otherCaseUuid), {
 			data: { message: 'A note on the other case' },
 		})
-		expect(elsewhere.ok(), `note create failed: ${await elsewhere.text()}`).toBeTruthy()
+		expect(
+			elsewhere.ok(),
+			`note create failed: ${await elsewhere.text()}`,
+		).toBeTruthy()
 		const elsewhereId = String((await elsewhere.json()).id)
 
 		const refused = await handler.post(notesOf(caseUuid), {
@@ -211,7 +226,10 @@ test.describe('note replies over HTTP', () => {
 
 	test('the reply outlives a deleted question', async () => {
 		const deleted = await admin.delete(`${notesOf(caseUuid)}/${questionId}`)
-		expect(deleted.ok(), `question delete failed: ${await deleted.text()}`).toBeTruthy()
+		expect(
+			deleted.ok(),
+			`question delete failed: ${await deleted.text()}`,
+		).toBeTruthy()
 
 		const rows = await listed(handler, caseUuid)
 		expect(rows.map((row) => String(row.id))).not.toContain(questionId)

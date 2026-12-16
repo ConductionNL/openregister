@@ -25,13 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task\WriteBack;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskAuditMapperInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRulesInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
 use OCA\OpenRegister\Service\Authorization\MachineCredentialService;
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Task\TaskProjectionService;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt;
@@ -72,7 +71,7 @@ class WriteBackRefusalChainDirectTest extends TestCase
                 return $audit;
             }
         );
-        $notifier = $this->createMock(TaskTransitionNotifierInterface::class);
+        $notifier = $this->createMock(NotificationRulesInterface::class);
         $notifier->method('notifyTransition')->willReturnCallback(
             function (Task $task, TransitionNotice $notice): void {
                 if ($this->failing === true) {
@@ -114,7 +113,7 @@ class WriteBackRefusalChainDirectTest extends TestCase
         );
         $this->assertCount(1, $this->notices);
         $this->assertSame(['writeBackActor' => 'anna', 'writeBackReason' => 'not assigned'], $this->notices[0]->extra);
-        $this->assertSame(TaskNotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, $this->notices[0]->context['action']);
+        $this->assertSame(NotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, $this->notices[0]->context['action']);
     }
 
     public function testAnUnsavedTaskOrAnonymousActorSkipsAuditAndNotice(): void

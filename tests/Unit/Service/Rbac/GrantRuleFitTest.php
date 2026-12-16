@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Rbac\GrantRuleFit
  * @uses \OCA\OpenRegister\Service\Rbac\HeldRule
  * @uses   \OCA\OpenRegister\Service\Rbac\HeldRule
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GrantRuleFitTest extends TestCase {
 
@@ -199,7 +200,7 @@ class GrantRuleFitTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAppPrefixedPrincipalIsAnApp(): void {
 		$this->assertSame(['app', 'portaliq'], $this->fit->principalOf(principal: 'app:portaliq', entry: 'app:portaliq'));

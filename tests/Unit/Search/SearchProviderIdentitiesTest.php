@@ -18,7 +18,7 @@ use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Search\SearchProviderIdentities;
 use OCA\OpenRegister\Search\SearchProviderIdentity;
 use OCA\OpenRegister\Search\SearchScopeCatalog;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,11 +47,11 @@ class SearchProviderIdentitiesTest extends TestCase {
 	/**
 	 * The scope catalog the claims are read through.
 	 *
-	 * @param DeepLinkRegistryServiceInterface $deepLink The registry.
+	 * @param AppDeepLinksInterface $deepLink The registry.
 	 *
 	 * @return SearchScopeCatalog The catalog.
 	 */
-	private function claims(DeepLinkRegistryServiceInterface $deepLink): SearchScopeCatalog {
+	private function claims(AppDeepLinksInterface $deepLink): SearchScopeCatalog {
 		return new SearchScopeCatalog(
 			catalog: $this->createMock(SchemaCatalogInterface::class),
 			logger: $this->createMock(LoggerInterface::class),
@@ -68,7 +68,7 @@ class SearchProviderIdentitiesTest extends TestCase {
 	 * @return SearchProviderIdentities The identities.
 	 */
 	private function identities(array $registrations, ?LoggerInterface $logger = null): SearchProviderIdentities {
-		$deepLink = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willReturn($registrations);
 
 		return new SearchProviderIdentities(
@@ -177,7 +177,7 @@ class SearchProviderIdentitiesTest extends TestCase {
 		$none = new SearchProviderIdentities(l10n: $this->l10n(), logger: $this->createMock(LoggerInterface::class));
 		self::assertSame(['openregister'], array_map(static fn (SearchProviderIdentity $i): string => $i->id, $none->all()));
 
-		$deepLink = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
 		$deepLink->method('registrations')->willThrowException(new \RuntimeException('boom'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('error')->with(self::stringContains('Failed to read the deep-link registry'));
@@ -194,7 +194,7 @@ class SearchProviderIdentitiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheClaimsAreReadOnce(): void {
-		$deepLink = $this->createMock(DeepLinkRegistryServiceInterface::class);
+		$deepLink = $this->createMock(AppDeepLinksInterface::class);
 		$deepLink->expects(self::once())->method('registrations')->willReturn(
 			[new DeepLinkRegistration(appId: 'dossiq', registerSlug: 'zaken', schemaSlug: 'case', urlTemplate: '/c')]
 		);

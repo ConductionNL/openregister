@@ -48,7 +48,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunWriterInterface;
 use OCA\OpenRegister\Exception\FlowRunExpired;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -85,12 +85,12 @@ class FlowRunGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowRunMapperInterface $mapper Writes the beat.
+	 * @param FlowRunWriterInterface $mapper Writes the beat.
 	 * @param LoggerInterface        $logger Records a beat that could not be written.
 	 * @param FlowRunGuardClock      $clock  The run, its start, its budget and its beat interval.
 	 */
 	public function __construct(
-		private readonly FlowRunMapperInterface $mapper,
+		private readonly FlowRunWriterInterface $mapper,
 		private readonly LoggerInterface $logger,
 		private readonly FlowRunGuardClock $clock,
 	) {

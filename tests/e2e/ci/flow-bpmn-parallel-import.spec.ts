@@ -42,7 +42,8 @@ const API = '/index.php/apps/openregister/api'
 const APP = '/index.php/apps/openregister'
 
 /** Start, a split into two waits, a join, an end. */
-const BPMN = '<?xml version="1.0" encoding="UTF-8"?>'
+const BPMN =
+	'<?xml version="1.0" encoding="UTF-8"?>'
 	+ '<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" id="D1" targetNamespace="urn:e2e">'
 	+ `<bpmn:process id="P1" name="Vergunning ${RUN}" isExecutable="true">`
 	+ '<bpmn:startEvent id="start"/>'
@@ -59,7 +60,14 @@ const BPMN = '<?xml version="1.0" encoding="UTF-8"?>'
 	+ '<bpmn:sequenceFlow id="f6" sourceRef="join" targetRef="end"/>'
 	+ '</bpmn:process></bpmn:definitions>'
 
-const EDGES = ['start>split', 'split>budget', 'split>permit', 'budget>join', 'permit>join', 'join>end']
+const EDGES = [
+	'start>split',
+	'split>budget',
+	'split>permit',
+	'budget>join',
+	'permit>join',
+	'join>end',
+]
 
 test.describe('a BPMN model with a parallel split and join opens on the canvas and saves', () => {
 	test.describe.configure({ mode: 'serial' })
@@ -84,7 +92,9 @@ test.describe('a BPMN model with a parallel split and join opens on the canvas a
 			},
 		})
 
-		const imported = await admin.post(`${API}/flows/import/bpmn`, { data: { xml: BPMN } })
+		const imported = await admin.post(`${API}/flows/import/bpmn`, {
+			data: { xml: BPMN },
+		})
 		expect(imported.status(), await imported.text()).toBeLessThan(300)
 		const body = await imported.json()
 		flowId = String(body.flow?.uuid ?? body.uuid ?? body.flow?.id ?? body.id)
@@ -100,14 +110,20 @@ test.describe('a BPMN model with a parallel split and join opens on the canvas a
 
 	test('the import stored the split, the join and every path', async () => {
 		const flow = await storedFlow()
-		const byId = Object.fromEntries((flow.nodes ?? []).map((n: any) => [n.id, n]))
+		const byId = Object.fromEntries(
+			(flow.nodes ?? []).map((n: any) => [n.id, n]),
+		)
 		expect(byId.split?.type).toBe('openregister.merge')
 		expect(byId.join?.type).toBe('openregister.merge')
 		expect(byId.join?.join).toBe(true)
-		expect((flow.edges ?? []).map((e: any) => `${e.from}>${e.to}`).sort()).toEqual([...EDGES].sort())
+		expect(
+			(flow.edges ?? []).map((e: any) => `${e.from}>${e.to}`).sort(),
+		).toEqual([...EDGES].sort())
 	})
 
-	test('the canvas draws the graph, a moved step saves, and the join and paths survive', async ({ page }) => {
+	test('the canvas draws the graph, a moved step saves, and the join and paths survive', async ({
+		page,
+	}) => {
 		const before = await storedFlow()
 		const budgetBefore = (before.nodes ?? []).find((n: any) => n.id === 'budget')
 		const xBefore = Number(budgetBefore?.position?.x ?? budgetBefore?.x ?? 0)
@@ -121,12 +137,24 @@ test.describe('a BPMN model with a parallel split and join opens on the canvas a
 		const nodes = page.locator('.vue-flow__node')
 		await expect(nodes).toHaveCount(6, { timeout: 20_000 })
 		await expect(page.locator('.vue-flow__edge')).toHaveCount(6)
-		await expect(page.locator('.vue-flow__node[data-id="join"] [data-testid="flow-node-join"]')).toBeVisible()
-		await expect(page.locator('.vue-flow__node[data-id="split"] [data-testid="flow-node-join"]')).toHaveCount(0)
+		await expect(
+			page.locator(
+				'.vue-flow__node[data-id="join"] [data-testid="flow-node-join"]',
+			),
+		).toBeVisible()
+		await expect(
+			page.locator(
+				'.vue-flow__node[data-id="split"] [data-testid="flow-node-join"]',
+			),
+		).toHaveCount(0)
 
 		// The two paths after the split are drawn side by side, not in one row.
-		const budgetBox = await page.locator('.vue-flow__node[data-id="budget"]').boundingBox()
-		const permitBox = await page.locator('.vue-flow__node[data-id="permit"]').boundingBox()
+		const budgetBox = await page
+			.locator('.vue-flow__node[data-id="budget"]')
+			.boundingBox()
+		const permitBox = await page
+			.locator('.vue-flow__node[data-id="permit"]')
+			.boundingBox()
 		expect(Math.abs(budgetBox!.x - permitBox!.x)).toBeLessThan(5)
 		expect(Math.abs(budgetBox!.y - permitBox!.y)).toBeGreaterThan(40)
 
@@ -145,17 +173,27 @@ test.describe('a BPMN model with a parallel split and join opens on the canvas a
 
 		const save = page.locator('[data-testid="flow-save-button"]')
 		await expect(save).toBeEnabled()
-		const saved = page.waitForResponse((r) => r.url().includes(`/flows/${flowId}`) && ['PUT', 'PATCH'].includes(r.request().method()))
+		const saved = page.waitForResponse(
+			(r) =>
+				r.url().includes(`/flows/${flowId}`)
+				&& ['PUT', 'PATCH'].includes(r.request().method()),
+		)
 		await save.click()
 		const response = await saved
 		expect(response.status(), await response.text()).toBeLessThan(300)
 
 		const after = await storedFlow()
-		const byId = Object.fromEntries((after.nodes ?? []).map((n: any) => [n.id, n]))
+		const byId = Object.fromEntries(
+			(after.nodes ?? []).map((n: any) => [n.id, n]),
+		)
 		const xAfter = Number(byId.budget?.position?.x ?? byId.budget?.x ?? 0)
-		expect(xAfter, 'the dragged step kept its new place').toBeGreaterThan(xBefore + 40)
+		expect(xAfter, 'the dragged step kept its new place').toBeGreaterThan(
+			xBefore + 40,
+		)
 		expect(byId.join?.join, 'the join still waits for all paths').toBe(true)
 		expect(byId.join?.type).toBe('openregister.merge')
-		expect((after.edges ?? []).map((e: any) => `${e.from}>${e.to}`).sort()).toEqual([...EDGES].sort())
+		expect(
+			(after.edges ?? []).map((e: any) => `${e.from}>${e.to}`).sort(),
+		).toEqual([...EDGES].sort())
 	})
 })

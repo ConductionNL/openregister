@@ -81,6 +81,10 @@ class CodedValueValidationListenerTest extends TestCase {
 
 	private Schema $schema;
 
+	private CodedValueGuard $guard;
+
+	private SchemaMapperInterface $schemas;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->concepts = [
@@ -108,6 +112,8 @@ class CodedValueValidationListenerTest extends TestCase {
 		);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($this->schema);
+		$this->guard   = $guard;
+		$this->schemas = $schemas;
 
 		$shape = $this->createMock(ConceptShapeGuardInterface::class);
 		$shape->method('violations')->willReturn([]);
@@ -198,4 +204,30 @@ class CodedValueValidationListenerTest extends TestCase {
 		$this->assertSame('categorie', $violations[0]['property']);
 		$this->assertSame('coded-value', $violations[0]['rule']);
 	}//end testAValidateOnlyCallAgreesWithTheSave()
+
+	/**
+	 * A validate-only call with a value of the wrong concept shape names the shape rule, not the coded-value rule.
+	 */
+	public function testAValidateOnlyCallNamesAShapeViolation(): void {
+		$shape = $this->createMock(ConceptShapeGuardInterface::class);
+		$shape->method('violations')->willReturn(['categorie' => 'Expected a concept URI.']);
+		$listener = new CodedValueValidationListener(guard: $this->guard, shapeGuard: $shape, schemas: $this->schemas, logger: $this->createMock(LoggerInterface::class));
+
+		$violations = $listener->check(['categorie' => ['nl' => 'Convenant']], $this->schema, null);
+
+		$this->assertSame([['property' => 'categorie', 'message' => 'Expected a concept URI.', 'rule' => 'concept-shape']], $violations);
+	}//end testAValidateOnlyCallNamesAShapeViolation()
+
+	/**
+	 * When the guard itself fails, a validate-only call reports nothing (as the save goes ahead) and the failure is logged.
+	 */
+	public function testAFailingGuardValidatesAsAcceptedAndIsLogged(): void {
+		$shape = $this->createMock(ConceptShapeGuardInterface::class);
+		$shape->method('violations')->willThrowException(new \RuntimeException('scheme store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('scheme store down'));
+		$listener = new CodedValueValidationListener(guard: $this->guard, shapeGuard: $shape, schemas: $this->schemas, logger: $logger);
+
+		$this->assertSame([], $listener->check(['categorie' => 'onbekend'], $this->schema, null));
+	}//end testAFailingGuardValidatesAsAcceptedAndIsLogged()
 }//end class

@@ -95,7 +95,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 			$this->createMock(DeletionWindowService::class),
 			$this->createMock(DestroyRightService::class),
 			$this->createMock(RetentionClockService::class),
-			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class)),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class), $this->createMock(\OCA\OpenRegister\Service\Deletion\RetentionClockService::class)),
 		);
 
 		$authorizer = new DeletedObjectAuthorizer(
@@ -208,7 +208,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')->willReturnCallback(
 			static function (array $since, bool $_rbac = true, bool $_multitenancy = true) use (&$calls): array {
 				$calls[] = [$_rbac, $_multitenancy, array_keys($since)];
-				return ['total' => 1, 'since' => array_fill_keys(array_keys($since), 0)];
+				return ['total' => 1, 'since' => array_fill_keys(array_keys($since), 0), 'byDeleter' => [], 'oldest' => null];
 			}
 		);
 

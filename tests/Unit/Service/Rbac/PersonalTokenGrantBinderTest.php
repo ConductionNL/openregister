@@ -48,6 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonalTokenGrantBinder::class)]
 #[UsesClass(PersonalTokenGrantStore::class)]
 #[UsesClass(TokenGrant::class)]
@@ -57,6 +58,7 @@ use RuntimeException;
 #[UsesClass(TokenGrantRateLimiter::class)]
 #[UsesClass(TokenRateLimitExceededException::class)]
 #[UsesClass(AuthenticationException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenActor::class)]
 final class PersonalTokenGrantBinderTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key".
@@ -188,4 +190,19 @@ final class PersonalTokenGrantBinderTest extends TestCase {
 			$this->assertSame(58, $refused->getDetails()['retryAfter']);
 		}
 	}//end testTheCallOverTheGrantsLimitIsRefusedNamingTheLimit()
+
+	public function testASessionThatCannotBeReadIsNoTokenRequest(): void {
+		$this->storeGrant('alice', '42', ['verbs' => ['read']]);
+		$session = $this->createMock(ISession::class);
+		$session->method('get')->willThrowException(new \RuntimeException('session closed'));
+		$provider = $this->createMock(ITokenProvider::class);
+		$provider->expects($this->never())->method('getToken');
+		$store = new PersonalTokenGrantStore($this->createMock(IConfig::class));
+		$binder = new PersonalTokenGrantBinder($session, $provider, $store, $this->source, $this->createMock(ICacheFactory::class));
+
+		$this->assertFalse($binder->isTokenRequest());
+		$this->assertNull($binder->bind(1000));
+		$this->assertFalse($this->source->isBound());
+	}//end testASessionThatCannotBeReadIsNoTokenRequest()
+
 }//end class

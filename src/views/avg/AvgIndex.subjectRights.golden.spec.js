@@ -11,7 +11,6 @@ import { avgStore as mockStore } from '../../store/store.js'
  * @spec exclude Golden record of client-side GDPR actions.
  */
 
-
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	avgStore: {},
@@ -174,7 +173,6 @@ jest.mock(
 	{ virtual: true },
 )
 
-
 let events
 
 /**
@@ -212,7 +210,10 @@ beforeEach(() => {
 		return true
 	})
 	URL.createObjectURL = jest.fn((blob) => {
-		events.push(['createObjectURL', blob instanceof Blob ? `Blob(${blob.type}, ${blob.size})` : blob])
+		events.push([
+			'createObjectURL',
+			blob instanceof Blob ? `Blob(${blob.type}, ${blob.size})` : blob,
+		])
 		return 'blob:avg'
 	})
 	URL.revokeObjectURL = jest.fn((url) => events.push(['revokeObjectURL', url]))
@@ -225,10 +226,34 @@ afterEach(() => jest.restoreAllMocks())
 
 describe('AvgIndex.confirmErasure', () => {
 	it.each([
-		['confirmed', true, { subject: 's-1', type: 'bsn' }, { matchedCount: 3 }, () => Promise.resolve({})],
-		['confirmed without a type or count', true, { subject: 's-1', type: '' }, null, () => Promise.resolve({})],
-		['declined', false, { subject: 's-1', type: 'bsn' }, { matchedCount: 3 }, () => Promise.resolve({})],
-		['refused by the store', true, { subject: 's-1', type: 'bsn' }, { matchedCount: 1 }, () => Promise.reject(new Error('403'))],
+		[
+			'confirmed',
+			true,
+			{ subject: 's-1', type: 'bsn' },
+			{ matchedCount: 3 },
+			() => Promise.resolve({}),
+		],
+		[
+			'confirmed without a type or count',
+			true,
+			{ subject: 's-1', type: '' },
+			null,
+			() => Promise.resolve({}),
+		],
+		[
+			'declined',
+			false,
+			{ subject: 's-1', type: 'bsn' },
+			{ matchedCount: 3 },
+			() => Promise.resolve({}),
+		],
+		[
+			'refused by the store',
+			true,
+			{ subject: 's-1', type: 'bsn' },
+			{ matchedCount: 1 },
+			() => Promise.reject(new Error('403')),
+		],
 	])('erases when %s', async (label, answer, dsar, dsarSummary, erasure) => {
 		global.confirm.mockImplementation((text) => {
 			events.push(['confirm', text])
@@ -242,9 +267,17 @@ describe('AvgIndex.confirmErasure', () => {
 
 describe('AvgIndex.downloadPortability', () => {
 	it.each([
-		['an export', { subject: 'jan@example.nl', type: 'email' }, () => Promise.resolve({ name: 'Jan' })],
+		[
+			'an export',
+			{ subject: 'jan@example.nl', type: 'email' },
+			() => Promise.resolve({ name: 'Jan' }),
+		],
 		['no export', { subject: 's', type: '' }, () => Promise.resolve(null)],
-		['a refusal', { subject: 's', type: 'bsn' }, () => Promise.reject(new Error('403'))],
+		[
+			'a refusal',
+			{ subject: 's', type: 'bsn' },
+			() => Promise.reject(new Error('403')),
+		],
 	])('saves %s', async (label, dsar, portability) => {
 		mockStore.runPortability = recorded('runPortability', portability)
 		await pageWith({ dsar }).downloadPortability()
@@ -272,11 +305,31 @@ describe('AvgIndex.archiveActivity', () => {
 
 describe('AvgIndex.generateAndDownloadBundle', () => {
 	it.each([
-		['a bundle', () => Promise.resolve({ downloadToken: 'tok' }), () => Promise.resolve(new Blob(['%PDF'], { type: 'application/pdf' }))],
-		['no token', () => Promise.resolve({}), () => Promise.resolve(new Blob(['x']))],
-		['no file', () => Promise.resolve({ downloadToken: 'tok' }), () => Promise.resolve(null)],
-		['a refused generation', () => Promise.reject(new Error('403')), () => Promise.resolve(null)],
-		['a refused download', () => Promise.resolve({ downloadToken: 'tok' }), () => Promise.reject(new Error('410'))],
+		[
+			'a bundle',
+			() => Promise.resolve({ downloadToken: 'tok' }),
+			() => Promise.resolve(new Blob(['%PDF'], { type: 'application/pdf' })),
+		],
+		[
+			'no token',
+			() => Promise.resolve({}),
+			() => Promise.resolve(new Blob(['x'])),
+		],
+		[
+			'no file',
+			() => Promise.resolve({ downloadToken: 'tok' }),
+			() => Promise.resolve(null),
+		],
+		[
+			'a refused generation',
+			() => Promise.reject(new Error('403')),
+			() => Promise.resolve(null),
+		],
+		[
+			'a refused download',
+			() => Promise.resolve({ downloadToken: 'tok' }),
+			() => Promise.reject(new Error('410')),
+		],
 	])('downloads %s', async (label, generate, download) => {
 		mockStore.generateBundle = recorded('generateBundle', generate)
 		mockStore.downloadBundle = recorded('downloadBundle', download)

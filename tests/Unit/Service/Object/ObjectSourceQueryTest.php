@@ -41,7 +41,7 @@ class ObjectSourceQueryTest extends TestCase {
 		self::assertSame(20, $query['limit']);
 		self::assertSame(40, $query['offset']);
 		self::assertSame(['title' => 'asc'], $query['sort']);
-		self::assertSame(['status' => 'open', 'year' => 2026], $query['filters']);
+		self::assertSame(['status' => 'open', 'year' => 2026, 'tags' => ['a']], $query['filters']);
 	}//end testUnderscoreKeysBecomeTheProviderShape()
 
 	/**
@@ -69,17 +69,29 @@ class ObjectSourceQueryTest extends TestCase {
 	}//end testTheOffsetComesFromTheOffsetOrALaterPage()
 
 	/**
-	 * Reserved, underscore and @ keys, and non-scalar values, are never filters.
+	 * Reserved, underscore and @ keys, and values that are neither a scalar nor a list of scalars, are never filters.
 	 *
 	 * @return void
 	 */
 	public function testOnlyScalarFieldKeysAreFilters(): void {
 		$query = (new ObjectSourceQuery())->forProvider(
-			query: ['limit' => 10, 'extend' => 'x', 'fields' => 'y', '_search' => 'q', '@self' => 'z', '' => 'empty', 'nested' => ['a'], 'flag' => true]
+			query: ['limit' => 10, 'extend' => 'x', 'fields' => 'y', '_search' => 'q', '@self' => 'z', '' => 'empty', 'nested' => ['op' => 'a'], 'deep' => [['a']], 'none' => [], 'flag' => true]
 		);
 
 		self::assertSame(['flag' => true], $query['filters']);
 
 		self::assertArrayNotHasKey('filters', (new ObjectSourceQuery())->forProvider(query: ['_search' => 'q']));
 	}//end testOnlyScalarFieldKeysAreFilters()
+
+	/**
+	 * A list of scalars is a filter (any of them), as `status[]=a&status[]=b` sends it: dropping it
+	 * left the provider without the filter, so it answered every row (completed tasks among open ones).
+	 *
+	 * @return void
+	 */
+	public function testAListOfScalarsIsAFilter(): void {
+		$query = (new ObjectSourceQuery())->forProvider(query: ['status' => ['needs-action', 'in-process'], 'priority' => 1]);
+
+		self::assertSame(['status' => ['needs-action', 'in-process'], 'priority' => 1], $query['filters']);
+	}//end testAListOfScalarsIsAFilter()
 }//end class

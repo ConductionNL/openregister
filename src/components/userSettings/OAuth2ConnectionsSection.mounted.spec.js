@@ -24,14 +24,18 @@ jest.mock('@nextcloud/l10n', () => ({
 		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? vars[key] : m)),
 }))
 jest.mock('@nextcloud/vue', () => ({
-	NcAppSettingsSection: { name: 'NcAppSettingsSection', template: '<section><slot /></section>' },
+	NcAppSettingsSection: {
+		name: 'NcAppSettingsSection',
+		template: '<section><slot /></section>',
+	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<i class="loading" />' },
 	NcNoteCard: { name: 'NcNoteCard', template: '<div><slot /></div>' },
 	NcButton: {
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcSelect: {
 		name: 'NcSelect',
@@ -43,14 +47,20 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcTextField',
 		props: ['modelValue'],
 		emits: ['update:modelValue'],
-		template: '<input class="host" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
+		template:
+			'<input class="host" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)">',
 	},
 }))
 
 const CREDENTIALS = '/index.php/apps/openregister/api/v1/credentials'
 const PROVIDERS = '/index.php/apps/openregister/api/v1/credentials/providers'
 const START = '/index.php/apps/openregister/api/v1/credentials/oauth2/start'
-const MASTODON = { identifier: 'mastodon', title: 'Mastodon', kind: 'oauth2-token-set', requiresInstanceBaseUrl: true }
+const MASTODON = {
+	identifier: 'mastodon',
+	title: 'Mastodon',
+	kind: 'oauth2-token-set',
+	requiresInstanceBaseUrl: true,
+}
 
 let connections
 
@@ -63,9 +73,10 @@ function serve() {
 	axios.get.mockImplementation((url) =>
 		Promise.resolve({
 			data: {
-				results: url === PROVIDERS
-					? [MASTODON, { identifier: 'key', kind: 'api-key' }]
-					: connections,
+				results:
+					url === PROVIDERS
+						? [MASTODON, { identifier: 'key', kind: 'api-key' }]
+						: connections,
 			},
 		}),
 	)
@@ -99,7 +110,13 @@ beforeEach(() => {
 			account: { handle: '@me' },
 			scopes: ['read', 'write'],
 		},
-		{ id: 5, kind: 'oauth2-token-set', name: 'Old', provider: 'x', status: 'disabled' },
+		{
+			id: 5,
+			kind: 'oauth2-token-set',
+			name: 'Old',
+			provider: 'x',
+			status: 'disabled',
+		},
 		{ id: 6, kind: 'api-key', name: 'Key' },
 	]
 	serve()
@@ -115,11 +132,15 @@ describe('OAuth2ConnectionsSection mounted', () => {
 		expect(first.find('.oauth2-connections__handle').text()).toBe('@me')
 		expect(first.find('.oauth2-connections__scopes').text()).toBe('read, write')
 		expect(byTestId(wrapper, 'oauth2-status-4').text()).toBe('Relink needed')
-		expect(byTestId(wrapper, 'oauth2-connection-5').find('.oauth2-connections__handle').text()).toBe(
-			'Not connected yet',
-		)
+		expect(
+			byTestId(wrapper, 'oauth2-connection-5')
+				.find('.oauth2-connections__handle')
+				.text(),
+		).toBe('Not connected yet')
 		expect(byTestId(wrapper, 'oauth2-reconnect-5').exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual([MASTODON])
+		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options')).toEqual(
+			[MASTODON],
+		)
 	})
 
 	it('says no account is connected yet', async () => {
@@ -129,10 +150,16 @@ describe('OAuth2ConnectionsSection mounted', () => {
 	})
 
 	it('connects a provider that needs a server address', async () => {
-		axios.post.mockResolvedValue({ data: { authorizationUrl: 'https://m.example/auth' } })
+		axios.post.mockResolvedValue({
+			data: { authorizationUrl: 'https://m.example/auth' },
+		})
 		const wrapper = await mountSection()
-		expect(byTestId(wrapper, 'oauth2-connect-button').attributes('disabled')).toBeDefined()
-		wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', MASTODON)
+		expect(
+			byTestId(wrapper, 'oauth2-connect-button').attributes('disabled'),
+		).toBeDefined()
+		wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', MASTODON)
 		await flushPromises()
 		await wrapper.find('input.host').setValue('https://m.example')
 		await byTestId(wrapper, 'oauth2-connect-button').trigger('click')
@@ -169,7 +196,9 @@ describe('OAuth2ConnectionsSection mounted', () => {
 		await flushPromises()
 		expect(byTestId(wrapper, 'oauth2-connections-error').text()).toContain(text)
 		expect(wrapper.vm.navigateTo).not.toHaveBeenCalled()
-		expect(byTestId(wrapper, 'oauth2-reconnect-4').attributes('disabled')).toBeUndefined()
+		expect(
+			byTestId(wrapper, 'oauth2-reconnect-4').attributes('disabled'),
+		).toBeUndefined()
 	})
 
 	it('disconnects and reloads, or says it could not', async () => {
@@ -177,7 +206,9 @@ describe('OAuth2ConnectionsSection mounted', () => {
 		const wrapper = await mountSection()
 		await byTestId(wrapper, 'oauth2-disconnect-4').trigger('click')
 		await flushPromises()
-		expect(axios.delete).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/credentials/oauth2/4')
+		expect(axios.delete).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/credentials/oauth2/4',
+		)
 		expect(axios.get).toHaveBeenCalledTimes(4)
 		axios.delete.mockRejectedValueOnce(new Error('no'))
 		await byTestId(wrapper, 'oauth2-disconnect-4').trigger('click')

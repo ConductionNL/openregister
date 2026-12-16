@@ -23,14 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Service\Notification\AddressDeliveryServices;
 use OCA\OpenRegister\Service\Notification\MailingRequest;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier;
 use OCA\OpenRegister\Service\Notification\ReferenceLookupServices;
 use OCA\OpenRegister\Service\Notification\ReferenceOrigin;
-use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -52,7 +52,7 @@ class ReferencedAddressNotifierTest extends TestCase {
 	/**
 	 * The email channel.
 	 *
-	 * @var EmailSender&MockObject
+	 * @var MessageChannelsInterface&MockObject
 	 */
 	private $email;
 
@@ -66,7 +66,7 @@ class ReferencedAddressNotifierTest extends TestCase {
 	/**
 	 * Resolves a `$ref` to a schema id.
 	 *
-	 * @var RelationCascadeHandler&MockObject
+	 * @var SchemaReferenceResolverInterface&MockObject
 	 */
 	private $refs;
 
@@ -111,17 +111,17 @@ class ReferencedAddressNotifierTest extends TestCase {
 		$this->schemas->method('find')->willReturnCallback(
 			fn (int|string $id): Schema => $this->schema(['next' => ['type' => 'string', '$ref' => '#/components/schemas/supplier']])
 		);
-		$this->email = $this->createMock(EmailSender::class);
+		$this->email = $this->createMock(MessageChannelsInterface::class);
 		$this->email->method('sendMailTo')->willReturnCallback(
 			function (\OCA\OpenRegister\Notifications\Service\Notification\MailAddressee $to, \OCA\OpenRegister\Notifications\Service\Notification\MailContent $mail): string {
 				$this->sent[] = ['address' => $to->address, 'subject' => $mail->subject, 'body' => $mail->body, 'unsubscribe' => $mail->unsubscribe];
-				return EmailSender::OUTCOME_DISPATCHED;
+				return MessageChannelsInterface::OUTCOME_DISPATCHED;
 			}
 		);
-		$this->refs = $this->createMock(RelationCascadeHandler::class);
+		$this->refs = $this->createMock(SchemaReferenceResolverInterface::class);
 		$this->refs->method('resolveSchemaReference')->willReturnCallback(
 			// Only a system-side lookup resolves: a caller-scoped one would not see the schema of an anonymous submit.
-			static fn (string $reference, array $scope = []): ?string => (($scope === RelationCascadeHandler::SYSTEM_SCOPE && $reference === '#/components/schemas/supplier') ? self::SUPPLIER_SCHEMA : null)
+			static fn (string $reference, array $scope = []): ?string => (($scope === SchemaReferenceResolverInterface::SYSTEM_SCOPE && $reference === '#/components/schemas/supplier') ? self::SUPPLIER_SCHEMA : null)
 		);
 		$this->optOut = $this->createMock(OptOutAuthority::class);
 		$this->optOut->method('withLink')->willReturnCallback(
@@ -232,7 +232,7 @@ class ReferencedAddressNotifierTest extends TestCase {
 			)
 		);
 
-		$this->assertSame([['field' => 'supplierRef.contactEmail', 'outcome' => EmailSender::OUTCOME_DISPATCHED]], $outcomes);
+		$this->assertSame([['field' => 'supplierRef.contactEmail', 'outcome' => MessageChannelsInterface::OUTCOME_DISPATCHED]], $outcomes);
 		$this->assertCount(1, $this->sent);
 		$this->assertSame('info@bouw.example', $this->sent[0]['address']);
 		$this->assertSame('Nieuw bericht', $this->sent[0]['subject']);
@@ -465,7 +465,7 @@ class ReferencedAddressNotifierTest extends TestCase {
 		$this->assertSame([['email', 'marketing', ['ok@example.org'], 'openregister-email:msg-9']], $asked);
 		$this->assertSame(
 			[
-				['field' => 'refA.contactEmail', 'outcome' => EmailSender::OUTCOME_DISPATCHED],
+				['field' => 'refA.contactEmail', 'outcome' => MessageChannelsInterface::OUTCOME_DISPATCHED],
 				['field' => 'missing.contactEmail', 'outcome' => ReferencedAddressNotifier::REASON_REFERENCE_NOT_FOUND],
 			],
 			$outcomes

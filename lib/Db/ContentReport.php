@@ -282,14 +282,17 @@ class ContentReport extends Entity implements JsonSerializable {
 	/**
 	 * The checksum over a copy.
 	 *
+	 * Delegates to {@see ContentReportCopyHash::of()}.
+	 *
 	 * @param array<string, mixed> $copy The frozen content.
 	 *
 	 * @return string The SHA-256 hex digest.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function hashCopy(array $copy): string {
-		return hash('sha256', (string)json_encode($copy, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+		return ContentReportCopyHash::of(copy: $copy);
 	}//end hashCopy()
 
 	/**
@@ -306,6 +309,7 @@ class ContentReport extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->pick(values: get_object_vars($this), names: array_diff(array_keys($this->getFieldTypes()), ['copy']));

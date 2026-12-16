@@ -30,6 +30,8 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\File\DocumentStreamHash
  * @covers \OCA\OpenRegister\Service\File\PublishedDigestTrail
+ * @uses \OCA\OpenRegister\Db\FileDigest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DocumentStreamHashAndSealTest extends TestCase {
 

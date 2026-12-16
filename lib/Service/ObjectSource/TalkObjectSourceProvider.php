@@ -127,6 +127,7 @@ class TalkObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'talk-source';
 	}//end getId()
@@ -142,6 +143,7 @@ class TalkObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#task-5.1
 	 */
+	#[\Override]
 	protected function readRows(): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

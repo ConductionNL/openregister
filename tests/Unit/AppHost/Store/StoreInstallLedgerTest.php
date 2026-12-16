@@ -163,4 +163,18 @@ class StoreInstallLedgerTest extends TestCase {
 
 		(new StoreInstallLedger(appConfig: $config, logger: $logger))->record(appId: 'larpinq', slug: 'a-set', target: 'world-1');
 	}//end testAFailingWriteIsLoggedNotThrown()
+
+	/**
+	 * A ledger that cannot be read reports nothing installed rather than failing the store page.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableLedgerReportsNothingInstalled(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willThrowException(new RuntimeException('config table locked'));
+
+		$ledger = new StoreInstallLedger(appConfig: $config, logger: $this->createMock(LoggerInterface::class));
+
+		$this->assertSame([], $ledger->installedIn(appId: 'larpinq'));
+	}//end testAnUnreadableLedgerReportsNothingInstalled()
 }//end class

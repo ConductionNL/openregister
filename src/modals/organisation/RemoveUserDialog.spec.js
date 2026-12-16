@@ -30,7 +30,9 @@ const frame = (wrapper) => wrapper.findComponent({ name: 'ConfirmDialogFrame' })
  * @return {object} The wrapper
  */
 function open(props) {
-	return mount(RemoveUserDialog, { props: { show: true, userId: 'alice', ...props } })
+	return mount(RemoveUserDialog, {
+		props: { show: true, userId: 'alice', ...props },
+	})
 }
 
 describe('RemoveUserDialog', () => {
@@ -44,14 +46,16 @@ describe('RemoveUserDialog', () => {
 	it('asks to remove the named user', () => {
 		const wrapper = open()
 
-		expect(wrapper.text().replace(/\s+/g, ' ')).toBe('Remove alice from this organisation?')
+		expect(wrapper.text().replace(/\s+/g, ' ')).toBe(
+			'Remove alice from this organisation?',
+		)
 	})
 
 	it('offers a closable, enabled confirm while idle', () => {
 		const attrs = frame(open()).vm.$attrs
 
 		expect(attrs.name).toBe('Remove user')
-		expect(attrs.confirmLabel).toBe('Remove User')
+		expect(attrs.confirmLabel).toBe('Remove user')
 		expect(attrs.closeLabel).toBe('Cancel')
 		expect(attrs.closable).toBe(true)
 		expect(attrs.loading).toBe(false)

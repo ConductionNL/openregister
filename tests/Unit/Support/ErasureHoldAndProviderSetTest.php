@@ -6,7 +6,7 @@
  *
  * Direct tests for methods no test named: ErasureProtectionResolver::protectionFor
  * (archival ground first, then an immutable status, and an unresolvable hold
- * counts as protected) and ProviderSet (first registration wins, resolveOr
+ * counts as protected) and ProviderSet (first registration wins, resolve
  * falls back with a warning naming the selector and the default).
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
@@ -104,7 +104,7 @@ final class ErasureHoldAndProviderSetTest extends TestCase {
 		$this->assertSame([], $set->ids());
 	}//end testProviderSetFirstRegistrationWins()
 
-	public function testResolveOrFallsBackWithAWarning(): void {
+	public function testResolveFallsBackWithAWarning(): void {
 		$warnings = [];
 		$logger   = $this->createStub(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
@@ -119,14 +119,13 @@ final class ErasureHoldAndProviderSetTest extends TestCase {
 		$set->add('remote', $chosen);
 		$set->add('', new stdClass());
 
-		$this->assertSame($chosen, $set->resolveOr('remote', $fallback));
-		$this->assertSame($default, $set->resolveOr('missing', $fallback));
-		$this->assertSame($default, $set->resolveOr('', $fallback));
-		$this->assertSame($default, $set->resolveOr(null, $fallback));
-		$this->assertSame($default, $set->resolve(null, $default, 'local', 'No provider %s, using %s'));
+		$this->assertSame($chosen, $set->resolve('remote', $fallback));
+		$this->assertSame($default, $set->resolve('missing', $fallback));
+		$this->assertSame($default, $set->resolve('', $fallback));
+		$this->assertSame($default, $set->resolve(null, $fallback));
 		$this->assertSame(
-			['No provider missing, using local', 'No provider , using local', 'No provider (null), using local', 'No provider (null), using local'],
+			['No provider missing, using local', 'No provider , using local', 'No provider (null), using local'],
 			$warnings
 		);
-	}//end testResolveOrFallsBackWithAWarning()
+	}//end testResolveFallsBackWithAWarning()
 }//end class

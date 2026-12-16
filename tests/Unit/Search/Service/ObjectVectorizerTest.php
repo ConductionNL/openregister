@@ -65,6 +65,21 @@ class ObjectVectorizerTest extends TestCase {
 		);
 	}
 
+	public function testACountWithoutViewsCountsEveryObjectInsteadOfRefusing(): void {
+		// The view guard throws on a required scope without views; null means every object.
+		$this->objects->expects($this->once())
+			->method('searchObjects')
+			->with(
+				['_count' => true, '_source' => 'database'],
+				false,
+				false,
+				$this->equalTo(new SearchOptions(views: null, viewScopeRequired: false))
+			)
+			->willReturn(7);
+
+		$this->assertSame(7, $this->vectorizer->countObjects(null));
+	}
+
 	public function testTheCountIsScopedAsTheStrategyReadsItsPages(): void {
 		$this->objects->expects($this->once())
 			->method('searchObjects')

@@ -48,12 +48,6 @@ class ImportFormsRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/forms_register.json';
 
-	/**
-	 * The descriptor version this step ships.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.1.0';
 
 	/**
 	 * The register's name in output.
@@ -76,6 +70,7 @@ class ImportFormsRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister forms register (forms register + form and journey schemas)';
 	}//end getName()

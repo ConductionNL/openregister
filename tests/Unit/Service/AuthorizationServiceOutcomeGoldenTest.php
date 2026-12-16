@@ -26,8 +26,8 @@ use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\ConsumerMapper;
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Service\Audit\TokenContext;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\AuthorizationService;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCP\IGroup;
@@ -147,6 +147,7 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 	 */
 	private function user(string $uid): IUser {
 		$user = $this->createMock(IUser::class);
+		$user->method('isEnabled')->willReturn(true);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getEMailAddress')->willReturn(null);
 		return $user;

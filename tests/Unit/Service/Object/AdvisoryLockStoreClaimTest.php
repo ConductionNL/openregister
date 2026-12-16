@@ -39,9 +39,12 @@ use Psr\Log\NullLogger;
 /**
  * Tests for the atomic advisory lock.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AdvisoryLockStore::class)]
 #[UsesClass(LockRequest::class)]
 #[UsesClass(LockedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\LockRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 class AdvisoryLockStoreClaimTest extends TestCase {
 
 	/**

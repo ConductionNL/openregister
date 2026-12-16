@@ -32,6 +32,7 @@ use DateInterval;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCP\IAppConfig;
 
@@ -127,8 +128,9 @@ class AdministrativeRetention {
 	 * @throws InvalidArgumentException When it is empty or cannot be parsed.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function interval(string $period): DateInterval {
-		return AdministrativeRetentionPeriod::interval(period: $period);
+		return AdministrativeRetentionInterval::of(period: $period);
 	}//end interval()
 }//end class

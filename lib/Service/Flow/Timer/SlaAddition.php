@@ -166,10 +166,11 @@ final class SlaAddition {
 	 * @return boolean True when it is a working day.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function examine(DateTimeImmutable $day, ?WalkCollector $collector): bool {
 		$working = $this->calendar()->isWorkingDay($day);
-		$collector?->examine(day: $day, kind: WalkCollector::kindOf(counted: $working, rule: $this->skipRule(day: $day, counted: $working)));
+		$collector?->examineDay(day: $day, counted: $working, rule: $this->skipRule(day: $day, counted: $working));
 
 		return $working;
 	}//end examine()

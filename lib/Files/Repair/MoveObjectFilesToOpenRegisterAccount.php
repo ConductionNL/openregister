@@ -61,6 +61,7 @@ class MoveObjectFilesToOpenRegisterAccount implements IRepairStep {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move object files into the OpenRegister account';
 	}//end getName()
@@ -74,6 +75,7 @@ class MoveObjectFilesToOpenRegisterAccount implements IRepairStep {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$tally = $this->container->get(ObjectFileMigration::class)->run();

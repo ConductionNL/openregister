@@ -25,6 +25,7 @@ jest.mock('@nextcloud/l10n', () => ({
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))
 jest.mock('@nextcloud/dialogs', () => ({
 	showError: jest.fn(),
+	showInfo: jest.fn(),
 	showSuccess: jest.fn(),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
@@ -41,7 +42,8 @@ jest.mock('vue', () => ({
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({
 	__esModule: true,
-	CnDataTable: jest.requireActual('../../tests/unit/support/tableGolden.js').CnDataTableStub,
+	CnDataTable: jest.requireActual('../../tests/unit/support/tableGolden.js')
+		.CnDataTableStub,
 	CnIndexPage: mockIndexPage(),
 }))
 jest.mock('vue-material-design-icons/AccountMultiplePlus.vue', () =>

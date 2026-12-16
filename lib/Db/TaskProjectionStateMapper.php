@@ -58,6 +58,7 @@ class TaskProjectionStateMapper extends QBMapper implements TaskProjectionStateM
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
+	#[\Override]
 	public function findForTask(string $taskUuid, string $surface = TaskProjectionState::SURFACE_CALDAV): ?TaskProjectionState {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'task_uuid', value: $taskUuid));
 		$qb->andWhere($qb->expr()->eq('surface', $qb->createNamedParameter($surface)))
@@ -80,6 +81,7 @@ class TaskProjectionStateMapper extends QBMapper implements TaskProjectionStateM
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-projection-is-idempotent-and-does-not-feed-itself
 	 */
+	#[\Override]
 	public function save(TaskProjectionState $state): TaskProjectionState {
 		if ($state->getId() === null) {
 			return $this->insert(entity: $state);

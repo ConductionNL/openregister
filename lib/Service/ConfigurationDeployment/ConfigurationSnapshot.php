@@ -129,6 +129,7 @@ final class ConfigurationSnapshot implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'layer' => $this->layer,

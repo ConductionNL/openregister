@@ -12,14 +12,35 @@ import WorkingCalendars from './WorkingCalendars.vue'
  * @copyright 2026 Conduction B.V.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), delete: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/gen${path}` }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), delete: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/gen${path}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/Delete.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Pencil.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Plus.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../../components/shared/SettingsSection.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../../modals/settings/EditWorkingCalendarModal.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/Delete.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Plus.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../../components/shared/SettingsSection.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../../modals/settings/EditWorkingCalendarModal.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 
 const LIST = '/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar'
 
@@ -30,7 +51,11 @@ const LIST = '/gen/apps/openregister/api/v1/objects/flow-timers/working-calendar
  * @return {object} The context
  */
 function section(state = {}) {
-	const ctx = { ...WorkingCalendars.data.call({}), ...state, t: (app, text) => text }
+	const ctx = {
+		...WorkingCalendars.data.call({}),
+		...state,
+		t: (app, text) => text,
+	}
 	for (const [name, method] of Object.entries(WorkingCalendars.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
@@ -57,16 +82,21 @@ describe('WorkingCalendars', () => {
 		expect(ctx.error).toBe('')
 	})
 
-	it.each([[{}], [null], [{ results: null }]])('reads an empty list from %p', async (data) => {
-		axios.get.mockResolvedValue({ data })
-		const ctx = section({ calendars: [{ slug: 'old' }] })
-		await ctx.load()
-		expect(ctx.calendars).toEqual([])
-	})
+	it.each([[{}], [null], [{ results: null }]])(
+		'reads an empty list from %p',
+		async (data) => {
+			axios.get.mockResolvedValue({ data })
+			const ctx = section({ calendars: [{ slug: 'old' }] })
+			await ctx.load()
+			expect(ctx.calendars).toEqual([])
+		},
+	)
 
 	it('shows the server error when the read fails, else the fallback, and clears it on the next read', async () => {
 		const ctx = section()
-		axios.get.mockRejectedValueOnce({ response: { data: { error: 'Register flow-timers not found' } } })
+		axios.get.mockRejectedValueOnce({
+			response: { data: { error: 'Register flow-timers not found' } },
+		})
 		await ctx.load()
 		expect(ctx.error).toBe('Register flow-timers not found')
 		expect(ctx.loading).toBe(false)
@@ -105,7 +135,11 @@ describe('WorkingCalendars', () => {
 		const ctx = section({ editing: true })
 		await ctx.onSaved()
 		expect(ctx.editing).toBe(false)
-		expect(ctx.outcome).toEqual({ ok: true, message: 'Saved. Deadlines that are already running keep the dates they were given.' })
+		expect(ctx.outcome).toEqual({
+			ok: true,
+			message:
+				'Saved. Deadlines that are already running keep the dates they were given.',
+		})
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		expect(ctx.calendars).toEqual([{ slug: 'stored' }])
 	})
@@ -114,12 +148,18 @@ describe('WorkingCalendars', () => {
 		axios.delete.mockResolvedValue({})
 		axios.get.mockResolvedValue({ data: { results: [] } })
 		const ctx = section({ outcome: { ok: false, message: 'old' } })
-		const pending = ctx.remove({ slug: 'nl', '@self': { id: 'id-1', uuid: 'uuid-1' } })
+		const pending = ctx.remove({
+			slug: 'nl',
+			'@self': { id: 'id-1', uuid: 'uuid-1' },
+		})
 		expect(ctx.busy).toBe('nl')
 		expect(ctx.outcome).toBeNull()
 		await pending
 		expect(axios.delete).toHaveBeenCalledWith(`${LIST}/id-1`)
-		expect(ctx.outcome).toEqual({ ok: true, message: 'The calendar was deleted.' })
+		expect(ctx.outcome).toEqual({
+			ok: true,
+			message: 'The calendar was deleted.',
+		})
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		expect(ctx.busy).toBe('')
 	})
@@ -132,10 +172,15 @@ describe('WorkingCalendars', () => {
 	})
 
 	it('keeps the refusal naming the timers when a delete is refused, without re-reading', async () => {
-		axios.delete.mockRejectedValue({ response: { data: { error: 'Still used by 3 timers: a, b, c' } } })
+		axios.delete.mockRejectedValue({
+			response: { data: { error: 'Still used by 3 timers: a, b, c' } },
+		})
 		const ctx = section()
 		await ctx.remove({ slug: 'nl', '@self': { id: 'id-1' } })
-		expect(ctx.outcome).toEqual({ ok: false, message: 'Still used by 3 timers: a, b, c' })
+		expect(ctx.outcome).toEqual({
+			ok: false,
+			message: 'Still used by 3 timers: a, b, c',
+		})
 		expect(axios.get).not.toHaveBeenCalled()
 		expect(ctx.busy).toBe('')
 	})
@@ -144,7 +189,10 @@ describe('WorkingCalendars', () => {
 		axios.delete.mockRejectedValue(new Error('network'))
 		const ctx = section()
 		await ctx.remove({ slug: 'nl', '@self': { id: 'id-1' } })
-		expect(ctx.outcome).toEqual({ ok: false, message: 'The calendar could not be deleted.' })
+		expect(ctx.outcome).toEqual({
+			ok: false,
+			message: 'The calendar could not be deleted.',
+		})
 		expect(ctx.busy).toBe('')
 	})
 })
@@ -154,17 +202,25 @@ describe('WorkingCalendars deep link', () => {
 		const nl = { slug: 'nl-national' }
 		const ctx = section({ calendars: [{ slug: 'be' }, nl] })
 
-		ctx.openDeepLink('?section=calendars&calendar=nl-national&sla=42:calendarDays:next')
+		ctx.openDeepLink(
+			'?section=calendars&calendar=nl-national&sla=42:calendarDays:next',
+		)
 
 		expect(ctx.editing).toBe(true)
 		expect(ctx.selected).toBe(nl)
-		expect(ctx.linkedSla).toEqual({ value: 42, unit: 'calendarDays', rollToWorkingDay: 'next' })
+		expect(ctx.linkedSla).toEqual({
+			value: 42,
+			unit: 'calendarDays',
+			rollToWorkingDay: 'next',
+		})
 	})
 
 	it('opens nothing for a calendar the instance does not have, or a link elsewhere', () => {
 		const ctx = section({ calendars: [{ slug: 'be' }] })
 
-		ctx.openDeepLink('?section=calendars&calendar=nl-national&sla=2:businessDays')
+		ctx.openDeepLink(
+			'?section=calendars&calendar=nl-national&sla=2:businessDays',
+		)
 		ctx.openDeepLink('?section=files&calendar=be')
 
 		expect(ctx.editing).toBe(false)
@@ -173,7 +229,9 @@ describe('WorkingCalendars deep link', () => {
 
 	it('drops the linked term once another calendar is opened by hand', () => {
 		const ctx = section({ calendars: [{ slug: 'nl-national' }, { slug: 'be' }] })
-		ctx.openDeepLink('?section=calendars&calendar=nl-national&sla=2:businessDays')
+		ctx.openDeepLink(
+			'?section=calendars&calendar=nl-national&sla=2:businessDays',
+		)
 
 		ctx.edit({ slug: 'be' })
 

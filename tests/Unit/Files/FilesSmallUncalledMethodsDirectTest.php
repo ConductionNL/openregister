@@ -22,7 +22,7 @@ use OCA\OpenRegister\Files\Repair\MoveObjectFilesToOpenRegisterAccount;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
 use OCA\OpenRegister\Files\Service\File\ObjectFolderResponder;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
-use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet;
 use OCP\App\IAppManager;
 use OCP\IL10N;
@@ -36,7 +36,7 @@ use ReflectionProperty;
 use RuntimeException;
 
 /**
- * OoxmlPackage::resolve, NlPatternSet::getCode, the repair step's name, the office availability check,
+ * OoxmlPartNames::resolve, NlPatternSet::getCode, the repair step's name, the office availability check,
  * the no-upload answer and the ownership handler's current user.
  */
 class FilesSmallUncalledMethodsDirectTest extends TestCase {
@@ -66,7 +66,7 @@ class FilesSmallUncalledMethodsDirectTest extends TestCase {
 	 */
 	#[DataProvider('relationshipTargets')]
 	public function testARelationshipTargetResolvesAgainstItsSourcePart(string $source, string $target, string $resolved): void {
-		$this->assertSame($resolved, OoxmlPackage::resolve($source, $target));
+		$this->assertSame($resolved, OoxmlPartNames::resolve($source, $target));
 	}//end testARelationshipTargetResolvesAgainstItsSourcePart()
 
 	public function testTheDutchPatternSetNamesItsJurisdiction(): void {

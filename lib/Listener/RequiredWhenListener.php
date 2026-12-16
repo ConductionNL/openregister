@@ -84,6 +84,7 @@ class RequiredWhenListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
 			$this->validate(event: $event);
@@ -181,10 +182,7 @@ class RequiredWhenListener implements IEventListener {
 		}
 
 		$schema = $this->lookup->catalog->schemas()->find(id: $reference, _rbac: false, _multitenancy: false);
-		$properties = ($schema->getProperties() ?? []);
-		if (is_array($properties) === false) {
-			return [];
-		}
+		$properties = $schema->getProperties();
 
 		return $properties;
 	}//end propertiesOf()

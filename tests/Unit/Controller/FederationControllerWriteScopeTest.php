@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederationControllerFactory;
@@ -100,9 +101,12 @@ class FederationControllerWriteScopeTest extends TestCase {
 			}
 		);
 		$this->objectService->method('saveObject')->willReturnCallback(
-			function (): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options): ObjectEntity {
 				$this->saved = true;
-				return new ObjectEntity();
+				// SaveObject stamps the trusted organisation the controller passes.
+				$entity = new ObjectEntity();
+				$entity->setOrganisation($options->actor->organisation);
+				return $entity;
 			}
 		);
 
@@ -240,4 +244,38 @@ class FederationControllerWriteScopeTest extends TestCase {
 		$this->assertSame(201, $controller->createObject(shareToken: 'tok')->getStatus());
 		$this->assertTrue($this->saved);
 	}//end testASchemaShareStillCreates()
+
+	/**
+	 * A query share whose query cannot be read creates nothing.
+	 *
+	 * @return void
+	 */
+	public function testAQueryShareWithoutAQueryCreatesNothing(): void {
+		$controller = $this->controller(params: ['title' => 'New']);
+		$this->share->setScope('query');
+		$this->share->setQueryFilter(null);
+
+		$this->assertSame(403, $controller->createObject(shareToken: 'tok')->getStatus());
+		$this->assertFalse($this->saved);
+	}//end testAQueryShareWithoutAQueryCreatesNothing()
+
+	/**
+	 * An object share lists only its one object: the read is pinned to the uuid at the end of its URI.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectShareListsOnlyTheObjectItNames(): void {
+		$controller = $this->controller();
+		$this->share->setScope('object');
+		$this->share->setObjectUri('https://sharer.example/apps/openregister/api/objects/zaken/zaak/granted-uuid/');
+
+		$this->objectService->expects($this->once())->method('findAll')
+			->with($this->callback(static fn (array $config): bool => ($config['filters']['uuid'] ?? null) === 'granted-uuid'))
+			->willReturn([]);
+
+		$response = $controller->objects(shareToken: 'tok');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['results' => [], 'total' => 0], $response->getData());
+	}//end testAnObjectShareListsOnlyTheObjectItNames()
 }//end class

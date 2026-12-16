@@ -128,6 +128,7 @@ class AuditFlowAttribution extends QBMapper implements AuditFlowAttributionInter
 	 *
 	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	public function findByRun(string $runUuid, int $limit = 1000): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

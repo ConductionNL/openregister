@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use DateTimeImmutable;
 use OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
+use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -35,6 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper
+ * @uses   \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
  */
 final class ExpiredObjectSweepJobTest extends TestCase {
 
@@ -58,7 +60,8 @@ final class ExpiredObjectSweepJobTest extends TestCase {
 				store: $store,
 				retention: $this->createMock(RetentionServiceInterface::class),
 				appConfig: $appConfig,
-				logger: $this->createMock(LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class),
+				trail: $this->createMock(ObjectTrailRedaction::class)
 			)
 		);
 	}//end job()

@@ -679,7 +679,7 @@ class RenderObjectTest extends TestCase {
 	// =========================================================================
 
 	public function testRenderEntitiesWithEmptyArray(): void {
-		$result = $this->handler->renderEntities([]);
+		$result = $this->handler->renderRows(entities: [], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertSame([], $result);
 	}
@@ -697,7 +697,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity1, $entity2]);
+		$result = $this->handler->renderRows(entities: [$entity1, $entity2], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertCount(2, $result);
 		$this->assertInstanceOf(ObjectEntity::class, $result[0]);
@@ -2120,7 +2120,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			'some-string',
 			['type' => 'file'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertSame('some-string', $result);
@@ -2130,7 +2129,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			'not-array',
 			['type' => 'array', 'items' => ['type' => 'file']],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertSame('not-array', $result);
@@ -2155,7 +2153,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			42,
 			['type' => 'file'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertIsArray($result);
@@ -2181,7 +2178,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			'99',
 			['type' => 'file'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertIsArray($result);
@@ -2569,7 +2565,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity], 'fieldA,fieldB');
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: 'fieldA,fieldB'));
 
 		$this->assertCount(1, $result);
 	}
@@ -2583,7 +2579,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity], [], null, 'name');
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => 'name'], extend: []));
 
 		$this->assertCount(1, $result);
 		$objectData = $result[0]->getObject();
@@ -2600,7 +2596,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity], [], null, null, 'secret');
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => 'secret'], extend: []));
 
 		$this->assertCount(1, $result);
 		$objectData = $result[0]->getObject();
@@ -2615,7 +2611,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity], null);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: null));
 
 		$this->assertCount(1, $result);
 	}
@@ -2629,7 +2625,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity]);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		// Source should be null in list responses.
 		$this->assertNull($result[0]->getSource());
@@ -2652,7 +2648,7 @@ class RenderObjectTest extends TestCase {
 			->method('preloadObjects')
 			->willReturn([]);
 
-		$this->handler->renderEntities([$entity], ['related']);
+		$this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['related']));
 	}
 
 	public function testRenderEntitiesWithOnlyValidEntities(): void {
@@ -2665,7 +2661,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity1, $entity2]);
+		$result = $this->handler->renderRows(entities: [$entity1, $entity2], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertCount(2, $result);
 		$this->assertInstanceOf(ObjectEntity::class, $result[0]);
@@ -3188,7 +3184,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			10,
 			['type' => 'file', 'format' => 'base64'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertStringStartsWith('data:text/plain;base64,', $result);
@@ -3205,7 +3200,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			[10, 20],
 			['type' => 'array', 'items' => ['type' => 'file', 'format' => 'base64']],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertIsArray($result);
@@ -3220,7 +3214,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			[10],
 			['type' => 'array', 'items' => ['type' => 'file', 'format' => 'base64']],
-			self::OWN_FILE_IDS,
 		]);
 
 		// Null results are filtered out.
@@ -3245,7 +3238,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			[10],
 			['type' => 'array', 'items' => ['type' => 'file']],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertIsArray($result);
@@ -3261,7 +3253,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			[999],
 			['type' => 'array', 'items' => ['type' => 'file']],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertSame([], $result);
@@ -3280,7 +3271,7 @@ class RenderObjectTest extends TestCase {
 		$this->setupBasicMocks();
 
 		// String filter gets converted to array via explode.
-		$result = $this->handler->renderEntities([$entity], [], 'status');
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => 'status'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -4050,7 +4041,7 @@ class RenderObjectTest extends TestCase {
 			->willReturn([]);
 
 		// Only valid ObjectEntities — test that preloading works.
-		$result = $this->handler->renderEntities([$entity], ['ref']);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['ref']));
 
 		$this->assertCount(1, $result);
 	}
@@ -4063,15 +4054,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities(
-			[$entity],
-			[],
-			null,
-			null,
-			null,
-			false,
-			false
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: []), _rbac: false, _multitenancy: false);
 
 		$this->assertCount(1, $result);
 	}
@@ -4296,7 +4279,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity], null, null, null, null);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => null], extend: null));
 
 		$this->assertCount(1, $result);
 		// Source should be cleared.
@@ -4491,7 +4474,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			42,
 			['type' => 'file', 'format' => 'base64'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertNull($result);
@@ -4508,7 +4490,6 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate('hydrateFileProperty', [
 			42,
 			['type' => 'file'],
-			self::OWN_FILE_IDS,
 		]);
 
 		$this->assertNull($result);
@@ -4641,7 +4622,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity], ['ref']);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['ref']));
 
 		$this->assertCount(1, $result);
 	}
@@ -4669,7 +4650,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([$relatedEntity]);
 
-		$result = $this->handler->renderEntities([$entity], ['ref']);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['ref']));
 
 		$this->assertCount(1, $result);
 		// Verify the related object is in the cache by both UUID and ID.
@@ -5411,7 +5392,7 @@ class RenderObjectTest extends TestCase {
 
 	public function testHydrateFilePropertyNonNumericStringUnchanged(): void {
 		$config = ['type' => 'file'];
-		$result = $this->invokePrivate('hydrateFileProperty', ['not-a-number', $config, self::OWN_FILE_IDS]);
+		$result = $this->invokePrivate('hydrateFileProperty', ['not-a-number', $config]);
 
 		$this->assertSame('not-a-number', $result);
 	}
@@ -5430,7 +5411,7 @@ class RenderObjectTest extends TestCase {
 		$this->fileService->method('getFileById')
 			->willReturn($mockNode);
 
-		$result = $this->invokePrivate('hydrateFileProperty', [[123], $config, self::OWN_FILE_IDS]);
+		$result = $this->invokePrivate('hydrateFileProperty', [[123], $config]);
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result);
@@ -5444,7 +5425,7 @@ class RenderObjectTest extends TestCase {
 		];
 
 		// Non-array value for array property — should be returned unchanged.
-		$result = $this->invokePrivate('hydrateFileProperty', ['single-string', $config, self::OWN_FILE_IDS]);
+		$result = $this->invokePrivate('hydrateFileProperty', ['single-string', $config]);
 
 		$this->assertSame('single-string', $result);
 	}
@@ -5705,7 +5686,7 @@ class RenderObjectTest extends TestCase {
 	// =========================================================================
 
 	public function testRenderEntitiesWithEmptyArrayReturnsEmpty(): void {
-		$result = $this->handler->renderEntities([]);
+		$result = $this->handler->renderRows(entities: [], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertSame([], $result);
 	}
@@ -6180,10 +6161,7 @@ class RenderObjectTest extends TestCase {
 		$entity = $this->createBasicEntity(1, 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', ['name' => 'Test']);
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities(
-			[$entity],
-			'field1,field2'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: 'field1,field2'));
 
 		$this->assertCount(1, $result);
 		$this->assertInstanceOf(ObjectEntity::class, $result[0]);
@@ -6198,12 +6176,7 @@ class RenderObjectTest extends TestCase {
 		$entity = $this->createBasicEntity(1, 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', ['name' => 'Test']);
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities(
-			[$entity],
-			[],
-			null,
-			'name,id'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => 'name,id'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -6217,12 +6190,7 @@ class RenderObjectTest extends TestCase {
 		$entity = $this->createBasicEntity(1, 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', ['name' => 'Test']);
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities(
-			[$entity],
-			[],
-			'status=active',
-			null
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => 'status=active', '_fields' => null], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -6236,13 +6204,7 @@ class RenderObjectTest extends TestCase {
 		$entity = $this->createBasicEntity(1, 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', ['name' => 'Test']);
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities(
-			[$entity],
-			[],
-			null,
-			null,
-			'internalField,secretField'
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => null, '_fields' => null, '_unset' => 'internalField,secretField'], extend: []));
 
 		$this->assertCount(1, $result);
 	}
@@ -6257,7 +6219,7 @@ class RenderObjectTest extends TestCase {
 		$entity->setSource('some-source-value');
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntities([$entity]);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertCount(1, $result);
 		$this->assertNull($result[0]->getSource());
@@ -6280,10 +6242,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([$relatedEntity]);
 
-		$result = $this->handler->renderEntities(
-			[$entity],
-			['related']
-		);
+		$result = $this->handler->renderRows(entities: [$entity], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['related']));
 
 		$this->assertCount(1, $result);
 	}
@@ -7120,7 +7079,7 @@ class RenderObjectTest extends TestCase {
 
 		$calls = [];
 		$spy = $this->renderEntitySpy($calls);
-		$rendered = $spy->renderEntities([$one, $two], 'owner,lead', ' f1 , ,f2', 'name, ,title ', ' secret ', false, false);
+		$rendered = $spy->renderRows(entities: [$one, $two], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => ' f1 , ,f2', '_fields' => 'name, ,title ', '_unset' => ' secret '], extend: 'owner,lead'), _rbac: false, _multitenancy: false);
 
 		// Positional: extend, depth, filter, fields, unset, registers, schemas, objects, visitedIds, rbac, multitenancy.
 		$expectedArgs = [['owner', 'lead'], 0, [0 => 'f1', 2 => 'f2'], [0 => 'name', 2 => 'title'], ['secret'], [], [], [], [], false, false];
@@ -7146,13 +7105,7 @@ class RenderObjectTest extends TestCase {
 		$this->setupBasicMocks();
 		$this->fileMapper->expects($this->never())->method('getFileIdsForObjects');
 		$calls = [];
-		$this->renderEntitySpy($calls)->renderEntities(
-			[$this->createBasicEntity(1, 'aaaaaaaa-0000-0000-0000-000000000001')],
-			['@self.files'],
-			['a' => ' b '],
-			[' c '],
-			null
-		);
+		$this->renderEntitySpy($calls)->renderRows(entities: [$this->createBasicEntity(1, 'aaaaaaaa-0000-0000-0000-000000000001')], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: ['_filter' => ['a' => ' b '], '_fields' => [' c '], '_unset' => null], extend: ['@self.files']));
 
 		$this->assertSame(
 			[['@self.files'], 0, ['a' => ' b '], [' c '], null, [], [], [], [], true, true],
@@ -7207,6 +7160,32 @@ class RenderObjectTest extends TestCase {
 		$this->assertSame([], $asked);
 	}
 
+	/**
+	 * During a page render an external row is asked once for every row that names it; outside one, every time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testAPageRenderAsksEachExternalRowOnce(): void {
+		[, , $asked] = $this->runSourceRefExtend();
+		$this->assertCount(3, $asked);
+
+		$memo = (new \ReflectionMethod(RenderObject::class, 'memo'))->invoke($this->handler);
+		$memo->extendedRenders = [];
+		$this->sourceAsked = [];
+		[$first] = $this->runSourceRefExtend();
+		$entity = $this->createBasicEntity(2, 'aaaaaaaa-0000-0000-0000-000000000002');
+		[$second] = $this->extendSourceRefs($entity, ['org', 'orgs'], ['org' => 1, 'orgs' => [2, 9]]);
+
+		$this->assertSame($first['org'], $second['org']);
+		$this->assertSame(9, $second['orgs'][1]);
+		$this->assertSame(['1', '2', '9'], $this->sourceAsked);
+	}
+
+	/** Every key the source-ref fixture's provider was asked, across passes. */
+	private array $sourceAsked = [];
+
 	/** Whether the object-source provider of the source-ref fixture is enabled. */
 	private bool $sourceEnabled = true;
 
@@ -7239,6 +7218,7 @@ class RenderObjectTest extends TestCase {
 		$provider->method('isEnabled')->willReturn($this->sourceEnabled);
 		$provider->method('find')->willReturnCallback(function (\OCA\OpenRegister\Service\ObjectSource\SourcedTable $source, string $id) use (&$asked): ?ObjectEntity {
 			$asked[] = [$source->table->register->getId(), $source->table->schema->getId(), $id, $source->config];
+			$this->sourceAsked[] = $id;
 			if ($id === '9') {
 				return null;
 			}

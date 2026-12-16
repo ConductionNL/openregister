@@ -63,6 +63,7 @@ class AuditSealBacklogCursor implements AuditSealBacklogCursorInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
+	#[\Override]
 	public function lastLinkId(): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->max('id'))
@@ -88,6 +89,7 @@ class AuditSealBacklogCursor implements AuditSealBacklogCursorInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
+	#[\Override]
 	public function unsealedIdsAfter(int $afterId, int $limit): array {
 		if ($limit < 1) {
 			return [];
@@ -121,6 +123,7 @@ class AuditSealBacklogCursor implements AuditSealBacklogCursorInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-bounded-resumable-seal-pass-shall-drain-unsealed-audit-rows-in-chain-order
 	 */
+	#[\Override]
 	public function countUnsealedBefore(int $beforeId): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('id', 'unsealed'))

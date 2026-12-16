@@ -83,6 +83,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
+	#[\Override]
 	public function getKey(): string {
 		return $this->scope->key;
 	}//end getKey()
@@ -94,6 +95,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
+	#[\Override]
 	public function getUri(): string {
 		return $this->scope->key;
 	}//end getUri()
@@ -105,6 +107,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
+	#[\Override]
 	public function getDisplayName(): ?string {
 		return $this->scope->displayName;
 	}//end getDisplayName()
@@ -116,6 +119,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
+	#[\Override]
 	public function getDisplayColor(): ?string {
 		return $this->scope->color;
 	}//end getDisplayColor()
@@ -133,6 +137,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
+	#[\Override]
 	public function search(
 		string $pattern = '',
 		array $searchProperties = [],
@@ -162,6 +167,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
+	#[\Override]
 	public function getPermissions(): int {
 		return Constants::PERMISSION_READ;
 	}//end getPermissions()
@@ -173,6 +179,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
+	#[\Override]
 	public function isDeleted(): bool {
 		return false;
 	}//end isDeleted()
@@ -184,6 +191,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
+	#[\Override]
 	public function isWritable(): bool {
 		return false;
 	}//end isWritable()
@@ -202,6 +210,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
+	#[\Override]
 	public function createFromString(string $name, string $calendarData): void {
 		throw new CalendarException(self::READ_ONLY_MESSAGE);
 	}//end createFromString()
@@ -220,6 +229,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
+	#[\Override]
 	public function createFromStringMinimal(string $name, string $calendarData): void {
 		throw new CalendarException(self::READ_ONLY_MESSAGE);
 	}//end createFromStringMinimal()

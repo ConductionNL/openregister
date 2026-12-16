@@ -73,6 +73,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
+	#[\Override]
 	public function sets(): array {
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY, '[]'), true);
 		if (is_array($decoded) === false) {
@@ -94,6 +95,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
+	#[\Override]
 	public function mark(string $set, bool $daily): void {
 		$sets = array_values(array_diff($this->sets(), [$set]));
 		if ($daily === true) {
@@ -112,6 +114,7 @@ class ExampleSetDailyRefresh implements ExampleSetDailyRefreshInterface, Example
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-be-refreshed-every-day
 	 */
+	#[\Override]
 	public function run(?DateTimeImmutable $today=null): array {
 		$report = [];
 		foreach ($this->sets() as $set) {

@@ -67,6 +67,7 @@ class PortalTaskDeliveryMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
+	#[\Override]
 	public function insert(Entity $entity): PortalTaskDelivery {
 		if ($entity instanceof PortalTaskDelivery === false) {
 			throw new InvalidArgumentException('PortalTaskDeliveryMapper stores PortalTaskDelivery rows only.');

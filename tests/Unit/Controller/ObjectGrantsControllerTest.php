@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -46,6 +46,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectGrantsControllerFactory
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
  * @uses \OCA\OpenRegister\Service\Rbac\GrantRowsQuery
+ * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer
  */
 class ObjectGrantsControllerTest extends TestCase {
 

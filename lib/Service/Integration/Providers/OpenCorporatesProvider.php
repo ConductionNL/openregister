@@ -118,6 +118,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'opencorporates';
 	}//end getId()
@@ -127,6 +128,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('OpenCorporates');
 	}//end getLabel()
@@ -136,6 +138,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Domain';
 	}//end getIcon()
@@ -184,6 +187,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
 	 */
+	#[\Override]
 	public function searchCompanies(CompanySearch $search): array {
 		$run = $search->run(operation: 'OpenCorporatesProvider::searchCompanies');
 		$params = ['per_page' => (string)$run->limit, 'page' => (string)$run->page, 'order' => 'score'];

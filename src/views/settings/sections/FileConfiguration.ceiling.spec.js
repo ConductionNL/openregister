@@ -17,8 +17,15 @@ jest.mock('@nextcloud/axios', () => ({
 		post: jest.fn(() => Promise.reject(new Error('offline'))),
 	},
 }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/index.php${path}` }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/index.php${path}`,
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	translate: (app, text) => text,
@@ -26,16 +33,36 @@ jest.mock('@nextcloud/l10n', () => ({
 	n: (app, one, many) => many,
 }))
 jest.mock('@nextcloud/vue', () => require('../../__mocks__/goldenDom.js').library())
-jest.mock('vue-material-design-icons/AlertCircle.vue', () => require('../../__mocks__/goldenDom.js').stubModule('AlertCircle'))
-jest.mock('vue-material-design-icons/Check.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Check'))
-jest.mock('vue-material-design-icons/DotsVertical.vue', () => require('../../__mocks__/goldenDom.js').stubModule('DotsVertical'))
-jest.mock('vue-material-design-icons/FileDocument.vue', () => require('../../__mocks__/goldenDom.js').stubModule('FileDocument'))
-jest.mock('vue-material-design-icons/Information.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Information'))
-jest.mock('vue-material-design-icons/Key.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Key'))
-jest.mock('vue-material-design-icons/Magnify.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Magnify'))
-jest.mock('vue-material-design-icons/Refresh.vue', () => require('../../__mocks__/goldenDom.js').stubModule('Refresh'))
-jest.mock('../../../components/shared/SettingsCard.vue', () => require('../../__mocks__/goldenDom.js').stubModule('SettingsCard'))
-jest.mock('../../../components/shared/SettingsSection.vue', () => require('../../__mocks__/goldenDom.js').stubModule('SettingsSection'))
+jest.mock('vue-material-design-icons/AlertCircle.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('AlertCircle'),
+)
+jest.mock('vue-material-design-icons/Check.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Check'),
+)
+jest.mock('vue-material-design-icons/DotsVertical.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('DotsVertical'),
+)
+jest.mock('vue-material-design-icons/FileDocument.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('FileDocument'),
+)
+jest.mock('vue-material-design-icons/Information.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Information'),
+)
+jest.mock('vue-material-design-icons/Key.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Key'),
+)
+jest.mock('vue-material-design-icons/Magnify.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Magnify'),
+)
+jest.mock('vue-material-design-icons/Refresh.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('Refresh'),
+)
+jest.mock('../../../components/shared/SettingsCard.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('SettingsCard'),
+)
+jest.mock('../../../components/shared/SettingsSection.vue', () =>
+	require('../../__mocks__/goldenDom.js').stubModule('SettingsSection'),
+)
 
 // The store the section reads, replaced per test.
 let mockStore = {}
@@ -52,7 +79,9 @@ jest.mock('../../../store/settings.js', () => ({
 function storeWith(fileSettings) {
 	return {
 		getFileSettings: jest.fn().mockResolvedValue(fileSettings),
-		saveFileSettings: jest.fn().mockImplementation((payload) => Promise.resolve(payload)),
+		saveFileSettings: jest
+			.fn()
+			.mockImplementation((payload) => Promise.resolve(payload)),
 		getObjectSettings: jest.fn().mockResolvedValue({}),
 		getExtractionStats: jest.fn().mockResolvedValue({}),
 		getAnonymisationBackendState: jest.fn().mockResolvedValue({}),
@@ -69,7 +98,14 @@ function storeWith(fileSettings) {
 async function mounted(store) {
 	mockStore = store
 	const wrapper = mount(FileConfiguration, {
-		global: { config: { globalProperties: { t: (app, text) => text, n: (app, one, many) => many } } },
+		global: {
+			config: {
+				globalProperties: {
+					t: (app, text) => text,
+					n: (app, one, many) => many,
+				},
+			},
+		},
 	})
 	await flushPromises()
 	return wrapper
@@ -87,10 +123,14 @@ afterEach(() => {
 
 describe('FileConfiguration extraction ceiling', () => {
 	it('renders the stored ceiling in MB', async () => {
-		const wrapper = await mounted(storeWith({ textExtraction: { maxBytes: 52428800 } }))
+		const wrapper = await mounted(
+			storeWith({ textExtraction: { maxBytes: 52428800 } }),
+		)
 
 		expect(wrapper.find('#max-file-size').element.value).toBe('50')
-		expect(wrapper.find('label[for="max-file-size"]').text()).toBe('Text extraction ceiling (MB)')
+		expect(wrapper.find('label[for="max-file-size"]').text()).toBe(
+			'Text extraction ceiling (MB)',
+		)
 	})
 
 	it.each([

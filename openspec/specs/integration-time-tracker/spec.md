@@ -15,6 +15,7 @@ The system SHALL register `TimeProvider` with id='time-tracker', group='workflow
 
 - **WHEN** the integration registry is built
 - **THEN** the system MUST register `TimeProvider` with id='time-tracker', group='workflow', requiredApp=(configurable), storage='link-table'
+- @e2e exclude integration registry wiring with no screen of its own; asserted by IntegrationWiringTest (TimeProvider built last) and IntegrationRegistrarTest; group asserted in LeafProvidersMetadataTest
 
 ### Requirement: Configurable Backend
 
@@ -24,6 +25,7 @@ Admin setting `time-tracker.backend` SHALL select which NC time-tracking app pro
 
 - **WHEN** the admin setting `time-tracker.backend` is set
 - **THEN** the system MUST use the selected NC time-tracking app for underlying storage (default `timemanager`)
+- @e2e exclude an app-config key read by the provider, no screen; asserted by TimeProviderHealthTest::testAnInstalledBackendIsOk and TimeProviderHealthTest::testAMissingBackendIsUnavailableAndNamed
 
 ### Requirement: Denormalized Object Total
 
@@ -44,6 +46,7 @@ Link table SHALL store per-object hour total updated on entry write. Dashboard r
 
 - **WHEN** `occ openregister:time:reconcile` is run
 - **THEN** the system MUST recalculate per-object totals from source entries
+- @e2e exclude an occ command with no screen; asserted by TimeReconcileCommandTest::testAllLinkRowsAreReconciled and TimeReconcileCommandTest::testOneObjectAsADryRun
 
 ### Requirement: Widget Surfaces
 
@@ -71,6 +74,7 @@ The system SHALL expose `requiresPermission() === null`; backend app ACLs govern
 
 - **WHEN** `requiresPermission()` is evaluated for the Time Tracker provider
 - **THEN** it MUST return `null` so that the backend app ACLs govern
+- @e2e exclude a provider method with no screen; asserted by LeafProvidersMetadataTest (requiresPermission() null for the leaf providers)
 
 ### Requirement: Captured time is booked onto the object's task
 
@@ -118,6 +122,7 @@ caller cannot read it MUST answer 404.
 - **GIVEN** an object with no linked task or client of the caller
 - **WHEN** the caller posts a capture
 - **THEN** the answer is 409 and nothing is written
+- @e2e exclude a REST refusal with no screen; asserted by TimeEntryCaptureServiceTest::testAnObjectWithNoUsableTaskOrClientIsRefusedAndNothingIsKept and newman openregister-time-capture 'no task or client: 409'
 
 #### Scenario: A resend is answered once
 - **GIVEN** a capture was posted with `Idempotency-Key: offline-7`

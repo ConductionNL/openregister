@@ -165,7 +165,11 @@ export default {
 			return [
 				{ key: 'op', label: t('openregister', 'Operator') },
 				{ key: 'arity', label: t('openregister', 'Takes') },
-				{ key: 'description', label: t('openregister', 'What it does'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'description',
+					label: t('openregister', 'What it does'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 
@@ -393,8 +397,10 @@ export default {
 			}
 			const op = keys[0]
 			if (!this.isAstSpelling(op)) {
-				// A JSONLogic node. Its own dialect validates it.
-				return ''
+				// A calculation is JSON-AST only, so an operator outside the
+				// catalogue is one no engine holds. Any other kind may be
+				// JSONLogic, whose own dialect validates it.
+				return this.rule.kind === 'calculation' ? op : ''
 			}
 			if (op === 'lit') {
 				return ''

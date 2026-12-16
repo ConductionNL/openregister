@@ -66,6 +66,7 @@ class ScopeAudit implements ScopeAuditInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function rows(array $registers, array $schemas): array {
 		$rows = [];
 		foreach ($registers as $register) {
@@ -84,7 +85,7 @@ class ScopeAudit implements ScopeAuditInterface {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function rowsForRegister(Register $register, array $schemas): array {
-		$registerSchemaIds = ($register->getSchemas() ?? []);
+		$registerSchemaIds = $register->getSchemas();
 
 		$rows = [];
 		foreach ($schemas as $schema) {
@@ -167,9 +168,6 @@ class ScopeAudit implements ScopeAuditInterface {
 	 */
 	private function roleDefinitionsOf(Register $register): mixed {
 		$configuration = $register->getConfiguration();
-		if (is_array($configuration) === false) {
-			return null;
-		}
 
 		return ($configuration['roles'] ?? null);
 	}//end roleDefinitionsOf()

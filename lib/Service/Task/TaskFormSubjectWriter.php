@@ -65,18 +65,25 @@ final class TaskFormSubjectWriter {
 	/**
 	 * Write the payload to the subject through one of the two existing paths, never a third.
 	 *
+	 * An inline field the step marks as an answer (`answer: true`) passes
+	 * the same allowlist but is not written to the subject: it is returned,
+	 * so the completion keeps it on the task, where the flow routes on it as
+	 * `answers.<field>`. A form of answers only writes nothing to the subject
+	 * and so needs no write right on it.
+	 *
 	 * @param TaskFormSubmission $submission The opened task and the submitted values.
 	 * @param array<string, mixed>|null $form The resolved form description.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The accepted answers kept on the task; empty when none.
 	 *
 	 * @throws TaskFormRefusedException When the payload violates the allowlist.
 	 * @throws TaskSubjectWriteRefusedException When the subject refuses the write.
 	 * @throws TaskAccessDeniedException When the object write is not authorized.
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
+	 * @spec openspec/changes/archive/2026-12-07-task-form-answers-not-subject-fields/specs/flow-task-forms/spec.md
 	 */
-	public function write(TaskFormSubmission $submission, ?array $form): void {
+	public function write(TaskFormSubmission $submission, ?array $form): array {
 		if (self::isFieldForm(form: $form) === false) {
 			// No form, or an external one: no field values are accepted at
 			// all. An empty payload skips the allowlist entirely, so a
@@ -85,19 +92,25 @@ final class TaskFormSubjectWriter {
 				$this->allowlist(declared: [], data: $submission->data);
 			}
 
-			return;
+			return [];
 		}
 
-		// A field form needs a subject, whichever path writes it.
-		$objectUuid = self::subjectOf(task: $submission->task);
+		// A field form that can write the subject needs one, whichever path
+		// writes it. A form of answers only writes nothing to the subject,
+		// so a subject-less flow task may carry one.
 		$action = self::actionOf(form: $form);
 		if ($action !== null) {
+			$objectUuid = self::subjectOf(task: $submission->task);
 			$this->transition(target: new TaskSubjectTransition(objectUuid: $objectUuid, action: $action), data: $submission->data);
 
-			return;
+			return [];
 		}
 
-		$this->writeInline(submission: $submission, form: $form);
+		if (self::answersOnly(form: $form) === false) {
+			self::subjectOf(task: $submission->task);
+		}
+
+		return $this->writeInline(submission: $submission, form: $form);
 	}//end write()
 
 	/**
@@ -153,19 +166,55 @@ final class TaskFormSubjectWriter {
 	/**
 	 * The inline path: allowlist the declared fields, then save what was accepted.
 	 *
+	 * The accepted answer fields are split off and returned; only the rest
+	 * reaches the subject.
+	 *
 	 * @param TaskFormSubmission $submission The opened task and the submitted values.
 	 * @param array<string, mixed> $form The resolved form description.
 	 *
-	 * @return void
+	 * @return array<string, mixed> The accepted answers kept on the task.
 	 */
-	private function writeInline(TaskFormSubmission $submission, array $form): void {
+	private function writeInline(TaskFormSubmission $submission, array $form): array {
 		$accepted = $this->allowlist(declared: self::declaredFields(form: $form), data: $submission->data);
-		if ($accepted === []) {
-			return;
+		$answers = array_intersect_key($accepted, array_flip(self::answerFields(form: $form)));
+		$subjectValues = array_diff_key($accepted, $answers);
+		if ($subjectValues !== []) {
+			$this->inline->save(task: $submission->task, accepted: $subjectValues);
 		}
 
-		$this->inline->save(task: $submission->task, accepted: $accepted);
+		return $answers;
 	}//end writeInline()
+
+	/**
+	 * Whether every inline field is an answer, so the form never writes the subject.
+	 *
+	 * @param array<string, mixed> $form The resolved form description.
+	 *
+	 * @return bool True when the form declares fields and all of them are answers.
+	 */
+	private static function answersOnly(array $form): bool {
+		$fields = (array)($form['fields'] ?? []);
+
+		return $fields !== [] && count(self::answerFields(form: $form)) === count($fields);
+	}//end answersOnly()
+
+	/**
+	 * The inline fields the step keeps on the task instead of the subject.
+	 *
+	 * @param array<string, mixed> $form The resolved form description.
+	 *
+	 * @return array<int, string> The answer field names.
+	 */
+	private static function answerFields(array $form): array {
+		$names = [];
+		foreach ((array)($form['fields'] ?? []) as $field) {
+			if (($field['answer'] ?? false) === true) {
+				$names[] = (string)$field['field'];
+			}
+		}
+
+		return $names;
+	}//end answerFields()
 
 	/**
 	 * The inline field list in the allowlist's shape.

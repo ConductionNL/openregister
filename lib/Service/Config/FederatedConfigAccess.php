@@ -73,6 +73,7 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function canPublish(?IUser $user): bool {
 		return $this->isAllowed(user: $user, key: self::PUBLISH_GROUPS);
 	}//end canPublish()
@@ -86,6 +87,7 @@ class FederatedConfigAccess implements FederatedConfigAccessInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function canInstall(?IUser $user): bool {
 		return $this->isAllowed(user: $user, key: self::INSTALL_GROUPS);
 	}//end canInstall()

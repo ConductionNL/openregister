@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Translation\LanguageCoverageCheck
  *
  * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TranslationMapperGoldenTest extends TestCase {
 	use SqlLogQueryBuilderTrait;
@@ -90,10 +91,10 @@ class TranslationMapperGoldenTest extends TestCase {
 			'completeness of many objects' => ['getCompletenessByObjects', [['obj-1', 'obj-2', 'obj-1']], [], [[['object_uuid' => 'obj-1', 'language' => 'en', 'count' => '3'], ['object_uuid' => 'obj-1', 'language' => 'de', 'count' => 1], ['object_uuid' => 'obj-2', 'language' => 'en', 'count' => '2']]]],
 			'completeness of many objects without rows' => ['getCompletenessByObjects', [['obj-1']], [], [[]]],
 			'completeness of no objects' => ['getCompletenessByObjects', [[]], [], []],
-			'search defaults' => ['search', [new TranslationFilter()], [], [[self::row('draft')]]],
+			'search defaults' => ['search', [new TranslationFilter(), null, 100, false], [], [[self::row('draft')]]],
 			'search every filter' => ['search', [new TranslationFilter('de', 'approved', 'obj-1', 'nl'), '50%_off\\x', 20, true], [], [[]]],
 			'search empty strings are ignored' => ['search', [new TranslationFilter('', '', '', ''), '', 0, false], [], [[]]],
-			'search limit is capped' => ['search', [new TranslationFilter('en'), null, 5000], [], [[]]],
+			'search limit is capped' => ['search', [new TranslationFilter('en'), null, 5000, false], [], [[]]],
 			'search negative limit and outdated only' => ['search', [new TranslationFilter(), null, -3, true], [], [[]]],
 			'markDerivedOutdated' => ['markDerivedOutdated', [new TranslationSlot('obj-1', 'title', 'nl')], [2], []],
 			'backfill without registers' => ['backfillSourceLanguage', [[]], [7], []],
@@ -105,6 +106,9 @@ class TranslationMapperGoldenTest extends TestCase {
 			'dominant source language without rows' => ['getDominantSourceLanguage', ['obj-1'], [], [[]]],
 			'dominant source language null column' => ['getDominantSourceLanguage', ['obj-1'], [], [[['source_language' => null, 'cnt' => 4]]]],
 			'dominant source language empty column' => ['getDominantSourceLanguage', ['obj-1'], [], [[['source_language' => '', 'cnt' => 4]]]],
+			'row statuses of many objects' => ['rowStatusesFor', [['obj-1', 'obj-2', 'obj-1'], 'en'], [], [[['object_uuid' => 'obj-1', 'property' => 'title', 'status' => 'approved'], ['object_uuid' => 'obj-1', 'property' => 'body', 'status' => null], ['object_uuid' => 'obj-2', 'property' => 'title', 'status' => 'draft']]]],
+			'row statuses without rows' => ['rowStatusesFor', [['obj-1'], 'de'], [], [[]]],
+			'row statuses of no objects' => ['rowStatusesFor', [[], 'en'], [], []],
 			'missing language without properties' => ['findObjectsMissingLanguage', [new LanguageCoverageCheck('en', [], ['a'])], [], []],
 			'missing language without candidates' => ['findObjectsMissingLanguage', [new LanguageCoverageCheck('en', ['title'], [])], [], []],
 			'missing language' => [

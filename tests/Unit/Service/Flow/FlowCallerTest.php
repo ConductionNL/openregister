@@ -24,7 +24,7 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowServicePlatform;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -39,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Organisation
  * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowCallerTest extends TestCase {
 
@@ -98,20 +99,20 @@ final class FlowCallerTest extends TestCase {
 	}//end caller()
 
 	/**
-	 * An organisation service whose active organisation has this uuid, or none.
+	 * A tenancy port whose active organisation has this uuid, or none.
 	 *
 	 * @param string|null $uuid The uuid, null for no active organisation.
 	 *
-	 * @return OrganisationServiceInterface The service.
+	 * @return TenancyInterface The service.
 	 */
-	private function organisations(?string $uuid): OrganisationServiceInterface {
+	private function organisations(?string $uuid): TenancyInterface {
 		$organisation = null;
 		if ($uuid !== null) {
 			$organisation = new Organisation();
 			$organisation->setUuid($uuid);
 		}
 
-		$service = $this->createMock(OrganisationServiceInterface::class);
+		$service = $this->createMock(TenancyInterface::class);
 		$service->method('getActiveOrganisation')->willReturn($organisation);
 
 		return $service;
@@ -174,7 +175,7 @@ final class FlowCallerTest extends TestCase {
 	 */
 	public function testOwnershipIsTheUidAndTheActiveOrganisation(): void {
 		$this->container->expects(self::once())->method('get')
-			->with('OCA\OpenRegister\Service\OrganisationServiceInterface')
+			->with(TenancyInterface::class)
 			->willReturn($this->organisations('org-9'));
 
 		self::assertSame(['owner' => 'alice', 'organisation' => 'org-9'], $this->caller('alice')->ownership());

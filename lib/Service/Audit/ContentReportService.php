@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use DateTime;
 use OCA\OpenRegister\Db\ContentReport;
+use OCA\OpenRegister\Db\ContentReportCopyHash;
 use OCA\OpenRegister\Db\ContentReportMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IAppConfig;
@@ -124,6 +125,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function file(ContentReportFiling $filing): ContentReport {
 		return $this->fileReport(filing: $filing);
 	}//end file()
@@ -136,6 +138,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 * @return ContentReport The persisted report, with the copy already taken.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function fileReport(ContentReportFiling $filing): ContentReport {
 		$copy = $this->snapshot(object: $filing->object);
@@ -148,7 +151,7 @@ class ContentReportService implements ContentReportServiceInterface {
 		$report->setReportedBy($filing->reporter);
 		$report->setStatus(ContentReport::STATUS_OPEN);
 		$report->setCopy($copy);
-		$report->setCopyHash(ContentReport::hashCopy(copy: $copy));
+		$report->setCopyHash(ContentReportCopyHash::of(copy: $copy));
 		$report->setOrganisationId($filing->object->getOrganisation());
 
 		// Pinned onto the row rather than read at review time. An administrator
@@ -185,7 +188,7 @@ class ContentReportService implements ContentReportServiceInterface {
 			'version' => $object->getVersion(),
 			'name' => $object->getName(),
 			'owner' => $object->getOwner(),
-			'object' => ($object->getObject() ?? []),
+			'object' => ($object->getObject()),
 			'takenAt' => (new DateTime())->format('c'),
 		];
 	}//end snapshot()
@@ -200,6 +203,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function mayReadCopy(ContentReport $report, ?IUser $user): bool {
 		if ($user === null) {
 			return false;
@@ -246,6 +250,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function readCopy(ContentReport $report, ?IUser $user): ?array {
 		if ($this->mayReadCopy(report: $report, user: $user) === false) {
 			return null;
@@ -270,6 +275,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function noteRemoval(string $objectUuid, ?string $auditUuid = null): array {
 		if ($objectUuid === '') {
 			return [];
@@ -375,6 +381,7 @@ class ContentReportService implements ContentReportServiceInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function reviewerGroup(): string {
 		try {
 			$group = trim(

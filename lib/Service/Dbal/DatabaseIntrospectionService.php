@@ -148,6 +148,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function listTables(SourceInterface $source): array {
 		$schemaManager = $this->tools->connectionFactory->getConnection(source: $source)->createSchemaManager();
 		$tables        = $this->userTableNames(schemaManager: $schemaManager);
@@ -344,6 +345,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function introspect(SourceInterface $source): array {
 		$blueprint = $this->buildBlueprint(source: $source);
 		$sourceId  = $this->sourceId(source: $source);
@@ -791,7 +793,8 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	}//end applyOwningSide()
 
 	/**
-	 * Add the inverse side of a single-column foreign key on the referenced schema.
+	 * Add the inverse side of a single-column foreign key on the referenced schema,
+	 * flagged `x-openregister-inverse` so a detail page does not list it as a field.
 	 *
 	 * @param TableForeignKey                     $key    The constraint and its owning table.
 	 * @param array<string, array<string, mixed>> $tables The working records, keyed by table name (mutated).
@@ -810,6 +813,8 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 				'inversedBy' => $localColumn,
 			],
 			'objectConfiguration' => ['handling' => 'related-object'],
+			// A derived relation, not a field: off the Data card and form (#2181).
+			'x-openregister-inverse' => true,
 		];
 	}//end applyInverseSide()
 

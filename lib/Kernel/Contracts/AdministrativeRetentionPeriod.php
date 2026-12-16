@@ -105,6 +105,8 @@ final class AdministrativeRetentionPeriod {
 	/**
 	 * The interval an ISO 8601 duration names.
 	 *
+	 * Delegates to {@see AdministrativeRetentionInterval::of()}.
+	 *
 	 * @param string $period The duration.
 	 *
 	 * @return DateInterval
@@ -112,16 +114,9 @@ final class AdministrativeRetentionPeriod {
 	 * @throws InvalidArgumentException When it is empty or cannot be parsed.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function interval(string $period): DateInterval {
-		if (preg_match('/^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/', $period) !== 1) {
-			throw new InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y, got "' . $period . '".');
-		}
-
-		try {
-			return new DateInterval($period);
-		} catch (Throwable $e) {
-			throw new InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y, got "' . $period . '".', 0, $e);
-		}
+		return AdministrativeRetentionInterval::of(period: $period);
 	}//end interval()
 }//end class

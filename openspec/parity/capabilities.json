@@ -7540,7 +7540,7 @@
     "requirement": [
      "openspec/specs/schema-hooks :: Sync Hook Response Format",
      "openspec/specs/schema-hooks :: Stoppable Events for Hook-Based Rejection",
-     "openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md :: A code step runs authored JavaScript outside Nextcloud"
+     "openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md :: A code step runs authored JavaScript outside Nextcloud"
     ]
    },
    "reachedOn": "API only: webhook with interception",
@@ -10686,7 +10686,7 @@
     "change": "anonymisation-placeholder-id-scope",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/anonymisation-placeholder-id-scope/specs/pdf-anonymisation :: Replacement output MUST use identifiable placeholders, not pure redaction",
+     "openspec/specs/pdf-anonymisation :: Replacement output MUST use identifiable placeholders, not pure redaction",
      "openspec/specs/entity-relation-grondslagen :: A reviewer's decision is changed only by that reviewer or a supervisor (REQ-ROD-001)"
     ],
     "plan": [

@@ -15,6 +15,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
+use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -173,12 +177,9 @@ class SaveObjectIntegrationTest extends TestCase {
 	 */
 	private function saveTestObject(array $data, bool $rbac = false, bool $multitenancy = false): ObjectEntity {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			$data,
-			null,
-			$rbac,
-			$multitenancy
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: $rbac, multitenancy: $multitenancy)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 		return $result;
@@ -535,12 +536,9 @@ class SaveObjectIntegrationTest extends TestCase {
 	public function testSaveObjectWithProvidedUuid(): void {
 		$uuid = Uuid::v4()->toRfc4122();
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			['title' => 'phpunit-uuid-' . uniqid()],
-			$uuid,
-			false,
-			false
+			data: ['title' => 'phpunit-uuid-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema), uuid: $uuid),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -550,15 +548,12 @@ class SaveObjectIntegrationTest extends TestCase {
 	public function testSaveObjectWithSelfId(): void {
 		$uuid = Uuid::v4()->toRfc4122();
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			[
+			data: [
 				'title' => 'phpunit-self-id-' . uniqid(),
 				'id' => $uuid,
 			],
-			null,
-			false,
-			false
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -583,12 +578,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		]);
 
 		$updated = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			['title' => $title, 'summary' => 'Updated'],
-			$created->getUuid(),
-			false,
-			false
+			data: ['title' => $title, 'summary' => 'Updated'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema), uuid: $created->getUuid()),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		$this->assertSame($created->getUuid(), $updated->getUuid());
@@ -606,12 +598,9 @@ class SaveObjectIntegrationTest extends TestCase {
 
 		// Update only the summary.
 		$updated = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			['title' => $created->getObject()['title'], 'summary' => 'Changed'],
-			$created->getUuid(),
-			false,
-			false
+			data: ['title' => $created->getObject()['title'], 'summary' => 'Changed'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema), uuid: $created->getUuid()),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		$objectData = $updated->getObject();
@@ -748,12 +737,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->registerMapper->update($this->testRegister);
 
 		$created = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			['title' => 'My Named Object'],
-			null,
-			false,
-			false
+			data: ['title' => 'My Named Object'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $created->getUuid();
 
@@ -769,15 +755,12 @@ class SaveObjectIntegrationTest extends TestCase {
 
 	public function testSaveObjectWithSelfMetadata(): void {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			[
+			data: [
 				'title' => 'phpunit-self-meta-' . uniqid(),
 				'@self' => ['name' => 'Test Name'],
 			],
-			null,
-			false,
-			false
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -790,12 +773,9 @@ class SaveObjectIntegrationTest extends TestCase {
 
 	public function testSaveObjectWithRegisterAndSchemaIds(): void {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister->getId(),
-			$this->testSchema->getId(),
-			['title' => 'phpunit-by-id-' . uniqid()],
-			null,
-			false,
-			false
+			data: ['title' => 'phpunit-by-id-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister->getId(), schema: $this->testSchema->getId())),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -808,13 +788,9 @@ class SaveObjectIntegrationTest extends TestCase {
 
 	public function testSaveObjectWithPersistFalse(): void {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			['title' => 'phpunit-no-persist-' . uniqid()],
-			null,
-			false,
-			false,
-			false // persist = false.
+			data: ['title' => 'phpunit-no-persist-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false, persist: false)
 		);
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
@@ -827,15 +803,9 @@ class SaveObjectIntegrationTest extends TestCase {
 
 	public function testSaveObjectWithValidationDisabled(): void {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			['title' => 'phpunit-no-validation-' . uniqid(), 'extraField' => 'allowed'],
-			null,
-			false,
-			false,
-			true,
-			false,
-			false // _validation = false.
+			data: ['title' => 'phpunit-no-validation-' . uniqid(), 'extraField' => 'allowed'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema), policy: new SavePolicy(validation: false)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1180,12 +1150,9 @@ class SaveObjectIntegrationTest extends TestCase {
 	public function testSaveObjectWithSchemaSlugResolution(): void {
 		// Save using schema slug (string) instead of entity/ID.
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			(string)$this->testSchema->getId(),
-			['title' => 'phpunit-schema-slug-' . uniqid()],
-			null,
-			false,
-			false
+			data: ['title' => 'phpunit-schema-slug-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: (string)$this->testSchema->getId())),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1196,12 +1163,9 @@ class SaveObjectIntegrationTest extends TestCase {
 	public function testSaveObjectWithRegisterSlugResolution(): void {
 		// Save using register slug (string) instead of entity/ID.
 		$result = $this->saveHandler->saveObject(
-			(string)$this->testRegister->getId(),
-			$this->testSchema,
-			['title' => 'phpunit-register-slug-' . uniqid()],
-			null,
-			false,
-			false
+			data: ['title' => 'phpunit-register-slug-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: (string)$this->testRegister->getId(), schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1235,12 +1199,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->registerMapper->update($this->testRegister);
 
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			['title' => 'phpunit-const-test-' . uniqid(), 'type' => 'user-value'],
-			null,
-			false,
-			false
+			data: ['title' => 'phpunit-const-test-' . uniqid(), 'type' => 'user-value'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1272,12 +1233,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->registerMapper->update($this->testRegister);
 
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			['title' => 'My Test Title'],
-			null,
-			false,
-			false
+			data: ['title' => 'My Test Title'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1317,12 +1275,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->registerMapper->update($this->testRegister);
 
 		$created = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			['title' => 'My Object', 'content' => 'Detailed description here'],
-			null,
-			false,
-			false
+			data: ['title' => 'My Object', 'content' => 'Detailed description here'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $created->getUuid();
 
@@ -1350,12 +1305,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->extraSchemaIds[] = $schema->getId();
 
 		$created = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			['title' => 'Test Object', 'kort' => 'Brief summary'],
-			null,
-			false,
-			false
+			data: ['title' => 'Test Object', 'kort' => 'Brief summary'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $created->getUuid();
 
@@ -1382,12 +1334,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->extraSchemaIds[] = $schema->getId();
 
 		$created = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			['title' => 'Image Test', 'logo' => 'https://example.com/logo.png'],
-			null,
-			false,
-			false
+			data: ['title' => 'Image Test', 'logo' => 'https://example.com/logo.png'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $created->getUuid();
 
@@ -1414,12 +1363,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->extraSchemaIds[] = $schema->getId();
 
 		$created = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			['title' => 'Publish Test', 'publishDate' => '2025-06-15T10:00:00+00:00'],
-			null,
-			false,
-			false
+			data: ['title' => 'Publish Test', 'publishDate' => '2025-06-15T10:00:00+00:00'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $created->getUuid();
 
@@ -1449,12 +1395,9 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->extraSchemaIds[] = $schema->getId();
 
 		$created = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			['title' => 'Depub Test', 'endDate' => '2026-12-31T23:59:59+00:00'],
-			null,
-			false,
-			false
+			data: ['title' => 'Depub Test', 'endDate' => '2026-12-31T23:59:59+00:00'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $created->getUuid();
 
@@ -1486,18 +1429,15 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->extraSchemaIds[] = $schema->getId();
 
 		$created = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			[
+			data: [
 				'title' => 'Image Array Test',
 				'images' => [
 					['downloadUrl' => 'https://example.com/img1.jpg', 'accessUrl' => 'https://example.com/img1-access.jpg'],
 					['downloadUrl' => 'https://example.com/img2.jpg'],
 				],
 			],
-			null,
-			false,
-			false
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $created->getUuid();
 
@@ -1529,17 +1469,14 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->extraSchemaIds[] = $schema->getId();
 
 		$created = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$schema,
-			[
+			data: [
 				'title' => 'AccessUrl Fallback Test',
 				'images' => [
 					['accessUrl' => 'https://example.com/img-access.jpg'],
 				],
 			],
-			null,
-			false,
-			false
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $schema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $created->getUuid();
 
@@ -1599,15 +1536,12 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->saveHandler->clearAllCaches();
 
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$parentSchema,
-			[
+			data: [
 				'title' => 'phpunit-cascade-test-' . uniqid(),
 				'contacts' => [['name' => 'John Doe']],
 			],
-			null,
-			false,
-			false
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $parentSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1669,18 +1603,15 @@ class SaveObjectIntegrationTest extends TestCase {
 		$this->saveHandler->clearAllCaches();
 
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$parentSchema,
-			[
+			data: [
 				'title' => 'phpunit-cascade-arr-test-' . uniqid(),
 				'items' => [
 					['label' => 'Item A'],
 					['label' => 'Item B'],
 				],
 			],
-			null,
-			false,
-			false
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $parentSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1711,18 +1642,15 @@ class SaveObjectIntegrationTest extends TestCase {
 		]);
 
 		$updated = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			[
+			data: [
 				'title' => $created->getObject()['title'],
 				'summary' => 'New summary',
 				'priority' => 99,
 				'active' => true,
 				'tags' => ['new1', 'new2'],
 			],
-			$created->getUuid(),
-			false,
-			false
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema), uuid: $created->getUuid()),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 
 		$objectData = $updated->getObject();
@@ -1739,12 +1667,9 @@ class SaveObjectIntegrationTest extends TestCase {
 	public function testSaveObjectWithEmptyStringUuid(): void {
 		// Empty string UUID should be treated as null (create new object).
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			['title' => 'phpunit-empty-uuid-' . uniqid()],
-			'',
-			false,
-			false
+			data: ['title' => 'phpunit-empty-uuid-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema), uuid: ''),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1759,15 +1684,12 @@ class SaveObjectIntegrationTest extends TestCase {
 	public function testSaveObjectWithSelfNestedId(): void {
 		$uuid = Uuid::v4()->toRfc4122();
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			[
+			data: [
 				'title' => 'phpunit-nested-id-' . uniqid(),
 				'@self' => ['id' => $uuid],
 			],
-			null,
-			false,
-			false
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 
@@ -1781,14 +1703,9 @@ class SaveObjectIntegrationTest extends TestCase {
 
 	public function testSaveObjectInSilentMode(): void {
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$this->testSchema,
-			['title' => 'phpunit-silent-create-' . uniqid()],
-			null,
-			false,
-			false,
-			true,
-			true // silent = true
+			data: ['title' => 'phpunit-silent-create-' . uniqid()],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $this->testSchema), policy: new SavePolicy(silent: true)),
+			guards: new ObjectSaveGuards(rbac: false, multitenancy: false)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 

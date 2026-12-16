@@ -126,6 +126,35 @@ final class ExportRequest {
 	}//end isForThePublic()
 
 	/**
+	 * Whether the export leaves out the properties declared personal data.
+	 *
+	 * Asked with `_excludePersonal=true`; a property is personal when its
+	 * schema definition carries `x-openregister-personal: true` (dossiq#5323).
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function leavesOutPersonalData(): bool {
+		return filter_var(($this->filters['_excludePersonal'] ?? false), FILTER_VALIDATE_BOOLEAN);
+	}//end leavesOutPersonalData()
+
+	/**
+	 * The property names this export leaves out as personal data.
+	 *
+	 * @return array<int, string> Empty unless {@see leavesOutPersonalData()} and a schema is set.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-must-support-filtering-and-column-selection
+	 */
+	public function personalPropertiesLeftOut(): array {
+		if ($this->schema === null || $this->leavesOutPersonalData() === false) {
+			return [];
+		}
+
+		return $this->schema->getPersonalProperties();
+	}//end personalPropertiesLeftOut()
+
+	/**
 	 * The request over the stored rows behind an exporter-contract request.
 	 *
 	 * @param ObjectExportRequest $request The request the contract received.

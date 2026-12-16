@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
  * @covers \OCA\OpenRegister\Controller\Support\ProcessingActivityAuditCounts
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ProcessingLogSupportGoldenTest extends TestCase {
 	use RecordsQueries;

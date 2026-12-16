@@ -37,7 +37,7 @@ use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\Search\VectorResultFilter;
 use OCA\OpenRegister\Service\Search\VectorSearchFacade;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -59,13 +59,14 @@ use RuntimeException;
 #[UsesClass(SemanticSearchRequest::class)]
 #[UsesClass(HybridSearchRequest::class)]
 #[UsesClass(KeywordChunkSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class VectorSearchFacadeTest extends TestCase {
 
 	private VectorizationServiceInterface&MockObject $vectors;
 
 	private ChunkMapperInterface&MockObject $chunks;
 
-	private SettingsServiceInterface&MockObject $settings;
+	private AppSettingsInterface&MockObject $settings;
 
 	private ViewService&MockObject $views;
 
@@ -75,7 +76,7 @@ class VectorSearchFacadeTest extends TestCase {
 		parent::setUp();
 		$this->vectors = $this->createMock(VectorizationServiceInterface::class);
 		$this->chunks = $this->createMock(ChunkMapperInterface::class);
-		$this->settings = $this->createMock(SettingsServiceInterface::class);
+		$this->settings = $this->createMock(AppSettingsInterface::class);
 		$this->views = $this->createMock(ViewService::class);
 
 		$alice = $this->createMock(IUser::class);
@@ -181,7 +182,7 @@ class VectorSearchFacadeTest extends TestCase {
 
 	public function testHybridFiltersTheKeywordArmBeforeFusionAndReportsTheFusedScore(): void {
 		$this->chunks->expects($this->once())->method('searchByKeyword')
-			->with($this->callback(static fn (KeywordChunkSearch $s): bool => $s->limit === 30))
+			->with($this->callback(static fn (KeywordChunkSearch $s): bool => $s->limit === 60))
 			->willReturn(
 				[
 					['entity_type' => 'file', 'entity_id' => '20', 'score' => 3.0],

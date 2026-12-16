@@ -24,8 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -37,7 +36,7 @@ use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\RetentionRules
  * @uses   \OCA\OpenRegister\Service\RetentionStores
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class RetentionServiceLinkConflictsTest extends TestCase {
 
@@ -59,18 +59,11 @@ class RetentionServiceLinkConflictsTest extends TestCase {
 	 * @return RetentionService
 	 */
 	private function service(?DestructionListLinkConflicts $linkConflicts): RetentionService {
-		$settings = $this->createMock(ArchivalSettingsReaderInterface::class);
+		$settings = $this->createMock(ArchivalSettingsInterface::class);
 		$settings->method('getArchivalSettingsOnly')->willReturn(['destructionListRegister' => 3, 'destructionListSchema' => 7]);
 
 		return new RetentionService(
-			new RetentionStores(
-				new SchemaCatalog(
-					registers: $this->createMock(RegisterMapperInterface::class),
-					schemas: $this->createMock(SchemaMapperInterface::class),
-					tables: $this->createMock(MagicMapperInterface::class)
-				),
-				$this->createMock(AuditTrailMapperInterface::class)
-			),
+			new RetentionStores(objectMapper: $this->createMock(ObjectReaderInterface::class), schemaMapper: $this->createMock(SchemaMapperInterface::class), registerMapper: $this->createMock(RegisterMapperInterface::class), auditMapper: $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)),
 			new RetentionRules(
 				$settings,
 				$this->createMock(RetentionRowScanner::class),

@@ -72,6 +72,9 @@ final class ODataQueryTranslatorTest extends TestCase {
 			'eq twice' => ["status eq 'a' and status eq 'b'", 'cannot be combined'],
 			'same bound twice' => ['bedrag gt 1 and bedrag gt 2', 'given twice'],
 			'stray character' => ["status eq 'a' ; drop", 'unexpected ";"'],
+			'bracket closed by a value' => ["(status eq 'a' 'b')", '$filter: missing ")"'],
+			'a value where a name belongs' => ["'a' eq status", '$filter: expected a property name, got "a"'],
+			'a range after eq' => ['bedrag eq 1 and bedrag gt 2', '$filter: bedrag eq cannot be combined with another comparison on bedrag'],
 		];
 	}
 
@@ -133,5 +136,19 @@ final class ODataQueryTranslatorTest extends TestCase {
 		$this->expectExceptionMessage($message);
 
 		$this->translator()->translate(params: $params);
+	}
+
+	/**
+	 * `$select` may name a property or a metadata column; a property shadows the metadata column of its name.
+	 *
+	 * @return void
+	 */
+	public function testSelectableNamesAreThePropertiesAndTheUnshadowedMetadataColumns(): void {
+		$translator = $this->translator();
+
+		$this->assertTrue($translator->isSelectable(name: 'status'));
+		$this->assertTrue($translator->isSelectable(name: 'owner'));
+		$this->assertTrue($translator->isSelectable(name: 'created'));
+		$this->assertFalse($translator->isSelectable(name: 'onbekend'));
 	}
 }//end class

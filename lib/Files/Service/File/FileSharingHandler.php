@@ -96,6 +96,7 @@ class FileSharingHandler implements FileSharingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function findShares(Node $file, int $shareType = 3): array {
 		// Use the OpenRegister system user instead of current user session.
 		// This ensures we can find shares created by the OpenRegister system user.
@@ -128,6 +129,7 @@ class FileSharingHandler implements FileSharingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function createShare(array $shareData): IShare {
 		$userId = $this->sharerId(shareData: $shareData);
 		$share = $this->newShareFrom(shareData: $shareData, sharedBy: $userId);
@@ -243,6 +245,7 @@ class FileSharingHandler implements FileSharingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function shareFileWithUser(UserShareGrant $grant): void {
 		try {
 			if ($this->alreadySharedWith(grant: $grant) === false) {
@@ -327,6 +330,7 @@ class FileSharingHandler implements FileSharingHandlerInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function shareFolderWithUser(UserShareGrant $grant): ?IShare {
 		try {
 			// Check if user exists.

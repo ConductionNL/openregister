@@ -94,4 +94,31 @@ class LifecycleAnnotationCheckTest extends TestCase
             $this->assertStringNotContainsString('lifecycle-missing-key', $refusal->getMessage());
         }
     }
+
+    /**
+     * @spec openspec/specs/object-lifecycle/spec.md#an-unknown-field-is-refused-at-schema-save
+     */
+    public function testAStateFieldRuleNamingAnUndeclaredFieldRefusesTheSave(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $check  = new LifecycleAnnotationCheck($logger);
+
+        try {
+            $check->check(
+                $this->schema(
+                    [
+                        'field'       => 'status',
+                        'initial'     => 'open',
+                        'transitions' => ['close' => ['from' => ['open'], 'to' => 'closed']],
+                        'states'      => ['open' => ['fields' => ['required' => [['fields' => ['outcome']]]]]],
+                    ]
+                )
+            );
+            $this->fail('A required field the schema does not declare was accepted.');
+        } catch (Exception $refusal) {
+            $this->assertStringContainsString('lifecycle-state-field-missing', $refusal->getMessage());
+            $this->assertStringContainsString('outcome', $refusal->getMessage());
+            $this->assertStringContainsString('open', $refusal->getMessage());
+        }
+    }
 }

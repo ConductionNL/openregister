@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\WalkCollector;
 use PHPUnit\Framework\TestCase;
@@ -98,4 +100,27 @@ class WalkCollectorTest extends TestCase {
 		$this->assertSame('2026-01-01', $collector->walk()[0]['date']);
 
 	}//end testStopsRecordingAtTheRowCap()
+
+	/**
+	 * examineDay labels the day from what the calendar answered, as kindOf does.
+	 *
+	 * @return void
+	 */
+	public function testExamineDayLabelsTheDayItself(): void {
+		$collector = new WalkCollector();
+
+		$collector->examineDay(day: new DateTimeImmutable('2026-12-24'), counted: true, rule: 'holiday');
+		$collector->examineDay(day: new DateTimeImmutable('2026-12-25'), counted: false, rule: 'holiday');
+		$collector->examineDay(day: new DateTimeImmutable('2026-12-26'), counted: false, rule: null);
+
+		$this->assertSame(
+			[
+				['date' => '2026-12-24', 'kind' => 'working', 'counted' => true],
+				['date' => '2026-12-25', 'kind' => 'holiday', 'counted' => false],
+				['date' => '2026-12-26', 'kind' => 'weekend', 'counted' => false],
+			],
+			$collector->walk()
+		);
+		$this->assertSame(3, $collector->examinedCount());
+	}//end testExamineDayLabelsTheDayItself()
 }//end class

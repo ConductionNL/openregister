@@ -88,6 +88,7 @@ class DecisionTableBulkGuard implements BulkRowRefusalsInterface {
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
+	#[\Override]
 	public function refusals(array $objects, Register|string|int|null $register, Schema|string|int|null $schema): array {
 		$run = new DecisionTableBatchRun();
 		$run->defaultSchema   = $this->reference(value: $schema);

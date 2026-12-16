@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * mapper that cannot answer, publishes nothing, so the projection then answers
  * exactly as it did before public reads existed.
  *
- * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
  */
 final readonly class OrganisationPublication {
 
@@ -69,7 +69,7 @@ final readonly class OrganisationPublication {
 	 *
 	 * @return bool True when a listener published it.
 	 *
-	 * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
 	 */
 	public function isPublished(string $uuid): bool {
 		return in_array($uuid, $this->ask(candidates: [$uuid]), true);
@@ -82,7 +82,7 @@ final readonly class OrganisationPublication {
 	 *
 	 * @return array<int, Organisation> The published ones not among them.
 	 *
-	 * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
 	 */
 	public function publishedOrganisations(array $own): array {
 		$seen = [];

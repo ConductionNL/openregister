@@ -157,6 +157,31 @@ class DependentValueListenerTest extends TestCase {
 	}//end testAnUpdateIsJudgedAgainstTheStoredControllingValue()
 
 	/**
+	 * An object naming no schema is let through, and no schema is looked up:
+	 * there is no table to judge it against.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testAnObjectWithoutASchemaIsLetThroughWithoutALookup(): void {
+		$object = new ObjectEntity();
+		$object->setObject(['zaaktype' => 'bezwaar', 'resultaat' => 'verleend']);
+		$event = new ObjectCreatingEvent($object);
+		$mapper = $this->createMock(SchemaMapper::class);
+		$mapper->expects($this->never())->method('find');
+		$listener = new DependentValueListener(
+			tables: new DependentValueTable(),
+			lookup: $this->eventSchemaLookup($mapper, $this->createMock(LoggerInterface::class))
+		);
+
+		$listener->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testAnObjectWithoutASchemaIsLetThroughWithoutALookup()
+
+	/**
 	 * 🔴 THE REGRESSION OF TASK 5.3, at this gate. A schema declaring no table
 	 * is not refused, and the guard never asks the store anything about it.
 	 *
@@ -171,6 +196,75 @@ class DependentValueListenerTest extends TestCase {
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame([], $event->getErrors());
 	}//end testASchemaWithNoTableIsUntouched()
+
+	/**
+	 * The validate-only check answers the refusal in the shape the validate endpoint lists, rule `dependent-value`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 */
+	public function testCheckListsAValueOutsideTheTable(): void {
+		$violations = $this->listener($this->schema())->check(
+			object: ['zaaktype' => 'bezwaar', 'resultaat' => 'verleend'],
+			schema: $this->schema(),
+			existing: null
+		);
+
+		$this->assertCount(1, $violations);
+		$this->assertSame('resultaat', $violations[0]['property']);
+		$this->assertSame('dependent-value', $violations[0]['rule']);
+		$this->assertStringContainsString('zaaktype', $violations[0]['message']);
+	}//end testCheckListsAValueOutsideTheTable()
+
+	/**
+	 * The check judges an update against the stored controlling value, as the save does.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 */
+	public function testCheckJudgesAnUpdateAgainstTheStoredValue(): void {
+		$listener = $this->listener($this->schema());
+		$stored   = $this->entity(['zaaktype' => 'bezwaar', 'resultaat' => 'gegrond']);
+
+		$this->assertCount(1, $listener->check(object: ['resultaat' => 'verleend'], schema: $this->schema(), existing: $stored));
+		$this->assertSame([], $listener->check(object: ['resultaat' => 'ongegrond'], schema: $this->schema(), existing: $stored));
+	}//end testCheckJudgesAnUpdateAgainstTheStoredValue()
+
+	/**
+	 * A value inside the table, or a schema with no table, gives no refusal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 */
+	public function testCheckFindsNothingInsideTheTableOrWithoutOne(): void {
+		$this->assertSame([], $this->listener($this->schema())->check(object: ['zaaktype' => 'bezwaar', 'resultaat' => 'gegrond'], schema: $this->schema(), existing: null));
+		$this->assertSame([], $this->listener($this->schema(withTable: false))->check(object: ['zaaktype' => 'klacht', 'resultaat' => 'verleend'], schema: $this->schema(withTable: false), existing: null));
+	}//end testCheckFindsNothingInsideTheTableOrWithoutOne()
+
+	/**
+	 * A check whose guard fails refuses nothing and names the failure, as the save goes ahead then too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
+	 */
+	public function testACheckWhoseGuardFailsRefusesNothing(): void {
+		$tables = $this->createMock(\OCA\OpenRegister\Service\Rules\DependentValueTableInterface::class);
+		$tables->method('declaresAny')->willReturn(true);
+		$tables->method('violations')->willThrowException(new \RuntimeException('table unreadable'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[DependentValueListener] The guard itself failed, allowing the save: table unreadable');
+		$listener = new DependentValueListener(
+			tables: $tables,
+			lookup: $this->eventSchemaLookup($this->createMock(SchemaMapper::class), $logger)
+		);
+
+		$this->assertSame([], $listener->check(object: ['zaaktype' => 'bezwaar', 'resultaat' => 'verleend'], schema: $this->schema(), existing: null));
+	}//end testACheckWhoseGuardFailsRefusesNothing()
 
 	/**
 	 * The guard failing for a reason of its own does not stop the save.

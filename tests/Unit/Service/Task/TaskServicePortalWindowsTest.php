@@ -66,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
  * @uses \OCA\OpenRegister\Service\Task\TaskTables
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry
  * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
+ * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
 class TaskServicePortalWindowsTest extends TestCase {
 

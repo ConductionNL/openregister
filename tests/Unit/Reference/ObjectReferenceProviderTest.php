@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -36,7 +38,7 @@ use OCA\OpenRegister\Reference\ObjectReferenceProvider;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\Collaboration\Reference\Reference;
 use OCP\IL10N;
@@ -60,6 +62,14 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Reference\ReferenceCardDeclaration
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class ObjectReferenceProviderTest extends TestCase {
 
@@ -157,7 +167,7 @@ class ObjectReferenceProviderTest extends TestCase {
 			$this->urlGenerator,
 			$this->l10n,
 			new ObjectPreviewSources(
-				objectService: $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper
@@ -180,7 +190,7 @@ class ObjectReferenceProviderTest extends TestCase {
 	 */
 	private function formatterContainer(): ContainerInterface {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(ObjectPreviewFormatterInterface::class)->willReturn($this->formatter);
+		$container->method('get')->with(ObjectPreviewInterface::class)->willReturn($this->formatter);
 		return $container;
 	}//end formatterContainer()
 
@@ -205,10 +215,10 @@ class ObjectReferenceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFormatterIsBuiltOnceOnFirstUse(): void {
-		$formatter = $this->createMock(ObjectPreviewFormatterInterface::class);
+		$formatter = $this->createMock(ObjectPreviewInterface::class);
 		$formatter->method('parseReference')->willReturn(null);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->once())->method('get')->with(ObjectPreviewFormatterInterface::class)->willReturn($formatter);
+		$container->expects($this->once())->method('get')->with(ObjectPreviewInterface::class)->willReturn($formatter);
 
 		$provider = new ObjectReferenceProvider($this->urlGenerator, $this->l10n, $container, 'test-user');
 

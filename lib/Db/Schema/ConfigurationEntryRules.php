@@ -19,6 +19,7 @@
 namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\CalendarDateDeclarationCheckInterface;
 
 /**
  * Routes one configuration key to the rule that validates or converts its value.
@@ -116,6 +117,9 @@ final class ConfigurationEntryRules {
 		'jsonld',
 		'implements',
 		'x-schema-org',
+		// The OOAPI 5.0 resource annotation (opencatalogi OOAPI-004); folded in
+		// from the top level by TopLevelAnnotationFold.
+		'x-ooapi',
 		'handoffContract',
 		'importSource',
 		'tmloDefaults',
@@ -145,11 +149,14 @@ final class ConfigurationEntryRules {
 	/**
 	 * Constructor.
 	 *
-	 * @param array|null $properties The schema's declared properties.
+	 * @param array|null                                 $properties    The schema's declared properties.
+	 * @param CalendarDateDeclarationCheckInterface|null $calendarDates The check of a calendar-provider block's declared dates.
+	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
-	public function __construct(?array $properties) {
+	public function __construct(?array $properties, ?CalendarDateDeclarationCheckInterface $calendarDates = null) {
 		$this->properties = $properties;
-		$this->values = new ConfigurationValueRules();
+		$this->values = new ConfigurationValueRules(calendarDates: $calendarDates);
 		$this->vocabulary = new VocabularyEntries();
 	}//end __construct()
 

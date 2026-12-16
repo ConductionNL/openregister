@@ -123,6 +123,7 @@ class PurposeRegistry implements PurposeRegistryInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function boundActivity(ProcessingPurpose $purpose): ?Verwerkingsactiviteit {
 		$reference = $this->activityReference(purpose: $purpose);
 		if ($reference === '') {

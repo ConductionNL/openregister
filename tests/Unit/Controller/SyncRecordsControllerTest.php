@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
+use OCA\OpenRegister\Service\Sync\SyncObjectRights;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -54,6 +55,11 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Controller\SyncRecordsController
  * @uses   \OCA\OpenRegister\Service\Sync\SyncRecordResolver
+ * @uses   \OCA\OpenRegister\Service\Sync\ConflictCase
+ * @uses   \OCA\OpenRegister\Service\Sync\ResolutionAsk
+ * @uses   \OCA\OpenRegister\Service\Sync\ResolutionStep
+ * @uses   \OCA\OpenRegister\Service\Sync\SyncObjectRights
+ * @uses   \OCA\OpenRegister\Service\Sync\SyncQueueFilter
  * @uses   \OCA\OpenRegister\Service\Sync\ResolutionRefused
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestImportServices
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
@@ -70,6 +76,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Mapping
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
+ * @uses \OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\SyncRecordsCaller
  */
 class SyncRecordsControllerTest extends TestCase {
 
@@ -98,6 +107,8 @@ class SyncRecordsControllerTest extends TestCase {
 
 	private bool $signedIn = true;
 
+	private bool $transitionFails = false;
+
 	private SyncRecordsController $controller;
 
 	protected function setUp(): void {
@@ -120,7 +131,11 @@ class SyncRecordsControllerTest extends TestCase {
 		$groups->method('isAdmin')->willReturnCallback(fn (): bool => $this->admin);
 
 		$this->records->method('transitionStatus')->willReturnCallback(
-			static function (SyncRecord $record, string $status): SyncRecord {
+			function (SyncRecord $record, string $status): SyncRecord {
+				if ($this->transitionFails === true) {
+					throw new RuntimeException('SQLSTATE oc_secret');
+				}
+
 				$record->setStatus($status);
 				return $record;
 			}
@@ -128,23 +143,22 @@ class SyncRecordsControllerTest extends TestCase {
 
 		$this->controller = new SyncRecordsController(
 			request: $this->request,
-			sources: $this->sources,
-			records: $this->records,
-			resolver: new SyncRecordResolver(
+			services: new \OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices(
+				sources: $this->sources,
 				records: $this->records,
-				import: new HarvestImportServices(
-					mappingMapper: $this->mappings,
-					mappingService: $this->createMock(MappingService::class),
-					objectService: $this->objects,
-					conflictResolver: new SyncConflictResolver()
+				resolver: new SyncRecordResolver(
+					records: $this->records,
+					import: new HarvestImportServices(
+						mappingMapper: $this->mappings,
+						mappingService: $this->createMock(MappingService::class),
+						objectService: $this->objects,
+						conflictResolver: new SyncConflictResolver()
+					),
+					pipeline: $this->pipeline,
+					rights: new SyncObjectRights(permissions: $this->permissions, schemas: $schemas)
 				),
-				pipeline: $this->pipeline,
-				permissions: $this->permissions,
-				schemas: $schemas
-			),
-			userSession: $userSession,
-			groupManager: $groups,
-			logger: new NullLogger()
+				session: new \OCA\OpenRegister\Controller\Support\SyncRecordsCaller(userSession: $userSession, groupManager: $groups, logger: new NullLogger())
+			)
 		);
 	}
 
@@ -281,5 +295,35 @@ class SyncRecordsControllerTest extends TestCase {
 		$this->request->method('getParam')->willReturn(null);
 
 		$this->assertSame(422, $this->controller->resolveBulk(2)->getStatus());
+	}
+
+	public function testABlankStatusFilterListsEveryStatus(): void {
+		$this->source();
+		$this->request->method('getParam')->with('status', '')->willReturn('   ');
+		$this->records->expects($this->once())->method('findLatestBySource')->with(2, null)->willReturn([]);
+
+		$this->assertSame(['results' => []], $this->controller->index(2)->getData());
+	}
+
+	public function testWithoutASessionNothingIsResolved(): void {
+		$this->signedIn = false;
+		$this->sources->expects($this->never())->method('find');
+		$this->records->expects($this->never())->method('findOfSource');
+
+		$this->assertSame(401, $this->controller->resolve(2, 11)->getStatus());
+		$this->assertSame(401, $this->controller->resolveBulk(2)->getStatus());
+	}
+
+	public function testAnUnexpectedFailureIsA500WithoutItsCause(): void {
+		$this->source();
+		$this->records->method('findOfSource')->willReturn($this->conflict(11));
+		$this->objects->method('find')->willReturn($this->local());
+		$this->permissions->method('hasPermission')->willReturn(true);
+		$this->transitionFails = true;
+		$this->request->method('getParams')->willReturn(['action' => 'keep-local']);
+
+		$response = $this->controller->resolve(2, 11);
+
+		$this->assertSame([500, ['error' => 'The resolution failed']], [$response->getStatus(), $response->getData()]);
 	}
 }

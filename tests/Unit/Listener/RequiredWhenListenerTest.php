@@ -259,6 +259,48 @@ class RequiredWhenListenerTest extends TestCase {
 	}//end testAnUnreadableSchemaLetsTheSaveThroughAndIsLogged()
 
 	/**
+	 * A property declared as something other than an object carries no rule,
+	 * and does not stop the properties after it from being judged.
+	 *
+	 * @return void
+	 */
+	public function testAPropertyThatIsNotAnObjectIsSkippedWithoutStoppingTheScan(): void {
+		$schema = $this->schema();
+		$properties = $schema->getProperties();
+		$schema->setProperties((['legacyFlag' => 'string'] + $properties));
+		$mapper = $this->createMock(SchemaMapper::class);
+		$mapper->method('find')->willReturn($schema);
+		$listener = new RequiredWhenListener(
+			lookup: new EventSchemaLookup(
+				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $mapper, $this->createMock(MagicMapperInterface::class)),
+				$this->createMock(LoggerInterface::class)
+			)
+		);
+		$event = new ObjectCreatingEvent($this->entity(['requestType' => 'Klacht']));
+
+		$listener->handle($event);
+
+		// The rule after the malformed property still refused the write.
+		$this->assertTrue($event->isPropagationStopped());
+	}//end testAPropertyThatIsNotAnObjectIsSkippedWithoutStoppingTheScan()
+
+	/**
+	 * An object carrying no values at all is judged on an empty record, so a
+	 * conditional rule whose condition cannot hold refuses nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutAnyValuesIsJudgedOnAnEmptyRecord(): void {
+		$object = new ObjectEntity();
+		$object->setSchema('12121212-1212-1212-1212-121212121212');
+		$event = new ObjectCreatingEvent($object);
+
+		$this->listener()->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+	}//end testAnObjectWithoutAnyValuesIsJudgedOnAnEmptyRecord()
+
+	/**
 	 * An object without a schema is not judged at all.
 	 *
 	 * @return void

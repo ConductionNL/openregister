@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\ContextChat\Support;
 
-use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IURLGenerator;
 
 /**
@@ -34,13 +34,13 @@ final readonly class ContentProviderLinks {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param DeepLinkResolverInterface $deepLinkRegistry Resolves an object's deep link.
+	 * @param AppDeepLinksInterface $deepLinkRegistry Resolves an object's deep link.
 	 * @param IURLGenerator             $urlGenerator     Builds the fallback URL.
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
 	public function __construct(
-		public DeepLinkResolverInterface $deepLinkRegistry,
+		public AppDeepLinksInterface $deepLinkRegistry,
 		public IURLGenerator $urlGenerator,
 	) {
 	}//end __construct()

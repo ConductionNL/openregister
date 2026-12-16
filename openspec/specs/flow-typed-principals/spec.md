@@ -218,6 +218,7 @@ and which of the two reasons applies.
 - **WHEN** the repair runs
 - **THEN** the string MUST be left as it is
 - **AND** the report MUST name it as ambiguous, naming both types
+- @e2e exclude {a repair step run once on upgrade, with no user action; PHPUnit TypePerformerReferencesTest::testAnAmbiguousStringIsReportedRatherThanGuessed and PerformerTypingTest::testAmbiguousAndUnresolvableNamesAreLeftAndReported}
 
 #### Scenario: The repair does not fail an upgrade over a broken flow
 
@@ -225,3 +226,4 @@ and which of the two reasons applies.
 - **WHEN** the repair runs
 - **THEN** it MUST complete
 - **AND** it MUST report all 27, with the flow each belongs to
+- @e2e exclude {a repair step run once on upgrade, with no user action; PHPUnit TypePerformerReferencesTest::testManyBrokenFlowsDoNotFailTheUpgrade, ::testAnUnresolvableStringIsReportedAndLeft and ::testOneUnreadableFlowDoesNotStopTheRest}

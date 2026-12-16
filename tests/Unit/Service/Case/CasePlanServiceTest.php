@@ -117,6 +117,7 @@ use OCA\OpenRegister\Service\Case\CasePlanTrigger;
  * @uses \OCA\OpenRegister\Service\Case\CaseEnsureRun
  * @uses \OCA\OpenRegister\Service\Case\CaseEnsuredHistory
  * @uses \OCA\OpenRegister\Service\Case\CaseItemsEnsureRequest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CasePlanServiceTest extends TestCase {
 
@@ -194,11 +195,16 @@ class CasePlanServiceTest extends TestCase {
 	/**
 	 * The service.
 	 *
+	 * @param IDBConnection|null $db The connection; a stub that is never in a transaction when null.
+	 *
 	 * @return CasePlanService The service.
 	 */
-	private function service(): CasePlanService {
-		$db = $this->createMock(IDBConnection::class);
-		$db->method('inTransaction')->willReturn(false);
+	private function service(?IDBConnection $db = null): CasePlanService {
+		if ($db === null) {
+			$db = $this->createMock(IDBConnection::class);
+			$db->method('inTransaction')->willReturn(false);
+		}
+
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'boss');
 		$groups->method('isInGroup')->willReturnCallback(
@@ -383,6 +389,37 @@ class CasePlanServiceTest extends TestCase {
 		$this->expectException(CaseValidationException::class);
 		$service->enableDiscretionary(itemUuid: 'item-6', uid: 'alice');
 	}//end testEnableIsAuthorizedFailClosedAndAudited()
+
+	/**
+	 * An ad-hoc item whose insert fails rolls its transaction back and the failure reaches the caller; nothing is committed.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAdHocInsertRollsBack(): void {
+		$this->service()->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+		$rows = $this->items->rows;
+		$this->items = new class($this) extends FakeCaseItemMapper {
+			public function insert(\OCP\AppFramework\Db\Entity $entity): CaseItem {
+				throw new \RuntimeException('disk full');
+			}
+		};
+		$this->items->rows = $rows;
+
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('inTransaction')->willReturn(false);
+		$db->expects($this->once())->method('beginTransaction');
+		$db->expects($this->never())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+
+		try {
+			$this->service(db: $db)->attachAdHoc(request: new CaseAdHocRequest(objectUuid: CaseFixtures::OBJECT, data: ['key' => 'visit', 'type' => 'humanTask', 'parent' => 'intake'], actor: 'alice'));
+			$this->fail('the insert failure must reach the caller');
+		} catch (\RuntimeException $failure) {
+			$this->assertSame('disk full', $failure->getMessage());
+		}
+
+		$this->assertSame($rows, $this->items->rows);
+	}//end testAFailedAdHocInsertRollsBack()
 
 	/**
 	 * Attach: an ad-hoc item under the active stage is created, entered and
@@ -704,4 +741,55 @@ class CasePlanServiceTest extends TestCase {
 		$this->assertFalse($this->service()->onTimerExpired(itemUuid: 'item-4', timerUuid: 'timer-9'), 'A term that cannot end its item is logged.');
 		$this->assertSame(CaseItem::STATE_ENABLED, $this->items->findByUuid(uuid: 'item-4')->getState());
 	}//end testAnExpiredTimerTerminatesItsItem()
+
+	/**
+	 * A discretionary item under a stage that has not started yet is not
+	 * enableable: at creation `external-advice` waits under `assessment`,
+	 * which is still available, so the enableable query lists nothing.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
+	 *
+	 * @return void
+	 */
+	public function testADiscretionaryItemUnderAnIdleStageIsNotEnableable(): void {
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+
+		$advice = $this->items->findByUuid('item-5');
+		$this->assertSame('external-advice', $advice->getItemKey());
+		$this->assertTrue($advice->getDiscretionary());
+		$this->assertSame(CaseItem::STATE_AVAILABLE, $advice->getState());
+		$this->assertNotSame('active', self::states($service->getPlan(objectUuid: CaseFixtures::OBJECT, uid: 'alice'))['assessment']);
+
+		$this->assertSame([], $service->enableableItems(objectUuid: CaseFixtures::OBJECT, uid: 'alice'));
+	}//end testADiscretionaryItemUnderAnIdleStageIsNotEnableable()
+
+	/**
+	 * Stored settings whose `results` is not a list (a row written before the
+	 * definition was validated) constrain the end state to nothing: every
+	 * result is refused, before the plan is looked at as finished or not.
+	 *
+	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-zaaktype-maps-to-a-case-skeleton-and-reports-what-it-could-not-map
+	 *
+	 * @return void
+	 */
+	public function testAResultSetThatIsNotAListAllowsNoResult(): void {
+		$service = $this->service();
+		$service->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: CasePlanDefinitionTest::permitDefinition(), actor: 'alice'));
+		foreach ($this->items->rows as $row) {
+			$settings = $row->getPlanSettings();
+			if (is_array($settings) === true && $settings !== []) {
+				$settings['results'] = 'verleend';
+				$row->setPlanSettings($settings);
+			}
+		}
+
+		$this->writer->expects($this->never())->method('mirrorResult');
+		try {
+			$service->completeCase(completion: new CaseCompletion(objectUuid: CaseFixtures::OBJECT, result: 'verleend', actor: 'alice'));
+			$this->fail('a scalar result set allows nothing');
+		} catch (CaseValidationException $refusal) {
+			$this->assertSame("Result 'verleend' is not in the case's allowed set [].", $refusal->getMessage());
+		}
+	}//end testAResultSetThatIsNotAListAllowsNoResult()
 }//end class

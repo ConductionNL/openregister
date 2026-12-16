@@ -83,6 +83,7 @@ class CronFileTextExtractionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$startTime = microtime(true);
 

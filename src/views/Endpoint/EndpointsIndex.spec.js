@@ -15,16 +15,38 @@ jest.mock('../../store/store.js', () => {
 		navigationStore: reactive({ selected: 'endpoints', setModal: jest.fn() }),
 	}
 })
-jest.mock('./EndpointsList.vue', () => ({ __esModule: true, default: { name: 'EndpointsList', render: () => null } }))
+jest.mock('./EndpointsList.vue', () => ({
+	__esModule: true,
+	default: { name: 'EndpointsList', render: () => null },
+}))
 jest.mock('./EndpointDetails.vue', () => {
 	const { h } = require('vue')
-	return { __esModule: true, default: { name: 'EndpointDetails', render: () => h('div', { class: 'details' }) } }
+	return {
+		__esModule: true,
+		default: {
+			name: 'EndpointDetails',
+			render: () => h('div', { class: 'details' }),
+		},
+	}
 })
-jest.mock('vue-material-design-icons/Api.vue', () => ({ __esModule: true, default: { name: 'Api', render: () => null } }))
-jest.mock('@nextcloud/vue', () => ({ __esModule: true, NcAppContent: mockStub('NcAppContent'), NcEmptyContent: mockStub('NcEmptyContent'), NcButton: mockStub('NcButton') }))
+jest.mock('vue-material-design-icons/Api.vue', () => ({
+	__esModule: true,
+	default: { name: 'Api', render: () => null },
+}))
+jest.mock('@nextcloud/vue', () => ({
+	__esModule: true,
+	NcAppContent: mockStub('NcAppContent'),
+	NcEmptyContent: mockStub('NcEmptyContent'),
+	NcButton: mockStub('NcButton'),
+}))
 // The page mixes <script setup> and an options block; its compiled template
 // reads the library components through 'vue'.
-jest.mock('vue', () => ({ ...jest.requireActual('vue'), NcAppContent: mockStub('NcAppContent'), NcEmptyContent: mockStub('NcEmptyContent'), NcButton: mockStub('NcButton') }))
+jest.mock('vue', () => ({
+	...jest.requireActual('vue'),
+	NcAppContent: mockStub('NcAppContent'),
+	NcEmptyContent: mockStub('NcEmptyContent'),
+	NcButton: mockStub('NcButton'),
+}))
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 
 /**
@@ -40,7 +62,11 @@ function mockStub(name) {
 		inheritAttrs: false,
 		render() {
 			const slots = Object.values(this.$slots).map((s) => s())
-			return h('div', { ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] }, slots)
+			return h(
+				'div',
+				{ ...this.$attrs, class: [`stub-${name}`, this.$attrs.class] },
+				slots,
+			)
 		},
 	}
 }
@@ -52,14 +78,17 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const made = {}
-	return new Proxy({ __esModule: true }, {
-		get(target, key) {
-			if (key in target || typeof key !== 'string') return target[key]
-			made[key] = made[key] || mockStub(key)
-			return made[key]
+	return new Proxy(
+		{ __esModule: true },
+		{
+			get(target, key) {
+				if (key in target || typeof key !== 'string') return target[key]
+				made[key] = made[key] || mockStub(key)
+				return made[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 }
 
 describe('EndpointsIndex', () => {

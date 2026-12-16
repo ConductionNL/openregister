@@ -23,11 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Oversight;
 
 use DateTime;
+use DateTimeImmutable;
 use DateTimeInterface;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -60,15 +62,15 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param OrganisationHaltRecords     $records       The app config holding the active halts and the audit trail holding their history.
-	 * @param IUserSession                $session       Who is acting.
-	 * @param OrganisationMapperInterface $organisations To refuse an organisation that does not exist.
-	 * @param LoggerInterface             $logger        The logger.
+	 * @param OrganisationHaltRecords $records       The app config holding the active halts and the audit trail holding their history.
+	 * @param IUserSession            $session       Who is acting.
+	 * @param TenancyInterface        $organisations To refuse an organisation that does not exist.
+	 * @param LoggerInterface         $logger        The logger.
 	 */
 	public function __construct(
 		private readonly OrganisationHaltRecords $records,
 		private readonly IUserSession $session,
-		private readonly OrganisationMapperInterface $organisations,
+		private readonly TenancyInterface $organisations,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -88,6 +90,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function engage(HaltRequest $request): array {
 		$request = $request->trimmed();
 		$user = $this->session->getUser();
@@ -136,6 +139,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function release(string $id): bool {
 		if ($this->session->getUser() === null) {
 			throw new InvalidArgumentException('Releasing a halt needs an actor, and there is no session.');
@@ -200,6 +204,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function list(?string $organisation=null): array {
 		$raw = $this->records->appConfig->getValueString('openregister', self::CONFIG_KEY, '[]');
 		$decoded = json_decode($raw, true);
@@ -285,7 +290,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 		}
 
 		try {
-			$this->organisations->findByUuid($request->organisation);
+			$this->organisations->organisation(uuid: $request->organisation);
 		} catch (Throwable $e) {
 			throw new InvalidArgumentException('No organisation "' . $request->organisation . '" exists to halt.');
 		}
@@ -333,15 +338,15 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 		try {
 			$user = $this->session->getUser();
 
-			$row = new AuditTrail();
-			$row->setUuid(Uuid::v4()->toRfc4122());
-			$row->setAction($action);
-			$row->setUser($user?->getUID() ?? 'system');
-			$row->setUserName($user?->getDisplayName() ?? 'System');
-			$row->setChanged($changed);
-			$row->setCreated(new DateTime());
-
-			$this->records->audit->insertAuditTrails(entries: [$row]);
+			$this->records->audit->writeAuditEntries(
+				entries: [
+					new AuditEntry(
+						uuid: Uuid::v4()->toRfc4122(),
+						change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
+						actor: new AuditActor(user: $user?->getUID() ?? 'system', userName: $user?->getDisplayName() ?? 'System'),
+					),
+				]
+			);
 		} catch (Throwable $e) {
 			$this->logger->error('[OrganisationHalt] the act happened but was not recorded: ' . $e->getMessage());
 		}

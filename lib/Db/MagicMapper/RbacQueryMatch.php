@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -135,6 +136,10 @@ final class RbacQueryMatch {
 	 * @return mixed The expression, or null for a value that is no condition.
 	 */
 	public function propertyCondition(string $property, mixed $value): mixed {
+		if (NestedMatchPath::isNested(key: $property) === true) {
+			return $this->qb->createFunction($this->sql->nestedCondition(columnPrefix: 't.', key: $property, value: $value));
+		}
+
 		$columnName = (new RuleColumns())->columnOf(key: $property);
 		$resolved = $this->sql->matcher->resolveDynamicValue(value: $value);
 		if ($value !== $resolved && $resolved === null) {
@@ -193,9 +198,11 @@ final class RbacQueryMatch {
 	 * @param mixed  $resolved   The resolved value.
 	 *
 	 * @return mixed The expression, or null for a value that is no condition.
+	 *
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function resolvedCondition(string $columnName, mixed $resolved): mixed {
-		if (RbacMatchSql::isEqualityValue(value: $resolved) === true) {
+		if (RbacMatchValue::isEquality(value: $resolved) === true) {
 			return $this->qb->expr()->eq("t.{$columnName}", $this->bindScalar(value: $resolved));
 		}
 

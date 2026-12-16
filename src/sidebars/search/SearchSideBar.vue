@@ -490,6 +490,7 @@
 <script>
 import { CnIndexSidebar, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -514,7 +515,10 @@ import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline
 import SelectOption from '../../components/shared/SelectOption.vue'
 import DeleteView from '../../modals/view/DeleteView.vue'
 import EditView from '../../modals/view/EditView.vue'
-import { presentationErrorsFrom, saveFailureMessage } from '../../modals/view/presentationErrors.js'
+import {
+	presentationErrorsFrom,
+	saveFailureMessage,
+} from '../../modals/view/presentationErrors.js'
 import { freshState } from '../../services/initialState.js'
 import {
 	navigationStore,
@@ -525,7 +529,10 @@ import {
 } from '../../store/store.js'
 import { inheritedProperties } from '../../views/search/inheritedProperties.js'
 import { scopeListLoader } from '../scopeListLoader.js'
-import { rememberedSearchColumns, rememberSearchColumns } from './searchColumnMemory.js'
+import {
+	rememberedSearchColumns,
+	rememberSearchColumns,
+} from './searchColumnMemory.js'
 
 /**
  * The state every instance of this component starts from.
@@ -573,6 +580,30 @@ const INITIAL_STATE = {
 }
 
 /**
+ * Sort order of two views by whether they are favourites: favourites first,
+ * 0 when both or neither are.
+ *
+ * @param {boolean} aFavorited Whether the first view is a favourite
+ * @param {boolean} bFavorited Whether the second view is a favourite
+ * @return {number} -1, 1 or 0
+ */
+function favouritesFirst(aFavorited, bFavorited) {
+	if (Boolean(aFavorited) === Boolean(bFavorited)) return 0
+	return aFavorited ? -1 : 1
+}
+
+/**
+ * Sort order of two views by name.
+ *
+ * @param {object} a The first view
+ * @param {object} b The second view
+ * @return {number} The comparison
+ */
+function byViewName(a, b) {
+	return (a.name || '').localeCompare(b.name || '')
+}
+
+/**
  * An NcSelect options bag for a multi-select that returns only the IDs.
  *
  * @param {Array<object>} options The options, each with a value and a title
@@ -587,6 +618,21 @@ function pickerOptions(options) {
 			return option.title || option.label || ''
 		},
 	}
+}
+
+/**
+ * The schema properties marked `facetable`, which the sidebar's Filters
+ * section shows as one select each. The list request asks their facets
+ * (`_facets=a,b`) so each select offers the values present, with counts.
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-faceted-search-with-configurable-facets
+ * @param {object|undefined} schema The selected schema
+ * @return {string[]} The facetable property names
+ */
+function facetableNames(schema) {
+	return Object.entries(schema?.properties || {})
+		.filter(([, property]) => property?.facetable === true)
+		.map(([name]) => name)
 }
 
 /**
@@ -664,10 +710,7 @@ function metadataFacetCategory(facetableFields) {
 		title: t('openregister', 'Metadata filters'),
 		entries: facetEntries(
 			facetableFields['@self'],
-			(fieldName) => [
-				`@self.${fieldName}`,
-				`facet-@self-${fieldName}`,
-			],
+			(fieldName) => [`@self.${fieldName}`, `facet-@self-${fieldName}`],
 			(field, fieldName) => field.description || fieldName,
 		),
 	}
@@ -686,8 +729,7 @@ function contentFacetCategory(facetableFields) {
 		entries: facetEntries(
 			facetableFields.object_fields,
 			(fieldName) => [fieldName, `facet-${fieldName}`],
-			(field, fieldName) =>
-				field.title || field.description || fieldName,
+			(field, fieldName) => field.title || field.description || fieldName,
 		),
 	}
 }
@@ -905,16 +947,11 @@ export default {
 			}
 
 			// Sort: favorited views first, then by name
-			return views.sort((a, b) => {
-				const aFavorited = this.isFavorited(a)
-				const bFavorited = this.isFavorited(b)
-
-				if (aFavorited && !bFavorited) return -1
-				if (!aFavorited && bFavorited) return 1
-
-				// Both favorited or both not favorited - sort by name
-				return (a.name || '').localeCompare(b.name || '')
-			})
+			return views.sort(
+				(a, b) =>
+					favouritesFirst(this.isFavorited(a), this.isFavorited(b))
+					|| byViewName(a, b),
+			)
 		},
 
 		/**
@@ -1070,19 +1107,19 @@ export default {
 			this.activeViewName = viewsStore.activeView.name
 		}
 
-		// Load views
-		viewsStore.fetchViews().catch((error) => {
-			console.error('Error loading views:', error)
-		})
+		// Load views; the default view can only be found once they are in
+		viewsStore
+			.fetchViews()
+			.then(() => this.applyDefaultView())
+			.catch((error) => {
+				console.error('Error loading views:', error)
+			})
 
 		// Only load lists if they're empty
 		this.loadScopeLists()
 
-		// Load default view if available
-		const defaultView = viewsStore.getDefaultView
-		if (defaultView) {
-			this.applyViewConfiguration(defaultView)
-		}
+		// Views already loaded (an earlier visit): apply the default now
+		this.applyDefaultView()
 
 		// Initialize from query params after lists potentially load
 		this.applyQueryParamsFromRoute()
@@ -1237,7 +1274,10 @@ export default {
 			}
 			// A list that is not loaded yet leaves this to applyRouteOnceListsArrive().
 			if (applyRegisters() === false || applySchemas() === false) return
-			if (this.selectedRegisters.length > 0 && this.selectedSchemas.length > 0) {
+			if (
+				this.selectedRegisters.length > 0
+				&& this.selectedSchemas.length > 0
+			) {
 				this.performSearchWithFacets()
 			} else {
 				objectStore.clearSearchCollection()
@@ -1253,7 +1293,8 @@ export default {
 		applyRouteOnceListsArrive() {
 			if (this.$route.path !== '/tables') return
 			if (this.$route.query.register === undefined) return
-			if (this.selectedRegisters.length > 0 && this.selectedSchemas.length > 0) return
+			if (this.selectedRegisters.length > 0 && this.selectedSchemas.length > 0)
+				return
 			this.applyQueryParamsFromRoute()
 		},
 
@@ -1350,16 +1391,23 @@ export default {
 			} else {
 				registerStore.setRegisterItem(null)
 			}
+			let facets = []
 			if (schemaId) {
 				const schema = schemaStore.schemaList.find((s) => s.id === schemaId)
 				if (schema) schemaStore.setSchemaItem(schema)
+				facets = facetableNames(schema)
 			} else {
 				schemaStore.setSchemaItem(null)
 			}
 			// The columns are the user's choice FOR THIS SCHEMA: switching to
 			// another schema shows the columns picked there, or its defaults.
-			if (String(schemaId ?? '') !== String(objectStore.searchParams?.schema ?? '')) {
-				objectStore.setSearchVisibleColumns(rememberedSearchColumns(schemaId))
+			if (
+				String(schemaId ?? '')
+				!== String(objectStore.searchParams?.schema ?? '')
+			) {
+				objectStore.setSearchVisibleColumns(
+					rememberedSearchColumns(schemaId),
+				)
 			}
 			objectStore.setSearchParams({
 				register: registerId,
@@ -1370,6 +1418,9 @@ export default {
 				// The reader's update right per row, which decides where the
 				// records list offers an in-place editor (REQ-RFCE-002).
 				_extend: ['@self.can'],
+				// The Filters section asks one question per facetable property and
+				// draws its options from the facets of this same list request.
+				...(facets.length > 0 ? { _facets: facets.join(',') } : {}),
 			})
 			objectStore.refetchSearchCollection()
 		},
@@ -1766,6 +1817,22 @@ export default {
 		},
 
 		/**
+		 * Apply the default view once per mount, as soon as the view list holds
+		 * it, then let the route's own query win over it.
+		 *
+		 * @spec openspec/specs/saved-search-views/spec.md#the-default-view-is-applied-on-mount
+		 * @return {void}
+		 */
+		applyDefaultView() {
+			if (this.defaultViewApplied) return
+			const defaultView = viewsStore.getDefaultView
+			if (!defaultView) return
+			this.defaultViewApplied = true
+			this.applyViewConfiguration(defaultView)
+			this.applyQueryParamsFromRoute()
+		},
+
+		/**
 		 * Apply a saved view's stored query config to the live search state and re-run search.
 		 *
 		 * @spec openspec/specs/saved-search-views/spec.md
@@ -1869,14 +1936,14 @@ export default {
 				this.showSaveForm = false
 
 				// Show success message
-				OC.Notification.showTemporary(
-					this.t('openregister', 'View saved successfully!'),
-				)
+				showSuccess(this.t('openregister', 'View saved successfully!'))
 			} catch (error) {
 				console.error('Error saving view:', error)
 				// A refused presentation stays in the form, under the field it names.
-				this.viewPresentationErrors = presentationErrorsFrom(saveFailureMessage(error))
-				OC.Notification.showTemporary(
+				this.viewPresentationErrors = presentationErrorsFrom(
+					saveFailureMessage(error),
+				)
+				showError(
 					this.t('openregister', 'Failed to save view: {error}', {
 						error: error.message,
 					}),
@@ -1953,12 +2020,10 @@ export default {
 				viewsStore.activeView = updatedView
 				this.activeViewName = viewsStore.activeView.name
 
-				OC.Notification.showTemporary(
-					this.t('openregister', 'View updated successfully!'),
-				)
+				showSuccess(this.t('openregister', 'View updated successfully!'))
 			} catch (error) {
 				console.error('Error updating view:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to update view: {error}', {
 						error: error.message,
 					}),
@@ -2012,7 +2077,7 @@ export default {
 				this.activeTab = 'search-tab'
 			} catch (error) {
 				console.error('Error loading view:', error)
-				OC.Notification.showTemporary(
+				showError(
 					this.t('openregister', 'Failed to load view: {error}', {
 						error: error.message,
 					}),
@@ -2075,7 +2140,7 @@ export default {
 				// eslint-disable-next-line @nextcloud/no-deprecations
 				const currentUser = OC.getCurrentUser()?.uid
 				if (!currentUser) {
-					OC.Notification.showTemporary(
+					showError(
 						this.t(
 							'openregister',
 							'You must be logged in to favorite views',
@@ -2116,16 +2181,14 @@ export default {
 				// Refresh views list to get updated favoredBy
 				await viewsStore.fetchViews()
 
-				OC.Notification.showTemporary(
+				showSuccess(
 					!isFavorited
 						? this.t('openregister', 'Added to favorites')
 						: this.t('openregister', 'Removed from favorites'),
 				)
 			} catch (error) {
 				console.error('Error toggling favorite:', error)
-				OC.Notification.showTemporary(
-					this.t('openregister', 'Failed to update favorite status'),
-				)
+				showError(this.t('openregister', 'Failed to update favorite status'))
 			}
 		},
 

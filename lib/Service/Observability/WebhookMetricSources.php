@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Observability;
 /**
  * Bundles the webhook retry queue gauge and the delivery latency histogram for the joining provider.
  *
- * @spec openspec/changes/production-observability
+ * @spec openspec/specs/production-observability/spec.md
  */
 final class WebhookMetricSources {
 
@@ -35,7 +35,7 @@ final class WebhookMetricSources {
 	 * @param WebhookRetryMetricsProvider    $retries   The webhook retry queue gauge.
 	 * @param WebhookDurationMetricsProvider $durations The webhook delivery latency histogram.
 	 *
-	 * @spec openspec/changes/production-observability
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function __construct(
 		public readonly WebhookRetryMetricsProvider $retries,

@@ -79,6 +79,7 @@ class Version1Date20260614000000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

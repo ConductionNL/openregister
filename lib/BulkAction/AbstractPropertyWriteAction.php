@@ -102,30 +102,59 @@ abstract class AbstractPropertyWriteAction implements ReversibleBulkActionInterf
 			return BulkActionResult::applied();
 		}
 
+		return $this->write(step: $step, patch: $patch);
+	}//end apply()
+
+	/**
+	 * Write the patch on the step's object.
+	 *
+	 * @param BulkStep             $step  The member and the actor.
+	 * @param array<string, mixed> $patch The merge patch.
+	 *
+	 * @return BulkActionResult Applied, or failed with the write's error.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named constructors are its only constructor.
+	 */
+	private function write(BulkStep $step, array $patch): BulkActionResult {
+		$object = $step->object;
 		try {
 			$this->objectService->patchObject(
 				patch: new ObjectPatch(
-					objectId: (string)$step->object->getUuid(),
+					objectId: (string)$object->getUuid(),
 					data: $patch,
-					target: new ObjectFindTarget(register: $step->object->getRegister(), schema: $step->object->getSchema()),
+					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
 					currentUser: $step->actor
 				)
 			);
 		} catch (\Throwable $exception) {
-			$this->logger->warning(
-				message: '[BulkAction] Write failed for object',
-				context: [
-					'action' => $this->getId(),
-					'object' => $step->object->getUuid(),
-					'error' => $exception->getMessage(),
-				]
-			);
-
-			return BulkActionResult::failed(message: $exception->getMessage());
-		}//end try
+			return $this->writeFailed(object: $object, exception: $exception);
+		}
 
 		return BulkActionResult::applied();
-	}//end apply()
+	}//end write()
+
+	/**
+	 * Log a failed write and turn it into a failed outcome.
+	 *
+	 * @param ObjectEntity $object    The object the write was for.
+	 * @param \Throwable   $exception Why the write failed.
+	 *
+	 * @return BulkActionResult The failed outcome, carrying the error message.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named constructors are its only constructor.
+	 */
+	private function writeFailed(ObjectEntity $object, \Throwable $exception): BulkActionResult {
+		$this->logger->warning(
+			message: '[BulkAction] Write failed for object',
+			context: [
+				'action' => $this->getId(),
+				'object' => $object->getUuid(),
+				'error' => $exception->getMessage(),
+			]
+		);
+
+		return BulkActionResult::failed(message: $exception->getMessage());
+	}//end writeFailed()
 
 	/**
 	 * How long after the job runs a reversal is still accepted, in seconds.
@@ -134,6 +163,7 @@ abstract class AbstractPropertyWriteAction implements ReversibleBulkActionInterf
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getReversalWindow(): int {
 		return self::REVERSAL_WINDOW;
 	}//end getReversalWindow()
@@ -152,6 +182,7 @@ abstract class AbstractPropertyWriteAction implements ReversibleBulkActionInterf
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function reversalPlanFor(ObjectEntity $object, array $parameters): array {
 		$patch = $this->patchFor(parameters: $parameters);
 		$current = $object->getObject();

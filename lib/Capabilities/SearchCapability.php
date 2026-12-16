@@ -57,6 +57,7 @@ class SearchCapability implements ICapability {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function getCapabilities(): array {
 		return ['openregister' => ['search' => ['stemming' => $this->textSearch->stemming()]]];
 	}//end getCapabilities()

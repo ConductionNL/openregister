@@ -398,4 +398,25 @@ class DecisionTableEvaluatorTest extends TestCase {
 
 	}//end testAnUnrecognisedTypeStillFallsBackToString()
 
+	/**
+	 * A rule without an id is reported by its place in the table, also when an earlier rule did not match.
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutAnIdIsReportedByItsPlaceInTheTable(): void {
+		$rules = [
+			['inputEntries' => ['"licht"'], 'outputEntries' => ['brief']],
+			['inputEntries' => ['"ernstig"'], 'outputEntries' => ['bestuursdwang']],
+			['inputEntries' => ['-'], 'outputEntries' => ['waarschuwing']],
+		];
+
+		$first = $this->evaluator()->evaluate($this->table('FIRST', $rules), ['severity' => 'ernstig']);
+		$this->assertSame('bestuursdwang', $first['outputs']['intervention']);
+		$this->assertSame(['1'], $first['matchedRuleIds']);
+
+		$collect = $this->evaluator()->evaluate($this->table('COLLECT', $rules), ['severity' => 'ernstig']);
+		$this->assertSame(['1', '2'], $collect['matchedRuleIds']);
+
+	}//end testARuleWithoutAnIdIsReportedByItsPlaceInTheTable()
+
 }//end class

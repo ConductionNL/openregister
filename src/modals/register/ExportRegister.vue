@@ -39,7 +39,9 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="t('openregister', 'Cancel')" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				@click="closeModal" />
 			<BusyButton
 				:busy="loading"
 				:disabled="loading"
@@ -56,10 +58,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcNoteCard, NcSelect } from '@nextcloud/vue'
 import Export from 'vue-material-design-icons/Export.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
@@ -99,6 +98,7 @@ const EXPORT_FORMATS = [
 	{ label: 'TSV', value: 'tsv', extension: 'tsv' },
 	{ label: 'JSON', value: 'json', extension: 'json' },
 	{ label: 'XML', value: 'xml', extension: 'xml' },
+	{ label: 'PDF', value: 'pdf', extension: 'pdf' },
 ]
 
 /**
@@ -110,7 +110,9 @@ const EXPORT_FORMATS = [
  * @spec openspec/changes/archive/2026-11-30-export-open-formats-and-public-download/tasks.md#3.1
  */
 export function exportExtension(format) {
-	return (EXPORT_FORMATS.find((entry) => entry.value === format) || EXPORT_FORMATS[0]).extension
+	return (
+		EXPORT_FORMATS.find((entry) => entry.value === format) || EXPORT_FORMATS[0]
+	).extension
 }
 
 /**
@@ -137,18 +139,41 @@ function requestExport(slugs, format) {
 }
 
 /**
- * Why the export failed: the server's error, the error's message, or a
- * generic one.
+ * Why the export failed: the server's message or error, the error's message,
+ * or a generic one. The export is requested as a blob, so a refusal's JSON
+ * body arrives as a Blob and is read first; without that the dialog said
+ * "Request failed with status code 501" instead of naming the missing
+ * office server (export-pdf-format).
  *
  * @param {Error} error What went wrong
- * @return {string} The message
+ * @return {Promise<string>} The message
  */
-function exportFailureMessage(error) {
+async function exportFailureMessage(error) {
+	const data = await failureBody(error.response?.data)
 	return (
-		error.response?.data?.error
+		data?.message
+		|| data?.error
 		|| error.message
 		|| t('openregister', 'Failed to export objects')
 	)
+}
+
+/**
+ * A failed response's body as an object: a Blob body is read as JSON (null
+ * when it is not JSON), any other body is returned as it is.
+ *
+ * @param {object|Blob|undefined} data The response body
+ * @return {Promise<object|null|undefined>} The body
+ */
+async function failureBody(data) {
+	if (!data || typeof data.text !== 'function') {
+		return data
+	}
+	try {
+		return JSON.parse(await data.text())
+	} catch {
+		return null
+	}
 }
 
 export default {
@@ -168,7 +193,10 @@ export default {
 			loading: false,
 			error: null,
 			exportFormat: 'excel',
-			exportFormats: EXPORT_FORMATS.map(({ label, value }) => ({ label, value })),
+			exportFormats: EXPORT_FORMATS.map(({ label, value }) => ({
+				label,
+				value,
+			})),
 		}
 	},
 
@@ -178,7 +206,7 @@ export default {
 		 */
 		registerTitle() {
 			const item = registerStore.registerItem
-			return item?.title || 'Unknown'
+			return item?.title || t('openregister', 'Unknown')
 		},
 
 		/**
@@ -186,7 +214,7 @@ export default {
 		 */
 		schemaTitle() {
 			const item = schemaStore.schemaItem
-			return item?.title || 'Unknown'
+			return item?.title || t('openregister', 'Unknown')
 		},
 	},
 
@@ -216,7 +244,7 @@ export default {
 			try {
 				await this.downloadExport()
 			} catch (error) {
-				this.error = exportFailureMessage(error)
+				this.error = await exportFailureMessage(error)
 			} finally {
 				this.loading = false
 			}

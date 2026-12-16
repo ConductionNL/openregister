@@ -26,8 +26,19 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(BagAddressLookup::class)]
 #[UsesClass(RegisterSchemaSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Bag\BagAddressRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class BagAddressLookupTest extends TestCase {
 
 	/**
@@ -158,5 +169,35 @@ final class BagAddressLookupTest extends TestCase {
 		}
 
 		$this->assertSame([], $this->searches);
+	}
+
+	public function testAStoredObjectRowAndASerialisableRowAreReadAndAnythingElseIsSkipped(): void {
+		$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$entity->setObject(self::address('0599200000000001'));
+		$serialisable = new class (self::address('0599200000000002', ['huisletter' => 'A'])) implements \JsonSerializable {
+			public function __construct(private readonly array $data) {
+			}
+
+			public function jsonSerialize(): array {
+				return $this->data;
+			}
+		};
+
+		$answer = $this->lookup([$entity, $serialisable, 'not a row', 42])->find('2611AB', '12');
+
+		$this->assertSame(2, $answer['total']);
+		$this->assertSame(['0599200000000001', '0599200000000002'], array_column($answer['results'], 'nummeraanduiding'));
+	}
+
+	public function testTheAddressableObjectIsReadFromANestedReferenceAndAnEmptyOneIsNone(): void {
+		$rows = [
+			self::address('0599200000000001', ['adresseerbaarObject' => ['identificatie' => '0599010000000001']]),
+			self::address('0599200000000002', ['huisletter' => 'A', 'verblijfsobject' => ['id' => '0599010000000002']]),
+			self::address('0599200000000003', ['huisletter' => 'B', 'adresseerbaarObject' => '']),
+		];
+
+		$answer = $this->lookup($rows)->find('2611AB', '12');
+
+		$this->assertSame(['0599010000000001', '0599010000000002', null], array_column($answer['results'], 'verblijfsobject'));
 	}
 }

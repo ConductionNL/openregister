@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
 use OCP\IDateTimeFormatter;
@@ -43,6 +43,7 @@ use OCP\Search\IFilteringProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
 use OCP\Search\SearchResultEntry;
+use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -64,26 +65,49 @@ class FlowTasksProvider implements IFilteringProvider {
 	public const PAGE_LIMIT = 10;
 
 	/**
+	 * The inbox query, resolved on the first search.
+	 *
+	 * @var TaskInboxServiceInterface|null
+	 */
+	private ?TaskInboxServiceInterface $inbox = null;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TaskInboxServiceInterface $inbox         The inbox query.
+	 * The inbox comes from the container on the first search, not here:
+	 * Nextcloud's SearchComposer constructs every search provider registered
+	 * before the one a request asks for, so every unified-search request for a
+	 * later provider built the inbox and its object service (~10 ms).
+	 *
+	 * @param ContainerInterface        $container     Resolves the inbox query.
 	 * @param IGroupManager             $groupManager  The searcher's groups.
 	 * @param IL10N                     $l10n          Translations.
 	 * @param IURLGenerator             $urlGenerator  The task page link and icon.
 	 * @param IDateTimeFormatter        $dateFormatter The due date in the user's format.
-	 * @param DeepLinkRegistryServiceInterface|null $deepLinks  The subject app's own task route, when it registered one (design D-3).
+	 * @param AppDeepLinksInterface|null $deepLinks     The subject app's own task route, when it registered one (design D-3).
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function __construct(
-		private readonly TaskInboxServiceInterface $inbox,
+		private readonly ContainerInterface $container,
 		private readonly IGroupManager $groupManager,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IDateTimeFormatter $dateFormatter,
-		private readonly ?DeepLinkRegistryServiceInterface $deepLinks = null,
+		private readonly ?AppDeepLinksInterface $deepLinks = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The inbox query.
+	 *
+	 * @return TaskInboxServiceInterface The inbox.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
+	 */
+	private function inbox(): TaskInboxServiceInterface {
+		return $this->inbox ??= $this->container->get(TaskInboxServiceInterface::class);
+	}//end inbox()
 
 	/**
 	 * The provider id.
@@ -94,6 +118,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister_flow_tasks';
 	}//end getId()
@@ -107,6 +132,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Tasks');
 	}//end getName()
@@ -125,6 +151,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
 		return 11;
@@ -139,6 +166,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getSupportedFilters(): array {
 		return ['term'];
 	}//end getSupportedFilters()
@@ -152,6 +180,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getAlternateIds(): array {
 		return [];
 	}//end getAlternateIds()
@@ -165,6 +194,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function getCustomFilters(): array {
 		return [];
 	}//end getCustomFilters()
@@ -183,6 +213,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$term = trim($query->getTerm());
 		if ($term === '') {
@@ -196,7 +227,7 @@ class FlowTasksProvider implements IFilteringProvider {
 		}
 
 		$limit = max(1, min($query->getLimit(), self::PAGE_LIMIT));
-		$page  = $this->inbox->inbox(criteria: $this->criteria(user: $user, term: $term), page: new TaskInboxPage(limit: $limit, offset: $offset));
+		$page  = $this->inbox()->inbox(criteria: $this->criteria(user: $user, term: $term), page: new TaskInboxPage(limit: $limit, offset: $offset));
 
 		$entries = array_map(fn (array $row): SearchResultEntry => $this->entry(row: $row), $page['results']);
 		if (($offset + count($entries)) < $page['total']) {

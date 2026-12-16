@@ -24,8 +24,11 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Flow\FlowItemOptions;
+use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCP\IUser;
+use Throwable;
 
 /**
  * The operation, the acting owner, the register and schema, the match pairs,
@@ -36,6 +39,13 @@ use OCP\IUser;
  */
 final class ObjectWritePlan
 {
+
+	/**
+	 * How many failed items the step report lists by name; the count covers all.
+	 *
+	 * @var integer
+	 */
+	private const REPORTED_FAILURES = 50;
 
 	/**
 	 * The resolved operation.
@@ -120,6 +130,20 @@ final class ObjectWritePlan
 	 * @var array
 	 */
 	public array $context = [];
+
+	/**
+	 * Whether the step's `onError` is `continue`, so one failing item does not fail the step.
+	 *
+	 * @var boolean
+	 */
+	public bool $continueOnError = false;
+
+	/**
+	 * Items not written under `onError: continue`: their index and the reason.
+	 *
+	 * @var array<int, array{item: int, reason: string}>
+	 */
+	public array $failed = [];
 
 	/**
 	 * Constructor.
@@ -262,12 +286,47 @@ final class ObjectWritePlan
 	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function itemCounts(): array {
-		return [
+		$counts = [
 			'created' => ['count' => $this->counts['created']],
 			'updated' => ['count' => $this->counts['updated']],
 			'deleted' => ['count' => $this->counts['deleted']],
 		];
+		if ($this->failed !== []) {
+			$counts['failed'] = ['count' => count($this->failed), 'items' => array_slice($this->failed, 0, self::REPORTED_FAILURES)];
+		}
+
+		return $counts;
 	}//end itemCounts()
+
+	/**
+	 * The output item of an item that could not be written, carrying why.
+	 *
+	 * Only under the step's `onError: continue`: one object that cannot be
+	 * written then no longer fails the step, and with it the whole page. The
+	 * item carries the reason under {@see ObjectWriteNode::ITEM_ERROR_KEY}, is
+	 * not written, and is listed under `failed` in the step report.
+	 *
+	 * @param ObjectWriteItem $item      The item.
+	 * @param Throwable       $exception Why it was not written.
+	 *
+	 * @return array The output item, without a written object.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	public function failedItem(ObjectWriteItem $item, Throwable $exception): array {
+		$this->failed[] = ['item' => $item->index, 'reason' => $exception->getMessage()];
+
+		$json = $item->json;
+		$json[ObjectWriteNode::ITEM_ERROR_KEY] = [
+			'node' => 'openregister.object-write',
+			'kind' => 'object-write',
+			'message' => $exception->getMessage(),
+		];
+
+		return FlowItems::item(json: $json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index));
+	}//end failedItem()
 
 	/**
 	 * Write this hop's write tally onto the run log, via the context's report handle.

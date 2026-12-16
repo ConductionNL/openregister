@@ -24,27 +24,45 @@ const sass = require('sass')
  */
 function compiledRules(file) {
 	const source = fs.readFileSync(path.join(__dirname, file), 'utf8')
-	const scss = source.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1]
+	const scss = source
+		.match(/<style[^>]*>([\s\S]*?)<\/style>/)[1]
 		.replace(/@use '\.\.\/\.\.\//g, "@use '")
 		.replace(/@use '\.\//g, "@use 'views/flows/")
-	const { css } = sass.compileString(scss, { loadPaths: [path.join(__dirname, '../..')] })
+	const { css } = sass.compileString(scss, {
+		loadPaths: [path.join(__dirname, '../..')],
+	})
 	const rules = {}
 	for (const [, selectors, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-		for (const selector of selectors.split(',').map((one) => one.trim().replace(/\s+/g, ' '))) {
+		for (const selector of selectors
+			.split(',')
+			.map((one) => one.trim().replace(/\s+/g, ' '))) {
 			rules[selector] = rules[selector] || {}
 			for (const declaration of body.split(';')) {
 				const at = declaration.indexOf(':')
 				if (at > 0) {
-					rules[selector][declaration.slice(0, at).trim()] = declaration.slice(at + 1).trim().replace(/\s+/g, ' ')
+					rules[selector][declaration.slice(0, at).trim()] = declaration
+						.slice(at + 1)
+						.trim()
+						.replace(/\s+/g, ' ')
 				}
 			}
 		}
 	}
-	return Object.fromEntries(Object.keys(rules).sort().map((selector) => [selector, Object.fromEntries(Object.entries(rules[selector]).sort())]))
+	return Object.fromEntries(
+		Object.keys(rules)
+			.sort()
+			.map((selector) => [
+				selector,
+				Object.fromEntries(Object.entries(rules[selector]).sort()),
+			]),
+	)
 }
 
 describe('flow page styles', () => {
-	it.each(['FlowOverview.vue', 'FlowRunDetail.vue'])('%s compiles to the same rules', (file) => {
-		expect(compiledRules(file)).toMatchSnapshot()
-	})
+	it.each(['FlowOverview.vue', 'FlowRunDetail.vue'])(
+		'%s compiles to the same rules',
+		(file) => {
+			expect(compiledRules(file)).toMatchSnapshot()
+		},
+	)
 })

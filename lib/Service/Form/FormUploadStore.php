@@ -125,6 +125,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
+	#[\Override]
 	public function issue(string $formId, string $property, array $rule, array $file): array {
 		return $this->issueFor(target: new FormUploadTarget(formId: $formId, property: $property, rule: $rule), file: $file);
 	}//end issue()
@@ -316,6 +317,7 @@ class FormUploadStore implements FormUploadStoreInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
+	#[\Override]
 	public function purge(): int {
 		$folder = $this->folder(create: false);
 		if ($folder === null) {

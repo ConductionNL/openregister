@@ -243,6 +243,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function clearSchemaCache(int $schemaId): void {
 		// Clear from in-memory cache.
 		foreach (array_keys(self::$memoryCache) as $key) {
@@ -374,6 +375,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function invalidate(int $schemaId): void {
 		// Delegate to the canonical invalidator used by every controller path.
 		$this->invalidateForSchemaChange(schemaId: $schemaId, operation: 'mutate');
@@ -402,6 +404,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function invalidateForSchemaChange(int $schemaId, string $operation = 'update'): void {
 		$startTime      = microtime(true);
 		$deletedEntries = $this->deleteRowsForInvalidation(schemaId: $schemaId);
@@ -485,6 +488,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function clearAllCaches(): void {
 		$startTime = microtime(true);
 
@@ -543,6 +547,7 @@ class SchemaCacheHandler implements SchemaCacheHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getCacheStatistics(): array {
 		$startTime = microtime(true);
 		$result    = $this->countRows();

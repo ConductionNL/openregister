@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\ObjectReadState\ReadStateScope
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ReadStateScopeTest extends TestCase {
 

@@ -26,6 +26,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicDecimalWidener
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MagicDecimalWidenerDefaultSizesTest extends TestCase {
 

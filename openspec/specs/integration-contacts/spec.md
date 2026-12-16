@@ -81,6 +81,7 @@ Clicking a contact SHALL open a flyout listing all OR objects (across all schema
 
 - **WHEN** `ContactsProvider::requiresPermission()` is called
 - **THEN** the system MUST return `null` so access inherits from object RBAC and Contacts address book permissions
+- @e2e exclude a provider method's return value with no screen of its own; asserted by LeafProvidersMetadataTest::testContactsProviderMetadata
 
 ### Requirement: The contacts leaf offers a detail surface with a cases panel
 
@@ -101,7 +102,6 @@ one. The list SHALL contain only objects the current user may read.
 - **GIVEN** a contact linked to an object in a register the user has no read scope on
 - **WHEN** the user opens the contact's detail surface
 - **THEN** that object is absent and the panel does not reveal its count
-- @e2e exclude {RBAC filtering is asserted in unit tests on the provider}
 
 ### Requirement: The contacts leaf offers a name search
 

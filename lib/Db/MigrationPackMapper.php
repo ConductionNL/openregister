@@ -59,6 +59,7 @@ class MigrationPackMapper extends QBMapper implements MigrationPackMapperInterfa
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): MigrationPack {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'id', value: $id)));
 	}//end find()
@@ -76,6 +77,7 @@ class MigrationPackMapper extends QBMapper implements MigrationPackMapperInterfa
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function findByPackSlug(string $packSlug): MigrationPack {
 		return $this->findEntity(query: $this->selectWhere(column: new LinkColumn(name: 'pack_slug', value: $packSlug)));
 	}//end findByPackSlug()
@@ -87,6 +89,7 @@ class MigrationPackMapper extends QBMapper implements MigrationPackMapperInterfa
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function findAll(): array {
 		return $this->findEntities(query: $this->selectAllById());
 	}//end findAll()

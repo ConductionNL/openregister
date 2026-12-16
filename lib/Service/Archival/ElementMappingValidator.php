@@ -92,6 +92,7 @@ class ElementMappingValidator implements ElementMappingValidatorInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function validate(array $mapping, array $properties): array {
 		if ($mapping === []) {
 			$message = 'The MDTO mapping is declared but empty. Remove the key, or map the elements MDTO demands.';

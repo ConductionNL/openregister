@@ -48,24 +48,11 @@ use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 final class PermissionMatrixExporter {
 
 	/**
-	 * The columns of a row, in order.
+	 * The columns of a row, in order ({@see PermissionMatrixCsv::COLUMNS}).
 	 *
 	 * @var array<int, string>
 	 */
-	public const COLUMNS = [
-		'subjectType',
-		'subject',
-		'groups',
-		'register',
-		'schema',
-		'object',
-		'action',
-		'granted',
-		'rule',
-		'level',
-		'role',
-		'conditional',
-	];
+	public const COLUMNS = PermissionMatrixCsv::COLUMNS;
 
 	public const RULE_ADMINISTRATOR = 'administrator';
 
@@ -134,68 +121,71 @@ final class PermissionMatrixExporter {
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function rows(PermissionMatrixRequest $request): Generator {
-		$verbs = $this->catalogue->verbs();
 		foreach ($request->registers as $register) {
-			foreach ($this->schemasOf(register: $register, schemas: $request->schemas) as $schema) {
-				$rules = $this->decidingRules(register: $register, schema: $schema);
-				foreach ($request->subjects as $subject) {
-					foreach ($verbs as $verb) {
-						yield $this->row(
-							subject: $subject,
-							place: ['register' => (string)$register->getSlug(), 'schema' => (string)$schema->getSlug(), 'object' => ''],
-							verb: $verb,
-							decision: $this->decide(rules: $rules, subject: $subject, verb: $verb, enforcing: $request->denyEnforcing)
-						);
-					}
-				}
+			foreach ($this->registerRows(request: $request, register: $register) as $row) {
+				yield $row;
 			}
 		}
 
-		foreach (($request->objectGrants ?? []) as $grant) {
-			yield $this->objectGrantRow(grant: $grant);
+		foreach ($this->objectGrantRows(request: $request) as $row) {
+			yield $row;
 		}
 	}//end rows()
 
 	/**
+	 * The rows of one register: schema by schema, subject by subject, verb by verb.
+	 *
+	 * @param PermissionMatrixRequest $request  What the export covers.
+	 * @param Register                $register The register.
+	 *
+	 * @return Generator<int, array<string, string>> The rows, keyed by column.
+	 */
+	private function registerRows(PermissionMatrixRequest $request, Register $register): Generator {
+		$verbs = $this->catalogue->verbs();
+		foreach ($this->schemasOf(register: $register, schemas: $request->schemas) as $schema) {
+			$rules = $this->decidingRules(register: $register, schema: $schema);
+			$place = ['register' => (string)$register->getSlug(), 'schema' => (string)$schema->getSlug(), 'object' => ''];
+			foreach ($request->subjects as $subject) {
+				foreach ($verbs as $verb) {
+					yield $this->row(
+						subject: $subject,
+						place: $place,
+						verb: $verb,
+						decision: $this->decide(rules: $rules, subject: $subject, verb: $verb, enforcing: $request->denyEnforcing)
+					);
+				}
+			}
+		}
+	}//end registerRows()
+
+	/**
+	 * The rows of the object-level grants the request lists, after the schema rows.
+	 *
+	 * @param PermissionMatrixRequest $request What the export covers.
+	 *
+	 * @return Generator<int, array<string, string>> The rows, keyed by column; none when no grants are listed.
+	 */
+	private function objectGrantRows(PermissionMatrixRequest $request): Generator {
+		foreach (($request->objectGrants ?? []) as $grant) {
+			yield $this->objectGrantRow(grant: $grant);
+		}
+	}//end objectGrantRows()
+
+	/**
 	 * One row as a CSV line, newline included.
+	 *
+	 * Delegates to {@see PermissionMatrixCsv::line()}.
 	 *
 	 * @param array<string, string> $row The row, keyed by column.
 	 *
 	 * @return string The line.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public static function csvLine(array $row): string {
-		$cells = [];
-		foreach (self::COLUMNS as $column) {
-			$cells[] = self::csvCell(value: (string)($row[$column] ?? ''));
-		}
-
-		return implode(',', $cells)."\n";
+		return PermissionMatrixCsv::line(row: $row);
 	}//end csvLine()
-
-	/**
-	 * One CSV cell, quoted when it holds a separator, a quote or a line break.
-	 *
-	 * A cell starting with a formula character (or a tab or carriage return,
-	 * which some spreadsheets skip before reading one) is prefixed with a quote, so a
-	 * spreadsheet opening the matrix shows the name rather than running it.
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string The cell.
-	 */
-	private static function csvCell(string $value): string {
-		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
-			$value = "'".$value;
-		}
-
-		if (strpbrk($value, ",\"\r\n") === false) {
-			return $value;
-		}
-
-		return '"'.str_replace('"', '""', $value).'"';
-	}//end csvCell()
 
 	/**
 	 * The schemas the register holds, in the order given.
@@ -206,7 +196,7 @@ final class PermissionMatrixExporter {
 	 * @return array<int, Schema> The schemas of this register.
 	 */
 	private function schemasOf(Register $register, array $schemas): array {
-		$ids = ($register->getSchemas() ?? []);
+		$ids = $register->getSchemas();
 
 		return array_values(
 			array_filter(
@@ -293,9 +283,6 @@ final class PermissionMatrixExporter {
 	 */
 	private function roleDefinitionsOf(Register $register): mixed {
 		$configuration = $register->getConfiguration();
-		if (is_array($configuration) === false) {
-			return null;
-		}
 
 		return ($configuration['roles'] ?? null);
 	}//end roleDefinitionsOf()
@@ -319,24 +306,50 @@ final class PermissionMatrixExporter {
 			return $this->decision(granted: true, rule: self::RULE_DEFAULT);
 		}
 
+		return $this->ruleDecision(rules: $rules, subject: $subject, verb: $verb, enforcing: $enforcing);
+	}//end decide()
+
+	/**
+	 * The decision a deciding block writes: a deny on the verb wins over a grant
+	 * (staged while deny enforcement is off), else the grant, else none.
+	 *
+	 * @param array                   $rules     The deciding block's grants and denies.
+	 * @param PermissionMatrixSubject $subject   The subject.
+	 * @param string                  $verb      The verb.
+	 * @param bool                    $enforcing Whether a deny bites now.
+	 *
+	 * @return array{granted: bool, rule: string, level: string, role: string, conditional: bool} The decision.
+	 */
+	private function ruleDecision(array $rules, PermissionMatrixSubject $subject, string $verb, bool $enforcing): array {
 		$principals = $subject->principals();
 		$grant = $this->firstFor(rules: $rules['grants'], principals: $principals, verb: $verb);
 		$deny = $this->firstFor(rules: $rules['denied'], principals: $principals, verb: $verb);
 
-		if ($deny !== null && $enforcing === true) {
+		if ($deny === null) {
+			return $this->grantDecision(grant: $grant);
+		}
+
+		if ($enforcing === true) {
 			return $this->decision(granted: false, rule: self::RULE_DENY, from: $deny);
 		}
 
-		if ($deny !== null) {
-			return $this->decision(granted: ($grant !== null), rule: self::RULE_DENY_STAGED, from: $deny);
+		return $this->decision(granted: ($grant !== null), rule: self::RULE_DENY_STAGED, from: $deny);
+	}//end ruleDecision()
+
+	/**
+	 * The decision when no deny applies: the grant and the rule it came through, or none.
+	 *
+	 * @param array<string, mixed>|null $grant The first grant on the verb for the subject, or null.
+	 *
+	 * @return array{granted: bool, rule: string, level: string, role: string, conditional: bool} The decision.
+	 */
+	private function grantDecision(?array $grant): array {
+		if ($grant === null) {
+			return $this->decision(granted: false, rule: self::RULE_NONE);
 		}
 
-		if ($grant !== null) {
-			return $this->decision(granted: true, rule: $this->grantRule(grant: $grant), from: $grant);
-		}
-
-		return $this->decision(granted: false, rule: self::RULE_NONE);
-	}//end decide()
+		return $this->decision(granted: true, rule: $this->grantRule(grant: $grant), from: $grant);
+	}//end grantDecision()
 
 	/**
 	 * The label of the rule a grant came through.

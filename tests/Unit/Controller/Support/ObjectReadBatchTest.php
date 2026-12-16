@@ -26,7 +26,6 @@ use OCP\AppFramework\Middleware;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\Security\RateLimiting\ILimiter;
-use OCP\Security\RateLimiting\IRateLimitExceededException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -55,6 +54,8 @@ final class ObjectReadBatchTest extends TestCase {
 	private ?Exception $throw = null;
 
 	private ?Response $response = null;
+
+	private ?\Error $error = null;
 
 	private string $portalHeader = '';
 
@@ -108,6 +109,9 @@ final class ObjectReadBatchTest extends TestCase {
 					$this->answered[] = [$register, $schema, $controller->readParams()];
 					if ($this->throw !== null) {
 						throw $this->throw;
+					}
+					if ($this->error !== null) {
+						throw $this->error;
 					}
 					return $this->response ?? new JSONResponse(['results' => [$register . '/' . $schema], 'query' => $this->answered[array_key_last($this->answered)][2]]);
 				}
@@ -297,27 +301,64 @@ final class ObjectReadBatchTest extends TestCase {
 		$this->assertSame(['X-OR-Cache' => 'hit', 'Link' => '<next>; rel="next"', 'API-Version' => '1'], array_diff_key($results[0]['headers'], ['Content-Type' => 1]));
 	}
 
-	public function testEachReadCountsAgainstTheGetsRateLimit(): void {
-		$user    = $this->createMock(IUser::class);
-		$limit   = ObjectReadRateLimit::indexUserRateLimit();
-		$limiter = $this->createMock(ILimiter::class);
-		$limiter->expects($this->exactly(2))->method('registerUserRequest')
-			->with('OCA\\OpenRegister\\Controller\\ObjectsController::index', $limit->getLimit(), $limit->getPeriod(), $user);
+	public function testReadsAreNotCountedWhileTheGetDeclaresNoRateLimit(): void {
+		$limiter = $this->createMock(originalClassName: ILimiter::class);
+		$limiter->expects($this->never())->method(constraint: 'registerUserRequest');
 
-		$this->batch(limiter: $limiter, user: $user)->respond(reads: [
+		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(originalClassName: IUser::class))->respond(reads: [
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=1'],
 			['register' => 'crm', 'schema' => 'lead', 'query' => 'a=2'],
-		]);
+		]));
+
+		$this->assertCount(expectedCount: 2, haystack: $results);
 	}
 
-	public function testAReadOverTheRateLimitAnswers429AndRunsNot(): void {
-		$limiter = $this->createMock(ILimiter::class);
-		$limiter->method('registerUserRequest')->willThrowException(new class extends Exception implements IRateLimitExceededException {
-		});
+	public function testAnErrorInTheReadIsALogged500WithoutItsMessage(): void {
+		$this->error = new \TypeError('secret argument type');
+		$logger      = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error');
 
-		$results = $this->results($this->batch(limiter: $limiter, user: $this->createMock(IUser::class))->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
+		$results = $this->results($this->batch(logger: $logger)->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
 
-		$this->assertSame(429, $results[0]['status']);
-		$this->assertSame([], $this->answered);
+		$this->assertSame(500, $results[0]['status']);
+		$this->assertStringNotContainsString('secret', (string)json_encode($results[0]['data']));
+		// An Error is not an exception a middleware answers: none is asked, the 500 is still shaped.
+		$this->assertSame([], array_values(array_filter($this->calls, static fn (string $call): bool => str_starts_with($call, 'exception:'))));
+		$this->assertContains('after:LanguageMiddleware:index', $this->calls);
+	}
+
+	public function testAMiddlewareFailingOnTheExceptionIsA500(): void {
+		$this->throw = new RuntimeException('encrypted field in filter');
+		$this->middlewares[ProblemDetailsMiddleware::class] = new class extends Middleware {
+			public function afterException($controller, $methodName, Exception $exception): Response {
+				throw new \Error('middleware broke');
+			}
+		};
+
+		$results = $this->results($this->batch()->respond(reads: [['register' => 'crm', 'schema' => 'lead']]));
+
+		$this->assertSame(500, $results[0]['status']);
+		$this->assertStringNotContainsString('broke', (string)json_encode($results[0]['data']));
+	}
+
+	public function testAMiddlewareFailingOnTheResponseIsA500ForThatReadOnly(): void {
+		$first = MiddlewareReplay::replayed()[0];
+		$this->middlewares[$first] = new class extends Middleware {
+			public function afterController($controller, $methodName, Response $response): Response {
+				if (str_contains((string)json_encode($response->getData()), 'deal') === true) {
+					throw new RuntimeException('cannot shape this one');
+				}
+
+				return $response;
+			}
+		};
+
+		$results = $this->results($this->batch()->respond(reads: [
+			['register' => 'crm', 'schema' => 'lead'],
+			['register' => 'crm', 'schema' => 'deal'],
+		]));
+
+		$this->assertSame(200, $results[0]['status']);
+		$this->assertSame(500, $results[1]['status']);
 	}
 }

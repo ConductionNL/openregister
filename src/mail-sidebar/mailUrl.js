@@ -16,12 +16,20 @@ const MAIL_URL_ROUTES = [
 	// boxId is a numeric mailbox id, or 'priority'/'starred' for a unified box.
 	[
 		/\/apps\/mail\/box\/(?:[^/]+\/)?(\w+)\/thread\/(\d+)/,
-		(match) => ({ accountId: null, mailboxId: numericId(match[1]), messageId: parseInt(match[2], 10) }),
+		(match) => ({
+			accountId: null,
+			mailboxId: numericId(match[1]),
+			messageId: parseInt(match[2], 10),
+		}),
 	],
 	// Path-based routing without thread: /apps/mail/box/{filter?}/{mailboxId}.
 	[
 		/\/apps\/mail\/box\/(?:[^/]+\/)?(\d+)\/?$/,
-		(match) => ({ accountId: null, mailboxId: parseInt(match[1], 10), messageId: null }),
+		(match) => ({
+			accountId: null,
+			mailboxId: parseInt(match[1], 10),
+			messageId: null,
+		}),
 	],
 	// Hash-based routing: #/accounts/{accountId}/folders/{folderName}/messages/{messageId}.
 	[
@@ -35,7 +43,11 @@ const MAIL_URL_ROUTES = [
 	// Hash-based folder-only: #/accounts/{accountId}/folders/...
 	[
 		/\/accounts\/(\d+)\/folders\//,
-		(match) => ({ accountId: parseInt(match[1], 10), mailboxId: null, messageId: null }),
+		(match) => ({
+			accountId: parseInt(match[1], 10),
+			mailboxId: null,
+			messageId: null,
+		}),
 	],
 ]
 

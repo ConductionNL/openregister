@@ -215,16 +215,7 @@ class FlowEngine {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-oversight/spec.md
 	 */
 	private function assertOversightAllows(FlowWalkHop|FlowStreamHop $hop): void {
-		if ($this->oversight === null) {
-			return;
-		}
-
-		$refusal = $this->oversight->firstRefusal(
-			context: array_merge(
-				$hop->pass->context,
-				['transition' => $hop->name(), 'nodeType' => $hop->stepType()]
-			)
-		);
+		$refusal = $this->oversightRefusal(hop: $hop);
 		if ($refusal === null) {
 			return;
 		}
@@ -235,6 +226,26 @@ class FlowEngine {
 			checkId: $refusal['checkId']
 		);
 	}//end assertOversightAllows()
+
+	/**
+	 * The first oversight check that refuses the hop, or null when none does or there is no oversight.
+	 *
+	 * @param FlowWalkHop|FlowStreamHop $hop The hop about to run.
+	 *
+	 * @return array{reason: string, checkId: string}|null
+	 */
+	private function oversightRefusal(FlowWalkHop|FlowStreamHop $hop): ?array {
+		if ($this->oversight === null) {
+			return null;
+		}
+
+		return $this->oversight->firstRefusal(
+			context: array_merge(
+				$hop->pass->context,
+				['transition' => $hop->name(), 'nodeType' => $hop->stepType()]
+			)
+		);
+	}//end oversightRefusal()
 
 	/**
 	 * Run a flow document.
@@ -437,23 +448,34 @@ class FlowEngine {
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
 	 */
 	private function runSingleHop(FlowWalkHop $hop): array|null {
-		$pass = $hop->pass;
-		$pinned = $this->services->placement->pinnedItems(pass: $pass, transitionName: $hop->name());
-		if ($pinned !== null) {
-			$pass->items = $pinned;
-			$pass->log[] = $hop->pinnedEntry();
-			$this->advanceSingle(hop: $hop);
-			return null;
-		}
-
-		$outcome = $this->dispatchSingleHop(hop: $hop);
-		if ($outcome !== null) {
-			return $outcome;
+		if ($this->usePinned(hop: $hop) === false) {
+			$outcome = $this->dispatchSingleHop(hop: $hop);
+			if ($outcome !== null) {
+				return $outcome;
+			}
 		}
 
 		$this->advanceSingle(hop: $hop);
 		return null;
 	}//end runSingleHop()
+
+	/**
+	 * Take a pinned step's stored output as the hop's items, when the step is pinned.
+	 *
+	 * @param FlowWalkHop $hop The hop.
+	 *
+	 * @return bool True when the step was pinned and its output used; it is then not dispatched.
+	 */
+	private function usePinned(FlowWalkHop $hop): bool {
+		$pinned = $this->services->placement->pinnedItems(pass: $hop->pass, transitionName: $hop->name());
+		if ($pinned === null) {
+			return false;
+		}
+
+		$hop->pass->items = $pinned;
+		$hop->pass->log[] = $hop->pinnedEntry();
+		return true;
+	}//end usePinned()
 
 	/**
 	 * Attribute, check oversight for and dispatch one unpinned hop.
@@ -463,20 +485,12 @@ class FlowEngine {
 	 * @return array|null The run result when the hop ends the run, null when the walk advances.
 	 *
 	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dispatchSingleHop(FlowWalkHop $hop): array|null {
-		$pass = $hop->pass;
 		$this->enterHop(hop: $hop);
 
 		try {
-			$this->assertOversightAllows(hop: $hop);
-
-			$produced = $pass->dispatcher->dispatch(step: $hop->step, items: $hop->itemsIn, context: $pass->context);
-			$pass->items = FlowItems::normalise(value: $produced);
-			$pass->log[] = $hop->completedEntry();
-			$this->forgetAttempts(hop: $hop);
+			$hop->pass->log[] = $this->dispatchStep(hop: $hop);
 		} catch (FlowStop $stop) {
 			return $hop->stopped(stop: $stop);
 		} catch (FlowSuspension $suspension) {
@@ -489,6 +503,33 @@ class FlowEngine {
 
 		return null;
 	}//end dispatchSingleHop()
+
+	/**
+	 * Check oversight for a hop, dispatch its step, take what it produced as the hop's items and
+	 * forget its failed attempts. Runs inside the hop's attribution frame.
+	 *
+	 * OVERSIGHT, per firing, inside the claim — never hoisted per pass, never
+	 * cached. A refusal ends the RUN, not the branch.
+	 *
+	 * @param FlowWalkHop|FlowStreamHop $hop The hop.
+	 *
+	 * @return array The hop's completed log entry.
+	 *
+	 * @throws FlowStop       When oversight refuses the hop or the step stops the run.
+	 * @throws FlowSuspension When the step suspends the run.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function dispatchStep(FlowWalkHop|FlowStreamHop $hop): array {
+		$this->assertOversightAllows(hop: $hop);
+
+		$produced = $hop->pass->dispatcher->dispatch(step: $hop->step, items: $hop->itemsIn, context: $hop->pass->context);
+		$hop->pass->items = FlowItems::normalise(value: $produced);
+		$entry = $hop->completedEntry();
+		$this->forgetAttempts(hop: $hop);
+
+		return $entry;
+	}//end dispatchStep()
 
 	/**
 	 * A failed step on the single-stream walk: retry it later, branch its items, or apply its policy.
@@ -747,33 +788,48 @@ class FlowEngine {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dispatchOnStream(FlowStreamHop $hop): ?array {
-		$pass = $hop->pass;
 		$this->enterHop(hop: $hop);
 
 		try {
-			// OVERSIGHT, per firing, inside the claim — never hoisted per
-			// pass, never cached. A refusal ends the RUN, not the branch.
-			$this->assertOversightAllows(hop: $hop);
-
-			$produced = $pass->dispatcher->dispatch(step: $hop->step, items: $hop->itemsIn, context: $pass->context);
-			$pass->items = FlowItems::normalise(value: $produced);
-			$entry = $hop->completedEntry();
-			$this->forgetAttempts(hop: $hop);
+			$entry = $this->dispatchStep(hop: $hop);
 		} catch (FlowStop $stop) {
 			return $hop->stopped(stop: $stop);
 		} catch (FlowSuspension $suspension) {
-			$hop->parked(suspension: $suspension);
-			return null;
+			return $this->parkOnStream(hop: $hop, suspension: $suspension);
 		} catch (Throwable $e) {
 			return $this->failOnStream(hop: $hop, error: $e);
 		} finally {
 			$this->services->runContext?->pop();
 		}//end try
 
-		$this->fireOnStream(hop: $hop, entry: $entry);
-
-		return null;
+		return $this->fireAndWalkOn(hop: $hop, entry: $entry);
 	}//end dispatchOnStream()
+
+	/**
+	 * Park the hop's stream on a suspension; the rest of the run walks on.
+	 *
+	 * @param FlowStreamHop  $hop        The hop.
+	 * @param FlowSuspension $suspension Why and until when the stream waits.
+	 *
+	 * @return null The walk goes on.
+	 */
+	private function parkOnStream(FlowStreamHop $hop, FlowSuspension $suspension): null {
+		$hop->parked(suspension: $suspension);
+		return null;
+	}//end parkOnStream()
+
+	/**
+	 * Fire the hop on its stream with this log entry; the walk goes on.
+	 *
+	 * @param FlowStreamHop        $hop   The hop.
+	 * @param array<string, mixed> $entry The firing's log entry.
+	 *
+	 * @return null The walk goes on.
+	 */
+	private function fireAndWalkOn(FlowStreamHop $hop, array $entry): null {
+		$this->fireOnStream(hop: $hop, entry: $entry);
+		return null;
+	}//end fireAndWalkOn()
 
 	/**
 	 * Apply a failed step's `onError` policy on its stream.
@@ -796,26 +852,21 @@ class FlowEngine {
 	 */
 	private function failOnStream(FlowStreamHop $hop, Throwable $error): ?array {
 		$failure = FlowStepFailure::of(hop: $hop, error: $error, state: $this->attemptState(hop: $hop));
-		$entry = $failure->entry;
 		if ($failure->outcome === FlowStepFailure::RETRYING && $failure->suspension !== null) {
-			$hop->pass->log[] = $hop->onStream(entry: $entry);
-			$hop->parked(suspension: $failure->suspension);
-			return null;
+			$hop->pass->log[] = $hop->onStream(entry: $failure->entry);
+			return $this->parkOnStream(hop: $hop, suspension: $failure->suspension);
 		}
 
 		$policy = $this->logStepFailure(hop: $hop, error: $error);
 		if ($failure->outcome === FlowStepFailure::BRANCHED) {
 			$hop->pass->items = FlowItems::normalise(value: $failure->items);
-			$this->fireOnStream(hop: $hop, entry: $entry);
-			return null;
 		}
 
-		if ($policy === self::ON_ERROR_CONTINUE) {
-			$this->fireOnStream(hop: $hop, entry: $entry);
-			return null;
+		if ($failure->outcome === FlowStepFailure::BRANCHED || $policy === self::ON_ERROR_CONTINUE) {
+			return $this->fireAndWalkOn(hop: $hop, entry: $failure->entry);
 		}
 
-		return $hop->ended(entry: $entry);
+		return $hop->ended(entry: $failure->entry);
 	}//end failOnStream()
 
 	/**

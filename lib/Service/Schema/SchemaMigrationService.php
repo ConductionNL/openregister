@@ -159,9 +159,10 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function validatePlan(array $plan): array {
-		if (SchemaSlugRename::isSlugRename(plan: $plan) === true) {
-			return SchemaSlugRename::problems(plan: $plan);
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $plan) === true) {
+			return SchemaSlugRenamePlan::problems(plan: $plan);
 		}
 
 		return $this->planner->validatePlan($plan);
@@ -177,8 +178,9 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function previewSample(MigrationRequest $request, int $sampleSize = self::DEFAULT_PREVIEW_SAMPLE): array {
-		if (SchemaSlugRename::isSlugRename(plan: $request->plan) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $request->plan) === true) {
 			// A slug rename changes no object: its preview is the one change it makes.
 			return [$this->slugRename->preview(request: $request)];
 		}
@@ -201,8 +203,9 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function startMigration(MigrationRequest $request, ?string $startedBy = null): SchemaRun {
-		if (SchemaSlugRename::isSlugRename(plan: $request->plan) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: $request->plan) === true) {
 			return $this->slugRename->run(request: $request, startedBy: $startedBy);
 		}
 
@@ -232,6 +235,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function processBatch(SchemaRun $run, int $batchSize = self::DEFAULT_BATCH): bool {
 		$schema = $this->schemaMapper->find($run->getSchemaId());
 		$objects = $this->nextBatch(run: $run, batchSize: $batchSize);
@@ -271,10 +275,11 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) SchemaMigrationServiceInterface::rollback()
 	 *     declares who started it; this implementation records no actor.
 	 */
+	#[\Override]
 	public function rollback(int $runId, ?string $startedBy = null): SchemaRun {
 		$run = $this->runMapper->find($runId);
 		$this->assertRollbackable(run: $run, runId: $runId);
-		if (SchemaSlugRename::isSlugRename(plan: ($run->getPlan() ?? [])) === true) {
+		if (SchemaSlugRenamePlan::isSlugRename(plan: ($run->getPlan() ?? [])) === true) {
 			return $this->rollBackSlugRename(run: $run);
 		}
 
@@ -520,7 +525,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		}
 
 		if ($run->getState() === SchemaRun::STATE_ROLLED_BACK) {
-			throw new SchemaRunConcurrencyException(message: sprintf('Run #%d has already been rolled back.', $runId));
+			throw new SchemaRunConcurrencyException(message: sprintf('Run #%s has already been rolled back.', $runId));
 		}
 
 	}//end assertRollbackable()

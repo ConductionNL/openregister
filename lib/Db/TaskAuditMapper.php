@@ -66,6 +66,7 @@ class TaskAuditMapper extends QBMapper implements TaskAuditMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-task-audit-is-append-only-and-names-the-performer-type
 	 */
+	#[\Override]
 	public function insert(Entity $entity): TaskAudit {
 		if ($entity instanceof TaskAudit === false) {
 			throw new InvalidArgumentException('TaskAuditMapper appends TaskAudit entries only.');
@@ -92,6 +93,7 @@ class TaskAuditMapper extends QBMapper implements TaskAuditMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-task-audit-is-append-only-and-names-the-performer-type
 	 */
+	#[\Override]
 	public function update(Entity $entity): TaskAudit {
 		throw new LogicException('The task audit is append-only: entries are never updated.');
 	}//end update()
@@ -110,6 +112,7 @@ class TaskAuditMapper extends QBMapper implements TaskAuditMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-task-audit-is-append-only-and-names-the-performer-type
 	 */
+	#[\Override]
 	public function delete(Entity $entity): TaskAudit {
 		throw new LogicException('The task audit is append-only: entries are never deleted.');
 	}//end delete()
@@ -123,6 +126,7 @@ class TaskAuditMapper extends QBMapper implements TaskAuditMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-task-audit-is-append-only-and-names-the-performer-type
 	 */
+	#[\Override]
 	public function findForTask(int $taskId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

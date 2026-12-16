@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -63,6 +64,7 @@ use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\SaveLookupsAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Every case runs the real SaveObject::saveObject. The mapper finds a row by uuid or slug, as
@@ -108,7 +110,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses   \OCA\OpenRegister\Dto\DeletionEffects
@@ -163,7 +165,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses \OCA\OpenRegister\Dto\DeletionEffects
@@ -217,6 +219,19 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
+ * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 class SaveObjectOrphanCleanupTest extends TestCase {
 
@@ -498,11 +513,13 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 		$note->setId(2);
 		$note->setSlug('note');
 		$note->setConfiguration($this->noteConfig);
+		CheckedSchema::settled($note);
 		$note->setAppendOnly($this->appendOnly);
 		$incident = new Schema();
 		$incident->setId(1);
 		$incident->setSlug('incident');
 		$incident->setConfiguration($config);
+		CheckedSchema::settled($incident);
 		$incident->setProperties(
 			['notes' => ['type' => 'array', 'items' => ['$ref' => 'note'] + $items, 'objectConfiguration' => ['handling' => 'related-object']] + ($this->inverseOnProperty === true ? ['inversedBy' => 'incident'] : [])] + $this->extra['properties']
 		);
@@ -515,7 +532,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 		SaveLookupsAccess::set($handler, 'registerCache', ['10' => $register]);
 
 		try {
-			$handler->saveObject(data: ['notes' => $notes] + $this->extra['data'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), _rbac: $rbac, persist: $this->persist);
+			$handler->saveObject(data: ['notes' => $notes] + $this->extra['data'], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), guards: new ObjectSaveGuards(rbac: $rbac, persist: $this->persist));
 		} catch (NotAuthorizedException $e) {
 			$this->refused = true;
 		}
@@ -877,10 +894,11 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testTheFlagSurvivesAnExportAndImport(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['orphanCleanup' => true, 'allowFiles' => true]);
+		CheckedSchema::settled($schema);
 		$exported = json_decode((string)json_encode($schema->jsonSerialize()), true);
 
 		$imported = new Schema();
-		$imported->hydrate(['configuration' => $exported['configuration']]);
+		CheckedSchema::settled($imported->hydrate(['configuration' => $exported['configuration']]));
 
 		$this->assertTrue($imported->getConfiguration()['orphanCleanup']);
 		$this->assertTrue($imported->getConfiguration()['allowFiles']);
@@ -889,6 +907,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testANonBooleanFlagIsNotStored(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['orphanCleanup' => 'true', 'allowFiles' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertArrayNotHasKey('orphanCleanup', $schema->getConfiguration());
 	}
@@ -896,6 +915,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testTheOptInSurvivesTheSchemasConfigurationCheck(): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['orphanCleanup' => true]);
+		CheckedSchema::settled($schema);
 
 		$this->assertTrue($schema->getConfiguration()['orphanCleanup']);
 	}

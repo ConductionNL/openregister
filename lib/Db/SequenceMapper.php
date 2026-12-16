@@ -49,6 +49,7 @@ class SequenceMapper extends QBMapper implements SequenceMapperInterface {
 	 *
 	 * @return Sequence|null The row, or null when absent.
 	 */
+	#[\Override]
 	public function findForScope(SequenceScope $scope): ?Sequence {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->getTableName());
@@ -75,6 +76,7 @@ class SequenceMapper extends QBMapper implements SequenceMapperInterface {
 	 *
 	 * @return int The number of affected rows (1 when the scope row exists, 0 otherwise).
 	 */
+	#[\Override]
 	public function incrementScope(SequenceScope $scope): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())
@@ -99,6 +101,7 @@ class SequenceMapper extends QBMapper implements SequenceMapperInterface {
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
+	#[\Override]
 	public function raiseTo(SequenceScope $scope, int $minNextValue): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update($this->getTableName())

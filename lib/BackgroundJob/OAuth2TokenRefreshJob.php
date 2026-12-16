@@ -127,6 +127,7 @@ class OAuth2TokenRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-daily-job-refreshes-active-token-sets-before-they-expire
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$credentials = $this->listedCredentials();
 		if ($credentials === null) {

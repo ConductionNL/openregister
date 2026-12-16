@@ -21,9 +21,11 @@
 namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Rules\ConditionJudgement;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCA\OpenRegister\Service\Rules\ConditionTracer;
+use OCA\OpenRegister\Service\Rules\ExpressionValueSources;
 use OCA\OpenRegister\Service\Rules\RuleTrace;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
@@ -187,4 +189,25 @@ class ConditionTracerTest extends TestCase {
 		$this->assertStringEndsWith('…', (string)$trace->getOperandValue());
 
 	}//end testALongValueIsCutAndSaysSo()
+	/**
+	 * A walk that throws costs only the operand: the verdict and message still come back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testAFailingWalkDropsOnlyTheOperand(): void {
+		$sources = $this->createMock(ExpressionValueSources::class);
+		$sources->method('mentionsSource')->willThrowException(new \RuntimeException('source store down'));
+		$tracer = new ConditionTracer(
+			dialect: new ConditionDialect(ast: $this->createMock(CalculationEvaluatorInterface::class), sources: $sources)
+		);
+
+		$trace = $tracer->trace(judgement: new ConditionJudgement(condition: ['and' => [['==' => [['var' => 'status'], 'open']]]], document: ['status' => 'closed'], verdict: RuleVocabulary::VERDICT_NO_MATCH, message: 'nope'));
+
+		$this->assertSame(RuleVocabulary::VERDICT_NO_MATCH, $trace->getVerdict());
+		$this->assertNull($trace->getOperand());
+		$this->assertSame('nope', $trace->jsonSerialize()['message']);
+
+	}//end testAFailingWalkDropsOnlyTheOperand()
 }//end class

@@ -656,6 +656,10 @@ or, worse, resolves to an unrelated row.
 `_rbac` and `_multitenancy` and forwards neither, so a caller's intent is
 silently discarded — a parameter that is read by nobody is worse than no
 parameter, because the call site reads as if it did something.
+The lookup that resolves the target SHALL run under the same `_rbac` and
+`_multitenancy` flags as the save: a system caller (`_rbac: false`) acting for
+a user who may not read the row SHALL find it, instead of failing with "object
+not found" before the save is asked.
 
 **Validation and side effects.** The merged result SHALL go through the same
 schema validation, audit trail and event dispatch as `saveObject()`. A patch is
@@ -674,6 +678,7 @@ case that they use.
 - **GIVEN** a stored object with `title: "Alpha"` and `status: "open"`
 - **WHEN** `patchObject()` is called with `{"status": "closed"}`
 - **THEN** the stored object has `status: "closed"` and `title: "Alpha"`
+- @e2e exclude a service method with no screen of its own; covered by ObjectServicePatchObjectTest::testAnOmittedKeyIsPreserved
 
 #### Scenario: An explicit null clears a property
 
@@ -681,6 +686,7 @@ case that they use.
 - **WHEN** `patchObject()` is called with `{"title": null}`
 - **THEN** the stored object's `title` is cleared
 - **AND** `status` is untouched
+- @e2e exclude a service method with no screen of its own; covered by ObjectServicePatchObjectTest::testAnExplicitNullClearsAndLeavesTheRestAlone
 
 #### Scenario: Nested objects merge rather than replace
 
@@ -688,12 +694,22 @@ case that they use.
 - **WHEN** `patchObject()` is called with `{"contact": {"email": "b@example.org"}}`
 - **THEN** the stored `contact.name` is still `"Alpha"`
 - **AND** `contact.email` is `"b@example.org"`
+- @e2e exclude a service method with no screen of its own; covered by ObjectServicePatchObjectTest::testNestedObjectsMergeRatherThanReplace
+
+#### Scenario: A system patch finds a row its acting user cannot read
+
+- **GIVEN** a stored object the acting user may not read under RBAC
+- **WHEN** `patchObject()` is called with `_rbac: false` and that user as `currentUser`
+- **THEN** the object is found and patched
+- **AND** the lookup and the save both received `_rbac: false`
+- @e2e exclude a service method with no screen of its own; covered by ObjectServicePatchObjectTest::testTheRbacFlagIsForwardedRatherThanSilentlyDiscarded
 
 #### Scenario: Arrays are replaced wholesale
 
 - **GIVEN** a stored object with `tags: ["a", "b", "c"]`
 - **WHEN** `patchObject()` is called with `{"tags": ["x"]}`
 - **THEN** the stored `tags` is exactly `["x"]`
+- @e2e exclude a service method with no screen of its own; covered by ObjectServicePatchObjectTest::testArraysAreReplacedWholesaleAndNeverElementMerged
 
 #### Scenario: A uuid identifier resolves correctly
 
@@ -701,6 +717,7 @@ case that they use.
 - **WHEN** `patchObject()` is called with that uuid and a register/schema scope
 - **THEN** that object is patched
 - **AND** no other object is read or written
+- @e2e exclude a service method with no screen of its own; covered by ObjectServicePatchObjectTest::testAUuidIdentifierIsNotCastToInt
 
 #### Scenario: The explicit acting user is enforced
 
@@ -709,6 +726,7 @@ case that they use.
 - **WHEN** `patchObject()` is called with `_rbac` left at its default
 - **THEN** the call fails with a permission error
 - **AND** the audit trail records no successful write
+- @e2e exclude a service method with no screen of its own; covered by ObjectServicePatchObjectTest::testTheMethodAcceptsAnExplicitActingUser
 
 #### Scenario: A patch is validated like a save
 
@@ -716,6 +734,7 @@ case that they use.
 - **WHEN** `patchObject()` is called
 - **THEN** the call fails with the validator's message
 - **AND** the stored object is unchanged
+- @e2e exclude a service method with no screen of its own; covered by ObjectServicePatchObjectTest::testTheMergedResultIsWhatTravelsOnToTheSave
 
 ### Requirement: A match may combine several properties (REQ-OWN-014)
 

@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Task 8.3, over the wire.
  *
  * @covers \OCA\OpenRegister\Controller\DerivedGrantsController
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DerivedGrantsControllerTest extends TestCase {
 

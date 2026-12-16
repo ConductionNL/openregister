@@ -259,6 +259,75 @@ class PartyRoleServiceTest extends TestCase {
 	}//end testImportNamesTheLinkerAndAddDoesNot()
 
 	/**
+	 * A link without a role is listed under "other", and the primary party is named.
+	 *
+	 * @return void
+	 */
+	public function testALinkWithoutARoleIsListedAsOtherAndThePrimaryIsNamed(): void {
+		$this->rows = [
+			$this->storedLink(partyUuid: 'party-a', role: null),
+			$this->storedLink(partyUuid: 'party-b', role: 'aanvrager', primary: true),
+		];
+
+		$listing = $this->service->listForObject(objectUuid: 'case-1', schemaId: null);
+
+		$this->assertSame(['other', 'aanvrager'], array_keys($listing['byRole']));
+		$this->assertSame('party-a', $listing['byRole']['other'][0]['partyUuid']);
+		$this->assertSame('party-b', $listing['primary']);
+	}//end testALinkWithoutARoleIsListedAsOtherAndThePrimaryIsNamed()
+
+	/**
+	 * A link that names no party is refused with a 400 before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testALinkNamingNoPartyIsRefused(): void {
+		$this->parties->expects($this->never())->method('find');
+		$this->writer->expects($this->never())->method('write');
+
+		try {
+			$this->service->addParty(objectUuid: 'case-1', registerId: 3, schemaId: null, payload: ['partyUuid' => '   ', 'role' => 'aanvrager']);
+			$this->fail('expected a refusal');
+		} catch (\Exception $e) {
+			$this->assertSame('partyUuid is required', $e->getMessage());
+			$this->assertSame(400, $e->getCode());
+		}
+	}//end testALinkNamingNoPartyIsRefused()
+
+	/**
+	 * An empty or unreadable date clears the period end, and a note that is no text clears the note.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyOrUnreadableValueClearsThePeriodAndTheNote(): void {
+		$this->writer->method('write')->willReturnCallback(
+			function (PartyLinkRequest $request): ContactLink {
+				$link = $this->storedLink(partyUuid: $request->partyUuid, role: (string) $request->role);
+				$link->setValidFrom(new \DateTime('2026-01-01'));
+				$link->setValidUntil(new \DateTime('2026-12-31'));
+				$link->setNote('was set');
+				return $link;
+			}
+		);
+
+		$link = $this->service->importParty(
+			object: $this->objectOn(uuid: 'case-1', registerId: 3, schemaId: null),
+			payload: [
+				'partyUuid' => 'party-a',
+				'role' => 'gemachtigde',
+				'validFrom' => '  ',
+				'validUntil' => 'the end of next year',
+				'note' => ['not', 'text'],
+			],
+			linkedBy: 'dossiq'
+		);
+
+		$this->assertNull($link->getValidFrom(), 'an empty date clears');
+		$this->assertNull($link->getValidUntil(), 'an unreadable date clears rather than guessing');
+		$this->assertNull($link->getNote(), 'a note that is not text clears');
+	}//end testAnEmptyOrUnreadableValueClearsThePeriodAndTheNote()
+
+	/**
 	 * The trusted import (an occ example-set install, no user) finds the party
 	 * without RBAC; a request's addParty still reads it with the caller's rights.
 	 *
@@ -403,6 +472,48 @@ class PartyRoleServiceTest extends TestCase {
 		$this->assertSame('party-b', $recorded['context']['to']);
 		$this->assertSame('aanvrager', $recorded['context']['role']);
 	}//end testReplacingThePrimaryPartyIsRecorded()
+
+	/**
+	 * Making a party primary demotes only the party that was primary: a link that
+	 * was never primary, and the stored row of the new link itself, are not written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 */
+	public function testOnlyThePreviousPrimaryPartyIsDemoted(): void {
+		$this->schemaAccepts(kinds: []);
+		$this->partyOfKind(uuid: 'party-b', kind: 'person');
+
+		$previous = $this->storedLink(partyUuid: 'party-a', role: 'aanvrager', primary: true);
+		$bystander = $this->storedLink(partyUuid: 'party-c', role: 'gemachtigde');
+		$sameRow = $this->storedLink(partyUuid: 'party-b', role: 'aanvrager', primary: true);
+		$this->rows = [$bystander, $sameRow, $previous];
+		$this->links->method('findPrimaryParty')->willReturn($previous);
+		$this->writer->method('write')->willReturn($this->storedLink(partyUuid: 'party-b', role: 'aanvrager'));
+		$written = [];
+		$this->links->expects($this->exactly(count: 2))->method('update')->willReturnCallback(
+			static function (ContactLink $row) use (&$written): ContactLink {
+				$written[] = $row;
+
+				return $row;
+			}
+		);
+		$this->audit->method('recordObjectEvent')->willReturn(new AuditTrail());
+
+		$object = new ObjectEntity();
+		$object->setUuid('case-1');
+		$object->setRegister('1');
+		$object->setSchema('7');
+
+		$link = $this->service->replacePrimaryParty(object: $object, partyUuid: 'party-b', role: 'aanvrager');
+
+		$this->assertTrue(condition: $link->getPrimaryParty());
+		$this->assertFalse(condition: $previous->getPrimaryParty());
+		$this->assertFalse(condition: $bystander->getPrimaryParty());
+		$this->assertTrue(condition: $sameRow->getPrimaryParty());
+		$this->assertSame(expected: [$previous, $link], actual: $written);
+	}//end testOnlyThePreviousPrimaryPartyIsDemoted()
 
 	/**
 	 * Taking a party off an object removes only the role named.

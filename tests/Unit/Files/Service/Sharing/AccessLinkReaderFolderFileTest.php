@@ -32,7 +32,7 @@ use OCA\OpenRegister\Files\Service\File\FileRestrictionStore;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -64,6 +64,8 @@ use RuntimeException;
 #[UsesClass(StoredEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class AccessLinkReaderFolderFileTest extends TestCase {
 
 	/** @var ObjectService&MockObject */
@@ -87,6 +89,8 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 	 */
 	private function reader(bool $withFiles = true): AccessLinkReader {
 		$this->objects = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable as given.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->objects->method('find')->willReturn(self::object());
 
 		$this->files = $this->createMock(FileServiceInterface::class);
@@ -101,8 +105,8 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 		$schemas->method('find')->willReturn(new Schema());
 		$properties = $this->createMock(PropertyRbacHandler::class);
 		$properties->method('filterReadableProperties')->willReturnArgument(1);
-		$timeline = $this->createMock(PublicTimeline::class);
-		$timeline->method('forObject')->willReturn([]);
+		$timeline = $this->createMock(ObjectTimelineInterface::class);
+		$timeline->method('publicEntries')->willReturn([]);
 
 		$files = null;
 		if ($withFiles === true) {
@@ -117,7 +121,8 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 				files: $files
 			),
 			filters: new AccessLinkReaderFilters(schemas: $schemas, properties: $properties, timeline: $timeline),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 	}//end reader()
 
@@ -231,9 +236,10 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 			filters: new AccessLinkReaderFilters(
 				schemas: $this->createMock(SchemaMapper::class),
 				properties: $this->createMock(PropertyRbacHandler::class),
-				timeline: $this->createMock(PublicTimeline::class)
+				timeline: $this->createMock(ObjectTimelineInterface::class)
 			),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 		);
 		$this->files->method('getFiles')->willThrowException(new RuntimeException('no folder'));
 

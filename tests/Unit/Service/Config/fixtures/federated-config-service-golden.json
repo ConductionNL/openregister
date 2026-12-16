@@ -597,7 +597,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: Source \"\" is not on this organisation's allowlist."
+            ],
             "deserialised": []
         }
     },
@@ -643,7 +645,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: Source \"any/repo\" is not on this organisation's allowlist."
+            ],
             "deserialised": []
         }
     },
@@ -689,7 +693,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: Source \"ConductionNLx/pack\" is not on this organisation's allowlist."
+            ],
             "deserialised": []
         }
     },
@@ -701,7 +707,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: Source \"evil/repo\" is not on this organisation's allowlist."
+            ],
             "deserialised": []
         }
     },
@@ -713,7 +721,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: Bundle signature is invalid \u2014 refusing to install a tampered bundle."
+            ],
             "deserialised": []
         }
     },
@@ -725,7 +735,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: Bundle signature is invalid \u2014 refusing to install a tampered bundle."
+            ],
             "deserialised": []
         }
     },
@@ -737,7 +749,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: No shareable configuration type \"nope\"."
+            ],
             "deserialised": []
         }
     },
@@ -749,7 +763,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: Bundle publisher key is not trusted by this organisation."
+            ],
             "deserialised": []
         }
     },
@@ -761,7 +777,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: Bundle publisher key is not trusted by this organisation."
+            ],
             "deserialised": []
         }
     },
@@ -773,7 +791,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: This organisation has no trusted publisher keys, so this bundle cannot be verified. An administrator can add a trusted key or allow unverified bundles."
+            ],
             "deserialised": []
         }
     },
@@ -785,7 +805,9 @@
         "record": {
             "broker": [],
             "client": [],
-            "warnings": [],
+            "warnings": [
+                "[FederatedConfig] Refused a bundle install: This organisation has no trusted publisher keys, so this bundle cannot be verified. An administrator can add a trusted key or allow unverified bundles."
+            ],
             "deserialised": []
         }
     },

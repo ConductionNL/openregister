@@ -421,6 +421,7 @@ class ExportRunRecorderTest extends TestCase {
 		$after = $this->recorder->listFor(actor: 'alice');
 		$this->assertTrue($after[0]['expired'], 'A run past its retention was listed as available.');
 		$this->assertFalse($after[0]['downloadable'], 'An expired run was offered as a link to nothing.');
+		$this->assertSame('expired', $after[0]['status'], 'The area renders status: an expired run the sweep has not reached read as available.');
 	}//end testTheAreaNamesAnExpiredRunAsExpired()
 
 	/**
@@ -584,6 +585,23 @@ class ExportRunRecorderTest extends TestCase {
 		$this->assertSame(410, $found['status']);
 		$this->assertArrayNotHasKey('file', $found);
 	}//end testAnExpiredRunIsGone()
+
+	/**
+	 * A run past its expiry answers gone before the sweep has reached it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-exports-area-lists-the-runs
+	 */
+	public function testARunPastItsExpiryIsGoneBeforeTheSweep(): void {
+		$run = $this->recordOne(retention: 3600);
+		$this->clock += 3601;
+
+		$found = $this->recorder->openForDownload(uuid: (string)$run->getUuid(), callerUid: 'alice', seesEveryRun: false);
+
+		$this->assertSame(410, $found['status'], 'A file past its retention was handed out because the daily sweep had not run.');
+		$this->assertArrayNotHasKey('file', $found);
+	}//end testARunPastItsExpiryIsGoneBeforeTheSweep()
 
 	/**
 	 * A run whose file somebody deleted in Files answers gone, not a crash.

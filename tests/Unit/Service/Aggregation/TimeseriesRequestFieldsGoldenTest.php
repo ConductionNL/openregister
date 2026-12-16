@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\ValidatedTimeseriesRequest
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateRangeFilter
  */
 class TimeseriesRequestFieldsGoldenTest extends TestCase {
 

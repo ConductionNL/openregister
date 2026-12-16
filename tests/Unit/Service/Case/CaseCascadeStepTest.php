@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Case\CaseCascadeStep
  * @covers \OCA\OpenRegister\Service\Case\CaseStepCause
  * @uses \OCA\OpenRegister\Db\CaseItem
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CaseCascadeStepTest extends TestCase {
 

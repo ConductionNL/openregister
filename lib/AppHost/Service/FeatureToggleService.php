@@ -233,6 +233,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
+	#[\Override]
 	public function merged(string $app, array $declarations): array {
 		if (isset($this->memo[$app]) === true) {
 			return $this->memo[$app];

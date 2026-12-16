@@ -114,6 +114,20 @@ class WorkingPatternProvidersTest extends TestCase {
 		$this->assertSame(['source' => 'humaniq', 'workingWeekdays' => null, 'hoursPerWorkingDay' => null, 'absences' => []], $pattern);
 	}
 
+	public function testTheBoundariesAndFractionalHoursAreAccepted(): void {
+		$normalised = WorkingPatternProviders::normalised(['workingWeekdays' => [7, 1], 'hoursPerWorkingDay' => 24, 'absences' => []]);
+		$this->assertSame([1, 7], $normalised['workingWeekdays']);
+		$this->assertSame(24.0, $normalised['hoursPerWorkingDay']);
+
+		$this->assertSame(7.5, WorkingPatternProviders::normalised(['hoursPerWorkingDay' => 7.5])['hoursPerWorkingDay']);
+	}
+
+	public function testABlankAbsenceNameReadsAsAbsence(): void {
+		$normalised = WorkingPatternProviders::normalised(['absences' => [['date' => '2026-05-05', 'name' => '   ']]]);
+
+		$this->assertSame([['date' => '2026-05-05', 'name' => 'absence']], $normalised['absences']);
+	}
+
 	/**
 	 * @return array<string, array{0: array<string, mixed>, 1: string}>
 	 */
@@ -124,6 +138,9 @@ class WorkingPatternProvidersTest extends TestCase {
 			'weekday as a string' => [['workingWeekdays' => ['1']], 'not an ISO weekday'],
 			'no hours' => [['hoursPerWorkingDay' => 0], 'above 0 and at most 24'],
 			'too many hours' => [['hoursPerWorkingDay' => 25], 'above 0 and at most 24'],
+			'hours as a string' => [['hoursPerWorkingDay' => '8'], 'above 0 and at most 24'],
+			'weekday above seven' => [['workingWeekdays' => [1, 8]], 'not an ISO weekday'],
+			'absence entry without a date' => [['absences' => [['name' => 'Verlof']]], 'not a Y-m-d date'],
 			'absences not a list' => [['absences' => '2026-05-01'], 'list of dates'],
 			'absence not a date' => [['absences' => ['1 May']], 'not a Y-m-d date'],
 			'absence with a trailing newline' => [['absences' => [['date' => "2026-05-01\n", 'name' => 'Koningsdag']]], 'not a Y-m-d date'],

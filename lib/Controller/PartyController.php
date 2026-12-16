@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\PartyControllerServices;
 use OCA\OpenRegister\Controller\Support\PartyObjectAccess;
-use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -121,6 +121,9 @@ class PartyController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: PartyObjectAccess::read resolves the object through ObjectService (read RBAC + multitenancy)
+	 *   and answers 404 when the caller cannot read it; the listing is that object's own party roles.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -257,7 +260,10 @@ class PartyController extends Controller {
 	 *
 	 * @no-admin-idor-exempt Reads only what the acting user may already read:
 	 *   the party record goes through ObjectService (RBAC, tenant scoped), and
-	 *   an unreadable party answers 404 rather than its link rows.
+	 *   an unreadable party answers 404 rather than its link rows. The link rows
+	 *   themselves carry no organisation, so each of the party's objects is asked
+	 *   of the object read check (PartyIndicatorGuard::objectsOfParty), never
+	 *   listed straight from the links.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
@@ -328,9 +334,9 @@ class PartyController extends Controller {
 	 *
 	 * @param ObjectEntity $object The object, its update right already asked.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return ContactLinkInterface The link as stored.
 	 */
-	private function addParty(ObjectEntity $object): ContactLink {
+	private function addParty(ObjectEntity $object): ContactLinkInterface {
 		return $this->roles->addParty(
 			objectUuid: (string)$object->getUuid(),
 			registerId: (int)($object->getRegister() ?? 0),
@@ -379,6 +385,10 @@ class PartyController extends Controller {
 	 * @param string $partyUuid The party.
 	 *
 	 * @return JSONResponse The party, 404 when unreadable, 400 when not a party.
+	 *
+	 * @throws Exception When a read below fails; show() turns it into the JSON error response.
+	 *
+	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
 	private function describe(string $partyUuid): JSONResponse {
 		$party = $this->parties->find(partyUuid: $partyUuid);

@@ -247,22 +247,24 @@ Event classes follow a predictable CRUD pattern per entity type. Tests SHALL gro
 
 ### Requirement: Test All BackgroundJob, Command, Cron, and Listener Classes
 
-BackgroundJob classes (`BlobMigrationJob`, `CacheWarmupJob`, `CronFileTextExtractionJob`, `FileTextExtractionJob`, `HookRetryJob`, `NameCacheWarmupJob`, `ObjectTextExtractionJob`, `SolrNightlyWarmupJob`, `SolrWarmupJob`, `WebhookDeliveryJob`) SHALL have `run()` tested with valid arguments, missing arguments (log warning, return gracefully), and service exceptions (catch, log error). Command classes (`MigrateStorageCommand`, `SolrDebugCommand`, `SolrManagementCommand`) SHALL have `execute()` tested with mocked `InputInterface`/`OutputInterface` for valid arguments, missing arguments, and service exceptions. Cron classes (`ConfigurationCheckJob`, `LogCleanUpTask`, `SyncConfigurationsJob`, `WebhookRetryJob`) SHALL have `run()` tested for success and exception handling. Listener classes (`CommentsEntityListener`, `FileChangeListener`, `GraphQLSubscriptionListener`, `HookListener`, `ObjectChangeListener`, `ObjectCleanupListener`, `ToolRegistrationListener`, `WebhookEventListener`) SHALL have `handle()` tested with matching events, non-matching events, and service exceptions (graceful handling, no re-throw).
+BackgroundJob classes (`BlobMigrationJob`, `CacheClearAndWarmJob`, `CronFileTextExtractionJob`, `FileTextExtractionJob`, `NameCacheWarmupJob`, `ObjectTextExtractionJob`, `SearchIndexSyncJob`, `ObjectIndexBackfillJob`, `WebhookDeliveryJob`) SHALL have `run()` tested with valid arguments, missing arguments (log, return gracefully), and service exceptions (catch, log error) where the job owns its failure handling; a job built on `RecordedQueuedJob` or `RecordedTimedJob` records the failure on its run row and hands it to Nextcloud's job runner, and is tested for that instead. Command classes (`MigrateStorageCommand`, `RebuildObjectIndexCommand`) SHALL have `execute()` tested with mocked or `CommandTester` input and output for valid arguments, missing arguments, and a failing run. The timed jobs that used to live under `lib/Cron` (`ConfigurationCheckJob`, `LogCleanUpTask`, `SyncConfigurationsJob`, `WebhookRetryJob`, now under `lib/BackgroundJob`) SHALL have `run()` tested for success and exception handling. Listener classes (`CommentsEntityListener`, `FileChangeListener`, `GraphQLSubscriptionListener`, `ObjectChangeListener`, `ObjectCleanupListener`, `ToolRegistrationListener`, `WebhookEventListener`) SHALL have `handle()` tested with matching events, non-matching events, and service exceptions (graceful handling, no re-throw).
+
+Names retired since this requirement was written, and what took their place: `CacheWarmupJob` became `NameCacheWarmupJob` (nightly) and `CacheClearAndWarmJob` (on request); `SolrWarmupJob` and `SolrNightlyWarmupJob` went with Solr, the object index is kept by `SearchIndexSyncJob` and `ObjectIndexBackfillJob`; `SolrDebugCommand` and `SolrManagementCommand` went with Solr, the index is rebuilt by `RebuildObjectIndexCommand`; `HookRetryJob` and `HookListener` no longer exist in `lib/` (webhook retries are `WebhookRetryJob`, covered above).
 
 #### Scenario: BackgroundJob handles missing arguments gracefully
 - **GIVEN** `WebhookDeliveryJob::run()` is called with an empty argument array
 - **WHEN** the job executes
-- **THEN** it SHALL log a warning via the logger mock and return without throwing
+- **THEN** it SHALL log the invalid argument via the logger mock and return without looking up a webhook, delivering or throwing
 
 #### Scenario: BackgroundJob handles service exception
-- **GIVEN** `CacheWarmupJob::run()` is called and the underlying service throws
+- **GIVEN** `NameCacheWarmupJob::run()` is called and the underlying cache handler throws
 - **WHEN** the exception propagates to the job
 - **THEN** the job SHALL catch it and log the error via `$this->mockLogger->expects($this->once())->method('error')`
 
 #### Scenario: Command returns non-zero exit code on error
-- **GIVEN** `SolrManagementCommand::execute()` is called with valid arguments
-- **WHEN** the underlying service throws an exception
-- **THEN** the command SHALL write an error message to the output mock and return a non-zero exit code
+- **GIVEN** `RebuildObjectIndexCommand::execute()` is called with valid arguments
+- **WHEN** the backfill reports tables it could not copy
+- **THEN** the command SHALL write an error naming those tables to the output and return a non-zero exit code
 
 #### Scenario: Listener handles matching event by calling service
 - **GIVEN** `WebhookEventListener::handle()` receives an `ObjectCreatedEvent`

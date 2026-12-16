@@ -76,7 +76,6 @@ class AdditionalTestableSchema extends Schema {
 	public ?stdClass $testSchemaObject = null;
 	public ?array $testConfiguration = null;
 	public ?array $testProperties = null;
-	private bool $testHasPropertyAuth = false;
 
 	/**
 	 * @param IURLGenerator $urlGenerator URL generator
@@ -99,22 +98,6 @@ class AdditionalTestableSchema extends Schema {
 	 */
 	public function getProperties(): array {
 		return $this->testProperties ?? [];
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function hasPropertyAuthorization(): bool {
-		return $this->testHasPropertyAuth;
-	}
-
-	/**
-	 * @param bool $value Whether schema has property auth
-	 *
-	 * @return void
-	 */
-	public function setTestHasPropertyAuth(bool $value): void {
-		$this->testHasPropertyAuth = $value;
 	}
 }
 
@@ -728,9 +711,6 @@ class SaveObjectAdditionalTest extends TestCase {
 			public function getSchemaObject(IURLGenerator $urlGenerator): stdClass {
 				throw new Exception('Invalid schema');
 			}
-			public function hasPropertyAuthorization(): bool {
-				return false;
-			}
 		};
 		$schema->setId(99);
 
@@ -1174,9 +1154,8 @@ class SaveObjectAdditionalTest extends TestCase {
 		$schema = new AdditionalTestableSchema();
 		$schema->setId(1);
 		$schema->setSlug('rbac-schema');
-		$schema->setTestHasPropertyAuth(true);
 		$schema->testSchemaObject = (object)['properties' => new stdClass()];
-		$schema->testProperties = ['name' => ['type' => 'string']];
+		$schema->testProperties = ['name' => ['type' => 'string'], 'secret_field' => ['type' => 'string', 'authorization' => ['update' => ['editors']]]];
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 
@@ -1209,9 +1188,8 @@ class SaveObjectAdditionalTest extends TestCase {
 		$schema = new AdditionalTestableSchema();
 		$schema->setId(1);
 		$schema->setSlug('rbac-schema');
-		$schema->setTestHasPropertyAuth(true);
 		$schema->testSchemaObject = (object)['properties' => new stdClass()];
-		$schema->testProperties = ['name' => ['type' => 'string']];
+		$schema->testProperties = ['name' => ['type' => 'string'], 'secret_field' => ['type' => 'string', 'authorization' => ['update' => ['editors']]]];
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 
@@ -1264,9 +1242,8 @@ class SaveObjectAdditionalTest extends TestCase {
 		$schema = new AdditionalTestableSchema();
 		$schema->setId(1);
 		$schema->setSlug('rbac-schema');
-		$schema->setTestHasPropertyAuth(true);
 		$schema->testSchemaObject = (object)['properties' => new stdClass()];
-		$schema->testProperties = [];
+		$schema->testProperties = ['secret_field' => ['type' => 'string', 'authorization' => ['update' => ['editors']]]];
 		$schema->testConfiguration = null;
 
 		$this->schemaMapper->method('find')->willReturn($schema);

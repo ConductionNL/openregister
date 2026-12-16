@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Tests\Support\CheckedSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
  * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class UndecidablePostureTest extends TestCase {
 
@@ -89,11 +91,11 @@ final class UndecidablePostureTest extends TestCase {
 	public function testASchemaSavesAKnownPostureAndRefusesAnyOther(): void {
 		$schema = new Schema();
 		$schema->setAuthorization(['read' => ['g'], 'onUndecidable' => 'open']);
-		$this->assertTrue($schema->validateAuthorization());
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
 
 		$schema->setAuthorization(['read' => ['g'], 'onUndecidable' => 'sometimes']);
 		$this->expectException(InvalidAuthorizationRuleException::class);
 		$this->expectExceptionMessage('Authorization key \'onUndecidable\' in schema must be "closed" or "open"');
-		$schema->validateAuthorization();
+		CheckedSchema::authorizationIsValid($schema);
 	}//end testASchemaSavesAKnownPostureAndRefusesAnyOther()
 }//end class

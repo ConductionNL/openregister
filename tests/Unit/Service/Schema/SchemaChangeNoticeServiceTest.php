@@ -49,6 +49,8 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
+ * @covers \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
+ * @covers \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Service\ApiCaller\RouteCallers
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
@@ -56,6 +58,10 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
+ * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage
  */
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
@@ -131,14 +137,18 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	private function service(): SchemaChangeNoticeService {
 		return new SchemaChangeNoticeService(
-			new RouteCallers(recorder: $this->recorder, records: $this->callers),
-			$this->followers,
-			$this->changelog,
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience(
+				callers: new RouteCallers(recorder: $this->recorder, records: $this->callers),
+				followers: $this->followers,
+				users: $this->users,
+				permissions: $this->permissions
+			),
 			new \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup(schemas: $this->schemas, registers: $this->registers),
-			$this->permissions,
-			$this->users,
-			$this->notifications,
-			$this->jobs,
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery(
+				changelog: $this->changelog,
+				jobs: $this->jobs,
+				notifications: $this->notifications
+			),
 			new NullLogger()
 		);
 	}//end service()
@@ -186,6 +196,30 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 		$this->assertSame([], $this->service()->routePrefixes($schema));
 	}//end testASchemaWithoutASlugHasNoAttributableRoutes()
+
+	public function testARegisterThatCannotBeReadIsSkippedAndABlankSlugAddsNothing(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([3, 4, 5]);
+		$blank = new Register();
+		$blank->setSlug('  ');
+		$zaken = new Register();
+		$zaken->setSlug('zaken');
+		$registers->method('find')->willReturnCallback(
+			static function (int $id) use ($blank, $zaken): Register {
+				if ($id === 3) {
+					throw new \RuntimeException('gone');
+				}
+
+				return ($id === 4) ? $blank : $zaken;
+			}
+		);
+		$this->registers = $registers;
+
+		$this->assertSame(
+			['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'],
+			$this->service()->routePrefixes(self::melding())
+		);
+	}//end testARegisterThatCannotBeReadIsSkippedAndABlankSlugAddsNothing()
 
 	public function testRecipientsAreToldOnceAndOnlyWhenTheyExistAndMayRead(): void {
 		$this->callers->method('findCallersOfRoutes')->willReturn(

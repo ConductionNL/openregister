@@ -60,6 +60,7 @@ final class NotificationReminderValidatorTest extends TestCase {
 				'receivedAt' => ['type' => 'string', 'format' => 'date-time'],
 				'title' => ['type' => 'string'],
 				'status' => ['type' => 'string'],
+				'legacyDate' => 'date',
 			],
 			'x-openregister-notifications' => [
 				'chase' => [
@@ -192,4 +193,76 @@ final class NotificationReminderValidatorTest extends TestCase {
 		$this->assertSame(['reminder'], self::fields(self::errorsFor(reminder: 'soon')));
 		$this->assertSame(['reminder'], self::fields(self::errorsFor(reminder: ['hearingDate'])));
 	}//end testNoReminderIsNoErrorAndAMalformedOneIsRefused()
-}//end class
+
+	public function testAnAnchorThatIsNotANonEmptyNameIsRefused(): void {
+		$this->assertSame(['reminder.anchor'], self::fields(self::errorsFor(reminder: ['anchor' => '', 'offset' => ['value' => 1, 'unit' => 'hours']])));
+		$numeric = self::errorsFor(reminder: ['anchor' => 42, 'offset' => ['value' => 1, 'unit' => 'hours']]);
+		$this->assertSame(['reminder.anchor'], self::fields($numeric));
+		$this->assertStringContainsString('reminder.anchor must name a date property', $numeric[0]['message']);
+	}
+
+	public function testAPropertyDeclaredWithoutASchemaIsNotADate(): void {
+		$errors = self::errorsFor(reminder: ['anchor' => 'legacyDate', 'offset' => ['value' => 1, 'unit' => 'hours']]);
+
+		$this->assertSame('Notification "chase": reminder.anchor "legacyDate" is not a date property.', $errors[0]['message']);
+	}
+
+	public function testARepeatThatIsNotAnObjectIsRefused(): void {
+		$errors = self::errorsFor(reminder: ['anchor' => 'hearingDate', 'offset' => ['value' => 1, 'unit' => 'hours'], 'repeat' => 'weekly']);
+
+		$this->assertSame(['reminder.repeat'], self::fields($errors));
+	}
+	/**
+	 * Each amount problem is named in order: the shape, then the sign, then the unit.
+	 *
+	 * @return void
+	 */
+	public function testAmountProblemsAreNamedInOrder(): void {
+		$shape = self::errorsFor(reminder: ['anchor' => 'hearingDate', 'offset' => 'soon']);
+		$this->assertSame('Notification "chase": reminder.offset must be {"value": <number>, "unit": <unit>}.', $shape[0]['message']);
+		$this->assertSame('soon', $shape[0]['value']);
+
+		$sign = self::errorsFor(
+			reminder: ['anchor' => 'hearingDate', 'offset' => ['value' => -2.5, 'unit' => 'hours'], 'repeat' => ['interval' => ['value' => -1, 'unit' => 'nope'], 'max' => 1]]
+		);
+		$this->assertSame(['reminder.repeat.interval'], self::fields($sign));
+		$this->assertSame('Notification "chase": reminder.repeat.interval.value must be above zero.', $sign[0]['message']);
+
+		$unit = self::errorsFor(reminder: ['anchor' => 'hearingDate', 'offset' => ['value' => 1, 'unit' => 'weeks']]);
+		$this->assertStringStartsWith('Notification "chase": reminder.offset.unit must be one of [', $unit[0]['message']);
+		$this->assertSame(['value' => 1, 'unit' => 'weeks'], $unit[0]['value']);
+	}//end testAmountProblemsAreNamedInOrder()
+
+	/**
+	 * An anchor naming no property of the schema says so, before any date check.
+	 *
+	 * @return void
+	 */
+	public function testAnAnchorThatIsNoPropertyIsRefusedNamingIt(): void {
+		$errors = self::errorsFor(reminder: ['anchor' => 'nowhere', 'offset' => ['value' => 1, 'unit' => 'hours']]);
+
+		$this->assertSame(['reminder.anchor'], self::fields($errors));
+		$this->assertSame('Notification "chase": reminder.anchor "nowhere" is not a property of this schema.', $errors[0]['message']);
+	}//end testAnAnchorThatIsNoPropertyIsRefusedNamingIt()
+
+	/**
+	 * Every stop-condition error is passed on as a list, each with the trigger filter's paths renamed.
+	 *
+	 * @return void
+	 */
+	public function testEveryStopErrorIsRenamedToTheStopCondition(): void {
+		$errors = self::errorsFor(
+			reminder: [
+				'anchor' => 'hearingDate',
+				'offset' => ['value' => 1, 'unit' => 'hours'],
+				'stopWhen' => ['status' => ['operator' => 'nonsense'], 'title' => ['operator' => 'nonsense']],
+			]
+		);
+
+		$this->assertTrue(array_is_list($errors));
+		$this->assertSame(['reminder.stopWhen.status.operator', 'reminder.stopWhen.title.operator'], self::fields($errors));
+		foreach ($errors as $error) {
+			$this->assertStringNotContainsString('trigger.filter', (string)$error['message']);
+		}
+	}//end testEveryStopErrorIsRenamedToTheStopCondition()
+}

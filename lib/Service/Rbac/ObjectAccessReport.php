@@ -78,6 +78,7 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function setFor(ObjectEntity $object, RegisterSchemaRef $table): array {
 		return $this->setIn(
 			object: $object,
@@ -126,6 +127,7 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function historyFor(ObjectEntity $object, ?string $moment): array {
 		$entries = $this->sources->auditTrail->objectTrail(
 			objectUuid: (string)$object->getUuid(),
@@ -199,9 +201,6 @@ class ObjectAccessReport implements ObjectAccessReportInterface {
 		}
 
 		$configuration = $register->getConfiguration();
-		if (is_array($configuration) === false) {
-			return null;
-		}
 
 		return ($configuration['roles'] ?? null);
 	}//end roleDefinitionsOf()

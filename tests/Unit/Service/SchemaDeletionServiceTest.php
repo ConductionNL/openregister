@@ -30,7 +30,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -114,7 +113,7 @@ class SchemaDeletionServiceTest extends TestCase {
 
 		$this->service = new SchemaDeletionService(
 			$this->db,
-			new SchemaDeletionStores(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper), $this->auditTrailMapper),
+			new SchemaDeletionStores(tables: $this->magicMapper, reader: $this->magicMapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, auditTrailMapper: $this->auditTrailMapper),
 			$this->logger
 		);
 
@@ -199,7 +198,7 @@ class SchemaDeletionServiceTest extends TestCase {
 		$this->stubOneMagicTable();
 
 		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturn($objects);
-		$this->magicMapper->method('deleteObjectsBySchema')->willReturn(count($objects));
+		$this->magicMapper->method('deleteAllIn')->willReturn(count($objects));
 
 	}//end stubOneTableWith()
 
@@ -218,8 +217,8 @@ class SchemaDeletionServiceTest extends TestCase {
 		// Rows are HARD-deleted (not soft-deleted): the table is about to be dropped.
 		$this->magicMapper
 			->expects($this->once())
-			->method('deleteObjectsBySchema')
-			->with($this->register, $this->schema, true)
+			->method('deleteAllIn')
+			->with(new RegisterSchema(register: $this->register, schema: $this->schema), true)
 			->willReturn(2);
 
 		// The schema entity itself is deleted — without a force bypass, because the
@@ -251,7 +250,7 @@ class SchemaDeletionServiceTest extends TestCase {
 	public function testCascadeOnSchemaWithZeroObjects(): void {
 		$this->stubOneTableWith([]);
 
-		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
+		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 		$this->schemaMapper->expects($this->once())->method('delete')->with($this->schema);
 		$this->magicMapper->expects($this->once())->method('dropTable')->with(self::TABLE_NAME);
 
@@ -335,9 +334,9 @@ class SchemaDeletionServiceTest extends TestCase {
 
 		$this->auditTrailMapper
 			->expects($this->exactly(2))
-			->method('recordObjectEvent')
+			->method('writeObjectEvent')
 			->willReturnCallback(AuditTrailEvents::positional(
-				function (ObjectEntity $object, string $action, array $context) use (&$callOrder): AuditTrail {
+				function (ObjectEntity $object, string $action, array $context) use (&$callOrder): void {
 					$callOrder[] = 'audit:' . $object->getUuid();
 
 					$this->assertSame('schema.cascade_delete', $action);
@@ -349,13 +348,11 @@ class SchemaDeletionServiceTest extends TestCase {
 					// The FULL pre-deletion snapshot, not an empty shell.
 					$this->assertSame($object->jsonSerialize(), $context['snapshot']);
 					$this->assertSame('Bessie ' . $object->getUuid(), $context['snapshot']['name']);
-
-					return new AuditTrail();
 				}
 			));
 
 		$this->magicMapper
-			->method('deleteObjectsBySchema')
+			->method('deleteAllIn')
 			->willReturnCallback(
 				function () use (&$callOrder): int {
 					$callOrder[] = 'delete-rows';
@@ -389,7 +386,7 @@ class SchemaDeletionServiceTest extends TestCase {
 	 */
 	public function testCascadeReadsEveryRowIncludingSoftDeletedOnes(): void {
 		$this->stubOneMagicTable();
-		$this->magicMapper->method('deleteObjectsBySchema')->willReturn(1);
+		$this->magicMapper->method('deleteAllIn')->willReturn(1);
 
 		$this->magicMapper
 			->expects($this->atLeastOnce())
@@ -418,7 +415,7 @@ class SchemaDeletionServiceTest extends TestCase {
 	public function testBulkDeleteObjectsBySchemaReturnsCountAndUuids(): void {
 		$this->stubOneTableWith([$this->makeObject('uuid-1'), $this->makeObject('uuid-2')]);
 
-		$this->auditTrailMapper->expects($this->exactly(2))->method('recordObjectEvent');
+		$this->auditTrailMapper->expects($this->exactly(2))->method('writeObjectEvent');
 		$this->schemaMapper->expects($this->never())->method('delete');
 		$this->magicMapper->expects($this->never())->method('dropTable');
 
@@ -451,8 +448,8 @@ class SchemaDeletionServiceTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schema);
 		$this->magicMapper->method('tableExistsForRegisterSchema')->willReturn(false);
 
-		$this->magicMapper->expects($this->never())->method('deleteObjectsBySchema');
-		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
+		$this->magicMapper->expects($this->never())->method('deleteAllIn');
+		$this->auditTrailMapper->expects($this->never())->method('writeObjectEvent');
 
 		$result = $this->service->deleteObjectsBySchema(table: new RegisterSchemaRef(register: self::REGISTER_ID, schema: self::SCHEMA_ID));
 

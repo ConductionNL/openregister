@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\CapacitySuggester
  * @covers \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CapacitySuggesterTest extends TestCase {
 
@@ -112,5 +113,12 @@ class CapacitySuggesterTest extends TestCase {
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2e'], CapacityPolicy::fromStored($policy)->ruleFor('private'));
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2e'], CapacityPolicy::fromStored($policy)->ruleFor('unknown'));
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2i'], CapacityPolicy::fromStored($policy)->ruleFor('public-office'));
+	}
+
+	public function testABlankNameNeverMatchesABlankOfficialsEntry(): void {
+		$this->assertSame(
+			['capacity' => 'unknown', 'capacitySource' => 'none', 'decision' => 'withhold', 'ground' => '5.1.2e'],
+			$this->suggest('   ', '', [['name' => '', 'capacity' => 'public-office']])
+		);
 	}
 }

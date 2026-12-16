@@ -106,6 +106,7 @@ class CasePlanItemTimers implements CasePlanItemTimersInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
+	#[\Override]
 	public function onEntered(CaseItem $item, FlowTimerAct $act): int {
 		return $this->armDeadlines(item: $item, act: $act);
 	}//end onEntered()
@@ -196,6 +197,7 @@ class CasePlanItemTimers implements CasePlanItemTimersInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
+	#[\Override]
 	public function onTerminal(CaseItem $item): int {
 		$reason = sprintf("Plan item '%s' is %s.", (string)$item->getItemKey(), (string)$item->getState());
 		try {
@@ -225,6 +227,7 @@ class CasePlanItemTimers implements CasePlanItemTimersInterface {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
+	#[\Override]
 	public function itemToTerminate(FlowTimerFiredEvent $event): ?string {
 		$timer = $event->getTimer();
 		if (self::isEnforcingItemExpiry(event: $event) === false) {

@@ -318,4 +318,19 @@ class TimelineWriteServiceTest extends TestCase {
 
 		$this->service->forgetNote(41);
 	}
+
+	public function testReferencesThatCannotBeForgottenAreLoggedAndTheNoteIsStillForgotten(): void {
+		$this->references->method('forget')->willThrowException(new \RuntimeException('deadlock'));
+		$this->entries->expects($this->once())->method('forgetNote')->with(41);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('[TimelineWriteService] References of entry entry-a could not be removed');
+		$service = new TimelineWriteService(
+			$this->notes,
+			$this->entries,
+			new TimelineEntryDerivations(references: $this->references, mentions: $this->mentions, blocks: $this->blocks),
+			$logger
+		);
+
+		$service->forgetNote(41, 'entry-a');
+	}
 }

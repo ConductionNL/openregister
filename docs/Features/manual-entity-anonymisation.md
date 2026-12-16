@@ -125,8 +125,8 @@ Either check failing produces a 403 with `{ "error": "forbidden", "reason": "wri
 
 ## Spec references
 
-- Capability: [`openspec/changes/manual-entity-anonymisation/specs/entity-relation-grondslagen/spec.md`](../../openspec/changes/manual-entity-anonymisation/specs/entity-relation-grondslagen/spec.md)
-- Design (matcher algorithm, audit, RBAC, idempotency invariants): [`openspec/changes/manual-entity-anonymisation/design.md`](../../openspec/changes/manual-entity-anonymisation/design.md)
+- Capability: [`openspec/changes/manual-entity-anonymisation/specs/entity-relation-grondslagen/spec.md`](https://github.com/ConductionNL/openregister/blob/main/openspec/specs/entity-relation-grondslagen/spec.md)
+- Design (matcher algorithm, audit, RBAC, idempotency invariants): [`openspec/changes/manual-entity-anonymisation/design.md`](https://github.com/ConductionNL/openregister/blob/main/openspec/changes/archive/2026-06-14-manual-entity-anonymisation/design.md)
 - Tracking issue: [`#1593`](https://github.com/ConductionNL/openregister/issues/1593)
 - ADR-005 (no PII in logs / error responses; UID not display name in audit payloads)
 - ADR-022 (audit-trail for OR-owned mutations; forensic exception for `value` in audit payload only)

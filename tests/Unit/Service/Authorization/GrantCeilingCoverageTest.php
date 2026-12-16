@@ -70,7 +70,6 @@ class GrantCeilingCoverageTest extends TestCase {
 		'Settings\\ApiTokenSettings#testGitHubToken' => 'tests an outside service token, stores nothing',
 		'Settings\\ApiTokenSettings#testGitLabToken' => 'tests an outside service token, stores nothing',
 		'userSettings#setGitHubToken' => 'stores the caller\'s own GitHub token, no OpenRegister right',
-		'user#createToken' => 'an app password for the caller, carrying exactly the caller\'s own rights',
 		'credential#brokerRequest' => 'uses a stored outside credential, grants nothing',
 		'credential#sessionBrokerRequest' => 'uses a stored outside credential, grants nothing',
 		'credential#create' => 'stores an outside credential, no OpenRegister right',
@@ -88,6 +87,7 @@ class GrantCeilingCoverageTest extends TestCase {
 		'flowShare#updateShares' => 'shares a flow definition, owner only, no register or schema right',
 		'shareLinks#create' => 'a Nextcloud file share of an object\'s file; Nextcloud\'s share manager refuses a reshare beyond the sharer\'s file rights',
 		'objectSharing#setScope' => 'changes who reads one object; only its owner or an administrator may',
+		'objectSharing#setDeny' => 'replaces one object\'s deny list, which only takes rights away; only its owner or an administrator may (ObjectDenyWriter::requireOwnerOrAdmin)',
 		'personalTokenGrants#preview' => 'answers what a grant would allow, stores nothing',
 		'personalTokenGrants#resolve' => 'reads the grant a pasted token carries, stores nothing',
 		'machineCredentials#create' => 'administrator-only (route admin check and isAdministrator()), where the ceiling never binds',
@@ -199,7 +199,7 @@ class GrantCeilingCoverageTest extends TestCase {
 	 * @return array<int, string> The route names.
 	 */
 	private function writeRouteNames(): array {
-		$file  = include dirname(__DIR__, 4).'/appinfo/routes.php';
+		$file  = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$names = [];
 		foreach (array_merge(($file['routes'] ?? []), ($file['ocs'] ?? [])) as $route) {
 			if (in_array(strtoupper((string)($route['verb'] ?? 'GET')), ['POST', 'PUT', 'PATCH'], true) === true) {

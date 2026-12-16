@@ -107,7 +107,9 @@
 								}}</label>
 								<NcSelect
 									v-model="selectedUsers"
-									:inputLabel="t('openregister', 'Share with users')"
+									:inputLabel="
+										t('openregister', 'Share with users')
+									"
 									:disabled="loading || loadingUsers"
 									:options="availableUsers"
 									label="name"
@@ -416,10 +418,7 @@ export default {
 				return
 			}
 
-			this.loading = true
-			this.error = null
-			this.presentationErrors = {}
-
+			this.startSaving()
 			try {
 				await this.persistView()
 			} catch (error) {
@@ -427,6 +426,17 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Mark a save as in flight and clear what the last one reported.
+		 *
+		 * @return {void}
+		 */
+		startSaving() {
+			this.loading = true
+			this.error = null
+			this.presentationErrors = {}
 		},
 
 		/**
@@ -448,10 +458,6 @@ export default {
 		 * @return {object} The view update
 		 */
 		viewUpdate() {
-			const sharedWith = this.selectedGroups.map((g) => ({
-				group: g.id,
-				mode: g.mode || 'read',
-			}))
 			return {
 				name: this.viewData.name.trim(),
 				description: this.viewData.description || '',
@@ -459,8 +465,7 @@ export default {
 				isDefault: this.viewData.isDefault,
 				query: this.viewData.query,
 				presentation: this.viewData.presentation || { viewType: 'table' },
-				sharedWith,
-				sharedUsers: this.selectedUsers.map((u) => u.id),
+				sharedWith: sharesOf(this.selectedGroups, this.selectedUsers),
 			}
 		},
 
@@ -546,49 +551,86 @@ function emptySharing() {
 }
 
 /**
+ * The form fields of a view, in form order, each with what it falls back to
+ * when the view leaves it empty. A fallback builds a fresh value every time.
+ *
+ * @type {Array<[string, function(object): (string|boolean|object)]>}
+ */
+const VIEW_FORM_FIELDS = [
+	['name', () => ''],
+	['description', () => ''],
+	['isPublic', () => false],
+	['isDefault', () => false],
+	['query', (view) => view.configuration || {}],
+	['presentation', () => ({ viewType: 'table' })],
+]
+
+/**
  * The form of a stored view; its query falls back to its configuration.
  *
  * @param {object} view The view
  * @return {object} The form
  */
 function viewFormData(view) {
-	return {
-		name: view.name || '',
-		description: view.description || '',
-		isPublic: view.isPublic || false,
-		isDefault: view.isDefault || false,
-		query: view.query || view.configuration || {},
-		presentation: view.presentation || { viewType: 'table' },
+	const form = {}
+	for (const [field, fallback] of VIEW_FORM_FIELDS) {
+		form[field] = view[field] || fallback(view)
 	}
+	return form
 }
 
 /**
- * The groups a view is shared with, as select options. A view's group shares
- * are `sharedWith: [{ group, mode }]`; the mode of an existing share is kept,
- * and a share without one reads.
+ * The groups a view is shared with, as select options. A view's shares are
+ * one list, `sharedWith: [{ group, mode }, { user, mode }]`; the mode of an
+ * existing share is kept, and a share without one reads.
  *
+ * @spec openspec/specs/saved-search-views/spec.md
  * @param {object} view The view
  * @return {Array<{id: string, name: string, mode: string}>} The options
  */
 function sharedGroupsOf(view) {
-	return (view.sharedWith || []).map((share) => ({
-		id: share.group,
-		name: share.group,
-		mode: share.mode || 'read',
-	}))
+	return (view.sharedWith || [])
+		.filter((share) => typeof share.group === 'string' && share.group !== '')
+		.map((share) => ({
+			id: share.group,
+			name: share.group,
+			mode: share.mode || 'read',
+		}))
 }
 
 /**
- * The users a view is shared with, as select options.
+ * The users a view is shared with, as select options: the `{ user, mode }`
+ * entries of its share list.
  *
+ * @spec openspec/specs/saved-search-views/spec.md
  * @param {object} view The view
- * @return {Array<{id: string, name: string}>} The options
+ * @return {Array<{id: string, name: string, mode: string}>} The options
  */
 function sharedUsersOf(view) {
-	return (view.sharedUsers || []).map((id) => ({
-		id,
-		name: id,
-	}))
+	return (view.sharedWith || [])
+		.filter((share) => typeof share.user === 'string' && share.user !== '')
+		.map((share) => ({
+			id: share.user,
+			name: share.user,
+			mode: share.mode || 'read',
+		}))
+}
+
+/**
+ * The share list the server stores, from the chosen groups and users. The
+ * server reads users and groups from this one list; a separate list of users
+ * would be dropped without an error, leaving the view shared with nobody.
+ *
+ * @spec openspec/specs/saved-search-views/spec.md
+ * @param {Array<{id: string, mode?: string}>} groups The chosen groups
+ * @param {Array<{id: string, mode?: string}>} users The chosen users
+ * @return {Array<object>} The shares
+ */
+function sharesOf(groups, users) {
+	return [
+		...(groups || []).map((g) => ({ group: g.id, mode: g.mode || 'read' })),
+		...(users || []).map((u) => ({ user: u.id, mode: u.mode || 'read' })),
+	]
 }
 </script>
 

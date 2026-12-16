@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Files\Service;
 
 use OCA\OpenRegister\Exception\InvalidNoteParentException;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException as CommentsNotFoundException;
@@ -50,11 +50,11 @@ final class NoteReplies {
 	 * Constructor.
 	 *
 	 * @param ICommentsManager                   $commentsManager Nextcloud's comments, where notes live.
-	 * @param TimelineVisibilityServiceInterface $visibility      Normalises a note's visibility.
+	 * @param ObjectTimelineInterface            $visibility      Normalises a note's visibility.
 	 */
 	public function __construct(
 		private readonly ICommentsManager $commentsManager,
-		private readonly TimelineVisibilityServiceInterface $visibility,
+		private readonly ObjectTimelineInterface $visibility,
 	) {
 	}//end __construct()
 
@@ -75,8 +75,8 @@ final class NoteReplies {
 		$reply->setParentId((string) $draft->parentId);
 
 		// A reply never shows more widely than the note it answers.
-		if ($this->visibilityOf(comment: $parent) === TimelineVisibilityServiceInterface::INTERNAL) {
-			return TimelineVisibilityServiceInterface::INTERNAL;
+		if ($this->visibilityOf(comment: $parent) === ObjectTimelineInterface::INTERNAL) {
+			return ObjectTimelineInterface::INTERNAL;
 		}
 
 		return $draft->visibility;

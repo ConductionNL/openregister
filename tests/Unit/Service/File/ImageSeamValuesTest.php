@@ -124,7 +124,7 @@ final class ImageSeamValuesTest extends TestCase {
 	public function testANotDetectedFileSaysWhyAndHasNoRegions(): void {
 		$out = ImageDetection::notDetected('no OCR')->toArray();
 
-		$this->assertSame(['detected' => false, 'reason' => 'no OCR', 'regions' => [], 'detectors' => [], 'objectDetection' => 'not-run', 'objectDetectionReason' => 'no detector registered'], $out);
+		$this->assertSame(['detected' => false, 'reason' => 'no OCR', 'regions' => [], 'detectors' => [], 'objectDetection' => 'not-run', 'objectDetectionReason' => 'no detector registered', 'checkedClasses' => null], $out);
 	}//end testANotDetectedFileSaysWhyAndHasNoRegions()
 
 	public function testTheRegistryHoldsAnonymiqAndReplacesByName(): void {

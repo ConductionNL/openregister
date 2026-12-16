@@ -59,4 +59,23 @@ final class MagicTableTarget {
 			$this->tableName
 		);
 	}//end label()
+
+	/**
+	 * The line that names this table's duplicated uuids.
+	 *
+	 * @param array<string, int> $duplicates Row count per duplicated uuid.
+	 *
+	 * @return string The report line.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
+	 */
+	public function duplicateUuidReport(array $duplicates): string {
+		$listed = [];
+		foreach ($duplicates as $uuid => $rows) {
+			$listed[] = $uuid . ' (' . $rows . ' rows)';
+		}
+
+		return $this->label() . ': no unique uuid index added, resolve these duplicate uuids first: ' . implode(', ', $listed);
+	}//end duplicateUuidReport()
 }//end class

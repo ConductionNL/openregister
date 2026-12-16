@@ -30,6 +30,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Audit\ActingAgentContext
  * @covers \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ActingAgentContextTest extends TestCase {
 

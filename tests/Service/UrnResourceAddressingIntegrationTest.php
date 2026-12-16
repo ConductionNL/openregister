@@ -125,7 +125,8 @@ class UrnResourceAddressingIntegrationTest extends TestCase {
 		$url = $this->urnService->resolveUrl($urn);
 
 		$this->assertNotNull($url);
-		$this->assertStringContainsString('/apps/openregister/api/objects/', $url);
+		// The server hands out versioned paths (server-hands-out-versioned-paths, archived 2026-11-30).
+		$this->assertStringContainsString('/apps/openregister/api/v1/objects/', $url);
 		$this->assertStringContainsString((string)$this->testRegister->getSlug(), $url);
 		$this->assertStringContainsString((string)$this->testSchema->getSlug(), $url);
 		$this->assertStringContainsString((string)$this->testObject->getUuid(), $url);
@@ -277,6 +278,6 @@ class UrnResourceAddressingIntegrationTest extends TestCase {
 		$entity->setRegister((string)$this->testRegister->getId());
 		$entity->setSchema((string)$this->testSchema->getId());
 		$entity->setObject(['title' => 'URN test object']);
-		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false);
+		$this->testObject = $this->objectMapper->insertObjectEntity($entity, $this->testRegister, $this->testSchema, false, false);
 	}
 }

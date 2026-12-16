@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistryInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
@@ -94,6 +95,7 @@ use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolverInterface;
+use OCA\OpenRegister\Service\NotificationsServiceBindings;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -121,7 +123,7 @@ final class D7InterfaceBindingsTest extends TestCase {
 		DatabaseIntrospectionService::class => [DatabaseIntrospectionServiceInterface::class, CoreServiceBindings::class],
 		ExampleSetRecord::class => [ExampleSetRecordInterface::class, ContractBindings::class],
 		ExampleSetRemover::class => [ExampleSetRemoverInterface::class, ContractBindings::class],
-		FavouriteService::class => [FavouriteServiceInterface::class, ContractBindings::class],
+		FavouriteService::class => [FavouriteServiceInterface::class, NotificationsServiceBindings::class],
 		FederatedConfigService::class => [FederatedConfigServiceInterface::class, ContractBindings::class],
 		FormDefinitionResolver::class => [FormDefinitionResolverInterface::class, ProcessesServiceBindings::class],
 		FormDestinationValidator::class => [FormDestinationValidatorInterface::class, ProcessesServiceBindings::class],
@@ -129,7 +131,7 @@ final class D7InterfaceBindingsTest extends TestCase {
 		FormSubmitService::class => [FormSubmitServiceInterface::class, ProcessesServiceBindings::class],
 		FormUploadStore::class => [FormUploadStoreInterface::class, ProcessesServiceBindings::class],
 		GitLabHandler::class => [GitLabHandlerInterface::class, ContractBindings::class],
-		HandoffService::class => [HandoffServiceInterface::class, ContractBindings::class],
+		HandoffService::class => [HandoffServiceInterface::class, IntegrationWiring::class],
 		ImportPreviewService::class => [ImportPreviewServiceInterface::class, ContractBindings::class],
 		JsonLdContextService::class => [JsonLdContextServiceInterface::class, CoreServiceBindings::class],
 		JsonLdSerializer::class => [JsonLdSerializerInterface::class, CoreServiceBindings::class],
@@ -144,7 +146,7 @@ final class D7InterfaceBindingsTest extends TestCase {
 		StateFieldRuleResolver::class => [StateFieldRuleResolverInterface::class, ProcessesServiceBindings::class],
 		SubstantiveChangeEvaluator::class => [SubstantiveChangeEvaluatorInterface::class, ProcessesServiceBindings::class],
 		TemporalCalculationSweepService::class => [TemporalCalculationSweepServiceInterface::class, ProcessesServiceBindings::class],
-		WatcherService::class => [WatcherServiceInterface::class, ContractBindings::class],
+		WatcherService::class => [WatcherServiceInterface::class, NotificationsServiceBindings::class],
 	];
 
 	/**

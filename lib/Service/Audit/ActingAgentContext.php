@@ -50,6 +50,7 @@ final class ActingAgentContext implements ActingAgentContextInterface {
 	 *
 	 * @throws InvalidArgumentException When the agent id is empty.
 	 */
+	#[\Override]
 	public function run(string $agentId, callable $operation): mixed {
 		$agentId = trim($agentId);
 		if ($agentId === '') {
@@ -70,6 +71,7 @@ final class ActingAgentContext implements ActingAgentContextInterface {
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function current(): ?string {
 		return self::active();
 	}//end current()

@@ -41,7 +41,12 @@ export function offeredCreateDialogs() {
 function names(wanted, known) {
 	if (wanted === undefined || wanted === null || !known) return false
 	const value = String(wanted)
-	return [known.slug, known.id, known.uuid].some((candidate) => candidate !== undefined && candidate !== null && String(candidate) === value)
+	return [known.slug, known.id, known.uuid].some(
+		(candidate) =>
+			candidate !== undefined
+			&& candidate !== null
+			&& String(candidate) === value,
+	)
 }
 
 /**
@@ -52,8 +57,13 @@ function names(wanted, known) {
  * @return {object|null} The entry, with an `open` function.
  */
 export function createDialogFor(register, schema) {
-	return offeredCreateDialogs().find((entry) => entry
-		&& typeof entry.open === 'function'
-		&& names(entry.register, register)
-		&& names(entry.schema, schema)) || null
+	return (
+		offeredCreateDialogs().find(
+			(entry) =>
+				entry
+				&& typeof entry.open === 'function'
+				&& names(entry.register, register)
+				&& names(entry.schema, schema),
+		) || null
+	)
 }

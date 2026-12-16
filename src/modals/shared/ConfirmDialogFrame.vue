@@ -2,9 +2,12 @@
 	<CnDialog
 		:name="name"
 		:size="size"
-		:message="message"
+		:variant="showConfirm ? 'danger' : 'default'"
 		:noClose="!closable"
 		@closing="closable && $emit('cancel')">
+		<p v-if="message">
+			{{ message }}
+		</p>
 		<slot />
 		<NcNoteCard v-if="success && successText" type="success">
 			<p>{{ successText }}</p>
@@ -15,6 +18,7 @@
 
 		<template #actions>
 			<CloseCancelButton
+				data-cn-dialog-cancel
 				:label="closeLabel"
 				:disabled="cancelDisabled || undefined"
 				@click="$emit('cancel')" />
@@ -64,7 +68,7 @@ export default {
 	props: {
 		name: { type: String, required: true },
 		size: { type: String, default: 'normal' },
-		/** NcDialog's own text, for a question that needs no markup. */
+		/** A plain question drawn above the slot (CnDialog has no message prop of its own). */
 		message: { type: String, default: undefined },
 		/** Offer the dialog's own close (button, Escape), which emits `cancel`. */
 		closable: { type: Boolean, default: false },

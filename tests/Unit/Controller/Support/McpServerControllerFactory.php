@@ -25,6 +25,7 @@ final class McpServerControllerFactory {
 	 * @param LoggerInterface $logger Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
 	 * @param McpAgentScope $agentScope Constructor argument.
+	 * @param McpProtectedResource|null $protectedResource Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -36,6 +37,7 @@ final class McpServerControllerFactory {
 		\Psr\Log\LoggerInterface $logger,
 		\OCP\IUserSession $userSession,
 		\OCA\OpenRegister\Service\Mcp\McpAgentScope $agentScope,
+		?\OCA\OpenRegister\Mcp\Service\Mcp\McpProtectedResource $protectedResource = null,
 	): array {
 		return [
 			$request,
@@ -49,6 +51,7 @@ final class McpServerControllerFactory {
 				platform: new \OCA\OpenRegister\Mcp\Controller\Support\McpServerPlatform(
 					logger: $logger,
 					userSession: $userSession,
+					protectedResource: $protectedResource,
 				),
 			),
 		];

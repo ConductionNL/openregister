@@ -14,6 +14,7 @@ import {
 <template>
 	<NcAppContent>
 		<CnDetailPage
+			:documentationUrl="documentationUrl"
 			:title="register?.title || ''"
 			:loading="dashboardStore.loading || hydrating"
 			:loadingLabel="t('openregister', 'Loading register data...')"
@@ -152,7 +153,10 @@ import {
 					</NcEmptyContent>
 				</div>
 				<div v-else class="cardGrid">
-					<div v-for="schema in renderedSchemas" :key="schema.id" class="card">
+					<div
+						v-for="schema in renderedSchemas"
+						:key="schema.id"
+						class="card">
 						<div class="cardHeader">
 							<h3>
 								<FileCodeOutline :size="20" />
@@ -160,8 +164,13 @@ import {
 								<span
 									v-if="managingConfiguration"
 									:title="
-										'Managed by configuration: '
-										+ managingConfiguration.title
+										t(
+											'openregister',
+											'Managed by configuration: {name}',
+											{
+												name: managingConfiguration.title,
+											},
+										)
 									"
 									class="managedBadge">
 									<Database :size="16" />
@@ -263,9 +272,9 @@ import RegisterModelDiagram from './RegisterModelDiagram.vue'
 import { FIRST_BATCH, renderInBatches } from '../../services/renderInBatches.js'
 import { findActiveRegister, isNumericId } from './activeRegister.js'
 import {
-	auditTrailChartOptions,
+	auditTrailChartOptions as auditTrailChartConfig,
 	distributionChartOptions,
-	sizeChartOptions,
+	sizeChartOptions as sizeChartConfig,
 } from './detailChartOptions.js'
 import { getTheme } from '@/services/getTheme.js'
 
@@ -291,6 +300,17 @@ export default {
 		Pencil,
 		Database,
 		TableEye,
+	},
+
+	props: {
+		/**
+		 * Documentation link for the Actions menu, from the manifest page's
+		 * `config.documentationUrl` (CnPageRenderer forwards config as props).
+		 */
+		documentationUrl: {
+			type: String,
+			default: '',
+		},
 	},
 
 	data() {
@@ -379,7 +399,7 @@ export default {
 		 * @return {object}
 		 */
 		auditTrailChartOptions() {
-			return auditTrailChartOptions(
+			return auditTrailChartConfig(
 				dashboardStore.chartData.auditTrailActions?.labels || [],
 				getTheme(),
 			)
@@ -404,7 +424,7 @@ export default {
 		 * @return {object}
 		 */
 		sizeChartOptions() {
-			return sizeChartOptions(
+			return sizeChartConfig(
 				dashboardStore.chartData.objectsBySize?.labels || [],
 			)
 		},
@@ -490,7 +510,11 @@ export default {
 		// out beside the register read instead of after it. A slug or uuid
 		// seed still waits for the register to resolve to its id.
 		let early = null
-		if (!this.register && isNumericId(registerStore.getRegisterItem?.id) && chartsWanted) {
+		if (
+			!this.register
+			&& isNumericId(registerStore.getRegisterItem?.id)
+			&& chartsWanted
+		) {
 			early = dashboardStore.fetchAllChartData()
 			chartsWanted = false
 		}
@@ -676,8 +700,14 @@ export default {
 			// nothing to fetch: take them as they are, without the loading state.
 			// Showing it for that one tick swapped the card grid for the spinner
 			// and back, so every schema card (and its chart) was built anew.
-			if (schemas.every((schema) => schema !== null && typeof schema === 'object')) {
-				this.loadedSchemas = schemas.map((schema) => this.normalizeSchema(schema))
+			if (
+				schemas.every(
+					(schema) => schema !== null && typeof schema === 'object',
+				)
+			) {
+				this.loadedSchemas = schemas.map((schema) =>
+					this.normalizeSchema(schema),
+				)
 				return
 			}
 

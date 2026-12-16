@@ -1,6 +1,15 @@
 <template>
+	<!--
+		cn-app-root--nav-blur: blur only the see-through navigation, not the
+		whole content area (the coordinator's 6 Dec 2026 nav-only blur for
+		every default-look shell). CnAppRoot sets that class itself only
+		without a #menu override; OpenRegister's override below is a CnAppNav
+		too (MainMenu marks it cn-app-root__nav), so the same picture holds and
+		the software compositor stops blurring ~2 megapixels every frame.
+	-->
 	<CnAppRoot
 		ref="appRoot"
+		class="cn-app-root--nav-blur"
 		appId="openregister"
 		appDisplayName="Open Register"
 		:aiCompanion="true"
@@ -88,9 +97,12 @@ import { setupDashboardStoreWatchers } from './store/modules/dashboard.js'
 // statically, they (through the sidebar's notes tab and its rich-text composer)
 // brought the emoji picker data and the rich-text editor of @nextcloud/vue into
 // the chunks every OpenRegister page loads.
-const UserSettings = defineAsyncComponent(() => import('./views/settings/UserSettings.vue'))
+const UserSettings = defineAsyncComponent(
+	() => import('./views/settings/UserSettings.vue'),
+)
 const CnObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js'),
+	() =>
+		import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js'),
 )
 
 /**
@@ -155,7 +167,6 @@ export default {
 			type: Object,
 			default: () => ({}),
 		},
-
 
 		/**
 		 * Page-type registry (`defaultPageTypes`) wired through to descendant

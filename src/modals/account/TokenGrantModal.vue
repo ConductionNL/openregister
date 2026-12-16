@@ -2,7 +2,14 @@
 	<CnDialog :name="title" size="normal" @closing="$emit('close')">
 		<div class="token-grant-modal">
 			<div v-if="token === null" class="token-grant-modal__find">
-				<p>{{ t('openregister', 'Paste the app password once. It is only used to find the token and is not stored.') }}</p>
+				<p>
+					{{
+						t(
+							'openregister',
+							'Paste the app password once. It is only used to find the token and is not stored.',
+						)
+					}}
+				</p>
 				<label class="token-grant-modal__field">
 					<span>{{ t('openregister', 'App password') }}</span>
 					<input
@@ -10,9 +17,13 @@
 						type="password"
 						autocomplete="off"
 						data-field="password"
-						@keyup.enter="find">
+						@keyup.enter="find" />
 				</label>
-				<NcButton variant="primary" :disabled="busy || password.trim() === ''" data-action="find" @click="find">
+				<NcButton
+					variant="primary"
+					:disabled="busy || password.trim() === ''"
+					data-action="find"
+					@click="find">
 					{{ t('openregister', 'Find token') }}
 				</NcButton>
 			</div>
@@ -57,9 +68,14 @@ export default {
 	data() {
 		return {
 			password: '',
-			token: this.granted === null
-				? null
-				: { tokenId: this.granted.tokenId, name: this.granted.label || '', grant: this.granted.grant },
+			token:
+				this.granted === null
+					? null
+					: {
+							tokenId: this.granted.tokenId,
+							name: this.granted.label || '',
+							grant: this.granted.grant,
+						},
 
 			busy: false,
 			error: '',
@@ -74,8 +90,12 @@ export default {
 		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 */
 		title() {
-			if (this.token === null) return t('openregister', 'Scope an app password')
-			return this.token.name || `${t('openregister', 'App password')} ${this.token.tokenId}`
+			if (this.token === null)
+				return t('openregister', 'Scope an app password')
+			return (
+				this.token.name
+				|| `${t('openregister', 'App password')} ${this.token.tokenId}`
+			)
 		},
 	},
 
@@ -92,10 +112,20 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(generateUrl('/apps/openregister/api/v1/tokens/grants/resolve'), { password: this.password.trim() })
-				this.token = { tokenId: data.tokenId, name: data.name || '', grant: data.grant ? data.grant.grant : null }
+				const { data } = await axios.post(
+					generateUrl('/apps/openregister/api/v1/tokens/grants/resolve'),
+					{ password: this.password.trim() },
+				)
+				this.token = {
+					tokenId: data.tokenId,
+					name: data.name || '',
+					grant: data.grant ? data.grant.grant : null,
+				}
 			} catch {
-				this.error = t('openregister', 'This is not one of your app passwords')
+				this.error = t(
+					'openregister',
+					'This is not one of your app passwords',
+				)
 			} finally {
 				this.password = ''
 				this.busy = false
@@ -111,7 +141,12 @@ export default {
 		 */
 		async save(grant) {
 			await this.run(async () => {
-				await axios.put(generateUrl(`/apps/openregister/api/v1/tokens/${this.token.tokenId}/grant`), { grant, label: this.token.name })
+				await axios.put(
+					generateUrl(
+						`/apps/openregister/api/v1/tokens/${this.token.tokenId}/grant`,
+					),
+					{ grant, label: this.token.name },
+				)
 				this.$emit('saved', t('openregister', 'Grant saved'))
 			})
 		},
@@ -124,7 +159,11 @@ export default {
 		 */
 		async remove() {
 			await this.run(async () => {
-				await axios.delete(generateUrl(`/apps/openregister/api/v1/tokens/${this.token.tokenId}/grant`))
+				await axios.delete(
+					generateUrl(
+						`/apps/openregister/api/v1/tokens/${this.token.tokenId}/grant`,
+					),
+				)
 				this.$emit('saved', t('openregister', 'Grant removed'))
 			})
 		},
@@ -138,7 +177,10 @@ export default {
 		 */
 		async preview(question) {
 			await this.run(async () => {
-				const { data } = await axios.post(generateUrl('/apps/openregister/api/v1/tokens/grants/preview'), question)
+				const { data } = await axios.post(
+					generateUrl('/apps/openregister/api/v1/tokens/grants/preview'),
+					question,
+				)
 				this.previewResult = data
 			})
 		},
@@ -156,7 +198,9 @@ export default {
 			try {
 				await request()
 			} catch (e) {
-				this.error = e?.response?.data?.error || t('openregister', 'Failed to save grant')
+				this.error =
+					e?.response?.data?.error
+					|| t('openregister', 'Failed to save grant')
 			} finally {
 				this.busy = false
 			}

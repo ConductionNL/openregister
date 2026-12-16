@@ -85,7 +85,9 @@ const SCHEMA = {
  */
 function rows(item, schema) {
 	objectStore.objectItem = item
-	return JSON.stringify(ViewObject.computed.objectProperties.call({ currentSchema: schema }))
+	return JSON.stringify(
+		ViewObject.computed.objectProperties.call({ currentSchema: schema }),
+	)
 }
 
 describe('ViewObject state (golden)', () => {
@@ -93,17 +95,26 @@ describe('ViewObject state (golden)', () => {
 		['a new object without a schema', null, undefined],
 		['a new object without schema properties', null, { id: 1 }],
 		['a new object', null, SCHEMA],
-		['a stored object', { '@self': { id: 'x' }, id: 'x', title: 'Kept', extra: 1 }, SCHEMA],
+		[
+			'a stored object',
+			{ '@self': { id: 'x' }, id: 'x', title: 'Kept', extra: 1 },
+			SCHEMA,
+		],
 		['a stored object without a schema', { id: 'x', title: 'Kept' }, undefined],
 	])('lists the rows of %s', (name, item, schema) => {
 		expect(rows(item, schema)).toMatchSnapshot()
 	})
 
 	it.each([
-		['with a register and schema', { currentRegister: { id: 3 }, currentSchema: SCHEMA }],
+		[
+			'with a register and schema',
+			{ currentRegister: { id: 3 }, currentSchema: SCHEMA },
+		],
 		['without them', {}],
 	])('builds a blank object %s', (name, state) => {
-		expect(JSON.stringify(ViewObject.methods.blankObjectData.call(state))).toMatchSnapshot()
+		expect(
+			JSON.stringify(ViewObject.methods.blankObjectData.call(state)),
+		).toMatchSnapshot()
 	})
 
 	it('resets everything on close', () => {

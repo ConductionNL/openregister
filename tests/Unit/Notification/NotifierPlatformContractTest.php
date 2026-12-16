@@ -135,9 +135,9 @@ class NotifierPlatformContractTest extends TestCase {
 
 	public static function subjects(): array {
 		return [
-			'configuration update' => ['configuration_update_available', ['configurationId' => 42], [['View', 'https://cloud.example/index.php/apps/openregister/#/configurations/42', 'GET', true]]],
-			'report delivered'     => ['scheduled_report_delivered', ['mode' => 'files', 'folder' => 'Reports/'], [['Open files', 'https://cloud.example/index.php/apps/files/?dir=%2FReports', 'GET', true]]],
-			'audit export ready'   => ['audit_export_ready', ['folder' => 'Audit/'], [['Open files', 'https://cloud.example/index.php/apps/files/?dir=%2FAudit', 'GET', true]]],
+			'configuration update' => ['configuration_update_available', ['configurationId' => 42], [['View', 'https://cloud.example/index.php/apps/openregister/#/configurations/42', 'WEB', true]]],
+			'report delivered'     => ['scheduled_report_delivered', ['mode' => 'files', 'folder' => 'Reports/'], [['Open files', 'https://cloud.example/index.php/apps/files/?dir=%2FReports', 'WEB', true]]],
+			'audit export ready'   => ['audit_export_ready', ['folder' => 'Audit/'], [['Open files', 'https://cloud.example/index.php/apps/files/?dir=%2FAudit', 'WEB', true]]],
 			'consent requested'    => [
 				'delegation_consent_requested',
 				['principal' => 'eve', 'grantUuid' => 'g-1'],

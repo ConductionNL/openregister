@@ -118,6 +118,7 @@ class MaintenanceModeService implements MaintenanceModeServiceInterface, Mainten
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 	 */
+	#[\Override]
 	public function holds(): bool {
 		return $this->config->getAppValue(self::APP_ID, self::SETTING_ENABLED, 'no') === 'yes';
 
@@ -130,6 +131,7 @@ class MaintenanceModeService implements MaintenanceModeServiceInterface, Mainten
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 	 */
+	#[\Override]
 	public function message(): string {
 		$message = $this->config->getAppValue(self::APP_ID, self::SETTING_MESSAGE, '');
 
@@ -148,6 +150,7 @@ class MaintenanceModeService implements MaintenanceModeServiceInterface, Mainten
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 	 */
+	#[\Override]
 	public function state(): array {
 		$sinceAt = $this->storedOrNull(key: self::SETTING_SINCE);
 		$actor = $this->storedOrNull(key: self::SETTING_ACTOR);
@@ -187,6 +190,7 @@ class MaintenanceModeService implements MaintenanceModeServiceInterface, Mainten
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 	 */
+	#[\Override]
 	public function enter(string $actor, ?string $message = null): array {
 		if ($message !== null && trim($message) !== '') {
 			$this->config->setAppValue(self::APP_ID, self::SETTING_MESSAGE, $message);
@@ -213,6 +217,7 @@ class MaintenanceModeService implements MaintenanceModeServiceInterface, Mainten
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 	 */
+	#[\Override]
 	public function leave(string $actor): array {
 		$this->config->setAppValue(self::APP_ID, self::SETTING_ENABLED, 'no');
 		$this->config->deleteAppValue(self::APP_ID, self::SETTING_SINCE);

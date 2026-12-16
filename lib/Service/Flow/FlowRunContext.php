@@ -148,6 +148,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @spec openspec/specs/flow-object-attribution/spec.md
 	 */
+	#[\Override]
 	public function current(): ?array {
 		if ($this->frames === []) {
 			return null;
@@ -179,6 +180,7 @@ class FlowRunContext implements FlowRunContextInterface {
 	 *
 	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-ownership-is-decided-by-one-predicate
 	 */
+	#[\Override]
 	public function currentRunUuid(): ?string {
 		$frame = $this->current();
 		if ($frame === null) {

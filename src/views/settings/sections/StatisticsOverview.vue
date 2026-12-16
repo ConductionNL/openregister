@@ -2,7 +2,12 @@
 	<div>
 		<SettingsSection
 			:name="t('openregister', 'System statistics')"
-			:description="t('openregister', 'Overview of your Open Register data and potential issues')"
+			:description="
+				t(
+					'openregister',
+					'Overview of your Open Register data and potential issues',
+				)
+			"
 			:loading="loadingStats"
 			:loadingMessage="t('openregister', 'Loading statistics...')">
 			<template #actions>
@@ -71,7 +76,12 @@
 															:size="16" />
 														<Delete v-else :size="16" />
 													</template>
-													{{ t('openregister', 'Clear all') }}
+													{{
+														t(
+															'openregister',
+															'Clear all',
+														)
+													}}
 												</NcButton>
 												<span v-else>-</span>
 											</template>
@@ -89,9 +99,16 @@
 				<!-- Rebase Action -->
 				<div v-if="hasWarnings" class="rebase-section">
 					<div class="rebase-warning">
-						<h4>🔧 {{ t('openregister', 'Data maintenance required') }}</h4>
+						<h4>
+							🔧 {{ t('openregister', 'Data maintenance required') }}
+						</h4>
 						<p class="rebase-description">
-							{{ t('openregister', 'Your system has objects or logs that need attention. A rebase recalculates deletion times and gives objects without an owner or organisation the default one.') }}
+							{{
+								t(
+									'openregister',
+									'Your system has objects or logs that need attention. A rebase recalculates deletion times and gives objects without an owner or organisation the default one.',
+								)
+							}}
 						</p>
 						<div class="rebase-actions">
 							<NcButton
@@ -105,7 +122,10 @@
 								{{
 									rebasing
 										? t('openregister', 'Rebasing…')
-										: t('openregister', 'Rebase all objects and logs')
+										: t(
+												'openregister',
+												'Rebase all objects and logs',
+											)
 								}}
 							</NcButton>
 						</div>
@@ -117,7 +137,12 @@
 					<div class="mass-validate-info">
 						<h4>🔄 {{ t('openregister', 'Mass validate objects') }}</h4>
 						<p class="mass-validate-description">
-							{{ t('openregister', 'Save every object again to rerun validation and processing, so every object follows the current rules and schemas.') }}
+							{{
+								t(
+									'openregister',
+									'Save every object again to rerun validation and processing, so every object follows the current rules and schemas.',
+								)
+							}}
 						</p>
 						<div class="mass-validate-actions">
 							<NcButton
@@ -197,6 +222,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
@@ -215,13 +241,16 @@ import { settingsSectionState } from './settingsSectionState.js'
  * The rows of the attention table: their label and warning count.
  */
 const WARNING_ROWS = [
-	['Objects without owner', 'objectsWithoutOwner'],
-	['Objects without organisation', 'objectsWithoutOrganisation'],
-	['Audit trails without expiry', 'auditTrailsWithoutExpiry'],
-	['Search trails without expiry', 'searchTrailsWithoutExpiry'],
-	['Expired audit trails', 'expiredAuditTrails'],
-	['Expired search trails', 'expiredSearchTrails'],
-	['Expired objects', 'expiredObjects'],
+	[t('openregister', 'Objects without owner'), 'objectsWithoutOwner'],
+	[
+		t('openregister', 'Objects without organisation'),
+		'objectsWithoutOrganisation',
+	],
+	[t('openregister', 'Audit trails without expiry'), 'auditTrailsWithoutExpiry'],
+	[t('openregister', 'Search trails without expiry'), 'searchTrailsWithoutExpiry'],
+	[t('openregister', 'Expired audit trails'), 'expiredAuditTrails'],
+	[t('openregister', 'Expired search trails'), 'expiredSearchTrails'],
+	[t('openregister', 'Expired objects'), 'expiredObjects'],
 ]
 
 /**
@@ -229,26 +258,34 @@ const WARNING_ROWS = [
  * for a clearable resource, the suffix of its clearing flag and dialog.
  */
 const TOTAL_ROWS = [
-	{ label: 'Objects', count: 'totalObjects', size: 'totalSize' },
 	{
-		label: '└─ Blob Storage Objects',
+		label: t('openregister', 'Objects'),
+		count: 'totalObjects',
+		size: 'totalSize',
+	},
+	{
+		label: '└─ ' + t('openregister', 'Objects in blob storage'),
 		count: 'totalBlobObjects',
 		clear: 'BlobObjects',
 	},
 	{
-		label: '└─ Magic Mapper Objects',
+		label: '└─ ' + t('openregister', 'Objects in magic tables'),
 		count: 'totalMagicObjects',
 		size: 'totalMagicSize',
 	},
-	{ label: 'Configurations', count: 'totalConfigurations' },
-	{ label: 'Audit trails', count: 'totalAuditTrails', clear: 'AuditTrails' },
-	{ label: 'Search trails', count: 'totalSearchTrails', clear: 'SearchTrails' },
-	{ label: 'Webhook logs', count: 'totalWebhookLogs' },
-	{ label: 'Deleted Objects', count: 'deletedObjects' },
-	{ label: 'Organisations', count: 'totalOrganisations' },
-	{ label: 'Registers', count: 'totalRegisters' },
-	{ label: 'Schemas', count: 'totalSchemas' },
-	{ label: 'Sources', count: 'totalSources' },
+	{ label: t('openregister', 'Configurations'), count: 'totalConfigurations' },
+	{ label: t('openregister', 'Audit trails'), count: 'totalAuditTrails' },
+	{
+		label: t('openregister', 'Search trails'),
+		count: 'totalSearchTrails',
+		clear: 'SearchTrails',
+	},
+	{ label: t('openregister', 'Webhook logs'), count: 'totalWebhookLogs' },
+	{ label: t('openregister', 'Deleted objects'), count: 'deletedObjects' },
+	{ label: t('openregister', 'Organisations'), count: 'totalOrganisations' },
+	{ label: t('openregister', 'Registers'), count: 'totalRegisters' },
+	{ label: t('openregister', 'Schemas'), count: 'totalSchemas' },
+	{ label: t('openregister', 'Sources'), count: 'totalSources' },
 ]
 
 /**
@@ -290,8 +327,12 @@ function unknownMemoryPrediction() {
 function warningTable(rows) {
 	return {
 		className: 'warning-stats',
-		title: '⚠️ Items Requiring Attention',
-		headers: ['Issue', 'Count', 'Size'],
+		title: '⚠️ ' + t('openregister', 'Items requiring attention'),
+		headers: [
+			t('openregister', 'Issue'),
+			t('openregister', 'Count'),
+			t('openregister', 'Size'),
+		],
 		rows,
 	}
 }
@@ -498,8 +539,13 @@ export default {
 		overviewTable() {
 			return {
 				className: 'general-stats',
-				title: '📊 System Overview',
-				headers: ['Resource', 'Count', 'Size'],
+				title: '📊 ' + t('openregister', 'System overview'),
+				headers: [
+					t('openregister', 'Resource'),
+					t('openregister', 'Count'),
+					t('openregister', 'Size'),
+				],
+
 				rows: TOTAL_ROWS.map((row) => this.totalRow(row)),
 			}
 		},

@@ -117,25 +117,47 @@ class VeventSearchShape {
 	 * @return DateTimeImmutable|null The instant.
 	 */
 	private function instant(mixed $property, DateTimeZone $timeZone): ?DateTimeImmutable {
-		if (is_array($property) === false || is_string($property[0] ?? null) === false) {
+		if ($this->isDateProperty(property: $property) === false) {
 			return null;
 		}
 
 		$value  = $property[0];
 		$params = ($property[1] ?? []);
 		$zone   = $this->zoneOf(params: $params, value: $value, fallback: $timeZone);
-		$format = '!Ymd\THis';
-		if (($params['VALUE'] ?? null) === 'DATE' || preg_match('/^\d{8}$/', $value) === 1) {
-			$format = '!Ymd';
-		}
-
-		$parsed = DateTimeImmutable::createFromFormat($format, rtrim($value, 'Z'), $zone);
+		$parsed = DateTimeImmutable::createFromFormat($this->formatOf(params: $params, value: $value), rtrim($value, 'Z'), $zone);
 		if ($parsed === false) {
 			return null;
 		}
 
 		return $parsed;
 	}//end instant()
+
+	/**
+	 * Whether a date property is a `[value, parameters]` pair with a text value.
+	 *
+	 * @param mixed $property The property.
+	 *
+	 * @return bool True when the property can be read.
+	 */
+	private function isDateProperty(mixed $property): bool {
+		return is_array($property) === true && is_string($property[0] ?? null) === true;
+	}//end isDateProperty()
+
+	/**
+	 * The format a date property's value is written in: a date, or a date and time.
+	 *
+	 * @param array  $params The property's parameters.
+	 * @param string $value  The value.
+	 *
+	 * @return string The `createFromFormat` format.
+	 */
+	private function formatOf(array $params, string $value): string {
+		if (($params['VALUE'] ?? null) === 'DATE' || preg_match('/^\d{8}$/', $value) === 1) {
+			return '!Ymd';
+		}
+
+		return '!Ymd\THis';
+	}//end formatOf()
 
 	/**
 	 * The zone a date value is read in: UTC for a Z value, its TZID when it names a known one, else the fallback.
@@ -346,18 +368,26 @@ class VeventSearchShape {
 		$quoted = false;
 		$length = strlen($text);
 		for ($i = 0; $i < $length; $i++) {
-			if ($text[$i] === '"') {
-				$quoted = !$quoted;
-				continue;
-			}
-
-			if ($text[$i] === $char && $quoted === false) {
+			$quoted = ($quoted !== ($text[$i] === '"'));
+			if ($quoted === false && $this->isSoughtChar(found: $text[$i], char: $char) === true) {
 				return $i;
 			}
 		}
 
 		return null;
 	}//end firstUnquoted()
+
+	/**
+	 * Whether a character is the one looked for; a double quote never is, it opens or closes a quoted run.
+	 *
+	 * @param string $found The character at the offset.
+	 * @param string $char  The character looked for.
+	 *
+	 * @return bool True when the character is a match.
+	 */
+	private function isSoughtChar(string $found, string $char): bool {
+		return $found === $char && $found !== '"';
+	}//end isSoughtChar()
 
 	/**
 	 * Split text on a character outside double quotes.

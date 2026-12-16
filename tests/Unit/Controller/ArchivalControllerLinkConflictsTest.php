@@ -32,11 +32,11 @@ use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
 use OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh;
 use OCA\OpenRegister\Service\Archival\DestructionListCreator;
@@ -71,6 +71,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArchivalControllerLinkConflictsTest extends TestCase {
 
@@ -103,7 +104,7 @@ class ArchivalControllerLinkConflictsTest extends TestCase {
 		$this->finder = $this->createMock(LinkedRetentionConflictFinder::class);
 		$this->lists  = $this->createMock(DestructionListRepository::class);
 
-		$records = $this->createMock(MagicMapperInterface::class);
+		$records = $this->createMock(ObjectReaderInterface::class);
 		$records->method('findMultiple')->willReturnCallback(
 			static fn (array $uuids): array => array_map(
 				static function (string $uuid): ObjectEntity {

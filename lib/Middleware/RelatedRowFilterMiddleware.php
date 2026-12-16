@@ -56,6 +56,7 @@ class RelatedRowFilterMiddleware extends Middleware {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-subscription-state-and-freshness-are-query-lenses
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		return $this->badRequestOrRethrow(exception: $exception);
 	}//end afterException()

@@ -30,21 +30,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
 use OCA\OpenRegister\Service\Search\SearchFieldTerms;
 use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
-use OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander;
 use OCA\OpenRegister\Support\FilterParams;
-use OCP\IUserSession;
-use OCP\L10N\IFactory;
-use Psr\Log\LoggerInterface;
 
 /**
  * SearchQueryHandler class
@@ -105,7 +96,7 @@ class SearchQueryHandler {
 	 * The trail is best-effort: losing buffered rows on a fatal is
 	 * acceptable.
 	 *
-	 * @var array<int, array{query: array, resultCount: int, totalResults: int, responseTime: float, executionType: string}>
+	 * @var array<int, array{query: array, measured: SearchMeasurement}>
 	 */
 	private array $searchTrailBuffer = [];
 
@@ -119,50 +110,12 @@ class SearchQueryHandler {
 	/**
 	 * SearchQueryHandler constructor.
 	 *
-	 * @param ViewScopeApplier $viewScope Merges a view's stored query into a search.
-	 * @param SchemaMapperInterface $schemaMapper Mapper for schema operations.
-	 * @param SettingsServiceInterface $settingsService Service for settings operations.
-	 * @param LoggerInterface $logger Logger for performance monitoring.
-	 * @param SearchTrailRecorderInterface $searchTrailService Records the search trails (Compliance answers it).
-	 * @param IUserSession|null $userSession Resolves the caller for that lens.
-	 * @param CodedFilterExpander|null $codedFilters Expands a branch filter into the concepts under it.
-	 * @param SearchReferenceResolver|null $referenceResolver Resolves a register/schema slug or uuid to its id.
-	 * @param ReadHistoryInterface|null $readHistory The read history behind the `_recent` lens.
-	 * @param RegisterMapperInterface|null $registerMapper Scopes a schema slug to the searched register.
-	 * @param IFactory|null $l10nFactory The active language a field term's name is read in.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
+	 * @param SearchQueryHandlerServices $services The schema readers, lenses, term readers and trail services.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
-		private readonly ViewScopeApplier $viewScope,
-		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly SettingsServiceInterface $settingsService,
-		private readonly LoggerInterface $logger,
-		private readonly SearchTrailRecorderInterface $searchTrailService,
-		private readonly ?IUserSession $userSession = null,
-		// The branch-filter expander. Nullable with a null default so the many
-		// unit tests that build this handler positionally keep working; the
-		// container resolves the real instance by type in production.
-		private readonly ?CodedFilterExpander $codedFilters = null,
-		// The register/schema reference resolver. Nullable and last for the same
-		// reason as the expander above. Absent, buildSearchQuery() still refuses
-		// a reference it cannot read rather than int-casting it into an empty
-		// page; present, it resolves a slug or uuid the way the write path does.
-		private readonly ?SearchReferenceResolver $referenceResolver = null,
-		// The read history behind the `_recent` lens. Nullable and last for the
-		// same reason; absent, the lens answers an empty page that says the
-		// history could not be read, never the whole register.
-		private readonly ?ReadHistoryInterface $readHistory = null,
-		// The register reader that scopes a schema slug to the searched
-		// register's own schemas (register-scoped-schema-slug-resolution).
-		// Nullable and last for the same reason; absent, a slug resolves
-		// globally, as before.
-		private readonly ?RegisterMapperInterface $registerMapper = null,
-		// The active language, for a field term named in it (`behandelaar:me`).
-		// Nullable and last for the same reason; absent, only `_lang` names one.
-		private readonly ?IFactory $l10nFactory = null,
+		private readonly SearchQueryHandlerServices $services,
 	) {
 	}//end __construct()
 
@@ -209,19 +162,31 @@ class SearchQueryHandler {
 	 */
 	private function schemaOrNull(mixed $reference, int|string|array|null $register = null): ?Schema {
 		try {
-			if ((is_int($reference) === true || is_string($reference) === true) && is_array($register) === false) {
+			if (self::resolvesInRegister(reference: $reference, register: $register) === true) {
 				// A slug resolves among the searched register's own schemas
 				// first, so a same-slug schema of another register never
 				// decides how this search's parameters are parsed.
-				return (new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper))
+				return (new SchemaRefInRegister(schemas: $this->services->schemas->schemaMapper, registers: $this->services->schemas->registerMapper))
 					->find(schemaRef: $reference, register: $register, _rbac: false, _multitenancy: false);
 			}
 
-			return $this->schemaMapper->find(id: $reference, _rbac: false, _multitenancy: false);
+			return $this->services->schemas->schemaMapper->find(id: $reference, _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			return null;
 		}
 	}//end schemaOrNull()
+
+	/**
+	 * Whether a schema reference resolves among one searched register's schemas: an id or slug, and one register.
+	 *
+	 * @param mixed                 $reference The schema reference.
+	 * @param int|string|array|null $register  The searched register.
+	 *
+	 * @return bool True when it resolves in the register.
+	 */
+	private static function resolvesInRegister(mixed $reference, int|string|array|null $register): bool {
+		return (is_int($reference) === true || is_string($reference) === true) && is_array($register) === false;
+	}//end resolvesInRegister()
 
 	/**
 	 * Whether the target schema declares a property literally named `filter`.
@@ -282,7 +247,7 @@ class SearchQueryHandler {
 			schema: $schema,
 			register: $register
 		);
-		$scope = (new SearchScopeFilters(resolver: $this->referenceResolver))->forScope(register: $register, schema: $schema);
+		$scope = (new SearchScopeFilters(resolver: $this->services->schemas->referenceResolver))->forScope(register: $register, schema: $schema);
 		$parts = $this->splitSearchParams(params: $params, self: $scope);
 		$query = array_merge(['@self' => $parts->self], $this->expandedFilters(filters: $parts->objectFilters, schema: $schema));
 
@@ -312,8 +277,8 @@ class SearchQueryHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function withFieldTerms(array $params, int|string|array|null $schema, int|string|array|null $register): array {
-		$search = ($params['_search'] ?? null);
-		if (is_string($search) === false || str_contains($search, ':') === false || is_array($schema) === true || $schema === null) {
+		$search = self::fieldSearch(search: ($params['_search'] ?? null));
+		if ($search === null || self::searchesOneSchema(schema: $schema) === false) {
 			return $params;
 		}
 
@@ -331,20 +296,62 @@ class SearchQueryHandler {
 			$params[$property] = $this->fieldTermValue(value: $value);
 		}
 
-		unset($params['_search']);
-		if ($split->remaining !== '') {
-			$params['_search'] = $split->remaining;
-		}
-
-		return $params;
+		return self::withRemainingSearch(params: $params, remaining: $split->remaining);
 	}//end withFieldTerms()
 
 	/**
-	 * The language field names are read in: `_lang`, else the caller's language.
+	 * A free-text search that names a field: a string holding a colon.
+	 *
+	 * @param mixed $search The `_search` parameter.
+	 *
+	 * @return string|null The search, or null when it names no field.
+	 */
+	private static function fieldSearch(mixed $search): ?string {
+		if (is_string($search) === false || str_contains($search, ':') === false) {
+			return null;
+		}
+
+		return $search;
+	}//end fieldSearch()
+
+	/**
+	 * Whether a search targets exactly one schema.
+	 *
+	 * @param int|string|array|null $schema The schema searched.
+	 *
+	 * @return bool True for one schema id or slug.
+	 */
+	private static function searchesOneSchema(int|string|array|null $schema): bool {
+		return $schema !== null && is_array($schema) === false;
+	}//end searchesOneSchema()
+
+	/**
+	 * The parameters with `_search` set to what the field terms left, or without it when nothing is left.
+	 *
+	 * @param array<string, mixed> $params    The parameters.
+	 * @param string               $remaining The free text left.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private static function withRemainingSearch(array $params, string $remaining): array {
+		unset($params['_search']);
+		if ($remaining !== '') {
+			$params['_search'] = $remaining;
+		}
+
+		return $params;
+	}//end withRemainingSearch()
+
+	/**
+	 * The language field names are read in: `_lang`, else the language the
+	 * request asked for (its query or its Accept-Language header), else the
+	 * caller's account language.
 	 *
 	 * @param array<string, mixed> $params The searchable parameters.
 	 *
 	 * @return string|null The language tag, or null when none is known.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-query-resolves-field-names-through-the-propertys-own-label-req-sqf-005
 	 */
 	private function activeLanguage(array $params): ?string {
 		$lang = ($params['_lang'] ?? null);
@@ -352,8 +359,33 @@ class SearchQueryHandler {
 			return trim($lang);
 		}
 
-		return $this->l10nFactory?->findLanguage(appId: 'openregister');
+		$requested = $this->requestedLanguage();
+		if ($requested !== null) {
+			return $requested;
+		}
+
+		return $this->services->terms->l10nFactory?->findLanguage(appId: 'openregister');
 	}//end activeLanguage()
+
+	/**
+	 * The language this request asked for, null when it named none.
+	 *
+	 * @return string|null The language tag.
+	 */
+	private function requestedLanguage(): ?string {
+		if ($this->services->terms->requestLanguages === null
+			|| in_array($this->services->terms->requestLanguages->getRequestedLanguageSource(), ['query', 'header'], true) === false
+		) {
+			return null;
+		}
+
+		$preferred = trim($this->services->terms->requestLanguages->getPreferredLanguage());
+		if ($preferred === '') {
+			return null;
+		}
+
+		return $preferred;
+	}//end requestedLanguage()
 
 	/**
 	 * A field term's value as a filter: `me` is the caller, and without a caller nobody.
@@ -367,7 +399,7 @@ class SearchQueryHandler {
 			return $value;
 		}
 
-		return ($this->userSession?->getUser()?->getUID() ?? '__no-field-term-caller__');
+		return ($this->services->lenses->userSession?->getUser()?->getUID() ?? '__no-field-term-caller__');
 	}//end fieldTermValue()
 
 	/**
@@ -376,7 +408,7 @@ class SearchQueryHandler {
 	 * @return SearchLenses The lenses.
 	 */
 	private function lenses(): SearchLenses {
-		return new SearchLenses(userSession: $this->userSession, readHistory: $this->readHistory);
+		return new SearchLenses(userSession: $this->services->lenses->userSession, readHistory: $this->services->lenses->readHistory);
 	}//end lenses()
 
 	/**
@@ -412,11 +444,11 @@ class SearchQueryHandler {
 	 * @return array The filters.
 	 */
 	private function expandedFilters(array $filters, int|string|array|null $schema): array {
-		if ($this->codedFilters === null) {
+		if ($this->services->terms->codedFilters === null) {
 			return $filters;
 		}
 
-		return $this->codedFilters->expand(filters: $filters, schemaRef: $schema);
+		return $this->services->terms->codedFilters->expand(filters: $filters, schemaRef: $schema);
 	}//end expandedFilters()
 
 	/**
@@ -492,6 +524,8 @@ class SearchQueryHandler {
 	/**
 	 * The parameters without the route and the system parameters that are never filters.
 	 *
+	 * The access posture goes too: it is the caller's to set, never the request's.
+	 *
 	 * @param array<string, mixed> $params The parameters.
 	 *
 	 * @return array<string, mixed> The remaining parameters.
@@ -500,7 +534,7 @@ class SearchQueryHandler {
 	 */
 	private function filterableParams(array $params): array {
 		unset($params['_route']);
-		foreach (FilterParams::OBJECT_SYSTEM_PARAMS as $systemParam) {
+		foreach ([...FilterParams::OBJECT_SYSTEM_PARAMS, ...FilterParams::ACCESS_POSTURE_PARAMS] as $systemParam) {
 			unset($params[$systemParam]);
 		}
 
@@ -579,10 +613,10 @@ class SearchQueryHandler {
 	 */
 	public function applyViewsToQuery(array $query, array $viewIds, bool $_viewScopeRequired = false): array {
 		if ($_viewScopeRequired === true) {
-			return $this->viewScope->applyRequired(query: $query, viewIds: $viewIds);
+			return $this->services->lenses->viewScope->applyRequired(query: $query, viewIds: $viewIds);
 		}
 
-		return $this->viewScope->apply(query: $query, viewIds: $viewIds);
+		return $this->services->lenses->viewScope->apply(query: $query, viewIds: $viewIds);
 	}//end applyViewsToQuery()
 
 	/**
@@ -594,23 +628,14 @@ class SearchQueryHandler {
 	 * adds latency to the search itself. The trail is best-effort by
 	 * contract: buffered rows lost on a fatal are acceptable.
 	 *
-	 * @param array<string, mixed> $_query Search query array.
-	 * @param int $_resultCount Number of results returned.
-	 * @param int $_totalResults Total number of matching results.
-	 * @param float $_executionTime Execution time in milliseconds.
-	 * @param string $_executionType Type of execution (sync, async, optimized, etc.).
+	 * @param array<string, mixed> $_query    Search query array.
+	 * @param SearchMeasurement    $_measured The result count, total, execution time (ms) and execution type.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/search-trail-recording/spec.md
 	 */
-	public function logSearchTrail(
-		array $_query,
-		int $_resultCount,
-		int $_totalResults,
-		float $_executionTime,
-		string $_executionType = 'sync',
-	): void {
+	public function logSearchTrail(array $_query, SearchMeasurement $_measured): void {
 		// Only record when trails are enabled. Reuses the memoized recording
 		// mode so the settings are read at most once per request instead of a
 		// second time here.
@@ -618,13 +643,7 @@ class SearchQueryHandler {
 			return;
 		}
 
-		$this->searchTrailBuffer[] = [
-			'query' => $_query,
-			'resultCount' => $_resultCount,
-			'totalResults' => $_totalResults,
-			'responseTime' => $_executionTime,
-			'executionType' => $_executionType,
-		];
+		$this->searchTrailBuffer[] = ['query' => $_query, 'measured' => $_measured];
 
 		$this->deferTrailFlush();
 	}//end logSearchTrail()
@@ -685,14 +704,9 @@ class SearchQueryHandler {
 	 */
 	private function persistedTrail(array $entry): bool {
 		try {
-			$this->searchTrailService->createSearchTrail(
+			$this->services->trail->searchTrailService->createSearchTrail(
 				query: $entry['query'],
-				measured: new SearchMeasurement(
-					resultCount: $entry['resultCount'],
-					totalResults: $entry['totalResults'],
-					responseTime: $entry['responseTime'],
-					executionType: $entry['executionType']
-				)
+				measured: $entry['measured']
 			);
 			return true;
 		} catch (\Throwable $e) {
@@ -710,7 +724,7 @@ class SearchQueryHandler {
 	 * @return void
 	 */
 	private function warn(string $message, \Throwable $failure): void {
-		$this->logger->warning(
+		$this->services->trail->logger->warning(
 			message: $message,
 			context: [
 				'file' => __FILE__,
@@ -751,7 +765,7 @@ class SearchQueryHandler {
 	 */
 	private function resolveRecordingMode(): string {
 		try {
-			return $this->recordingModeIn(settings: $this->settingsService->getRetentionSettingsOnly());
+			return $this->recordingModeIn(settings: $this->services->trail->settingsService->getRetentionSettingsOnly());
 		} catch (Exception $e) {
 			$this->warn(message: '[SearchQueryHandler] Failed to read recording mode, defaulting to _search', failure: $e);
 			return '_search';

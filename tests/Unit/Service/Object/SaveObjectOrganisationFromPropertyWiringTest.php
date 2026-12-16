@@ -61,7 +61,8 @@ class SaveObjectOrganisationFromPropertyWiringTest extends TestCase {
 	public function testCreateAppliesTheDeclarationBeforeTheFallback(): void {
 		$source = $this->sourceOf(method: 'prepareObjectForCreation');
 		$applied = strpos($source, 'organisationFromProperty()->apply(');
-		$fallback = strpos($source, 'getOrganisationForNewEntity()');
+		// The trusted-organisation override and the active-organisation fallback live in applyNewObjectOrganisation().
+		$fallback = strpos($source, 'applyNewObjectOrganisation(');
 
 		$this->assertIsInt($applied, 'prepareObjectForCreation() does not apply the declaration.');
 		$this->assertIsInt($fallback, 'The active-organisation fallback moved; this test must follow it.');

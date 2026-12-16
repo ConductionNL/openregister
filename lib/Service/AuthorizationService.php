@@ -21,9 +21,10 @@ namespace OCA\OpenRegister\Service;
 use OC\AppFramework\Middleware\Security\Exceptions\SecurityException;
 use OCA\OpenRegister\Db\ConsumerMapperInterface;
 use OCA\OpenRegister\Exception\AuthenticationException;
-use OCA\OpenRegister\Service\Audit\TokenContext;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\ConsumerCredentialCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
 use OCA\OpenRegister\Service\Consumer\ConsumerSource;
 use OCA\OpenRegister\Service\Consumer\EndpointAllowList;
@@ -54,7 +55,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
  */
-class AuthorizationService {
+class AuthorizationService implements ConsumerCredentialCheckInterface {
 
 	/**
 	 * Supported HMAC algorithms.
@@ -112,7 +113,7 @@ class AuthorizationService {
 	 *                                 endpoint's users/groups allow-list
 	 * @param ConsumerMapperInterface $consumerMapper Consumer database mapper
 	 * @param \OCA\OpenRegister\Service\Rbac\TokenGrantSource|null $tokenGrantSource What the calling token may do
-	 * @param TokenContext|null $tokenContext Carries the calling token to the audit writer
+	 * @param TokenAttributionContextInterface|null $tokenContext Carries the calling token to the audit writer
 	 * @param ICacheFactory|null $cacheFactory Distributed cache for jti replay refusal
 	 * @param IRequest|null $request The current request (the OAuth Bearer guard)
 	 */
@@ -125,7 +126,7 @@ class AuthorizationService {
 		// only one would have compiled, and quietly disabled the other's
 		// feature on an authorisation path.
 		private readonly ?\OCA\OpenRegister\Service\Rbac\TokenGrantSource $tokenGrantSource = null,
-		private readonly ?TokenContext $tokenContext = null,
+		private readonly ?TokenAttributionContextInterface $tokenContext = null,
 		private readonly ?ICacheFactory $cacheFactory = null,
 		private readonly ?IRequest $request = null,
 	) {
@@ -177,6 +178,29 @@ class AuthorizationService {
 	}//end actAs()
 
 	/**
+	 * The account a credential acts as, refused when it is gone or disabled.
+	 *
+	 * An API key, consumer or token outlives the account it names. Disabling
+	 * that account is how an administrator stops a person, so it must stop
+	 * every credential that acts as them too.
+	 *
+	 * @param string $userId  The account the credential names.
+	 * @param string $refusal The refusal message, the same one an unknown credential gets.
+	 *
+	 * @return IUser The enabled account.
+	 *
+	 * @throws AuthenticationException When the account does not exist or is disabled.
+	 */
+	private function enabledAccount(string $userId, string $refusal): IUser {
+		$user = $this->userManager->get($userId);
+		if ($user === null || $user->isEnabled() === false) {
+			throw new AuthenticationException(message: $refusal, details: []);
+		}
+
+		return $user;
+	}//end enabledAccount()
+
+	/**
 	 * Bind the consumer's stored grant as the ceiling on this request.
 	 *
 	 * Call before acting as the consumer's user, so the request never runs as
@@ -204,7 +228,7 @@ class AuthorizationService {
 	 * Tell the audit writer which consumer's token opened this request.
 	 *
 	 * The authorisation layer is the ONLY place that knows this. A JWT presents
-	 * no Nextcloud app password, so the resolver behind TokenContext finds
+	 * no Nextcloud app password, so the resolver behind the audit token context finds
 	 * nothing to work with, and by the time the save path writes an audit row
 	 * the issuer is long out of scope. Without this call a koppeling
 	 * authenticating by JWT writes rows that cannot say which koppeling wrote
@@ -313,6 +337,7 @@ class AuthorizationService {
 	 *
 	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function authorizeJwt(string $authorization, ?ConsumerSource $consumers=null): void {
 		$this->resolvedConsumer = null;
 		$token = substr(string: $authorization, offset: strlen(string: 'Bearer '));
@@ -340,8 +365,15 @@ class AuthorizationService {
 		// request is the user with no ceiling on it.
 		$this->bindConsumerGrant(consumer: $issuer, fallbackId: (string)$payload['iss']);
 
+		// A consumer without a userId keeps acting as nobody; one that names
+		// an account acts only while that account exists and is enabled.
+		$issuerUser = null;
+		if ((string)$issuer->userId !== '') {
+			$issuerUser = $this->enabledAccount(userId: (string)$issuer->userId, refusal: 'Invalid token');
+		}
+
 		$this->resolvedConsumer = $issuer;
-		$this->actAs(user: $this->userManager->get((string)$issuer->userId));
+		$this->actAs(user: $issuerUser);
 
 		// The JWT's own id when it carries one, so a single credential can be
 		// revoked by name. The token itself is never passed on: the audit trail
@@ -388,7 +420,7 @@ class AuthorizationService {
 	 *
 	 * @return IUser The user the password belongs to.
 	 *
-	 * @throws AuthenticationException If the header is malformed or the password is wrong.
+	 * @throws AuthenticationException If the header is malformed, the password is wrong or the account is disabled.
 	 */
 	private function basicUser(string $header): IUser {
 		$header = substr(string: $header, offset: strlen(string: 'Basic '));
@@ -405,7 +437,9 @@ class AuthorizationService {
 
 		$user = $this->userManager->checkPassword($username, $password);
 
-		if ($user === false) {
+		// The password check answers for a disabled account too; a disabled
+		// account gets the same refusal as a wrong password.
+		if ($user === false || $user->isEnabled() === false) {
 			throw new AuthenticationException(message: 'Invalid username or password', details: []);
 		}
 
@@ -595,6 +629,7 @@ class AuthorizationService {
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
+	#[\Override]
 	public function authorizeApiKey(string $header, array $keys, ?ConsumerSource $consumers=null): void {
 		$this->resolvedConsumer = null;
 		if ($header !== '' && $this->actAsEndpointKeyUser(header: $header, keys: $keys) === true) {
@@ -637,17 +672,12 @@ class AuthorizationService {
 	 *
 	 * @return bool True when an endpoint key matched and its user is now acting.
 	 *
-	 * @throws AuthenticationException If the matching key's user does not exist.
+	 * @throws AuthenticationException If the matching key's user does not exist or is disabled.
 	 */
 	private function actAsEndpointKeyUser(string $header, array $keys): bool {
 		foreach ($keys as $key => $userId) {
 			if (hash_equals((string)$key, $header) === true) {
-				$user = $this->userManager->get((string)$userId);
-				if ($user === null) {
-					throw new AuthenticationException(message: 'Invalid API key', details: []);
-				}
-
-				$this->actAs(user: $user);
+				$this->actAs(user: $this->enabledAccount(userId: (string)$userId, refusal: 'Invalid API key'));
 				return true;
 			}
 		}
@@ -661,13 +691,20 @@ class AuthorizationService {
 	 * @param ResolvedConsumer $consumer The consumer whose API key matched.
 	 *
 	 * @return void
+	 *
+	 * @throws AuthenticationException If the consumer's account does not exist or is disabled.
 	 */
 	private function actAsKeyConsumer(ResolvedConsumer $consumer): void {
 		$this->bindConsumerGrant(consumer: $consumer, fallbackId: $consumer->name);
 
-		$this->resolvedConsumer = $consumer;
+		$keyUser = null;
 		if ((string)$consumer->userId !== '') {
-			$this->actAs(user: $this->userManager->get((string)$consumer->userId));
+			$keyUser = $this->enabledAccount(userId: (string)$consumer->userId, refusal: 'Invalid API key');
+		}
+
+		$this->resolvedConsumer = $consumer;
+		if ($keyUser !== null) {
+			$this->actAs(user: $keyUser);
 		}
 
 		$this->claimConsumerToken(consumer: $consumer, credential: ['mechanism' => 'apiKey', 'reference' => $consumer->uuid]);

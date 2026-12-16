@@ -158,6 +158,18 @@ final class SchemasControllerCatalogueTest extends TestCase {
 		$this->assertSame('classification', $response->getData()['field']);
 	}
 
+	public function testFiltersGivenAsSomethingOtherThanAFormAreDropped(): void {
+		// `?filters=classification` reaches the controller as a string. It names
+		// no filter, so the list is unfiltered rather than refused or passed on
+		// as a string the mapper cannot read.
+		$this->params = ['filters' => 'classification'];
+		$this->schemas->expects($this->once())->method('findAll')
+			->with($this->anything(), $this->anything(), [])
+			->willReturn([]);
+
+		$this->assertSame(200, $this->controller()->index()->getStatus());
+	}
+
 	public function testOtherFiltersPassAsBefore(): void {
 		$this->params = ['filters' => ['title' => 'x']];
 		$this->schemas->expects($this->once())->method('findAll')

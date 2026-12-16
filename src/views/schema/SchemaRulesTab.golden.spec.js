@@ -14,20 +14,39 @@ import {
  * @spec openspec/specs/flow-engine/spec.md
  */
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `t:${text}` }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `t:${text}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('../../components/rules/RuleConditionEditor.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/rules/RuleInventoryTable.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/rules/RuleReplayPanel.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/rules/RuleRunsPanel.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/rules/RuleTrialPanel.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('../../components/rules/RuleConditionEditor.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/rules/RuleInventoryTable.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/rules/RuleReplayPanel.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/rules/RuleRunsPanel.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/rules/RuleTrialPanel.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('../../services/rules.js', () => ({
 	__esModule: true,
 	fetchInventory: jest.fn(),
 	fetchOperators: jest.fn(),
 	fetchVocabulary: jest.fn(),
 	setRuleEnabled: jest.fn(),
-	messageFor: (failure, fallback) => failure?.message ? `${fallback} (${failure.message})` : fallback,
+	messageFor: (failure, fallback) =>
+		failure?.message ? `${fallback} (${failure.message})` : fallback,
 }))
 
 const log = []
@@ -53,7 +72,9 @@ function tabWith(state) {
  * @return {object} The data
  */
 function dataOf(tab) {
-	return Object.fromEntries(Object.entries(tab).filter(([, value]) => typeof value !== 'function'))
+	return Object.fromEntries(
+		Object.entries(tab).filter(([, value]) => typeof value !== 'function'),
+	)
 }
 
 /**
@@ -72,21 +93,44 @@ function recorded(name, answer) {
 
 beforeEach(() => {
 	log.length = 0
-	for (const mock of [fetchInventory, fetchOperators, fetchVocabulary, setRuleEnabled]) {
+	for (const mock of [
+		fetchInventory,
+		fetchOperators,
+		fetchVocabulary,
+		setRuleEnabled,
+	]) {
 		mock.mockReset()
 	}
 })
 
 describe('SchemaRulesTab.load', () => {
-	const before = { loading: false, error: 'old', selected: { id: 1 }, draft: {}, rules: ['old'], vocabulary: null, operators: null }
+	const before = {
+		loading: false,
+		error: 'old',
+		selected: { id: 1 },
+		draft: {},
+		rules: ['old'],
+		vocabulary: null,
+		operators: null,
+	}
 
 	it.each([
-		['a full answer', { kinds: ['k'], verdicts: ['v'], actions: ['a'] }, { rules: [{ id: 1 }] }],
+		[
+			'a full answer',
+			{ kinds: ['k'], verdicts: ['v'], actions: ['a'] },
+			{ rules: [{ id: 1 }] },
+		],
 		['empty answers', {}, {}],
 	])('keeps %s', async (label, vocabulary, inventory) => {
-		fetchVocabulary.mockImplementation(recorded('vocabulary', () => Promise.resolve(vocabulary)))
-		fetchInventory.mockImplementation(recorded('inventory', () => Promise.resolve(inventory)))
-		fetchOperators.mockImplementation(recorded('operators', () => Promise.resolve(['eq'])))
+		fetchVocabulary.mockImplementation(
+			recorded('vocabulary', () => Promise.resolve(vocabulary)),
+		)
+		fetchInventory.mockImplementation(
+			recorded('inventory', () => Promise.resolve(inventory)),
+		)
+		fetchOperators.mockImplementation(
+			recorded('operators', () => Promise.resolve(['eq'])),
+		)
 		const tab = tabWith(before)
 		await tab.load()
 		expect({ tab: dataOf(tab), log }).toMatchSnapshot()
@@ -108,15 +152,22 @@ describe('SchemaRulesTab.load', () => {
 })
 
 describe('SchemaRulesTab.toggle', () => {
-	const rows = [{ id: 1, enabled: false }, { id: 2, enabled: true }]
+	const rows = [
+		{ id: 1, enabled: false },
+		{ id: 2, enabled: true },
+	]
 
 	it.each([
 		['with the switched rule open', { id: 1 }],
 		['with another rule open that is gone', { id: 9 }],
 		['with no rule open', null],
 	])('re-reads the inventory %s', async (label, selected) => {
-		setRuleEnabled.mockImplementation(recorded('switch', () => Promise.resolve()))
-		fetchInventory.mockImplementation(recorded('inventory', () => Promise.resolve({ rules: rows })))
+		setRuleEnabled.mockImplementation(
+			recorded('switch', () => Promise.resolve()),
+		)
+		fetchInventory.mockImplementation(
+			recorded('inventory', () => Promise.resolve({ rules: rows })),
+		)
 		const tab = tabWith({ switching: '', error: 'old', rules: [], selected })
 		await tab.toggle({ id: 1 }, true)
 		expect({ tab: dataOf(tab), log }).toMatchSnapshot()
@@ -125,20 +176,33 @@ describe('SchemaRulesTab.toggle', () => {
 	it('keeps an empty inventory when the answer has no rules', async () => {
 		setRuleEnabled.mockResolvedValue()
 		fetchInventory.mockResolvedValue({})
-		const tab = tabWith({ switching: '', error: '', rules: ['old'], selected: { id: 1 } })
+		const tab = tabWith({
+			switching: '',
+			error: '',
+			rules: ['old'],
+			selected: { id: 1 },
+		})
 		await tab.toggle({ id: 1 }, false)
 		expect(dataOf(tab)).toMatchSnapshot()
 	})
 
 	it.each([
 		['the switch', () => setRuleEnabled.mockRejectedValue(new Error('refused'))],
-		['the re-read', () => {
-			setRuleEnabled.mockResolvedValue()
-			fetchInventory.mockRejectedValue(new Error('gone'))
-		}],
+		[
+			'the re-read',
+			() => {
+				setRuleEnabled.mockResolvedValue()
+				fetchInventory.mockRejectedValue(new Error('gone'))
+			},
+		],
 	])('shows why %s failed', async (label, arrange) => {
 		arrange()
-		const tab = tabWith({ switching: '', error: '', rules: ['old'], selected: { id: 1 } })
+		const tab = tabWith({
+			switching: '',
+			error: '',
+			rules: ['old'],
+			selected: { id: 1 },
+		})
 		await tab.toggle({ id: 1 }, true)
 		expect(dataOf(tab)).toMatchSnapshot()
 	})

@@ -35,7 +35,7 @@ use OCA\OpenRegister\Listener\SourceRecordChangeListener;
 use OCA\OpenRegister\Listener\Support\SourceRecordChangeServices;
 use OCA\OpenRegister\Service\Deferral\DeferralQueueServices;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
-use OCA\OpenRegister\Service\Merge\MasterRecomputeService;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Tests\Support\ShutdownFunctionSpy;
 use OCP\BackgroundJob\IJobList;
@@ -106,8 +106,8 @@ class SourceRecordChangeListenerPayloadTest extends TestCase {
 		$sourceSchema->setConfiguration([]);
 		$schemaMapper->method('find')->willReturn($sourceSchema);
 
-		$recompute = $this->createMock(MasterRecomputeService::class);
-		$recompute->expects($this->never())->method('recompute');
+		$recompute = $this->createMock(ObjectWriterInterface::class);
+		$recompute->expects($this->never())->method('recomputeMaster');
 
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willThrowException(new \RuntimeException('no cache in tests'));

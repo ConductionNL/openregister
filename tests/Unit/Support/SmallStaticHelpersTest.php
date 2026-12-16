@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 final class SmallStaticHelpersTest extends TestCase {
 
 	public function testMatchAllBoundedReturnsCountErrorAndOffsets(): void {
-		[$result, $error, $matches] = DetectionPatternValidator::matchAllBounded('/\d{4}/', 'ab 1234 cd 5678');
+		[$result, $error, $matches] = (new DetectionPatternValidator())->matchAllBounded('/\d{4}/', 'ab 1234 cd 5678');
 
 		$this->assertSame(2, $result);
 		$this->assertSame(PREG_NO_ERROR, $error);
@@ -55,7 +55,7 @@ final class SmallStaticHelpersTest extends TestCase {
 	}
 
 	public function testMatchAllBoundedReportsAPatternThatDoesNotCompile(): void {
-		[$result, , $matches] = DetectionPatternValidator::matchAllBounded('/(unclosed/', 'text');
+		[$result, , $matches] = (new DetectionPatternValidator())->matchAllBounded('/(unclosed/', 'text');
 
 		$this->assertFalse($result);
 		$this->assertSame([], $matches);
@@ -65,9 +65,9 @@ final class SmallStaticHelpersTest extends TestCase {
 		$original = ini_get('pcre.backtrack_limit');
 		ini_set('pcre.backtrack_limit', '4321');
 		try {
-			DetectionPatternValidator::matchAllBounded('/a/', 'aaa');
+			(new DetectionPatternValidator())->matchAllBounded('/a/', 'aaa');
 			$this->assertSame('4321', ini_get('pcre.backtrack_limit'));
-			DetectionPatternValidator::matchAllBounded('/(/', 'aaa');
+			(new DetectionPatternValidator())->matchAllBounded('/(/', 'aaa');
 			$this->assertSame('4321', ini_get('pcre.backtrack_limit'));
 		} finally {
 			ini_set('pcre.backtrack_limit', (string) $original);

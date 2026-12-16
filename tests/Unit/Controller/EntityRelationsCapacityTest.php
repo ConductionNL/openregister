@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
+use OCA\OpenRegister\Files\Service\FileSettingRules;
 use DateTime;
 use OCA\OpenRegister\Controller\EntityRelationsController;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -92,7 +93,7 @@ class EntityRelationsCapacityTest extends TestCase {
 				? (string) json_encode(['anonymisation' => $anonymisation])
 				: $default
 		);
-		$fileSettings = new FileSettingsHandler(appConfig: $appConfig);
+		$fileSettings = new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules());
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');

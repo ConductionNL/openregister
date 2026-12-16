@@ -34,6 +34,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Repair\SeedIntakeSourceRegister
  * @uses \OCA\OpenRegister\Repair\AppRegisterDescriptor
  * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
+ * @uses \OCA\OpenRegister\Repair\DescriptorVersion
  */
 final class SeedIntakeSourceRegisterTest extends TestCase {
 

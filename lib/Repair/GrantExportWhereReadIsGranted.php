@@ -70,6 +70,7 @@ class GrantExportWhereReadIsGranted implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Grant the export right wherever the read right is granted';
 	}//end getName()
@@ -83,6 +84,7 @@ class GrantExportWhereReadIsGranted implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$schemas = (new SchemaListing(schemaMapper: $this->schemaMapper, logger: $this->logger))->allOrSkip(step: 'GrantExportWhereReadIsGranted');
 		if ($schemas === null) {

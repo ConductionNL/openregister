@@ -1,14 +1,22 @@
 <template>
 	<div class="wholeBase">
 		<p class="wholeBaseIntro">
-			{{ t('openregister', 'Choose the product, read the base, see what it becomes and import everything as one task.') }}
+			{{
+				t(
+					'openregister',
+					'Choose the product, read the base, see what it becomes and import everything as one task.',
+				)
+			}}
 		</p>
 
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
 		</NcNoteCard>
 
-		<div class="wholeBaseTiles" role="group" :aria-label="t('openregister', 'Source product')">
+		<div
+			class="wholeBaseTiles"
+			role="group"
+			:aria-label="t('openregister', 'Source product')">
 			<button
 				v-for="option in products"
 				:key="option.id"
@@ -32,10 +40,21 @@
 		</div>
 
 		<!-- Step 1: read the base -->
-		<section v-if="job === null" class="wholeBaseStep" data-test="base-step-read">
+		<section
+			v-if="job === null"
+			class="wholeBaseStep"
+			data-test="base-step-read">
 			<h3>{{ t('openregister', 'Step 1: connect') }}</h3>
 			<NcNoteCard v-if="!productReads" type="info">
-				<p>{{ t('openregister', 'A base from {product} cannot be read yet. Export its tables as CSV or Excel and choose the file tile.', { product: productLabel }) }}</p>
+				<p>
+					{{
+						t(
+							'openregister',
+							'A base from {product} cannot be read yet. Export its tables as CSV or Excel and choose the file tile.',
+							{ product: productLabel },
+						)
+					}}
+				</p>
 			</NcNoteCard>
 			<template v-else>
 				<template v-if="connects">
@@ -45,7 +64,7 @@
 							v-model="address"
 							type="url"
 							data-test="base-address"
-							@input="plan = null">
+							@input="plan = null" />
 					</label>
 					<label class="wholeBaseField">
 						<span>{{ t('openregister', 'Base ID') }}</span>
@@ -54,7 +73,7 @@
 							type="text"
 							autocomplete="off"
 							data-test="base-id"
-							@input="plan = null">
+							@input="plan = null" />
 					</label>
 					<label class="wholeBaseField">
 						<span>{{ t('openregister', 'Personal token') }}</span>
@@ -63,19 +82,28 @@
 							type="password"
 							autocomplete="off"
 							data-test="base-token"
-							@input="plan = null">
+							@input="plan = null" />
 					</label>
 					<p class="wholeBaseHint">
-						{{ t('openregister', 'Only used for this import and forgotten afterwards.') }}
+						{{
+							t(
+								'openregister',
+								'Only used for this import and forgotten afterwards.',
+							)
+						}}
 					</p>
 				</template>
 				<label class="wholeBaseField">
-					<span>{{ connects ? t('openregister', 'Or the export of the base') : t('openregister', 'Export of the base') }}</span>
+					<span>{{
+						connects
+							? t('openregister', 'Or the export of the base')
+							: t('openregister', 'Export of the base')
+					}}</span>
 					<input
 						type="file"
 						accept=".json,.zip"
 						data-test="base-file"
-						@change="pickFile">
+						@change="pickFile" />
 				</label>
 				<div class="wholeBaseRead">
 					<NcButton
@@ -84,21 +112,37 @@
 						@click="readBase">
 						{{ t('openregister', 'Read base') }}
 					</NcButton>
-					<span v-if="plan" class="wholeBaseSummary" data-test="base-summary">
-						{{ t('openregister', 'Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}', readSummary) }}
+					<span
+						v-if="plan"
+						class="wholeBaseSummary"
+						data-test="base-summary">
+						{{
+							t(
+								'openregister',
+								'Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}',
+								readSummary,
+							)
+						}}
 					</span>
 				</div>
 			</template>
 		</section>
 
 		<!-- Step 2: what is created -->
-		<section v-if="plan && job === null" class="wholeBaseStep" data-test="base-proposal">
+		<section
+			v-if="plan && job === null"
+			class="wholeBaseStep"
+			data-test="base-proposal">
 			<h3>{{ t('openregister', 'Step 2: what is created') }}</h3>
 			<table class="wholeBaseTable">
 				<thead>
 					<tr>
 						<th scope="col">
-							{{ t('openregister', 'Table in {product}', { product: productLabel }) }}
+							{{
+								t('openregister', 'Table in {product}', {
+									product: productLabel,
+								})
+							}}
 						</th>
 						<th scope="col">
 							{{ t('openregister', 'Becomes type') }}
@@ -112,26 +156,66 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="row in rows" :key="row.table" :data-test="'base-table-' + row.table">
+					<tr
+						v-for="row in rows"
+						:key="row.table"
+						:data-test="'base-table-' + row.table">
 						<td>{{ row.table }}</td>
 						<td v-if="row.historyOf">
 							{{ t('openregister', 'skipped') }}
 						</td>
 						<td v-else>
-							{{ row.isNew ? t('openregister', '{type} (new)', { type: row.type }) : row.type }}
+							{{
+								row.isNew
+									? t('openregister', '{type} (new)', {
+											type: row.type,
+										})
+									: row.type
+							}}
 						</td>
 						<td class="wholeBaseNumber">
 							{{ row.rows.toLocaleString() }}
 						</td>
 						<td>
-							<span v-for="field in row.links" :key="field" class="wholeBaseRemark">
-								{{ t('openregister', 'link field {field} becomes a relation', { field }) }}
+							<span
+								v-for="field in row.links"
+								:key="field"
+								class="wholeBaseRemark">
+								{{
+									t(
+										'openregister',
+										'link field {field} becomes a relation',
+										{ field },
+									)
+								}}
 							</span>
-							<span v-if="row.historyOf" class="wholeBaseRemark" :data-test="'base-history-' + row.table">
-								{{ t('openregister', 'becomes audit trail on {type}', { type: row.historyOf }) }}
+							<span
+								v-if="row.historyOf"
+								class="wholeBaseRemark"
+								:data-test="'base-history-' + row.table">
+								{{
+									t(
+										'openregister',
+										'becomes audit trail on {type}',
+										{ type: row.historyOf },
+									)
+								}}
 							</span>
-							<span v-if="row.attachments.count > 0" class="wholeBaseRemark" :data-test="'base-attachments-' + row.table">
-								{{ t('openregister', 'attachments become files ({size})', { size: readableSize(row.attachments.bytes) }) }}
+							<span
+								v-if="row.attachments.count > 0"
+								class="wholeBaseRemark"
+								:data-test="'base-attachments-' + row.table">
+								{{
+									t(
+										'openregister',
+										'attachments become files ({size})',
+										{
+											size: readableSize(
+												row.attachments.bytes,
+											),
+										},
+									)
+								}}
 							</span>
 						</td>
 					</tr>
@@ -139,28 +223,45 @@
 			</table>
 
 			<NcNoteCard v-if="danglingLinks.length > 0" type="warning">
-				<p>{{ t('openregister', 'Links to rows that are not in the export') }}</p>
+				<p>
+					{{
+						t('openregister', 'Links to rows that are not in the export')
+					}}
+				</p>
 				<ul>
-					<li v-for="link in danglingLinks" :key="link.table + link.row + link.missing">
+					<li
+						v-for="link in danglingLinks"
+						:key="link.table + link.row + link.missing">
 						{{ link.message }}
 					</li>
 				</ul>
 			</NcNoteCard>
 
 			<NcCheckboxRadioSwitch
-v-if="viewCount > 0"
+				v-if="viewCount > 0"
 				:modelValue="takeViews"
 				type="checkbox"
 				data-test="base-take-views"
 				@update:modelValue="takeViews = $event">
-				{{ t('openregister', 'Take over the views from {product} as saved views ({count})', { product: productLabel, count: viewCount }) }}
+				{{
+					t(
+						'openregister',
+						'Take over the views from {product} as saved views ({count})',
+						{ product: productLabel, count: viewCount },
+					)
+				}}
 			</NcCheckboxRadioSwitch>
 			<NcCheckboxRadioSwitch
 				:modelValue="updateExisting"
 				type="checkbox"
 				data-test="base-update-existing"
 				@update:modelValue="updateExisting = $event">
-				{{ t('openregister', 'Update existing records with the same key instead of creating duplicates') }}
+				{{
+					t(
+						'openregister',
+						'Update existing records with the same key instead of creating duplicates',
+					)
+				}}
 			</NcCheckboxRadioSwitch>
 			<div class="wholeBaseScope">
 				<NcCheckboxRadioSwitch
@@ -196,14 +297,37 @@ v-if="viewCount > 0"
 
 		<!-- The import task, per table -->
 		<section v-if="job !== null" class="wholeBaseStep" data-test="base-outcome">
-			<h3>{{ t('openregister', 'Import task: base {name}', { name: baseName }) }}</h3>
+			<h3>
+				{{
+					t('openregister', 'Import task: base {name}', { name: baseName })
+				}}
+			</h3>
 			<p class="wholeBaseProgress" data-test="base-progress">
-				<span class="wholeBaseBadge" :class="'wholeBaseBadge--' + jobStatus">{{ statusLabel(jobStatus) }}</span>
-				{{ t('openregister', 'Started {time} by {user}. Tables: {tablesDone} of {tablesTotal}. Rows: {rowsDone} of {rowsTotal}.', progressLine) }}
+				<span
+					class="wholeBaseBadge"
+					:class="'wholeBaseBadge--' + jobStatus"
+					>{{ statusLabel(jobStatus) }}</span
+				>
+				{{
+					t(
+						'openregister',
+						'Started {time} by {user}. Tables: {tablesDone} of {tablesTotal}. Rows: {rowsDone} of {rowsTotal}.',
+						progressLine,
+					)
+				}}
 			</p>
 
 			<NcNoteCard v-if="finished && job.state !== 'completed'" type="error">
-				<p>{{ t('openregister', 'Import failed: {reason}', { reason: job.report && job.report.error ? job.report.error : job.state }) }}</p>
+				<p>
+					{{
+						t('openregister', 'Import failed: {reason}', {
+							reason:
+								job.report && job.report.error
+									? job.report.error
+									: job.state,
+						})
+					}}
+				</p>
 			</NcNoteCard>
 
 			<table class="wholeBaseTable">
@@ -218,26 +342,76 @@ v-if="viewCount > 0"
 					</tr>
 				</thead>
 				<tbody>
-					<tr v-for="row in tableStates" :key="row.table" :data-test="'base-outcome-' + row.table">
+					<tr
+						v-for="row in tableStates"
+						:key="row.table"
+						:data-test="'base-outcome-' + row.table">
 						<td>{{ row.table }}</td>
 						<td>
-							<span class="wholeBaseBadge" :class="'wholeBaseBadge--' + row.status">{{ statusLabel(row.status) }}</span>
+							<span
+								class="wholeBaseBadge"
+								:class="'wholeBaseBadge--' + row.status"
+								>{{ statusLabel(row.status) }}</span
+							>
 							<template v-if="row.status === 'done'">
-								{{ n('openregister', '%n record', '%n records', row.records) }}
+								{{
+									n(
+										'openregister',
+										'%n record',
+										'%n records',
+										row.records,
+									)
+								}}
 								<template v-if="row.historyOf">
-									· {{ t('openregister', 'becomes audit trail on {type}', { type: row.historyOf }) }}
+									·
+									{{
+										t(
+											'openregister',
+											'becomes audit trail on {type}',
+											{ type: row.historyOf },
+										)
+									}}
 								</template>
 								<template v-if="row.files > 0">
-									· {{ n('openregister', '%n file', '%n files', row.files) }}
+									·
+									{{
+										n(
+											'openregister',
+											'%n file',
+											'%n files',
+											row.files,
+										)
+									}}
 								</template>
 								<template v-if="row.filesTooLarge > 0">
-									· {{ n('openregister', '%n attachment too large (skipped)', '%n attachments too large (skipped)', row.filesTooLarge) }}
+									·
+									{{
+										n(
+											'openregister',
+											'%n attachment too large (skipped)',
+											'%n attachments too large (skipped)',
+											row.filesTooLarge,
+										)
+									}}
 								</template>
 								<template v-if="row.filesNotWritten > 0">
-									· {{ n('openregister', '%n attachment not written', '%n attachments not written', row.filesNotWritten) }}
+									·
+									{{
+										n(
+											'openregister',
+											'%n attachment not written',
+											'%n attachments not written',
+											row.filesNotWritten,
+										)
+									}}
 								</template>
 								<template v-if="row.failed > 0">
-									· {{ t('openregister', 'Not imported: {count}', { count: row.failed }) }}
+									·
+									{{
+										t('openregister', 'Not imported: {count}', {
+											count: row.failed,
+										})
+									}}
 								</template>
 							</template>
 						</td>
@@ -245,14 +419,27 @@ v-if="viewCount > 0"
 				</tbody>
 			</table>
 
-			<p v-if="finished && job.report && job.report.views" class="wholeBaseSummary" data-test="base-views-saved">
-				{{ t('openregister', 'Saved views: {count}', { count: job.report.views.saved }) }}
+			<p
+				v-if="finished && job.report && job.report.views"
+				class="wholeBaseSummary"
+				data-test="base-views-saved">
+				{{
+					t('openregister', 'Saved views: {count}', {
+						count: job.report.views.saved,
+					})
+				}}
 			</p>
 
 			<NcNoteCard v-if="finished && jobLinks.length > 0" type="warning">
-				<p>{{ t('openregister', 'Links to rows that are not in the export') }}</p>
+				<p>
+					{{
+						t('openregister', 'Links to rows that are not in the export')
+					}}
+				</p>
 				<ul>
-					<li v-for="link in jobLinks" :key="link.table + link.row + link.missing">
+					<li
+						v-for="link in jobLinks"
+						:key="link.table + link.row + link.missing">
 						{{ link.message }}
 					</li>
 				</ul>
@@ -260,19 +447,38 @@ v-if="viewCount > 0"
 
 			<NcNoteCard v-if="rolledBack" type="success">
 				<p data-test="base-rolled-back">
-					{{ t('openregister', 'The import was rolled back. Records removed: {count}', { count: rolledBack.deleted }) }}
+					{{
+						t(
+							'openregister',
+							'The import was rolled back. Records removed: {count}',
+							{ count: rolledBack.deleted },
+						)
+					}}
 				</p>
 			</NcNoteCard>
 
 			<p class="wholeBaseFootnote">
 				{{ t('openregister', 'The task runs in the background.') }}
 				<template v-if="rollbackPossible">
-					{{ t('openregister', 'Rolling back is possible until 7 days after the task finished.') }}
+					{{
+						t(
+							'openregister',
+							'Rolling back is possible until 7 days after the task finished.',
+						)
+					}}
 				</template>
 			</p>
 
-			<p v-if="confirmingRollback" class="wholeBaseConfirmRollback" data-test="base-rollback-confirm">
-				{{ t('openregister', 'Remove the records this import created? Updated records, the register and its types stay.') }}
+			<p
+				v-if="confirmingRollback"
+				class="wholeBaseConfirmRollback"
+				data-test="base-rollback-confirm">
+				{{
+					t(
+						'openregister',
+						'Remove the records this import created? Updated records, the register and its types stay.',
+					)
+				}}
 			</p>
 
 			<div class="wholeBaseActions">
@@ -285,7 +491,9 @@ v-if="viewCount > 0"
 						{{ t('openregister', 'Roll back') }}
 					</NcButton>
 					<template v-else>
-						<NcButton :disabled="busy" @click="confirmingRollback = false">
+						<NcButton
+							:disabled="busy"
+							@click="confirmingRollback = false">
 							{{ t('openregister', 'Cancel') }}
 						</NcButton>
 						<NcButton
@@ -336,6 +544,52 @@ import {
  */
 const POLL_EVERY = 2000
 
+/**
+ * The state of the source form: the product, its file or address, base and token.
+ *
+ * @return {object} The initial source state
+ */
+function initialSourceState() {
+	return {
+		product: BASE_PRODUCTS[0].id,
+		file: null,
+		address: 'https://app.nocodb.com',
+		baseId: '',
+		token: '',
+	}
+}
+
+/**
+ * The state of the import plan: what was read and the choices made on it.
+ *
+ * @return {object} The initial plan state
+ */
+function initialPlanState() {
+	return {
+		plan: null,
+		readAt: null,
+		updateExisting: true,
+		takeViews: true,
+		scope: 'all',
+	}
+}
+
+/**
+ * The state of the import job: its progress, a pending rollback and errors.
+ *
+ * @return {object} The initial job state
+ */
+function initialJobState() {
+	return {
+		job: null,
+		startedAt: null,
+		confirmingRollback: false,
+		busy: false,
+		error: null,
+		timer: null,
+	}
+}
+
 export default {
 	name: 'WholeBaseImport',
 	components: {
@@ -353,22 +607,9 @@ export default {
 	 */
 	data() {
 		return {
-			product: BASE_PRODUCTS[0].id,
-			file: null,
-			address: 'https://app.nocodb.com',
-			baseId: '',
-			token: '',
-			plan: null,
-			readAt: null,
-			updateExisting: true,
-			takeViews: true,
-			scope: 'all',
-			job: null,
-			startedAt: null,
-			confirmingRollback: false,
-			busy: false,
-			error: null,
-			timer: null,
+			...initialSourceState(),
+			...initialPlanState(),
+			...initialJobState(),
 		}
 	},
 
@@ -388,7 +629,10 @@ export default {
 		 * @return {object} The tile
 		 */
 		chosen() {
-			return BASE_PRODUCTS.find((option) => option.id === this.product) || BASE_PRODUCTS[0]
+			return (
+				BASE_PRODUCTS.find((option) => option.id === this.product)
+				|| BASE_PRODUCTS[0]
+			)
 		},
 
 		/**
@@ -409,7 +653,12 @@ export default {
 			if (this.file) {
 				return true
 			}
-			return this.connects && this.baseId.trim() !== '' && this.token.trim() !== '' && this.address.trim() !== ''
+			return (
+				this.connects
+				&& this.baseId.trim() !== ''
+				&& this.token.trim() !== ''
+				&& this.address.trim() !== ''
+			)
 		},
 
 		/**
@@ -448,7 +697,10 @@ export default {
 			return {
 				time: this.clock(this.readAt),
 				tables: this.rows.length,
-				rows: this.rows.reduce((sum, row) => sum + row.rows, 0).toLocaleString(),
+				rows: this.rows
+					.reduce((sum, row) => sum + row.rows, 0)
+					.toLocaleString(),
+
 				links: this.plan?.proposal?.relations?.length || 0,
 			}
 		},
@@ -613,7 +865,10 @@ export default {
 		 */
 		async readBase() {
 			await this.call(async () => {
-				const response = await axios.post(generateUrl('/apps/openregister/api/import-previews/base'), this.baseForm())
+				const response = await axios.post(
+					generateUrl('/apps/openregister/api/import-previews/base'),
+					this.baseForm(),
+				)
 				this.plan = response.data
 				this.readAt = new Date()
 			})
@@ -626,9 +881,17 @@ export default {
 			await this.call(async () => {
 				const form = this.baseForm()
 				form.append('policy', policyFor(this.updateExisting))
-				form.append('views', this.takeViews && this.viewCount > 0 ? 'true' : 'false')
+				form.append(
+					'views',
+					this.takeViews && this.viewCount > 0 ? 'true' : 'false',
+				)
 				form.append('trial', this.scope === 'trial' ? 'true' : 'false')
-				const response = await axios.post(generateUrl('/apps/openregister/api/import-previews/base/confirm'), form)
+				const response = await axios.post(
+					generateUrl(
+						'/apps/openregister/api/import-previews/base/confirm',
+					),
+					form,
+				)
 				this.job = response.data
 				this.startedAt = new Date()
 				this.startPolling()
@@ -640,7 +903,12 @@ export default {
 		 */
 		async rollBack() {
 			await this.call(async () => {
-				const response = await axios.post(generateUrl('/apps/openregister/api/import-previews/base/{id}/rollback', { id: this.job.id }))
+				const response = await axios.post(
+					generateUrl(
+						'/apps/openregister/api/import-previews/base/{id}/rollback',
+						{ id: this.job.id },
+					),
+				)
 				this.job = response.data
 				this.confirmingRollback = false
 			})
@@ -650,7 +918,11 @@ export default {
 		 * Ask the bulk job for its progress.
 		 */
 		async refreshJob() {
-			const response = await axios.get(generateUrl('/apps/openregister/api/bulk-jobs/{id}', { id: this.job.id }))
+			const response = await axios.get(
+				generateUrl('/apps/openregister/api/bulk-jobs/{id}', {
+					id: this.job.id,
+				}),
+			)
 			this.job = response.data
 			if (isFinished(this.job)) {
 				this.stopPolling()
@@ -690,12 +962,14 @@ export default {
 		 * @return {string} The label
 		 */
 		statusLabel(status) {
-			return {
-				done: t('openregister', 'Completed'),
-				running: t('openregister', 'Running'),
-				waiting: t('openregister', 'Waiting'),
-				failed: t('openregister', 'Failed'),
-			}[status] || status
+			return (
+				{
+					done: t('openregister', 'Completed'),
+					running: t('openregister', 'Running'),
+					waiting: t('openregister', 'Waiting'),
+					failed: t('openregister', 'Failed'),
+				}[status] || status
+			)
 		},
 
 		/**
@@ -708,7 +982,10 @@ export default {
 			if (!(date instanceof Date)) {
 				return ''
 			}
-			return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+			return date.toLocaleTimeString([], {
+				hour: '2-digit',
+				minute: '2-digit',
+			})
 		},
 
 		/**

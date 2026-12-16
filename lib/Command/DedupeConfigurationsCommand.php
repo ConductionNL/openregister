@@ -81,6 +81,7 @@ class DedupeConfigurationsCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:configurations:dedupe')
 			->setDescription(self::DESCRIPTION)
@@ -97,6 +98,7 @@ class DedupeConfigurationsCommand extends Command {
 	 *
 	 * @return int 0 on success.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$plan = self::planDeletions(rows: $this->readRows(appFilter: $input->getOption('app')));
 		$this->printPlan(plan: $plan, output: $output);

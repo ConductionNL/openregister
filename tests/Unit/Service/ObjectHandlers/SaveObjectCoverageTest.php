@@ -75,7 +75,6 @@ class CoverageTestableSchema extends Schema {
 	public ?stdClass $testSchemaObject = null;
 	public ?array $testConfiguration = null;
 	public ?array $testProperties = null;
-	private bool $testHasPropertyAuth = false;
 
 	/**
 	 * @param IURLGenerator $urlGenerator URL generator
@@ -98,22 +97,6 @@ class CoverageTestableSchema extends Schema {
 	 */
 	public function getProperties(): array {
 		return $this->testProperties ?? [];
-	}
-
-	/**
-	 * @return bool
-	 */
-	public function hasPropertyAuthorization(): bool {
-		return $this->testHasPropertyAuth;
-	}
-
-	/**
-	 * @param bool $value Whether schema has property auth
-	 *
-	 * @return void
-	 */
-	public function setTestHasPropertyAuth(bool $value): void {
-		$this->testHasPropertyAuth = $value;
 	}
 }
 

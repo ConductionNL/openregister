@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
@@ -146,7 +147,7 @@ class AuditTrailMapperBulkTest extends TestCase {
 			resolver: $this->createMock(\OCA\OpenRegister\Service\Audit\TokenResolver::class)
 		);
 		$this->tokenContext->claim(
-			identity: new \OCA\OpenRegister\Service\Audit\TokenIdentity(mechanism: 'bearer', token: new \OCA\OpenRegister\Service\Audit\NamedIdentifier(id: 'tok-1'), consumer: new \OCA\OpenRegister\Service\Audit\NamedIdentifier(name: 'portal'))
+			identity: new \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity(mechanism: 'bearer', token: new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier(id: 'tok-1'), consumer: new \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier(name: 'portal'))
 		);
 
 		$trail = \OCA\OpenRegister\Service\OrganisationContext::run(
@@ -159,12 +160,13 @@ class AuditTrailMapperBulkTest extends TestCase {
 		$this->assertSame('org-a', ($trail->getResultSummary() ?? [])['organisationContext'] ?? null);
 	}//end testBuildAuditTrailKeepsTheTokenBesideTheOrganisationContext()
 
-	public function testBuildAuditTrailForDeleteProducesEmptyChangeSet(): void {
+	public function testBuildAuditTrailForDeleteRecordsWhatWasDeleted(): void {
 		$trail = $this->mapper->buildEntry(change: new AuditedChange(old: $this->makeObject('obj-1'), new: null, action: 'delete'));
 
 		$this->assertSame('delete', $trail->getAction());
 		$this->assertSame('obj-1', $trail->getObjectUuid());
-		$this->assertSame([], $trail->getChanged());
+		// #4299: once the row is purged the entry still says what was deleted.
+		$this->assertSame(['id' => ['old' => 'obj-1', 'new' => null], 'name' => ['old' => 'thing', 'new' => null]], $trail->getChanged());
 		$this->assertNotNull($trail->getUuid());
 		$this->assertGreaterThanOrEqual(14, $trail->getSize());
 
@@ -181,12 +183,12 @@ class AuditTrailMapperBulkTest extends TestCase {
 			old: $this->makeObject('obj-2'),
 			new: null,
 			action: 'referential_integrity.root_delete',
-			cascadeContext: [
+			details: new AuditedChangeDetails(cascadeContext: [
 				'triggerObject' => 'root-uuid',
 				'triggerSchema' => 'my-schema',
 				'action_type' => 'referential_integrity.root_delete',
 				'property' => 'children',
-			]
+			])
 		));
 
 		$changed = $trail->getChanged();
@@ -207,7 +209,7 @@ class AuditTrailMapperBulkTest extends TestCase {
 			old: $this->makeObject('obj-3'),
 			new: null,
 			action: 'delete',
-			cascadeContext: []
+			details: new AuditedChangeDetails(cascadeContext: [])
 		));
 
 		$changed = $trail->getChanged();

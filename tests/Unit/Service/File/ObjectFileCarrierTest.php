@@ -15,7 +15,7 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\MalwareScanRefusal;
 use OCA\OpenRegister\Service\File\ObjectFileCarrier;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
 use PHPUnit\Framework\TestCase;
 

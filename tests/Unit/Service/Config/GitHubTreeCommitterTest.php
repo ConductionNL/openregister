@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 #[CoversClass(GitHubTreeCommitter::class)]
 #[CoversClass(RepoFilesPublish::class)]
 #[CoversClass(FederatedConfigService::class)]
@@ -47,6 +49,7 @@ use RuntimeException;
 #[CoversClass(ConfigPublishTarget::class)]
 #[UsesClass(BrokerIdentity::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class GitHubTreeCommitterTest extends TestCase {
 
 	private const REPO = '/repos/acme/pack';
@@ -61,9 +64,16 @@ final class GitHubTreeCommitterTest extends TestCase {
 	/**
 	 * Answers by "METHOD path"; a missing one answers 404.
 	 *
-	 * @var array<string, array{0: int, 1: mixed}>
+	 * @var array<string, array{0: int, 1: mixed}|RuntimeException>
 	 */
 	private array $answers = [];
+
+	/**
+	 * The raw arguments of every broker call: credential, headers and encoded body.
+	 *
+	 * @var list<array{credential: string, headers: array<string, string>, body: string|null}>
+	 */
+	private array $raw = [];
 
 	protected function setUp(): void {
 		$this->answers = [
@@ -105,6 +115,20 @@ final class GitHubTreeCommitterTest extends TestCase {
 		self::assertSame([['hermiq', 'alice']], array_values(array_unique(array_map(static fn (array $c): array => [$c['app'], $c['user']], $this->calls), SORT_REGULAR)));
 	}
 
+	public function testEveryCallUsesTheCredentialAndJsonHeadersAndAGetSendsNoBody(): void {
+		$this->committer()->commit(destination: $this->destination(), files: ['a.md' => 'A'], message: 'publish');
+
+		$headers = ['Accept' => 'application/vnd.github+json', 'Content-Type' => 'application/json'];
+		foreach ($this->raw as $raw) {
+			self::assertSame('cred-1', $raw['credential']);
+			self::assertSame($headers, $raw['headers']);
+		}
+
+		self::assertNull($this->raw[0]['body']);
+		self::assertNull($this->raw[1]['body']);
+		self::assertSame('{"sha":"commit1"}', $this->raw[5]['body']);
+	}
+
 	public function testABlobWithoutAShaFailsOnItsPathBeforeAnyTreeIsBuilt(): void {
 		$this->answers['POST ' . self::REPO . '/git/blobs'] = [201, ['url' => 'no sha']];
 
@@ -131,6 +155,45 @@ final class GitHubTreeCommitterTest extends TestCase {
 		}
 
 		self::assertSame([], $this->calls);
+	}
+
+	public function testABranchWhoseRefIsNoJsonHasNoTipAndNothingIsWritten(): void {
+		$this->answers['GET ' . self::REPO . '/git/ref/heads/main'] = [200, 'not json'];
+
+		try {
+			$this->committer()->commit(destination: $this->destination(), files: ['a.md' => 'A'], message: 'm');
+			self::fail('A branch without a tip must stop the publish.');
+		} catch (RuntimeException $e) {
+			self::assertSame('GitHub publish: the branch main has no tip to commit on.', $e->getMessage());
+		}
+
+		self::assertSame(['GET ' . self::REPO . '/git/ref/heads/main'], array_column($this->calls, 'call'));
+	}
+
+	public function testATreeWithoutAShaStopsThePublishBeforeAnyCommit(): void {
+		$this->answers['POST ' . self::REPO . '/git/trees'] = [201, ['url' => 'no sha']];
+
+		try {
+			$this->committer()->commit(destination: $this->destination(), files: ['a.md' => 'A'], message: 'm');
+			self::fail('A tree without a sha must stop the publish.');
+		} catch (RuntimeException $e) {
+			self::assertStringEndsWith('returned no sha.', $e->getMessage());
+		}
+
+		self::assertNotContains('POST ' . self::REPO . '/git/commits', array_column($this->calls, 'call'));
+	}
+
+	public function testACallTheBrokerRefusesNamesTheCallAndKeepsTheCause(): void {
+		$cause = new RuntimeException('credential revoked');
+		$this->answers['GET ' . self::REPO . '/git/commits/tip1'] = $cause;
+
+		try {
+			$this->committer()->commit(destination: $this->destination(), files: ['a.md' => 'A'], message: 'm');
+			self::fail('A refused call must stop the publish.');
+		} catch (RuntimeException $e) {
+			self::assertSame('GitHub publish: GET ' . self::REPO . '/git/commits/tip1 was refused: credential revoked', $e->getMessage());
+			self::assertSame($cause, $e->getPrevious());
+		}
 	}
 
 	public function testABranchMoveGitHubRefusesFailsThePublish(): void {
@@ -221,8 +284,7 @@ final class GitHubTreeCommitterTest extends TestCase {
 		return new FederatedConfigService(
 			$this->transport(),
 			$this->createMock(ShareableConfigTypeRegistry::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		);
 	}
 
@@ -236,8 +298,14 @@ final class GitHubTreeCommitterTest extends TestCase {
 		$broker->method('request')->willReturnCallback(
 			function (string $credentialId, string $appId, string $method, string $path, array $headers = [], ?string $body = null, ?string $actingUserId = null): array {
 				$call = $method . ' ' . $path;
+				$this->raw[] = ['credential' => $credentialId, 'headers' => $headers, 'body' => $body];
 				$this->calls[] = ['call' => $call, 'body' => ($body === null ? null : json_decode($body, true)), 'app' => $appId, 'user' => $actingUserId];
-				[$status, $answer] = ($this->answers[$call] ?? [404, ['message' => 'Not Found']]);
+				$entry = ($this->answers[$call] ?? [404, ['message' => 'Not Found']]);
+				if ($entry instanceof RuntimeException) {
+					throw $entry;
+				}
+
+				[$status, $answer] = $entry;
 
 				return ['status' => $status, 'body' => (string)json_encode($answer)];
 			}

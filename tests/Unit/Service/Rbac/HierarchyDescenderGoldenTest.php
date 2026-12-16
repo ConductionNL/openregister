@@ -66,6 +66,8 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
  * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
  * @uses   \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class HierarchyDescenderGoldenTest extends TestCase {
 

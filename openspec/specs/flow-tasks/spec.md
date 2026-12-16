@@ -39,7 +39,6 @@ carried, not interpreted.
 - **THEN** both MUST succeed with the same lifecycle states and the same
   audit entries
 - **AND** neither MUST require a flow definition to exist
-- @e2e exclude covered by TaskService unit tests over both shapes
 
 #### Scenario: A titleless task still displays
 
@@ -48,7 +47,6 @@ carried, not interpreted.
 - **THEN** the response MUST carry a non-empty display title derived from
   the task action and the subject
 - **AND** the stored `title` MUST still be null
-- @e2e exclude covered by unit tests on title synthesis
 
 ### Requirement: One lifecycle, with every legacy value mapped onto it
 
@@ -86,17 +84,16 @@ value. It SHALL NOT be silently coerced to a default state.
 - **WHEN** both are read back
 - **THEN** both MUST report state `completed` with `is_terminal` true
 - **AND** their `outcome` values MUST still differ
-- @e2e exclude covered by the legacy-mapping unit test table
 
 #### Scenario: An unmapped status is refused, not defaulted
 
 - **GIVEN** an import carrying the status `'open'` against a vocabulary that
-  does not define it — the live defect at
-  `procest/lib/Service/Transitions/CreateTaskHandler.php:76`
+  does not define it — the defect procest/dossiq carried at
+  `CreateTaskHandler.php:76` (fixed in ConductionNL/dossiq#1326, which the
+  other apps' copies still carry)
 - **WHEN** the task is written
 - **THEN** the write MUST fail with an error naming the unmapped value
 - **AND** no task record MUST be created
-- @e2e exclude covered by TaskService validation unit tests
 
 ### Requirement: Overdue is derived and MUST NOT be stored
 
@@ -159,7 +156,6 @@ task on `due_at`.
 - **GIVEN** a task write with `expires_at` earlier than `due_at`
 - **WHEN** it is submitted
 - **THEN** it MUST be rejected with an error naming both values
-- @e2e exclude covered by TaskService validation unit tests
 
 ### Requirement: The performer model spans people, groups, agents and workers
 
@@ -200,7 +196,6 @@ lifecycle rights whatsoever.
 - **WHEN** it is created
 - **THEN** its assignee MUST be empty
 - **AND** it MUST appear in the unclaimed inbox of every group member
-- @e2e exclude covered by TaskInboxService unit tests
 
 #### Scenario: An agent completes a task exactly as a person does
 
@@ -210,7 +205,6 @@ lifecycle rights whatsoever.
 - **THEN** the completion MUST pass the same authorization checks as a user
   completion
 - **AND** the audit entry MUST record performer type `agent`
-- @e2e exclude covered by TaskService unit tests with an agent identity
 
 #### Scenario: A delegate's action names both identities
 
@@ -220,7 +214,6 @@ lifecycle rights whatsoever.
 - **THEN** the audit MUST record the delegate as actor and the original
   performer as on-behalf-of
 - **AND** the mandate MUST be recorded on the audit entry
-- @e2e exclude covered by delegation unit tests
 
 #### Scenario: A routing strategy that finds nobody assigns nobody
 
@@ -229,7 +222,6 @@ lifecycle rights whatsoever.
 - **WHEN** assignment runs
 - **THEN** the task MUST remain unassigned in the pool
 - **AND** no implicit assignment to requester or system identity MUST occur
-- @e2e exclude covered by routing-strategy unit tests
 
 ### Requirement: Every lifecycle verb is authorized fail-closed
 
@@ -288,7 +280,6 @@ in their own app code.
   role
 - **AND** the failure MUST NOT be reported as success or as "no check
   applicable"
-- @e2e exclude covered by TaskAuthorizationService unit tests
 
 #### Scenario: A rejection without a comment is refused
 
@@ -297,7 +288,6 @@ in their own app code.
 - **WHEN** complete is called
 - **THEN** it MUST be refused
 - **AND** the task MUST remain in its pre-call state
-- @e2e exclude covered by TaskService validation unit tests
 
 ### Requirement: A task that has become moot is terminated, not orphaned
 
@@ -323,14 +313,12 @@ about it is derived from a run.
 - **THEN** all three tasks MUST become `terminated` with a reason naming the
   run
 - **AND** neither assignee's inbox MUST list them as actionable
-- @e2e exclude covered by cancellation-propagation unit tests
 
 #### Scenario: A standalone task survives everything
 
 - **GIVEN** a task with `run_uuid` null
 - **WHEN** unrelated runs terminate
 - **THEN** the task MUST remain in its current state
-- @e2e exclude covered by cancellation-propagation unit tests
 
 ### Requirement: The inbox answers "what is waiting for me?" in one query
 
@@ -373,7 +361,6 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the response MUST contain four rows
 - **AND** each row MUST carry its subject object's register, schema, uuid
   and display title
-- @e2e the inbox route returns tasks with subject context
 
 #### Scenario: A pooled task is visible to the pool and to nobody else
 
@@ -382,7 +369,6 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the member's response MUST include it
 - **AND** the non-member's response MUST NOT include it, and MUST NOT
   reveal its existence through the total
-- @e2e exclude covered by TaskInboxService authorization unit tests
 
 #### Scenario: Filtering happens in the datastore
 
@@ -439,7 +425,6 @@ unqueryable and its item state unaddressable.
 - **THEN** the existing task MUST still present three items
 - **AND** its `template_version` MUST still name the version it was created
   from
-- @e2e exclude covered by template-snapshot unit tests
 
 #### Scenario: A checklist item is addressable
 
@@ -447,7 +432,6 @@ unqueryable and its item state unaddressable.
 - **WHEN** one item is checked by its id
 - **THEN** only that item's `checked` MUST change
 - **AND** the change MUST appear in the task audit
-- @e2e exclude covered by checklist unit tests
 
 ### Requirement: The task audit is append-only and names the performer type
 
@@ -469,7 +453,6 @@ state.
 - **GIVEN** a task being completed where the audit write fails
 - **WHEN** the transaction resolves
 - **THEN** the task MUST NOT be recorded as completed
-- @e2e exclude covered by a transactional unit test with an injected audit
   failure
 
 #### Scenario: A denial is auditable
@@ -478,7 +461,6 @@ state.
 - **WHEN** it is denied
 - **THEN** an audit entry MUST record the attempt, the acting identity and
   the denial reason
-- @e2e exclude covered by TaskAuthorizationService unit tests
 
 ### Requirement: Priority is normalised to one scale on the way in
 
@@ -501,14 +483,12 @@ long as it existed.
 - **GIVEN** a task written with priority `1` from the VTODO wire format
 - **WHEN** it is read back
 - **THEN** its priority MUST be `urgent`
-- @e2e exclude covered by the priority-normalisation unit test table
 
 #### Scenario: An off-scale value is refused
 
 - **GIVEN** a task written with priority `"normaal"`
 - **WHEN** the write is submitted
 - **THEN** it MUST be rejected with an error naming the value
-- @e2e exclude covered by the priority-normalisation unit test table
 
 ### Requirement: A task may only be created on an object its creator may read
 
@@ -545,6 +525,7 @@ A task that names no object SHALL be created exactly as before.
 - **WHEN** it posts a task naming that case as `objectUuid`
 - **THEN** the create SHALL be refused with 404 and the object endpoint's
   wording, and no task row, audit entry or candidate row SHALL be written
+- @e2e exclude {posting a task against an object the caller cannot read is a flow-tasks API contract for Newman, as no screen offers task creation on an unreadable object; PHPUnit TaskSubjectAccessGuardTest::testAnAccountThatCannotReadTheObjectCannotPutATaskOnIt and TaskControllerTest::testACreateOnAnUnreadableSubjectIs404}
 
 #### Scenario: An entitled account still creates its task
 
@@ -558,6 +539,7 @@ A task that names no object SHALL be created exactly as before.
   may not read the object it names in a relation
 - **WHEN** it posts the task
 - **THEN** the create SHALL be refused, naming the relation's object
+- @e2e exclude {task relations are only set through the flow-tasks API body, which no screen offers; PHPUnit TaskSubjectAccessGuardTest::testARelationIsCheckedLikeTheAnchor}
 
 #### Scenario: A standalone task is unaffected
 
@@ -565,6 +547,7 @@ A task that names no object SHALL be created exactly as before.
 - **WHEN** it posts the task
 - **THEN** the task SHALL be created, because there is no object to be
   entitled to
+- @e2e exclude {creating a task with no object is a flow-tasks API call no screen offers, since the tasks panel always anchors to its record; PHPUnit TaskSubjectAccessGuardTest::testAStandaloneTaskIsUnaffected}
 
 ### Requirement: A task says what sort of work it is, and the inbox can be asked for one sort
 
@@ -587,6 +570,7 @@ which this capability already declares carried and never interpreted.
 - **GIVEN** a caller creating a task with `kind: reminder`
 - **WHEN** the task is read back
 - **THEN** the row SHALL carry `kind` as `reminder`
+- @e2e exclude {kind is set only in the flow-tasks API body and no screen displays it, so the round trip is an API contract for Newman; PHPUnit TaskKindTest::testTheBuilderCarriesTheKindAndDefaultsItToNull and ::testTheSerialisedRowCarriesTheKind}
 
 #### Scenario: The inbox answers one kind
 
@@ -622,6 +606,7 @@ in the same transaction.
 - **GIVEN** a task assigned to alice in the pool `reviewers`
 - **WHEN** mallory, in neither, sends `{ "title": "Mine now" }`
 - **THEN** nothing is written and the denial is audited
+- @e2e exclude {a stranger's edit refused with an audited denial is a flow-tasks API contract with no edit screen to drive; PHPUnit TaskEditTest::testARefusedEditLeavesTheTaskUnchanged and ::testTheRequesterAWatcherAndAStrangerMayNotEdit}
 
 ### Requirement: Tasks can be found by their external key
 
@@ -632,12 +617,12 @@ in the same transaction.
 - **GIVEN** a task with key `dossiq:once:rule:t:r:case-1`
 - **WHEN** the caller asks for that key
 - **THEN** it gets that task, and for a blank key it gets none
-- @e2e exclude {service lookup, covered by unit tests}
 
 ### Requirement: A task key is unique
 
 The tasks table SHALL refuse a second task with a key another task carries. An upgrade that finds keys already shared
-SHALL warn with their count and leave the table unchanged.
+SHALL warn with their count and leave the table unchanged. Because a migration runs once, a later upgrade or
+`occ maintenance:repair` SHALL add the index once no key is shared any more.
 
 #### Scenario: Two saves add the same keyed task
 
@@ -652,6 +637,12 @@ SHALL warn with their count and leave the table unchanged.
 - **WHEN** the upgrade runs
 - **THEN** it warns with the count and adds no index
 - @e2e exclude {migration path, covered by the migration unit test}
+
+#### Scenario: The keys are made distinct after the upgrade
+
+- **GIVEN** an instance whose upgrade left the index out because keys were shared, and those keys are now distinct
+- **WHEN** the next upgrade or `occ maintenance:repair` runs
+- **THEN** the unique index is added, and later runs do not inspect the table again
 
 ### Requirement: A task may wait on another task, and waits out of sight
 
@@ -683,7 +674,6 @@ the blocker, it SHALL be announced again to the projections, and it SHALL
 return to the inbox.
 
 #### Scenario: A blocked task stays out of the due list
-@e2e exclude unit; TaskBlockedByTest covers the predicate, the flag and the total
 
 - **GIVEN** a task assigned to Anna, blocked by an open task
 - **WHEN** Anna opens her inbox
@@ -691,7 +681,6 @@ return to the inbox.
 - **AND** the total SHALL NOT count it
 
 #### Scenario: The case shows what waits and on what
-@e2e exclude unit; TaskBlockedByTest covers the anchored read
 
 - **GIVEN** the same pair, both anchored to one case
 - **WHEN** the case's tasks are read
@@ -707,14 +696,12 @@ return to the inbox.
 - **AND** it SHALL be back in Anna's inbox without anybody editing it
 
 #### Scenario: The blocked state cannot be set by hand
-@e2e exclude unit; TaskBlockedByTest
 
 - **GIVEN** a task with no blocker
 - **WHEN** a create sets `blocked` to true, or its state to `blocked`
 - **THEN** the create SHALL be refused
 
 #### Scenario: A task cannot wait on itself or on a loop
-@e2e exclude unit; TaskBlockedByTest
 
 - **GIVEN** task A blocked by task B
 - **WHEN** a task is created blocked by itself, by a uuid no task has, or as B's blocker with A's chain leading back to it
@@ -729,7 +716,6 @@ return to the inbox.
 - **AND** once the blocker is completed the task SHALL be listed and completable again
 
 #### Scenario: A blocker the caller may not read is refused like a missing one
-@e2e exclude unit; TaskBlockedByCreateTest
 
 - **GIVEN** a task of another organisation that the caller may not read
 - **WHEN** the caller creates a task blocked by it
@@ -753,23 +739,27 @@ list.
 - **GIVEN** purchase order `po-040` whose team lead step Karin decided on behalf of Jan under the mandate "Absence of the team lead, mandate 2026-07"
 - **WHEN** the app asks `tasksOnObject("po-040")`
 - **THEN** the record of that step has `decidedBy` karin, `onBehalfOf` jan and that mandate, and the facility manager step decided directly by Pieter has no `onBehalfOf`
+- @e2e exclude {tasksOnObject is an app-to-app PHP interface another app calls, with no screen; PHPUnit ObjectTaskReaderTest::testDecidedStepsCarryTheirDeciderAndDelegation}
 
 #### Scenario: An open step has no decision yet
 
 - **GIVEN** an open step held by Lars
 - **THEN** its record is not terminal, names Lars as assignee and has no `decidedBy`, `decidedAt` or outcome
+- @e2e exclude {tasksOnObject is an app-to-app PHP interface another app calls, with no screen; PHPUnit ObjectTaskReaderTest::testAnOpenStepHasNoDecisionYet}
 
 #### Scenario: An app picks out one kind of work
 
 - **GIVEN** a case with an advice task due 20 November and an unkinded task
 - **WHEN** the app asks `tasksOnObject` for the case
 - **THEN** the advice task's record has `kind` advice and `dueAt` 20 November, and the other has neither
+- @e2e exclude {tasksOnObject is an app-to-app PHP interface another app calls, with no screen; PHPUnit ObjectTaskReaderTest::testATaskCarriesItsKindAndDueDate}
 
 #### Scenario: An app finds its own record again
 
 - **GIVEN** an advice task whose creator stored `legacyRef` `adviesAanvraag/a-1` and `externalParty` Welstandscommissie, and a task created without metadata
 - **WHEN** the app asks `tasksOnObject` for the case
 - **THEN** the advice task's record carries that metadata as stored, and the other carries an empty list
+- @e2e exclude {tasksOnObject is an app-to-app PHP interface another app calls, and the creator metadata is not displayed; PHPUnit ObjectTaskReaderTest::testATaskHandsBackItsCreatorsMetadata}
 
 ### Requirement: The task subject context carries the subject's identifier
 
@@ -844,7 +834,6 @@ records the other performer types.
 - **GIVEN** an external task
 - **WHEN** claim or delegate is called by any caller
 - **THEN** the verb MUST be refused with an error naming the performer type
-- @e2e exclude covered by TaskService verb unit tests
 
 #### Scenario: The caseworker still sees the ask on the case
 
@@ -852,7 +841,7 @@ records the other performer types.
   on that case
 - **WHEN** the caseworker requests the tasks anchored to that object
 - **THEN** the external task MUST appear with its delivery state
-- @e2e the case detail lists the outstanding portal task for the caseworker
+- @e2e exclude {the record tasks panel lists anchored tasks but renders no delivery state, so the delivery block is an API contract for Newman; PHPUnit TaskInboxDeliveryStateTest::testTheExternalRowCarriesTheSummarisedDeliveryState and TaskMapperExternalTest::testEveryInboxShapeButTheAnchoredReadExcludesExternalTasks}
 
 #### Scenario: The audit names the external performer
 
@@ -860,7 +849,6 @@ records the other performer types.
 - **WHEN** the audit is read
 - **THEN** the completion entry MUST record performer type `external` and
   the acting subject reference
-- @e2e exclude covered by task-audit unit tests
 
 ### Requirement: A task may name the mandate its performer needs
 
@@ -874,7 +862,6 @@ the verb named.
 - **GIVEN** a caseworker who may create tasks on a case
 - **WHEN** they call `POST /api/flow-tasks` with `requiredMandate: "decidee"`
 - **THEN** the response is 400 and its message names `decidee`
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
 
 ### Requirement: A delegate must hold the task's mandate
 
@@ -893,7 +880,6 @@ audit entry, the verb and the rule that granted it.
 - **WHEN** Anna calls `POST /api/flow-tasks/{uuid}/delegate` with `delegate: "bram"` and a mandate sentence
 - **THEN** the response is 422 and its message names `decide` and `bram`
 - **AND** the task is still assigned to Anna and its audit has no `delegate` entry
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
 
 #### Scenario: delegation to a mandated colleague records the evidence
 
@@ -901,7 +887,6 @@ audit entry, the verb and the rule that granted it.
 - **WHEN** Anna delegates the task to Chris
 - **THEN** the response is 200, the task's assignee is `chris` and `onBehalfOf` is `anna`
 - **AND** `GET /api/flow-tasks/{uuid}/audit` shows a `delegate` entry whose `mandateEvidence` names `decide`, the schema rule and `until` 2026-12-31
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
 
 ### Requirement: A task goes to the stand-in of an absent assignee
 
@@ -919,7 +904,6 @@ member is available.
 - **WHEN** a flow creates a task assigned to Anna
 - **THEN** the task's assignee is `chris` and `onBehalfOf` is `anna`
 - **AND** the task's audit has a `substitute` entry with actor `absence:<id>` naming 2026-10-05 to 2026-10-16
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
 
 #### Scenario: a stand-in without the mandate is not used
 
@@ -927,7 +911,6 @@ member is available.
 - **WHEN** the task is assigned to Anna
 - **THEN** the task stays assigned to Anna and its audit has a `substitute-refused` entry naming `decide`
 - **AND** the task row in `GET /api/flow-tasks` carries `assigneeAbsent: true` and `absentUntil` 2026-10-16
-- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
 
 ### Requirement: Untouched tasks return when the absence ends
 
@@ -940,7 +923,6 @@ entry. A task the stand-in has acted on SHALL stay with the stand-in.
 - **GIVEN** two tasks substituted from Anna to Chris for one absence, and Chris has added a checklist tick on the first
 - **WHEN** the absence ends and the substitution job runs
 - **THEN** the first task stays with Chris and the second is assigned to Anna again with a `substitute-return` audit entry
-- @e2e exclude {specified only; task 3.3 adds TaskSubstitutionJobTest, task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
 
 ### Requirement: A record's page lists and creates the flow tasks anchored on it
 
@@ -952,21 +934,18 @@ OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whos
 - **WHEN** the caseworker adds a task "Bel aanvrager terug" for `jan`, due Friday, on the record's Tasks tab
 - **THEN** a flow task exists with that assignee, due date and the record as anchor
 - **AND** it appears on the tab and in `jan`'s task inbox
-- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/record-tasks-tab.spec.ts}
 
 #### Scenario: an overdue task stands out
 
 - **GIVEN** an open task on the record whose due date has passed
 - **WHEN** a user opens the Tasks tab
 - **THEN** the task's due date is marked overdue
-- @e2e exclude {specified only; covered by the component test in nextcloud-vue}
 
 #### Scenario: a verb the user may not run is not offered
 
 - **GIVEN** a task assigned to another user, which the current user may see but not complete
 - **WHEN** the current user opens the Tasks tab
 - **THEN** the row offers no Complete action
-- @e2e exclude {specified only; task 2.2 covers it}
 
 ### Requirement: The Tasks tab creates a task with the task entity's own keys
 
@@ -978,7 +957,6 @@ The Tasks tab SHALL create a task through `POST /api/flow-tasks` with the task e
 - **WHEN** the caseworker adds a task for the group `backoffice`
 - **THEN** the create body carries `performerType: "group"`, `candidateGroups: ["backoffice"]`, no `assignee`, and the record's `objectUuid`, `registerId` and `schemaId`
 - **AND** the task appears on the tab with no assignee, and a member of `backoffice` sees Claim on it
-- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/record-tasks-tab.spec.ts}
 
 ### Requirement: Each task row says which verbs the caller may run on it
 
@@ -989,14 +967,12 @@ Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the li
 - **GIVEN** an open task assigned to `jan`, requested by `annemarie`
 - **WHEN** `jan` lists `/api/flow-tasks?objectUuid=<record>`
 - **THEN** the row's `can` contains `complete`, `unclaim` and `delegate` and does not contain `cancel` or `reassign`
-- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row and the Newman request in task 1.3}
 
 #### Scenario: the requester may cancel and reassign
 
 - **GIVEN** the same task
 - **WHEN** `annemarie` lists it
 - **THEN** the row's `can` contains `cancel`, `reassign` and `assign` and does not contain `complete`
-- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
 
 ### Requirement: A verb is listed only when the caller and the task's state admit it
 
@@ -1007,14 +983,12 @@ A verb SHALL be listed in a row's `can` only when `TaskAuthorizationService::ass
 - **GIVEN** an open task with `candidateGroups: ["backoffice"]` and no assignee
 - **WHEN** a member of `backoffice` lists it
 - **THEN** the row's `can` is `["claim"]`
-- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
 
 #### Scenario: a finished task offers nothing
 
 - **GIVEN** a completed task
 - **WHEN** its requester or an administrator lists it
 - **THEN** the row's `can` is `[]`
-- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
 
 ### Requirement: Who may answer a task is decided by resolving its performers
 

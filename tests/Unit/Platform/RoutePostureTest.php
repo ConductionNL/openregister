@@ -46,6 +46,14 @@ final class RoutePostureTest extends TestCase {
 	private const TOKEN = 'a token in the URL, refused when unknown, expired or revoked';
 
 	/**
+	 * A remote share's token in a request header, refused when unknown, not a remote share,
+	 * without read permission or expired; every refusal is the same 404 and is brute-force throttled.
+	 *
+	 * @var string
+	 */
+	private const HEADER_TOKEN = 'a remote share token in a request header, refused when unknown, not remote, unreadable or expired, throttled';
+
+	/**
 	 * A server-to-server assertion the method verifies before it acts.
 	 *
 	 * @var string
@@ -103,13 +111,6 @@ final class RoutePostureTest extends TestCase {
 	 * @var string
 	 */
 	private const SESSION = 'the session, read by the method itself';
-
-	/**
-	 * The password, and the second factor when one is enabled.
-	 *
-	 * @var string
-	 */
-	private const CREDENTIALS = 'the password, and the second factor when one is enabled';
 
 	/**
 	 * The OAuth state issued when the connection was started.
@@ -176,7 +177,6 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\ObjectsController::create' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::destroy' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::destroyByKey' => self::OBJECT_RULE,
-		'Controller\\ObjectsController::geoSearch' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::index' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::objects' => self::OBJECT_RULE,
 		'Controller\\ObjectsController::patch' => self::OBJECT_RULE,
@@ -191,16 +191,16 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\PortalTaskController::index' => self::SIGNATURE,
 		'Controller\\PortalTaskController::show' => self::SIGNATURE,
 		'Controller\\PublicFormPageController::show' => self::PUBLISHED_FORM,
+		'Controller\\RemoteObjectGrantController::object' => self::HEADER_TOKEN,
 		'Controller\\RegistersController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\RegistersController::show' => self::PUBLIC_DOCUMENT,
+		'Controller\\RemoteObjectGrantController::object' => self::TOKEN,
 		'Controller\\SchemasController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::resolveByImplements' => self::PUBLIC_DOCUMENT,
 		'Controller\\SchemasController::show' => self::PUBLIC_DOCUMENT,
 		'Controller\\SurveyAnswerController::show' => self::TOKEN,
 		'Controller\\SurveyAnswerController::submit' => self::TOKEN,
 		'Controller\\TagsController::getAllTags' => self::SESSION,
-		'Controller\\UserController::login' => self::CREDENTIALS,
-		'Controller\\UserController::logout' => self::SESSION,
 		'Controller\\VocabularyController::listConcepts' => self::PUBLIC_DOCUMENT,
 		'Controller\\VocabularyController::propertyOptions' => self::PUBLIC_DOCUMENT,
 		'Controller\\VocabularyController::resolveByNotation' => self::PUBLIC_DOCUMENT,
@@ -226,17 +226,12 @@ final class RoutePostureTest extends TestCase {
 		'Files\\Controller\\FilesController::update' => self::OBJECT_RULE,
 		'Files\\Controller\\FilesController::updateLabels' => self::OBJECT_RULE,
 		'Files\\Controller\\FilesController::verifyDigest' => self::PUBLISHED_FILE,
+		'Mcp\\Controller\\McpServerController::protectedResource' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexBadge' => self::PUBLIC_DOCUMENT,
 		'Notifications\\Controller\\WebPushController::hexIcon' => self::PUBLIC_DOCUMENT,
+		'Search\\Controller\\GeoController::geoSearch' => self::OBJECT_RULE,
 		'Search\\Controller\\GraphQLController::execute' => self::OBJECT_RULE,
 	];
-
-	/**
-	 * The one controller method allowed to put a user into the session.
-	 *
-	 * @var string
-	 */
-	private const SESSION_WRITER = 'lib/Controller/UserController.php';
 
 	/**
 	 * The app root.
@@ -253,7 +248,7 @@ final class RoutePostureTest extends TestCase {
 	 * @return list<array{name: string, url: string, verb: string}>
 	 */
 	private function routes(): array {
-		$declared = require $this->root() . '/appinfo/routes.php';
+		$declared = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$routes   = [];
 		foreach (($declared['routes'] ?? []) as $route) {
 			$routes[] = ['name' => $route['name'], 'url' => $route['url'], 'verb' => ($route['verb'] ?? 'GET')];
@@ -482,13 +477,13 @@ final class RoutePostureTest extends TestCase {
 	}//end testThePostureReaderReadsMarkersTheWayNextcloudDoes()
 
 	/**
-	 * Only the login route puts a user into the session, so no other route can skip a second factor.
+	 * No route puts a user into the session, so no route can skip a second factor.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
-	public function testOnlyTheLoginRouteCreatesASession(): void {
+	public function testNoRouteCreatesASession(): void {
 		$writers  = [];
 		$iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->root() . '/lib'));
 		foreach ($iterator as $file) {
@@ -503,8 +498,8 @@ final class RoutePostureTest extends TestCase {
 			}
 		}
 
-		$this->assertSame([self::SESSION_WRITER], $writers);
-	}//end testOnlyTheLoginRouteCreatesASession()
+		$this->assertSame([], $writers);
+	}//end testNoRouteCreatesASession()
 }//end class
 
 /**

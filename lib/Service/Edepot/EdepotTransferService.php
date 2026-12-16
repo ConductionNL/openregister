@@ -113,6 +113,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
 	 *   (Requirement: One job run performs one transport attempt per package)
 	 */
+	#[\Override]
 	public function executeAttempt(array $transferList, TransportInterface $transport, int $attempt): array {
 		$run = new TransferAttempt(number: $attempt, transport: $transport);
 		$run->transferList = $transferList;
@@ -152,6 +153,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function getTransportConfig(): array {
 		return $this->pipeline->settings->getTransportConfig();
 	}//end getTransportConfig()
@@ -163,6 +165,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function getAvailableProfiles(): array {
 		return self::AVAILABLE_PROFILES;
 	}//end getAvailableProfiles()
@@ -176,6 +179,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-configurable-e-depot-endpoint-settings
 	 */
+	#[\Override]
 	public function isValidProfile(string $profileName): bool {
 		return isset(self::AVAILABLE_PROFILES[$profileName]);
 	}//end isValidProfile()
@@ -302,12 +306,16 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 */
 	private function deliver(TransferAttempt $run, array $sipFiles): array {
 		$results  = $this->sendAll(transport: $run->transport, sipFiles: $sipFiles);
-		$context  = TransferContext::now(transferList: $run->transferList, transportName: $run->transportName());
+		$context  = TransferContext::confirmed(
+			transferList: $run->transferList,
+			transportName: $run->transportName(),
+			confirmedAt: (new DateTime())->format('c')
+		);
 		$delivery = new TransferDelivery(results: $results, objectsWithFiles: $run->objectsWithFiles, context: $context);
 		$run->transferList = $this->pipeline->processor->process(transferList: $run->transferList, delivery: $delivery);
 		$transferList      = $run->recordOutcome(
 			outcome: (string)$run->transferList['status'],
-			error: TransferResultProcessor::firstError(results: $results)
+			error: $this->pipeline->processor->firstError(results: $results)
 		);
 		$this->pipeline->auditLog->notifyCompletion(transferList: $transferList);
 

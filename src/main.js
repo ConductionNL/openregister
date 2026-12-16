@@ -21,6 +21,7 @@ import pinia from './pinia.js'
 import registry from './registry.js'
 import { registerLibraryTranslations } from './services/libraryTranslations.js'
 
+import './services/axiosDefaults.js'
 // The library's stylesheet is not imported here: the build copies it to
 // css/nextcloud-vue.css and templates/index.php links it, so the browser keeps
 // it parsed between loads instead of this bundle inserting ~1.4 MB of CSS text
@@ -95,6 +96,23 @@ const GENERIC_INTEGRATION_DESCRIPTORS = [
 		icon: 'OfficeBuildingOutline',
 		order: 33,
 		referenceType: 'opencorporates',
+	},
+	{
+		// The server-side face is BrpPersonProvider; without this entry its
+		// tab was advertised and never mounted (#2454).
+		id: 'brp-haalcentraal',
+		label: t('openregister', 'BRP Person Register (HaalCentraal)'),
+		icon: 'AccountSearch',
+		order: 34,
+		referenceType: 'brp-haalcentraal',
+	},
+	{
+		// The server-side face is MessageDispatchProvider (#2454).
+		id: 'message-dispatch',
+		label: t('openregister', 'Outbound messaging (SMS / WhatsApp)'),
+		icon: 'MessageText',
+		order: 35,
+		referenceType: 'message-dispatch',
 	},
 ]
 
@@ -326,7 +344,27 @@ routes.push({
  */
 function handlerEntries(handlers) {
 	return Object.fromEntries(
-		Object.entries(handlers).map(([name, handler]) => [name, { kind: 'handler', handler }]),
+		Object.entries(handlers).map(([name, handler]) => [
+			name,
+			{ kind: 'handler', handler },
+		]),
+	)
+}
+
+// A link from the hash-mode days (`/apps/openregister/#/schemas/5`) still
+// reaches this page: apps and bookmarks carry them (dossiq's "Manage object
+// types" opens `#/registers/dossiq`). History mode ignores the hash, so the
+// catch-all sent every such link to the Dashboard (openregister#2942). The
+// hash path becomes the URL path before the router reads it.
+// @spec openspec/specs/deep-link-registry/spec.md#requirement-cross-app-deep-linking-shall-work-with-hash-based-and-history-mode-routing
+const legacyHashPath = window.location.hash.startsWith('#/')
+	? window.location.hash.slice(1)
+	: null
+if (legacyHashPath !== null) {
+	window.history.replaceState(
+		window.history.state,
+		'',
+		routerBase() + legacyHashPath,
 	)
 }
 

@@ -31,11 +31,19 @@ jest.mock('../../store/store.js', () => ({
 	navigationStore: { setDialog: jest.fn() },
 	searchTrailStore: {},
 }))
-jest.mock('../../eventBus.js', () => ({ emit: jest.fn(), on: jest.fn(), off: jest.fn() }))
+jest.mock('../../eventBus.js', () => ({
+	emit: jest.fn(),
+	on: jest.fn(),
+	off: jest.fn(),
+}))
 jest.mock('../../components/shared/ActionMenu.vue', () => ({}))
 jest.mock('vue-material-design-icons/Check.vue', () => ({ name: 'Check' }))
-jest.mock('vue-material-design-icons/CompareHorizontal.vue', () => ({ name: 'CompareHorizontal' }))
-jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({ name: 'ContentCopy' }))
+jest.mock('vue-material-design-icons/CompareHorizontal.vue', () => ({
+	name: 'CompareHorizontal',
+}))
+jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({
+	name: 'ContentCopy',
+}))
 jest.mock('vue-material-design-icons/Delete.vue', () => ({ name: 'Delete' }))
 jest.mock('vue-material-design-icons/Download.vue', () => ({}))
 jest.mock('vue-material-design-icons/Eye.vue', () => ({ name: 'Eye' }))
@@ -49,23 +57,58 @@ const updated = (changed) => ({ action: 'settings.updated', changed })
 
 describe('AuditTrailIndex settings view', () => {
 	it('names the app and the key of a changed setting', () => {
-		expect(methods.settingOf(updated({ app: 'myapp', key: 'retentionDays', old: '30', new: '90' }))).toBe('myapp retentionDays')
+		expect(
+			methods.settingOf(
+				updated({
+					app: 'myapp',
+					key: 'retentionDays',
+					old: '30',
+					new: '90',
+				}),
+			),
+		).toBe('myapp retentionDays')
 	})
 
 	it('shows the old and the new value', () => {
-		expect(methods.settingDiffOf(updated({ app: 'myapp', key: 'retentionDays', old: '30', new: '90' }))).toBe('30 → 90')
+		expect(
+			methods.settingDiffOf(
+				updated({
+					app: 'myapp',
+					key: 'retentionDays',
+					old: '30',
+					new: '90',
+				}),
+			),
+		).toBe('30 → 90')
 	})
 
 	it('shows a secret masked and an absent side as not set', () => {
-		expect(methods.settingDiffOf(updated({ app: 'a', key: 'apiKey', old: null, new: '***', secret: true }))).toBe('not set → ***')
+		expect(
+			methods.settingDiffOf(
+				updated({
+					app: 'a',
+					key: 'apiKey',
+					old: null,
+					new: '***',
+					secret: true,
+				}),
+			),
+		).toBe('not set → ***')
 	})
 
 	it('shows a structured value as JSON', () => {
-		expect(methods.settingDiffOf(updated({ app: 'a', key: 'k', old: false, new: ['x'] }))).toBe('false → ["x"]')
+		expect(
+			methods.settingDiffOf(
+				updated({ app: 'a', key: 'k', old: false, new: ['x'] }),
+			),
+		).toBe('false → ["x"]')
 	})
 
 	it('shows an import as the app and the keys it overwrote', () => {
-		const row = { action: 'settings.imported', changed: { app: 'myapp', forced: true, keysOverwritten: 4 } }
+		const row = {
+			action: 'settings.imported',
+			changed: { app: 'myapp', forced: true, keysOverwritten: 4 },
+		}
 		expect(methods.settingOf(row)).toBe('myapp')
 		expect(methods.settingDiffOf(row)).toBe('Import, keys overwritten: 4')
 	})
@@ -82,7 +125,10 @@ describe('AuditTrailIndex settings view', () => {
 	})
 
 	it('offers the settings choice beside the other two', () => {
-		const source = require('fs').readFileSync(require.resolve('./AuditTrailIndex.vue'), 'utf8')
+		const source = require('fs').readFileSync(
+			require.resolve('./AuditTrailIndex.vue'),
+			'utf8',
+		)
 		expect(source).toContain('value="settings"')
 		expect(source).toContain("t('openregister', 'Settings changes')")
 	})

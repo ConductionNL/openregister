@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -77,11 +79,15 @@ final class ExportServiceRequestEntryPointsTest extends TestCase {
 		$rbac->method('canReadProperty')->willReturn(true);
 
 		$this->service = new ExportService(
-			$this->registers,
-			$this->createMock(IGroupManager::class),
-			$this->objects,
-			$this->createMock(CacheHandler::class),
-			$rbac
+			new ExportServiceReaders(
+				$this->registers,
+				$this->objects,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$rbac
+			)
 		);
 	}//end setUp()
 

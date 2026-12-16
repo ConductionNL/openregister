@@ -103,12 +103,35 @@ final class AuthorizationBlock {
 		$conditions = ($authorization[self::CONDITIONS_KEY] ?? null);
 		unset($authorization[self::CONDITIONS_KEY]);
 
+		return $this->withAllConditions(authorization: $this->withoutCreators(authorization: $authorization), conditions: $conditions);
+	}//end normalise()
+
+	/**
+	 * The block with the owner sentinel dropped from every action's list.
+	 *
+	 * @param array<string, mixed> $authorization The block, its `conditions` key already removed.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private function withoutCreators(array $authorization): array {
 		foreach ($authorization as $action => $rules) {
 			if (is_array($rules) === true && array_is_list($rules) === true) {
 				$authorization[$action] = $this->withoutCreator(rules: $rules);
 			}
 		}
 
+		return $authorization;
+	}//end withoutCreators()
+
+	/**
+	 * The block with the readable conditions of every action appended.
+	 *
+	 * @param array<string, mixed> $authorization The block so far.
+	 * @param mixed                $conditions    The `conditions` map as stored.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private function withAllConditions(array $authorization, mixed $conditions): array {
 		if (is_array($conditions) === false) {
 			return $authorization;
 		}
@@ -118,7 +141,7 @@ final class AuthorizationBlock {
 		}
 
 		return $authorization;
-	}//end normalise()
+	}//end withAllConditions()
 
 	/**
 	 * An action's rules without the owner sentinel, reindexed.
@@ -141,8 +164,43 @@ final class AuthorizationBlock {
 	 * @return array<string, mixed> The block.
 	 */
 	private function withConditions(array $authorization, string $action, mixed $declared): array {
-		if (is_array($declared) === false || $action === '') {
+		$rules = $this->conditionalRules(declared: $declared);
+		if ($rules === [] || $action === '') {
 			return $authorization;
+		}
+
+		$authorization[$action] = array_merge($this->listedRules(authorization: $authorization, action: $action), $rules);
+
+		return $authorization;
+	}//end withConditions()
+
+	/**
+	 * An action's existing rule list, or an empty list when it holds none.
+	 *
+	 * @param array<string, mixed> $authorization The block so far.
+	 * @param string               $action        The action.
+	 *
+	 * @return list<mixed> The rules.
+	 */
+	private function listedRules(array $authorization, string $action): array {
+		$rules = ($authorization[$action] ?? []);
+		if (is_array($rules) === false || array_is_list($rules) === false) {
+			return [];
+		}
+
+		return $rules;
+	}//end listedRules()
+
+	/**
+	 * The native rules of the readable conditions among one condition or a list of them.
+	 *
+	 * @param mixed $declared One condition, or a list of them.
+	 *
+	 * @return list<array{group: string, match: array<string, mixed>}> The rules.
+	 */
+	private function conditionalRules(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
 		}
 
 		$list = [$declared];
@@ -150,23 +208,16 @@ final class AuthorizationBlock {
 			$list = $declared;
 		}
 
+		$rules = [];
 		foreach ($list as $condition) {
 			$rule = $this->conditionalRule(condition: $condition);
-			if ($rule === null) {
-				continue;
+			if ($rule !== null) {
+				$rules[] = $rule;
 			}
-
-			$rules = ($authorization[$action] ?? []);
-			if (is_array($rules) === false || array_is_list($rules) === false) {
-				$rules = [];
-			}
-
-			$rules[] = $rule;
-			$authorization[$action] = $rules;
 		}
 
-		return $authorization;
-	}//end withConditions()
+		return $rules;
+	}//end conditionalRules()
 
 	/**
 	 * The native rule for one condition, or null when it cannot be read.
@@ -180,23 +231,75 @@ final class AuthorizationBlock {
 			return null;
 		}
 
-		$field = $condition['field'] ?? null;
-		$value = $condition['value'] ?? null;
-		if (is_string($field) === false || trim($field) === '' || ($condition['operator'] ?? null) !== self::EQUALS) {
+		return $this->equalsRule(condition: $condition);
+	}//end conditionalRule()
+
+	/**
+	 * The native rule for one `{field, operator: "equals", value}` condition, or null when it cannot be read.
+	 *
+	 * @param array<mixed> $condition The condition.
+	 *
+	 * @return array{group: string, match: array<string, mixed>}|null The rule.
+	 */
+	private function equalsRule(array $condition): ?array {
+		$field = $this->conditionField(condition: $condition);
+		$value = $this->conditionValue(condition: $condition);
+		if ($this->usesEquals(condition: $condition) === false || $field === null || $value === null) {
 			return null;
 		}
 
-		// A literal that starts with `$` would be read as a native variable
-		// (`$userId`, `$organisation`, `$now`) and widen the rule; only the
-		// documented `@user.uid` names the caller.
-		if (is_scalar($value) === false || (is_string($value) === true && str_starts_with($value, '$') === true)) {
+		return ['group' => 'authenticated', 'match' => [$field => $value]];
+	}//end equalsRule()
+
+	/**
+	 * Whether a condition uses the one operator this class reads.
+	 *
+	 * @param array<mixed> $condition The condition.
+	 *
+	 * @return bool True for `equals`.
+	 */
+	private function usesEquals(array $condition): bool {
+		return ($condition['operator'] ?? null) === self::EQUALS;
+	}//end usesEquals()
+
+	/**
+	 * A condition's field, trimmed, or null when it names none.
+	 *
+	 * @param array<mixed> $condition The condition.
+	 *
+	 * @return string|null The field.
+	 */
+	private function conditionField(array $condition): ?string {
+		$field = ($condition['field'] ?? null);
+		if (is_string($field) === false || trim($field) === '') {
+			return null;
+		}
+
+		return trim($field);
+	}//end conditionField()
+
+	/**
+	 * A condition's value in the native shape, or null when it cannot be read.
+	 *
+	 * A literal that starts with `$` would be read as a native variable
+	 * (`$userId`, `$organisation`, `$now`) and widen the rule; only the
+	 * documented `@user.uid` names the caller. No scalar other than a string
+	 * casts to a text starting with `$`.
+	 *
+	 * @param array<mixed> $condition The condition.
+	 *
+	 * @return bool|int|float|string|null The value.
+	 */
+	private function conditionValue(array $condition): bool|int|float|string|null {
+		$value = ($condition['value'] ?? null);
+		if (is_scalar($value) === false || str_starts_with((string)$value, '$') === true) {
 			return null;
 		}
 
 		if ($value === self::CALLER_UID) {
-			$value = self::USER_ID_VARIABLE;
+			return self::USER_ID_VARIABLE;
 		}
 
-		return ['group' => 'authenticated', 'match' => [trim($field) => $value]];
-	}//end conditionalRule()
+		return $value;
+	}//end conditionValue()
 }//end class

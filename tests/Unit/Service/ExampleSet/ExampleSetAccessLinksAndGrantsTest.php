@@ -35,13 +35,22 @@ use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs;
-use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectAuthorizationWriter;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+use OCA\OpenRegister\Service\Rbac\DefinitionWriteRightsInterface;
+use OCA\OpenRegister\Service\Rbac\GrantServices;
+use OCA\OpenRegister\Service\Rbac\ObjectGrantResolverInterface;
+use OCA\OpenRegister\Service\Rbac\ObjectGrants;
+use OCA\OpenRegister\Service\Rbac\ObjectOwnershipServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
+use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
+use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use OCA\OpenRegister\Service\Rbac\TokenGrantValidator;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
@@ -158,7 +167,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 			AccessLinkMapperInterface::class => $mapper,
 			AccessLinkService::class    => $this->linkService(mapper: $mapper),
 			AccessLinkMintGuard::class  => $this->mintGuard(),
-			ObjectSharingService::class => $this->sharingService(session: $this->session),
+			ObjectGrantsInterface::class => $this->grantsPort(sharing: $this->sharingService(session: $this->session)),
 			IManager::class             => $this->shareManager(),
 		];
 	}//end setUp()
@@ -269,6 +278,28 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$this->assertSame(1, $removed['removed']['accessLinks'], (string) json_encode($removed));
 		$this->assertSame([(int) $outside['id']], array_keys($this->links));
 	}//end testRemoveDeletesExactlyTheHeldLinks()
+
+	/**
+	 * A held link already deleted counts as removed; a different link now under its id is never deleted for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 */
+	public function testRemoveCountsAGoneLinkAndSparesAStrangerUnderItsId(): void {
+		$this->caseWith(links: [$this->sanneLink()]);
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+		$held = array_values($this->links)[0];
+		$stranger = new AccessLink();
+		$stranger->setId($held->getId());
+		$stranger->setUuid('00000000-0000-4000-8000-00000000beef');
+		$this->links = [$held->getId() => $stranger];
+
+		$removed = $this->remover->remove(set: 'demo');
+
+		$this->assertSame(1, $removed['removed']['accessLinks'], (string) json_encode($removed));
+		$this->assertSame([$stranger], array_values($this->links), 'the other link under that id stays');
+	}//end testRemoveCountsAGoneLinkAndSparesAStrangerUnderItsId()
 
 	/**
 	 * A change names the minted link on the share record; the record keeps the address only as a fingerprint, the
@@ -654,6 +685,8 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$this->assertTrue($this->accounts->groupExists(gid: 'demo-staff'), 'the group is on the instance now');
 		$this->assertNotContains('demo-staff', $this->record->read(set: 'demo')['groups']);
+		$this->assertSame('kept', $report['groups']['demo-staff']);
+		$this->assertContains('group demo-staff: Nextcloud did not create it', $report['dropped']);
 		$this->assertSame('failed', $report['grants']['alpha/grant-staff']);
 		$this->assertStringContainsString('grant "grant-staff": shareWith "demo-staff" is no group of the set', implode("\n", $report['dropped']));
 		$this->assertSame([], $this->shares);
@@ -868,6 +901,27 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	}//end mintGuard()
 
 	/**
+	 * The object grants port over the real sharing service, the way Core binds it.
+	 *
+	 * @param ObjectSharingService $sharing The sharing service that holds the guard.
+	 *
+	 * @return ObjectGrantsInterface
+	 */
+	private function grantsPort(ObjectSharingService $sharing): ObjectGrantsInterface {
+		return new ObjectGrants(
+			services: new GrantServices(
+				ownership: $this->createMock(ObjectOwnershipServiceInterface::class),
+				sharing: $sharing,
+				grants: $this->createMock(ObjectGrantResolverInterface::class),
+				definitionRights: $this->createMock(DefinitionWriteRightsInterface::class),
+				catalogue: $this->createMock(PermissionCatalogueInterface::class)
+			),
+			tokens: $this->createMock(TokenGrantValidator::class),
+			specialRights: $this->createMock(OrganisationSpecialRightsInterface::class)
+		);
+	}//end grantsPort()
+
+	/**
 	 * The real sharing service with the real grant guard: the owner (or an administrator) may share.
 	 *
 	 * @param IUserSession $session The session.
@@ -877,7 +931,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 	private function sharingService(IUserSession $session): ObjectSharingService {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getId')->willReturn(55);
-		$folders = $this->createMock(FolderManagementHandler::class);
+		$folders = $this->createMock(ObjectFolderLookupInterface::class);
 		$folders->method('getObjectFolder')->willReturn($folder);
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('getUserGroupIds')->willReturnCallback(function (IUser $user): array {
@@ -891,7 +945,7 @@ class ExampleSetAccessLinksAndGrantsTest extends ExampleSetTestCase {
 		});
 
 		return new ObjectSharingService(
-			shares: new \OCA\OpenRegister\Service\Rbac\ObjectShareSurface(folders: $folders, shareManager: $this->shareManager(), sharerAccess: $this->createMock(\OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class), shareTimes: $times),
+			shares: new \OCA\OpenRegister\Service\Rbac\ObjectShareSurface(folders: $folders, shareManager: $this->shareManager(), sharerAccess: $this->createMock(\OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class), grants: new \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts(shareTimes: $times)),
 			records: new \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords(authorizationWriter: $this->createMock(ObjectAuthorizationWriter::class), scopeResolver: new ObjectScopeResolver(), grantResolver: $this->createMock(ObjectGrantResolver::class), inheritedGrants: $this->createMock(InheritedGrantLister::class)),
 			context: new \OCA\OpenRegister\Service\Rbac\ObjectSharingContext(userSession: $session, groupManager: $groups, logger: new NullLogger()),
 			grantManage: new GrantManageGuard(new ObjectScopeResolver(), $this->createMock(OrganisationSpecialRights::class))

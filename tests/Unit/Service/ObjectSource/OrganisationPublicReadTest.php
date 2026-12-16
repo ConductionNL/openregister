@@ -14,7 +14,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
  */
 
 declare(strict_types=1);
@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
  * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class OrganisationPublicReadTest extends TestCase {
 

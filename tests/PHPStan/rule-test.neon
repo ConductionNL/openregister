@@ -1,0 +1,5 @@
+# Configuration for the PHPStan rule tests: Nextcloud's OCP (the Entity base the
+# fixtures extend) is not composer-autoloaded; the app's PHPStan bootstrap maps it.
+parameters:
+    bootstrapFiles:
+        - ../../phpstan-bootstrap.php

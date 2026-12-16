@@ -16,7 +16,7 @@ use OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler;
 use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel;
 use OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler;
 use OCA\OpenRegister\Mcp\Service\ChatService;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -106,10 +106,10 @@ class ChatServiceTest extends TestCase {
 	/**
 	 * A reader of special rights that lets everybody use everything; ChatSpecialRightsTest covers refusals.
 	 *
-	 * @return OrganisationSpecialRights
+	 * @return ObjectGrantsInterface
 	 */
-	private function allRights(): OrganisationSpecialRights {
-		$rights = $this->createMock(OrganisationSpecialRights::class);
+	private function allRights(): ObjectGrantsInterface {
+		$rights = $this->createMock(ObjectGrantsInterface::class);
 		$rights->method('mayUse')->willReturn(true);
 
 		return $rights;
@@ -338,6 +338,31 @@ class ChatServiceTest extends TestCase {
 		$result = $this->service->testChat(new ChatProbe(provider: 'ollama', config: ['model' => 'llama2'], testMessage: 'Custom test'));
 
 		$this->assertTrue($result['success']);
+	}
+
+	public function testTestChatReturnsTheStaticFacadeResult(): void {
+		$result = $this->service->testChat(new ChatProbe(provider: 'openai', config: ['model' => 'gpt-4']));
+
+		$this->assertSame(
+			[
+				'success' => true,
+				'message' => 'Chat testing method simplified in facade. Use ResponseGenerationHandler for detailed testing.',
+				'note' => 'Full testChat implementation preserved in ChatService_ORIGINAL_2156.php backup.',
+			],
+			$result
+		);
+	}
+
+	/**
+	 * Characterisation: context, llm and total round to 2 decimals, history to 3, each with an "s".
+	 */
+	public function testReplyTimingsAreRoundedSeconds(): void {
+		$timings = new \ReflectionMethod(ChatService::class, 'timings');
+
+		$this->assertSame(
+			['context' => '1.23s', 'history' => '0.457s', 'llm' => '2s', 'total' => '3.69s'],
+			$timings->invoke(null, [1.234, 0.4567, 2.0])
+		);
 	}
 
 	// --- processMessage channel forwarding (regression guard for ai-chat-companion-streaming §3.3) ---

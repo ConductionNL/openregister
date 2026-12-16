@@ -50,6 +50,7 @@ final class OperatorCatalogue implements OperatorCatalogueInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function all(): array {
 		$rows = [];
 		foreach (CalculationEvaluator::OPERATORS as $op => $descriptor) {
@@ -97,6 +98,7 @@ final class OperatorCatalogue implements OperatorCatalogueInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function categories(): array {
 		$categories = [];
 		foreach (CalculationEvaluator::OPERATORS as $descriptor) {

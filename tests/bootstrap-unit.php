@@ -27,6 +27,13 @@ define('PHPUNIT_RUN', 1);
 // Include Composer's autoloader.
 require_once __DIR__ . '/../vendor/autoload.php';
 
+// Namespaced pass-through shadows of tempnam(), file_get_contents(), class_exists()
+// and friends (tests/Support/FunctionShadow.php), so a test can reach a lib class's
+// failure branch for a call that cannot fail on a healthy disk. Loaded before any
+// lib class runs: PHP caches where an unqualified call resolves on its first run.
+require_once __DIR__ . '/Support/FunctionShadow.php';
+\OCA\OpenRegister\Tests\Support\FunctionShadow::loadShadows();
+
 // Resolve execution mode FIRST: the three stub files below all declare
 // class_exists()-guarded fakes for the classes real Nextcloud's own
 // lib/base.php provides (most notably \OC itself, in

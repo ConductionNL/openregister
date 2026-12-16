@@ -440,15 +440,19 @@ exports[`store relation tab contacts loads anew for another object, and not for 
 [
   [
     "fetch",
-    1,
-    2,
-    "o1",
+    {
+      "id": "o1",
+      "register": 1,
+      "schema": 2,
+    },
   ],
   [
     "fetch",
-    1,
-    2,
-    "o2",
+    {
+      "id": "o2",
+      "register": 1,
+      "schema": 2,
+    },
   ],
 ]
 `;
@@ -478,15 +482,19 @@ exports[`store relation tab contacts reports a refused unlink 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
     [
       "unlink",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
       "c1",
     ],
   ],
@@ -513,9 +521,11 @@ exports[`store relation tab contacts shows the state empty 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -541,9 +551,11 @@ exports[`store relation tab contacts shows the state failed 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -569,9 +581,11 @@ exports[`store relation tab contacts shows the state failedPlain 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -608,9 +622,11 @@ exports[`store relation tab contacts shows the state items 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -626,9 +642,11 @@ exports[`store relation tab contacts shows the state loading 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -646,9 +664,11 @@ exports[`store relation tab contacts shows the state missing 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -684,15 +704,19 @@ exports[`store relation tab contacts unlinks and reports the new count, then the
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
     [
       "unlink",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
       "c1",
     ],
   ],
@@ -703,15 +727,19 @@ exports[`store relation tab deck loads anew for another object, and not for none
 [
   [
     "fetch",
-    1,
-    2,
-    "o1",
+    {
+      "id": "o1",
+      "register": 1,
+      "schema": 2,
+    },
   ],
   [
     "fetch",
-    1,
-    2,
-    "o2",
+    {
+      "id": "o2",
+      "register": 1,
+      "schema": 2,
+    },
   ],
 ]
 `;
@@ -741,15 +769,19 @@ exports[`store relation tab deck reports a refused unlink 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
     [
       "unlink",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
       "d3",
     ],
   ],
@@ -776,9 +808,11 @@ exports[`store relation tab deck shows the state empty 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -804,9 +838,11 @@ exports[`store relation tab deck shows the state failed 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -832,9 +868,11 @@ exports[`store relation tab deck shows the state failedPlain 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -872,9 +910,11 @@ exports[`store relation tab deck shows the state items 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -890,9 +930,11 @@ exports[`store relation tab deck shows the state loading 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -910,9 +952,11 @@ exports[`store relation tab deck shows the state missing 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -948,15 +992,19 @@ exports[`store relation tab deck unlinks and reports the new count, then the but
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
     [
       "unlink",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
       "d3",
     ],
   ],
@@ -967,15 +1015,19 @@ exports[`store relation tab events loads anew for another object, and not for no
 [
   [
     "fetch",
-    1,
-    2,
-    "o1",
+    {
+      "id": "o1",
+      "register": 1,
+      "schema": 2,
+    },
   ],
   [
     "fetch",
-    1,
-    2,
-    "o2",
+    {
+      "id": "o2",
+      "register": 1,
+      "schema": 2,
+    },
   ],
 ]
 `;
@@ -1014,15 +1066,19 @@ exports[`store relation tab events reports a refused unlink 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
     [
       "unlink",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
       "e1",
     ],
   ],
@@ -1055,9 +1111,11 @@ exports[`store relation tab events shows the state empty 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -1089,9 +1147,11 @@ exports[`store relation tab events shows the state failed 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -1123,9 +1183,11 @@ exports[`store relation tab events shows the state failedPlain 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -1168,9 +1230,11 @@ exports[`store relation tab events shows the state items 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -1186,9 +1250,11 @@ exports[`store relation tab events shows the state loading 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -1206,9 +1272,11 @@ exports[`store relation tab events shows the state missing 1`] = `
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
   ],
 }
@@ -1253,15 +1321,19 @@ exports[`store relation tab events unlinks and reports the new count, then the b
   "log": [
     [
       "fetch",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
     ],
     [
       "unlink",
-      1,
-      2,
-      "o1",
+      {
+        "id": "o1",
+        "register": 1,
+        "schema": 2,
+      },
       "e1",
     ],
   ],

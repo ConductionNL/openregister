@@ -61,6 +61,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  * @uses \OCA\OpenRegister\Service\ObjectSource\VtodoScope
  * @uses \OCA\OpenRegister\Service\ObjectSource\VtodoSelection
+ * @uses \OCA\OpenRegister\Service\ObjectSource\TablesObjectQuery
  */
 class CalDavSourcesGoldenTest extends TestCase {
 

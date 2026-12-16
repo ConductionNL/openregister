@@ -51,12 +51,6 @@ class ImportRedactionPolicyRegister extends AbstractRegisterImportStep {
 	 */
 	protected const REGISTER_PATH = '/lib/Settings/redaction_policy_register.json';
 
-	/**
-	 * Descriptor version passed to the importer's version_compare gate.
-	 *
-	 * @var string
-	 */
-	protected const REGISTER_VERSION = '1.0.0';
 
 	/**
 	 * Name of the register in the step's output lines.
@@ -86,6 +80,7 @@ class ImportRedactionPolicyRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-003
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister redaction-policy register (term rules, detection patterns, redaction profiles)';
 	}//end getName()

@@ -69,6 +69,35 @@ exists.
 - **THEN** the call MUST be refused with reason not-assignee
 - @e2e exclude server-side PHP seam — covered by FlowRunSignalServiceTest
 
+### Requirement: A contributed node renders its authored values through the engine's template seam
+
+The engine SHALL publish one seam for rendering authored `{{ }}` values against
+an item's record: `OCA\OpenRegister\Service\Flow\FlowValueTemplate`, with
+`render(value, json)` (scalar, list or map; a missing path renders empty) and
+`renderTracked(value, json)` (the same, plus the placeholder paths that came
+out empty, for a node to which an empty value is meaningless). The engine's own
+nodes render through it, and a contributed node SHALL use it for every config
+value an author may template, so `"{{ case.assignee }}"` reaches the node as
+the assignee and is never stored as the literal text (#3287).
+
+The dispatcher SHALL NOT render a contributed node's configuration itself: a
+node may hold a value that is a template on purpose (a mail body rendered per
+recipient, a template it stores for later), and only the node knows which of
+its fields are values and which are templates.
+
+#### Scenario: A contributed node renders an authored assignee against the item
+- **GIVEN** a contributed node configured with `assignee: "{{ case.assignee }}"`
+- **AND** an item whose record holds `case.assignee = "alice"`
+- **WHEN** the node renders the value through `FlowValueTemplate::render()`
+- **THEN** it MUST get `"alice"`, and a map of values MUST render field by field, leaving non-string values as they are
+- @e2e exclude engine-internal — covered by FlowValueTemplateContributedNodeTest
+
+#### Scenario: A placeholder the item cannot fill is reported
+- **GIVEN** a contributed node configured with `"lock {{ repo }}"` and an item without `repo`
+- **WHEN** the node renders it through `FlowValueTemplate::renderTracked()`
+- **THEN** the value MUST be `"lock "` and the unresolved paths MUST name `repo`, so the node can refuse instead of proceeding
+- @e2e exclude engine-internal — covered by FlowValueTemplateContributedNodeTest
+
 ### Requirement: A contributed node executes under the run's acting identity
 
 The step dispatcher SHALL execute every CONTRIBUTED node (one whose class is
