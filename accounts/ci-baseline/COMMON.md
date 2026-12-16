@@ -247,3 +247,7 @@ Seed bundle gate in the Newman job (cc-8, 06:51Z survey of 18 apps): an app whos
 - 2026-12-16T06:49:15Z cc-7: .github#1072 (vendored manifest schema 2.249.0, sync follows newer of latest/dev) MERGED; gates 22/53 should clear on the next app runs.
 - 2026-12-16T06:49:53Z cc-7: .github#1073 (browser jobs build openregister's frontend when its js/ is gitignored) MERGED; Playwright integration-tab/widget specs should recover on the next app runs.
 2026-12-16T08:30:21Z ag-2 sweep: npm ci --dry-run (npm 11) on main of 18 apps: only decidiq lock out of sync (#3063); rest ok
+
+## NEW shared cause: symfony/cache advisories (cc-8, 2026-12-16T10:47:15Z)
+- Evidence: portaliq main-based run 49764113161 (on #4573), `quality / Security (composer)` fails. `composer audit` finds 2 high advisories on symfony/cache (CVE-2026-149637: RedisAdapter connects to Redis Cluster nodes without TLS; CVE-2026-149635: same for the master returned by Redis Sentinel). portaliq locks symfony/cache v7.4.24.
+- These are new upstream advisories, the same pattern as the guzzle cause in section 1. They will likely turn Security (composer) and Hydra gate-4 red on every app that locks symfony/cache. Fix: a lock-only `composer update symfony/cache --with-all-dependencies` per app, to the first patched 7.4.x, then `composer audit --locked`. Not done. A ci-common lane like ci-common-composer would fit.
