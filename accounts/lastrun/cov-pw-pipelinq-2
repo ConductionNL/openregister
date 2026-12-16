@@ -1,1 +1,1 @@
-2026-12-16T01:54:44Z jc-4 no code change: request-list-filters.spec red locally (sidebar is selects, spec expects checklist facets); gate-19 no-assertion flags are helper-only asserts
+2026-12-16T05:37:36Z ag-2 pipelinq cov-pw: 1 scenario (product-catalog::product-list-display), pipelinq#5306 merged into feature/test-coverage; list has no product image icon and shows Barcode not SKU (spec drift); stack ~10 min
