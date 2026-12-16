@@ -1,1 +1,1 @@
-2026-12-16T16:42:00Z ag-1 thematiq#3512 draft (394a5a0): phone composer double focus ring fixed (global *:focus-visible on inner input), vitest 3710 ok; open: re-diff sidebar/phone boards, psalm/phpstan need PHP 8.3.16, then READY
+2026-12-16T17:06:46Z ag-5 thematiq#3512 merged main, full vitest 3710 ok, READY queued

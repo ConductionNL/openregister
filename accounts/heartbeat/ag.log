@@ -1000,3 +1000,4 @@
 2026-12-16T16:41:46Z ag-4 end main-green-versioniq no new work (main runs queued, PRs open)
 2026-12-16T16:41:55Z ag-4 idle (remaining free lanes are waiting on merges or held by other workers)
 2026-12-16T16:48:17Z ag-5 start
+2026-12-16T17:06:46Z ag-5 end env-core-apps-conformance #3512 READY queued
