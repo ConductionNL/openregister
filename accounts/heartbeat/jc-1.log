@@ -30,3 +30,4 @@
 2026-12-16T20:23:28Z jc-1 start
 2026-12-16T20:24:00Z jc-1 end main-green-opencatalogi waiting on queued main run
 2026-12-16T20:26:52Z jc-1 end red-pr-c fixed 1, closed 1, withdrawn 0
+2026-12-16T20:28:04Z jc-1 end php84-buildiq/dossiq/pipelinq READY queued; red-pr-c fixed 1 closed 1

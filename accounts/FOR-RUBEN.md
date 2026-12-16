@@ -44,3 +44,4 @@
 - 2026-12-16T19:28:46Z DONE: integriq-a5 routine trig_01CMWxEvf9yk7AT86c98dw1H paused by its own halted run (answers the 16:28:39Z line above).
 - 2026-12-16T19:51:55Z DONE: cov-pw-5 routine trig_015EEjqnSUME5zE7hs3snTgt paused by its own halted run (answers the 06:03:23Z line 32 above).
 - 2026-12-16T20:02:53Z integriq: issues #2106 #2107 #2110 (rjzondervan) are fixed in code on main but still open; close them if you agree (coordinator 20:0xZ, integriq-n1).
+- 2026-12-16T20:45:05Z (pool ag-7) Docker Hub login fails in CI since ~20:15Z: service/image pulls answer 'authentication required - incorrect username or password' and now 'auth.docker.io 429 too many failed login attempts' (thematiq#3521, openregister#16382: PHPUnit shards, Newman, REUSE, p95 jobs fail before any test). The org's Docker Hub credential secret looks wrong or expired; replacing it is an account change.
