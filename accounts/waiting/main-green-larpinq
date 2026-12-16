@@ -1,1 +1,1 @@
-2026-12-16T17:49:41Z larpinq#1366 CI; E2E: store bundle row + care-erasure destroyed copy still 200 reproduce in sandbox, need a fix run
+2026-12-16T19:56:29Z larpinq#1366 head 8d1992e CI (Newman budget exceptions pushed); E2E reds remain: page perf budgets (ADR-124, 500 ms over floor), character-player-picker, player-account-link, store bundle row, event-messages, rpg-system relation; gate 122 maintainability 31 units
