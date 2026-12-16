@@ -308,3 +308,4 @@ draft-no-ci-apps	3	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-apps PART=a
 demo-nc35	1	app-lanes/prompts/demo-nc35.md	LANE=demo-nc35	any
 ci-release-only	2	app-lanes/prompts/ci-release-only.md	LANE=ci-release-only	opus
 ci-trim-apps	2	app-lanes/prompts/ci-trim-apps.md	LANE=ci-trim-apps	any
+LOGIN-HEXWAVE	5	app-lanes/prompts/LOGIN-HEXWAVE.md	LANE=LOGIN-HEXWAVE	opus
