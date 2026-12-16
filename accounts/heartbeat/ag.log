@@ -917,3 +917,4 @@
 2026-12-16T13:33:07Z ag-8 end main-green-buildiq #2476 READY, verified in a NC tree
 2026-12-16T13:36:51Z ag-8 end merge-c VERIFIED thematiq#3500
 2026-12-16T13:37:13Z ag-3 start
+2026-12-16T13:42:15Z ag-3 end thematiq-inheritance flagged #3503 for READY decision (NC35 installed, no new proof)

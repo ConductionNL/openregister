@@ -22137,3 +22137,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T13:34:25Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
 - 2026-12-16T13:36:29Z or-mod-builder-3 (trig_016umqamqkfC537m6TgZ6jaU) HALTED: no WORKER=, nothing unpushed, no leases held; routine still fires hourly, pause it on its account [skip ci]
 - 2026-12-16T13:36:51Z merge-c (pool ag-8) VERIFIED thematiq#3500 a0781d23: was 34 behind main; merged main in (lock-only diff vs main), its red PHPUnit stable35 shards 3/5 (RichTextContrastCssTest pinned-nav, ShippedTokenSetAuditChain/Summary) pass in a Nextcloud 35 tree after the merge, composer audit --locked clean. No CONFLICTING Ruben PR in merge-c repos; the other red checks on open non-draft PRs are main's own reds (Newman, Hydra, Security composer, format).
+- 2026-12-16T13:42:15Z thematiq-inheritance (pool ag-3) thematiq#3503 remaining proof is light/untouched sets only (dark css is media-scoped); candidate for READY, your call
