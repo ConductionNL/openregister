@@ -1630,4 +1630,13 @@
 2026-12-16T01:05:23Z cc-8 end unit-lane-u02-size-other PR 16271 merged
 2026-12-16T01:07:24Z cc-8 end unit-lane-u07-size-service PR 16272 merged; run done (9 openregister PRs merged to feature/refactoring, humaniq#1576 #1577 and stackiq#2783 MERGE PLEASE)
 2026-12-16T01:09:42Z cc-6 start
+2026-12-16T01:26:23Z cc-6 end env-thematiq-cg-dark-header thematiq#3490 open MERGE PLEASE
 2026-12-16T01:16:57Z cc-7 start
+2026-12-16T01:18:25Z cc-7 end ovf-n1 nothing free (quote lock verified implemented)
+2026-12-16T01:28:06Z cc-4 note main-green-versioniq: #1098 merged, awaiting main run
+2026-12-16T01:19:01Z cc-7 end or-n1 nothing free (waiting file written)
+2026-12-16T01:20:01Z cc-7 end dossiq-d1 gaps 3-5 verified done
+2026-12-16T01:20:29Z cc-7 end branch-triage-rest unchanged (waiting)
+2026-12-16T01:23:45Z cc-8 start
+2026-12-16T01:27:15Z cc-6 end integriq-d1 still waiting on .github#1058; run ends (also earlier: env-thematiq-cg-dark-header thematiq#3490)
+2026-12-16T01:34:48Z cc-1 start

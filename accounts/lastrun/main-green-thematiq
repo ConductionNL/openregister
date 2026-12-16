@@ -1,1 +1,1 @@
-2026-12-15T23:22:04Z cb-8 no new fix: PHPUnit shard1/6 golden reds already fixed on main by #3481 (28f2c3d3); its run 49668912063 pending on runners
+2026-12-16T01:23:34Z jc-1 no fix: main code-quality runs cancelled or pending on runners, no completed red run to fix

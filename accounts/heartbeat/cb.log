@@ -1605,4 +1605,8 @@
 2026-12-16T01:18:17Z cb-5 end cov-pw-openregister-2 search-trail-page spec (4 zoeken-filteren scenarios, mutation-checked) merged to feature/test-coverage via #16274; gate-19 covered 1027->1031. Finding: search trail row Delete opens an unregistered deleteSearchTrail dialog (does nothing). Next: more zoeken-filteren UI scenarios (index switch, facets), stack recipe: PW_BROWSERS_PATH=/opt/pw-browsers, symlink chromium-1255->1243, OPENREGISTER_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 PLAYWRIGHT_BASE_URL=http://localhost:8080, composer-cloud.sh ok, build 2min
 2026-12-16T01:01:05Z cb-4 end cov-newman-1 2 openregister depth collections merged (58 assertions)
 2026-12-16T01:06:59Z cb-6 start
+2026-12-16T01:20:50Z cb-6 end env-core-apps-conformance app-menu a11y fixed c7fda4f; tables-rows + calendar left
 2026-12-16T01:13:57Z cb-7 start
+2026-12-16T01:20:50Z cb-8 start
+2026-12-16T01:27:54Z cb-7 end main-green-decidiq decidiq#3060 MERGE PLEASE, PHPUnit green locally with open PRs
+2026-12-16T01:31:49Z cb-1 start
