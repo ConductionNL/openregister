@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Service\RecordUpdate;
 use Throwable;
@@ -53,13 +53,13 @@ class RecordCategoryWrite {
 	 * @param MagicMapperInterface           $objectMapper Loads and stores the record.
 	 * @param SchemaMapperInterface          $schemaMapper Loads the record's schema.
 	 * @param RecordRetentionStampsInterface $retention    Validates and re-derives the category.
-	 * @param AuditTrailMapperInterface      $auditMapper  Records the act on the record.
+	 * @param EventRecorderInterface         $auditMapper  Records the act on the record.
 	 */
 	public function __construct(
 		private readonly MagicMapperInterface $objectMapper,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly RecordRetentionStampsInterface $retention,
-		private readonly AuditTrailMapperInterface $auditMapper,
+		private readonly EventRecorderInterface $auditMapper,
 	) {
 	}//end __construct()
 
