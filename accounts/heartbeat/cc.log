@@ -1591,6 +1591,7 @@
 2026-12-16T00:05:04Z cc-5 end env-sweep-apps-r1 partial: L3+D2 pushed on feature branches; L1 L2 L4 L5 D1 K1 K2 open
 2026-12-16T00:07:23Z cc-7 end modularity-builder-b4 Y17 1/n PR 16247 merged
 2026-12-16T00:09:47Z cc-6 start
+2026-12-16T00:31:08Z cc-6 end cov-pw-hermiq hermiq#2433 merged into feature/test-coverage: personal-preferences moved into spec-coverage and fixed (3 tests, 2x green, each red under bundle mutation). NEXT: tool-grant-matrix (all 7 red after move, agent detail matrix not found on seed stack), chat-stream-and-feedback needs a streaming model (skips), connections-page needs integriq, a-provider/conversational-intake are API-heavy. Stack: sqlite php -S one worker on :8095, PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers with chromium-1259 and chromium_headless_shell-1259 symlinks to 1243.
 2026-12-16T00:12:54Z cc-2 end cov-newman-2 keepiq newman reach 302 -> 347 of 348, merged into keepiq feature/test-coverage
 2026-12-16T00:18:07Z cc-7 start
 2026-12-16T00:19:29Z cc-7 end routes-attribute-routing waits on .github#1063 merge
