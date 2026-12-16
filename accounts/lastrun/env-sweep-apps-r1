@@ -1,1 +1,1 @@
-2026-12-16T00:39:16Z ag-8 partial: dossiq D1 (status names via per-id read) + D2 (u->je, 192 strings; nl key parity fixed; tests updated) in PR dossiq#10002 at 282784f6; open: L1 L2 L4 L5 (launchpad, need axe measuring), K1 workspace-demo, K2 stackiq
+2026-12-16T01:13:26Z ag-4 PRs opened: launchpad#4425 (L1 L3 L4 L5, axe 0 in 4 modes, L2 not reproduced), stackiq#2784 (K2), workspace-demo#333 (K1); dossiq#10002 open
