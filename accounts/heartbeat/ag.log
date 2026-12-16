@@ -536,6 +536,7 @@
 2026-12-16T00:30:46Z ag-1 end cov-pw-pipelinq-3 stale exclude removed, merged; rest blocked by app drift
 2026-12-16T00:27:45Z ag-5 end cov-pw-pipelinq pipelinq#5302 and #5304 merged, 10 scenarios appointment-booking
 2026-12-16T00:27:01Z ag-2 start
+2026-12-16T00:51:32Z ag-2 end cov-pw-learniq 2 peer-review scenarios merged (learniq#3456 #3457)
 2026-12-16T00:30:52Z ag-7 end env-sweep-shared-r1 thematiq#3486 + ncvue e92313eb
 2026-12-16T00:31:22Z ag-7 end merge-b nothing new, launchpad#4370 CI queued
 2026-12-16T00:35:18Z ag-3 start
