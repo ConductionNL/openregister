@@ -319,3 +319,4 @@ build-core-b	0	app-lanes/prompts/build-core-b.md	LANE=build-core-b	any
 build-core-c	0	app-lanes/prompts/build-core-c.md	LANE=build-core-c	any
 coupling-hub-classes	25	app-lanes/prompts/coupling-hub-classes.md	LANE=coupling-hub-classes	opus
 interfacing-fit	25	app-lanes/prompts/interfacing-fit.md	LANE=interfacing-fit	opus
+perf-ncvue-dashboard-cond	30	app-lanes/prompts/perf-ncvue-dashboard-cond.md	LANE=perf-ncvue-dashboard-cond	opus
