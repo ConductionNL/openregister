@@ -1,1 +1,1 @@
-2026-12-15T12:51:17Z waits on merge of learniq#3420 #3422 #3424-#3429 #3435-#3439 (mergeable, blocked only), then a main run; #3421 #3423 superseded (close)
+2026-12-16T02:15:07Z waiting on merges of learniq#3420 #3424 #3448 (#3459 merged 02:14Z); then phpmd (248 findings) and Hydra gates remain

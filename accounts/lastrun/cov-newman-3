@@ -1,1 +1,1 @@
-2026-12-15T10:02:07Z cb-4 PR ConductionNL/pipelinq#5267 opened (seeded happy-path newman, 19 assertions, mutation-checked), merge into feature/test-coverage blocked by auto mode; awaiting merge
+2026-12-15T18:54:09Z cc-2 pipelinq#5276 + buildiq#2460 merged into feature/test-coverage (48+17 requests, mutation-checked); versioniq has no route without depth

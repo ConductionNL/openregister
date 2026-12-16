@@ -1,1 +1,1 @@
-2026-12-15T12:34:53Z waits on merge of integriq#4858 #4859 #4860 #4861 and .github#1070-#1073 (all open, blocked only), then a main run (last completed main run 49477618709, 06:14Z)
+2026-12-16T03:04:48Z fix PRs integriq#4857-4862 open awaiting coordinator merge (MERGE PLEASE); last main run 49655829870 predates them, needs a fresh dispatch after the merge

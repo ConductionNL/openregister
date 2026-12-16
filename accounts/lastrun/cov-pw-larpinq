@@ -1,1 +1,1 @@
-2026-12-15T11:56:39Z cc-4 no new work: larpinq remaining specs still unimplemented UI/API-only per 3 earlier runs (not rechecked, no stack built); lane left open
+2026-12-16T03:20:02Z ag-5 4 larpinq PRs merged to feature/test-coverage (flows, roadmap, tour, override tag); more uncovered scenarios need app work or other axes

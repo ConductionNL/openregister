@@ -1,1 +1,1 @@
-2026-12-15T11:29:37Z ag-8 recheck: #2454-#2459 merged, #2444-#2449 open, main run queued; nothing new to fix
+2026-12-15T19:41:53Z cb-8 main 4e763bda failures all covered by open PRs; all blocked by the PR-skipped quality job until #2442 is bypass-merged (queued NOTE)

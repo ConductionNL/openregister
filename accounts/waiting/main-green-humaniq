@@ -1,1 +1,1 @@
-2026-12-15T11:27:40Z waits on humaniq#1565 CI + merge, then main's next run (remaining e2e reds need a stack)
+2026-12-16T02:41:49Z waits on main code-quality run 49691425665 (7c78ee32, queued since 01:17Z) for fresh results after #1572 #1576 #1577 merged

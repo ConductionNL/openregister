@@ -1,1 +1,1 @@
-2026-12-14T08:01:25Z cc-8 no PR: all frontend picks are stale baseline rows (already fixed on main)
+2026-12-16T03:16:11Z ag-8 PR 16321 merged to feature/refactoring: importRegister, sendReadState, RbacTable.updatePermission 3 -> 2 params (js interfacing 0.47% -> 0.34%, vue 0.10% -> 0.07%); picker rows are stale (MachineCredentials, RecordsTreeView, DependenciesSection already fixed by #15551); next by measured rows: EntitiesTab add, propertyValues isValidPropertyValue, confirmDialogState settleConfirmRequest, registerModel modelToSvg, PermissionMatrix getEffectiveGroups

@@ -1,1 +1,1 @@
-2026-12-15T11:29:03Z waits on merge of pipelinq #5234-#5240 #5242 #5247 #5249 and main code-quality 49524249186 (checked by cb-7)
+2026-12-16T01:49:24Z main run 49655418995 still queued (49688238158 pending); 16 main-green fix PRs (#5233-5249, 5282-5284, 5296) open awaiting merge

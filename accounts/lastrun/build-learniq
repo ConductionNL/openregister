@@ -1,1 +1,1 @@
-2026-12-15T09:35:02Z cb-1 rechecked: only 5.2 route removal left, waits a learniq release; nothing to build
+2026-12-15T23:38:27Z cc-7 recheck: only 5.2 (publish-and-sign-as-object-actions, remove deprecated routes one release later) left; latest release still pre-release v0.4.0-dev.20261215183103; nothing buildable

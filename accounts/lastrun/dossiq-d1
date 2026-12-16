@@ -1,1 +1,1 @@
-2026-12-15T11:38:42Z ag-8 recheck: inputs unchanged since 05:42Z, no change
+2026-12-16T01:20:01Z cc-7 product gaps 3-5 verified on main d6648f65 by code, no code needed: 3 CaseLifecycleMenuDialog missingNote names the missing result; 4 case-stages blueprint?case= fills reachedAt and CnStagesWidget draws dateField; 5 case-status-quick cell widget (REQ-CM-05). Gaps 1-2 fixed earlier. Own scope empty. No PR.

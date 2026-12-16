@@ -1,1 +1,1 @@
-2026-12-14T07:59:33Z cc-8 paused: 105 unit PRs open (limit 40), no own open PR
+2026-12-16T01:29:03Z ag-7 surveyed only, nothing built: on feature/refactoring the widest units are MagicSearchHandler ctor 14, RenderObject::renderEntity 12, FolderManagementHandler ctor 12 (21 test new-calls), ImageRedactionService ctor 11 (9 test new-calls), FileService::addFile 10; next run: ImageRedactionService -> a Services bundle

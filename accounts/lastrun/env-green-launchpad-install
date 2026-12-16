@@ -1,1 +1,1 @@
-2026-12-15T11:20:48Z ag-7 launchpad#4404 MERGE PLEASE (NC32 install fix + 3 test drifts; PHPUnit green locally on NC32 sqlite/pg, NC35)
+2026-12-15T13:35:32Z cb-8 launchpad#4404 merged (be8da045); main 9b5a7280 verified on NC32 + MariaDB 10.11: app:enable OK (28 tables, widget_placements PK=PRIMARY), full PHPUnit 7910 OK / 4 env skips. Main CI has not run since (runs cancelled/queued)

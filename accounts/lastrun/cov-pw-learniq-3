@@ -1,1 +1,1 @@
-2026-12-15T08:55:14Z ag-6 env-blocked: no /opt/nextcloud-34 in this environment and download.nextcloud.com, github releases and codeload are refused by the proxy (403), so no NC stack can be built; no stack-based lane (cov-pw, cov-newman) can run on account ag until the environment allows the host or ships the tarball
+2026-12-16T03:26:26Z cb-6 exam-board exemption decision spec + ExemptionGrantHandler fix, learniq#3461 merged

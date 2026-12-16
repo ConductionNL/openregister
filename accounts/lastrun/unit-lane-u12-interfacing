@@ -1,1 +1,1 @@
-2026-12-14T07:59:33Z cc-8 paused: 105 unit PRs open (limit 40), no own open PR
+2026-12-16T02:43:15Z ag-8 no PR: scanned lib/ for private units with >=5 params on feature/refactoring: only Version1Date20260723000000::widenSlugUniqueIndex (a shipped migration, left alone). Picker's files (SchemaMapper findBySlug 7 / findAll 8, RenderObject renderEntity 12, FileService addFile 10) are public APIs with many callers: next run start there with a parameter object, not enough time in this run

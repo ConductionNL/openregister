@@ -1,1 +1,2 @@
-2026-12-15T11:26:08Z waits on merge of filinq#2872 #2876 #2877 #2878 #2882 #2884 (verifier other than cb-7 for #2872/#2882/#2884), the coordinator's gate-106 answer, and main run 49517268637 (checked by cb-7)
+2026-12-16T01:54:47Z waiting on merge of filinq#2879 (format, VERIFIED) and #2873 (both still open/blocked; checked jc-8), then main's next code-quality run
+2026-12-16T03:27:52Z cc-8 note: filinq#2874-#2878 are all merged now (last 03:17Z); still waiting on #2879 and #2873 per the line above

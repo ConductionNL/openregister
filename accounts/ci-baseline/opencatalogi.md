@@ -46,3 +46,16 @@ Read main push run 49470957723 (9a2cf90c, after #3742/#3743 merged). Red jobs: H
 - opencatalogi#3755 (MERGE PLEASE): the coverage guard red was a measurement mismatch, not lost tests. Floor 99.35 came from pcov + phpunit-unit.xml (excludes lib/Migration/ and AppInfo/Application.php); CI's phpunit.xml counted both (893 + 104 statements). phpunit.xml now excludes the same paths. Measured on NC 35 + OpenRegister main with pcov (apt-get install php8.3-pcov works in the sandbox): 96.88% before (CI figure reproduced), 99.74% after.
 - Same PR: e2e app-chrome settings foldout opens the foldout first (CnAppNav renders its list lazily).
 - Still open: maintainability floor (unit_complexity), Playwright data-file-import-failure-alert and federation-directory Sync now, Newman budgets.
+
+## 2026-12-15T13:45:52Z ag-4
+- opencatalogi#3756 (MERGE PLEASE): the only function newly above complexity 10 since the floor commit (lizard over the lib/src diff) was src/services/metadataSuggestions.js aiSummaryLabel (11); split into two helpers, vitest 11/11, eslint clean. Not proof the rating is back at the floor; CI's estimator decides.
+- Still open: #3755 merge, Playwright data-file-import-failure-alert and federation-directory Sync now, Newman [budget]s (need the cov-lane stack).
+
+## 2026-12-15T15:50:25Z ag-5
+- Playwright on main run 49470957723: data-file-import-failure-alert failed with 'Could not open input file: occ' (specs ran php occ from the app dir). opencatalogi#3758 (MERGE PLEASE) passes cwd = server root; same call in woo-national-output-assurance fixed. Not run locally.
+- Still open: federation-directory 'no Sync now' (Actions button click timeout), other Playwright reds, Newman budgets, maintainability floor (#3756), #3755 merge.
+
+## 2026-12-15T18:25:40Z cb-8
+- Waiting PRs (18:20Z): #3755 merged; #3756, #3758, #3759 open. In both #3756 and #3758, Hydra Gates fails only on gate-4 composer-audit, the fpdi advisory that #3759 fixes. So #3756's complexity split clears the maintainability floor. #3758 is also red on Security (composer), the same fpdi advisory. They go green once #3759 lands and they merge main.
+- Newman on #3759 (job 152757007806): 0 functional, 7 [budget]. On #3756 (152624949840): 19 [budget]. The only deterministic row is dcat/donl-validate at 994-1037 ms against 600: StandardsVersionService fetched docs.geostandaarden.nl on every request. opencatalogi#3760 (MERGE PLEASE) caches the published version for 6 h (15 min when unreadable); unit tests are mutation-checked, and phpcs/psalm/phpstan/phpmd are clean.
+- The other [budget] rows are cold first requests and near-line routes that vary between runs: dashboard/unpublished admin 327-420 ms (later calls to the same route 115-180 ms), obligations, harvest/feeds, preferences, inspections and notice-boards at 270-440 ms. OOAPI-003 asks for a literal {{firstCourseId}} because the seeded hva-onderwijs courses list is empty. Needs a stack.

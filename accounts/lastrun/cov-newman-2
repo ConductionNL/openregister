@@ -1,1 +1,1 @@
-2026-12-15T11:27:59Z ag-2 no stack possible: /opt/nextcloud-34 missing in env and download.nextcloud.com blocked by proxy (403); nothing built
+2026-12-16T01:39:15Z cb-2 no stack built: cov-newman-2 apps mined (keepiq 347/348 routes, planninq leftovers need dossiq installed, dossiq flows red on sqlite); week budget 91% so no full multi-repo stack run; left for Opus/full-hour run

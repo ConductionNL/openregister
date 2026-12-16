@@ -1,1 +1,1 @@
-2026-12-14T07:59:19Z cc-8 paused: 105 unit PRs open (limit 40), no own open PR
+2026-12-16T02:39:17Z cc-7 PR 16305 merged to feature/refactoring: MagicMapper readableUuidsIn/findByUuidsIn/runUnionBatch/crossTableHitIsReadable split (php complexity>5 2.92% -> 2.87%)

@@ -1,1 +1,1 @@
-2026-12-15T08:39:10Z ag-3 learniq: no pcov in sandbox (apt php8.3-pcov not found), cannot measure; last run says only DTO/binding files left; no change
+2026-12-15T20:31:37Z jc-1 learniq phpunit at ceiling (99.3%): PR learniq#3443 merged into feature/test-coverage (PupilNotes, PreWriteListenerRouter); the rest is pcov multi-line artefacts, empty const loops (ApiPathAliases), absent lib/Settings register, unreachable method_exists guards

@@ -22,3 +22,4 @@ phpstan 2.4.0 locally on main: 8 errors, none in the baselines' scope (breakObje
 - Structural rules (coupling, complexity, method count, static access) are about 900 of it: not fixable per lane run; needs a decision (re-record phpmd.baseline.xml vs refactor). Small fixable set: 10 UnusedPrivateMethod (3 in AppHost/ObservabilityWiring.php 354/371/389, check for reflection/DI use first), UnusedLocalVariable GenericStoreService.php:454, 7 CountInLoopExpression, 7 ElseExpression. Nothing changed this run.
 - Local recipe worked: composer-local route (phpstan removed), install --prefer-source takes ~4 min; full output saved nowhere (re-run).
 - Still unread: PHPUnit legs, Newman, Playwright, Hydra gates.
+- 2026-12-15T13:13:39Z cc-6: no code change; ObservabilityWiring phpmd hits are dynamic-dispatch false positives (see ci-baseline/openregister.md).

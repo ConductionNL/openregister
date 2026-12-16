@@ -1,1 +1,1 @@
-2026-12-14T15:49:20Z cc-1 2 dashboard scenarios (lazy-load widgets) verified+mutation-checked, pushed to opencatalogi feature/test-coverage (33886d4); stack setup ~25min, /api/settings 500 on sqlite sandbox noted
+2026-12-16T02:46:26Z jc-3 MERGE PLEASE ConductionNL/opencatalogi#3770 (base feature/test-coverage): spa-shell spec anchors dashboard::spa-renders-through-the-manifest-driven-shell, red under a menu-label mutation of the built bundle. My merge was refused by auto mode. #3768 still open too.

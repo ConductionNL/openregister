@@ -1,1 +1,1 @@
-2026-12-15T09:41:12Z ag-4 cov-pw-dossiq-2 blocked: no NC34 in sandbox, download.nextcloud.com 403
+2026-12-16T01:15:58Z ag-6 cov-pw-dossiq-2: dossiq#10003 merged to feature/test-coverage (task list priority order + set due date, both mutation-checked red); openregister#16273 fixes closed tasks reading overdue (merge please); left: completed-task-not-overdue test waits on 16273 + nextcloud-vue taskDueLabel null guard; case Tasks tab does not sort by priority/show n/m progress (spec vs UI gap)

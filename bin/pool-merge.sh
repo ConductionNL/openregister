@@ -1,0 +1,47 @@
+#!/bin/bash
+# Merges the PRs the pool asked to merge (MERGE PLEASE / VERIFIED lines since 13 Dec) past the main ruleset, as
+# Ruben (org admin), with a merge commit. Ruben approved this on 13 Dec 2026 (laptop) and 15 Dec 2026 (pool merge
+# routines), REST only (cloud sessions have no GraphQL). Only Ruben's own PRs, open, non-draft, mergeable, no new red (bin/no-new-red.sh); never the
+# never-land list, zaakafhandelapp or Softwarecatalogus. Usage: bin/pool-merge.sh [max]
+st=${STATE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}; cd $st || exit 1
+git fetch -q origin sig-pipeline/state && git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1
+max=${1:-40}; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh"
+# A bare '#n' that directly continues a list started by 'repo#m' on the same line ('pipelinq#5239 aafa48cc, #5240 e21f4c79',
+# 'hermiq#2392-#2395 #2397') belongs to that repo. Any other word in between ends the list, so a bare ref in prose is never guessed.
+queued() { grep -E "^- 2026-12-1[3-9]T.*(MERGE PLEASE|VERIFIED)" COORDINATOR-QUEUE.md | awk '{ r = ""; s = $0; while (match(s, /([a-z-]+)?#[0-9]+/)) { gap = substr(s, 1, RSTART - 1); t = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH); if (t ~ /^#/) { if (r != "" && gap ~ /^([ ,\/-]|[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]+|and)*$/) print r t; else r = "" } else { r = t; sub(/#.*/, "", r); print t } } }' | sort -u; }
+# Only refs that are still open, Ruben's and not draft, from one search call. The search API allows 30 calls a
+# minute for the whole account (every worker shares it); when it refuses, check every queued ref one by one.
+# Never merged by the round: refs in coord/hold.txt (superseded, parked, held) and refs a lane WITHDREW in the queue.
+held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "WITHDRAWN ([A-Za-z]+/)?[a-z-]+#[0-9]+" COORDINATOR-QUEUE.md | grep -oE "[a-z-]+#[0-9]+$"; } | sort -u; }
+src() { open=$(gh api --paginate -X GET search/issues -f q='is:pr is:open draft:false author:rubenvdlinde org:ConductionNL' -f per_page=100 --jq '.items[]|"\(.repository_url|split("/")|last)#\(.number)"' 2>/dev/null | sort -u); if [ -n "$open" ]; then comm -12 <(queued) <(echo "$open") | comm -23 - <(held); else queued | comm -23 - <(held) | tail -300; fi; }
+check() { ref=$1; log=$2; max=$3
+  repo=${ref%#*}; num=${ref#*#}
+  case "$repo" in zaakafhandelapp|softwarecatalogus|Softwarecatalogus) return;; esac
+  [ "$repo" = openregister ] && case " 9880 10464 10466 10280 10281 11622 " in *" $num "*) return;; esac
+  j=$(gh api repos/ConductionNL/$repo/pulls/$num 2>/dev/null) || return
+  [ "$(jq -r '.state' <<<"$j")" = open ] || return
+  [ "$(jq -r '.draft' <<<"$j")" = false ] || return
+  mg=$(jq -r '.mergeable_state' <<<"$j")
+  for k in 1 2 3; do [ "$mg" = unknown ] || break; sleep 4; mg=$(gh api repos/ConductionNL/$repo/pulls/$num --jq .mergeable_state 2>/dev/null); done
+  [ "$mg" = dirty ] && { echo "skip $ref not mergeable (CONFLICTING)" >> $log; return; }
+  [ "$mg" = unknown ] && { echo "skip $ref not mergeable (UNKNOWN)" >> $log; return; }
+  [ "$(jq -r '.user.login' <<<"$j")" = rubenvdlinde ] || { echo "skip $ref other author" >> $log; return; }
+  why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
+  [ "$(grep -c ^MERGED $log)" -ge $max ] && return
+  # Merges into one repo run one at a time: a parallel merge moves the base and GitHub refuses the next one.
+  if sha=$(flock /tmp/pool-merge-$repo.lock bash -c "gh api -X PUT repos/ConductionNL/$repo/pulls/$num/merge -f merge_method=merge --jq .sha 2>/dev/null || { sleep 5; gh api -X PUT repos/ConductionNL/$repo/pulls/$num/merge -f merge_method=merge --jq .sha 2>/dev/null; }"); then
+    echo "MERGED $ref ${sha:0:8}" >> $log
+  else echo "skip $ref merge refused" >> $log; fi
+}
+export -f check
+src | xargs -P 8 -I{} bash -c 'check "$@"' _ {} $log $max
+m=$(grep -c ^MERGED $log); s=$(grep -c ^skip $log)
+if [ "$m" -gt 0 ]; then
+  echo "- $(date -u +%Y-%m-%dT%H:%M:%SZ) coordinator (pool merge) MERGED $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')" >> COORDINATOR-QUEUE.md
+  git add COORDINATOR-QUEUE.md && git commit -qm "chore(state): pool merge round
+
+"
+  for i in $(seq 1 60); do git fetch -q origin sig-pipeline/state; git merge -q --no-edit FETCH_HEAD >/dev/null 2>&1 || { sed -i '/^<<<<<<< /d;/^=======$/d;/^>>>>>>> /d' COORDINATOR-QUEUE.md; git add -A; git commit -qm "Merge sig-pipeline/state"; }; git push -q origin HEAD:sig-pipeline/state 2>/dev/null && break; done
+fi
+echo "merged $m, skipped $s"; grep ^skip $log | cut -d' ' -f3- | sort | uniq -c | sort -rn | head -5
+rm -f $log

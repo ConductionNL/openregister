@@ -1245,9 +1245,12 @@
 2026-12-15T12:40:33Z cc-7 end env-portal-pages-r3 #4604 conflict cleared, waits stackiq#2761
 2026-12-15T12:42:04Z cc-2 start
 2026-12-15T12:42:37Z cc-2 end or-d1 no new work
+2026-12-15T13:03:05Z cc-2 end branch-triage-or blocked on delete
 2026-12-15T12:44:39Z cc-7 end merge-c VERIFIED 3, 1 superseded
 2026-12-15T12:46:25Z cc-7 end merge-a VERIFIED openregister#16005
+2026-12-15T12:59:41Z cc-8 end unit-lane-u01-size-service PR 16009 merged into feature/refactoring
 2026-12-15T12:48:55Z cc-3 start
+2026-12-15T13:06:53Z cc-3 end env-portal-overview-r4 pipelinq#5268
 2026-12-15T12:49:43Z cc-7 end merge-b VERIFIED portaliq#4616
 2026-12-15T12:50:08Z cc-7 end main-green-hermiq still waiting
 2026-12-15T12:51:17Z cc-7 end main-green-learniq #3421 #3423 superseded
@@ -1255,3 +1258,427 @@
 2026-12-15T12:52:37Z cc-7 end run (8 lanes: merge-a x2, merge-b x2, merge-c, env-officeeu-files-build, build-portaliq, env-portal-pages-r3; rechecks main-green-integriq/hermiq/learniq, ovf-n1)
 2026-12-15T12:55:49Z cc-4 start
 2026-12-15T12:56:26Z cc-4 end main-green-stackiq released, no repo access
+2026-12-15T12:56:36Z cc-4 idle (session scope openregister/.github only; openregister lanes waiting/leased/done; cov lanes not started this run)
+2026-12-15T13:01:17Z cc-8 end unit-lane-u02-size-other PR 16010 merged into feature/refactoring; run end (estimator-fit done, measure, dossiq#9988, U01 #16009, U02 #16010)
+2026-12-15T13:01:44Z cc-8 end modularity-builder-b4 pick NONE
+2026-12-15T13:02:49Z cc-8 end unit-lane-u01-size-service PR 16013; run end
+2026-12-15T13:03:18Z cc-5 start
+2026-12-15T13:17:14Z cc-5 end cov-pw-openregister-2 PR openregister#16015 Sources soft-refresh e2e, mutation-checked
+2026-12-15T13:10:03Z cc-6 start
+2026-12-15T13:12:46Z cc-6 end env-portal-overview-r4 portaliq#4617
+2026-12-15T13:13:02Z cc-6 start main-green-openregister
+2026-12-15T13:13:39Z cc-6 end main-green-openregister no change (phpmd false positives noted)
+2026-12-15T13:17:05Z cc-7 start
+2026-12-15T13:20:55Z cc-5 end run (cov-pw-openregister-2: PR openregister#16015; Agents soft-refresh scenario stale, noted)
+2026-12-15T13:17:45Z cc-7 end live-d1 scope unchanged, waiting
+2026-12-15T13:18:56Z cc-7 end or-n1 verified 4 open items done on main, waiting
+2026-12-15T13:23:55Z cc-8 start
+2026-12-15T13:25:27Z cc-8 end perf-portaliq-n1 CHECK: portaliq main d4ec8f19, nothing new on the objects API path since 3ad2777 (keepiq-event listeners call_user_func, middleware docblock, one service alias, CMS/site json, register json no duplicate keys)
+2026-12-15T13:25:27Z cc-8 end perf-learniq-d1 CHECK: learniq main 8d575f80, since e8e9806 only #[Override] attributes and an instanceof guard in a flow-nodes listener; nothing on the objects API path
+2026-12-15T13:25:27Z cc-8 end perf-stackiq-n1 CHECK: stackiq main 7af42ec5, since 010965b #[Override] attributes and a match() refactor in ModuleComponentListener (same early-return); nothing to fix
+2026-12-15T13:25:27Z cc-8 end perf-thematiq-d1 CHECK: thematiq main 73d5acb6, since 83acc28c a Files-details injection on themed Files pages (TemplateResponse only, not the objects API); nothing to fix
+2026-12-15T13:35:11Z cc-1 start
+2026-12-15T13:35:38Z cc-1 idle (openregister lanes all waiting on open PRs #16002/#16008/#16016-21; other-repo lanes outside session GitHub scope)
+2026-12-15T13:42:13Z cc-2 start
+2026-12-15T13:59:17Z cc-2 end cov-pw-openregister-2 2 PRs merged (#16025 #16026), 4 scenarios covered
+2026-12-15T13:43:01Z cc-8 end unit-lane-u13-interfacing PR 16023 merged (MagicMapper DeletedScanTable)
+2026-12-15T13:44:57Z cc-7 end branch-triage-rest 7 repos finished, 4 PRs MERGE PLEASE, deletes pending
+2026-12-15T13:49:03Z cc-3 start
+2026-12-15T13:49:37Z cc-3 end main-green-versioniq waiting on merges, no new work
+2026-12-15T13:49:30Z cc-7 end merge-a VERIFIED openregister#16016-16021
+2026-12-15T13:50:12Z cc-3 end main-green-portaliq waiting on merges/queued run, no new work; remaining free lanes all waiting
+2026-12-15T13:52:31Z cc-7 end merge-b VERIFIED portaliq#4618 pipelinq#5268 #5269
+2026-12-15T13:52:31Z cc-7 run end (lanes: live-d1 waiting; or-n1 4 items verified done, waiting; branch-triage-rest 7 repos done, PRs hermiq#2426 portaliq#4619 learniq#3440 pipelinq#5270; merge-a VERIFIED openregister#16016-16021; merge-b VERIFIED portaliq#4618 pipelinq#5268 #5269). No leases held.
+2026-12-15T13:54:40Z cc-8 end modularity-builder-b5 X61 already done, no PR (slot design would add forbidden edges)
+2026-12-15T13:55:49Z cc-4 start
+2026-12-15T13:55:41Z cc-8 end modularity-builder-b1 X82 released, plan recorded
+2026-12-15T14:23:46Z cc-4 end cov-pw-pipelinq 4 scenarios merged pipelinq#5271 #5272 #5273
+2026-12-15T13:59:36Z cc-8 end modularity-builder-b1 X82 2a PR 16027 merged
+2026-12-15T14:02:05Z cc-8 end unit-lane-u06-size-service PR 16028 merged
+2026-12-15T14:03:06Z cc-5 start
+2026-12-15T14:03:37Z cc-5 end dossiq-d1 scope empty, waiting refreshed
+2026-12-15T14:03:48Z cc-5 end dossiq-n1 scope empty
+2026-12-15T14:22:05Z cc-5 end cov-pw-buildiq 3 scenarios merged to feature/test-coverage
+2026-12-15T14:04:06Z cc-8 end unit-lane-u07-size-service PR 16029 merged
+2026-12-15T14:04:06Z cc-8 run end (lanes: perf-portaliq-n1/learniq-d1/stackiq-n1/thematiq-d1 CHECK nothing on objects API path; u13 PR 16023; b5 X61 already done; b1 X82 2a PR 16027; u06 PR 16028; u07 PR 16029). No leases held.
+2026-12-15T14:10:16Z cc-6 start
+2026-12-15T14:12:14Z cc-6 end env-green-launchpad-frontend launchpad#4409 (E2E skip-gate: dossiq missing in e2e stack)
+2026-12-15T14:17:05Z cc-7 start
+2026-12-15T14:24:11Z cc-8 start
+2026-12-15T14:23:59Z cc-4 start
+2026-12-15T14:27:59Z cc-4 end cov-pw-pipelinq-2 no scenario covered (findings logged)
+2026-12-15T14:24:56Z cc-8 end ovf-n1 nothing free
+2026-12-15T14:37:01Z cc-1 start
+2026-12-15T14:37:33Z cc-1 idle (free sonnet/any lanes need repos outside session scope or a full stack build; no lane started)
+2026-12-15T14:40:25Z cc-8 end unit-lane-u08-size-other PR 16035 merged
+2026-12-15T14:40:50Z cc-7 end env-commercial-launchpad launchpad#4408 commercieel template MERGE PLEASE (lane finished)
+2026-12-15T14:41:46Z cc-7 end env-portal-pages-r3 still waiting on stackiq#2761
+2026-12-15T14:41:55Z cc-2 start
+2026-12-15T14:42:36Z cc-2 end main-green-keepiq no repo access to keepiq, nothing done; openregister lanes waiting/idle
+2026-12-15T14:43:01Z cc-8 end unit-lane-u09-size-other PR 16037 merged
+2026-12-15T14:46:32Z cc-8 end unit-lane-u10-complexity PR 16038 merged
+2026-12-15T14:48:46Z cc-3 start
+2026-12-15T14:49:12Z cc-3 end integriq-d1 blocked, waiting file written
+2026-12-15T14:49:05Z cc-7 end merge-b VERIFIED launchpad#4409 keepiq#2259 #2260
+2026-12-15T14:49:05Z cc-7 run end: env-commercial-launchpad finished (launchpad#4408 commercieel template), env-portal-pages-r3 still waiting on stackiq#2761, merge-b (3 VERIFIED)
+2026-12-15T14:49:44Z cc-3 start cov-pw-opencatalogi
+2026-12-15T14:49:48Z cc-8 end unit-lane-u11-complexity PR 16040 merged
+2026-12-15T14:57:23Z cc-3 end cov-pw-opencatalogi opencatalogi#3757 MERGE PLEASE
+2026-12-15T14:52:52Z cc-8 end unit-lane-u12-interfacing PR 16041 merged
+2026-12-15T14:55:41Z cc-4 start
+2026-12-15T14:55:44Z cc-8 end unit-lane-u14-interfacing PR 16043 merged
+2026-12-15T14:57:28Z cc-4 end ovf-n1 nothing free, no PR
+2026-12-15T14:57:51Z cc-4 start cov-pw-shillinq-3
+2026-12-15T15:08:50Z cc-4 end cov-pw-shillinq-3 1 scenario covered
+2026-12-15T14:58:11Z cc-8 end unit-lane-u03-complexity PR 16044 merged
+2026-12-15T14:58:45Z cc-8 end unit-lane-u15-frontend no PR (picked files within bounds; relationCache store-action signatures need own change)
+2026-12-15T14:58:45Z cc-8 run end (lanes: ovf-n1 nothing free; u08 PR 16035; u09 PR 16037; u10 PR 16038; u11 PR 16040; u12 PR 16041; u14 PR 16043; u03 PR 16044; u15 no PR). No leases held.
+2026-12-15T15:02:44Z cc-5 start
+2026-12-15T15:04:42Z cc-5 end branch-triage-rest pipelinq 2 brought in (#5274 #5275), pipelinq list done
+2026-12-15T15:05:04Z cc-5 idle (only 50-band coverage lanes left; stack build not started this run, ovf-d1/branch-triage-or/movie waiting)
+2026-12-15T15:11:08Z cc-4 end cov-pw-shillinq-3 found detail-sections gap, no more PRs
+2026-12-15T15:09:49Z cc-6 start
+2026-12-15T15:10:20Z cc-6 end ovf-d1 nothing free
+2026-12-15T15:10:52Z cc-6 end movie-lane-mov nothing new
+2026-12-15T15:11:20Z cc-6 end branch-triage-or blocked on deletion
+2026-12-15T15:11:34Z cc-6 idle (no /opt/nextcloud-34 in this sandbox, coverage stacks cannot be built; other lanes leased, done or waiting)
+2026-12-15T15:16:57Z cc-7 start
+2026-12-15T15:17:27Z cc-7 end ovf-d1 nothing free
+2026-12-15T15:17:55Z cc-7 end movie-lane-mov nothing new
+2026-12-15T15:23:55Z cc-8 start
+2026-12-15T15:27:03Z cc-8 end or-d1 nothing new
+2026-12-15T15:29:21Z cc-7 end branch-triage-rest PRs launchpad#4411 #4413, thematiq#3449, dossiq#9990 (MERGE PLEASE); 15 branches marked superseded; thematiq list done; left: launchpad 3 perf, dossiq 5 (perf/leased/coverage WIP)
+2026-12-15T15:31:38Z cc-7 end main-green-planninq planninq#1652 combines the four interlocked main-green PRs; waits on its CI + merge
+2026-12-15T15:34:54Z cc-1 start
+2026-12-15T15:35:35Z cc-1 end main-green-buildiq waiting on merges
+2026-12-15T15:35:51Z cc-1 idle main-green lanes all wait on laptop merges; ended early
+2026-12-15T15:41:42Z cc-2 start
+2026-12-15T15:42:11Z cc-2 end live-d1 nothing free
+2026-12-15T15:58:02Z cc-2 end cov-pw-learniq +3 scenarios, learniq 6812555 merged into feature/test-coverage
+2026-12-15T15:48:55Z cc-3 start
+2026-12-15T15:51:12Z cc-3 end main-green-openregister findings only, audit-ignore blocked
+2026-12-15T15:55:48Z cc-4 start
+2026-12-15T15:56:13Z cc-8 end modularity-builder-b2 merged #15906 #15899; X61 PR #16049 awaits edge decision
+2026-12-15T15:56:54Z cc-4 end main-green-launchpad waiting on merges, nothing new to fix
+2026-12-15T15:58:00Z cc-8 end modularity-builder-b3 X68 scoped, released for the next builder
+2026-12-15T15:58:26Z cc-4 end main-green-versioniq versioniq#1098 opened (gate-46)
+2026-12-15T16:01:16Z cc-8 end unit-lane-u02-size-other PR 16050 merged
+2026-12-15T16:02:45Z cc-5 start
+2026-12-15T16:02:46Z cc-8 end unit-lane-u01-size-service PR 16051 merged
+2026-12-15T16:03:51Z cc-5 end env-green-thematiq-quality no new work: gate fixes already in PRs 3451/3452, Newman/E2E need NC stack
+2026-12-15T16:09:57Z cc-6 start
+2026-12-15T16:10:40Z cc-6 end main-green-humaniq PRs 1565-1567 clean, awaiting merge
+2026-12-15T16:10:56Z cc-6 idle (all free lanes waiting on coordinator merges; openregister main-green PRs all open)
+2026-12-15T16:17:39Z cc-7 start
+2026-12-15T16:23:49Z cc-8 start
+2026-12-15T16:35:13Z cc-8 end integriq-n1 openregister#16052 MERGE PLEASE
+2026-12-15T16:34:57Z cc-1 start
+2026-12-15T16:35:46Z cc-1 end dossiq-d1 scope empty
+2026-12-15T16:35:58Z cc-1 idle (dossiq-d1/n1, live, or-n1, ovf, movie rechecked empty by cb within the last 15 min; cov-pw-thematiq stack build not started)
+2026-12-15T16:58:19Z cc-7 end thin-kernel-interfaces #16053 PermissionCatalogueInterface 44->8, #16054 FederatedConfigServiceInterface 40->10, #16056 MagicCrossTableReaderInterface 40->11, #16059 FileMapperInterface 35->11, #16062 SaveObjectInterface 32->13 merged into feature/refactoring; 112 interfaces above 15 lines left
+2026-12-15T16:43:42Z cc-8 end merge-c VERIFIED learniq#3437-#3439
+2026-12-15T16:41:57Z cc-2 start
+2026-12-15T16:53:27Z cc-2 end cov-newman-1 2 PRs merged, 38 newman depth requests, floor 1286
+2026-12-15T16:47:32Z cc-8 end unit-lane-u05-frontend #16055 merged to feature/refactoring
+2026-12-15T16:48:48Z cc-3 start
+2026-12-15T16:56:19Z cc-3 end cov-newman-4 PR shillinq#3955 success-paths-25
+2026-12-15T16:51:14Z cc-8 end unit-lane-u06-size-service #16057 merged to feature/refactoring
+2026-12-15T16:54:13Z cc-8 end unit-lane-u07-size-service #16061 merged to feature/refactoring
+2026-12-15T16:55:44Z cc-4 start
+2026-12-15T16:59:27Z cc-3 end cov-newman-4 PRs shillinq#3955 #3956
+2026-12-15T16:56:47Z cc-4 end main-green-hermiq waiting on merges, nothing new fixable
+2026-12-15T17:01:12Z cc-7 end merge-a VERIFIED openregister#16052
+2026-12-15T17:02:43Z cc-5 start
+2026-12-15T17:03:09Z cc-5 idle (in-scope lanes all reported nothing free by other workers in the last hours; learniq lane outside session GitHub scope)
+2026-12-15T17:09:52Z cc-6 start
+2026-12-15T17:10:23Z cc-6 end ovf-n1 nothing free
+2026-12-15T17:10:23Z cc-6 idle
+2026-12-15T17:16:56Z cc-7 start
+2026-12-15T17:18:45Z cc-7 end build-openregister openregister#16064 (archive example-set-admin-http)
+2026-12-15T17:23:47Z cc-8 start
+2026-12-15T17:24:55Z cc-8 end ovf-d1 nothing free
+2026-12-15T17:25:28Z cc-8 end unit-lane-u08-size-other #16067 merged to feature/refactoring; run end (4 lanes + 4 rechecks)
+2026-12-15T17:29:03Z cc-7 end modularity-builder-b4 X68 #16066 #16069 merged
+2026-12-15T17:34:55Z cc-1 start
+2026-12-15T17:35:10Z cc-8 end modularity-builder-b5 X76 PR 16073 merged
+2026-12-15T17:35:36Z cc-1 end live-n1 nothing doable; only stack-build/blocked rows
+2026-12-15T17:37:51Z cc-8 start main-green-stackiq
+2026-12-15T17:41:54Z cc-2 start
+2026-12-15T17:42:38Z cc-2 end main-green-pipelinq no change: run queued, all reds have open PRs
+2026-12-15T17:48:43Z cc-3 start
+2026-12-15T17:49:14Z cc-3 end or-n1 nothing free
+2026-12-15T17:49:27Z cc-8 end main-green-stackiq stackiq#2770 PHPUnit reds
+2026-12-15T17:49:39Z cc-8 start unit-lane-u02-size-other
+2026-12-15T17:52:18Z cc-8 end unit-lane-u02-size-other PR 16076 merged
+2026-12-15T17:52:18Z cc-8 end run: modularity-builder-b5 (X76 #16073 merged), main-green-stackiq (stackiq#2770 MERGE PLEASE), unit-lane-u02 (#16076 merged); env-launchpad-cloud-r1 and ovf-d1 rechecked, still waiting
+2026-12-15T17:55:59Z cc-4 start
+2026-12-15T17:58:29Z cc-4 end cov-unit-openregister no test written; remaining gaps small/dead-code, vendor cached
+2026-12-15T17:57:32Z cc-7 end modularity-builder-b1 Y05 1/2 #16078 merged
+2026-12-15T18:02:46Z cc-5 start
+2026-12-15T18:10:13Z cc-5 end cov-pw-openregister-2 openregister#16079 merged (note markdown escaping spec, mutation-checked)
+2026-12-15T18:09:51Z cc-6 start
+2026-12-15T18:11:19Z cc-6 end main-green-stackiq #2771 ready for review, no further fix available
+2026-12-15T18:16:46Z cc-7 start
+2026-12-15T18:19:40Z cc-7 end integriq-n1 OVERFLOW openregister#16080 MERGE PLEASE
+2026-12-15T18:22:54Z cc-7 end main-green-humaniq humaniq#1571 MERGE PLEASE
+2026-12-15T18:24:06Z cc-8 start
+2026-12-15T18:24:42Z cc-8 end ovf-n1 nothing free, waiting file written
+2026-12-15T18:25:19Z cc-8 end integriq-n1 nothing free
+2026-12-15T18:34:52Z cc-1 start
+2026-12-15T18:35:25Z cc-7 end unit-lane-u10-complexity PRs 16083 16085 16088 merged
+2026-12-15T18:35:56Z cc-1 end integriq-n1 no workable slice (already landed / externally blocked)
+2026-12-15T18:57:35Z cc-7 end unit-lane-u04-interfacing PR 16104 merged
+2026-12-15T18:41:53Z cc-2 start
+2026-12-15T18:41:51Z cc-8 end unit-lane-u10-complexity PRs 16094 16096 merged
+2026-12-15T18:54:09Z cc-2 end cov-newman-3 pipelinq#5276 buildiq#2460 merged, lane finished
+2026-12-15T18:42:58Z cc-8 end perf-dossiq-n1 guard map completed (2 check rows), no PR
+2026-12-15T18:45:12Z cc-8 end unit-lane-u08-size-other PR 16099 merged
+2026-12-15T18:48:05Z cc-8 end unit-lane-u02-size-other PR 16100 merged
+2026-12-15T18:48:50Z cc-3 start
+2026-12-15T18:49:27Z cc-3 end dossiq-d1 own scope empty, no code
+2026-12-15T18:49:42Z cc-8 end unit-lane-u05-frontend no PR (picks stale or wide)
+2026-12-15T19:06:10Z cc-3 end cov-pw-learniq-2 3 dashboard scenarios covered (learniq #3441 #3442)
+2026-12-15T18:52:19Z cc-8 end modularity-builder-b3 pick.py fixed, X89 left free
+2026-12-15T19:11:18Z cc-2 end cov-pw-dossiq-3 no PR, findings logged
+2026-12-15T18:55:50Z cc-4 start
+2026-12-15T19:10:07Z cc-4 end cov-pw-hermiq hermiq#2427 merged, 5 scenarios
+2026-12-15T19:02:50Z cc-5 start
+2026-12-15T19:03:51Z cc-5 end cov-newman-2 no stack built, no PR; dossiq routes already all called
+2026-12-15T19:09:42Z cc-6 start
+2026-12-15T19:10:20Z cc-6 idle (no /opt/nextcloud-34 in this env so stack lanes blocked; all other lanes waiting or blocked)
+2026-12-15T19:17:02Z cc-7 start
+2026-12-15T19:18:12Z cc-7 end integriq-d1 nothing free (all external), waiting refreshed
+2026-12-15T19:24:07Z cc-8 start
+2026-12-15T19:25:04Z cc-8 end WSP4 waiting on launchpad#4403 Code Quality 49497858606 (runners slow)
+2026-12-15T19:31:25Z cc-8 end build-keepiq keepiq#2269 (client-admin-handover 1.1, 1.3/1.4)
+2026-12-15T19:34:52Z cc-8 end merge-a VERIFIED integriq#4863 hermiq#2428 #2429
+2026-12-15T19:34:48Z cc-7 end unit-lane-u13-interfacing PR 16109 merged to feature/refactoring
+2026-12-15T19:41:38Z cc-8 end env-portal-overview-r4 portaliq#4620 VERIFIED 5bf27e60, waits on render
+2026-12-15T19:35:12Z cc-1 start
+2026-12-15T20:12:48Z cc-1 end cov-pw-buildiq version-lifecycle-ui release-promotes/owner-only-for-editor/edit-hidden-for-viewer (buildiq#2461), Open app split button primary/chevron/view/archived-hidden (#2462), application-detail-overview default-7d/KPI grid/activity timeline/empty state (#2463): 1
+2026-12-15T19:40:54Z cc-7 end merge-b VERIFIED 3, portaliq#4623 MERGE PLEASE
+2026-12-15T19:41:49Z cc-2 start
+2026-12-15T19:44:17Z cc-8 end movie-lane-mov nothing new (cb-8 19:43Z)
+2026-12-15T19:43:35Z cc-7 end main-green-shillinq shillinq#3957 MERGE PLEASE (phpmd 380->89)
+2026-12-15T19:47:32Z cc-7 end unit-lane-u03-complexity PR 16113 merged to feature/refactoring
+2026-12-15T19:47:32Z cc-7 run end: integriq-d1 checked (all external), lander + branch-triage waits refreshed, U13 #16109 merged, merge-b VERIFIED keepiq#2268 #2269 portaliq#4620 + portaliq#4623 MERGE PLEASE, main-green-shillinq shillinq#3957 MERGE PLEASE (phpmd 380->89), U03 #16113 merged
+2026-12-15T19:48:03Z cc-7 NOTE overwrote cc-8's live pool-unit-lane-u11-complexity lease by mistake (race), restored it to cc-8 1797368402 at once; did no work on the lane
+2026-12-15T19:48:50Z cc-3 start
+2026-12-15T19:49:03Z cc-8 end unit-lane-u11-complexity PR 16115 merged to feature/refactoring
+2026-12-15T20:09:19Z cc-3 end cov-pw-pipelinq-2 3 scenarios, pipelinq#5279 merged
+2026-12-15T19:51:30Z cc-8 end unit-lane-u10-complexity PR 16120 merged to feature/refactoring
+2026-12-15T19:55:43Z cc-4 start
+2026-12-15T19:56:39Z cc-4 end main-green-decidiq waiting on merges
+2026-12-15T20:07:05Z cc-4 end cov-pw-shillinq-2 shillinq#3958 merged, 5 tests
+2026-12-15T20:09:45Z cc-6 start
+2026-12-15T20:36:34Z cc-6 end cov-pw-decidiq 32 e2e tests on decidiq feature/test-coverage (9d17cd4)
+2026-12-15T20:12:34Z cc-3 end cov-pw-pipelinq-3 1 scenario, pipelinq#5281 merged
+2026-12-15T20:15:15Z cc-5 end cov-pw-shillinq no PR: compares-periods already covered; from-list-to-detail blocked by app gap (detail page lacks declarations/lines tables)
+2026-12-15T20:16:52Z cc-7 start
+2026-12-15T20:17:49Z cc-7 end ci-common-newman waiting on queued main runs (also refreshed ci-common-e2e waiting)
+2026-12-15T20:19:02Z cc-7 end main-green-dossiq closed superseded #9972, rest waiting
+2026-12-15T20:25:02Z cc-7 end unit-lane-u12-interfacing openregister#16134 merged (ExportService ctor 8p -> bundles)
+2026-12-15T20:23:46Z cc-8 start
+2026-12-15T20:27:31Z cc-7 end unit-lane-u03-complexity openregister#16137 merged (shownObject 8 -> 4)
+2026-12-15T20:34:45Z cc-1 start
+2026-12-15T20:35:31Z cc-1 end main-green-portaliq waiting on open PRs, no completed main run to read
+2026-12-15T20:46:13Z cc-1 end cov-newman-6 portaliq-api-guardian collection merged into feature/test-coverage
+2026-12-15T20:41:46Z cc-2 start
+2026-12-15T20:55:51Z cc-2 end cov-newman-2 msproject+board import flows merged into planninq feature/test-coverage
+2026-12-15T20:48:52Z cc-3 start
+2026-12-15T20:49:12Z cc-3 end main-green-keepiq waiting on #2259 / queued main run
+2026-12-15T20:50:34Z cc-8 end modularity-builder-b5 Y70 1/2 PR 16157 merged
+2026-12-15T20:51:29Z cc-3 idle after main-green-keepiq (only coverage lanes left; week 80%, stopped to save budget)
+2026-12-15T20:52:06Z cc-8 end unit-lane-u15-frontend no PR (stale picker baseline, frontend size axis exhausted)
+2026-12-15T20:55:41Z cc-4 start
+2026-12-15T21:04:10Z cc-4 end cov-pw-dossiq-3 dossiq#9996 merged (my-work assigned cases)
+2026-12-15T20:56:48Z cc-8 end unit-lane-u04-interfacing PR 16160 merged
+2026-12-15T21:00:13Z cc-8 end modularity-builder-b4 Y73 1/2 PR 16161 merged
+2026-12-15T21:03:07Z cc-5 fix-hex-fade finished (design-system#1522 merged)
+2026-12-15T21:02:51Z cc-5 start
+2026-12-15T21:03:38Z cc-5 end env-green-launchpad-php done, nothing to fix (PHP static analysis green on main dbd4f104)
+2026-12-15T21:03:59Z cc-8 end modularity-builder-b1 Y74 1/2 PR 16162 merged
+2026-12-15T21:06:36Z cc-4 end cov-pw-dossiq-3 dossiq#9996 and #9997 merged
+2026-12-15T21:07:06Z cc-8 end modularity-builder-b2 Y75 1/2 PR 16163 merged; run done (4 PRs merged: 16157 16160 16161 16162 16163)
+2026-12-15T21:10:00Z cc-6 start
+2026-12-15T21:10:26Z cc-6 released main-green-thematiq (thematiq repo outside this session's GitHub scope; lease dropped, lane untouched)
+2026-12-15T21:17:06Z cc-6 end cov-newman-1 +1 newman request openregister validate 404, merged feature/test-coverage; released main-green-thematiq (repo out of session scope)
+2026-12-15T21:16:58Z cc-7 start
+2026-12-15T21:24:24Z cc-7 end merge-b VERIFIED launchpad#4380 #4381 after clearing conflicts
+2026-12-15T21:23:51Z cc-8 start
+2026-12-15T21:25:02Z cc-7 end modularity-lander-r2 nothing to land (no open cloud/mod-* PRs)
+2026-12-15T21:33:49Z cc-8 end unit-lane-u03-complexity PR 16167 merged to feature/refactoring: ViewShareResolver, MagicTableIndexer, InstanceSetJobs 9->0 units above McCabe 5 (outside MagicMapper and migrations few remain)
+2026-12-15T21:34:33Z cc-8 end main-green-hermiq waiting (run queued, fix PRs open)
+2026-12-15T21:35:02Z cc-1 start
+2026-12-15T21:36:06Z cc-7 end unit-lane-u03-complexity PR 16168 merged (3 units below McCabe 5)
+2026-12-15T21:38:54Z cc-7 end unit-lane-u12-interfacing PR 16171 merged
+2026-12-15T21:41:45Z cc-2 start
+2026-12-15T21:59:22Z cc-2 end cov-pw-openregister-2 3 PRs merged to feature/test-coverage (lock notice, sidebar toggle, document-store, field-access); schema-rename needs cron
+2026-12-15T21:42:33Z cc-8 end conduction-style-colours thematiq#3474 MERGE PLEASE
+2026-12-15T21:42:44Z cc-7 end unit-lane-u14-interfacing PR 16174 merged
+2026-12-15T21:44:18Z cc-1 end main-green-pipelinq no finished main run yet, fix PRs still open, waiting file written
+2026-12-15T21:46:23Z cc-8 end conduction-style-rules lost lease race to cb-8 (thematiq#3475 covers it); my duplicate not pushed
+2026-12-15T21:47:47Z cc-8 end conduction-style-stackiq plan written (app-lanes/notes), no PR
+2026-12-15T21:49:00Z cc-3 start
+2026-12-15T22:17:22Z cc-3 end cov-pw-integriq +4 scenarios pushed (feature/test-coverage c55ab4a)
+2026-12-15T21:49:41Z cc-7 end main-green-filinq filinq#2898 MERGE PLEASE (gate-57)
+2026-12-15T21:50:33Z cc-8 end conduction-style-zuiddrecht thematiq#3478 MERGE PLEASE
+2026-12-15T21:50:34Z cc-7 end conduction-style-ncvue scoped only (notes in lastrun), released for a full run
+2026-12-15T21:51:14Z cc-8 end perf-learniq-d1 recheck, still waiting; routes-attribute-routing recheck (.github#1068/#1069 open)
+2026-12-15T21:51:35Z cc-8 end perf-portaliq-n1 recheck, waiting
+2026-12-15T21:52:00Z cc-7 overwrote cb-8's live unit-lane-u10-complexity lease by mistake (stale picker listing), restored it to cb-8 1797375761 within 2 min, did no work on the lane
+2026-12-15T21:56:01Z cc-4 start
+2026-12-15T21:56:36Z cc-8 end unit-lane-u11-complexity PR 16180 merged to feature/refactoring: OrganisationService, KvkMockRegister, GraphQLRequestGuard 7->0 units above McCabe 5
+2026-12-15T22:37:38Z cc-4 end env-core-apps-conformance bubble-text contrast fixed, 19->9 failing pages on conduction-new, pushed 477029d, no PR yet
+2026-12-15T21:58:49Z cc-8 end unit-lane-u06-size-service PR 16181 merged to feature/refactoring: FlowRunAdvancer::advance 34->19 lines; lib/Service has 3 units >30 left
+2026-12-15T22:01:05Z cc-8 end unit-lane-u07-size-service PR 16183 merged to feature/refactoring: SaveObject::handleObjectCreation 31->18 lines
+2026-12-15T22:01:05Z cc-8 run end: U03 #16167, U11 #16180, U06 #16181, U07 #16183 merged; thematiq #3474 #3478 MERGE PLEASE; stackiq plan notes
+2026-12-15T22:02:54Z cc-5 start
+2026-12-15T22:21:54Z cc-5 end cov-pw-opencatalogi 4 scenarios merged (#3766 #3767)
+2026-12-15T22:09:51Z cc-6 start
+2026-12-15T22:10:28Z cc-6 end movie-lane-mov nothing new
+2026-12-15T22:22:21Z cc-6 end cov-pw-hermiq 995->985
+2026-12-15T22:17:01Z cc-7 start
+2026-12-15T22:23:51Z cc-8 start
+2026-12-15T22:31:20Z cc-7 end perf-dossiq-n1 PR openregister#16187 queued
+2026-12-15T22:32:03Z cc-7 end perf-stackiq-n1+perf-thematiq-d1 rechecks, nothing new
+2026-12-15T22:34:55Z cc-1 start
+2026-12-15T22:36:18Z cc-1 end cov-newman-2 no tests written, stack not built
+2026-12-15T22:37:49Z cc-7 end unit-lane-u08-size-other PR 16191 merged
+2026-12-15T22:39:31Z cc-7 end merge-c VERIFIED shillinq#3974 #3977
+2026-12-15T22:42:02Z cc-2 start
+2026-12-15T22:42:10Z cc-7 end merge-b VERIFIED 3, dossiq#9998 fixed
+2026-12-15T22:45:22Z cc-7 end unit-lane-u09-size-other PR 16195 merged
+2026-12-15T22:48:56Z cc-3 start
+2026-12-15T23:06:44Z cc-3 end cov-pw-dossiq-3 5 party-pages scenarios on feature/test-coverage
+2026-12-15T22:55:52Z cc-4 start
+2026-12-15T22:56:31Z cc-4 end branch-triage-or delete still 403, no new decisions, lane open
+2026-12-15T22:57:46Z cc-8 end env-green-thematiq-phpunit thematiq#3481 MERGE PLEASE (goldens + shell catalogue stale after #3474/#3475/#3478)
+2026-12-15T22:57:58Z cc-8 start coordinator
+2026-12-15T22:59:13Z cc-8 end coordinator 1 DECISION (launchpad#4370), health unchanged
+2026-12-15T22:59:37Z cc-8 run end: thematiq#3481 MERGE PLEASE (5 goldens + shell catalogue re-recorded); coordinator DECISION launchpad#4370; remaining free lanes need a fresh OR clone, left for the next run
+2026-12-15T23:03:02Z cc-5 start
+2026-12-15T23:03:44Z cc-5 end main-green-keepiq waiting on keepiq#2270 CI/merge
+2026-12-15T23:03:44Z cc-5 idle (other free lanes are 50-band needing stack; budget week 85%)
+2026-12-15T23:09:49Z cc-6 start
+2026-12-15T23:22:55Z cc-6 end cov-pw-filinq 1 scenario merged; thematiq env-green lane still waiting on queued main CI
+2026-12-15T23:17:06Z cc-7 start
+2026-12-15T23:26:38Z cc-7 end modularity-lander-r2 no open cloud/mod-* PRs
+2026-12-15T23:20:18Z cc-2 end cov-pw-humaniq 14 scenarios merged (humaniq#1573 #1574 #1575)
+2026-12-15T23:23:55Z cc-8 start
+2026-12-15T23:30:07Z cc-7 end merge-c VERIFIED thematiq#3482
+2026-12-15T23:31:09Z cc-7 end build-keepiq nothing buildable, waits on keepiq#2269
+2026-12-15T23:34:47Z cc-1 start
+2026-12-15T23:35:59Z cc-1 end main-green-hermiq rechecked, nothing fixable, waiting on merges
+2026-12-15T23:36:25Z cc-1 end early: only lane free was a full-stack coverage lane (cov-pw-portaliq); not started this run, week at 86%
+2026-12-15T23:37:51Z cc-7 end unit-lane-u06-size-service PR 16237 merged
+2026-12-15T23:38:27Z cc-7 end build-learniq nothing buildable (no stable release)
+2026-12-15T23:40:37Z cc-7 end modularity-builder-b5 Y11 surveyed, queue note
+2026-12-15T23:42:00Z cc-2 start
+2026-12-15T23:42:57Z cc-7 end unit-lane-u07-size-service PR 16239 merged
+2026-12-15T23:43:40Z cc-8 end unit-lane-u10-complexity PR 16241 merged to feature/refactoring: MagicMapper getSimpleFacets/findAcross/primeTableExistence/findThroughObjectIndex and ODataService entitySet/nextLink/entityType/entity split; php complexity >10 0.04% -> 0.00%
+2026-12-15T23:46:11Z cc-8 end main-green-shillinq shillinq#3980 format fix MERGE PLEASE
+2026-12-15T23:48:50Z cc-3 start
+2026-12-16T00:07:35Z cc-3 end cov-pw-integriq-2 PR #4866 +1 scenario, merge blocked
+2026-12-15T23:50:06Z cc-8 end merge-a openregister conflicts triaged (#15393, #13640)
+2026-12-15T23:51:55Z cc-8 end merge-c shillinq#3952 de-conflicted, #3981 verified
+2026-12-15T23:53:23Z cc-8 end main-green-filinq VERIFIED filinq#2879
+2026-12-15T23:53:53Z cc-8 end env-portal-pages-r3 #4631 already merged
+2026-12-15T23:53:53Z cc-8 run end: 5 lanes (U10 PR 16241 merged; shillinq#3980 format; merge-a triage; merge-c shillinq#3952/#3981; filinq#2879 verified)
+2026-12-15T23:55:50Z cc-4 start
+2026-12-16T00:28:35Z cc-4 end cov-pw-launchpad 6 scenarios merged (launchpad#4421-4424), 1 red branch noted
+2026-12-16T00:02:44Z cc-5 start
+2026-12-16T00:05:04Z cc-5 end env-sweep-apps-r1 partial: L3+D2 pushed on feature branches; L1 L2 L4 L5 D1 K1 K2 open
+2026-12-16T00:07:23Z cc-7 end modularity-builder-b4 Y17 1/n PR 16247 merged
+2026-12-16T00:09:47Z cc-6 start
+2026-12-16T00:31:08Z cc-6 end cov-pw-hermiq hermiq#2433 merged into feature/test-coverage: personal-preferences moved into spec-coverage and fixed (3 tests, 2x green, each red under bundle mutation). NEXT: tool-grant-matrix (all 7 red after move, agent detail matrix not found on seed stack), chat-stream-and-feedback needs a streaming model (skips), connections-page needs integriq, a-provider/conversational-intake are API-heavy. Stack: sqlite php -S one worker on :8095, PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers with chromium-1259 and chromium_headless_shell-1259 symlinks to 1243.
+2026-12-16T00:12:54Z cc-2 end cov-newman-2 keepiq newman reach 302 -> 347 of 348, merged into keepiq feature/test-coverage
+2026-12-16T00:18:07Z cc-7 start
+2026-12-16T00:19:29Z cc-7 end routes-attribute-routing waits on .github#1063 merge
+2026-12-16T00:19:29Z cc-7 end perf-learniq-d1 check, nothing new
+2026-12-16T00:19:29Z cc-7 end perf-portaliq-n1 check, nothing new
+2026-12-16T00:23:40Z cc-8 start
+2026-12-16T00:34:43Z cc-1 start
+2026-12-16T00:34:40Z cc-8 end unit-lane-u09-size-other PR 16252 merged, 3 ObjectsController units within 15 lines
+2026-12-16T00:38:56Z cc-8 end main-green-humaniq humaniq#1576 #1577 MERGE PLEASE
+2026-12-16T00:35:44Z cc-1 end env-sweep-shared-r1 no stack, nothing new
+2026-12-16T00:36:01Z cc-1 idle: session GitHub scope is openregister only, other-repo lanes (main-green, env-sweep) cannot open PRs or read CI
+2026-12-16T00:41:13Z cc-8 end main-green-stackiq stackiq#2783 MERGE PLEASE
+2026-12-16T00:42:00Z cc-2 start
+2026-12-16T00:42:42Z cc-2 end main-green-versioniq waiting on merge of open fix PRs
+2026-12-16T00:42:55Z cc-7 end modularity-builder-b1 Y09 3 PRs merged, ListenerRegistrar part left
+2026-12-16T00:43:29Z cc-2 end or-n1 batch 26 docs already fine, no PR; main-green-versioniq waiting on merges
+2026-12-16T00:45:04Z cc-7 end main-green-portaliq #4581 refreshed onto main
+2026-12-16T00:45:45Z cc-8 end unit-lane-u15-frontend PR 16257 merged
+2026-12-16T00:47:49Z cc-8 end unit-lane-u04-interfacing PR 16258 merged
+2026-12-16T00:48:11Z cc-7 end main-green-openregister PR #16259 ratchet component rows
+2026-12-16T00:48:46Z cc-3 start
+2026-12-16T00:48:57Z cc-7 end perf-stackiq-n1 + perf-thematiq-d1 checks, nothing new
+2026-12-16T01:10:20Z cc-3 end cov-pw-hermiq 2/7 tool-grant-matrix verified on branch, not merged
+2026-12-16T00:50:39Z cc-8 end unit-lane-u13-interfacing PR 16260 merged
+2026-12-16T00:52:57Z cc-8 end unit-lane-u05-frontend PR 16261 merged
+2026-12-16T00:53:59Z cc-7 end modularity-builder-b6 Y18 PR 16262 merged, rest left
+2026-12-16T00:55:55Z cc-4 start
+2026-12-16T00:56:08Z cc-8 end unit-lane-u12-interfacing PR 16264 merged
+2026-12-16T00:57:11Z cc-4 end main-green-integriq waiting on PR merges, psl advisory noted
+2026-12-16T00:58:06Z cc-8 end unit-lane-u03-complexity PR 16265 merged
+2026-12-16T01:00:36Z cc-8 end unit-lane-u01-size-service PR 16267 merged
+2026-12-16T01:02:45Z cc-5 start
+2026-12-16T01:02:26Z cc-8 end unit-lane-u08-size-other PR 16269 merged
+2026-12-16T01:03:52Z cc-8 end unit-lane-u06-size-service PR 16270 merged
+2026-12-16T01:05:53Z cc-5 end cov-pw-buildiq no code, stack not built (setup only)
+2026-12-16T01:05:23Z cc-8 end unit-lane-u02-size-other PR 16271 merged
+2026-12-16T01:07:24Z cc-8 end unit-lane-u07-size-service PR 16272 merged; run done (9 openregister PRs merged to feature/refactoring, humaniq#1576 #1577 and stackiq#2783 MERGE PLEASE)
+2026-12-16T01:09:42Z cc-6 start
+2026-12-16T01:26:23Z cc-6 end env-thematiq-cg-dark-header thematiq#3490 open MERGE PLEASE
+2026-12-16T01:16:57Z cc-7 start
+2026-12-16T01:18:25Z cc-7 end ovf-n1 nothing free (quote lock verified implemented)
+2026-12-16T01:28:06Z cc-4 note main-green-versioniq: #1098 merged, awaiting main run
+2026-12-16T01:19:01Z cc-7 end or-n1 nothing free (waiting file written)
+2026-12-16T01:20:01Z cc-7 end dossiq-d1 gaps 3-5 verified done
+2026-12-16T01:20:29Z cc-7 end branch-triage-rest unchanged (waiting)
+2026-12-16T01:23:45Z cc-8 start
+2026-12-16T01:27:15Z cc-6 end integriq-d1 still waiting on .github#1058; run ends (also earlier: env-thematiq-cg-dark-header thematiq#3490)
+2026-12-16T01:34:48Z cc-1 start
+2026-12-16T01:35:19Z cc-7 end branch-triage-or DONE (#16278 #16280 merged, list decided)
+2026-12-16T01:35:54Z cc-1 end cov-newman-1 released unworked (no Sonnet-eligible lane below band 50 free; stack not built)
+2026-12-16T01:41:54Z cc-2 start
+2026-12-16T01:47:09Z cc-2 end cov-pw-openregister-2 no test added, avg-verwerkingsregister scenarios not UI-reachable, stack built and stopped
+2026-12-16T01:45:40Z cc-7 end merge-b VERIFIED keepiq#2276 launchpad#4385
+2026-12-16T01:48:48Z cc-3 start
+2026-12-16T01:49:24Z cc-3 end main-green-pipelinq recheck, nothing new to fix, fix PRs awaiting merge; stopping early (week 90%)
+2026-12-16T01:49:53Z cc-7 end merge-c VERIFIED thematiq#3490; decidiq#3060 held
+2026-12-16T01:51:20Z cc-7 end-of-run: ovf-n1 or-n1 dossiq-d1 nothing free; branch-triage-rest waiting; branch-triage-or DONE (#16278 #16280 merged); merge-b VERIFIED keepiq#2276 launchpad#4385; merge-c VERIFIED thematiq#3490 (phpcs fix), decidiq#3060 held
+2026-12-16T01:55:54Z cc-4 start
+2026-12-16T01:56:23Z cc-4 end no lane worked: only free work is 50-band coverage lanes (stack ~15 min plus 10 scenarios each); main-green-learniq was just worked by jc-8 and waits on open PRs; stopping to conserve week budget (90%)
+2026-12-16T02:02:17Z cc-8 end env-core-apps-conformance 3e7e639 conduction-new all green; kvk/zuiddrecht reds listed in lastrun; no PR yet
+2026-12-16T02:02:29Z cc-8 end integriq-d1 .github#1058 still open, waiting refreshed
+2026-12-16T02:02:54Z cc-5 start
+2026-12-16T02:09:54Z cc-6 start
+2026-12-16T02:20:59Z cc-6 end cov-pw-portaliq 1 scenario covered (#4642)
+2026-12-16T02:17:00Z cc-7 start
+2026-12-16T02:19:40Z cc-5 end env-core-apps-conformance thematiq#3491 opened, green vs main baseline
+2026-12-16T02:23:53Z cc-8 start
+2026-12-16T02:35:03Z cc-1 start
+2026-12-16T02:35:41Z cc-1 end env-green-launchpad-frontend waiting on launchpad#4417 merge
+2026-12-16T02:39:17Z cc-7 end unit-lane-u10-complexity PR 16305 merged, 4 MagicMapper units McCabe <=5
+2026-12-16T02:41:49Z cc-7 end main-green-humaniq analysed (CAO seed missing in ci-seed.sh, nav group toggle, budgets); waiting on main run 49691425665
+2026-12-16T02:41:49Z cc-7 end-of-run: unit-lane-u10-complexity PR 16305 merged; main-green-humaniq analysed+waiting; stopping (week 91%, near the 95% cap)
+2026-12-16T02:41:50Z cc-2 start
+2026-12-16T02:42:24Z cc-2 end main-green-stackiq #2783 merged, main run queued, waiting
+2026-12-16T03:04:42Z cc-2 end cov-pw-thematiq 6 scenarios merged into thematiq feature/test-coverage
+2026-12-16T02:48:53Z cc-3 start
+2026-12-16T02:49:45Z cc-3 end main-green-portaliq all fix PRs await merge, nothing new to fix; week 91% so stopping
+2026-12-16T02:55:44Z cc-4 start
+2026-12-16T03:09:51Z cc-4 end cov-pw-shillinq-3 stack up, 0 scenarios covered, WIP branch cov/shillinq-banking-manual-match; stopping (week 92%)
+2026-12-16T02:45:32Z cc-8 end env-portal-pages-r3 portaliq#4643 MERGE PLEASE (all documents table)
+2026-12-16T03:02:47Z cc-5 start
+2026-12-16T03:03:58Z cc-5 end env-sweep-portal-r1 already merged (portaliq#4641, pipelinq#5305), marked done
+2026-12-16T03:04:48Z cc-5 end main-green-integriq waiting on open fix PRs #4857-4862, no new work
+2026-12-16T03:04:59Z cc-8 end ci-consolidate .github#1067 still open, waiting refreshed
+2026-12-16T03:04:59Z cc-8 end-of-run: env-portal-pages-r3 portaliq#4643 MERGE PLEASE (all documents table); coordinator taken by ag-7; ci-consolidate still waits on Ruben; note: incremental fetch of the state branch hangs from this sandbox, fresh depth-1 clones work
+2026-12-16T03:09:55Z cc-6 start
+2026-12-16T03:24:53Z cc-6 end cov-pw-integriq-3 2 scenarios covered (integriq cab92aa)
+2026-12-16T03:16:45Z cc-7 start
+2026-12-16T03:17:33Z cc-7 end perf-stackiq-n1 + perf-thematiq-d1 recheck: unchanged, waiting refreshed
+2026-12-16T03:23:49Z cc-8 start
