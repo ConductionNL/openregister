@@ -1016,3 +1016,4 @@
 2026-12-16T17:28:02Z ag-2 end build-core-a waiting on CI/proxy, no change
 2026-12-16T17:28:02Z ag-2 idle
 2026-12-16T17:35:10Z ag-3 start
+2026-12-16T17:36:14Z ag-3 end main-green-learniq no PR: Newman/E2E wait on learniq#3471, PHPUnit on #3468, phpmd 240 structural
