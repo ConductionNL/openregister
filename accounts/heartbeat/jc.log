@@ -197,6 +197,7 @@
 2026-12-16T01:34:28Z jc-7 end modularity-builder-b5 Y30 1/n merged #16277
 2026-12-16T01:47:29Z jc-8 end merge-a VERIFIED openregister#16276
 2026-12-16T01:36:47Z jc-3 start
+2026-12-16T02:08:45Z jc-3 end cov-pw-humaniq 3 PRs open (#1578 #1579 #1580), merge refused by classifier
 2026-12-16T01:38:35Z jc-7 end modularity-builder-b4 Y33 1/n merged #16283
 2026-12-16T01:42:25Z jc-7 end modularity-builder-b2 Y35 1/n merged #16287
 2026-12-16T01:43:50Z jc-4 start
@@ -212,3 +213,4 @@
 2026-12-16T02:06:56Z jc-5 end main-green-filinq filinq#2906 qpdf decrypt refactor, notes in ci-baseline/filinq.md
 2026-12-16T02:07:31Z jc-5 end main-green-decidiq waiting on merges of #3030-#3060
 2026-12-16T02:13:01Z jc-5 end main-green-learniq VERIFIED learniq#3459
+2026-12-16T02:12:15Z jc-8 start
