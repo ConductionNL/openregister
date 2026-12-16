@@ -1652,3 +1652,4 @@
 2026-12-16T01:55:54Z cc-4 start
 2026-12-16T01:56:23Z cc-4 end no lane worked: only free work is 50-band coverage lanes (stack ~15 min plus 10 scenarios each); main-green-learniq was just worked by jc-8 and waits on open PRs; stopping to conserve week budget (90%)
 2026-12-16T02:02:17Z cc-8 end env-core-apps-conformance 3e7e639 conduction-new all green; kvk/zuiddrecht reds listed in lastrun; no PR yet
+2026-12-16T02:02:29Z cc-8 end integriq-d1 .github#1058 still open, waiting refreshed
