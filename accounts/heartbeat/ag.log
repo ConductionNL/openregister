@@ -1131,3 +1131,4 @@
 2026-12-16T21:13:56Z ag-6 end build-core-c checks green on settings head 40f0a6f, pixel diff blocked on map
 2026-12-16T21:19:59Z ag-1 start
 2026-12-16T21:22:44Z ag-7 end main-green-hermiq waiting on #2443 CI
+2026-12-16T21:23:35Z ag-7 end main-green-versioniq #1135 folded into #1136
