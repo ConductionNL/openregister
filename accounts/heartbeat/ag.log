@@ -556,3 +556,4 @@
 2026-12-16T01:16:36Z ag-8 end main-green-larpinq PRs #1337-#1342 brought up to main
 2026-12-16T01:18:03Z ag-8 end integriq-n1 nothing to do
 2026-12-16T01:19:58Z ag-1 start
+2026-12-16T01:30:51Z ag-1 end cov-pw-dossiq no tests landed (case-types scenarios unshipped/API-only), findings logged
