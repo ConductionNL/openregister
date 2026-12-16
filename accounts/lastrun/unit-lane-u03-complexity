@@ -1,1 +1,1 @@
-2026-12-15T23:32:32Z cb-7 PR 16232 merged to feature/refactoring: SetupController 60, TimeseriesDateRangeFilter 32, RelativeTimeCalendarCheck 31 -> 0 lines above McCabe 5 (php complexity>5 3.05% -> 3.02%); baseline rows are stale, rank by measured rows not unit-baseline.json
+2026-12-16T00:58:06Z cc-8 PR 16265 merged to feature/refactoring: MagicMapper::loadTableColumnCache 46/10 -> 12/3 (php complexity>5 2.94% -> 2.93%); next measured: MagicMapper crossTableHitIsReadable, findByUuidsIn, runUnionBatch, readableUuidsIn
