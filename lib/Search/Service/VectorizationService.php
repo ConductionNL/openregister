@@ -222,15 +222,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>, total_entities: int}
 	 */
 	private function vectorizeEntities(array $entities, VectorizationRun $run): array {
-		$this->logger->info(
-			message: '[VectorizationService] Processing entities',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityType' => $run->entityType,
-				'entityCount' => count($entities),
-			]
-		);
+		$this->logProcessing(entityType: $run->entityType, entityCount: count($entities));
 
 		$tally = self::NO_ITEMS;
 		foreach ($entities as $entity) {
@@ -245,6 +237,26 @@ class VectorizationService implements VectorizationServiceInterface {
 	}//end vectorizeEntities()
 
 	/**
+	 * Log the start of processing a run's entities.
+	 *
+	 * @param string $entityType  Entity type
+	 * @param int    $entityCount How many entities the run holds
+	 *
+	 * @return void
+	 */
+	private function logProcessing(string $entityType, int $entityCount): void {
+		$this->logger->info(
+			message: '[VectorizationService] Processing entities',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'entityType' => $entityType,
+				'entityCount' => $entityCount,
+			]
+		);
+	}//end logProcessing()
+
+	/**
 	 * Log a completed batch and build its result.
 	 *
 	 * @param string $entityType Entity type
@@ -253,18 +265,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * @return array The vectorization result.
 	 */
 	private function completedBatch(string $entityType, array $tally): array {
-		$this->logger->info(
-			message: '[VectorizationService] Batch vectorization completed',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityType' => $entityType,
-				'totalEntities' => $tally['total_entities'],
-				'totalItems' => $tally['total_items'],
-				'vectorized' => $tally['vectorized'],
-				'failed' => $tally['failed'],
-			]
-		);
+		$this->logBatchCompleted(entityType: $entityType, tally: $tally);
 
 		return [
 			'success' => true,
@@ -277,6 +278,29 @@ class VectorizationService implements VectorizationServiceInterface {
 			'errors' => $tally['errors'],
 		];
 	}//end completedBatch()
+
+	/**
+	 * Log a completed batch with its counts.
+	 *
+	 * @param string $entityType Entity type
+	 * @param array  $tally      The batch's tally, with how many entities it held
+	 *
+	 * @return void
+	 */
+	private function logBatchCompleted(string $entityType, array $tally): void {
+		$this->logger->info(
+			message: '[VectorizationService] Batch vectorization completed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'entityType' => $entityType,
+				'totalEntities' => $tally['total_entities'],
+				'totalItems' => $tally['total_items'],
+				'vectorized' => $tally['vectorized'],
+				'failed' => $tally['failed'],
+			]
+		);
+	}//end logBatchCompleted()
 
 	/**
 	 * Vectorize a single entity
@@ -386,16 +410,7 @@ class VectorizationService implements VectorizationServiceInterface {
 			return $this->vectorizeEntity(entity: $entity, run: $run);
 		} catch (\Exception $e) {
 			$entityId = $run->strategy->getEntityIdentifier($entity);
-			$this->logger->error(
-				message: '[VectorizationService] Failed to vectorize entity',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'entityType' => $run->entityType,
-					'entityId' => $entityId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logEntityFailure(entityType: $run->entityType, failure: ['entityId' => $entityId, 'error' => $e->getMessage()]);
 			$failure = self::NO_ITEMS;
 			$failure['errors'][] = [
 				'entity_id' => $entityId,
@@ -404,6 +419,27 @@ class VectorizationService implements VectorizationServiceInterface {
 			return $failure;
 		}//end try
 	}//end vectorizeEntitySafely()
+
+	/**
+	 * Log an entity that could not be vectorized.
+	 *
+	 * @param string                                  $entityType Entity type
+	 * @param array{entityId: mixed, error: string} $failure    The entity's id and the error
+	 *
+	 * @return void
+	 */
+	private function logEntityFailure(string $entityType, array $failure): void {
+		$this->logger->error(
+			message: '[VectorizationService] Failed to vectorize entity',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'entityType' => $entityType,
+				'entityId' => $failure['entityId'],
+				'error' => $failure['error'],
+			]
+		);
+	}//end logEntityFailure()
 
 	/**
 	 * Add one part's counts and errors to a running tally.
@@ -436,16 +472,27 @@ class VectorizationService implements VectorizationServiceInterface {
 			$this->storeVector(target: $target, embedded: ['item' => $item[1], 'embeddingData' => $embeddingData]);
 			$part['vectorized'] = 1;
 		} catch (\Exception $e) {
-			$part['failed']   = 1;
-			$part['errors'][] = [
-				'entity_id' => $target->entityId,
-				'item_index' => $item[0],
-				'error' => $e->getMessage(),
-			];
+			$part = self::itemFailure(
+				error: ['entity_id' => $target->entityId, 'item_index' => $item[0], 'error' => $e->getMessage()]
+			);
 		}
 
 		return $part;
 	}//end vectorizeSerially()
+
+	/**
+	 * The tally of one item that failed: one failure, with its error entry.
+	 *
+	 * @param array{entity_id: mixed, item_index: mixed, error: mixed} $error The item's error entry
+	 *
+	 * @return array The item's tally.
+	 */
+	private static function itemFailure(array $error): array {
+		$part = self::NO_ITEMS;
+		$part['failed']   = 1;
+		$part['errors'][] = $error;
+		return $part;
+	}//end itemFailure()
 
 	/**
 	 * Embed one batch of items in one request and store each embedding.
@@ -498,21 +545,19 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
 	 */
 	private function storeBatchItem(VectorizedEntity $target, array $embedded): array {
-		$part = self::NO_ITEMS;
 		$embeddingData = $embedded['embeddingData'];
 		if ($embeddingData !== null && (($embeddingData['embedding'] ?? null) !== null)) {
 			$this->storeVector(target: $target, embedded: $embedded);
-			$part['vectorized']++;
-			return $part;
+			return array_replace(self::NO_ITEMS, ['vectorized' => 1]);
 		}
 
-		$part['failed']++;
-		$part['errors'][] = [
-			'entity_id' => $target->entityId,
-			'item_index' => $embedded['index'],
-			'error' => $this->embeddingError(embeddingData: $embeddingData),
-		];
-		return $part;
+		return self::itemFailure(
+			error: [
+				'entity_id' => $target->entityId,
+				'item_index' => $embedded['index'],
+				'error' => $this->embeddingError(embeddingData: $embeddingData),
+			]
+		);
 	}//end storeBatchItem()
 
 	/**
@@ -563,14 +608,25 @@ class VectorizationService implements VectorizationServiceInterface {
 				model: $embeddingData['model'],
 				dimensions: $embeddingData['dimensions']
 			),
-			position: new VectorChunkPosition(
-				chunkIndex: $metadata['chunk_index'] ?? 0,
-				totalChunks: $metadata['total_chunks'] ?? 1,
-				chunkText: $metadata['chunk_text'] ?? null
-			),
+			position: self::chunkPosition(metadata: $metadata),
 			metadata: $metadata['additional_metadata'] ?? []
 		);
 	}//end storedVector()
+
+	/**
+	 * The chunk position from the strategy's metadata; a single whole chunk when it names none.
+	 *
+	 * @param array $metadata The strategy's vector metadata for the item
+	 *
+	 * @return VectorChunkPosition The chunk position.
+	 */
+	private static function chunkPosition(array $metadata): VectorChunkPosition {
+		return new VectorChunkPosition(
+			chunkIndex: $metadata['chunk_index'] ?? 0,
+			totalChunks: $metadata['total_chunks'] ?? 1,
+			chunkText: $metadata['chunk_text'] ?? null
+		);
+	}//end chunkPosition()
 
 	/**
 	 * Get strategy for entity type
