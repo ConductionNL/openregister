@@ -21600,3 +21600,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T03:48:20Z or-unit-U08 size-other: PR 16332 merged to feature/refactoring, files SchemasController.php DocumentProcessingHandler.php, 12 units within 15 lines (php size>15 share down)
 - 2026-12-16T03:50:49Z or-unit-U06 size-service: PR 16333 merged to feature/refactoring, file PermissionHandler.php, 4 units within 15 lines (22 -> 18 over bound)
 - 2026-12-16T03:54:10Z or-unit-U02 size-other: PR 16334 merged to feature/refactoring, files AnnotationNotificationDispatcher.php VectorizationService.php, 12 units within 15 lines (9 -> 3, 7 -> 1 over bound)
+- 2026-12-16T03:56:10Z main-green-thematiq (pool cc-8) thematiq#3492 MERGED; drop its MERGE PLEASE

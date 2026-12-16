@@ -1,1 +1,1 @@
-2026-12-16T03:33:40Z waiting on merge of thematiq#3492 (Frontend Check format, 5 files from #3491) and main code-quality runs 49709002912/49707822378 still pending; locally eslint/stylelint/phpcs/psalm clean, the 15 Dec PHPUnit reds (risky AppFilePath, readonly ServerVersion) already fixed on main
+2026-12-16T03:56:10Z thematiq#3492 MERGED (03:44Z); waiting on main's next full code-quality run to confirm Frontend Check (format) and the rest green (cc-8)
