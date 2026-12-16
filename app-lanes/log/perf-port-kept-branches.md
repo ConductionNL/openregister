@@ -1,0 +1,1 @@
+- 2026-12-16T03:49:27Z launchpad cloud/perf-k1-reach-mounts-at-once PORTED+MERGED into feature/performance 348de949: conflicts were prettier-only; ten-widget board, within-reach widgets mount several times sooner, first-screen widgets also sooner, never later; vitest 602 files + eslint green. (pool cc-8)
