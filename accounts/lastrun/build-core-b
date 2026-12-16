@@ -1,1 +1,3 @@
 2026-12-16T21:45:27Z jc-3 NOTE Notes#3515 READY marked; Tables#3517 and Deck#3520 stay draft
+2026-12-16T21:40:53Z jc-2 build-core-b READY thematiq#3515 queued (composer source install times out; CI runs full check)
+2026-12-16T21:34:49Z ag-8 Notes#3515/Tables#3517/Deck#3520: main merged, composer lint/phpcs/phpmd/psalm/phpstan green, PHPUnit in NC35 tree no new red vs main, vitest+lint green; Deck golden hash fixed (82603150); all still draft on pixel items (Deck: DkPhone card half, done colour; Notes: list width decision; Tables: same-content seed)
