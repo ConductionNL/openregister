@@ -737,3 +737,4 @@
 2026-12-16T07:24:37Z ag-8 end main-green-integriq READY integriq#4868, psl NEEDS RUBEN
 2026-12-16T07:27:02Z ag-8 end ci-consolidate pilot dossiq#10012 draft, waits on its CI
 2026-12-16T07:27:02Z ag-2 start
+2026-12-16T07:29:12Z ag-2 end or-n1 nothing free; installed Nextcloud 34 env (ENV-INSTALL ok); coverage lane cov-pw-portaliq not started (stack build exceeds remaining budget)
