@@ -862,3 +862,4 @@
 2026-12-16T11:55:56Z ag-6 end main-green-openregister waiting on #16373, main runs cancelled/queued
 2026-12-16T12:00:54Z ag-6 end main-green-humaniq no fix, needs stack for 12 E2E reds, see lastrun
 2026-12-16T12:02:04Z ag-7 start
+2026-12-16T12:02:59Z ag-7 end coordinator no open questions; #16368 http-foundation decided
