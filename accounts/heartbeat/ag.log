@@ -777,3 +777,4 @@
 2026-12-16T08:54:53Z ag-6 start
 2026-12-16T08:55:55Z ag-6 end build-keepiq nothing buildable in-run
 2026-12-16T09:02:14Z ag-7 start
+2026-12-16T09:05:18Z ag-7 end env-green-launchpad-frontend fix-forward for #4378 opened as launchpad#4436 (holdsFor quiet window at 5 negative asserts; stub mutation check fails late read, passes quiet)
