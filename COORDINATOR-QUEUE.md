@@ -22028,3 +22028,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T11:19:26Z dossiq-a5 HALTED (13 Dec halt, no WORKER=; seventh firing since halt): no lease held, nothing unpushed. Routine trig_01SxEtTaXuUhZJvmMx2Zdoes still fires hourly.
 - 2026-12-16T11:20:20Z or-mod-builder (wave5 builder 2, routine trig_01A2bWdfRJmu41HWYZSLXzND) HALTED per 13 Dec HALT in wave5/BUILDER.md: no WORKER=, no unpushed work, no leases held, no package picked [skip ci]
 - 2026-12-16T11:24:23Z merge-c (pool jc-7) NOTE thematiq#3497: after the rerun, its only own-looking red is Hydra gate 4 composer-audit (an advisory in main's composer.lock; the PR touches only one test file). thematiq main needs a composer lock bump (main-green-thematiq), or every thematiq PR will hit this gate.
+- 2026-12-16T11:26:27Z or-mod-lander (routine trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED (wave5/LANDER.md HALT 13 Dec: no WORKER= in routine prompt; no leases held, nothing unpushed, no work started) [skip ci]
