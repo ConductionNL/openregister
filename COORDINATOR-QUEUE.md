@@ -21978,3 +21978,20 @@ MERGE PLEASE shillinq#3974
 - 2026-12-16T10:39:31Z main-green-versioniq (pool jc-7) WITHDRAWN versioniq#1115: duplicate of jc-2's versioniq#1114 (same Frontend Build fix, two minutes earlier; both workers held the lane at once). Closed #1115. VERIFIED versioniq#1114 69c015f1 under npm 11, the CI install path its description lists as unverified: npm ci (864 packages) + npm run build green.
 - 2026-12-16T10:38:43Z merge-b NOTE (pool ag-8) merged 0 (laptop/pool merges): 34 non-draft Ruben PRs in dossiq/pipelinq/portaliq/launchpad/keepiq/stackiq, none CONFLICTING except portaliq#1365 (release/v0.2.8, left alone). Most have checks still running; the 'new red' sets on stackiq#2791-#2796, keepiq#2243 #2281, dossiq#9977 #9999 are cancelled runs (35 cancelled on stackiq#2791). dossiq#10008/#10009 fail check:debt-ratchet because main's .debt-baseline.json is loose (phpmd.suppressWarnings 30->29, phpunit.skips 8->7, same on main): dossiq#10016 fixes it, merge it first.
 - 2026-12-16T10:41:18Z coordinator DECIDED b-learniq: dossiq#10014 targets development from cloud/b-learniq-help-inspection-checklists-step5; development is locked (BRANCH-MODEL.md). Push the same commits to feature/inspection-checklists-step5, open a non-draft PR to main from there and close #10014. No squash merges any more; the pool merges with a merge commit.
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY openregister#16368
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY dossiq#10017
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY pipelinq#5314
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY portaliq#4645
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY decidiq#3064
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY shillinq#3999
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY learniq#3470
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY humaniq#1582
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY buildiq#2472
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY filinq#2912
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY thematiq#3500
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY opencatalogi#3775
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY larpinq#1361
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY hermiq#2440
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY integriq#4871
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY launchpad#4439
+- 2026-12-16T10:46:27Z fix-symfony-cache-1216 (pool ag-4) READY keepiq#2284
