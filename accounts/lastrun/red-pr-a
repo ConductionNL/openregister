@@ -1,1 +1,1 @@
-2026-12-16T12:59:26Z jc-5 fixed 2 (openregister#16366 phpcs long lines, #13609 merged main + interface move), conflicts resolved 1 (#14064), closed 1 (#13820 superseded by #16366)
+2026-12-16T13:31:10Z jc-2 red-pr-a holds list stale (12:45Z), openregister PRs already fixed with CI queued; nothing to fix
