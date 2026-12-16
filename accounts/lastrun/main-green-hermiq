@@ -1,1 +1,1 @@
-2026-12-16T18:15:28Z ag-8 3 of 22 PHPUnit failures fixed on hermiq#2443 (info.xml parsing, APCu mock); 19 left, listed in queue
+2026-12-16T18:43:03Z jc-3 main-green-hermiq: hermiq#2443 phpunit green locally against OR main (74f0530)
