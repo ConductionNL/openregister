@@ -1,1 +1,1 @@
-2026-12-16T02:32:06Z all of larpinq #1333 #1335-#1342 merged (16 Dec 01:17-02:17Z); waits on main's next full code-quality run to see what is left (expected: gates 22/53 shared, 2 dialog template clones for gate-122, Playwright functional specs + ADR-124 budgets, Newman [budget] on OpenRegister routes, world-maps upload refusal until .github#1064)
+2026-12-16T02:32:39Z waits on merge of larpinq#1344 #1345 (other worker, 15 Dec 14:39Z), then main's next full code-quality run (cc-8: #1333 and #1335-#1342 all merged 16 Dec 01:17-02:17Z)
