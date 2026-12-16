@@ -288,3 +288,4 @@
 2026-12-16T05:10:58Z jc-4 end main-green-integriq waiting on merges
 2026-12-16T05:12:02Z jc-8 start
 2026-12-16T05:12:30Z jc-8 end ci-consolidate .github#1067 still open
+2026-12-16T05:12:49Z jc-8 end bench no new MEASURE request
