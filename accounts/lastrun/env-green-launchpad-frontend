@@ -1,1 +1,1 @@
-2026-12-17T20:25:17Z jc-1 sonnet-run: e2e negative-assertion item already fixed in launchpad e6f82d5; nothing left in focus (only Hydra Gates red, not this focus)
+2026-12-17T21:16:43Z rc-8 launchpad main 9f3b0c1: all focus jobs green (eslint, format, unit); only Hydra Gates/Quality Report/image red, not this focus
