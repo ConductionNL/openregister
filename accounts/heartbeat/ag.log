@@ -1304,3 +1304,28 @@
 2026-12-17T02:19:29Z ag-1 start
 2026-12-17T02:20:15Z ag-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (4 flaky Security(composer) jobs rerun)
 2026-12-17T03:06:04Z ag-7 end coupling-hub-classes MagicMapper fan-in 14->3 (#16390 merged to feature/refactoring)
+2026-12-17T02:26:59Z ag-8 end main-green-hermiq #2447 READY
+2026-12-17T02:26:02Z ag-2 start
+2026-12-17T02:27:14Z ag-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (integriq#4880 clears when integriq#4879 merges)
+2026-12-17T02:32:53Z ag-8 end unit-lane-u15-frontend PR 16387 merged
+2026-12-17T02:33:42Z ag-8 end merge-a nothing conflicting
+2026-12-17T02:34:38Z ag-8 end merge-b nothing conflicting
+2026-12-17T02:35:11Z ag-3 start
+2026-12-17T02:35:43Z ag-3 end build-core-c blocked (known), released
+2026-12-17T02:36:10Z ag-3 end or-n1 nothing free
+2026-12-17T02:36:10Z ag-3 idle (remaining free lanes need NC stack/opus; build-core-c blocked)
+2026-12-17T02:40:44Z ag-4 start
+2026-12-17T02:41:03Z ag-4 end red-pr-b nothing held
+2026-12-17T02:41:15Z ag-4 end integriq-n1 nothing new (waiting)
+2026-12-17T02:46:59Z ag-8 end unit-lane-u10-complexity PR 16388 merged
+2026-12-17T02:47:42Z ag-5 start
+2026-12-17T02:47:41Z ag-8 end main-green-thematiq waits on main run + #3428
+2026-12-17T02:49:34Z ag-5 end env-sweep-shared-r1 waiting (no measurable stack, items 1-6 shipped)
+2026-12-17T02:49:47Z ag-5 idle (priority 10 lanes worked by other workers within the last 20 min; 50-band lanes need a stack the sandbox cannot build: PHP 8.4 and download.nextcloud.com blocked)
+2026-12-17T02:54:40Z ag-8 end unit-lane-u09-size-other PR 16389 merged
+2026-12-17T02:54:35Z ag-6 start
+2026-12-17T02:56:00Z ag-6 end main-green-integriq env blocked (no PHP 8.4/NC: proxy 403 on download.nextcloud.com, api.launchpad.net)
+2026-12-17T03:01:50Z ag-7 start
+2026-12-17T03:02:34Z ag-7 end coordinator queue quiet, accounts unchanged
+2026-12-17T03:04:07Z ag-7 end merge-a nothing conflicting, OR main PHPUnit red
+2026-12-17T03:05:09Z ag-7 end merge-b none conflicting

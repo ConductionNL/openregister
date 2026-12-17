@@ -1,1 +1,1 @@
-2026-12-17T01:54:13Z jc-5 red-pr-a nothing held for my repos
+2026-12-17T02:58:09Z jc-6 red-pr-a nothing to fix: integriq#4880 reds (phpmd, Hydra Gates, Security composer) are main's inherited guzzle advisory; no holds for other lane repos

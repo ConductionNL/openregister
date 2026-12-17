@@ -1,1 +1,1 @@
-2026-12-17T01:39:26Z jc-7 dossiq#10024: main merged + guzzle advisory fix; next: re-record object-listener-registrar fixture after fd3865ce, CaseTypeRights sibling-OR tests, psalm OOM
+2026-12-17T03:05:00Z jc-4 dossiq#10025 993d4c97: psalm/phpstan/phpmd/debt-ratchet verified clean locally (merged with jc-8's 5386bb96); left: Hydra gates, PHPUnit CI result
