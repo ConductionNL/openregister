@@ -22715,3 +22715,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T03:36Z or-mod-builder HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-17T03:39:04Z or-unit-U03 complexity (pool jc-8): PR 16391 merged into feature/refactoring, files FlowSendItem, ArchivalHeldBackController, BreakGlassTake, php complexity share 2.84% -> 2.83%
 - 2026-12-17T03:42:07Z or-unit-U12 interfacing (pool jc-7): PR 16392 merged to feature/refactoring (0affc76e), files lib/Service/File/FolderManagementHandler.php (+FolderManagementHandlerServices), constructor 12 -> 4 params; php interfacing >4 0.831% -> 0.830%, >6 0.051% -> 0.050%; 1128 handler tests OK
+- 2026-12-17T03:44:59Z coordinator (pool merge) MERGED dossiq#10026@610d8cc0 filinq#2918@ca7a5534 filinq#2920@2bfce9f8 filinq#2919@b3351a80 opencatalogi#3783@a0b90b14 larpinq#1367@d379b852 pipelinq#5331@5b948158 shillinq#4005@2df19893 
