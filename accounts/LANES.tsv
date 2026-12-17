@@ -352,3 +352,5 @@ tables-proto-w9	21	app-lanes/prompts/tables-proto.md	LANE=tables-proto-w9 ISSUES
 tables-proto-w10	21	app-lanes/prompts/tables-proto.md	LANE=tables-proto-w10 ISSUES=3468,3469,3471,3472,3473	opus
 tables-proto-w11	21	app-lanes/prompts/tables-proto.md	LANE=tables-proto-w11 ISSUES=3475,3476,3477,3480,3481,3460	opus
 checker-compare-cards	15	app-lanes/prompts/checker-compare-cards.md	LANE=checker-compare-cards
+refactor-floor-versioniq	40	app-lanes/prompts/refactor-floor-versioniq.md	LANE=refactor-floor-versioniq	opus
+floor-pr-check	3	app-lanes/prompts/floor-pr-check.md	LANE=floor-pr-check	opus

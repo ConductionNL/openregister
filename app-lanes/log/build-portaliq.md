@@ -24,3 +24,4 @@
 2026-12-14T12:35:48Z cc-1 checked: every open change Q-gated, merge-pending or waiting on other repos; nothing new to build
 - 2026-12-17T09:44:21Z build-portaliq portaliq#4668 (ag-4, draft): PlanQuote + Q1/Q3 decided for client-plan-order; documents-overview tasks 4/5 external/render only
 - 2026-12-17T09:51:55Z build-portaliq portaliq#4668 (ag-5, draft): nlPlanCalculator widget (calculator.js, meta, Vue, registered in palette/loaders/grid/labels/i18n 4 langs, node spec 3 green) pushed 97f7430; left: Q5 yearly term, shillinq publishing plans kind {kind,id,label,cents}, tasks 2-9
+- 2026-12-17T11:10:40Z build-portaliq (ag-7): client-plan-order Q4 (sales order from the portal) and Q5 (yearly billing) were never asked; QUESTION queued with recommendations. Other open changes unchanged since jc-7 10:36Z (render/live checks or merge-pending).
