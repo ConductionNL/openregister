@@ -1744,3 +1744,4 @@
 2026-12-17T15:04:17Z ag-7 end coordinator 2 DECIDED (learniq#3479 renames, thematiq format)
 2026-12-17T15:10:14Z ag-7 end merge-c VERIFIED thematiq#3554, unconflicted thematiq#3539
 2026-12-17T15:10:48Z ag-8 start
+2026-12-17T15:11:08Z ag-7 end merge-b VERIFIED launchpad#4475 portaliq#4673
