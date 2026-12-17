@@ -1,5 +1,7 @@
 #!/bin/bash
-# Setup script for the Conduction cloud environment (paste into the environment's setup script).
+# Central setup script for every Conduction cloud environment (Ruben, 17 Dec 2026). Do not paste a copy: set the
+# environment's setup script to this one line, so every account always runs the latest version:
+#   curl -fsSL https://raw.githubusercontent.com/ConductionNL/openregister/sig-pipeline/state/accounts/ENV-INSTALL.sh | bash
 # Gives every lane what LIVE-LANE.md needs, once and cached: PHP modules, MariaDB, nginx, Redis,
 # a Nextcloud 35 tarball unpacked at /opt/nextcloud-35 (production runs 35.0.x; /opt/nextcloud-34 stays as a symlink for old lane files), Playwright's Chromium and gitleaks.
 # Each block is independent: one that fails does not stop the others.
