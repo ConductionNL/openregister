@@ -1,1 +1,1 @@
-2026-12-17T06:08:05Z jc-3 cov-pw-shillinq-2: 4 scenarios covered in 3 specs (shillinq#4013 merged to feature/test-coverage, mutation-checked); 5 scenarios are app gaps (cancellation form brackets, no cancel UI, redeemed/revoked token lookup, confirm link behind login, availability detail sections); next: expense-capture-core, bookings-pipelinq-integration
+2026-12-17T17:57:05Z ag-3 covered 1 scenario, shillinq#4020 merged into feature/test-coverage
