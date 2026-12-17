@@ -111,6 +111,7 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
@@ -519,21 +520,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private const UNION_TOTAL_COLUMN = '_union_row_total';
 
-	/**
-	 * Cache for table existence to avoid repeated database queries
-	 * Key format: 'registerId_schemaId' => timestamp
-	 *
-	 * @var array<string, int>
-	 */
-	private static array $tableExistsCache = [];
 
-	/**
-	 * Cache for register+schema table mappings
-	 * Key format: 'registerId_schemaId' => 'table_name'
-	 *
-	 * @var array<string, string>
-	 */
-	private static array $regSchemaTableCache = [];
 
 	/**
 	 * Cache for table structure versions to detect schema changes
@@ -560,15 +547,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private array $rowColumnToPropertyCache = [];
 
-	/**
-	 * Cache recording whether a register+schema table's columns have been verified
-	 * in the current PHP process. Eliminates repeated information_schema queries
-	 * on the happy path. Cleared by invalidateTableCache() and clearAllStaticCaches().
-	 * Key format: 'registerId_schemaId' => true
-	 *
-	 * @var array<string, bool>
-	 */
-	private static array $tableColumnsVerifiedCache = [];
 
 	/**
 	 * Cache for column existence checks to avoid repeated information_schema queries.
@@ -1403,7 +1381,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function getTableExistsCache(string $key): ?int {
-		return self::$tableExistsCache[$key] ?? null;
+		return MagicTableCache::existsAt(key: $key);
 	}//end getTableExistsCache()
 
 	/**
@@ -1417,7 +1395,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function setTableExistsCache(string $key, int $value): void {
-		self::$tableExistsCache[$key] = $value;
+		MagicTableCache::markExists(key: $key, value: $value);
 	}//end setTableExistsCache()
 
 	/**
@@ -1430,7 +1408,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function unsetTableExistsCache(string $key): void {
-		unset(self::$tableExistsCache[$key]);
+		MagicTableCache::forgetExists(key: $key);
 	}//end unsetTableExistsCache()
 
 	/**
@@ -1444,7 +1422,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function setRegSchemaTableCache(string $key, string $value): void {
-		self::$regSchemaTableCache[$key] = $value;
+		MagicTableCache::rememberTableName(key: $key, value: $value);
 	}//end setRegSchemaTableCache()
 
 	/**
@@ -1457,7 +1435,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function setTableColumnsVerified(string $cacheKey): void {
-		self::$tableColumnsVerifiedCache[$cacheKey] = true;
+		MagicTableCache::markColumnsVerified(key: $cacheKey);
 	}//end setTableColumnsVerified()
 
 	/**
@@ -1470,7 +1448,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function isTableColumnsVerified(string $cacheKey): bool {
-		return isset(self::$tableColumnsVerifiedCache[$cacheKey]);
+		return MagicTableCache::columnsVerified(key: $cacheKey);
 	}//end isTableColumnsVerified()
 
 	/**
@@ -1484,11 +1462,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * design.
 	 */
 	public static function clearAllStaticCaches(): void {
-		self::$tableExistsCache = [];
-		self::$regSchemaTableCache = [];
+		MagicTableCache::clear();
 		self::$tableStructureCache = [];
 		self::$calcVersionCache = [];
-		self::$tableColumnsVerifiedCache = [];
 		self::$crossTableRegisterCache = [];
 		self::$crossTableSchemaCache = [];
 		MagicMetadataColumnHealer::reset();
@@ -3682,11 +3658,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function invalidateTableCache(string $cacheKey): void {
-		unset(self::$tableExistsCache[$cacheKey]);
-		unset(self::$regSchemaTableCache[$cacheKey]);
+		MagicTableCache::forget(key: $cacheKey);
 		unset(self::$tableStructureCache[$cacheKey]);
 		unset(self::$calcVersionCache[$cacheKey]);
-		unset(self::$tableColumnsVerifiedCache[$cacheKey]);
 		$this->catalogue()->bump();
 
 		// PERF-12: this instance-scoped map is keyed by schema id (not the
@@ -3750,8 +3724,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$this->storeRegisterSchemaVersion(register: $register, schema: $schema);
 
 		// Update cache with current timestamp.
-		self::$tableExistsCache[$cacheKey] = time();
-		self::$regSchemaTableCache[$cacheKey] = $tableName;
+		MagicTableCache::markExists(key: $cacheKey, value: time());
+		MagicTableCache::rememberTableName(key: $cacheKey, value: $tableName);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Successfully created register+schema table',
@@ -5045,13 +5019,9 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$this->getMetadataColumnHealer()->forget(tableName: $tableName);
 
 			// Clear from cache - need to clear by table name pattern.
-			foreach (array_keys(self::$tableExistsCache) as $cacheKey) {
-				if ((self::$regSchemaTableCache[$cacheKey] ?? null) !== null
-					&& self::$regSchemaTableCache[$cacheKey] === $tableName
-				) {
-					$this->invalidateTableCache(cacheKey: $cacheKey);
-					break;
-				}
+			$cachedKey = MagicTableCache::existingKeyOf(tableName: $tableName);
+			if ($cachedKey !== null) {
+				$this->invalidateTableCache(cacheKey: $cachedKey);
 			}
 
 			$this->logger->debug(

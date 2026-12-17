@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
  *    array_diff_key to report every column as missing and trigger a full
  *    syncTableForRegisterSchema on every single write request.
  *
- * 2. The $tableColumnsVerifiedCache fast path must short-circuit the
+ * 2. The MagicTableCache columns-verified fast path must short-circuit the
  *    information_schema query on repeated calls within the same process.
  */
 class MagicTableHandlerTest extends TestCase {
@@ -73,10 +73,10 @@ class MagicTableHandlerTest extends TestCase {
 		$this->magicMapper->method('getCacheKey')->willReturn(self::CACHE_KEY);
 
 		// Table existence: report table as present via DB check so the static
-		// tableExistsCache (cleared below) is populated during the first call.
+		// The table-exists memo (cleared below) is populated during the first call.
 		$this->magicMapper->method('checkTableExistsInDatabase')->willReturn(true);
 
-		// Reset all static caches including $tableColumnsVerifiedCache.
+		// Reset all static caches including MagicTableCache.
 		MagicMapper::clearAllStaticCaches();
 	}//end setUp()
 
