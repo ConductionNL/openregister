@@ -1,1 +1,2 @@
-2026-12-17T22:24:34Z jc-1 main's latest completed run red only on phpmd, which portaliq#4677 (non-draft, phpmd green on it, Hydra Gates still running) fixes; nothing left to change
+2026-12-17T22:47:09Z jc-4 portaliq#4677 b63f5dd+3234821 blockNotes noteIn/noteForRecord split (countsOf taken from parallel worker's 466b0e7); tests green locally; floor next: App.vue:293 lizard unit CCN 80; two workers collided on this lane
+2026-12-17T22:46:42Z rc-7 #4677 79b3075f: countsOf split (CCN 30 -> <10) + gate-46/26/7; next noteIn/noteForRecord CCN 31, App.vue:293 CCN 80
