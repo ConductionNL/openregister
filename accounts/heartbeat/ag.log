@@ -1500,3 +1500,4 @@
 2026-12-17T08:17:08Z ag-8 end merge-c shillinq#4012 format fixed
 2026-12-17T08:21:21Z ag-1 start
 2026-12-17T08:21:48Z ag-1 end build-core-a done (Files merged, Calendar READY)
+2026-12-17T08:41:10Z ag-1 end cov-newman-1 decidiq newman: participation-publication seed fixed (9629df0); 2 urgent reds open, 17 antivirus sandbox
