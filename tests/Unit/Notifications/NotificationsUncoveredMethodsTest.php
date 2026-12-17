@@ -36,8 +36,7 @@ use OCA\OpenRegister\Notifications\Db\EntryClosure;
 use OCA\OpenRegister\Notifications\Db\NotificationBroadcast;
 use OCA\OpenRegister\Notifications\Db\NotificationBroadcastMapper;
 use OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceiptMapper;
-use OCA\OpenRegister\Notifications\Db\TimelineEntry;
-use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationBroadcastService;
 use PHPUnit\Framework\TestCase;
@@ -100,43 +99,40 @@ class NotificationsUncoveredMethodsTest extends TestCase {
 	}//end testListAllOfNothingIsEmpty()
 
 	/**
-	 * The writer over a timeline entry mapper.
+	 * The writer over the Notifications area's timeline seeds.
 	 *
-	 * @param TimelineEntryMapper $mapper The mapper.
+	 * @param TimelineSeedInterface $seeds The timeline seeds.
 	 *
 	 * @return ExampleSetTimelineEntries
 	 */
-	private function writer(TimelineEntryMapper $mapper): ExampleSetTimelineEntries {
+	private function writer(TimelineSeedInterface $seeds): ExampleSetTimelineEntries {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(TimelineEntryMapper::class)->willReturn($mapper);
+		$container->method('get')->with(TimelineSeedInterface::class)->willReturn($seeds);
 		return new ExampleSetTimelineEntries(container: $container);
 	}//end writer()
 
 	/**
-	 * Reverting deletes the entry the set wrote, found by its uuid.
+	 * Reverting deletes the entry the set wrote, named by its uuid.
 	 *
 	 * @return void
 	 */
 	public function testRevertDeletesTheEntryTheSetWrote(): void {
-		$entry = new TimelineEntry();
-		$mapper = $this->createMock(TimelineEntryMapper::class);
-		$mapper->expects($this->once())->method('findByUuid')->with('t-1')->willReturn($entry);
-		$mapper->expects($this->once())->method('delete')->with($entry)->willReturn($entry);
+		$seeds = $this->createMock(TimelineSeedInterface::class);
+		$seeds->expects($this->once())->method('unseed')->with('t-1')->willReturn(true);
 
-		$this->assertSame('removed', $this->writer($mapper)->revert(['uuid' => 't-1']));
+		$this->assertSame('removed', $this->writer($seeds)->revert(['uuid' => 't-1']));
 	}//end testRevertDeletesTheEntryTheSetWrote()
 
 	/**
-	 * An entry that is already gone counts as removed, and nothing is deleted.
+	 * An entry that is already gone counts as removed: the seeds say it is gone.
 	 *
 	 * @return void
 	 */
 	public function testRevertOfAGoneEntryIsRemoved(): void {
-		$mapper = $this->createMock(TimelineEntryMapper::class);
-		$mapper->method('findByUuid')->willReturn(null);
-		$mapper->expects($this->never())->method('delete');
+		$seeds = $this->createMock(TimelineSeedInterface::class);
+		$seeds->method('unseed')->with('t-2')->willReturn(true);
 
-		$this->assertSame('removed', $this->writer($mapper)->revert(['uuid' => 't-2']));
+		$this->assertSame('removed', $this->writer($seeds)->revert(['uuid' => 't-2']));
 	}//end testRevertOfAGoneEntryIsRemoved()
 
 	/**
@@ -145,11 +141,10 @@ class NotificationsUncoveredMethodsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevertThatFailsSaysFailed(): void {
-		$mapper = $this->createMock(TimelineEntryMapper::class);
-		$mapper->method('findByUuid')->willReturn(new TimelineEntry());
-		$mapper->method('delete')->willThrowException(new RuntimeException('locked'));
+		$seeds = $this->createMock(TimelineSeedInterface::class);
+		$seeds->method('unseed')->willThrowException(new RuntimeException('locked'));
 
-		$this->assertSame('failed', $this->writer($mapper)->revert(['uuid' => 't-3']));
+		$this->assertSame('failed', $this->writer($seeds)->revert(['uuid' => 't-3']));
 	}//end testRevertThatFailsSaysFailed()
 
 	/**

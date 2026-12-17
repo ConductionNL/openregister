@@ -135,7 +135,11 @@ class LinksControllersGoldenTest extends TestCase {
 			return $mock;
 		}
 
-		if ($class === \OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class) {
+		$permissionChecks = [
+			\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface::class,
+		];
+		if (in_array($class, $permissionChecks, true) === true) {
 			$mock->method('hasPermission')->willReturn(true);
 			return $mock;
 		}
