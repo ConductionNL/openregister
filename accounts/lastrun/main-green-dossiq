@@ -1,1 +1,1 @@
-2026-12-17T03:05:00Z jc-4 dossiq#10025 993d4c97: psalm/phpstan/phpmd/debt-ratchet verified clean locally (merged with jc-8's 5386bb96); left: Hydra gates, PHPUnit CI result
+2026-12-17T03:30:30Z ag-8 dossiq#10026 @35cabba9: gates 34, 43, 55, 60 fixed; open: 6, 7, 23, 46, 51 and newer-gate reds (queue)
