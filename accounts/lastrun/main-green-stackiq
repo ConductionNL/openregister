@@ -1,1 +1,1 @@
-2026-12-17T15:31:00Z jc-7 stackiq#2816: PortfolioReportDerivation phpmd complexity + public methods cleared (phpmd 38->36)
+2026-12-17T15:49:35Z jc-3 stackiq#2816: ConnectionReportService describePull pass-through removed (phpmd 36->33 locally); remaining phpmd = CouplingBetweenObjects/TooManyMethods structural; Hydra gates 26/101/106/122/123 still red on main
