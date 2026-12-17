@@ -1,1 +1,1 @@
-2026-12-17T13:47:12Z ag-8 portaliq#4671 +2 commits: BooleanArgumentFlag x2 cleared (SiteShell, PortalIntakeController), phpmd 74->72
+2026-12-17T14:42:00Z jc-1 portaliq#4671 +2 commits: PortalCosignController::sign reads confirmed from request (BooleanArgumentFlag gone), SearchSuggestController reads q from request (ShortVariable gone); phpmd local 72->70, unit tests green. Left: class-level CBO/complexity (real splits), ClientContactLink StaticAccess (needs injection)
