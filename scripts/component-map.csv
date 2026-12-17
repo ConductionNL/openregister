@@ -3269,7 +3269,7 @@ Service/ObjectSource/CommentNoteObjectSourceProvider.php,150,Service,Service,Ser
 Service/ObjectSource/CommentNoteRow.php,88,Service,Service,Service/ObjectSource/CommentNoteRow.php,0,,Core
 Service/ObjectSource/ContactsObjectSourceProvider.php,91,Service,Service,Service/ObjectSource/ContactsObjectSourceProvider.php,0,,Core
 Service/ObjectSource/ContainerServiceLookup.php,20,Service,Service,Service/ObjectSource/ContainerServiceLookup.php,0,,Core
-Service/ObjectSource/CountsThroughFindAll.php,10,Service,Service,Service/ObjectSource/CountsThroughFindAll.php,0,,Core
+Service/ObjectSource/CountsThroughFindAll.php,10,Service,Service,Service/ObjectSource/CountsThroughFindAll.php,0,,Kernel
 Service/ObjectSource/DbalAggregation.php,16,Service,Service,Service/ObjectSource/DbalAggregation.php,0,,Core
 Service/ObjectSource/DbalAggregationQuery.php,13,Service,Service,Service/ObjectSource/DbalAggregationQuery.php,0,,Core
 Service/ObjectSource/DbalAggregationShape.php,10,Service,Service,Service/ObjectSource/DbalAggregationShape.php,0,,Core
@@ -3290,8 +3290,8 @@ Service/ObjectSource/NcEntitySemanticMap.php,91,Service,Platform,Platform/Servic
 Service/ObjectSource/ObjectSourceProvider.php,13,Service,Service,Service/ObjectSource/ObjectSourceProvider.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistrar.php,169,Service,Service,Service/ObjectSource/ObjectSourceRegistrar.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectSource/ObjectSourceRegistry.php,0,,Core
-Service/ObjectSource/SourcedObjectBinding.php,,Service,,,,,Core
-Service/ObjectSource/SourcedTable.php,,Service,,,,,Core
+Service/ObjectSource/SourcedObjectBinding.php,,Service,,,,,Kernel
+Service/ObjectSource/SourcedTable.php,,Service,,,,,Kernel
 Service/ObjectSource/OrganisationObjectSourceProvider.php,220,Service,Service,Service/ObjectSource/OrganisationObjectSourceProvider.php,0,,Core
 Service/ObjectSource/OrganisationPublication.php,45,Service,Service,Service/ObjectSource/OrganisationPublication.php,0,,Core
 Service/ObjectSource/TablesColumnMapper.php,217,Service,Service,Service/ObjectSource/TablesColumnMapper.php,0,,Core
