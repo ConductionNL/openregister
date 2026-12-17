@@ -1337,3 +1337,4 @@
 2026-12-17T03:26:33Z ag-2 start
 2026-12-17T03:27:40Z ag-2 NOTE ENV-INSTALL on ag env failed: download.nextcloud.com and api.launchpad.net refused by proxy (403), NC35 tarball corrupt, PHP stays 8.3, nginx missing; no stack possible, no lane worked. Needs those hosts allowed on env_019SSJUysNgTxqYoFhLBzNSK
 2026-12-17T03:29:13Z ag-8 end main-green-dossiq dossiq#10026 gates 34+43
+2026-12-17T03:34:55Z ag-3 start
