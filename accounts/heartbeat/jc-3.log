@@ -65,3 +65,5 @@
 2026-12-17T14:02:14Z jc-3 end cov-pw-decidiq 9 scenarios, decidiq#3075-3077 merged (feature/test-coverage)
 2026-12-17T14:37:42Z jc-3 start
 2026-12-17T14:39:03Z jc-3 end main-green-filinq,cov-newman-2 assessed: filinq main red is refactor-sized (gate-106/122/123 + phpmd), cov-newman-2 saturated; no code pushed
+2026-12-17T16:38:54Z jc-3 start
+2026-12-17T16:39:44Z jc-3 end cov-pw-stackiq released without work: remaining stackiq specs are API-level, no stack built; run ended early (low-effort stop, not a lane-done)

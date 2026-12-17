@@ -1,1 +1,1 @@
-2026-12-17T16:11:22Z ag-6 shillinq#4018 +1 commit: phpmd ShortMethodName 0 (Cents::of -> fromEuros, RegisterSlug::of -> fromConfig, 295 files); unit PublicSector+Support OK; left: BIK BooleanArgumentFlag, 4 LongClassName interfaces, CBO, TooManyMethods/ExcessiveClass*
+2026-12-17T16:52:03Z jc-4 shillinq#4018 24b9a2d..: phpmd 41 -> 39 (TimeIntakeService TooManyMethods, FeeScheduleService + BbvComplianceGuard ExcessiveClassComplexity); stale ~/.cache/pdepend gave false 82, clear it before measuring
