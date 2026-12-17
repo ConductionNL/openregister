@@ -1,1 +1,1 @@
-2026-12-17T11:47:39Z jc-8 item 6 dialog baseline measured for 7 sets (queue note); conduction-new dialog rules mostly lose on NC35; next: shared token rule on feature/dialogs-shared-tokens
+2026-12-17T11:48:23Z jc-8 item 6 dialog: baseline + cause (NC35 scoped (0,2,0) rules) recorded; plan in queue; next: build shared rule
