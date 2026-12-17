@@ -38,3 +38,5 @@
 2026-12-17T05:58:50Z jc-6 end main-green-learniq re-checked, still refactor-sized, nothing pushed
 2026-12-17T06:58:42Z jc-6 start
 2026-12-17T06:59:19Z jc-6 end main-green-planninq #1672 CI queued, nothing to fix
+2026-12-17T07:05:53Z jc-6 end cov-newman-1 decidiq 4 reds are sqlite-only (JSON_UNQUOTE); no PR
+2026-12-17T07:19:45Z jc-6 idle: red-pr-c checked (no actionable non-draft PRs, all waiting on CI); other lanes leased, waiting <2h, or need Ruben
