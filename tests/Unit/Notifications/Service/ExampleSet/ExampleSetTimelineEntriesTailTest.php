@@ -15,8 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\ExampleSet;
 
-use OCA\OpenRegister\Notifications\Db\TimelineEntry;
-use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -28,26 +27,23 @@ use RuntimeException;
  * A written entry is lost when it cannot be found, or cannot be looked for.
  */
 #[CoversClass(ExampleSetTimelineEntries::class)]
-#[UsesClass(TimelineEntry::class)]
 final class ExampleSetTimelineEntriesTailTest extends TestCase {
 
 	/**
-	 * An entry the mapper still finds is not lost; one it does not find is.
+	 * An entry the seeds still hold is not lost; one they do not is.
 	 *
 	 * @return void
 	 */
-	public function testAnEntryIsLostOnlyWhenTheMapperCannotFindIt(): void {
-		$mapper = $this->createMock(TimelineEntryMapper::class);
-		$mapper->method('findByUuid')->willReturnCallback(
-			static fn (string $uuid): ?TimelineEntry => ($uuid === 'kept' ? new TimelineEntry() : null)
-		);
+	public function testAnEntryIsLostOnlyWhenTheSeedsNoLongerHoldIt(): void {
+		$seeds = $this->createMock(TimelineSeedInterface::class);
+		$seeds->method('isSeeded')->willReturnCallback(static fn (string $uuid): bool => $uuid === 'kept');
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(TimelineEntryMapper::class)->willReturn($mapper);
+		$container->method('get')->with(TimelineSeedInterface::class)->willReturn($seeds);
 		$entries = new ExampleSetTimelineEntries($container);
 
 		$this->assertFalse($entries->lost(['uuid' => 'kept']));
 		$this->assertTrue($entries->lost(['uuid' => 'gone']));
-	}//end testAnEntryIsLostOnlyWhenTheMapperCannotFindIt()
+	}//end testAnEntryIsLostOnlyWhenTheSeedsNoLongerHoldIt()
 
 	/**
 	 * A lookup that throws counts the entry as lost.
