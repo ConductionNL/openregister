@@ -1,1 +1,1 @@
-2026-12-17T18:12:44Z jc-7 nothing in code: full-repo gate list empty, only gate-122 (.github#1071) red; waiting
+2026-12-17T22:56:43Z jc-2 nothing in code: main's only red gate is gate-122 (excluded: measurement of full-repo run, .github#1071); other jobs green on 50034525651

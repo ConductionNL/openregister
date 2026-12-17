@@ -1,1 +1,1 @@
-2026-12-17T06:25:48Z jc-1 cov-pw-opencatalogi: opencatalogi#3784 (open, base feature/test-coverage; auto mode refused my merge) anchors 16 archive-tagged e2e scenarios on living spec slugs, tag-only; skipped publish-rights, translations, schema-added-field (sandbox-red)
+2026-12-17T22:42:24Z rc-3 cov-pw-opencatalogi skipped: remaining UI scenarios sandbox-blocked per log; took cov-newman-2

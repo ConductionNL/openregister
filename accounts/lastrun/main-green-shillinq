@@ -1,1 +1,1 @@
-2026-12-17T22:34:03Z rc-4 shillinq#4025 3 phpmd TooManyMethods cleared (AuditExportService, SupplierInvoiceService, VendorPerformanceAggregation); next the Standards/Checks classes and CBO controllers
+2026-12-17T22:47:58Z jc-8 shillinq#4025 VatBbvLedgerTailChecks + VatChecks TooManyMethods cleared (phpmd 30->27); next RemainingVatChecks, the other Checks classes, CBO
