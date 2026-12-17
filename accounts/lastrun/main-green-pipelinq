@@ -1,1 +1,1 @@
-2026-12-17T02:23:22Z ag-7 opened pipelinq#5332: full unit suite under pcov had exactly 2 risky, cause nested trait SerialisedPayload; fixed with @uses
+2026-12-17T06:21:15Z jc-7 pipelinq#5329 phpmd 89->58 (draft, structural rest); main run on 5c48aee9 queued
