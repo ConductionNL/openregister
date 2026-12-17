@@ -694,3 +694,4 @@
 2026-12-17T04:41:36Z jc-8 end or-phpunit-failures #16379 waits on CI (ratchet red is main's)
 2026-12-17T04:43:03Z jc-8 end merge-b VERIFIED launchpad#4454 #4452 #4448
 2026-12-17T04:43:46Z jc-4 start
+2026-12-17T04:44:17Z jc-4 end build-portaliq nothing buildable
