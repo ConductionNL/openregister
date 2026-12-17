@@ -672,3 +672,4 @@
 2026-12-17T03:45:15Z jc-4 end main-green-openregister waiting on CI of 3 open PRs; no work done, run ended early
 2026-12-17T03:46:02Z jc-8 end merge-b merged 0, none conflicting, reds inherited
 2026-12-17T03:46:58Z jc-8 end main-green-openregister diagnosed #16373 ratchet red (area-order refs), nothing pushed
+2026-12-17T03:47:51Z jc-8 end-of-run 4 lanes (red-pr-b, unit-lane-u03-complexity, merge-a, merge-b, main-green-openregister diag)

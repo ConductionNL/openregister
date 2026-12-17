@@ -1339,6 +1339,7 @@
 2026-12-17T03:27:40Z ag-2 NOTE ENV-INSTALL on ag env failed: download.nextcloud.com and api.launchpad.net refused by proxy (403), NC35 tarball corrupt, PHP stays 8.3, nginx missing; no stack possible, no lane worked. Needs those hosts allowed on env_019SSJUysNgTxqYoFhLBzNSK
 2026-12-17T03:29:13Z ag-8 end main-green-dossiq dossiq#10026 gates 34+43
 2026-12-17T03:34:55Z ag-3 start
+2026-12-17T03:47:01Z ag-3 end env-green-thematiq-quality format/lint/vitest green on main, php jobs not checkable here
 2026-12-17T03:35:33Z ag-1 end movie-lane-mov watch done, nothing new
 2026-12-17T03:40:24Z ag-4 start
 2026-12-17T03:40:55Z ag-4 end env-portal-overview-r4 skipped, waiting on laptop render
@@ -1346,3 +1347,4 @@
 2026-12-17T03:45:07Z ag-8 end main-green-dossiq dossiq#10026 @6cb04d5a gates 34/43/51/55
 2026-12-17T03:46:58Z ag-5 start
 2026-12-17T03:47:03Z ag-8 end merge-c conflicts resolved thematiq#3527 buildiq#2482
+2026-12-17T03:47:55Z ag-5 end main-green-shillinq composer audit already green on main; heavy php work needs 8.4 stack
