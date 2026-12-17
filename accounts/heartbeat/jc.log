@@ -836,3 +836,4 @@
 2026-12-17T12:38:07Z jc-3 start
 2026-12-17T12:38:46Z jc-3 end main-green-keepiq waiting (.github#1071, coverage floor)
 2026-12-17T12:39:21Z jc-3 end: 10-band main-green lanes all blocked on .github#1071 (queued for pool merge) plus per-app floors; 50-band cov-pw lanes need a full stack and were not started in this short run
+2026-12-17T13:06:48Z jc-2 end main-green-learniq learniq#3479 7c009a3 phpmd 135->108, unit green
