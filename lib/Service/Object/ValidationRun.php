@@ -122,6 +122,6 @@ final class ValidationRun {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function chunkLabel(int $chunkOffset): string {
-		return (float)(($chunkOffset / $this->chunkSize) + 1) . '/' . (float)$this->estimatedChunks;
+		return (string) ((float)(($chunkOffset / $this->chunkSize) + 1)) . '/' . (string) ((float)$this->estimatedChunks);
 	}//end chunkLabel()
 }//end class

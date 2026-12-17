@@ -280,7 +280,7 @@ class NamesController extends Controller {
 				'line' => __LINE__,
 				'requested_count' => count($requestedIds),
 				'found_count' => count($names),
-				'execution_time' => round((microtime(true) - $startTime) * 1000, 2) . 'ms',
+				'execution_time' => (string) (round((microtime(true) - $startTime) * 1000.0, 2)) . 'ms',
 			]
 		);
 
@@ -303,7 +303,7 @@ class NamesController extends Controller {
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'total_names' => count($names),
-				'execution_time' => round((microtime(true) - $startTime) * 1000, 2) . 'ms',
+				'execution_time' => (string) (round((microtime(true) - $startTime) * 1000.0, 2)) . 'ms',
 			]
 		);
 
@@ -319,14 +319,14 @@ class NamesController extends Controller {
 	 * @return JSONResponse The names response
 	 */
 	private function namesResponse(array $names, float $startTime): JSONResponse {
-		$executionTime = round((microtime(true) - $startTime) * 1000, 2);
+		$executionTime = round((microtime(true) - $startTime) * 1000.0, 2);
 
 		return new JSONResponse(
 			data: [
 				'names' => $names,
 				'total' => count($names),
 				'cached' => true,
-				'execution_time' => $executionTime . 'ms',
+				'execution_time' => (string) $executionTime . 'ms',
 				'cache_stats' => $this->objectCacheService->getStats(),
 			]
 		);
@@ -399,7 +399,7 @@ class NamesController extends Controller {
 	 */
 	private function postedNamesResponse(array $requestedIds, float $startTime): JSONResponse {
 		$names = $this->objectCacheService->getMultipleObjectNames($requestedIds);
-		$executionTime = round((microtime(true) - $startTime) * 1000, 2);
+		$executionTime = round((microtime(true) - $startTime) * 1000.0, 2);
 
 		$this->logger->debug(
 			message: '[NamesController] 📦 BULK NAME POST REQUEST',
@@ -408,7 +408,7 @@ class NamesController extends Controller {
 				'line' => __LINE__,
 				'requested_count' => count($requestedIds),
 				'found_count' => count($names),
-				'execution_time' => $executionTime . 'ms',
+				'execution_time' => (string) $executionTime . 'ms',
 			]
 		);
 
@@ -418,7 +418,7 @@ class NamesController extends Controller {
 				'total' => count($names),
 				'requested' => count($requestedIds),
 				'cached' => true,
-				'execution_time' => $executionTime . 'ms',
+				'execution_time' => (string) $executionTime . 'ms',
 				'cache_stats' => $this->objectCacheService->getStats(),
 			]
 		);

@@ -1905,7 +1905,7 @@ class ImportService implements ObjectImporterInterface {
 		}
 
 		$totalProcessed = count($summary['created']) + count($summary['updated']) + $unchangedCount;
-		return round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) (round(($unchangedCount / $totalProcessed) * 100, 1)) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**

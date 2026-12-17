@@ -563,7 +563,7 @@ class SaveObjects {
 			$run->storedUuids = $batch->storedUuids;
 		}
 
-		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000, 2);
+		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000.0, 2);
 
 		return $objects;
 	}//end safeguardBulkObjects()
@@ -650,7 +650,7 @@ class SaveObjects {
 		$prepareStart = microtime(true);
 		[$processedObjects, $run->schemaCache, $prepInvalidObjs] = $this->prepareByPath(run: $run, objects: $objects);
 
-		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000, 2);
+		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000.0, 2);
 
 		foreach ($prepInvalidObjs as $invalidObj) {
 			$run->result['invalid'][] = $invalidObj;
@@ -816,7 +816,7 @@ class SaveObjects {
 
 		$totalProcessed = count($result['saved']) + count($result['updated']) + $unchangedCount;
 
-		return round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) (round(($unchangedCount / $totalProcessed) * 100, 1)) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**
@@ -2823,7 +2823,7 @@ class SaveObjects {
 
 		$this->timedSideEffects(chunk: $chunk, sideEffects: $sideEffects);
 		// Processing time in the result for transparency and performance monitoring.
-		$chunk->result['statistics']['processingTimeMs'] = round((microtime(true) - $chunk->startTime) * 1000, 2);
+		$chunk->result['statistics']['processingTimeMs'] = round((microtime(true) - $chunk->startTime) * 1000.0, 2);
 	}//end persistChunkRowsNow()
 
 	/**

@@ -73,17 +73,17 @@ final class SearchTrailPageLinks {
 	 * @return string The URL of that page.
 	 */
 	private function toPage(int|float $page): string {
-		$url = preg_replace('/([?&])_page=\d+/', '$1_page=' . $page, $this->currentUrl);
+		$url = preg_replace('/([?&])_page=\d+/', '$1_page=' . (string) $page, $this->currentUrl);
 		if (strpos($url, '_page=') !== false) {
 			return $url;
 		}
 
 		// Also handle the legacy 'page' parameter.
-		$url = preg_replace('/([?&])page=\d+/', '$1_page=' . $page, $url);
+		$url = preg_replace('/([?&])page=\d+/', '$1_page=' . (string) $page, $url);
 		if (strpos($url, '_page=') !== false) {
 			return $url;
 		}
 
-		return $url . '&_page=' . $page;
+		return $url . '&_page=' . (string) $page;
 	}//end toPage()
 }//end class

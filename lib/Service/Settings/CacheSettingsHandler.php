@@ -676,12 +676,12 @@ class CacheSettingsHandler {
 
 		$loadedCount = $cache->warmupNameCache();
 
-		$executionTime = round((microtime(true) - $startTime) * 1000, 2);
+		$executionTime = round((microtime(true) - $startTime) * 1000.0, 2);
 
 		return [
 			'success' => true,
 			'loaded_names' => $loadedCount,
-			'execution_time' => $executionTime . 'ms',
+			'execution_time' => (string) $executionTime . 'ms',
 			'before' => self::nameWarmupStats(stats: $beforeStats),
 			'after' => self::nameWarmupStats(stats: $cache->getStats()),
 		];
@@ -785,7 +785,7 @@ class CacheSettingsHandler {
 			'by_type' => [],
 			'memory_cache_size' => 0,
 			'cache_table' => 'openregister_schema_facet_cache',
-			'query_time' => round((microtime(true) - $startTime) * 1000, 2) . 'ms',
+			'query_time' => (string) (round((microtime(true) - $startTime) * 1000.0, 2)) . 'ms',
 			'timestamp' => time(),
 		];
 	}//end emptyFacetStatistics()

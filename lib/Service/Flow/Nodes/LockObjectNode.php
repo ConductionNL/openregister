@@ -647,7 +647,7 @@ class LockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 		$backoff = (self::MIN_RETRY_SECONDS * (2 ** min($attempts - 1, 8)));
 		$backoff = min($backoff, self::MAX_RETRY_SECONDS);
 
-		$attemptAt = (new DateTime())->modify('+' . $backoff . ' seconds');
+		$attemptAt = (new DateTime())->modify('+' . (string) $backoff . ' seconds');
 		if ($attemptAt > $deadline) {
 			return $deadline;
 		}
