@@ -267,7 +267,12 @@ class SetupController extends Controller {
 	 * @spec exclude Setup action dispatch; ADR-042 contract, no per-app behavioural spec.
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
-	#[FrontpageRoute(verb: 'POST', url: '/api{action}/setup/action/{actionId}', requirements: ['action' => '(?:/v1)?', 'actionId' => '[a-z0-9\\-]+'], defaults: ['action' => ''])]
+	#[FrontpageRoute(
+		verb: 'POST',
+		url: '/api{action}/setup/action/{actionId}',
+		requirements: ['action' => '(?:/v1)?', 'actionId' => '[a-z0-9\\-]+'],
+		defaults: ['action' => ''],
+	)]
 	public function runAction(string $actionId): JSONResponse {
 		$handler = ($this->actionHandlers(actionId: $actionId)[$actionId] ?? null);
 		if ($handler === null) {

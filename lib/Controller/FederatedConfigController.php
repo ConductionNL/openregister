@@ -816,7 +816,12 @@ class FederatedConfigController extends Controller {
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
-	#[FrontpageRoute(verb: 'GET', url: '/api{action}/federated-config/public-key', requirements: ['action' => '(?:/v1)?'], defaults: ['action' => ''])]
+	#[FrontpageRoute(
+		verb: 'GET',
+		url: '/api{action}/federated-config/public-key',
+		requirements: ['action' => '(?:/v1)?'],
+		defaults: ['action' => ''],
+	)]
 	public function publicKey(): JSONResponse {
 		return new JSONResponse(['publicKey' => $this->service->publicKey()]);
 	}//end publicKey()
