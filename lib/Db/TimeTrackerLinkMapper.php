@@ -33,6 +33,7 @@ use OCP\IDBConnection;
  * @method list<TimeTrackerLink> findByObjectUuid(string $objectUuid) FindLinksByObjectUuidTrait, typed for this mapper.
  */
 class TimeTrackerLinkMapper extends QBMapper implements TimeTrackerLinkMapperInterface {
+	/** @use FindLinksByObjectUuidTrait<TimeTrackerLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

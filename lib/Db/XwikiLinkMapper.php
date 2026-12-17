@@ -33,6 +33,7 @@ use OCP\IDBConnection;
 class XwikiLinkMapper extends QBMapper implements XwikiLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/** @use FindLinksByObjectUuidTrait<XwikiLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

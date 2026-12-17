@@ -29,6 +29,7 @@ use OCP\IDBConnection;
 class BookmarkLinkMapper extends QBMapper implements BookmarkLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/** @use FindLinksByObjectUuidTrait<BookmarkLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

@@ -40,6 +40,7 @@ use OCP\IDBConnection;
  *   subtly wrong and nothing says so.
  */
 class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
+	/** @use FindLinksByObjectUuidTrait<ContactLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	use CountLinksByObjectUuidTrait;

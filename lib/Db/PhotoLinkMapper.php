@@ -33,6 +33,7 @@ use OCP\IDBConnection;
 class PhotoLinkMapper extends QBMapper implements PhotoLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/** @use FindLinksByObjectUuidTrait<PhotoLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

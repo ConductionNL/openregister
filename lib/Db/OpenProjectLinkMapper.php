@@ -33,6 +33,7 @@ use OCP\IDBConnection;
 class OpenProjectLinkMapper extends QBMapper implements OpenProjectLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/** @use FindLinksByObjectUuidTrait<OpenProjectLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

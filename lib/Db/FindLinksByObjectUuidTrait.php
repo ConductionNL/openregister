@@ -27,6 +27,8 @@ use OCP\AppFramework\Db\Entity;
  * Finds the link rows of one object, newest link first.
  *
  * The using mapper provides `$this->db` and `getTableName()` (as QBMapper does).
+ *
+ * @template T of Entity
  */
 trait FindLinksByObjectUuidTrait {
 
@@ -35,7 +37,7 @@ trait FindLinksByObjectUuidTrait {
 	 *
 	 * @param string $objectUuid The object UUID.
 	 *
-	 * @return Entity[] The links.
+	 * @return list<T> The links.
 	 *
 	 * @spec exclude shared link-mapper plumbing, not a capability of its own
 	 */
@@ -46,6 +48,9 @@ trait FindLinksByObjectUuidTrait {
 			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)))
 			->orderBy('linked_at', 'DESC');
 
-		return $this->findEntities(query: $qb);
+		/** @var list<T> $links */
+		$links = $this->findEntities(query: $qb);
+
+		return $links;
 	}//end findByObjectUuid()
 }//end trait

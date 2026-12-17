@@ -29,6 +29,7 @@ use OCP\IDBConnection;
 class PollLinkMapper extends QBMapper implements PollLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/** @use FindLinksByObjectUuidTrait<PollLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**
