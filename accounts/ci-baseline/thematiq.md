@@ -69,3 +69,6 @@ Read main run 49541711112 Playwright (32 reds over 8 shards) and Newman. Local s
 
 ## 2026-12-15T17:07:51Z cb-6
 - Re-read main run 49541711112: every red job now has an open PR (#3426-#3429, #3446, #3450-#3457) except the maintainability ratchet gates (gate-122 and gate-123: javascript unit size/complexity of the large admin and setup scripts; a refactor, too big for a quick pass) and the 8 Playwright shards beyond cb-7's five fixes. PHPUnit coverage job fails only on "coverage dropped 0.29% below the committed floor", which follows from the fatal stable32 shard 2 (#3450); expect it to clear once #3450 merges. Nothing new to push from this run; the lane waits on the merge of the open PRs.
+
+## 2026-12-17T07:25:14Z ag-1
+- Main run 49966326046 (3aab7e0, dispatch) reds: Security(composer)+gate-4 (guzzle, fixed on main), gate-122/123 maintainability (refactor-sized), Newman budgets (shared/one-offs), Playwright shards 1,2,4,6,7,8 (apps-menu specs timing out at 10-37s, passed locally per cb-7: load flake). Runs since are cancelled by newer pushes; run 49990627677 (e2e1996) is queued. No new PR from this run; waiting for a completed run on current main.
