@@ -1,6 +1,1 @@
-# PRs the pool merge held at 2026-12-17T07:17:15Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-launchpad#4456 new red: Frontend Check (format);
-learniq#3477 new red: Frontend Check (format) Vue Quality (eslint) lint-check;
-openregister#16366 new red: PHPUnit (PHP 8.3, NC stable35, mysql, shard 3 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 3 of 4) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 3 of 4);
-openregister#16382 new red: PHPUnit (PHP 8.3, NC stable35, mysql, shard 3 of 4);
-stackiq#2811 new red: Frontend Check (format);
+# PRs the pool merge held at 2026-12-17T08:18:32Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
