@@ -596,3 +596,4 @@
 2026-12-17T00:46:55Z jc-8 end build-core-a released (env recipe recorded, no code)
 2026-12-17T00:54:09Z jc-5 start
 2026-12-17T00:57:35Z jc-6 start
+2026-12-17T01:02:02Z jc-6 end ci-codeql-apps 19 PRs opened, finished
