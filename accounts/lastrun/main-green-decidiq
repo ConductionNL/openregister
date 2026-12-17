@@ -1,1 +1,1 @@
-2026-12-17T15:57:12Z jc-4 decidiq#3072 branch inspected: remaining phpmd trio (BooleanArgumentFlag register override, PublicationService 11-param ctor, FullExportService static) each changes a public signature used by tests; with 54 CouplingBetweenObjects + 10 ExcessiveClassComplexity still left the job stays red, so nothing pushed
+2026-12-17T16:16:39Z ag-7 decidiq#3072 ee183c0: 32 risky tests (ObjectRef @uses) fixed; phpmd trio left

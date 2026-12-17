@@ -1782,3 +1782,4 @@
 2026-12-17T16:09:30Z ag-4 end env-sweep-shared-r1 measured items 2/3/6 green on local stack; item 5 and round 4 need seeded rows
 2026-12-17T16:11:27Z ag-8 start
 2026-12-17T16:12:00Z ag-6 end main-green-keepiq waiting on #2306 CI
+2026-12-17T16:16:39Z ag-7 end main-green-decidiq #3072 risky tests fixed (ee183c0)
