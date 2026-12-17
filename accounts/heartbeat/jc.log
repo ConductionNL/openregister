@@ -811,3 +811,8 @@
 2026-12-17T10:21:57Z jc-8 end green-quick-launchpad launchpad#4459
 2026-12-17T10:23:58Z jc-1 start
 2026-12-17T10:24:39Z jc-1 start main-green-learniq (ovf-n1 nothing free)
+2026-12-17T10:32:45Z jc-1 end main-green-learniq roundRefusal flag cleared on #3479
+2026-12-17T10:46:03Z jc-8 end main-green-dossiq dossiq#10031
+2026-12-17T10:46:56Z jc-8 end main-green-stackiq notes only (101 gate FP, 106 in #2809, 26 needs stack)
+2026-12-17T10:47:32Z jc-8 end bench-publish waiting on FLEET-2026-12-17.md
+2026-12-17T10:48:20Z jc-8 end unit-lane-u05-frontend read only, next target logged; run end

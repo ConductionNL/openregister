@@ -1,1 +1,1 @@
-2026-12-17T07:42:03Z ag-8 thematiq main e2e1996 measured locally: prettier, eslint, stylelint, phpmd, psalm green; hydra-gates --full 1 fail = gate-123 (shared baseline); no completed main run yet (49990627677 queued), Newman/E2E still unmeasured
+2026-12-17T10:32:44Z jc-5 thematiq main 973547a measured locally (NC35 sqlite): prettier, eslint, stylelint, phpmd, psalm, vitest 3768, Newman 5 collections (0 failed of 1,3% assertions ~1300) all gre
