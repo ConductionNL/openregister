@@ -61,3 +61,4 @@
 2026-12-17T19:31:05Z jc-2 start
 2026-12-17T19:52:58Z jc-2 end cov-pw-portaliq portaliq#4675 two scenarios (empty name, editors list)
 2026-12-17T21:31:27Z jc-2 start
+2026-12-17T21:51:11Z jc-2 end main-green-learniq learniq#3480 ScormManifestParser split, next RegulationAssignmentService/EmployerBookingFacts
