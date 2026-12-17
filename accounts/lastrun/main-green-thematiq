@@ -1,1 +1,1 @@
-2026-12-17T21:18:58Z jc-7 thematiq#3561 READY aa3614d: 3 PHP units McCabe 11-12 split (floor complexity 4.82->4.83); next coupling/duplication
+2026-12-17T21:42:49Z rc-8 main run 50153487802 (ed8a3b0e): only Hydra Gates red = gate-122 full-repo figure (excluded); gate-123 in thematiq#3561 (CI queued). Nothing else to fix; waiting file written
