@@ -1829,10 +1829,21 @@
 2026-12-17T17:36:07Z ag-8 end tables-proto-base proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress
 2026-12-17T17:37:02Z ag-3 start
 2026-12-17T17:38:10Z ag-3 end main-green-learniq no cheap fix left (100 phpmd refactor-sized)
+2026-12-17T17:57:05Z ag-3 end cov-pw-shillinq-2 1 scenario shillinq#4020 merged to feature/test-coverage
 2026-12-17T17:42:49Z ag-4 start
+2026-12-17T18:10:15Z ag-4 end cov-pw-shillinq 4 scenarios in shillinq#4021-4023 merged to feature/test-coverage
 2026-12-17T17:49:34Z ag-5 start
 2026-12-17T17:46:44Z ag-1 start red-pr-b
 2026-12-17T17:49:28Z ag-1 end red-pr-b fixed 2, closed 0, withdrawn 0
 2026-12-17T17:51:31Z ag-5 end or-n1 nothing free
 2026-12-17T17:52:02Z ag-5 end cov-pw-filinq released unworked (backend-blocked); run ended, account week 96% at last reading
 2026-12-17T17:56:19Z ag-6 start
+2026-12-17T17:56:53Z ag-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-17T18:16:36Z ag-6 end red-pr-a fixed 1, closed 0, withdrawn 0
+2026-12-17T18:03:42Z ag-7 start
+2026-12-17T18:04:47Z ag-7 end env-green-launchpad-frontend frontend green on main 086f196; waits nightly E2E/Newman
+2026-12-17T18:11:11Z ag-7 end env-green-thematiq-quality thematiq#3559 opened (E2E workplace sheets)
+2026-12-17T18:11:06Z ag-8 start
+2026-12-17T18:17:55Z ag-3 red-pr-a closed 1 (openregister#16417 superseded by main)
+2026-12-17T18:17:41Z ag-6 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T18:20:29Z ag-1 start
