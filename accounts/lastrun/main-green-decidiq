@@ -1,1 +1,1 @@
-2026-12-16T23:37:20Z ag-3 no fix without PHP 8.4 stack (ENV-INSTALL blocked: download.nextcloud.com 403); phpmd 702 findings need decision
+2026-12-17T02:05:34Z jc-4 decidiq#3072 phpmd MissingImport 608->0 (393 files), phpunit 6754 ok; open: psalm UndefinedClass OR classes, phpmd Coupling/StaticAccess, hydra-gates, #3069 CI queued

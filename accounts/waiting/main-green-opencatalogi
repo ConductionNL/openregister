@@ -1,1 +1,1 @@
-2026-12-16T22:19:10Z opencatalogi#3781 merge + next main run; gate-122/maintainability floor (19 units from the feature/test-coverage merge) still red after it
+2026-12-17T02:05:54Z jc-4 still only gate-122 maintainability (ag-5 00:48Z); needs refactoring pass, no code
