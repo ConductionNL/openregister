@@ -818,3 +818,4 @@
 2026-12-17T10:48:20Z jc-8 end unit-lane-u05-frontend read only, next target logged; run end
 2026-12-17T11:12:51Z jc-8 start
 2026-12-17T11:24:12Z jc-1 start
+2026-12-17T11:44:27Z jc-1 end cov-pw-pipelinq thin 31->20, 3 test files pushed, spec drift logged
