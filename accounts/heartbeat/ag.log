@@ -1510,3 +1510,4 @@
 2026-12-17T08:38:39Z ag-3 end main-green-buildiq nothing cheap, waiting
 2026-12-17T08:39:01Z ag-7 end build-core-c #3514/#3528 44px rows, Tasks list+sidebar to boards
 2026-12-17T08:41:24Z ag-7 end merge-b none conflicting; .github#1094 replaces #1088
+2026-12-17T09:01:48Z ag-1 end cov-newman-1 decidiq newman 2 collections fixed (8a1def9), larpinq all green, openregister sweep invalid (429), recipe in lastrun
