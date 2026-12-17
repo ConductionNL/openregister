@@ -1223,3 +1223,4 @@
 2026-12-16T23:56:40Z ag-6 end build-core-b blocked (sandbox lacks Notes/Tables/Deck tarballs, PHP 8.4); main-green lanes all waiting on CI
 2026-12-16T23:56:40Z ag-6 idle
 2026-12-17T00:02:02Z ag-7 start
+2026-12-17T00:03:46Z ag-7 end coordinator decided 2 (OR php84 #16374, phpstan Kernel contracts)
