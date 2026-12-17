@@ -1,1 +1,1 @@
-2026-12-17T05:37:58Z ag-3 (env installed; no test PR) integriq pw lane exhausted of drivable UI scenarios per 3 earlier logs; waiting file written
+2026-12-17T22:42:11Z rc-3 cov-pw-integriq no test added: remaining uncovered scenarios have no UI driver (see log); next worker should decide excludes
