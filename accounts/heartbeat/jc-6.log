@@ -31,3 +31,6 @@
 2026-12-17T02:09:36Z jc-6 end main-green-hermiq hermiq#2447 draft, 5 of 8 classes fixed
 2026-12-17T03:57:59Z jc-6 start
 2026-12-17T03:58:31Z jc-6 takes cov-pw-stackiq
+2026-12-17T04:16:09Z jc-6 end cov-pw-stackiq stack built, no UI scenario left worth a test (rest API-level); waiting file written
+2026-12-17T04:57:58Z jc-6 start
+2026-12-17T04:59:09Z jc-6 end red-pr-c fixed 2, closed 0, withdrawn 0

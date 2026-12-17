@@ -1,1 +1,1 @@
-2026-12-17T02:18:12Z openregister#16379 @b1628a86 CI restarted after the ExportServiceAccess edge fix; waits on CI + merge, then ContractIsALeaf (Aggregation value objects into Kernel) as its own refactoring
+2026-12-17T04:41:36Z openregister#16379 CI run on b48ce6ba (re-queued 04:3xZ)

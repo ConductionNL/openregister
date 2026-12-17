@@ -26,3 +26,5 @@
 2026-12-17T01:54:13Z jc-5 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds in my repos)
 2026-12-17T02:53:45Z jc-5 start
 2026-12-17T02:54:31Z jc-5 end red-pr-c fixed 0, closed 0, withdrawn 0; reran 2 PRs
+2026-12-17T04:53:52Z jc-5 start
+2026-12-17T05:03:34Z jc-5 end env-sweep-shared-r1 no fix (item 7 cause not found without live portal), waiting file written

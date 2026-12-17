@@ -1,1 +1,1 @@
-2026-12-17T01:55:26Z waiting on portaliq#4651 merge and main's queued Code Quality run
+2026-12-17T04:45:19Z portaliq#4651 merge (passes no-new-red); then a follow-up PR for gates 7/40/101 and the small phpmd items
