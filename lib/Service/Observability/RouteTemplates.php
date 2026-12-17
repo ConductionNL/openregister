@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Observability;
 
+use OCA\OpenRegister\Middleware\Support\AttributeRoutes;
+
 
 /**
  * Turns a route key (`objects.index`) into its URL template (`/api/objects/{register}/{schema}`).
@@ -164,6 +166,7 @@ class RouteTemplates {
 			return [];
 		}
 
-		return $routes;
+		// Routes declared with routing attributes are registered in front of routes.php.
+		return AttributeRoutes::prepend(declared: $routes);
 	}//end appRoutes()
 }//end class
