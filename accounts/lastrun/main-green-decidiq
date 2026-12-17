@@ -1,1 +1,1 @@
-2026-12-17T02:05:34Z jc-4 decidiq#3072 phpmd MissingImport 608->0 (393 files), phpunit 6754 ok; open: psalm UndefinedClass OR classes, phpmd Coupling/StaticAccess, hydra-gates, #3069 CI queued
+2026-12-17T02:21:06Z ag-8 decidiq#3072 d6befce PHPUnit risky 36->0; psalm left (no PHP 8.4)
