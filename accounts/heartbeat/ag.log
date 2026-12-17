@@ -1378,4 +1378,8 @@
 =======
 2026-12-17T05:03:16Z ag-3 end cov-newman-4 shillinq#4011 3 fixes + 4 collections
 2026-12-17T05:02:00Z ag-7 start
+<<<<<<< HEAD
 >>>>>>> 77eccf9dcc587547a751a8ebb628fb800f1391e8
+=======
+2026-12-17T05:03:24Z ag-7 end coordinator decided 1 design call; accounts unchanged
+>>>>>>> 607d65ea83e0e3671b67135e3a7f1d7ef38481d7
