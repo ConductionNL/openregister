@@ -1,1 +1,1 @@
-2026-12-17T17:02:13Z ag-5 pipelinq: only structural reds left (23/26/119), nothing pushed
+2026-12-17T19:20:42Z jc-3 pipelinq#5329 (draft) phpmd 94->12: only CouplingBetweenObjects left (MailAddIn 22, ListenerRegistrar 78, Blast 17, CallTranscription 17, CallMirror, Consent, Contactmoment, LabelRename, Segment, ServiceRegistrar, Settings, TaskNameBackfill); method groups moved to traits in lib/Service/Support; removed committed composer-local files; unit 11649 green. Other gates (101,119,123,16,23,26,46,50,51,53,55,57,66,7,58) untouched this run
