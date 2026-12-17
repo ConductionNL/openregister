@@ -112,3 +112,4 @@
 - 2026-12-16T17:20:49Z ovf-n1 (pool ag-1) nothing free: prompt items done earlier, rest waits on merges. No PR.
 - 2026-12-16T22:23:46Z ovf-n1 (pool jc-1) nothing free: prompt items done earlier, rest waits on merges. No PR.
 - 2026-12-17T04:30:21Z ovf-n1 (pool jc-2) nothing free: prompt items done earlier, rest waits on merges (openregister#16383 open). No PR.
+- 2026-12-17T14:25:15Z ovf-n1 (pool jc-1) nothing free: prompt items done earlier, openregister#16383 now merged; rest waits on merges. No PR.

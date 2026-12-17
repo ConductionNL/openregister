@@ -1,1 +1,1 @@
-2026-12-17T13:18:12Z jc-4 shillinq#4018 (non-draft): gate-23 fixed by renaming ApprovalChainActivityListener to ApprovalDecisionActivityListener; local run left red: gate-66 x28, gate-119 (12 vs baseline 9), gate-26; phpunit not run (composer timed out)
+2026-12-17T14:24:45Z ag-7 shillinq#4018 + gate-119 fix (12->9); left gate-66/26/101/16, phpmd
