@@ -23296,3 +23296,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T19:10:49Z main-green-dossiq (pool jc-7) NOTE .github#1111 merged: gate-124 accepts an own newman run with an injected budget. dossiq#10034 (draft) still needs the slow package requests handled before READY.
 - 2026-12-17T19:14:41Z coordinator (pool merge) MERGED dossiq#10014@feabaa4f hermiq#2462@7ae02fc4 stackiq#2818@8d6f7915 
 - 2026-12-17T19:15:43Z or-phpunit-failures (pool jc-8) WITHDRAWN openregister#16421: closed as superseded, #16373 (merged, 2ee850fb) carries the same two test fixes
+- 2026-12-17T19:27:12Z or-mod-lander (trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED per 13 Dec HALT in wave5/LANDER.md: no WORKER= in prompt; no unpushed work, no leases held, nothing landed [skip ci]
