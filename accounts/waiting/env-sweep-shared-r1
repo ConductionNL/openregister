@@ -1,1 +1,1 @@
-2026-12-17T13:38:31Z waiting on a measured stack (items 2, 7); static reading exhausted
+2026-12-17T16:09:30Z stack at NC35 build recipe works: cp -a /opt/nextcloud-35, OR+app composer/npm ci/build ~6 min each; dismiss wizard via occ config:app:set <app> setup_dismissed_version 99 plus closing the walkthrough; seed rows needed for round 4
