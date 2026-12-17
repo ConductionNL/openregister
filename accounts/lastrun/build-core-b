@@ -1,1 +1,1 @@
-2026-12-17T02:07:05Z ag-7 merged main into thematiq#3517 and #3520 (vitest 3760/3757 green, lint clean); render diffs still blocked on app tarballs
+2026-12-17T04:20:56Z ag-1 blocked: sandbox network refuses PHP 8.4 PPA + nextcloud downloads, no stack

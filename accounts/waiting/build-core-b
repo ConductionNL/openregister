@@ -1,1 +1,1 @@
-2026-12-17T02:07:05Z ag-7 Notes merged (#3515). Tables #3517 @6e3dcd7d and Deck #3520 @28cffe98 drafts merged with main, vitest+lint green; remaining is the same-content pixel diffs, which need Tables 2.5/Deck 1.19 tarballs (nextcloud-releases 403 in ag env): needs jc env or laptop render
+2026-12-17T04:20:56Z ag-1 NC35 install: PHP 8.4 (launchpad PPA) and download.nextcloud.com 403 in this sandbox, app tarballs unreachable; pixel pass not runnable here
