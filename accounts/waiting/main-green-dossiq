@@ -1,1 +1,1 @@
-2026-12-17T03:13:26Z waits on main code-quality run after #10025 merge (8db73b74); CI queued
+2026-12-17T03:29:13Z waiting on CI of dossiq#10026 and main run 49964169577; next: remaining Hydra gates (6,7,23,46,51,55,...)
