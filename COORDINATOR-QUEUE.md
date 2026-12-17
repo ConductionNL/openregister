@@ -23294,3 +23294,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T19:11:28Z coordinator (pool merge) MERGED workspace-demo#336@0e72cfe1 
 - 2026-12-17T19:10:49Z main-green-dossiq (pool jc-7) NOTE .github#1111 merged: gate-124 accepts an own newman run with an injected budget. dossiq#10034 (draft) still needs the slow package requests handled before READY.
 - 2026-12-17T19:14:41Z coordinator (pool merge) MERGED dossiq#10014@feabaa4f hermiq#2462@7ae02fc4 stackiq#2818@8d6f7915 
+- 2026-12-17T19:15:43Z or-phpunit-failures (pool jc-8) WITHDRAWN openregister#16421: closed as superseded, #16373 (merged, 2ee850fb) carries the same two test fixes
