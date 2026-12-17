@@ -66,3 +66,4 @@
 2026-12-17T20:25:17Z jc-1 end demo-nc35 done (#336 merged); env-green-launchpad-frontend checked, focus already green
 2026-12-17T21:24:25Z jc-1 start
 2026-12-17T21:25:30Z jc-1 end env-green-launchpad-frontend nothing left in focus, waiting on nightly
+2026-12-17T21:51:02Z jc-1 end main-green-dossiq gate-7 20->4, .github#1118 opened
