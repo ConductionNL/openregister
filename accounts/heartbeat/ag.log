@@ -1488,3 +1488,4 @@
 2026-12-17T07:56:59Z ag-6 start
 2026-12-17T07:57:49Z ag-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (learniq#3477 CI queued)
 2026-12-17T07:58:20Z ag-6 end main-green-keepiq parked (gate-122 sig + coverage floor, not quick fixes)
+2026-12-17T08:12:02Z ag-6 end cov-pw-learniq stack verified, no new spec
