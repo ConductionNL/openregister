@@ -33,6 +33,7 @@ import sys
 
 ROUTES_PHP = r'''spl_autoload_register(function($c){$p="OCA\\OpenRegister\\";if(strncmp($c,$p,strlen($p))===0){$f="lib/".str_replace("\\","/",substr($c,strlen($p))).".php";if(is_file($f)){require $f;}}});
 if(is_file("vendor/autoload.php")){require "vendor/autoload.php";}
+spl_autoload_register(function($c){if(strncmp($c,"OCP\\",4)===0){$f="vendor/nextcloud/ocp/".str_replace("\\","/",$c).".php";if(is_file($f)){require $f;}}});
 $r=require "appinfo/routes.php";
 $named=preg_grep('/#\[\s*\\\\?(?:[A-Za-z0-9_]+\\\\)*(?:FrontpageRoute|ApiRoute|Route)\s*\(/',array_map("file_get_contents",glob("lib/Controller/*Controller.php")?:[]));
 if(class_exists("OCP\\AppFramework\\Http\\Attribute\\Route")){$r=OCA\OpenRegister\Middleware\Support\AttributeRoutes::prepend($r);}
