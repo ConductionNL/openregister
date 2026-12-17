@@ -1,1 +1,1 @@
-2026-12-17T13:01:42Z jc-4 portaliq#4671 (non-draft): gate-123 floor restored (javascript unit_interfacing >2 16.2% -> 15.38%, 11 private helpers take one options object, specs green); local gate run: only gate-26 (RecordConversationsView visual baseline, needs stack) still red
+2026-12-17T13:47:12Z ag-8 portaliq#4671 +2 commits: BooleanArgumentFlag x2 cleared (SiteShell, PortalIntakeController), phpmd 74->72
