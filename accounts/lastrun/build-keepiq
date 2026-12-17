@@ -1,1 +1,1 @@
-2026-12-17T09:34:41Z ag-1 keepiq: re-checked 15 open changes; remaining tasks are external review, portaliq's lane, a test-instance log scan or render checks; nothing buildable
+2026-12-17T10:59:23Z jc-6 re-checked 15 open changes; remaining are cross-repo (stackiq client, portal), Playwright or draft #2282; nothing buildable without them

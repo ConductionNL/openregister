@@ -1600,3 +1600,7 @@
 2026-12-17T10:52:15Z ag-8 end merge-b nothing conflicting
 2026-12-17T10:56:43Z ag-6 start
 2026-12-17T11:09:30Z ag-3 end cov-pw-openregister-3 +3 scenarios on feature/test-coverage (42c483977)
+2026-12-17T11:00:12Z ag-6 end red-pr-b fixed 1, closed 0, withdrawn 0
+2026-12-17T11:03:22Z ag-7 start
+2026-12-17T11:04:35Z ag-7 end coordinator decisions+note
+2026-12-17T11:07:42Z ag-7 end merge-a 2 conflicts resolved (OR#16373, OR#16394)
