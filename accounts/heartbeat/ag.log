@@ -1465,3 +1465,5 @@
 2026-12-17T07:29:30Z ag-2 start
 2026-12-17T07:29:41Z ag-2 end env-core-apps-conformance done (thematiq#3512 merged)
 2026-12-17T07:29:34Z ag-7 end build-core-b Tables#3517 no change, TlRow chip decided per map, seed blocked
+2026-12-17T07:30:27Z ag-2 end red-pr-b fixed 0 (holds stale, CI queued)
+2026-12-17T07:30:44Z ag-2 idle: remaining free lanes need a PHP 8.4 stack and are held by open PRs (main-green-decidiq #3069/#3072); env-core-apps-conformance done, red-pr-b holds stale
