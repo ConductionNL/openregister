@@ -370,3 +370,4 @@ github-rebuild-attributes	10	app-lanes/prompts/github-rebuild.md	LANE=github-reb
 github-rebuild-mockregister	10	app-lanes/prompts/github-rebuild.md	LANE=github-rebuild-mockregister PART=mockregister	opus
 github-rebuild-deploy	10	app-lanes/prompts/github-rebuild.md	LANE=github-rebuild-deploy PART=deploy	opus
 floor-none	3	app-lanes/prompts/floor-none.md	LANE=floor-none	opus
+compdiff-not-allowed-1217	5	app-lanes/prompts/compdiff-not-allowed-1217.md	LANE=compdiff-not-allowed-1217	any
