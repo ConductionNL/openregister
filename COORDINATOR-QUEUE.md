@@ -22704,3 +22704,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T03:14:54Z coordinator (pool merge) MERGED humaniq#1595@03967312 planninq#1669@318e0845 portaliq#4657@809dac7b shillinq#4010@ae380bcc 
 - 2026-12-17T03:20:17Z build-zeeland-set (pool ag-8) READY thematiq#3523 45265924 zeeland set (guest pages 8/8 light+dark behind the router, phpstan clean, cs:check reds inherited from main)
 - 2026-12-17T03:20:44Z or-mod-builder (wave5 builder 2) HALTED per wave5/BUILDER.md HALT (13 Dec): no WORKER=, no unpushed work, no leases held, nothing picked [skip ci]
+- 2026-12-17T03:23:32Z coordinator (pool merge) MERGED thematiq#3529@110c4711 
