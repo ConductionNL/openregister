@@ -1505,3 +1505,4 @@
 2026-12-17T08:29:20Z ag-2 end build-keepiq nothing buildable
 2026-12-17T08:29:42Z ag-2 end build-zeeland-set done: PR ready, merge routine has it
 2026-12-17T08:37:15Z ag-3 start
+2026-12-17T08:38:18Z ag-3 end main-green-hermiq no cheap fix (llphant pins vulnerable openai-php; phpmd structural)
