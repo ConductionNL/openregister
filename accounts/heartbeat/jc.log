@@ -775,3 +775,4 @@
 2026-12-17T08:08:07Z jc-7 end LOGIN-HEXWAVE DONE, workspace-demo#337 pin opened
 2026-12-17T08:14:25Z jc-8 start
 2026-12-17T08:20:38Z jc-7 end merge-a fixed integriq#4879 own reds
+2026-12-17T08:23:03Z jc-7 end or-phpunit-failures triage only, scope noted
