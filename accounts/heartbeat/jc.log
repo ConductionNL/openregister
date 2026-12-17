@@ -893,8 +893,15 @@
 2026-12-17T17:06:37Z jc-5 stackiq#2817 draft: new gate-122/floor red from helper classes
 2026-12-17T17:31:38Z jc-2 start
 2026-12-17T17:31:58Z jc-8 end or-phpunit-failures openregister#16421 opened (ready), waits on merges
+2026-12-17T17:55:40Z jc-2 end main-green-portaliq portaliq#4671 +3 commits, phpmd lib 41->25
 2026-12-17T17:33:27Z jc-8 end merge-c merged 0, VERIFIED thematiq#3546
 2026-12-17T17:34:10Z jc-8 end merge-b merged 0, no conflicts
 2026-12-17T17:34:45Z jc-8 end merge-a merged 0
 2026-12-17T17:35:31Z jc-8 end build-keepiq nothing new (main 60ba072, test merges only)
 2026-12-17T17:37:59Z jc-8 end main-green-filinq filinq#2923 +4 phpmd StaticAccess fixed
+2026-12-17T17:42:46Z jc-8 end main-green-learniq triage only (map in ci-baseline/learniq.md)
+2026-12-17T17:45:18Z jc-4 start
+2026-12-17T17:45:34Z jc-8 end main-green-learniq learniq#3480 StaticAccess 5->3
+2026-12-17T17:46:19Z jc-8 run end: red-pr-b (nothing held), or-phpunit-failures openregister#16421 (ready, last 2 shard-2 reds), merge-c/b/a (0, VERIFIED thematiq#3546), build-keepiq (nothing new), main-green-filinq filinq#2923 +RecipientSplit, main-green-learniq learniq#3480 StaticAccess 5->3; lost issue-link-convention race to jc-4; rest waiting or just run
+2026-12-17T17:47:38Z jc-4 end issue-link-convention hydra#839 + .github#1107 opened, rollout pending
+2026-12-17T17:47:58Z jc-4 run end: issue-link-convention (hydra#839, .github#1107); rest waiting, leased (red-pr-b ag-1), not due (red-pr-c) or coverage lanes whose last runs found no remaining work

@@ -1814,6 +1814,7 @@
 2026-12-17T17:25:59Z ag-8 end main-green-learniq main run 50098970129 red only on phpmd (101 design-level violations) + Hydra Gates (16/18/23/101/122, refactor-sized); fixed 1 phpmd (BooleanArgumentFlag) in draft learniq#3480, 100 left
 2026-12-17T17:21:55Z ag-1 start
 2026-12-17T17:05:30Z ag-2 end cov-pw-planninq uncovered 135->132 (5 scenarios merged into feature/test-coverage)
+2026-12-17T17:46:25Z ag-1 end red-pr-a fixed 2, closed 0, withdrawn 0
 2026-12-17T17:27:00Z ag-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos in merge-holds 17:15Z)
 2026-12-17T17:27:37Z ag-8 end ovf-n1 closed openregister#180 (docs links fixed on main by #14094, all three 200 with real titles); no other batch item fit (rest of OPENREGISTER-FIXES list needs a stack)
 2026-12-17T17:28:24Z ag-2 start
@@ -1829,3 +1830,11 @@
 2026-12-17T17:37:02Z ag-3 start
 2026-12-17T17:38:10Z ag-3 end main-green-learniq no cheap fix left (100 phpmd refactor-sized)
 2026-12-17T17:57:05Z ag-3 end cov-pw-shillinq-2 1 scenario shillinq#4020 merged to feature/test-coverage
+2026-12-17T17:42:49Z ag-4 start
+2026-12-17T17:49:34Z ag-5 start
+2026-12-17T17:46:44Z ag-1 start red-pr-b
+2026-12-17T17:49:28Z ag-1 end red-pr-b fixed 2, closed 0, withdrawn 0
+2026-12-17T17:51:31Z ag-5 end or-n1 nothing free
+2026-12-17T17:52:02Z ag-5 end cov-pw-filinq released unworked (backend-blocked); run ended, account week 96% at last reading
+2026-12-17T17:56:19Z ag-6 start
+2026-12-17T17:56:53Z ag-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos)
