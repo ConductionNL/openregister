@@ -1,1 +1,1 @@
-2026-12-16T21:58:42Z jc-6 main-green-learniq waiting on #3474 merge; phpmd 240 findings need a design decision
+2026-12-17T00:46:55Z ag-8 learniq#3475: gate 53 4->0 (schema slugs, BPV hour weeks removalsReplacedBy); 55/18/107 need decisions, 7/23/phpmd open

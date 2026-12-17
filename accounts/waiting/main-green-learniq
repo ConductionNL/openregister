@@ -1,1 +1,1 @@
-2026-12-16T21:58:42Z main-green learniq: main run 49888333448 red on eslint (fixed by open learniq#3474), phpmd 240 findings (coupling/static access/complexity, needs refactor or threshold decision, not a quick fix), PHPUnit and Hydra Gates not yet read; decidiq main run 49906972938 still queued
+2026-12-17T00:46:55Z learniq#3475 (gate 53 fixes) CI queued; waits on CI + merge; gates 55/18/107 wait on a decision (QUESTION in queue)
