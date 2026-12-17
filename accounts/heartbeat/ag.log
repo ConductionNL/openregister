@@ -1814,6 +1814,7 @@
 2026-12-17T17:25:59Z ag-8 end main-green-learniq main run 50098970129 red only on phpmd (101 design-level violations) + Hydra Gates (16/18/23/101/122, refactor-sized); fixed 1 phpmd (BooleanArgumentFlag) in draft learniq#3480, 100 left
 2026-12-17T17:21:55Z ag-1 start
 2026-12-17T17:05:30Z ag-2 end cov-pw-planninq uncovered 135->132 (5 scenarios merged into feature/test-coverage)
+2026-12-17T17:46:25Z ag-1 end red-pr-a fixed 2, closed 0, withdrawn 0
 2026-12-17T17:27:00Z ag-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos in merge-holds 17:15Z)
 2026-12-17T17:27:37Z ag-8 end ovf-n1 closed openregister#180 (docs links fixed on main by #14094, all three 200 with real titles); no other batch item fit (rest of OPENREGISTER-FIXES list needs a stack)
 2026-12-17T17:28:24Z ag-2 start
@@ -1824,3 +1825,13 @@
 2026-12-17T17:29:15Z ag-2 end integriq-n1 still blocked
 2026-12-17T17:29:30Z ag-2 idle: free 10-band lanes were just worked by jc-7/ag-8/jc-5 (main-green filinq/learniq/portaliq, refactor-sized remainder), integriq-n1 and or-n1 blocked, build-keepiq unchanged; account week 96%
 2026-12-17T17:32:28Z ag-8 end main-green-shillinq (2nd pass) tried a VatChecks helper split: trades TooManyMethods for TooManyPublicMethods + StaticAccess, reverted; nothing more pushed
+2026-12-17T17:34:08Z ag-8 end tables-proto-base proto/base 9f65deda: merged feat/3206/2-tag-column-ui (3 conflicts resolved, info.xml dev.6); 3207/search-index tried, 20 hunks, aborted with a resolve plan in BASE.md; STATUS still in progress
+2026-12-17T17:36:07Z ag-8 end tables-proto-base proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress
+2026-12-17T17:37:02Z ag-3 start
+2026-12-17T17:38:10Z ag-3 end main-green-learniq no cheap fix left (100 phpmd refactor-sized)
+2026-12-17T17:42:49Z ag-4 start
+2026-12-17T17:49:34Z ag-5 start
+2026-12-17T17:46:44Z ag-1 start red-pr-b
+2026-12-17T17:49:28Z ag-1 end red-pr-b fixed 2, closed 0, withdrawn 0
+2026-12-17T17:51:31Z ag-5 end or-n1 nothing free
+2026-12-17T17:52:02Z ag-5 end cov-pw-filinq released unworked (backend-blocked); run ended, account week 96% at last reading

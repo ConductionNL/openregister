@@ -1,1 +1,1 @@
-2026-12-17T17:25:59Z ag-8 main run 50098970129 red only on phpmd (101 design-level violations) + Hydra Gates (16/18/23/101/122, refactor-sized); fixed 1 phpmd (BooleanArgumentFlag) in draft learniq#3480, 100 left
+2026-12-17T17:45:34Z jc-8 learniq#3480 +2 commits: phpmd StaticAccess 5 -> 3 (draft, ag-8's)

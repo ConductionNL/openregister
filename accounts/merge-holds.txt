@@ -1,3 +1,7 @@
-# PRs the pool merge held at 2026-12-17T17:15:04Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-17T17:45:46Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 hermiq#2449 new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
-openregister#16376 new red: PHPUnit (PHP 8.3, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, mysql, shard 3 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 3 of 4) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 3 of 4);
+openregister#16366 new red: PHP Quality (phpmd) PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16417 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+openregister#16418 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+portaliq#4671 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+thematiq#3551 not mergeable (CONFLICTING)

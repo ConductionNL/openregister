@@ -1,1 +1,1 @@
-2026-12-17T17:29:15Z ag-7 proto/base 8e89114c unchanged in 2nd pass; feat/3350/1 resolve plan refined in BASE.md (RowService delete needs a hand rebuild)
+2026-12-17T17:36:07Z ag-8 proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress
