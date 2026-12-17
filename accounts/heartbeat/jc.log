@@ -867,3 +867,11 @@
 2026-12-17T14:46:27Z jc-4 end main-green-learniq no new fix, PR 3479 CI pending; other 10-band lanes (pipelinq, portaliq) worked by jc-7/jc-1 minutes ago; cov lanes not started this run
 2026-12-17T14:53:45Z jc-8 end env-green-launchpad-frontend launchpad#4475 opened non-draft
 2026-12-17T14:54:17Z jc-8 idle after 41 min: remaining free lanes re-checked within the last 30 min with nothing new (build-keepiq, main-green-versioniq/opencatalogi waiting on .github#1071, red-pr-b not due)
+2026-12-17T14:59:29Z jc-6 start
+2026-12-17T15:06:06Z jc-7 start
+2026-12-17T15:14:08Z jc-8 start
+2026-12-17T15:15:59Z jc-8 end main-green-integriq only gate-122/floor red, waits on .github#1071
+2026-12-17T15:23:06Z jc-7 end merge-a merged 7 hermiq dependabot, fixed #16373, updated #16366 #16417 #16418
+2026-12-17T15:24:25Z jc-7 end main-green-larpinq unchanged, waits on .github#1071
+2026-12-17T15:31:00Z jc-7 end main-green-stackiq stackiq#2816 phpmd 38->36
+2026-12-17T15:34:06Z jc-8 end main-green-portaliq portaliq#4671 phpmd 70->49

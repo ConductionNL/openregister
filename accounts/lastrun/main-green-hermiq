@@ -1,1 +1,1 @@
-2026-12-17T14:39:59Z ag-7 hermiq#2449 phpmd 45->43 (SkillMergeService, ReportSimilarityService)
+2026-12-17T15:26:28Z ag-7 hermiq#2449 phpmd 43->40 (EvalScoring, MailRead, Analytics) + risky RunProviderRecord metadata; full unit 7771 OK

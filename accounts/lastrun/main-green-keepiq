@@ -1,1 +1,1 @@
-2026-12-17T12:38:46Z jc-3 waiting on .github#1071 + coverage floor
+2026-12-17T15:01:33Z jc-6 keepiq main cad9c5c: PHPUnit x3 + Hydra Gates red on the maintainability floor / delta base (.github#1071 still open), Quality Report only aggregates; nothing app-specific fixable, open PRs 2301-2304 are others'

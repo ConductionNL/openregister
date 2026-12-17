@@ -1,1 +1,1 @@
-2026-12-17T14:38:20Z ag-3 integriq-n1: re-read main 99b9cd3: batches 1-3 items (#2634,#2106,#2107,#1004,#2110,#960,#967) already fixed in code, UserController items (#2851/2852/2849) still absent from main; nothing buildable
+2026-12-17T15:28:04Z ag-2 integriq-n1: nothing buildable, batch 1 waits on port/beta-user-api; others fixed in d27f586

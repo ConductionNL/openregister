@@ -1,1 +1,1 @@
-2026-12-17T14:53:45Z jc-8 launchpad#4475 (shard 4 Mijn werk expectation, verified locally 17/17 + mutation); Doorlooptijd passes on today's mains; local shard 4/8 run reached 186/371 (local-only failures: ffmpeg-1013 missing, sqlite analytics), left: shard 8 perf, Newman budget
+2026-12-17T15:14:18Z ag-7 launchpad#4476 shard-7 job cap 45->60 (MERGE PLEASE); next: read the next main Code Quality run's E2E legs
