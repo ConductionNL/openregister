@@ -1504,3 +1504,4 @@
 2026-12-17T08:28:47Z ag-2 end integriq-n1 nothing buildable, batch 11 issues all closed
 2026-12-17T08:29:20Z ag-2 end build-keepiq nothing buildable
 2026-12-17T08:29:42Z ag-2 end build-zeeland-set done: PR ready, merge routine has it
+2026-12-17T08:44:27Z ag-2 end main-green-pipelinq phpmd 3 more cleared, PR 5329 still draft
