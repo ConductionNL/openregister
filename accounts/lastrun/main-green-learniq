@@ -1,1 +1,1 @@
-2026-12-17T05:58:50Z jc-6 checked, nothing pushed (still refactor-sized)
+2026-12-17T09:25:25Z ag-7 learniq#3479 (non-draft, b3569f64): phpmd 240 -> 217, 0 new; next: 125 StaticAccess on own helpers (SchemaWrite::fromEvent x9 listeners -> injected factory), Coupling 52, class complexity 19
