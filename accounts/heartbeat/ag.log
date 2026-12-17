@@ -1542,3 +1542,4 @@
 2026-12-17T09:31:34Z ag-7 end main-green-pipelinq pipelinq#5329 phpmd -2
 2026-12-17T09:32:35Z ag-7 end main-green-stackiq no change (structural phpmd + coverage floor)
 2026-12-17T09:33:32Z ag-7 end bench-remeasure run 50021654133 dispatched
+2026-12-17T09:33:59Z ag-1 end ci-report-apps 4 PRs open (vue#3605 or#16418 integriq#4882 oc#3785)
