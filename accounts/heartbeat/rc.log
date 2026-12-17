@@ -76,3 +76,5 @@
 2026-12-17T23:31:05Z rc-7 end main-green-pipelinq #5329 phpmd clean + gate-16, READY
 2026-12-17T23:33:39Z rc-7 end compdiff-not-allowed-1217 no proof: demo images private on ghcr, needs ./demo build officeeu
 2026-12-17T23:34:17Z rc-2 start
+2026-12-17T23:33:55Z rc-7 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T23:33:55Z rc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
