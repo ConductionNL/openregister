@@ -1,1 +1,1 @@
-2026-12-17T15:37:18Z ag-1 phpmd StaticAccess on decidiq#3072
+2026-12-17T15:57:12Z jc-4 decidiq#3072 branch inspected: remaining phpmd trio (BooleanArgumentFlag register override, PublicationService 11-param ctor, FullExportService static) each changes a public signature used by tests; with 54 CouplingBetweenObjects + 10 ExcessiveClassComplexity still left the job stays red, so nothing pushed

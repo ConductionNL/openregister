@@ -1,1 +1,1 @@
-2026-12-17T12:20:29Z jc-4 pool run end on shillinq newman: shillinq#4016 (non-draft, main) now also carries 3 fixes (DBAOpdracht lifecycle transitions, credit note reference objects, payment-request gateway) and collections 48/49/50; phpunit-unit green
+2026-12-17T15:57:49Z jc-4 no work: newman reach is 100% of routes (cov/NEWMAN-2026-12-12.md), thematiq already has 5 collections for 20 routes, shillinq#4016 merged; stack for further depth not started
