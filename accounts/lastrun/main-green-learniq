@@ -1,1 +1,1 @@
-2026-12-17T17:45:34Z jc-8 learniq#3480 +2 commits: phpmd StaticAccess 5 -> 3 (draft, ag-8's)
+2026-12-17T18:57:54Z jc-2 learniq#3480 +3 commits (pushed): phpmd StaticAccess 3->0 (withLeave/participants instance methods, GradeScaleRuleReader), ReviewToday split + HandInTally, AbsentToday split + AbsenceFinder; findings 98->95 (left: CBO x52, class complexity x~17, a few cyclomatic); unit 9168 ok; PR still draft
