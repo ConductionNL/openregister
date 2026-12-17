@@ -873,3 +873,4 @@
 2026-12-17T15:15:59Z jc-8 end main-green-integriq only gate-122/floor red, waits on .github#1071
 2026-12-17T15:23:06Z jc-7 end merge-a merged 7 hermiq dependabot, fixed #16373, updated #16366 #16417 #16418
 2026-12-17T15:24:25Z jc-7 end main-green-larpinq unchanged, waits on .github#1071
+2026-12-17T15:31:00Z jc-7 end main-green-stackiq stackiq#2816 phpmd 38->36
