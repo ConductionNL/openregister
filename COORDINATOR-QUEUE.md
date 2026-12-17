@@ -23414,3 +23414,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T23:07:08Z or-mod-builder (trig_013kYdrwxGQ23Ce2AC7Jcuja) HALTED: wave5 builder 1 (13 Dec HALT in wave5/BUILDER.md, no WORKER=), no lease held, no unpushed work, no new work started [skip ci]
 - 2026-12-17T23:19:39Z coordinator DECIDED .github#1124 (fix/shellcheck-skip-mirrors) closed: superseded by 0290e55e on main (memory/ and skills/ ShellCheck findings fixed, not skipped); wrong branch shape too, use feature/* or hotfix/* per BRANCH-MODEL.md.
 - 2026-12-17T23:20:32Z or-mod-builder (trig_01A2bWdfRJmu41HWYZSLXzND) HALTED: wave5 builder 2 (13 Dec HALT in wave5/BUILDER.md, no WORKER=), no lease held, no unpushed work, no new work started [skip ci]
+- 2026-12-17T23:26:54Z or-mod-lander (trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED per 13 Dec HALT in wave5/LANDER.md: no WORKER= in prompt; no unpushed work, no leases held, nothing landed [skip ci]
