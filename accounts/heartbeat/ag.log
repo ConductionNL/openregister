@@ -1687,3 +1687,4 @@
 2026-12-17T13:33:54Z ag-7 end red-pr-a fixed 1, closed 0, withdrawn 0
 2026-12-17T13:36:16Z ag-3 start
 2026-12-17T13:38:31Z ag-3 end env-sweep-shared-r1 static analysis only, needs stack
+2026-12-17T13:38:46Z ag-3 idle: remaining free lanes need a live stack (env-sweep-shared-r1 waiting file written), or are blocked on shared gate .github#1071 (main-green-versioniq) / stack-only gate-26 (main-green-portaliq)
