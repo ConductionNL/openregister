@@ -756,3 +756,4 @@
 2026-12-17T07:13:31Z jc-8 start
 2026-12-17T07:14:36Z jc-8 end coordinator release window done (no requests), accounts unchanged
 2026-12-17T07:04:18Z jc-2 end cov-pw-shillinq-3 shillinq#4014 and #4015 merged into feature/test-coverage, 6 scenarios
+2026-12-17T07:18:43Z jc-8 end merge-b format fixes launchpad#4456 stackiq#2811, nothing conflicting
