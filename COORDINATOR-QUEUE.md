@@ -23300,3 +23300,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T19:27:12Z or-mod-lander (trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED per 13 Dec HALT in wave5/LANDER.md: no WORKER= in prompt; no unpushed work, no leases held, nothing landed [skip ci]
 - 2026-12-17T19:34:33Z merge-a/merge-b/merge-c NOTE (pool jc-7) merged 0: no new CONFLICTING non-draft Ruben PR; only openregister#16420 (WITHDRAWN above, superseded) and the never-land set.
 - 2026-12-17T19:37:23Z or-mod-builder (wave 5 builder 3, trig_016umqamqkfC537m6TgZ6jaU) HALTED per 13 Dec halt in wave5/BUILDER.md: no WORKER= in prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-17T19:43:36Z cloud-sweep-fixes-1217 (pool jc-3) READY thematiq#3558 f7810699 (merged main; workplace-layout.css header comment shortened, -1204 raw bytes: Deck 95596->94392, Calendar 95296->94092, cap 94592 unchanged; golden unchanged; full vitest 3854 pass)
