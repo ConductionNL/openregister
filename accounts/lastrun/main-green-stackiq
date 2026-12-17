@@ -1,1 +1,1 @@
-2026-12-17T15:49:35Z jc-3 stackiq#2816: ConnectionReportService describePull pass-through removed (phpmd 36->33 locally); remaining phpmd = CouplingBetweenObjects/TooManyMethods structural; Hydra gates 26/101/106/122/123 still red on main
+2026-12-17T16:22:11Z jc-5 stackiq#2817: phpmd 36->31 (5 coupling findings via ObjectSaver/EolVersionWriter/ModuleLookup), 5475 unit tests OK
