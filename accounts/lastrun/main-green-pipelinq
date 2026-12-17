@@ -1,1 +1,1 @@
-2026-12-16T20:18:15Z jc-8 opened pipelinq#5328: @uses for 23 risky tests that failed the PHPUnit stable35 leg
+2026-12-17T00:16:52Z ag-7 analysed #5328 risky tests (trait not used by covered classes); needs a pcov run, waiting

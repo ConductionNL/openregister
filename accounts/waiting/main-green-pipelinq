@@ -1,2 +1,2 @@
-2026-12-16T20:18:15Z pipelinq#5328 (risky-test @uses, PHPUnit stable35 leg) plus #5315 #5319-#5323 #5326 await CI and merge; remaining main reds: phpmd (~90 violations over baseline: coupling/complexity/static access), Hydra Gates, Newman [budget], E2E
-2026-12-16T17:46:36Z main code-quality runs all cancelled since 08:41Z (last readable 49755846941 on d7fa4ba1); six lane PRs open (#5315 #5319-#5323 #5326), wait for their CI and a completed main run
+2026-12-17T00:33:46Z pipelinq#5328 MERGED (risky 23->2). PHPUnit on main still red on 2 risky tests (TaskAssignedListenerTest, BackfillLeadCloseDatesTest) attributed to trait Service\Support\CastingSerialisedToArray despite @uses; needs investigation under the CI (NC) bootstrap
+2026-12-17T00:16:52Z pipelinq#5328 PHPUnit risky x2 (CastingSerialisedToArray attribution, needs pcov under NC bootstrap); phpmd/gates main's

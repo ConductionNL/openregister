@@ -1,1 +1,1 @@
-2026-12-16T19:10:19Z jc-4 settings: NC35 selectors retargeted on thematiq#3519 (axe clean 16 runs); still needs design-system buildmap correction, pixel diffs, check:strict + lint; then Contacts/Tasks/Mail
+2026-12-17T00:31:47Z Tasks app tarball unreachable from ag env (nextcloud/tasks and nextcloud-releases refused by proxy/scope, 403); needs a worker env that can fetch it

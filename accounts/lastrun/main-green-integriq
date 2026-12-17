@@ -1,1 +1,1 @@
-2026-12-16T20:24:46Z jc-8 opened integriq#4877 (phpmd 72->68); 68 phpmd left, Flow static-helper refactor needed
+2026-12-17T00:27:15Z ag-8 integriq#4879 +8 commits: phpmd 68->58 (Scim flags/static, listener statics, 3 NPath/length splits), 2745 tests OK; left: Flow static helpers ~40

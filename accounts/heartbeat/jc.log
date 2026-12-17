@@ -532,3 +532,63 @@
 2026-12-16T21:05:23Z jc-7 start
 2026-12-16T21:12:36Z jc-8 start
 2026-12-16T21:13:07Z jc-7 end merge-c VERIFIED thematiq#3521, READY learniq#3474
+2026-12-16T21:18:29Z jc-8 end merge-b main merged into 4 launchpad PRs, portaliq#4646 rerun, keepiq mobile-e2e decision asked
+2026-12-16T21:23:03Z jc-1 start
+2026-12-16T21:23:48Z jc-1 end php84-decidiq php84-decidiq#3065 and launchpad#4440 merged, both lanes done; other php84 PRs open and current
+2026-12-16T21:28:12Z jc-7 end main-green-buildiq READY buildiq#2481
+2026-12-16T21:28:14Z jc-8 end main-green-buildiq buildiq#2482 vite 8.3.8 READY
+2026-12-16T21:29:28Z jc-8 end main-green-stackiq no PR; gate-106 decision asked, baseline notes
+2026-12-16T21:30:46Z jc-7 end php84-hermiq hermiq#2441 no-new-red passes
+2026-12-16T21:30:19Z jc-8 end main-green-larpinq #1366 waits on Docker Hub
+2026-12-16T21:32:01Z jc-7 end php84-keepiq #2287 mobile-e2e reds inherited
+2026-12-16T21:32:38Z jc-7 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-16T21:41:36Z jc-8 end main-green-integriq integriq#4878 READY
+2026-12-16T21:42:18Z jc-8 end merge-a nothing conflicting
+2026-12-16T21:42:44Z jc-8 end main-green-dossiq waits on queued main run; run ends
+2026-12-16T21:53:49Z jc-5 start
+2026-12-16T21:54:25Z jc-5 end main-green-launchpad,build-core-b nothing safe to start; fleet blocked on CI queue
+2026-12-16T21:57:44Z jc-6 start
+2026-12-16T21:58:42Z jc-6 end main-green-learniq no PR: eslint covered by #3474, phpmd 240 findings too large for a quick fix; fleet blocked on CI queue
+2026-12-16T22:05:18Z jc-7 start
+2026-12-16T22:17:21Z jc-7 end merge-a no conflicts; refreshed openregister#16376
+2026-12-16T22:12:10Z jc-8 start
+2026-12-16T22:12:58Z jc-8 end or-n1 nothing free
+2026-12-16T22:14:13Z jc-8 end port-stale-or-prs finished (3 ports, #16366 with merge routine)
+2026-12-16T22:24:47Z jc-7 end motion-engine thematiq#3524 layoutBudget fixed (login-only sheet), PHPUnit pending
+2026-12-16T22:22:25Z jc-8 end build-zeeland-set thematiq#3523 logos shipped, palette/login CSS left
+2026-12-16T22:23:21Z jc-1 start
+2026-12-16T22:23:46Z jc-1 end ovf-n1 nothing free
+2026-12-16T22:23:57Z jc-1 end integriq-n1 nothing free; pool saturated, idle
+2026-12-16T22:36:49Z jc-3 start
+2026-12-16T22:37:44Z jc-3 end env-sweep-shared-r1 waiting on pin PR merges, no stack
+2026-12-16T22:39:00Z jc-3 end run: env-sweep-shared-r1 waiting on pin merges; main-green-thematiq queue-bound; env stack installed (nc35 ok, playwright install fails), cov lanes not started for lack of time
+2026-12-16T22:43:45Z jc-4 start
+2026-12-16T22:51:01Z jc-4 end env-green-launchpad-frontend frontend green on main, nothing to fix
+2026-12-16T22:51:27Z jc-4 end env-green-thematiq-phpunit main run pending, nothing to fix
+2026-12-16T22:54:05Z jc-5 start
+2026-12-16T22:55:22Z jc-5 end red-pr-a fixed 1, closed 1, withdrawn 0
+2026-12-16T22:57:51Z jc-6 start
+2026-12-16T23:05:23Z jc-7 start
+2026-12-16T23:18:28Z jc-7 end LOGIN-HEXWAVE #4448 hexWave on in conduction template/seed; Image run 49930011794; waiting
+2026-12-16T23:13:06Z jc-8 start
+2026-12-16T23:28:30Z jc-8 end thematiq-css-consolidation thematiq#3511 draft cf95f8e: rendered on NC35 with notifications; shared caret beat conduction-new's bell (fixed via :where); phone overflow -7/-8px and bell caret off-anchor pre-existing, listed in PR
+2026-12-16T23:22:59Z jc-1 start
+2026-12-16T23:25:07Z jc-1 end ci-thematiq PR thematiq#3527
+2026-12-16T23:26:25Z jc-1 end red-pr-b fixed 2, closed 0, withdrawn 0
+2026-12-16T23:27:33Z jc-1 end red-pr-c fixed 2, closed 0, withdrawn 0
+2026-12-16T23:34:35Z jc-7 end merge-b 5 dependabot merged, 2 VERIFIED, 2 reruns
+2026-12-16T23:30:18Z jc-2 start
+2026-12-16T23:51:34Z jc-2 end cov-pw-openregister-3 2 scenarios covered (register-i18n), 1 source fix, PRs 16384+16385 merged into feature/test-coverage
+2026-12-16T23:39:50Z jc-7 end merge-c 9 dependabot merged
+2026-12-16T23:37:21Z jc-3 start
+2026-12-17T00:15:16Z jc-3 end build-core-c contacts#3514 updated, tasks#3528 opened (drafts)
+2026-12-16T23:41:51Z jc-7 note LOGIN-HEXWAVE proof run green, emblem fix 8a1c4fe on launchpad#4448
+2026-12-16T23:42:32Z jc-7 end php84-keepiq waiting on keepiq#2292
+2026-12-17T00:05:03Z jc-7 start
+2026-12-17T00:11:46Z jc-8 start
+2026-12-17T00:13:01Z jc-8 end integriq-d1 done (lists exhausted)
+2026-12-17T00:15:40Z jc-8 end pr-watch: launchpad#4441, hermiq#2443, openregister#16380 and all 20 draft-no-ci PRs merged; dossiq#10023 closed (already on main)
+2026-12-17T00:22:28Z jc-7 end merge-b merged 5 verified dependabot bumps
+2026-12-17T00:23:09Z jc-1 start
+2026-12-17T00:24:04Z jc-1 end main-green-openregister no stack (ENV-INSTALL apt errors); open fix PRs await CI
+2026-12-17T00:27:38Z jc-7 end merge-c 2 coverage merges, decidiq#3069 CodeQL fix

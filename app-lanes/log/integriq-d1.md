@@ -101,3 +101,5 @@
 - 2026-12-15T21:49:07Z integriq#4863 MERGED (pool cb-7).
 - 2026-12-16T08:39:49Z integriq-d1 (pool ag-8) checked: .github#1058 still open (passwork 2.1c), INTEGRIQ-FIXES/RUBEN-DECISIONS/TASK-TRIAGE unchanged since jc-3 06:37Z; nothing free. No PR.
 - 2026-12-16T15:37:10Z integriq-d1 (pool ag-3) checked: no port/* branches left, .github#1058 merged; INTEGRIQ-FIXES batch 1 (#2634 PageWindow, #2109 requireAction, #2849 disabled-user skip) and #2106 sanitizer already fixed on development, 27 of 31 spot-checked items closed or carry fix commits; open without fix: #2107 #2728 #2434 (not started). No PR.
+- 2026-12-16T22:35:52Z integriq-d1 (pool ag-3) checked: #2107 #2728 #2434 all fixed on main (#4774, gzip cap); no PR. Lease released.
+- 2026-12-17T00:13:01Z integriq-d1 (pool jc-8) DONE: decisions #2844/#2847/#2848/#2141/#2105 verified on main a585d1a; lane closed.

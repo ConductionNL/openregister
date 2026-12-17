@@ -1,1 +1,1 @@
-2026-12-16T20:15:57Z ag-5 draft thematiq#3524 stripe fill; needs login-only sheet (layoutBudget)
+2026-12-17T00:21:51Z ag-1 motion-engine thematiq#3524: merged main into the branch, vitest 316 files/3715 tests green, eslint clean; still draft: NC35 login verification + composer check:strict need an NC tree (php 8.3, NC download hosts blocked here)

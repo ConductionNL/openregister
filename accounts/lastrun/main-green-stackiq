@@ -1,1 +1,1 @@
-2026-12-16T19:24:54Z jc-1 no new work: waits on main run after merges of #2797-2799
+2026-12-16T23:44:23Z jc-4 no PR: main run 49918441436 still red on phpmd + Hydra gates 106/122/123 etc (refactor-sized or decision), same as jc-8; nothing new to fix

@@ -1,1 +1,1 @@
-2026-12-16T19:23:26Z jc-7 checked INTEGRIQ-FIXES batches 2-3 against integriq main: #2106 (HtmlSanitizer entity decode), #2107 (S/MIME CA verify), #2110 (testBinding egress) already fixed in code; #967/#960 closed; the open issues are rjzondervan's (not ours to close). List looks stale; nothing to build
+2026-12-17T00:37:50Z jc-3 integriq-n1 unchanged, waiting

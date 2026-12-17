@@ -1,1 +1,1 @@
-2026-12-16T19:11:22Z dossiq#10012 queued READY (full CI on the pilot); .github#1082 PR-opening step waits on the pilot merging green
+2026-12-16T23:28:11Z .github#1089 READY (sync PR-opening step); next: per-app bootstrap + code-quality.yml test repoints

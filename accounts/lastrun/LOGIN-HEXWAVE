@@ -1,1 +1,1 @@
-2026-12-16T21:03:00Z ag-7 checked: #3518 + #4448 conflict-free, CI queued/running; waiting on merges for workspace-demo pin
+2026-12-16T23:41:51Z jc-7 Image run 49930011794 green (login grid OK; start page emblem broken -> fixed launchpad#4448 8a1c4fe); re-check run 49934023205

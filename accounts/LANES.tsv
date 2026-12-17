@@ -135,26 +135,26 @@ merge-b	1	app-lanes/prompts/merge-d1.md	LANE=merge-b EVERY=20 REPOS=dossiq,pipel
 merge-c	1	app-lanes/prompts/merge-d1.md	LANE=merge-c EVERY=20 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq,workspace-demo,design-system	opus
 env-thematiq-notifications	20	app-lanes/prompts/env-thematiq-notifications.md	LANE=env-thematiq-notifications	any
 WSP3	10	app-lanes/prompts/WSP3.md	LANE=WSP3	opus
-build-openregister	20	app-lanes/prompts/build-lane.md	LANE=build-openregister REPO=openregister	any
-build-dossiq	20	app-lanes/prompts/build-lane.md	LANE=build-dossiq REPO=dossiq	any
-build-pipelinq	20	app-lanes/prompts/build-lane.md	LANE=build-pipelinq REPO=pipelinq	any
-build-shillinq	20	app-lanes/prompts/build-lane.md	LANE=build-shillinq REPO=shillinq	any
-build-integriq	20	app-lanes/prompts/build-lane.md	LANE=build-integriq REPO=integriq	any
-build-learniq	20	app-lanes/prompts/build-lane.md	LANE=build-learniq REPO=learniq	any
-build-portaliq	20	app-lanes/prompts/build-lane.md	LANE=build-portaliq REPO=portaliq	any
-build-humaniq	20	app-lanes/prompts/build-lane.md	LANE=build-humaniq REPO=humaniq	any
-build-thematiq	20	app-lanes/prompts/build-lane.md	LANE=build-thematiq REPO=thematiq	any
-build-filinq	20	app-lanes/prompts/build-lane.md	LANE=build-filinq REPO=filinq	any
-build-decidiq	20	app-lanes/prompts/build-lane.md	LANE=build-decidiq REPO=decidiq	any
-build-keepiq	20	app-lanes/prompts/build-lane.md	LANE=build-keepiq REPO=keepiq	any
-build-opencatalogi	20	app-lanes/prompts/build-lane.md	LANE=build-opencatalogi REPO=opencatalogi	any
-build-buildiq	20	app-lanes/prompts/build-lane.md	LANE=build-buildiq REPO=buildiq	any
-build-hermiq	20	app-lanes/prompts/build-lane.md	LANE=build-hermiq REPO=hermiq	any
-build-stackiq	20	app-lanes/prompts/build-lane.md	LANE=build-stackiq REPO=stackiq	any
-build-launchpad	20	app-lanes/prompts/build-lane.md	LANE=build-launchpad REPO=launchpad	any
-build-larpinq	20	app-lanes/prompts/build-lane.md	LANE=build-larpinq REPO=larpinq	any
-build-planninq	20	app-lanes/prompts/build-lane.md	LANE=build-planninq REPO=planninq	any
-build-versioniq	20	app-lanes/prompts/build-lane.md	LANE=build-versioniq REPO=versioniq	any
+build-openregister	10	app-lanes/prompts/build-lane.md	LANE=build-openregister REPO=openregister	any
+build-dossiq	10	app-lanes/prompts/build-lane.md	LANE=build-dossiq REPO=dossiq	any
+build-pipelinq	10	app-lanes/prompts/build-lane.md	LANE=build-pipelinq REPO=pipelinq	any
+build-shillinq	10	app-lanes/prompts/build-lane.md	LANE=build-shillinq REPO=shillinq	any
+build-integriq	10	app-lanes/prompts/build-lane.md	LANE=build-integriq REPO=integriq	any
+build-learniq	10	app-lanes/prompts/build-lane.md	LANE=build-learniq REPO=learniq	any
+build-portaliq	10	app-lanes/prompts/build-lane.md	LANE=build-portaliq REPO=portaliq	any
+build-humaniq	10	app-lanes/prompts/build-lane.md	LANE=build-humaniq REPO=humaniq	any
+build-thematiq	10	app-lanes/prompts/build-lane.md	LANE=build-thematiq REPO=thematiq	any
+build-filinq	10	app-lanes/prompts/build-lane.md	LANE=build-filinq REPO=filinq	any
+build-decidiq	10	app-lanes/prompts/build-lane.md	LANE=build-decidiq REPO=decidiq	any
+build-keepiq	10	app-lanes/prompts/build-lane.md	LANE=build-keepiq REPO=keepiq	any
+build-opencatalogi	10	app-lanes/prompts/build-lane.md	LANE=build-opencatalogi REPO=opencatalogi	any
+build-buildiq	10	app-lanes/prompts/build-lane.md	LANE=build-buildiq REPO=buildiq	any
+build-hermiq	10	app-lanes/prompts/build-lane.md	LANE=build-hermiq REPO=hermiq	any
+build-stackiq	10	app-lanes/prompts/build-lane.md	LANE=build-stackiq REPO=stackiq	any
+build-launchpad	10	app-lanes/prompts/build-lane.md	LANE=build-launchpad REPO=launchpad	any
+build-larpinq	10	app-lanes/prompts/build-lane.md	LANE=build-larpinq REPO=larpinq	any
+build-planninq	10	app-lanes/prompts/build-lane.md	LANE=build-planninq REPO=planninq	any
+build-versioniq	10	app-lanes/prompts/build-lane.md	LANE=build-versioniq REPO=versioniq	any
 or-phpunit-memory	10	app-lanes/prompts/or-phpunit-memory.md	LANE=or-phpunit-memory	opus
 WSP4	10	app-lanes/prompts/WSP4.md	LANE=WSP4	opus
 modularity-cycle-core-processes	25	app-lanes/prompts/modularity-cycle-core-processes.md	LANE=modularity-cycle-core-processes (one PR, base main)
@@ -185,27 +185,27 @@ estimator-fit	25	app-lanes/prompts/estimator-fit.md	LANE=estimator-fit	opus
 new-unit-bounds	25	app-lanes/prompts/new-unit-bounds.md	LANE=new-unit-bounds	opus
 routes-attribute-routing	25	app-lanes/prompts/routes-attribute-routing.md	LANE=routes-attribute-routing	opus
 thin-kernel-interfaces	25	app-lanes/prompts/thin-kernel-interfaces.md	LANE=thin-kernel-interfaces	opus
-main-green-integriq	6	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
+main-green-integriq	10	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
 main-green-thematiq	2	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
-main-green-portaliq	6	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
+main-green-portaliq	10	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
 ci-consolidate	8	app-lanes/prompts/ci-consolidate.md	LANE=ci-consolidate	opus
-main-green-openregister	6	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
-main-green-dossiq	6	app-lanes/prompts/main-green.md	LANE=main-green-dossiq REPO=dossiq	any
-main-green-pipelinq	6	app-lanes/prompts/main-green.md	LANE=main-green-pipelinq REPO=pipelinq	any
-main-green-shillinq	6	app-lanes/prompts/main-green.md	LANE=main-green-shillinq REPO=shillinq	any
-main-green-learniq	6	app-lanes/prompts/main-green.md	LANE=main-green-learniq REPO=learniq	any
-main-green-humaniq	6	app-lanes/prompts/main-green.md	LANE=main-green-humaniq REPO=humaniq	any
-main-green-filinq	6	app-lanes/prompts/main-green.md	LANE=main-green-filinq REPO=filinq	any
-main-green-decidiq	6	app-lanes/prompts/main-green.md	LANE=main-green-decidiq REPO=decidiq	any
-main-green-keepiq	6	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
-main-green-opencatalogi	6	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
-main-green-buildiq	6	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
-main-green-hermiq	6	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
-main-green-stackiq	6	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
+main-green-openregister	10	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
+main-green-dossiq	10	app-lanes/prompts/main-green.md	LANE=main-green-dossiq REPO=dossiq	any
+main-green-pipelinq	10	app-lanes/prompts/main-green.md	LANE=main-green-pipelinq REPO=pipelinq	any
+main-green-shillinq	10	app-lanes/prompts/main-green.md	LANE=main-green-shillinq REPO=shillinq	any
+main-green-learniq	10	app-lanes/prompts/main-green.md	LANE=main-green-learniq REPO=learniq	any
+main-green-humaniq	10	app-lanes/prompts/main-green.md	LANE=main-green-humaniq REPO=humaniq	any
+main-green-filinq	10	app-lanes/prompts/main-green.md	LANE=main-green-filinq REPO=filinq	any
+main-green-decidiq	10	app-lanes/prompts/main-green.md	LANE=main-green-decidiq REPO=decidiq	any
+main-green-keepiq	10	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
+main-green-opencatalogi	10	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
+main-green-buildiq	10	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
+main-green-hermiq	10	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
+main-green-stackiq	10	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
 main-green-launchpad	2	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
-main-green-larpinq	6	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
-main-green-planninq	6	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
-main-green-versioniq	6	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
+main-green-larpinq	10	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
+main-green-planninq	10	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
+main-green-versioniq	10	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
 ci-common-composer	4	app-lanes/prompts/ci-common-composer.md	LANE=ci-common-composer	opus
 ci-common-hydra-gates	4	app-lanes/prompts/ci-common-hydra-gates.md	LANE=ci-common-hydra-gates	opus
 ci-common-additional-apps	4	app-lanes/prompts/ci-common-additional-apps.md	LANE=ci-common-additional-apps	opus
@@ -323,3 +323,4 @@ perf-ncvue-dashboard-cond	30	app-lanes/prompts/perf-ncvue-dashboard-cond.md	LANE
 or-dep-rules-green-1216	10	app-lanes/prompts/or-dep-rules-green-1216.md	LANE=or-dep-rules-green-1216	opus
 build-zeeland-set	10	app-lanes/prompts/build-zeeland-set.md	LANE=build-zeeland-set	any
 motion-engine	10	app-lanes/prompts/motion-engine.md	LANE=motion-engine	any
+ci-thematiq	2	app-lanes/prompts/ci-thematiq.md	LANE=ci-thematiq	any
