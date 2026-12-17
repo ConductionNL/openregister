@@ -1,1 +1,1 @@
-2026-12-17T17:38:10Z ag-3 checked phpmd list: no cheap fix, left as is
+2026-12-17T17:45:34Z jc-8 learniq#3480 +2 commits: phpmd StaticAccess 5 -> 3 (draft, ag-8's)
