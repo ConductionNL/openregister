@@ -6,3 +6,7 @@
 - Owed: pixel diffs vs boards with the workspace-demo officeeu seed; the per-set app menu defaults (menu.pinned, menu.externalApps, menu.topBarTitles) have NO per-set mechanism in thematiq today (AppMenuPolicy reads admin settings only) - needs code (set block 'menu_defaults' read where the admin value is empty) or a QUESTION; pinned external app renders no pin (map); sign-in CSS (navy band 300px, 48px fields/button, dark card) and Files not started. Sandbox login ground stays NC blue because theming is not synced there (use the seed).
 - Per WORKER 'one PR per repo per run': sign-in and Files go on the same branch/PR in the next run unless #3565 merged.
 - Note: header_style dark (css/header-dark.css) is the existing shared dark workplace bar; the map asks for workplace + set colours, which #3565 follows.
+
+## 2026-12-17T22:46:22Z rc-8 (second pass)
+- thematiq#3565 d98863b: login fields, eye and submit 48px via --thematiq-login-field-height / --thematiq-login-button-height (shared workplace-login.css, fallbacks 44/46). axe 0 whole login light+dark. PR body updated.
+- Menu defaults: AppMenuSettings::effective() layers DEFAULTS < admin menu.* < user; there is no set layer. Wrote a QUESTION (set 'menu' block between DEFAULTS and the admin's keys, or the seed sets them). Next pass: sign-in band/wordmark/dark card/error, Files, pixel diffs with the seed.
