@@ -909,4 +909,5 @@
 2026-12-17T18:10:15Z jc-7 end coordinator pool-merge refused-merge reason logging
 2026-12-17T18:11:26Z jc-7 end merge-c VERIFIED decidiq#3072, no conflicts
 2026-12-17T18:12:08Z jc-7 end merge-a merge-b no conflicts
+2026-12-17T18:12:54Z jc-8 start
 2026-12-17T18:12:44Z jc-7 end main-green-opencatalogi nothing in code (gate-122 only)
