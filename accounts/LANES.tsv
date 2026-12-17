@@ -365,3 +365,7 @@ gate53-cn-templates	10	app-lanes/prompts/gate53-cn-templates.md	LANE=gate53-cn-t
 docs-portaliq-front	10	app-lanes/prompts/docs-portaliq-front.md	LANE=docs-portaliq-front	any
 issue-link-convention	5	app-lanes/prompts/issue-link-convention.md	LANE=issue-link-convention	any
 cloud-sweep-fixes-1217	1	app-lanes/prompts/cloud-sweep-fixes-1217.md	LANE=cloud-sweep-fixes-1217	any
+github-rebuild-l10n	10	app-lanes/prompts/github-rebuild.md	LANE=github-rebuild-l10n PART=l10n	opus
+github-rebuild-attributes	10	app-lanes/prompts/github-rebuild.md	LANE=github-rebuild-attributes PART=attributes	opus
+github-rebuild-mockregister	10	app-lanes/prompts/github-rebuild.md	LANE=github-rebuild-mockregister PART=mockregister	opus
+github-rebuild-deploy	10	app-lanes/prompts/github-rebuild.md	LANE=github-rebuild-deploy PART=deploy	opus
