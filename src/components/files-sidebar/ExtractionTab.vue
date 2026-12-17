@@ -284,7 +284,8 @@ export default {
 		 */
 		async fetchExtractionStatus() {
 			const failure = await fetchFileTab(this, {
-				endpoint: '/apps/openregister/api/v1/files/{fileId}/extraction-status',
+				endpoint:
+					'/apps/openregister/api/v1/files/{fileId}/extraction-status',
 				keep: (data) => {
 					this.status = data
 				},
