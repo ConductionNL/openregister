@@ -60,7 +60,7 @@ final class NonAggregatedFacetKey {
 		if (empty($facetConfig['title']) === false) {
 			$key = preg_replace('/([a-z])([A-Z])/', '$1_$2', $facetConfig['title']);
 			$key = strtolower(str_replace(' ', '_', $key));
-			$key = preg_replace('/[^a-z0-9_]/', '', $key);
+			$key = (string) preg_replace('/[^a-z0-9_]/', '', $key);
 			return $key;
 		}
 

@@ -103,8 +103,12 @@ class FlowCodeTestController extends Controller {
 		$items   = $this->sampleItems();
 		$config  = $this->config();
 		$refusal = $this->inputRefusal(items: $items, config: $config);
-		if ($refusal !== null || $items === null) {
+		if ($refusal !== null) {
 			return $refusal;
+		}
+
+		if ($items === null) {
+			return new JSONResponse(['error' => 'items must be a list.'], Http::STATUS_BAD_REQUEST);
 		}
 
 		return $this->run(config: $config, items: $items);

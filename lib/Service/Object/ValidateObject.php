@@ -1692,7 +1692,7 @@ class ValidateObject implements ValidateObjectInterface {
 			return '';
 		}
 
-		return $schema->getSlug();
+		return (string) $schema->getSlug();
 	}//end slugOf()
 
 	/**
