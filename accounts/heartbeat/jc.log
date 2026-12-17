@@ -905,3 +905,4 @@
 2026-12-17T17:46:19Z jc-8 run end: red-pr-b (nothing held), or-phpunit-failures openregister#16421 (ready, last 2 shard-2 reds), merge-c/b/a (0, VERIFIED thematiq#3546), build-keepiq (nothing new), main-green-filinq filinq#2923 +RecipientSplit, main-green-learniq learniq#3480 StaticAccess 5->3; lost issue-link-convention race to jc-4; rest waiting or just run
 2026-12-17T17:47:38Z jc-4 end issue-link-convention hydra#839 + .github#1107 opened, rollout pending
 2026-12-17T17:47:58Z jc-4 run end: issue-link-convention (hydra#839, .github#1107); rest waiting, leased (red-pr-b ag-1), not due (red-pr-c) or coverage lanes whose last runs found no remaining work
+2026-12-17T18:07:00Z jc-7 start
