@@ -1,1 +1,1 @@
-2026-12-16T23:41:51Z workspace-demo Image run 49934023205 (emblem fix, launchpad 8a1c4fe) and launchpad#4448 merge; then the workspace-demo pin
+2026-12-17T01:43:43Z launchpad#4448 c33ce4ac CI running; reds so far Hydra Gates (inherited per 22:51Z) and Security (composer) = fleet guzzle advisory GHSA-jxpx-53gf-mvvw (lane deps-guzzle-1217); then pool merge + workspace-demo pin
