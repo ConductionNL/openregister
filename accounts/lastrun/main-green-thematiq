@@ -1,1 +1,1 @@
-2026-12-17T20:05:46Z jc-4 thematiq#3561 (draft): setupWizard.js steps split, overall 4.69->4.73 vs floor 5.11; next: themeLines, shownSets, welcome, houseStyle, loginGridEditor.js, PHP units (DarkPaletteService, TokenSetLayers, FilesDetailsSlotService); push onto feature/fix-main-green-thematiq-2026121720
+2026-12-17T20:31:38Z jc-7 READY thematiq#3563 (container image cache write ignore-error); floor work stays on jc-4's #3561
