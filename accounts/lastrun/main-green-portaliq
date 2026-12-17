@@ -1,1 +1,1 @@
-2026-12-17T22:42:59Z rc-7 #4677 +gate-46/26/7 fixes (441b7ee7); floor real drift (unit_complexity 4.50->3.28), next: split vue McCabe>25 units
+2026-12-17T22:45:11Z rc-7 #4677 441b7ee7 (gate-46/26/7); floor next: blockNotes.js noteIn/noteForRecord/countsOf CCN 30-31, App.vue:293 lizard unit CCN 80
