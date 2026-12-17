@@ -1365,3 +1365,4 @@
 2026-12-17T04:47:46Z ag-5 start
 2026-12-17T04:48:14Z ag-5 end main-green-thematiq no PR, main runs queued
 2026-12-17T04:49:06Z ag-5 end cov-lane-none ENV-INSTALL: PHP stays 8.3.6 (apt/launchpad + download.nextcloud.com blocked 403), so no 8.4 stack; no coverage lane run; 10-band lanes exhausted, main-green-thematiq runs queued
+2026-12-17T04:52:28Z ag-4 end build-core-c sandbox recipe + first diffs recorded, waiting on design call
