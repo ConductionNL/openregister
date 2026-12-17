@@ -36,13 +36,14 @@ jobs:
     name: Conflict markers and PHP syntax
     runs-on: ubuntu-latest
     steps:
-      # FULL HISTORY, deliberately. The migration/version check below compares
-      # this branch against the merge base with `development`, and a depth-1
-      # checkout has no merge base to find — it would report "no verdict" on
-      # every run, which is the silent skip the check exists to remove.
+      # SHALLOW, with history fetched only when it is needed. The migration
+      # check below needs a merge base with the PR's base branch, so it
+      # deepens (blob-less, commits and trees only) when a migration file
+      # changed; every other run, the common one, clones two commits.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 2
+          filter: blob:none
 
       # Conflict markers, anywhere in the tree we author. A marker means a merge
       # was committed half-finished; every downstream signal from that commit is
@@ -99,7 +100,14 @@ jobs:
         run: |
           set -euo pipefail
           BASE="${{ github.event.pull_request.base.ref || 'main' }}"
-          git fetch --no-tags --prune origin "$BASE"
+          git fetch --no-tags --prune --depth=1 --filter=blob:none origin "$BASE"
+          # HEAD is the PR merge commit, so this diff is the PR's own changes.
+          if git diff --quiet FETCH_HEAD HEAD -- lib/Migration; then
+            echo "No migration file changed; nothing to check."
+            exit 0
+          fi
+          git fetch --no-tags --prune --unshallow --filter=blob:none origin
+          git fetch --no-tags --prune --filter=blob:none origin "$BASE"
           MIGRATION_VERSION_BASE_REF="origin/$BASE" php scripts/check-migration-version-bump.php
 
       # Every PHP file parses. A conflict marker is caught above, but so is any
