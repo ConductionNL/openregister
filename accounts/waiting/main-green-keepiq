@@ -1,1 +1,1 @@
-2026-12-17T07:58:20Z ag-6 main run 49974102042 red only on gate-122 sig-maintainability (396 units, refactor-scale) and PHPUnit coverage 94.83% vs committed floor 99.36%; neither fixable as a quick edit (no floor weakening); new run 49996897437 queued since 07:01Z
+2026-12-17T10:19:12Z jc-7 re-checked run 49996897437: Hydra Gates + PHPUnit coverage 94.83% (29418/31023) vs floor 99.36%, ~1400 lines of untested files = coverage-lane work; gate-122 push base = .github#1071
