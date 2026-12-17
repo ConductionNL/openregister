@@ -762,3 +762,4 @@
 2026-12-17T07:26:07Z jc-1 end red-pr-c fixed 1, closed 0, withdrawn 0
 2026-12-17T07:26:25Z jc-8 end merge-a none conflicting
 2026-12-17T07:38:24Z jc-3 start
+2026-12-17T07:39:06Z jc-3 end main-green-hermiq nothing cheap, remaining reds need decisions or structural refactors
