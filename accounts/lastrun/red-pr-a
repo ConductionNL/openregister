@@ -1,1 +1,1 @@
-2026-12-17T02:27:14Z ag-2 red-pr-a nothing to fix: integriq#4880 red is main's guzzle advisory, integriq#4879 already carries 8.8.1
+2026-12-17T02:58:09Z jc-6 red-pr-a nothing to fix: integriq#4880 reds (phpmd, Hydra Gates, Security composer) are main's inherited guzzle advisory; no holds for other lane repos

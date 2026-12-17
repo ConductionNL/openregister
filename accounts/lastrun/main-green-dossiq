@@ -1,1 +1,1 @@
-2026-12-17T02:49:55Z jc-8 dossiq#10025 5386bb96: PHPUnit 15 + psalm OOM fixed; left: Hydra gates
+2026-12-17T03:05:00Z jc-4 dossiq#10025 993d4c97: psalm/phpstan/phpmd/debt-ratchet verified clean locally (merged with jc-8's 5386bb96); left: Hydra gates, PHPUnit CI result

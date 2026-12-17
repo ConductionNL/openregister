@@ -1,1 +1,1 @@
-2026-12-17T02:26:13Z jc-7 thematiq#3523 45265924 main merged, own vitest reds fixed, goldens re-recorded; core-apps behind a real server still open
+2026-12-17T02:57:42Z jc-1 core-apps 8 pass / 2 guest-404 sandbox fails; still draft
