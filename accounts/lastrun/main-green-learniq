@@ -1,1 +1,1 @@
-2026-12-17T09:48:45Z jc-3 learniq#3479 (2bd65918): phpmd 217 -> 208, SchemaWrite::fromEvent x9 -> SchemaWriteReader; next: Coupling 52, StaticAccess on PupilList/ActivityRecords/PupilPage/FlowSubject, class complexity 19
+2026-12-17T10:32:45Z jc-1 learniq#3479 pushed: ConferenceSlotBookingStamp::roundRefusal bool flag -> string booker (BooleanArgumentFlag 3->2, tests OK); left: 2 public flags with many callers, StaticAccess 105, Coupling 52, class splits
