@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\ObjectFileReader;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
@@ -330,15 +331,17 @@ final class ServiceRegistrar {
 	 */
 	private static function buildFolderManagementHandler(ContainerInterface $container): FolderManagementHandler {
 			return new FolderManagementHandler(
-				rootFolder: $container->get('OCP\Files\IRootFolder'),
-				objectEntityMapper: $container->get(MagicMapperInterface::class),
-				registerMapper: $container->get(RegisterMapperInterface::class),
-				userSession: $container->get('OCP\IUserSession'),
-				groupManager: $container->get('OCP\IGroupManager'),
-				logger: $container->get('Psr\Log\LoggerInterface'),
-				eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-				mountCache: $container->get('OCP\Files\Config\IUserMountCache'),
-				folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class),
+				services: new FolderManagementHandlerServices(
+					rootFolder: $container->get('OCP\Files\IRootFolder'),
+					objectEntityMapper: $container->get(MagicMapperInterface::class),
+					registerMapper: $container->get(RegisterMapperInterface::class),
+					userSession: $container->get('OCP\IUserSession'),
+					groupManager: $container->get('OCP\IGroupManager'),
+					logger: $container->get('Psr\Log\LoggerInterface'),
+					eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher'),
+					mountCache: $container->get('OCP\Files\Config\IUserMountCache'),
+					folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class)
+				),
 				fileService: null,
 				// Not FileService itself (that would be the cycle this
 				// factory breaks), only the means to resolve it on first use.

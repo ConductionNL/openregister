@@ -63,6 +63,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
@@ -449,15 +450,17 @@ final class FileServiceFacadeTest extends TestCase {
 		$this->setProperty(
 			name: 'folderManagementHandler',
 			value: new FolderManagementHandler(
-				rootFolder: $this->createMock(IRootFolder::class),
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->createMock(LoggerInterface::class),
-				eventDispatcher: $this->createMock(IEventDispatcher::class),
-				mountCache: $mountCache,
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				services: new FolderManagementHandlerServices(
+					rootFolder: $this->createMock(IRootFolder::class),
+					objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+					registerMapper: $this->createMock(RegisterMapperInterface::class),
+					userSession: $this->createMock(IUserSession::class),
+					groupManager: $this->createMock(IGroupManager::class),
+					logger: $this->createMock(LoggerInterface::class),
+					eventDispatcher: $this->createMock(IEventDispatcher::class),
+					mountCache: $mountCache,
+					folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				)
 			)
 		);
 	}//end useRealFolderHandler()
