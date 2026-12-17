@@ -1,1 +1,1 @@
-2026-12-17T00:16:52Z ag-7 analysed #5328 risky tests (trait not used by covered classes); needs a pcov run, waiting
+2026-12-17T01:58:13Z jc-6 no completed non-cancelled main run (latest 49945127307 queued); draft #5329 phpmd open; risky-test fix needs NC+pcov stack, none in this env

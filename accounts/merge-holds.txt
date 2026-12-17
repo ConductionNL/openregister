@@ -1,4 +1,5 @@
-# PRs the pool merge held at 2026-12-17T01:44:49Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-buildiq#2483 new red: Security (composer);
-humaniq#1594 new red: Security (composer);
+# PRs the pool merge held at 2026-12-17T01:59:48Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 larpinq#1367 new red: Security (composer);
+learniq#3476 new red: Security (composer);
+opencatalogi#3782 new red: Security (composer);
+planninq#1668 new red: Security (composer);
