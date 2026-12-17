@@ -1375,3 +1375,4 @@
 2026-12-17T04:55:04Z ag-6 end live-n1 only stack-build items remain; env has PHP 8.3 only (launchpad/download.nextcloud.com blocked)
 2026-12-17T04:55:04Z ag-6 idle (no lane free without PHP 8.4 stack)
 >>>>>>> b084b0d96164d0450441b27ec2559dd92dbbc294
+2026-12-17T05:03:25Z ag-4 end cov-pw-dossiq-3 dossiq#10028 merged (CM-07d), stack recipe pushed
