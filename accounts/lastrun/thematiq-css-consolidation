@@ -1,1 +1,1 @@
-2026-12-17T07:24:33Z ag-1 #3511 55747c8: main merged clean, full vitest 3765 passed, stylelint clean, token-set-gate not run (no vendor); stays draft, needs core-apps/axe + notification rows
+2026-12-17T08:00:26Z jc-8 #3511 1557f48 core-apps attempt timed out (php -S, 5 sets in one call); next: per-set core-apps main vs branch, axe, notification boards
