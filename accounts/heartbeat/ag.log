@@ -1486,6 +1486,8 @@
 2026-12-17T07:57:06Z ag-5 end main-green-openregister analysis only, no new code (openai-php upstream-blocked, phpstan Contracts type tangle, psalm OOM)
 2026-12-17T07:50:56Z ag-4 end ovf-n1 nothing free (pipelinq quote items already on main)
 2026-12-17T07:56:59Z ag-6 start
+2026-12-17T08:14:49Z ag-3 end red-pr-a fixed 1 (main's 3 stale unit tests, openregister#16417), merged main into #16366/#16382, closed 0, withdrawn 0
+2026-12-17T08:14:49Z ag-3 run-end 3 lanes (main-green-launchpad waiting, main-green-versioniq psalm 61->0 versioniq#1142, red-pr-a openregister#16417)
 2026-12-17T07:57:49Z ag-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (learniq#3477 CI queued)
 2026-12-17T07:58:20Z ag-6 end main-green-keepiq parked (gate-122 sig + coverage floor, not quick fixes)
 2026-12-17T08:12:02Z ag-6 end cov-pw-learniq stack verified, no new spec
