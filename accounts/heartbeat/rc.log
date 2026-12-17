@@ -7,3 +7,4 @@
 2026-12-17T21:34:49Z rc-8 end main-green-shillinq shillinq#4024 4 phpmd fixes, 32 left
 2026-12-17T21:41:16Z rc-3 start
 2026-12-17T21:41:06Z rc-8 end main-green-portaliq portaliq#4677 phpmd 7->4
+2026-12-17T22:08:43Z rc-3 end main-green-shillinq shillinq#4024 VAT check helpers split, unit suite green
