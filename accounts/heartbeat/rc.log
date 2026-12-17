@@ -26,6 +26,7 @@
 2026-12-17T21:55:58Z rc-5 start
 2026-12-17T22:01:32Z rc-6 start
 2026-12-17T22:08:49Z rc-4 end main-green-portaliq phpmd coupling x4 fixed on portaliq#4677, CI queued
+2026-12-17T22:34:03Z rc-4 end main-green-shillinq shillinq#4025 three phpmd splits
 2026-12-17T22:09:46Z rc-7 start
 2026-12-17T22:12:27Z rc-7 end merge-a 0 conflicting
 2026-12-17T22:13:53Z rc-7 end merge-b main merged into portaliq#4573 #4586
@@ -41,3 +42,4 @@
 2026-12-17T22:29:22Z rc-1 end cov-pw-openregister-2 no test added (stack did not fit the remaining time; next: zoeken-filteren)
 2026-12-17T22:31:53Z rc-5 end main-green-learniq phpmd complexity 16->2 classes, pushed to learniq#3480 draft
 2026-12-17T22:33:57Z rc-2 start
+2026-12-17T22:35:03Z rc-2 end conduction-boards-gap-1217 partial: workspace-demo#339 draft (Shell spec, header pins); no Docker for rerun
