@@ -1584,3 +1584,4 @@
 2026-12-17T10:36:24Z ag-3 start
 2026-12-17T10:37:14Z ag-3 end main-green-larpinq only stale-base gate-122 red, waits on .github#1071
 2026-12-17T10:40:15Z ag-8 end build-core-c Tasks #3528 week/phone/dark fixed, ds#1563 READY
+2026-12-17T10:43:27Z ag-7 end or-phpunit-failures waits on OR#16373; run end
