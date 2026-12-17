@@ -1,1 +1,1 @@
-2026-12-17T20:14:09Z jc-7 shillinq#4018 c4220e0: phpstan 6->0 (own new red), phpmd 38->37 (RegisterWrite); next VATReturnController delete into service
+2026-12-17T20:33:35Z jc-7 shillinq#4018 3f57fd2: VATReturn delete into service (coupling + gate-66 site); next: VATReturnController's other container lookups
