@@ -1500,11 +1500,19 @@
 2026-12-17T08:17:08Z ag-8 end merge-c shillinq#4012 format fixed
 2026-12-17T08:21:21Z ag-1 start
 2026-12-17T08:21:48Z ag-1 end build-core-a done (Files merged, Calendar READY)
+2026-12-17T08:41:10Z ag-1 end cov-newman-1 decidiq newman: participation-publication seed fixed (9629df0); 2 urgent reds open, 17 antivirus sandbox
 2026-12-17T08:28:11Z ag-2 start
 2026-12-17T08:28:47Z ag-2 end integriq-n1 nothing buildable, batch 11 issues all closed
 2026-12-17T08:29:20Z ag-2 end build-keepiq nothing buildable
 2026-12-17T08:29:42Z ag-2 end build-zeeland-set done: PR ready, merge routine has it
+2026-12-17T08:44:27Z ag-2 end main-green-pipelinq phpmd 3 more cleared, PR 5329 still draft
 2026-12-17T08:37:15Z ag-3 start
 2026-12-17T08:38:18Z ag-3 end main-green-hermiq no cheap fix (llphant pins vulnerable openai-php; phpmd structural)
 2026-12-17T08:38:39Z ag-3 end main-green-buildiq nothing cheap, waiting
 2026-12-17T08:45:06Z ag-3 end cov-pw-versioniq 3 scenarios, 62.6 -> 63.4%
+2026-12-17T08:39:01Z ag-7 end build-core-c #3514/#3528 44px rows, Tasks list+sidebar to boards
+2026-12-17T08:41:24Z ag-7 end merge-b none conflicting; .github#1094 replaces #1088
+2026-12-17T08:42:51Z ag-4 start
+2026-12-17T08:43:19Z ag-4 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T08:43:44Z ag-7 end merge-c none conflicting
+2026-12-17T08:44:26Z ag-7 end merge-a nothing actionable

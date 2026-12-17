@@ -1,1 +1,1 @@
-2026-12-17T06:21:15Z jc-7 pipelinq#5329 phpmd 89->58 (draft, structural rest); main run on 5c48aee9 queued
+2026-12-17T08:44:27Z ag-2 pipelinq#5329 (draft) @9f9e5d9: bookableMinutes and withClientMunicipality split (phpmd cyclomatic 2 + npath 1 cleared on those files; unit tests Ticket/BookingFigures 86 OK,
