@@ -1,1 +1,1 @@
-2026-12-17T10:51:26Z jc-4 re-read INTEGRIQ-FIXES batches; batches 1-5 all wait on or-mod port/* branches (not mergeable from here); nothing buildable
+2026-12-17T12:29:10Z ag-2 integriq-n1: re-read on main 13cc93f: #2634 (PageWindow) and #2106 (HtmlSanitizer decode) already fixed in code but issues still open; #2851/2852/2849 target UserController which is not on main (still or-mod port branch); other batches unchanged; nothing buildable
