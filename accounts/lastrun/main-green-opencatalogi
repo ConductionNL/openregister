@@ -1,1 +1,1 @@
-2026-12-16T22:19:10Z ag-8 opencatalogi#3781 (vite audit critical + gate-58 networkidle); gate-122 + maintainability floor left (refactoring)
+2026-12-17T00:48:10Z ag-5 main main is red only on gate-122 sig-maintainability (19 units over the ratchet); needs a refactoring pass with the gate runner, no code this run
