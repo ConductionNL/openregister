@@ -28,5 +28,9 @@ sha=$(gh api repos/$R/commits/$base --jq .sha)
 mainfails=$( { for rid in $rids; do gh api --paginate "repos/$R/actions/runs/$rid/jobs?per_page=100" --jq '.jobs[]|select(.conclusion=="failure")|.name' 2>/dev/null; done; runs $sha | awk -F'\t' '$3=="failure"{print $1}'; } | norm | sed '/^$/d')
 echo "$mainfails" > $cache.$$ && mv $cache.$$ $cache; fi
 new=$(comm -23 <(echo "$fails") <(echo "$mainfails") | sed '/^$/d')
+# Reds the coordinator DECIDED are inherited for one PR (a workflow main never runs): bin/inherited-reds.txt,
+# lines "<owner/repo>#<pr><TAB><check name>" (ag-7, 17 Dec; keepiq#2287 mobile-e2e, DECIDED 16 Dec 22:02Z).
+inh=$(awk -F'\t' -v k="$R#$n" '$1==k{print $2}' "$(dirname "$0")/inherited-reds.txt" 2>/dev/null | norm | sed '/^$/d')
+[ -n "$inh" ] && new=$(comm -23 <(echo "$new" | sort -u) <(echo "$inh") | sed '/^$/d')
 [ -z "$new" ] && exit 0
 echo "new red: $(echo $new | tr '\n' ';')"; exit 1
