@@ -1464,3 +1464,4 @@
 2026-12-17T07:28:29Z ag-7 start
 2026-12-17T07:29:30Z ag-2 start
 2026-12-17T07:29:41Z ag-2 end env-core-apps-conformance done (thematiq#3512 merged)
+2026-12-17T07:29:34Z ag-7 end build-core-b Tables#3517 no change, TlRow chip decided per map, seed blocked
