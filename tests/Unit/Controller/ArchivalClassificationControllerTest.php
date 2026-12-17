@@ -24,14 +24,15 @@ use OCA\OpenRegister\Controller\ArchivalClassificationController;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Service\Archival\RecordCategoryStores;
 use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Service\RecordUpdate;
@@ -103,18 +104,18 @@ class ArchivalClassificationControllerTest extends TestCase {
 	private AuditTrailMapperInterface $audit;
 
 	/**
-	 * Loads the record.
-	 *
-	 * @var ObjectReaderFindInterface&MockObject
-	 */
-	private ObjectReaderFindInterface $objects;
-
-	/**
 	 * Stores the record.
 	 *
-	 * @var ObjectWriterInterface&MockObject
+	 * @var MagicMapperInterface&MockObject
 	 */
-	private ObjectWriterInterface $writes;
+	private MagicMapperInterface $objects;
+
+	/**
+	 * Loads the record.
+	 *
+	 * @var ObjectReaderInterface&MockObject
+	 */
+	private ObjectReaderInterface $reader;
 
 	/**
 	 * Set up a record whose schema archives and lets a record set its category through `cat`.
@@ -133,9 +134,9 @@ class ArchivalClassificationControllerTest extends TestCase {
 
 		$this->retention = $this->createMock(originalClassName: RecordRetentionStampsInterface::class);
 		$this->audit     = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
-		$this->objects   = $this->createMock(originalClassName: ObjectReaderFindInterface::class);
-		$this->objects->method('find')->willReturn($this->object);
-		$this->writes    = $this->createMock(originalClassName: ObjectWriterInterface::class);
+		$this->objects   = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$this->reader    = $this->createMock(originalClassName: ObjectReaderInterface::class);
+		$this->reader->method('find')->willReturn($this->object);
 	}//end setUp()
 
 	/**
@@ -165,8 +166,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 		return new ArchivalClassificationController(
 			request: $request,
 			categories: new RecordCategoryWrite(
-				objectMapper: $this->objects,
-				objectWriter: $this->writes,
+				objects: new RecordCategoryStores(reader: $this->reader, store: $this->objects),
 				schemaMapper: $schemas,
 				retention: $this->retention,
 				auditMapper: $this->audit,
@@ -193,7 +193,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 				return $update->object;
 			}
 		);
-		$this->writes->expects($this->once())->method('update');
+		$this->objects->expects($this->once())->method('update');
 		$this->audit->expects($this->once())->method('recordObjectEvent')->willReturnCallback(
 			function (ObjectAuditEvent $event): AuditTrail {
 				$this->assertSame(expected: 'archival.classification_set', actual: $event->action);
@@ -225,7 +225,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyoneElseIsRefused(): void {
-		$this->objects->expects($this->never())->method('find');
+		$this->reader->expects($this->never())->method('find');
 
 		$this->assertSame(expected: 403, actual: $this->controller(archivist: false)->update(id: 'rec-1')->getStatus());
 	}//end testAnyoneElseIsRefused()
@@ -248,8 +248,8 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRecordIs404(): void {
-		$this->objects = $this->createMock(originalClassName: ObjectReaderFindInterface::class);
-		$this->objects->method('find')->willThrowException(new RuntimeException('none'));
+		$this->reader = $this->createMock(originalClassName: ObjectReaderInterface::class);
+		$this->reader->method('find')->willThrowException(new RuntimeException('none'));
 
 		$this->assertSame(expected: 404, actual: $this->controller()->update(id: 'nope')->getStatus());
 	}//end testAnUnknownRecordIs404()
@@ -273,7 +273,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 */
 	public function testAnUnknownCategoryIs422AndNothingIsStored(): void {
 		$this->retention->method('applyClassification')->willThrowException(new ValidationException(message: 'No selectielijst row for 9.9'));
-		$this->writes->expects($this->never())->method('update');
+		$this->objects->expects($this->never())->method('update');
 		$this->audit->expects($this->never())->method('recordObjectEvent');
 
 		$response = $this->controller()->update(id: 'rec-1');
@@ -289,7 +289,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 */
 	public function testANominatedRecordIs409(): void {
 		$this->retention->method('applyClassification')->willThrowException(new ObjectStateWriteException(message: 'Already nominated'));
-		$this->writes->expects($this->never())->method('update');
+		$this->objects->expects($this->never())->method('update');
 
 		$this->assertSame(expected: 409, actual: $this->controller()->update(id: 'rec-1')->getStatus());
 	}//end testANominatedRecordIs409()
@@ -301,7 +301,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 */
 	public function testAStoreFailureIs500(): void {
 		$this->retention->method('applyClassification')->willReturnCallback(fn (RecordUpdate $update) => $update->object);
-		$this->writes->method('update')->willThrowException(new RuntimeException('db down'));
+		$this->objects->method('update')->willThrowException(new RuntimeException('db down'));
 		$this->audit->expects($this->never())->method('recordObjectEvent');
 
 		$this->assertSame(expected: 500, actual: $this->controller()->update(id: 'rec-1')->getStatus());
