@@ -1627,3 +1627,8 @@
 2026-12-17T11:41:25Z ag-8 end tables-proto-base proto/base started, 2 of ~30 merged, 3201-3203 conflict noted
 2026-12-17T11:42:17Z ag-4 start
 2026-12-17T11:43:07Z ag-8 end tables-proto-base 13 merged, conflicts recorded in BASE.md
+2026-12-17T11:49:22Z ag-5 start
+2026-12-17T11:49:51Z ag-5 end demo-nc35 #336 unchanged, waiting
+2026-12-17T11:50:07Z ag-5 end env-green-launchpad-frontend waiting on main Code Quality run
+2026-12-17T11:50:23Z ag-5 end or-n1 nothing free
+2026-12-17T11:50:23Z ag-5 idle: demo-nc35 and launchpad-frontend waiting, or-n1 empty; remaining free lanes recently run
