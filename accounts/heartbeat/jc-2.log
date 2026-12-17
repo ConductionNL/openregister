@@ -42,3 +42,4 @@
 2026-12-17T08:31:20Z jc-2 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-17T08:57:46Z jc-2 end cov-pw-buildiq 4 scenarios on feature/test-coverage (324e119), mutation-checked
 2026-12-17T09:30:51Z jc-2 start
+2026-12-17T09:32:17Z jc-2 end main-green-decidiq guzzle advisory fixed on #3072 (1e851e4), READY queued; psalm needs OR release, phpmd coupling needs ruleset decision
