@@ -1,1 +1,1 @@
-2026-12-17T20:23:03Z jc-8 thematiq#3562 floor DROP (unit_interfacing 4.50->4.48) reproduced; fd67556 (pushed 20:16 by another run) fixes it: no DROP, gate-123 PASS locally; my parallel fix dropped (it broke gate-123 unit_size). Gate-122 diff 41 units remains (strict 15/5/2 ratchet on new split helpers)
+2026-12-17T20:31:58Z jc-2 thematiq#3562 head dc86a80: only red is Hydra Gates floor (component_independence/entanglement none, .github#1116 open, not code); PHPUnit shards running; no new fix from me
