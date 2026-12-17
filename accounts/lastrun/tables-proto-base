@@ -1,1 +1,1 @@
-2026-12-17T17:36:07Z ag-8 proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress
+2026-12-17T23:26:58Z jc-7 proto/base f8116c63 ready: 1858 unit OK, psalm 0, build+lint OK, live check OK; 6 branches left out
