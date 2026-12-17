@@ -4,16 +4,16 @@ Written by lane tables-proto-base. The tables-proto-w* lanes start when this fil
 
 STATUS: in progress (not ready)
 
-Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516). Last push: 2026-12-17T11:43:07Z, ag-8, head 81b835ec2. php -l clean on every PHP file that differs from upstream main. Step 5 checks not run yet.
+Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516). Last push: 2026-12-17T15:43:33Z, jc-8, head 89dff983. php -l clean on every PHP file that differs from upstream main. Step 5 checks not run yet.
 
 ## Upstream PRs (step 3a)
 | What | PR head | Result | Notes |
 |---|---|---|---|
 | #3138 | ca14a0425 | merged 7e71ecb9d | clean |
 | #3200 | 10dcb8b55 | merged 3ab8a98f1 | clean |
-| #3201 | f7de3cc39 | conflict, not merged | ContextService.php, ContextPagesRoundTripTest, ContextServiceTest, MenuServiceTest. #3200 rewrote the application import (importContext($context, $ownerId, $tableIds, $viewIds, $uuids), moved-user import); #3201 still edits the older per-table import (importContext(Table $table, ...)) and adds pageSkipReason(). Resolve: keep #3200's signature, port #3201's page rules (start or grid page, one start page) into it |
-| #3202 | 9c4d405d7 | conflict, not merged | ContextServiceTest.php constructor mocks (#3200 inline TableMapper/ViewMapper vs #3202 tableMapper/viewMapper/permissionsService properties; viewMapper would be declared twice). Same root as #3201 |
-| #3203 | fb6249f49 | conflict, not merged | ContextService.php, same root as #3201 |
+| #3201 | f7de3cc39 | merged 89dff983 (jc-8) | ContextService: only the docblock hunk conflicted; kept pageSkipReason() and #3200's importContext doc (its body already calls importablePages()), added the `use ...\Db\Table` that #3201's findNodeByUuid() needs. ContextController::importScheme: #3415's attribute (type: 'context') with #3201's `$pages` argument and areSchemePages() check. Tests: ContextServiceTest and MenuServiceTest kept both sides' new tests; ContextPagesRoundTripTest took #3201's setup (MenuService with table/view mappers). openapi.json and openapi.ts auto-merged: regenerate in step 5. php -l only, unit tests not run |
+| #3202 | 9c4d405d7 | conflict, not merged | Re-tried on 89dff983 (jc-8): 5 hunks in ContextService, 5 in cypress ImportContextSchemePreview.cy.js, 2 in ContextServiceTest. Real semantic merge, not both-adds: #3202 replaces importScheme's node lookup with resolveSchemeNodes() and keys `$nodeIds` as `['table'|'view'][uuid] => id`, while HEAD keys it `"<type>:<uuid>" => id` and passes it to resolveSchemePages() and the menu import (nodeRelIdsByUuid + addedPagePosition). The preview (previewSchemeNodes/resolveSchemePages vs resolveSchemeNodes 'unresolved') conflicts the same way. Resolve by moving resolveSchemePages()/menu import onto #3202's keyed `$nodeIds`, keep MAX_SCHEME_PAGES and MAX_SCHEME_NODES both |
+| #3203 | fb6249f49 | conflict, not merged | Re-tried on 89dff983 (jc-8): ContextService only, 3 hunks; #3203 hardens the OLD per-table import (owner-type check, atomic insertImportedContext(), node-type check per node). Port those three checks into #3200's importContext/insert path instead of merging its body |
 | #3213-#3216 | | in via #3217 | ancestors of #3217 |
 | #3217 | | merged a8d09663e | package.json: dompurify ^3.5.1 (main) + gridstack ^13.3.0 (PR); package-lock regenerated with npm install --package-lock-only |
 | #3482 | | conflict, not merged | ContextService.php, ContextServiceTest.php (context import area again) |
