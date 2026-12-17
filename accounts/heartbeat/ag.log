@@ -1734,3 +1734,4 @@
 2026-12-17T14:43:49Z ag-4 end build-portaliq blocked, waiting file written
 2026-12-17T14:48:44Z ag-5 start
 2026-12-17T14:49:27Z ag-4 end checker-standards READY @194a386
+2026-12-17T14:52:35Z ag-8 end env-green-thematiq-quality shards 5-7 measured, #3546 updated
