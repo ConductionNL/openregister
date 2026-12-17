@@ -1,1 +1,1 @@
-2026-12-17T11:00:26Z jc-6 portaliq#4669 gate 58 fixed; rest need design/stack/gates package
+2026-12-17T11:56:16Z jc-3 portaliq#4670 fixes gate-101 (portalPageGrid had 0 demo objects, three added; checker, register check and 64 unit tests pass). Other gates left: 7,16,26,40,115,maintainability, phpmd
