@@ -1,1 +1,1 @@
-2026-12-17T11:39:15Z ag-8 re-read main run 50023702365 (9d598652): red only on Hydra Gates: gate-16 (launchpad#4459 covers, passes no-new-red), gates 22/53 (vendored app-manifest schema behind, gate package), gates 122/123 (javascript unit complexity 27.4% vs floor, ~600 units: a multi-run refactor). No new fix this run
+2026-12-17T11:55:25Z jc-5 re-read main: latest run 50045120414 cancelled, last complete 50023702365 same reds as ag-8 (gates 16/22/53 shared, 122/123 JS complexity floor ~600 units, multi-run refactor); no fix fits
