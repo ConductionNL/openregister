@@ -1,2 +1,2 @@
-# PRs the pool merge held at 2026-12-17T15:46:33Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-openregister#16419 new red: Frontend Tests (unit);
+# PRs the pool merge held at 2026-12-17T16:17:52Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+openregister#16376 new red: PHPUnit (PHP 8.3, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 2 of 4);

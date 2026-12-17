@@ -1,1 +1,1 @@
-2026-12-17T15:55:42Z ag-2 main-green-keepiq (2nd pass): keepiq#2306 now 22 commits of unit tests (+ mappers, jobs, controllers, link-share audit, passwork maps); local pcov 98.78% before the last 6 commits; CI queued at 15:55Z. Still red, not touched: Hydra gate-122 sig-maintainability (417 units, refactor). Next: read #2306's PHPUnit coverage line; if still under 99.36, the clover artifact lists the files left
+2026-12-17T16:12:00Z ag-6 waiting on #2306 CI
