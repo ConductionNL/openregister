@@ -716,3 +716,4 @@
 2026-12-17T05:29:23Z jc-2 start
 2026-12-17T05:30:06Z jc-2 end red-pr-c fixed 0, closed 0, withdrawn 0
 2026-12-17T05:31:08Z jc-2 idle: only 50-band lanes free; ENV-INSTALL ran (php 8.4, NC35 ok) but apt sources unreadable (PGP block in a sources file, 'E: The list of sources could not be read'), so nginx/php-fpm missing; no stack lane started
+2026-12-17T05:30:28Z jc-8 end unit-lane-u06-size-service PR 16400 merged
