@@ -1384,3 +1384,4 @@
 2026-12-17T05:12:09Z ag-8 end integriq-n1 3 items found done on main, comments left, rest blocked
 2026-12-17T05:20:18Z ag-8 end unit-lane-u05-frontend PR 16396 merged (2 long units split)
 2026-12-17T05:21:32Z ag-1 start
+2026-12-17T05:22:03Z ag-1 end red-pr-a fixed 0, closed 0, withdrawn 0 (holds are main's reds, awaiting openregister#16373 CI)
