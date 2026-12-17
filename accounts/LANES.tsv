@@ -373,3 +373,4 @@ floor-none	3	app-lanes/prompts/floor-none.md	LANE=floor-none	opus
 compdiff-not-allowed-1217	5	app-lanes/prompts/compdiff-not-allowed-1217.md	LANE=compdiff-not-allowed-1217	any
 build-officeeu-set	0	app-lanes/prompts/build-officeeu-set.md	LANE=build-officeeu-set	any
 conduction-boards-gap-1217	1	app-lanes/prompts/conduction-boards-gap-1217.md	LANE=conduction-boards-gap-1217	any
+promo-format-thematiq	5	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-thematiq	any

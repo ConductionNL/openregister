@@ -1,1 +1,1 @@
-2026-12-17T22:47:58Z jc-8 shillinq#4025 VatBbvLedgerTailChecks + VatChecks TooManyMethods cleared (phpmd 30->27); next RemainingVatChecks, the other Checks classes, CBO
+2026-12-17T23:56:43Z jc-8 shillinq#4026 +6 Standards/Checks splits (phpmd lib 30->19); left: InvoicingExtra/Ledger/NationalExtra/Sustainability/AmlBanking Checks, CbcrFigures, PipelinqContactAdapter, ThreeWayMatchingEngine, PortalContributionProvider, 4 CBO

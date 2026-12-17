@@ -1,1 +1,1 @@
-2026-12-17T21:01:16Z jc-6 draft PRs design-system#1566 workspace-demo#338, no live proof (no Docker)
+2026-12-17T23:33:39Z rc-7 no code change: dockerd starts in this sandbox (run 'dockerd &' as root, the socket is not up by default), but ./demo up officeeu fails: ghcr.io/conductionnl/workspace-demo-officeeu{,-db} pulls are denied (private, :local and :latest); next run: ./demo build officeeu first (long), then measure
