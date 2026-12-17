@@ -1,1 +1,1 @@
-2026-12-17T00:00:00Z jc-6 PR #4446 (draft) verified against main run a0918bee PHPUnit log: its 12 files match all 42 risky tests; pushed skip-guard for StoreServiceLegacyDescriptorTest (OR already ships StoreListing); PR CI is light so unverified
+2026-12-17T00:08:49Z ag-7 waiting: #4446 checks and main run 49934550413 queued, nothing to fix yet
