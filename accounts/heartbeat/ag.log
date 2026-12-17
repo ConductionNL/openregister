@@ -1582,3 +1582,4 @@
 2026-12-17T10:28:16Z ag-2 start
 2026-12-17T10:34:12Z ag-1 closed own duplicate launchpad#4461 in favour of #4460
 2026-12-17T10:36:24Z ag-3 start
+2026-12-17T10:37:14Z ag-3 end main-green-larpinq only stale-base gate-122 red, waits on .github#1071
