@@ -1804,3 +1804,4 @@
 2026-12-17T16:56:03Z ag-6 start
 2026-12-17T16:56:18Z ag-6 end red-pr-c fixed 0 (no holds)
 2026-12-17T16:56:55Z ag-6 end build-portaliq nothing buildable (shillinq plans kind, order page scope); main-green-learniq main run still queued, nothing to fix; stopped for budget (ag week 96%)
+2026-12-17T17:09:08Z ag-5 end cov-newman-1 newman 40 reds -> 3 with APCu in php -S (apc.enable_cli=1); item-create 422 left; no push
