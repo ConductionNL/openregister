@@ -336,3 +336,6 @@ fix-dark-primary-contrast	0	app-lanes/prompts/fix-dark-primary-contrast.md	LANE=
 bench-remeasure	15	app-lanes/prompts/bench-remeasure.md	LANE=bench-remeasure
 bench-publish	15	app-lanes/prompts/bench-publish.md	LANE=bench-publish (waits for FLEET-2026-12-17.md)
 checker-meetlat-sync	15	app-lanes/prompts/checker-meetlat-sync.md	LANE=checker-meetlat-sync
+ci-report-github	2	app-lanes/prompts/ci-report.md	LANE=ci-report-github PART=github	opus
+ci-report-apps	3	app-lanes/prompts/ci-report.md	LANE=ci-report-apps PART=apps	any
+HEXWAVE-FADE	2	app-lanes/prompts/HEXWAVE-FADE.md	LANE=HEXWAVE-FADE	opus
