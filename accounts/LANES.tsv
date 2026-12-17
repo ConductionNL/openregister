@@ -324,3 +324,4 @@ or-dep-rules-green-1216	10	app-lanes/prompts/or-dep-rules-green-1216.md	LANE=or-
 build-zeeland-set	10	app-lanes/prompts/build-zeeland-set.md	LANE=build-zeeland-set	any
 motion-engine	10	app-lanes/prompts/motion-engine.md	LANE=motion-engine	any
 ci-thematiq	2	app-lanes/prompts/ci-thematiq.md	LANE=ci-thematiq	any
+ci-codeql-apps	2	app-lanes/prompts/ci-codeql-apps.md	LANE=ci-codeql-apps	any
