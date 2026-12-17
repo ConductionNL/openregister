@@ -1,1 +1,1 @@
-2026-12-16T19:50:30Z jc-2 cov-newman-6 launchpad sharees-revoke depth pushed (450f83c), 35 assertions, 2 mutations red
+2026-12-17T09:51:10Z ag-4 launchpad demo-showcases + shipped-templates newman depth pushed (1c82f2c, 08413a2); next save-as-template, preview-image. STACK: NC35 pgsql php -S works (apps: composer install --no-dev, newman global)
