@@ -1,1 +1,1 @@
-2026-12-16T21:54:43Z ag-4 draft pipelinq#5329: 5 of 94 phpmd findings fixed (short names, import); 89 left (CouplingBetweenObjects 31, StaticAccess 25, TooManyMethods 8, ExcessiveClassComplexity 7, rest); REUSE job red is a Docker Hub 401, infra; phpstan not yet read
+2026-12-17T00:16:52Z ag-7 analysed #5328 risky tests (trait not used by covered classes); needs a pcov run, waiting

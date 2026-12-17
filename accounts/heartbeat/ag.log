@@ -1235,3 +1235,5 @@
 2026-12-17T00:10:33Z ag-8 end main-green-versioniq waiting on #1136/#1138 CI
 2026-12-17T00:09:48Z ag-7 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-17T00:09:48Z ag-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T00:15:21Z ag-7 end main-green-dossiq READY dossiq#10024
+2026-12-17T00:16:52Z ag-7 end main-green-pipelinq analysed, needs pcov stack
