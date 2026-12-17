@@ -1,1 +1,1 @@
-2026-12-17T07:57:49Z ag-6 learniq#3477 CI still queued after jc-1 fix, no other holds for my repos; fixed 0, closed 0, withdrawn 0
+2026-12-17T08:00:13Z jc-4 red-pr-c fixed 0, closed 0, withdrawn 0 (only held: launchpad#4456/stackiq#2811 already carry the format fix; learniq#3477 head 0116d00 has no failing check, format and lint clean locally)
