@@ -779,3 +779,4 @@
 2026-12-17T08:24:34Z jc-1 start
 2026-12-17T08:24:42Z jc-7 end unit-lane-u12-interfacing no PR (remaining picks are wide APIs, scope noted); run ends
 2026-12-17T08:25:23Z jc-1 end or-n1 verified batch 14 items already on main, no code
+2026-12-17T08:25:48Z jc-1 idle: or-n1 and integriq-n1 lists fully landed/verified, main-green-* lanes each wait on queued CI or a design call, build lanes unchanged, 20-band movie lane and cov lanes not taken (sonnet budget used on verification)
