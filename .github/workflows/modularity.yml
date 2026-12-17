@@ -15,6 +15,7 @@ on:
   push:
     branches: [main, master, 'stable*']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, master, 'stable*']
   workflow_dispatch:
 
@@ -27,6 +28,7 @@ concurrency:
 
 jobs:
   ratchet:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # The ratchet takes under a minute; deptrac about one more.
     timeout-minutes: 15

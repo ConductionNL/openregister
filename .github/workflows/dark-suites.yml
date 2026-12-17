@@ -29,6 +29,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
   workflow_dispatch:
 
@@ -38,6 +39,7 @@ concurrency:
 
 jobs:
   suite:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: "PHPUnit ${{ matrix.suite }} (live NC${{ !matrix.blocking && ', not yet blocking' || '' }})"
     runs-on: ubuntu-latest
     timeout-minutes: 45

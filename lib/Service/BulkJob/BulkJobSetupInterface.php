@@ -62,7 +62,7 @@ interface BulkJobSetupInterface {
 	 *
 	 * @return BulkJob The previewed job.
 	 *
-	 * @throws InvalidArgumentException When the action, its parameters or the
+	 * @throws \InvalidArgumentException When the action, its parameters or the
 	 *                                  register and schema do not resolve.
 	 * @throws BulkJobRefusedException When the ceiling or a guard refuses the selection.
 	 *
