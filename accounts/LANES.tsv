@@ -197,13 +197,13 @@ main-green-learniq	3	app-lanes/prompts/main-green.md	LANE=main-green-learniq REP
 main-green-humaniq	3	app-lanes/prompts/main-green.md	LANE=main-green-humaniq REPO=humaniq	any
 main-green-filinq	3	app-lanes/prompts/main-green.md	LANE=main-green-filinq REPO=filinq	any
 main-green-decidiq	3	app-lanes/prompts/main-green.md	LANE=main-green-decidiq REPO=decidiq	any
-# parked until .github#1071 lands (only gate-122 left) main-green-keepiq	3	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
-# parked until .github#1071 lands (only gate-122 left) main-green-opencatalogi	3	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
+main-green-keepiq	3	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
+main-green-opencatalogi	3	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
 main-green-buildiq	3	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
 main-green-hermiq	3	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
 main-green-stackiq	3	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
 main-green-launchpad	3	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
-# parked until .github#1071 lands (only gate-122 left) main-green-larpinq	3	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
+main-green-larpinq	3	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
 main-green-planninq	3	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
 main-green-versioniq	3	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
 ci-common-composer	4	app-lanes/prompts/ci-common-composer.md	LANE=ci-common-composer	opus

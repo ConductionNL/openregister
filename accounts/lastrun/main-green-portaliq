@@ -1,1 +1,1 @@
-2026-12-17T22:24:34Z jc-1 main's latest completed run red only on phpmd, which portaliq#4677 (non-draft, phpmd green on it, Hydra Gates still running) fixes; nothing left to change
+2026-12-17T22:57:41Z rc-5 portaliq#4677 +2 commits: blockLayout laidOut CCN 57 -> split per block type, formLanguage inLanguage CCN 23 -> settingsIn; block-layout/form-language specs green. Left for floor: IntakeFormBlock.vue submit CCN 21, blockNotes noteForRecord 21 / noteIn 20, gate-16 spec-coverage, gate-26 visual baseline

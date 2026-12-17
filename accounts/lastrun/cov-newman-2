@@ -1,1 +1,1 @@
-2026-12-17T14:39:03Z jc-3 cov-newman-2: log shows routes of dossiq/keepiq/planninq all reached with seeded success paths; no remaining depth worth a stack build this run
+2026-12-17T22:42:45Z rc-3 cov-newman-2 no test added: keepiq/dossiq/planninq newman depth already merged per log (planninq#1546/#1547, keepiq 347/348 reach); remaining items need encryption suite or dossiq install; stack not built in the time left
