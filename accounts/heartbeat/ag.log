@@ -1639,3 +1639,4 @@
 2026-12-17T11:53:10Z ag-3 end nothing else free that is not already covered (buildiq#2482, hermiq#2449, opencatalogi waits on .github#1071); one PR this run: openregister#16419
 2026-12-17T11:56:37Z ag-6 start
 2026-12-17T11:57:14Z ag-6 end main-green-filinq no fix fits (106/122/123/phpmd)
+2026-12-17T12:01:29Z ag-2 end cov-pw-keepiq keepiq#2299 now 7 scenarios
