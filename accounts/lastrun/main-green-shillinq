@@ -1,1 +1,1 @@
-2026-12-17T12:05:16Z ag-4 shillinq: no code, gate-66 28 sites analysed (ci-baseline/shillinq.md has the per-class recipe)
+2026-12-17T12:44:43Z ag-3 shillinq#4017 fixes check:schema-l10n red on main (bookingId title+description keys); phpmd and gates 66/122/123 left
