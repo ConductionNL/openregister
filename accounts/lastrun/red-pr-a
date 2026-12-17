@@ -1,1 +1,1 @@
-2026-12-17T08:14:49Z ag-3 openregister#16366 and #16382 merged with main; their shard-3 PHPUnit reds were main's stale registrar/timeline tests, fixed in openregister#16417; other held repos untouched (none held for hermiq/integriq/dossiq/nextcloud-vue)
+2026-12-17T09:46:58Z jc-4 red-pr-a fixed 0 closed 0 withdrawn 0 (waiting on #16417 merge)

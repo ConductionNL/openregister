@@ -1,1 +1,1 @@
-2026-12-17T08:14:49Z red-pr-a waits on openregister#16417 merge and the re-run of #16366/#16382
+2026-12-17T09:46:58Z jc-4 red-pr-a: holds #16373/74/76/79/93/95 are main-wide reds (format/eslint/composer-security/Newman curl 60 self-signed, p95 not blocking); stale-test fix is openregister#16417 (PHPUnit green there, still open); merge main into the others only after it lands
