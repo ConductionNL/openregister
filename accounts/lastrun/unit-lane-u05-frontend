@@ -1,1 +1,1 @@
-2026-12-17T05:20:47Z jc-8 PR 16397 merged to feature/refactoring: isValidPropertyValue, settleConfirmRequest, modelToSvg 3 -> 2 params (js interfacing 0.40% -> 0.29%); next: EntitiesTab add, PermissionMatrix getEffectiveGroups
+2026-12-17T10:48:20Z jc-8 read only (run near its end): next target PermissionMatrix.vue getEffectiveGroups/getEffectiveTooltip/getEffectiveAuth all take (schema, register, action) from the template -> one cell object {schema, register, action}; then EntitiesTab add. No PR this run.

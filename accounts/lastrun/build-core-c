@@ -1,1 +1,1 @@
-2026-12-17T08:39:01Z ag-7 Contacts+Tasks 44px rows/2px gap (#3514 67e33e5, #3528 48ebafb), Tasks list+sidebar to TaList/TaTask; next: TaWeek/TaPhone/dark, Contacts dark+phone, Settings, Mail
+2026-12-17T10:51:07Z ag-8 Tasks #3528 (week/phone/dark + golden b03bc306), Contacts #3514 dark + phone search row (04f93a02), ds#1563 READY; next: Contacts check:strict, Settings (NC35 map), Mail

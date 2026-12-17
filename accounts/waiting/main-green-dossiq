@@ -1,1 +1,1 @@
-2026-12-17T08:18:41Z #10029 merged; next: PHPUnit risky x115 (UsesClass); rest needs rules: gate 46 cross-repo @spec, 106 slug ownership, 23, 7, 124
+2026-12-17T10:46:03Z waits on dossiq#10031 merge + next main run
