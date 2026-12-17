@@ -919,3 +919,4 @@
 2026-12-17T19:06:35Z jc-7 start
 2026-12-17T19:07:59Z jc-7 end coordinator dossiq#10014 retargeted to main; no new questions
 2026-12-17T19:10:34Z jc-7 end merge-a/b/c OR#16420 #16421 superseded by main, withdrawn; 0 other conflicting
+2026-12-17T19:25:32Z jc-7 end floor-none .github#1116 (single-component counting follows the floor)
