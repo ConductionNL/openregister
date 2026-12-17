@@ -1602,3 +1602,4 @@
 2026-12-17T11:00:12Z ag-6 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-17T11:03:22Z ag-7 start
 2026-12-17T11:04:35Z ag-7 end coordinator decisions+note
+2026-12-17T11:07:42Z ag-7 end merge-a 2 conflicts resolved (OR#16373, OR#16394)
