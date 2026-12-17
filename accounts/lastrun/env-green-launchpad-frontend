@@ -1,1 +1,1 @@
-2026-12-17T18:04:47Z ag-7 main 086f196 run 50111296943: eslint, format, vitest, stylelint, build all green; only Hydra Gates red (not this focus); E2E/Newman skipped on push, measured by nightly dispatch
+2026-12-17T20:25:17Z jc-1 sonnet-run: e2e negative-assertion item already fixed in launchpad e6f82d5; nothing left in focus (only Hydra Gates red, not this focus)

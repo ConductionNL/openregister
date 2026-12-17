@@ -130,9 +130,9 @@ env-demo-single-create-menu	20	app-lanes/prompts/env-demo-single-create-menu.md	
 env-conduction-shell-chrome-theme	20	app-lanes/prompts/env-conduction-shell-chrome-theme.md	LANE=env-conduction-shell-chrome-theme	any
 env-portaliq-nav-access	20	app-lanes/prompts/env-portaliq-nav-access.md	LANE=env-portaliq-nav-access	any
 env-thematiq-guest-pages	20	app-lanes/prompts/env-thematiq-guest-pages.md	LANE=env-thematiq-guest-pages	any
-merge-a	1	app-lanes/prompts/merge-d1.md	LANE=merge-a EVERY=20 REPOS=openregister,nextcloud-vue,hermiq,integriq	opus
-merge-b	1	app-lanes/prompts/merge-d1.md	LANE=merge-b EVERY=20 REPOS=dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq	opus
-merge-c	1	app-lanes/prompts/merge-d1.md	LANE=merge-c EVERY=20 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq,workspace-demo,design-system	opus
+merge-a	1	app-lanes/prompts/merge-d1.md	LANE=merge-a EVERY=120 REPOS=openregister,nextcloud-vue,hermiq,integriq	opus
+merge-b	1	app-lanes/prompts/merge-d1.md	LANE=merge-b EVERY=120 REPOS=dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq	opus
+merge-c	1	app-lanes/prompts/merge-d1.md	LANE=merge-c EVERY=120 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq,workspace-demo,design-system	opus
 env-thematiq-notifications	20	app-lanes/prompts/env-thematiq-notifications.md	LANE=env-thematiq-notifications	any
 WSP3	10	app-lanes/prompts/WSP3.md	LANE=WSP3	opus
 build-openregister	10	app-lanes/prompts/build-lane.md	LANE=build-openregister REPO=openregister	any
@@ -197,13 +197,13 @@ main-green-learniq	3	app-lanes/prompts/main-green.md	LANE=main-green-learniq REP
 main-green-humaniq	3	app-lanes/prompts/main-green.md	LANE=main-green-humaniq REPO=humaniq	any
 main-green-filinq	3	app-lanes/prompts/main-green.md	LANE=main-green-filinq REPO=filinq	any
 main-green-decidiq	3	app-lanes/prompts/main-green.md	LANE=main-green-decidiq REPO=decidiq	any
-main-green-keepiq	3	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
-main-green-opencatalogi	3	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
+# parked until .github#1071 lands (only gate-122 left) main-green-keepiq	3	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
+# parked until .github#1071 lands (only gate-122 left) main-green-opencatalogi	3	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
 main-green-buildiq	3	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
 main-green-hermiq	3	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
 main-green-stackiq	3	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
 main-green-launchpad	3	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
-main-green-larpinq	3	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
+# parked until .github#1071 lands (only gate-122 left) main-green-larpinq	3	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
 main-green-planninq	3	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
 main-green-versioniq	3	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
 ci-common-composer	4	app-lanes/prompts/ci-common-composer.md	LANE=ci-common-composer	opus
