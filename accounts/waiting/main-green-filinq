@@ -1,1 +1,1 @@
-2026-12-17T09:56:26Z filinq#2922 (e3c2c802) CI queued, no fixable red left this run; rest refactor-sized
+2026-12-17T14:39:03Z jc-3 main-green-filinq main 8a4580cd still red on gate-106 (slug), gate-122 (147 SIG units), gate-123 and 40+ phpmd violations; all refactor-sized, no fix fits one run
