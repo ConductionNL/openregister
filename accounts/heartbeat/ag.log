@@ -1296,3 +1296,4 @@
 2026-12-17T02:08:45Z ag-8 start
 2026-12-17T02:08:42Z ag-7 end main-green-humaniq waits on .github#1071
 2026-12-17T02:12:17Z ag-8 end merge-c thematiq#3480 format fixed; nothing conflicting
+2026-12-17T02:18:12Z ag-8 end or-phpunit-failures #16379 b1628a86 edge fix, waits on CI
