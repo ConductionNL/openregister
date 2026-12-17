@@ -67,3 +67,5 @@
 2026-12-17T14:39:03Z jc-3 end main-green-filinq,cov-newman-2 assessed: filinq main red is refactor-sized (gate-106/122/123 + phpmd), cov-newman-2 saturated; no code pushed
 2026-12-17T16:38:54Z jc-3 start
 2026-12-17T16:39:44Z jc-3 end cov-pw-stackiq released without work: remaining stackiq specs are API-level, no stack built; run ended early (low-effort stop, not a lane-done)
+2026-12-17T17:37:59Z jc-3 start
+2026-12-17T17:38:47Z jc-3 idle: bands 10/20 lanes have nothing free (or-n1/ovf-n1 nothing free, main-green wait on .github#1071), phpunit lanes at ceiling, newman lanes at full route reach with depth added through today, cov-pw lanes last reported no testable scenario; no stack built

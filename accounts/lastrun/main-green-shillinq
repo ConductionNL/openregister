@@ -1,1 +1,1 @@
-2026-12-17T16:52:03Z jc-4 shillinq#4018 24b9a2d..: phpmd 41 -> 39 (TimeIntakeService TooManyMethods, FeeScheduleService + BbvComplianceGuard ExcessiveClassComplexity); stale ~/.cache/pdepend gave false 82, clear it before measuring
+2026-12-17T17:31:29Z ag-8 shillinq#4018 +1 commit 84785e4: phpmd 39 -> 38 (BIKStaffelCalculatorInterface BooleanArgumentFlag gets the implementation's debt note); left: 18 TooManyMethods (mostly Standards/Checks providers), 8 CBO, 6 ClassLength, 5 ClassComplexity, all class splits
