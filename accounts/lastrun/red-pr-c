@@ -1,1 +1,1 @@
-2026-12-17T01:48:27Z ag-5 red-pr-c re-ran failed jobs on buildiq#2483 humaniq#1594 larpinq#1367 (Packagist advisory feed timeout, main green); nothing fixed in code
+2026-12-17T02:20:15Z ag-1 4 held PRs (learniq#3476 opencatalogi#3782 planninq#1668 larpinq#1367) red only on Packagist advisory timeout in Security (composer); reran failed jobs
