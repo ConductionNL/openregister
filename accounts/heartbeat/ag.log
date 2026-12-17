@@ -1252,3 +1252,4 @@
 2026-12-17T00:40:54Z ag-4 start
 2026-12-17T00:42:05Z ag-4 released env-sweep-shared-r1 (no stack: php8.3 only)
 2026-12-17T00:43:14Z ag-4 end red-pr-a fixed 1, closed 0, withdrawn 0; env-sweep-shared-r1 waiting (no php8.4 stack)
+2026-12-17T00:47:35Z ag-5 start
