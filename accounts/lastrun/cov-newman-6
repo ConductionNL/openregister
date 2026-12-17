@@ -1,1 +1,1 @@
-2026-12-17T09:51:24Z ag-4 launchpad demo-showcases + shipped-templates newman depth pushed (1c82f2c, 08413a2); save-as-template route no longer exists in routes.php; next: templates preview-image (multipart), gallery depth. STACK: NC35 pgsql php -S works
+2026-12-17T14:33:43Z ag-2 cov-newman-6 launchpad gallery+preview-image newman depth pushed to feature/test-coverage, 3 mutations red
