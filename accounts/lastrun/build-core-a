@@ -1,1 +1,1 @@
-2026-12-16T22:48:45Z ag-5 skipped build-core-a no NC35 stack (download.nextcloud.com refused)
+2026-12-17T00:46:55Z jc-8 env blocker gone on the jc environment: download.nextcloud.com + app store reachable, ENV-INSTALL gives /opt/nextcloud-35, occ app:install calendar works, Chromium at /opt/pw-browsers/chromium-1243/chrome-linux64/chrome. #3513 (files) / #3522 (calendar) still draft; no code this run (picked up at minute 40). Next jc worker: finish #3522 calendar diffs on a stack
