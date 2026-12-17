@@ -16,5 +16,6 @@
 2026-12-17T21:45:24Z rc-8 end github-rebuild-attributes draft .github#1120
 2026-12-17T21:46:38Z rc-8 end github-rebuild-l10n branch pushed, no PR (diff scope next)
 2026-12-17T21:47:27Z rc-8 end github-rebuild-deploy branch pushed, no PR (hooks/docs/PHP 8.4 next)
+2026-12-17T21:49:13Z rc-4 start
 2026-12-17T21:48:46Z rc-8 end github-rebuild-attributes .github#1120 READY
 2026-12-17T21:49:15Z rc-8 end main-green-portaliq SiteShell map only
