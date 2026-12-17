@@ -1,1 +1,1 @@
-2026-12-17T10:19:12Z jc-7 re-checked run 49996897437: Hydra Gates + PHPUnit coverage 94.83% (29418/31023) vs floor 99.36%, ~1400 lines of untested files = coverage-lane work; gate-122 push base = .github#1071
+2026-12-17T12:38:46Z jc-3 still blocked: gate-122 needs ConductionNL/.github#1071 (open, unmerged); PHPUnit coverage floor = coverage-lane work (~1400 untested lines). Latest main run 50054593748 pending.
