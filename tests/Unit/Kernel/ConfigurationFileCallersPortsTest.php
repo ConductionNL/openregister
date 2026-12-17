@@ -30,8 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\SeedRelatedItems;
-use OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
+use OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter;
 use OCA\OpenRegister\Service\FileService;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -88,6 +88,7 @@ final class ConfigurationFileCallersPortsTest extends TestCase {
 			'lib/Service/Configuration/ConfigurationServiceFactories.php' => ['Service\\FileService', 'RegisterFolderProvisionerInterface'],
 			'lib/Service/ExampleSet/ExampleSetFiles.php' => ['Service\\FileService', 'FileService::class'],
 			'lib/Service/ExportService.php' => ['NcOfficeConverterInterface'],
+			'lib/Service/Export/ExportServiceOutput.php' => ['NcOfficeConverterInterface'],
 			'lib/Service/Export/Odt/OfficeHtmlPdfConverter.php' => ['NcOfficeConverterInterface'],
 			'lib/Repair/CreateMissingRegisterFolders.php' => ['RegisterFolderProvisionerInterface'],
 		];
