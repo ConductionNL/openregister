@@ -1,1 +1,1 @@
-2026-12-17T00:42:05Z PHP 8.4 install blocked (launchpad PPA 403 in this env), NC35 not installed, no demo stack; items 2-6 need measured stack
+2026-12-17T02:49:34Z ag-5 items 1-6 merged and pinned at dev.141 in 5 apps; item 7 (commonground dark header band contrast) and item 4/5 re-measure need a stack with the conduction example sets; NC35 installs on PHP 8.3 only, no demo data
