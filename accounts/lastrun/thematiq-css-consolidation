@@ -1,1 +1,1 @@
-2026-12-17T08:00:32Z jc-6 released without code: items 1,2(#3509/#3533/#3534),4(#3511) are open drafts on the same files; item 7 gate already exists (tokenOverrideSharedSelectors spec + allowlist); item 6 dialogs/forms upstream needs a rendered 5-set comparison and this env has no NC install (apps-extra empty, no config). Next: dialogs frame/actions upstream once #3511 merges and a stack exists
+2026-12-17T08:00:26Z jc-8 #3511 1557f48 core-apps attempt timed out (php -S, 5 sets in one call); next: per-set core-apps main vs branch, axe, notification boards
