@@ -3781,7 +3781,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param Register $register The register context
 	 * @param Schema $schema The schema definition
 	 *
-	 * @return array Statistics about what was changed
+	 * @return array<string, mixed> Statistics about what was changed
 	 *
 	 * @throws Exception If table sync fails
 	 */
@@ -4695,7 +4695,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param array $requiredColumns Required column definitions keyed by property name (see
 	 *                               buildTableColumnsFromSchema()).
 	 *
-	 * @return array Missing column definitions keyed by property name.
+	 * @return array<string, mixed> Missing column definitions keyed by property name.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -4839,7 +4839,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @param string $tableName The magic table (without prefix).
 	 *
-	 * @return array<string> The column names widened.
+	 * @return array<int, string> The column names widened.
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
 	 */

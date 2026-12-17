@@ -3730,7 +3730,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @param array|null $authorization The schema's authorization array
 	 * @param string $action The CRUD action to check
 	 *
-	 * @return array Array of group IDs that have permission, or empty array if all groups have permission
+	 * @return array<int, mixed> Array of group IDs that have permission, or empty array if all groups have permission
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -3773,7 +3773,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @param ObjectEntity $object The object whose authorised readers are requested.
 	 *
-	 * @return array<string> Deduplicated list of user IDs, or empty array when the
+	 * @return array<int, string> Deduplicated list of user IDs, or empty array when the
 	 *                       object is publicly readable (no restriction) or the schema
 	 *                       cannot be resolved.
 	 *
