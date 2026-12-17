@@ -1,1 +1,1 @@
-2026-12-17T21:51:02Z jc-1 dossiq#10034 draft: gate-7 20->4 (.github#1118 pending), QUESTION on writerOf null-return; gate-23/46/53/124 left
+2026-12-17T22:01:19Z jc-1 dossiq#10034 draft: gate-7 20->4 (.github#1118 for the trait part), gate-23 clean on lib/ on the branch, gates 46/14/49/60/101 pass locally; 22/53 need ajv (npm ci) not run; QUESTION writerOf null-return; gate-124 slow requests left
