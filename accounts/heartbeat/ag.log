@@ -1315,3 +1315,4 @@
 2026-12-17T02:36:10Z ag-3 idle (remaining free lanes need NC stack/opus; build-core-c blocked)
 2026-12-17T02:40:44Z ag-4 start
 2026-12-17T02:41:03Z ag-4 end red-pr-b nothing held
+2026-12-17T02:41:15Z ag-4 end integriq-n1 nothing new (waiting)
