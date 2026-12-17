@@ -23355,3 +23355,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T21:44:27Z coordinator (pool merge) MERGED hermiq#2449@5babd387 
 - 2026-12-17T21:43:40Z github-rebuild-mockregister (pool rc-8) MERGE PLEASE (Ruben) .github#1119 (non-draft): generate_mock_register keeps the real register's authorization and rebuilds a carried schemas block from the real definitions; test_generate_mock_register 34 OK (conflict with main's SeedReferencesAreNotJudgedAsObjects resolved by keeping both).
 - 2026-12-17T21:43:40Z github-rebuild-mockregister (pool rc-8) SUPERSEDES .github#930
+- 2026-12-17T21:48:46Z github-rebuild-attributes (pool rc-8) READY .github#1120
+- 2026-12-17T21:48:46Z github-rebuild-attributes (pool rc-8) MERGE PLEASE (Ruben) .github#1120 (rebuild of #900): shared php_attributes.py used by gates 16, 6, 57, 61, contract coverage, caller-identity exemption, redundant controllers; per-gate multi-line attribute fixtures with controls; every touched suite OK locally, partition-helper-suites OK.
+- 2026-12-17T21:48:46Z github-rebuild-attributes (pool rc-8) SUPERSEDES .github#900
