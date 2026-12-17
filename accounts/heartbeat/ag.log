@@ -1266,3 +1266,4 @@
 2026-12-17T01:23:03Z ag-8 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-17T01:26:48Z ag-2 start
 2026-12-17T01:27:15Z ag-2 end env-green-thematiq-quality waiting on queued main run
+2026-12-17T01:27:54Z ag-2 end main-green-shillinq nothing pushed; CI queue is the blocker (thematiq+shillinq main runs queued)

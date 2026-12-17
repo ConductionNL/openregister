@@ -1,2 +1,1 @@
-2026-12-16T19:46:10Z shillinq#4005 open, main Code Quality run still pending (jc-4)
-2026-12-16T22:48:23Z jc-2 shillinq#4007 psalm 599 -> 0 errors (OR stubs loaded in psalm.xml + 4 real fixes, 70 unit tests green); open: gate-23 ApprovalChainActivityListener (consume OR ApprovalService), gate-26 visual baseline, gate-66 28 ADR-083, gate-119 12 procedure files vs baseline 9, gate-7 26 methods, gate-102 l10n 3318; PHPStan/phpmd not read
+2026-12-17T01:27:54Z shillinq main run 49944205429 (9b899573) still queued; open gates 23/26/66/119/7/102 need refactors, test:l10n itself is green on 9b899573; PHP here is 8.3 so no PHPUnit
