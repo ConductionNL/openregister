@@ -1,1 +1,1 @@
-2026-12-17T22:08:49Z rc-4 portaliq#4677 e952409: all phpmd coupling cleared (phpmd 0 both rulesets, unit 8479 green); CI queued; latest main run's Hydra Gates already green, only phpmd red
+2026-12-17T22:24:34Z jc-1 main's latest completed run red only on phpmd, which portaliq#4677 (non-draft, phpmd green on it, Hydra Gates still running) fixes; nothing left to change

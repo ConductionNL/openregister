@@ -1,1 +1,1 @@
-2026-12-17T22:08:43Z rc-3 shillinq#4024 d36d14e: VatChecks and VatBbvLedgerTailChecks split into readings classes (phpmd -2 lines, 15654 unit tests OK); next LedgerIntegrityChecks / AuditExportService, see log
+2026-12-17T22:34:03Z rc-4 shillinq#4025 3 phpmd TooManyMethods cleared (AuditExportService, SupplierInvoiceService, VendorPerformanceAggregation); next the Standards/Checks classes and CBO controllers
