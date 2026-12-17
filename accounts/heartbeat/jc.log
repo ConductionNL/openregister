@@ -941,3 +941,4 @@
 2026-12-17T20:13:03Z jc-8 start
 2026-12-17T20:14:45Z jc-7 end main-green-larpinq unchanged (gate-122 only)
 2026-12-17T20:14:45Z jc-7 end main-green-keepiq unchanged (gate-122 only)
+2026-12-17T20:26:23Z jc-7 end main-green-pipelinq phpmd 12->6 on #5329
