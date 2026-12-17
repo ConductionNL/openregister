@@ -1,1 +1,1 @@
-2026-12-17T08:28:41Z jc-6 no cheap fix: gate-122 147 units + phpmd class coupling/complexity (refactoring-sized), gate-106 naming decision; unchanged since ag-3
+2026-12-17T09:27:58Z ag-7 filinq#2922 (non-draft, 57f339fc): phpmd -2, 0 new; rest is gate-122 + coupling/class complexity (refactor-sized)
