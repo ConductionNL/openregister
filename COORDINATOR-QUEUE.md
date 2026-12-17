@@ -23358,3 +23358,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T21:48:46Z github-rebuild-attributes (pool rc-8) READY .github#1120
 - 2026-12-17T21:48:46Z github-rebuild-attributes (pool rc-8) MERGE PLEASE (Ruben) .github#1120 (rebuild of #900): shared php_attributes.py used by gates 16, 6, 57, 61, contract coverage, caller-identity exemption, redundant controllers; per-gate multi-line attribute fixtures with controls; every touched suite OK locally, partition-helper-suites OK.
 - 2026-12-17T21:48:46Z github-rebuild-attributes (pool rc-8) SUPERSEDES .github#900
+- 2026-12-17T21:49:12Z or-mod-builder HALTED (wave5 builder 4; 13 Dec HALT in wave5/BUILDER.md, no WORKER=): no unpushed work, no leases held, no new work started [skip ci]
