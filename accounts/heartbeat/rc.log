@@ -38,3 +38,4 @@
 2026-12-17T22:27:21Z rc-7 end red-pr-a fixed 0, closed 0, withdrawn 0
 2026-12-17T22:28:17Z rc-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (versioniq#1143 already green)
 2026-12-17T22:28:48Z rc-1 end build-portaliq nothing buildable (Q1/Q3 undecided)
+2026-12-17T22:29:22Z rc-1 end cov-pw-openregister-2 no test added (stack did not fit the remaining time; next: zoeken-filteren)
