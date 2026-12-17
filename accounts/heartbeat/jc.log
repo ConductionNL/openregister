@@ -901,3 +901,4 @@
 2026-12-17T17:42:46Z jc-8 end main-green-learniq triage only (map in ci-baseline/learniq.md)
 2026-12-17T17:45:18Z jc-4 start
 2026-12-17T17:45:34Z jc-8 end main-green-learniq learniq#3480 StaticAccess 5->3
+2026-12-17T17:47:21Z jc-4 end issue-link-convention hydra#839 + .github#1107 opened, rollout pending
