@@ -1,1 +1,1 @@
-2026-12-17T22:15:48Z rc-6 nothing to fix: full-repo gate list empty, versioniq#1143 (floor refactor) already open non-draft
+2026-12-17T22:27:00Z rc-7 versioniq#1143 psalm fixed (f25d179f), floor PASS locally, waits on CI
