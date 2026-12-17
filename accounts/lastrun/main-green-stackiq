@@ -1,1 +1,1 @@
-2026-12-17T09:32:35Z ag-7 main run 50011445245: phpmd 36 all structural (25 coupling, 5 TooManyMethods, 3 class complexity, 2 TooManyPublicMethods whose public methods all have outside callers, ContactPersonHandler 12-param ctor); PHPUnit pgsql coverage 97.84% vs committed floor 99.34% (~600 statements: coverage-lane work); no code change
+2026-12-17T10:51:50Z ag-2 main run 50011445245 still red: phpmd 36 design findings (mostly coupling, 7 class-size/complexity), PHPUnit pgsql, Hydra Gates; no cheap fix, needs a dedicated multi-hour refactor lane

@@ -53,3 +53,5 @@
 2026-12-17T09:38:01Z jc-3 start
 2026-12-17T09:38:51Z jc-3 end main-green-launchpad waiting on queued main run 50014386978, no fix possible
 2026-12-17T09:48:45Z jc-3 end main-green-learniq phpmd 217->208 on learniq#3479
+2026-12-17T10:38:58Z jc-3 start
+2026-12-17T10:52:24Z jc-3 end main-green-decidiq decidiq#3072 phpmd CC fix pushed (f774609)

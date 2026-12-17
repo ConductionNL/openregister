@@ -1,1 +1,1 @@
-2026-12-17T03:57:26Z jc-5 env installed (NC35 at /opt, php 8.4) but no stack/spec work done; left for next worker
+2026-12-17T10:38:10Z jc-6 5 launchpad playwright scenarios (4 specs) merged into feature/test-coverage 73e0f0b, mutation-checked; see log

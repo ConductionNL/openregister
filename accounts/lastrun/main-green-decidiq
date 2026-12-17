@@ -1,1 +1,1 @@
-2026-12-17T10:33:00Z jc-7 decidiq#3072 290dd02d psalm 131->0; phpmd coupling/StaticAccess, gates, PHPUnit pgsql left
+2026-12-17T10:52:24Z jc-3 decidiq#3072 f774609 phpmd waitingWithoutTask CC 11->under 10, unit tests green; phpmd left (repo phpmd.xml local): 54 CouplingBetweenObjects, 16 StaticAccess, 10 ExcessiveClassComplexity, 4 BooleanArgumentFlag, 3 TooManyMethods, CC/NPath in PortalCreateOpenParentGuardListener::evaluate and ApprovalRouteCommandService::recordOnRun; PR CI queued

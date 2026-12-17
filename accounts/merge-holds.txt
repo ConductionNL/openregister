@@ -1,3 +1,4 @@
-# PRs the pool merge held at 2026-12-17T10:30:46Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-17T10:44:45Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+openregister#16373 not mergeable (CONFLICTING)
 openregister#16394 not mergeable (CONFLICTING)
 thematiq#3539 not mergeable (CONFLICTING)
