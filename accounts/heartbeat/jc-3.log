@@ -43,3 +43,25 @@
 2026-12-17T03:37:27Z jc-3 end env-green-thematiq-quality main CI still queued, waiting
 2026-12-17T03:47:52Z jc-3 end main-green-learniq phpmd 236 violations refactor-sized, noted, nothing pushed
 2026-12-17T03:49:33Z jc-3 idle: free lanes need main CI (queued), a laptop render, or a 10+ min stack; checked thematiq, learniq, demo-nc35, build-core-a
+2026-12-17T05:36:39Z jc-3 start
+2026-12-17T06:08:05Z jc-3 end cov-pw-shillinq-2 4 scenarios covered (shillinq#4013), 5 app gaps noted
+2026-12-17T06:37:41Z jc-3 start
+2026-12-17T06:38:03Z jc-3 end red-pr-c no holds; fixed 0
+2026-12-17T06:39:15Z jc-3 end main-green-planninq planninq#1672 opened
+2026-12-17T08:38:26Z jc-3 start
+2026-12-17T08:42:10Z jc-3 end main-green-openregister analysed, two component edges documented, no new commit
+2026-12-17T09:38:01Z jc-3 start
+2026-12-17T09:38:51Z jc-3 end main-green-launchpad waiting on queued main run 50014386978, no fix possible
+2026-12-17T09:48:45Z jc-3 end main-green-learniq phpmd 217->208 on learniq#3479
+2026-12-17T10:38:58Z jc-3 start
+2026-12-17T10:52:24Z jc-3 end main-green-decidiq decidiq#3072 phpmd CC fix pushed (f774609)
+2026-12-17T11:37:56Z jc-3 start
+2026-12-17T11:38:16Z jc-3 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-17T11:49:21Z jc-3 end main-green-humaniq humaniq#1597 opened (gate-122 only red on main)
+2026-12-17T11:56:16Z jc-3 end main-green-portaliq portaliq#4670 opened (gate-101)
+2026-12-17T11:56:45Z jc-3 idle after 2 lanes: free lanes left are cov-pw (needs a 10-min stack; ephemeral, no result in the remaining time), movie/build/ovf/integriq lanes waiting or nothing buildable, hermiq/pipelinq/or leased
+2026-12-17T13:38:39Z jc-3 start
+2026-12-17T13:39:26Z jc-3 end build-keepiq nothing buildable
+2026-12-17T14:02:14Z jc-3 end cov-pw-decidiq 9 scenarios, decidiq#3075-3077 merged (feature/test-coverage)
+2026-12-17T14:37:42Z jc-3 start
+2026-12-17T14:39:03Z jc-3 end main-green-filinq,cov-newman-2 assessed: filinq main red is refactor-sized (gate-106/122/123 + phpmd), cov-newman-2 saturated; no code pushed

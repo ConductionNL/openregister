@@ -20,3 +20,4 @@
 2026-12-16T07:47:32Z jc-4 keepiq#2280 client-admin-handover 1.5 form (stacked on #2279, non-draft). Left: 1.5 Playwright test, reveal itemType (portal), 1.3 stackiq client, 1.4 admin folder picker.
 2026-12-16T07:49:31Z jc-4 keepiq#2281 client-admin-handover 1.4 deposit-folder admin endpoint (GET/PUT, tests). Left: admin page calling it.
 2026-12-16T08:56:02Z jc-5 client-admin-handover re-read at keepiq main 95bd0fb: left items are 1.5 Playwright (needs stack), reveal itemType (the share 'about' carries the vault type, not the handover item type, so the portal handover reveal must pass it: portaliq side), 1.3 stackiq machine client, #2281/#2282 deposit folders await merge. No new PR.
+- 2026-12-17T08:29:20Z (pool ag-2) keepiq main 4aeff55 re-read: every unticked task is external (stores, manual device tests, Ruben boards/vault), another repo (portaliq/pipelinq/stackiq), or a final check:strict; CXP 1.1 waits on a spec with vectors. No PR.

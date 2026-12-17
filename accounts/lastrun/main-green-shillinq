@@ -1,1 +1,1 @@
-2026-12-17T03:47:55Z ag-5 checked: Security (composer) already fixed on main (guzzle 7.19.1, audit clean); remaining red is phpmd/phpstan/psalm/PHPUnit/gates, needs PHP 8.4 stack (env here is 8.3), nothing pushed
+2026-12-17T16:11:22Z ag-6 shillinq#4018 +1 commit: phpmd ShortMethodName 0 (Cents::of -> fromEuros, RegisterSlug::of -> fromConfig, 295 files); unit PublicSector+Support OK; left: BIK BooleanArgumentFlag, 4 LongClassName interfaces, CBO, TooManyMethods/ExcessiveClass*

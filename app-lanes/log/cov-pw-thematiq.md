@@ -31,3 +31,8 @@
 - Stack: ENV-INSTALL.sh, NC34 sqlite, thematiq main built, feature/test-coverage checked out, symlinks in ~/pwb as in earlier entries. Needs a stock set (conduction-new has the other top bar) and a DELETE /settings/preview in setup: a Preview started by an earlier test lives in the admin session and puts that set's top bar on the page.
 - Spec drift: applying the dialog with every row ticked answers 400 ('not a valid color value' for var(--c-...) token values) so Apply with rows fails; selecting the already active set still POSTs /settings/tokenset (no dialog), left uncovered. 'asked before anything is saved' (no dialog because values match) not coverable here, no set pair matches.
 - Next: token-set-apply-dialog rest (publish mode, module absent, leaving/arriving at the workplace top bar), apps-menu-settings, workplace-quick-add.
+
+## 2026-12-17T05:50:42Z jc-4
+- thematiq#3530 (feature/test-external-address -> feature/test-coverage), NOT merged: the merge call was refused by auto mode, so the PR is open for the next worker or the coordinator (merge commit). 3 scenarios in apps-menu-settings: http address refused (400 externalApps), https and loopback http kept, SVG with script not stored (422). Both mutations (allowedScheme returns true, isSafeSvg dropped) go red.
+- Stack: ENV-INSTALL.sh, NC35 sqlite on php -S :8095 (8080 is refused as the shared instance by tests/e2e/shared-instance.ts), thematiq feature/test-coverage + main, symlinks in ~/pwb with chromium(-headless-shell)-1259 and ffmpeg-1011.
+- Next: apps-menu-settings (about 24 left: pins policy, show titles, classic menu switches, bundle policy), workplace-layout, frankendesk-token-set.

@@ -1,2 +1,1 @@
-2026-12-17T03:47:01Z ag-3 checked thematiq main 110c471 locally: prettier format, eslint, vitest (3747) all green; phpmd/psalm not run (composer install from source stalls in this sandbox, PHP 8.3); no fix needed
-2026-12-17T03:37:27Z jc-3 checked: main CI still queued, nothing to fix
+2026-12-17T15:59:57Z jc-6 no change: format fix is on thematiq#3546 (CI queued); last non-cancelled main run (49966326046) Newman fails only on ADR-124 100ms budget asserts (22 POST/DELETE settings routes, no functional failure), Playwright shards 1,2,4,6,7,8 red, Hydra Gates + composer security red; main runs since are all cancelled so no fresh log

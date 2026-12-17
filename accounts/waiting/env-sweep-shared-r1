@@ -1,1 +1,1 @@
-2026-12-17T02:49:34Z ag-5 items 1-6 merged and pinned at dev.141 in 5 apps; item 7 (commonground dark header band contrast) and item 4/5 re-measure need a stack with the conduction example sets; NC35 installs on PHP 8.3 only, no demo data
+2026-12-17T16:09:30Z stack at NC35 build recipe works: cp -a /opt/nextcloud-35, OR+app composer/npm ci/build ~6 min each; dismiss wizard via occ config:app:set <app> setup_dismissed_version 99 plus closing the walkthrough; seed rows needed for round 4

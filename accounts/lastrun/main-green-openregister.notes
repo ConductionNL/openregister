@@ -1,0 +1,5 @@
+2026-12-17T08:42:10Z jc-3: PR #16373 (head bea0fd83) already carries the LinksControllersGoldenTest permission-double fix (ObjectPermissionCheckInterface); nothing to add there.
+New finding: PHPUnit shard 2 on #16373 fails only ComponentDependencyRulesTest::testNoComponentEdgeBeyondTheBaseline, two unbaselined edges:
+ (1) lib/Service/ComplianceServiceBindings.php -> Service/TmloServiceInterface.php (Compliance -> Core). Moving TmloServiceInterface to Compliance in sigrid.components.yaml only swaps it for 2 Core->Compliance edges (SaveObject, TmloRecords); real fix = a Kernel\Contracts\Core Tmlo port.
+ (2) lib/Service/Export/ExportServiceAccess.php -> Service/PropertyRbacHandler.php (Configuration -> Core). PropertyAccessInterface (Kernel) lacks canReadProperty(SchemaProperty, PropertyAccessRequest), which ExportService uses; add it to the port or type ExportServiceAccess against it.
+Still open from ag-5: composer advisory openai-php/client, phpstan Contracts type mismatches, psalm OOM, ClassAliasMapTest eager alias (shard 4).

@@ -34,3 +34,24 @@
 2026-12-17T02:32:27Z jc-2 end main-green-integriq integriq#4879 +2 commits (gate 119, gate 122 units)
 2026-12-17T03:29:54Z jc-2 start
 2026-12-17T03:30:44Z jc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (integriq#4880 inherits guzzle red, fix on #4879)
+2026-12-17T04:29:54Z jc-2 start
+2026-12-17T04:30:21Z jc-2 end ovf-n1 nothing free
+2026-12-17T07:30:46Z jc-2 start
+2026-12-17T08:04:30Z jc-2 end cov-newman-2 dossiq#10030 opened (merge refused by sandbox)
+2026-12-17T08:30:57Z jc-2 start
+2026-12-17T08:31:20Z jc-2 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T08:57:46Z jc-2 end cov-pw-buildiq 4 scenarios on feature/test-coverage (324e119), mutation-checked
+2026-12-17T09:30:51Z jc-2 start
+2026-12-17T09:32:17Z jc-2 end main-green-decidiq guzzle advisory fixed on #3072 (1e851e4), READY queued; psalm needs OR release, phpmd coupling needs ruleset decision
+2026-12-17T10:31:14Z jc-2 start
+2026-12-17T10:31:35Z jc-2 end red-pr-c no holds
+2026-12-17T10:44:16Z jc-2 end main-green-pipelinq phpmd 2 more findings cleared on #5329
+2026-12-17T11:31:19Z jc-2 start
+2026-12-17T12:01:15Z jc-2 end build-core-b map correction #1564, Mail slices pushed to #3541 draft
+2026-12-17T12:01:57Z jc-2 end main-green-thematiq no completed main run, waiting
+2026-12-17T13:31:20Z jc-2 start
+2026-12-17T14:07:30Z jc-2 end env-green-thematiq-quality shards 3+4 measured, notes in queue
+2026-12-17T15:31:44Z jc-2 start
+2026-12-17T15:39:58Z jc-2 end main-green-pipelinq #5329 7c4ccbd compliance traits, unverified by phpmd
+2026-12-17T15:40:36Z jc-2 start main-green-portaliq
+2026-12-17T15:41:09Z jc-2 end main-green-portaliq not worked: composer install fails in this sandbox (Could not authenticate against github.com, with and without COMPOSER_AUTH), so no phpmd/phpunit; lane untouched

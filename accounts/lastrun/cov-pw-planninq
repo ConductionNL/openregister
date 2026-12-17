@@ -1,1 +1,1 @@
-2026-12-16T09:54:14Z jc-3 PR planninq#1662 open into feature/test-coverage (2 task-project-move scenarios, red under mutation); self-merge blocked by auto mode, needs a merge. gate-19 uncovered 138 -> 136 once merged
+2026-12-17T05:46:27Z ag-2 planninq#1671 admin-initial-state spec (2 tests, mutation-checked) merged into feature/test-coverage; rest of planninq is backend or spec drift (see log)

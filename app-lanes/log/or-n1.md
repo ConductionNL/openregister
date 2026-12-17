@@ -73,3 +73,5 @@
 - 2026-12-16T04:19:17Z or-n1 (pool jc-8) openregister#16326 merged 03:48Z (Refs #1904 file property refusals). NEXT #1904 slice may start.
 - 2026-12-16T07:36:01Z or-n1 (pool ag-3): nothing free, no code; list unchanged since 03:36Z. No leases held.
 - 2026-12-16T22:12:58Z or-n1 (pool jc-8): nothing free, no code; no new issues. No leases held.
+- 2026-12-17T08:25:23Z or-n1 (pool jc-1): or-n1: VERIFIED on main (ff73c7c2), issues still open: #2426 (scalarFilter reads top-level register/schema), #2434 (getMapper resolves slugs, unknown stays unconstrained only for type hints), #2726 (_name mirror cut by mb_substr, MagicRowMetadata), #3593 (409 ambiguous-identifier by design, no uuids leaked). No code change.
+- 2026-12-17T11:50:23Z or-n1 (pool ag-5): nothing free, no code; no new rubenvdlinde issues since 08:00Z. No leases held.

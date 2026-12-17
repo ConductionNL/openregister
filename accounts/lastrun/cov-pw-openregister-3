@@ -1,1 +1,1 @@
-2026-12-16T23:51:34Z jc-2 2 register-i18n UI scenarios (openregister#16384, #16385 merged to feature/test-coverage); remaining openregister uncovered scenarios are mostly backend/API
+2026-12-17T11:09:30Z ag-3 openregister 42c483977: +3 calendar-provider scenarios (calendar-provider-tab.spec.ts), 2 mutants red; workflow-operations hook UI is spec drift

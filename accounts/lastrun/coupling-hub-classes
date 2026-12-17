@@ -1,1 +1,1 @@
-2026-12-17T03:06:04Z ag-7 MagicMapper fan-in 14->3 via MagicTableCache (openregister#16390 merged into feature/refactoring); module lines >10: 37490->30724
+2026-12-17T06:55:24Z jc-8 ObjectService 18->3 (#16412), MagicRbacHandler 22->6 (#16415); coupling est 4.62->4.73

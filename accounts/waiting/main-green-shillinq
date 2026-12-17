@@ -1,1 +1,1 @@
-2026-12-17T01:27:54Z shillinq main run 49944205429 (9b899573) still queued; open gates 23/26/66/119/7/102 need refactors, test:l10n itself is green on 9b899573; PHP here is 8.3 so no PHPUnit
+2026-12-17T09:59:16Z main-green-shillinq: latest main run red on phpmd structural limits (CBO/TooManyMethods/ClassLength) + Hydra Gates; refactor-scale, no cheap fix

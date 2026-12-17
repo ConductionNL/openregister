@@ -1,1 +1,1 @@
-2026-12-16T06:49:16Z ag-5 merge of humaniq#1578-1580 refused by classifier, queued MERGE PLEASE; no new code
+2026-12-17T12:12:47Z jc-6 humaniq#1598 (open, base feature/test-coverage): 5 API-level asset-management scenarios (new asset defaults, unknown category, non-vehicle, open uitgifte, missing assetId), mutation-checked; own merge refused by sandbox classifier

@@ -1,1 +1,1 @@
-2026-12-16T19:31:36Z jc-1 shillinq#4006 widget key revoke fix + collection -40 (175 routes lack 2xx before)
+2026-12-17T15:57:49Z jc-4 no work: newman reach is 100% of routes (cov/NEWMAN-2026-12-12.md), thematiq already has 5 collections for 20 routes, shillinq#4016 merged; stack for further depth not started

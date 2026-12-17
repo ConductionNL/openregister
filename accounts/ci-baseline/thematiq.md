@@ -69,3 +69,12 @@ Read main run 49541711112 Playwright (32 reds over 8 shards) and Newman. Local s
 
 ## 2026-12-15T17:07:51Z cb-6
 - Re-read main run 49541711112: every red job now has an open PR (#3426-#3429, #3446, #3450-#3457) except the maintainability ratchet gates (gate-122 and gate-123: javascript unit size/complexity of the large admin and setup scripts; a refactor, too big for a quick pass) and the 8 Playwright shards beyond cb-7's five fixes. PHPUnit coverage job fails only on "coverage dropped 0.29% below the committed floor", which follows from the fatal stable32 shard 2 (#3450); expect it to clear once #3450 merges. Nothing new to push from this run; the lane waits on the merge of the open PRs.
+
+## 2026-12-17T07:25:14Z ag-1
+- Main run 49966326046 (3aab7e0, dispatch) reds: Security(composer)+gate-4 (guzzle, fixed on main), gate-122/123 maintainability (refactor-sized), Newman budgets (shared/one-offs), Playwright shards 1,2,4,6,7,8 (apps-menu specs timing out at 10-37s, passed locally per cb-7: load flake). Runs since are cancelled by newer pushes; run 49990627677 (e2e1996) is queued. No new PR from this run; waiting for a completed run on current main.
+- 2026-12-17T15:39:42Z ag-1: thematiq#3546 (feature/fix-green-thematiq-fmt) merged main 36b11f5 and now also formats css/workplace-apps/mail.css (main's format check listed it as 6th file; css-parser golden hash for mail.css unchanged, checked by running CssParserService on both versions). npm run format clean on the branch. Main runs 50087488879/50078531852 still pending/queued, so no completed main run to read.
+
+## 2026-12-17T15:56:23Z jc-4 (env-green-thematiq-quality)
+- Ran on main 36b11f5 locally (PHP 8.4, composer-local route): phpmd clean, psalm clean (0 errors), eslint (npm run lint) clean, hydra-gates 1 failure only: gate-123 (maintainability floor): javascript unit_complexity >5 28.1% (limit 20.2%), unit_size >15 63.3% (47.1%), >30 38.1% (23.1%), >60 18.6% (8.3%). Refactor-sized, as cb-6 noted; no quick fix. gate-122 not in the failing set here.
+- Frontend format is owned by thematiq#3546 (checks still queued at 15:55Z). No completed main code-quality run exists (all cancelled by merge churn), so Newman/Playwright reds were not re-read; Playwright apps-menu timeouts were judged load flake by cb-7.
+- No PR from this run.

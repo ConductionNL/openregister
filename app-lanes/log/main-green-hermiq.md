@@ -1,0 +1,1 @@
+2026-12-17T11:15:07Z ag-7 main-green-hermiq hermiq#2449 fe887533: +4 phpmd complexity fixes (SkillLearningsPromotion, StageDispatch, AiFeatureController, MigrateConversationsToSessions). Next: SkillMergeService 54, ReportSimilarityService 55, EvalScoringService/MailReadService 59, ProviderFactory::createChatDriver 11 params, MessageHistoryHandler::storeMessage 15 params.

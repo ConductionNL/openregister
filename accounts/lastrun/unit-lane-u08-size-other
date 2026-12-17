@@ -1,1 +1,1 @@
-2026-12-16T03:48:31Z cc-7 PR 16332 merged to feature/refactoring: 12 units in SchemasController + DocumentProcessingHandler within 15 lines
+2026-12-17T05:37:07Z ag-7 PR 16405 merged to feature/refactoring: TextExtractionService::textToChunks under 15 lines

@@ -1,1 +1,1 @@
-2026-12-17T03:37:27Z no completed main Code Quality run (49967245738 pending @110c4711, 49966326046 and 49945114645 queued); only known red is gate-123 floor (refactor, not a gate fix)
+2026-12-17T15:59:57Z waiting on thematiq#3546 CI (format fix pushed by jc-4, CI just queued); then re-read next full main run

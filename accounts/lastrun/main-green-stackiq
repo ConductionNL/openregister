@@ -1,1 +1,1 @@
-2026-12-17T02:16:20Z ag-7 opened stackiq#2810: eslint list-style rename + copyright headers, @uses for 34 risky tests; phpmd 36 design findings left
+2026-12-17T15:49:35Z jc-3 stackiq#2816: ConnectionReportService describePull pass-through removed (phpmd 36->33 locally); remaining phpmd = CouplingBetweenObjects/TooManyMethods structural; Hydra gates 26/101/106/122/123 still red on main

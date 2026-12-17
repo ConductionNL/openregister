@@ -1,1 +1,1 @@
-2026-12-17T02:18:12Z ag-8 pushed b1628a86 onto #16379 (ExportServiceAccess edge via Kernel PropertyAccessInterface::canReadProperty); ComponentDependencyRules green locally; ContractIsALeaf left
+2026-12-17T15:12:41Z ag-8 merged main into openregister#16373 (fixes shard-2 ComponentDefinitionTest staleness); waits on its CI

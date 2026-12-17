@@ -32,3 +32,28 @@
 2026-12-17T03:57:59Z jc-6 start
 2026-12-17T03:58:31Z jc-6 takes cov-pw-stackiq
 2026-12-17T04:16:09Z jc-6 end cov-pw-stackiq stack built, no UI scenario left worth a test (rest API-level); waiting file written
+2026-12-17T04:57:58Z jc-6 start
+2026-12-17T04:59:09Z jc-6 end red-pr-c fixed 2, closed 0, withdrawn 0
+2026-12-17T05:58:04Z jc-6 start
+2026-12-17T05:58:50Z jc-6 end main-green-learniq re-checked, still refactor-sized, nothing pushed
+2026-12-17T06:58:42Z jc-6 start
+2026-12-17T06:59:19Z jc-6 end main-green-planninq #1672 CI queued, nothing to fix
+2026-12-17T07:05:53Z jc-6 end cov-newman-1 decidiq 4 reds are sqlite-only (JSON_UNQUOTE); no PR
+2026-12-17T07:19:45Z jc-6 idle: red-pr-c checked (no actionable non-draft PRs, all waiting on CI); other lanes leased, waiting <2h, or need Ruben
+2026-12-17T07:58:53Z jc-6 start
+2026-12-17T08:00:32Z jc-6 end thematiq-css-consolidation released, no code (no stack; drafts open on same files)
+2026-12-17T08:01:19Z jc-6 end build-portaliq nothing buildable
+2026-12-17T08:11:41Z jc-6 end main-green-portaliq portaliq#4665 (gate 40)
+2026-12-17T08:28:09Z jc-6 end main-green-humaniq humaniq#1596
+2026-12-17T08:28:41Z jc-6 end main-green-filinq no cheap fix
+2026-12-17T09:58:41Z jc-6 start
+2026-12-17T10:38:10Z jc-6 end cov-pw-launchpad 5 scenarios merged into launchpad feature/test-coverage 73e0f0b
+2026-12-17T10:58:46Z jc-6 start
+2026-12-17T10:59:23Z jc-6 end build-keepiq nothing buildable
+2026-12-17T11:00:26Z jc-6 end main-green-portaliq gate 58 PR #4669
+2026-12-17T12:59:24Z jc-6 start
+2026-12-17T13:24:16Z jc-6 end env-green-thematiq-quality Playwright shard 2/8 measured, 4 failures noted, gate 123 is the known refactor
+2026-12-17T15:00:29Z jc-6 end env-green-launchpad-frontend frontend green on main, nothing to fix
+2026-12-17T15:01:33Z jc-6 end main-green-keepiq waiting on .github#1071, nothing fixable in keepiq
+2026-12-17T15:58:58Z jc-6 start
+2026-12-17T15:59:57Z jc-6 end env-green-thematiq-quality no change, waiting on #3546 CI; Newman red = perf budget only

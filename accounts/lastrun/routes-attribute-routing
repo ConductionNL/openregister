@@ -1,1 +1,1 @@
-2026-12-17T02:33:42Z jc-7 .github#1069 made mergeable (main merged, tests pass); batches wait on its merge
+2026-12-17T06:46:50Z ag-8 batch 1 openregister#16414 (29 routes: setup, exampleSet, federation, federatedConfig; AttributeRoutes reader for RouteTemplates + newman coverage); routes.php 2705 -> 2673

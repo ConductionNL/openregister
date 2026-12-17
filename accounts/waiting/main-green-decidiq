@@ -1,1 +1,1 @@
-2026-12-17T02:21:06Z decidiq#3072 @d6befce CI (phpmd imports + PHPUnit risky); then psalm on a PHP 8.4 env
+2026-12-17T10:52:24Z waits on decidiq#3072 CI; next: phpmd structural findings (list in lastrun)

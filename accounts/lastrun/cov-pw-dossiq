@@ -1,1 +1,1 @@
-2026-12-16T15:45:33Z jc-3 env install only (NC35 + php 8.4 ok, apt/playwright steps errored); no stack/spec work in the remaining time, nothing pushed
+2026-12-17T08:54:48Z ag-4 stack run, triage only: dossiq browser-testable leftovers spec-ahead or API-shaped, nothing written

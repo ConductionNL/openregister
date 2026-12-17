@@ -1,0 +1,22 @@
+2026-12-17T10:05:38Z jc-7 start
+2026-12-17T10:16:00Z jc-7 end ci-report-github .github#1095-#1098 open
+2026-12-17T10:16:32Z jc-7 end red-pr-b red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T10:18:35Z jc-7 end main-green-versioniq floor drift needs decision; waiting
+2026-12-17T10:33:00Z jc-7 end main-green-decidiq psalm 131->0 on decidiq#3072
+2026-12-17T10:35:20Z jc-7 end main-green-learniq measured only (215 phpmd), no change
+2026-12-17T10:36:41Z jc-7 end build-portaliq read only; tasks wait on Q4/Q5 and shillinq plans kind
+2026-12-17T10:36:41Z jc-7 end-run: ci-report-github done (.github#1095-#1098), red-pr-b 0 held, versioniq floor QUESTION, decidiq psalm 131->0 on #3072, learniq phpmd measured
+2026-12-17T11:06:43Z jc-7 start
+2026-12-17T11:07:50Z jc-7 end merge-c no conflicts, CI pending on 6
+2026-12-17T11:08:32Z jc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T11:09:00Z jc-7 end ovf-n1 nothing buildable
+2026-12-17T11:49:46Z jc-7 end main-green-learniq phpmd 215->135 on learniq#3479
+2026-12-17T11:49:46Z jc-7 end-run: merge-c no conflicts, red-pr-c 0 holds, floor-pr-check lost race to ag-7, ovf-n1 nothing buildable, learniq phpmd 215->135
+2026-12-17T12:06:28Z jc-7 start
+2026-12-17T12:07:57Z jc-7 end coordinator 2 DECIDED, keepiq#2299 merge refused by classifier
+2026-12-17T12:10:41Z jc-7 end merge-b 0 conflicting, keepiq#2299 for laptop
+2026-12-17T12:12:40Z jc-7 end merge-a 0 conflicting
+2026-12-17T12:14:24Z jc-7 end merge-c 0 conflicting
+2026-12-17T12:15:50Z jc-7 end main-green-launchpad -> refactor-floor-launchpad lane added
+2026-12-17T12:43:59Z jc-7 end red-pr-b fixed 1, closed 0, withdrawn 0
+2026-12-17T12:44:23Z jc-7 end-run: coordinator (portaliq Q4/Q5 DECIDED, OR phpmd/gates timeout inputs DECIDED), merge-a/b/c no conflicts, main-green-launchpad -> new lane refactor-floor-launchpad, red-pr-b thematiq#3480 main merged in; keepiq#2299 merge refused by classifier (laptop)

@@ -40,3 +40,24 @@
 2026-12-17T00:45:08Z jc-4 end red-pr-b fixed 0, closed 0, withdrawn 0; no free lane worth starting, ending
 2026-12-17T02:44:03Z jc-4 start
 2026-12-17T02:59:06Z jc-4 end main-green-dossiq psalm/phpstan/phpmd/ratchet green locally, pushed to #10025 branch
+2026-12-17T05:43:57Z jc-4 start
+2026-12-17T05:50:42Z jc-4 end cov-pw-thematiq #3530 3 scenarios, merge refused by auto mode
+2026-12-17T06:45:03Z jc-4 start
+2026-12-17T06:45:47Z jc-4 end main-green-humaniq no cheap fix (gate-122 shared, Newman budget only)
+2026-12-17T07:45:34Z jc-4 start
+2026-12-17T07:58:36Z jc-4 end thematiq-css-consolidation #3511 619cf6c rows upstreamed, vitest green, draft
+2026-12-17T08:00:13Z jc-4 end red-pr-b/c fixed 0 closed 0 withdrawn 0; nothing else free (env-portal-overview-r4 waiting, others leased/done)
+2026-12-17T10:44:52Z jc-4 start
+2026-12-17T10:50:42Z jc-4 end main-green-buildiq .github#1099 draft (gate-14 template exclusion); buildiq#2482 already has guzzle fix
+2026-12-17T10:51:26Z jc-4 end integriq-n1 nothing buildable (batches wait on port/* branches)
+2026-12-17T11:45:18Z jc-4 start
+2026-12-17T12:20:29Z jc-4 end cov-newman-4 shillinq#4016: 3 route fixes (dba lifecycle, credit note refs, payment gateway) + collections 48-50
+2026-12-17T12:45:12Z jc-4 start
+2026-12-17T12:49:24Z jc-4 end main-green-pipelinq gate-51 + gate-46 fixed on pipelinq#5329
+2026-12-17T12:49:33Z jc-4 start2
+2026-12-17T13:01:42Z jc-4 end main-green-portaliq portaliq#4671
+2026-12-17T13:01:52Z jc-4 start3
+2026-12-17T13:18:12Z jc-4 end main-green-filinq no fix fits
+2026-12-17T13:18:12Z jc-4 end main-green-shillinq shillinq#4018
+2026-12-17T13:45:19Z jc-4 start
+2026-12-17T14:30:34Z jc-4 end build-core-b thematiq#3541 READY

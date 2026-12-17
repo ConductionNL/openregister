@@ -1,1 +1,1 @@
-2026-12-17T02:56:00Z ag-6 sandbox env not ready: PHP 8.3.6, download.nextcloud.com and api.launchpad.net 403 (ENV-INSTALL cannot finish); integriq phpmd needs PHP 8.4, so #4879 follow-ups unverifiable
+2026-12-17T15:15:59Z jc-8 #4885 merged; main 50073103867 red only gate-122/floor (empty base), waits on .github#1071

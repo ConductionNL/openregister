@@ -1,1 +1,1 @@
-2026-12-16T14:19:56Z jc-6 cov-pw-dossiq-2: no tests landed; dossiq uncovered scenarios are mostly unbuilt/stale spec text, details in app-lanes/log/cov-pw-dossiq-2.md; suggest spec-amend lane
+2026-12-17T14:54:35Z ag-3 cov-pw-dossiq-2: released unstarted (stack build alone exceeds the remaining run; waiting file written)

@@ -1,1 +1,1 @@
-2026-12-16T15:46:36Z ag-4 env-install ok (NC34/35 present); no code pushed: dossiq/keepiq/planninq routes all reached, remaining item is 126 dossiq DELETE read-backs which need a PG16 stack (sqlite seed cascade gives 183 false reds), not available here
+2026-12-17T14:39:03Z jc-3 cov-newman-2: log shows routes of dossiq/keepiq/planninq all reached with seeded success paths; no remaining depth worth a stack build this run

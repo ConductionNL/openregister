@@ -1,1 +1,1 @@
-2026-12-17T01:30:31Z waits on keepiq#2294 merge + next main Code Quality run (a5dcbd19 run 49940511631 queued); gate-122/123 refactoring left
+2026-12-17T16:12:00Z keepiq#2306 CI queued (231e4d0b); read PHPUnit coverage line when done

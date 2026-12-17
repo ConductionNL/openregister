@@ -2,7 +2,7 @@
 # no-new-red.sh <owner/repo> <pr>: exit 0 when every check on the PR head finished and each failing check also fails on
 # main (latest completed code-quality run, plus main's own check runs) (Ruben, 14 Dec 2026: merge when nothing gets
 # worse, until main is green). REST only: cloud sessions have no GraphQL. Prints the reason when it says no.
-# The Codeberg mirror and CodeQL Analyze are not counted.
+# The Codeberg mirror, CodeQL Analyze and checks named "not yet blocking" are not counted.
 R=$1; n=$2
 norm() { sed 's#^.*/ ##; s# (pull_request)$##; s# (push)$##' | sort -u; }
 # Latest check run per name on a commit, as "name<TAB>status<TAB>conclusion".
@@ -15,7 +15,7 @@ c=$(runs $head)
 [ -z "$(echo "$c" | grep -vF '${{' | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
 # Cancelled runs are not red: a superseded run is cancelled, and its jobs keep unexpanded matrix names (${{ ... }})
 # that no newer run ever reports again.
-fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|action_required|startup_failure)$/{print $1}' | grep -vF '${{' | grep -vE "Codeberg|Analyze \(" | norm | sed '/^$/d')
+fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|action_required|startup_failure)$/{print $1}' | grep -vF '${{' | grep -vE "Codeberg|Analyze \(|not yet blocking" | norm | sed '/^$/d')
 [ -z "$fails" ] && exit 0
 cache=${TMPDIR:-/tmp}/no-new-red/${R//\//_}_${base//\//_}; mkdir -p ${cache%/*}
 if [ -n "$(find $cache -mmin -10 2>/dev/null)" ]; then mainfails=$(cat $cache); else

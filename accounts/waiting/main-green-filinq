@@ -1,1 +1,1 @@
-2026-12-17T01:42:07Z filinq#2919 (gate 16) CI queued; waits on CI + merge; rest of main's reds are parked/.github#1071/phpmd design call
+2026-12-17T14:39:03Z jc-3 main-green-filinq main 8a4580cd still red on gate-106 (slug), gate-122 (147 SIG units), gate-123 and 40+ phpmd violations; all refactor-sized, no fix fits one run

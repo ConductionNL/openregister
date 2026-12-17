@@ -1,1 +1,1 @@
-2026-12-16T02:50:27Z jc-8 PR 16316 merged to feature/refactoring: broker guards take BrokerCallRun/CredentialAdmissionRequest; noted lizard parameter-attribute blind spot
+2026-12-17T05:26:05Z jc-7 PR 16398 merged to feature/refactoring: ImageRedactionService ctor 11 params -> records+tools bundles

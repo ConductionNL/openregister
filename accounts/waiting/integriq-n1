@@ -1,1 +1,1 @@
-2026-12-17T02:41:15Z own list unchanged and fully landed; no new inputs
+2026-12-17T15:28:04Z batch 1 (#2851/2852/2849) waits on or-mod port/beta-user-api and port/beta-scim-jobs (still unmerged branches); batches 2-3 and #1877/#2109/#2634 already in development d27f586

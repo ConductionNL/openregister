@@ -1,1 +1,1 @@
-2026-12-17T01:28:19Z step 2 archive sweep over 20 fleet repos: only openregister spa-pages-carry-boot-reads is all-ticked, and its archive PR openregister#16383 is open with checks running; issue batches held by their -n1 lanes; prompt items done earlier. Waits on #16383 merge.
+2026-12-17T14:25:03Z re-read 11:09Z/10:30Z: openregister#16383 open, nothing buildable until it lands

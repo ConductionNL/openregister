@@ -1,1 +1,0 @@
-2026-12-17T02:16:20Z ag-7 stackiq#2810 (eslint 9.1 rules + 34 risky PHPUnit tests) non-draft, CI queued; waits on CI + pool merge. Left on main: phpmd 36 design findings (refactor), gate-106 (#2809), gates 26/101, 122/123 (.github#1071)

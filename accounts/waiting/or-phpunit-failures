@@ -1,1 +1,1 @@
-2026-12-17T02:18:12Z openregister#16379 @b1628a86 CI restarted after the ExportServiceAccess edge fix; waits on CI + merge, then ContractIsALeaf (Aggregation value objects into Kernel) as its own refactoring
+2026-12-17T15:12:41Z openregister#16373 CI on ac204a97 (main merged in; component-map staleness from shard 2 resolved by main, --check 0) and its merge; main PHPUnit run in progress

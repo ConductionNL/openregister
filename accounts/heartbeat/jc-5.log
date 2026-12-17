@@ -26,3 +26,23 @@
 2026-12-17T01:54:13Z jc-5 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds in my repos)
 2026-12-17T02:53:45Z jc-5 start
 2026-12-17T02:54:31Z jc-5 end red-pr-c fixed 0, closed 0, withdrawn 0; reran 2 PRs
+2026-12-17T04:53:52Z jc-5 start
+2026-12-17T05:03:34Z jc-5 end env-sweep-shared-r1 no fix (item 7 cause not found without live portal), waiting file written
+2026-12-17T05:14:50Z jc-5 end cov-pw-humaniq 5 specs merged to humaniq feature/test-coverage, 22 scenarios traced; pack deactivate 500 noted
+2026-12-17T05:53:48Z jc-5 start
+2026-12-17T05:55:30Z jc-5 end red-pr-a fixed 2, closed 0, withdrawn 0
+2026-12-17T06:54:55Z jc-5 start
+2026-12-17T07:02:12Z jc-5 end build-core-c thematiq#3533 draft: nav-row token
+2026-12-17T08:31:54Z jc-5 note build-core-c #3533 closed unmerged
+2026-12-17T07:55:23Z jc-5 start
+2026-12-17T08:13:00Z jc-5 end cov-pw-learniq-3 +1 scenario learniq#3478 MERGE PLEASE
+2026-12-17T10:32:44Z jc-5 end env-green-thematiq-quality focus jobs green locally, E2E shard1 10 red (not mine/unanalysed), written to waiting
+2026-12-17T10:55:20Z jc-5 start
+2026-12-17T11:26:00Z jc-5 end build-core-b Settings nav+axe (#3519), Mail slice draft #3541
+2026-12-17T12:55:19Z jc-5 start
+2026-12-17T13:13:58Z jc-5 end env-sweep-shared-r1 pin bumps dossiq#10032 stackiq#2814 portaliq#4672
+2026-12-17T13:55:37Z jc-5 start
+2026-12-17T14:03:04Z jc-5 end env-green-launchpad-frontend frontend green locally, gates 22/53 schema-sync noted
+2026-12-17T14:04:06Z jc-5 idle: demo-nc35 waits on laptop render check (#336 unchanged), red-pr-b/c have no holds for their repos, main-green-* lanes wait on shared .github#1071 / queued CI, build-keepiq/cov lanes not taken (see end of run)
+2026-12-17T14:56:03Z jc-5 start
+2026-12-17T15:35:15Z jc-5 end env-green-thematiq-quality thematiq#3556 draft, baarn/officeeu/proxyservices nav reds fixed

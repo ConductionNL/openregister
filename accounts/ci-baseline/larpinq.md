@@ -57,3 +57,4 @@ Red: Frontend Check (format): 7 e2e spec files unformatted, fixed in larpinq#136
 
 ## 2026-12-16T19:59:53Z jc-6 (main run 49878756451, f3cdfd9)
 Only Hydra Gates red (Quality Report aggregates). Gates 53 (1 structural violation) and 58 (1 networkidle) are covered by open larpinq#1366 (feature/fix-main-green-larpinq-2026121617, non-draft, CI queued at 20:0xZ). gate-122 (31 units) is a diff-scoped ratchet on the push diff of main's merge commits against the delta base, so it is not a repo-wide defect list; it clears or shrinks with a push whose diff is small. No new PR from this run (one open PR of the lane already exists). Next: confirm #1366 CI, then main's next run.
+2026-12-17T10:37:14Z ag-3 main run 50008722233 (fdc0674): only Hydra Gates red, gate-122 (31 units) is the stale delta-base artifact (Delta base origin/development 3d9d1824, 318 files) and clears with .github#1071 (open, waits on Ruben merge); floor same cause. No fix to hand-make.

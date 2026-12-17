@@ -1,1 +1,1 @@
-2026-12-16T09:33:32Z ag-1 larpinq#1359 merged to feature/test-coverage (4 pdf-export specs without DocuDesk, mutation red); larpinq#1360 non-draft fix: requirement report evaluates stored skills + 3 specs; dropped 2 specs that did not fail under mutation; rest of larpinq needs DocuDesk or the docker stat harness
+2026-12-17T07:51:17Z ag-4 larpinq remainder needs DocuDesk or docker harness (per ag-1 09:33Z); skipped
