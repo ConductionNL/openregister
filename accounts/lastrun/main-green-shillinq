@@ -1,1 +1,1 @@
-2026-12-17T23:43:05Z jc-7 shillinq#4026 216e6be4 CbcrFiguresService TooManyMethods 42->32; phpmd TooManyMethods 14->13
+2026-12-17T23:56:43Z jc-8 shillinq#4026 +6 Standards/Checks splits (phpmd lib 30->19); left: InvoicingExtra/Ledger/NationalExtra/Sustainability/AmlBanking Checks, CbcrFigures, PipelinqContactAdapter, ThreeWayMatchingEngine, PortalContributionProvider, 4 CBO
