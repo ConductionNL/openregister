@@ -1,1 +1,1 @@
-2026-12-17T02:07:05Z ag-7 merged main into thematiq#3517 and #3520 (vitest 3760/3757 green, lint clean); render diffs still blocked on app tarballs
+2026-12-17T04:18:19Z ag-8 Tables #3517 same-content seed + pixel pass (TlTable 19.6->12.2%), nav filter fix a6150906 pushed, still draft
