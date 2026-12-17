@@ -1,1 +1,1 @@
-2026-12-17T16:33:52Z ag-8 pipelinq#5329 (DRAFT) 6bcdcf59: main merged in; gate 7 cleared (CrmCallerGate::privilegedUserId -> requirePrivilegedUserId, real 401/403 guard the checker missed on TemplateController index/update); 199 controller tests OK, phpcs clean. Local full gate run left: gate-23 (MDM queue + handoff services, ADR-045/051), gate-26 visual baselines 7, gate-119 Woo-named files 5 vs 3; CI main also red on phpmd
+2026-12-17T17:02:13Z ag-5 pipelinq: only structural reds left (23/26/119), nothing pushed
