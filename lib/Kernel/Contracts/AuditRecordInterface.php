@@ -37,6 +37,9 @@ use DateTime;
  * @method string|null getObjectUuid()
  * @method int|null getRegister()
  * @method int|null getSchema()
+ * @method string|null getRegisterUuid()
+ * @method string|null getCauseRun()
+ * @method int getId()
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */

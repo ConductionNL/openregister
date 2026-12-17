@@ -29,6 +29,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
  * The file rows a listing or an object's file tab shows.
  *
  * Every method is described on the implementation of FileMapperInterface.
+ *
+ * @phpstan-import-type FilecacheRow from FileMapper
  */
 interface FileListingInterface extends ObjectFileRecordsInterface {
 
