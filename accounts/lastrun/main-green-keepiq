@@ -1,1 +1,1 @@
-2026-12-17T15:01:33Z jc-6 keepiq main cad9c5c: PHPUnit x3 + Hydra Gates red on the maintainability floor / delta base (.github#1071 still open), Quality Report only aggregates; nothing app-specific fixable, open PRs 2301-2304 are others'
+2026-12-17T15:51:15Z ag-2 main-green-keepiq: keepiq#2306 (non-draft, tests only): unit tests for the uncovered Handover feature (main PHPUnit red = coverage 94.83% vs 99.36% floor; Hydra gate-122 sig-maintainability is the other red, a refactor job, not touched); local pcov 98.78% before last additions; CI run decides if floor is cleared

@@ -32,3 +32,4 @@
 - 2026-12-17T15:04:57Z ag-6 (main-green-pipelinq): pipelinq#5329 (still DRAFT) 47330bf: ReportingService TooManyMethods 27 -> 23 via trait Service/Support/ReportingSlaMath; 153 Reporting/Forecast/ContactReport unit tests OK, phpcs and phpmd clean on the file. Note: composer-local.json/.lock are tracked on this branch (do not commit changes to them). Next: TooManyMethods ComplianceService 46, GiftCardService 35, MailTransportService 26.
 
 -  jc-2 (main-green-pipelinq): pipelinq#5329 (DRAFT) 7c4ccbd: ComplianceService TooManyMethods/ExcessiveClassLength via traits Support/ComplianceTemplates + Support/ComplianceWithdrawal. Only php -l and a reflection check ran (composer install fails in this sandbox: github auth), so run phpmd and the Compliance unit tests next time.
+- 2026-12-17T15:52:29Z ag-3 (main-green-pipelinq): see accounts/lastrun/main-green-pipelinq; GiftCardService split pushed to #5329, untested locally (no composer tooling in sandbox).
