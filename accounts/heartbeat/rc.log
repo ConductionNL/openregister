@@ -71,3 +71,4 @@
 2026-12-17T23:27:04Z rc-1 end env-green-launchpad-frontend frontend green, nothing to do
 2026-12-17T23:27:25Z rc-1 end main-green-larpinq unchanged
 2026-12-17T23:29:35Z rc-1 end main-green-portaliq portaliq#4677 +2 refactor commits
+2026-12-17T23:53:29Z rc-1 end main-green-dossiq dossiq#10034 gates green with #1118 gate
