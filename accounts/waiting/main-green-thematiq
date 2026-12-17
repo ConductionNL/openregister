@@ -1,1 +1,1 @@
-2026-12-17T21:42:49Z thematiq#3561 (gate-123 floor, non-draft, CI queued) merge; main's other red is only gate-122's full-repo push figure (excluded, .github#1071)
+2026-12-17T23:16:44Z main's only red is gate-122 full-repo figure (excluded) -> waits on .github#1071 merge and a re-run
