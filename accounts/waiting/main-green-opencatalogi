@@ -1,1 +1,1 @@
-2026-12-17T09:35:11Z .github#1071 (gate-122 delta base on push) still open; no app fix
+2026-12-17T11:39:40Z .github#1071 (push delta base): main run 50034525651 on 98376ae4 (a CI-only merge of #3785) is red only on gate-122 with 19 units the push never touched, so the gate is diffing against the wrong base (ag-8)
