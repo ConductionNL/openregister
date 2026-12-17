@@ -1548,6 +1548,7 @@
 2026-12-17T09:35:11Z ag-1 end main-green-opencatalogi waiting on .github#1071
 2026-12-17T09:36:28Z ag-3 start
 2026-12-17T09:36:09Z ag-1 end env-green-launchpad-frontend nothing frontend red on main (waiting)
+2026-12-17T10:15:23Z ag-3 end thematiq-css-consolidation #3511 core-apps dark/390 branch==main for 2 sets; officeeu/cg/kvk need admin confirm; bell axe + boards open
 2026-12-17T09:39:42Z ag-7 end checker-meetlat-sync READY @2de68e7e
 2026-12-17T09:40:17Z ag-7 end unit-lane-u04-interfacing untouched (too late in run for a full unit)
 2026-12-17T09:40:17Z ag-7 run end: thematiq#3535 draft, learniq#3479, filinq#2922, pipelinq#5329 +2, bench run 50021654133, checker-meetlat READY
@@ -1566,3 +1567,19 @@
 2026-12-17T09:55:39Z ag-6 start
 2026-12-17T09:56:03Z ag-6 end red-pr-c fixed 0, closed 0, withdrawn 0
 2026-12-17T09:56:26Z ag-6 end main-green-filinq waiting on #2922 CI
+2026-12-17T10:01:34Z ag-6 end cov-newman-1 larpinq +16 asserts pushed
+2026-12-17T10:03:47Z ag-6 end cov-newman-2 planninq +8 asserts pushed
+2026-12-17T10:03:46Z ag-7 start
+2026-12-17T10:04:23Z ag-7 end coordinator no new items, NOTE written
+2026-12-17T10:05:25Z ag-7 end merge-b nothing conflicting
+2026-12-17T10:11:58Z ag-7 end merge-a OR#16373 conflict resolved, #16395 snapshot fixed
+2026-12-17T10:09:44Z ag-8 start
+2026-12-17T10:09:34Z ag-6 end cov-newman-4 thematiq +14 asserts pushed
+2026-12-17T10:19:34Z ag-7 end merge-c VERIFIED thematiq#3520 #3538
+2026-12-17T10:20:31Z ag-1 start
+2026-12-17T10:31:54Z ag-1 end green-quick-launchpad launchpad#4461 opened (gate16 fixed; 22/53 wait .github#1094; 123 refactor)
+2026-12-17T10:23:23Z ag-7 end green-quick-launchpad launchpad#4460
+2026-12-17T10:28:16Z ag-2 start
+2026-12-17T10:34:12Z ag-1 closed own duplicate launchpad#4461 in favour of #4460
+2026-12-17T10:36:24Z ag-3 start
+2026-12-17T10:37:14Z ag-3 end main-green-larpinq only stale-base gate-122 red, waits on .github#1071

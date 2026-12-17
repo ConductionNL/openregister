@@ -1,0 +1,8 @@
+2026-12-17T10:05:38Z jc-7 start
+2026-12-17T10:16:00Z jc-7 end ci-report-github .github#1095-#1098 open
+2026-12-17T10:16:32Z jc-7 end red-pr-b red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T10:18:35Z jc-7 end main-green-versioniq floor drift needs decision; waiting
+2026-12-17T10:33:00Z jc-7 end main-green-decidiq psalm 131->0 on decidiq#3072
+2026-12-17T10:35:20Z jc-7 end main-green-learniq measured only (215 phpmd), no change
+2026-12-17T10:36:41Z jc-7 end build-portaliq read only; tasks wait on Q4/Q5 and shillinq plans kind
+2026-12-17T10:36:41Z jc-7 end-run: ci-report-github done (.github#1095-#1098), red-pr-b 0 held, versioniq floor QUESTION, decidiq psalm 131->0 on #3072, learniq phpmd measured
