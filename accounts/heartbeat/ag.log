@@ -1813,3 +1813,4 @@
 2026-12-17T17:11:49Z ag-8 end merge-a no conflicting Ruben PRs in openregister/nextcloud-vue/hermiq/integriq (all mergeable; reds are main-wide, left to red-pr/main-green)
 2026-12-17T17:21:55Z ag-1 start
 2026-12-17T17:05:30Z ag-2 end cov-pw-planninq uncovered 135->132 (5 scenarios merged into feature/test-coverage)
+2026-12-17T17:46:25Z ag-1 end red-pr-a fixed 2, closed 0, withdrawn 0
