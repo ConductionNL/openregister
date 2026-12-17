@@ -612,3 +612,9 @@
 2026-12-17T01:28:19Z jc-7 end ovf-n1 archive sweep, nothing new
 2026-12-17T01:29:08Z jc-7 re-read demo-nc35 + ci-consolidate (both still waiting)
 2026-12-17T01:42:07Z jc-8 end main-green-filinq filinq#2919 gate 16
+2026-12-17T01:35:46Z jc-7 end main-green-planninq planninq#1669 READY
+2026-12-17T01:36:52Z jc-3 start
+2026-12-17T01:37:25Z jc-3 end main-green-buildiq nothing actionable, waiting
+2026-12-17T01:38:14Z jc-3 end red-pr-b fixed 0 closed 0 withdrawn 0
+2026-12-17T01:39:08Z jc-3 idle: main-green/red-pr/build lanes saturated or waiting, coverage lanes need a full stack run beyond remaining window
+2026-12-17T01:39:26Z jc-7 end main-green-dossiq dossiq#10024 guzzle + main merged; lane deps-guzzle-1217 added

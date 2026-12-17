@@ -1,1 +1,1 @@
-2026-12-17T01:16:55Z ag-7 Files thematiq#3513 READY at d7e15c96 (main merged, gates run, open items settled vs build map); Calendar #3522 still draft: pixel diffs ClMonth/ClEvent/ClEditor/ClPhone, axe, check:strict open
+2026-12-17T01:41:07Z ag-7 Files thematiq#3513 READY (queue line); Calendar #3522 draft at 19d3af36: ClMonth/Week/Event/Phone diffs + axe in body, contrast fixes, mono times, editor title/labels, phone nav toggle back on screen (closed margin -264). NEXT: ClEditor (EditFull) capture+diff, editor row grid, composer check:strict, then READY

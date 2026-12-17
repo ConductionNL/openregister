@@ -1,1 +1,1 @@
-2026-12-17T00:15:21Z ag-7 READY dossiq#10024 (phpstan, SPDX, debt-ratchet); psalm OOM, composer advisory, gates left
+2026-12-17T01:39:26Z jc-7 dossiq#10024: main merged + guzzle advisory fix; next: re-record object-listener-registrar fixture after fd3865ce, CaseTypeRights sibling-OR tests, psalm OOM

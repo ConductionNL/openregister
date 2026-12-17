@@ -1270,3 +1270,11 @@
 2026-12-17T01:30:31Z ag-8 end main-green-keepiq keepiq#2294 opened (gate-16), 122/123 left
 2026-12-17T01:31:40Z ag-8 end main-green-hermiq 19 PHPUnit failures analysed, no fix (PHP 8.3 sandbox)
 2026-12-17T01:33:43Z ag-8 end main-green-humaniq only gate-122 left (14 units), refactor-sized
+2026-12-17T01:34:56Z ag-3 start
+2026-12-17T01:34:45Z ag-7 end build-core-a Calendar #3522 2cf04551 axe contrast fixes + diffs; phone toggle off-screen found
+2026-12-17T01:35:35Z ag-3 end env-portal-overview-r4 skipped, waiting on laptop render
+2026-12-17T01:35:50Z ag-3 end main-green-larpinq no change, only gate-122 red
+2026-12-17T01:40:59Z ag-3 end branch-triage-rest finished (remaining branches belong to other lanes)
+2026-12-17T01:41:07Z ag-7 end build-core-a Calendar #3522 19d3af36 phone toggle fixed; ClEditor + check:strict left
+2026-12-17T01:41:15Z ag-8 end main-green-stackiq stackiq#2809 draft (gate-106 slug rename)
+2026-12-17T01:41:43Z ag-8 end main-green-larpinq only gate-122 (31 units) left

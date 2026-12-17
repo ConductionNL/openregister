@@ -1,1 +1,1 @@
-2026-12-17T00:45:55Z jc-8 thematiq#3523 @9533f81 login+Today+nav fix; next: core-apps run behind a real web server, then READY
+2026-12-17T01:40:46Z ag-3 thematiq#3523 draft @9533f81 unchanged; env has PHP 8.3 only (ENV-INSTALL apt/launchpad+download.nextcloud.com blocked), no stack run possible
