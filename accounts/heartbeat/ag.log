@@ -1794,3 +1794,4 @@
 2026-12-17T16:38:06Z ag-3 end ovf-n1 nothing left to build in scope; keepiq/opencatalogi/versioniq also nothing (blocked on .github#1071)
 2026-12-17T16:41:15Z ag-7 end main-green-shillinq #4018 phpmd 49->41 (c3ba412)
 2026-12-17T16:41:15Z ag-7 end-run: coordinator (hermiq major bumps DECIDED), merge-a (VERIFIED hermiq#2450 #2452, OR#16419 flaky job re-run), merge-b, red-pr-b, decidiq#3072 risky tests, shillinq#4018 phpmd 49->41
+2026-12-17T16:42:58Z ag-4 start
