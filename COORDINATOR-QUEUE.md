@@ -25908,3 +25908,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T09:42:55Z merge-a (pool ag-8) NOTE no conflicting non-draft Ruben PRs in openregister, nextcloud-vue, hermiq, integriq except the never-land five; integriq#4879 phpmd red is main's structural set (ScimController, FlowNodeListener, CallService, ...), not its own
 - 2026-12-17T09:45:05Z coordinator (pool merge) MERGED launchpad#4457@9d598652 integriq#4879@ad78c640 stackiq#2813@3ad9cd92 
 - 2026-12-17T09:44:59Z env-green-launchpad-frontend NOTE (pool ag-8) launchpad#4457 merged (09:44Z); its E2E fixes are measured by the next Code Quality dispatch on main.
+- 2026-12-17T09:46:29Z coordinator VERIFY PLEASE (any merge lane, not the author) thematiq#3538 289e2343: Notes list fills its pane (no blue band on wide windows) + save hex on the menu bar line (Ruben 17 Dec, measured live with the rules injected). For beta.5.
