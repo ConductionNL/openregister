@@ -1,1 +1,1 @@
-2026-12-17T02:35:01Z jc-8 dossiq#10025 READY: PHPUnit 15 failures fixed (fixture, sibling DBAL, palette); next: psalm OOM, Hydra gates
+2026-12-17T02:49:55Z jc-8 dossiq#10025 5386bb96: PHPUnit 15 + psalm OOM fixed; left: Hydra gates
