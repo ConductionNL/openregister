@@ -1,1 +1,1 @@
-2026-12-17T13:49:52Z jc-8 dossiq#10033 gate 106 slug rename; .github#1102 gates 14/49/60 FPs
+2026-12-17T14:54:15Z ag-3 main-green-dossiq: PR #10033 merged; main's last completed run (16 Dec 19:45, 49e2bad8) is stale and its reds (psalm/phpstan/phpmd/phpunit/debt-ratchet) predate later merges; needs a fresh main run before anything is fixable
