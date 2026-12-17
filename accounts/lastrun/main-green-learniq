@@ -1,1 +1,1 @@
-2026-12-17T14:31:33Z ag-1 main-green-learniq learniq#3479 0e42af10: six Kernel/Contracts interface names shortened under 40 chars (LongClassName 6 gone, php -l ok, vendor install incomplete so no PHPUnit locally); left: CouplingBetweenObjects ~30 controllers/listeners, complexity, TooManyPublicMethods (design-level); Hydra Gates red = shared hydra-gates-ref pin
+2026-12-17T14:46:27Z jc-4 main-green-learniq learniq#3479 CI still running (11 checks pending) after ag-1's 14:31Z push; remaining reds design-level; nothing pushed
