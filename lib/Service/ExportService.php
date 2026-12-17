@@ -338,7 +338,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end csvFor()
 
 	/**
@@ -385,7 +385,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end tsvFor()
 
 	/**
@@ -1164,7 +1164,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end templateCsvFor()
 
 	/**

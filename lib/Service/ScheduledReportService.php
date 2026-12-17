@@ -1623,7 +1623,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$writer = new Xlsx($spreadsheet);
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end spreadsheetToXlsxBytes()
 
 	/**
