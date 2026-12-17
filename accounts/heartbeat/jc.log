@@ -675,3 +675,4 @@
 2026-12-17T03:47:51Z jc-8 end-of-run 4 lanes (red-pr-b, unit-lane-u03-complexity, merge-a, merge-b, main-green-openregister diag)
 2026-12-17T03:54:21Z jc-5 start
 2026-12-17T03:55:35Z jc-5 end red-pr-c nothing held
+2026-12-17T03:57:26Z jc-5 end cov-pw-launchpad released without work (env install only); build-core-a blocked on tarballs (403)
