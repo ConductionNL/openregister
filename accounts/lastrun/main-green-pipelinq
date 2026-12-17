@@ -1,1 +1,1 @@
-2026-12-17T09:31:34Z ag-7 pipelinq#5329 (draft) ef71a4a1: +2 phpmd fixes (ClientRiskService::once flag split, RetentionBackfillServiceInterface name); branch phpmd 56 -> 54; rest coupling/complexity/TooManyMethods + controller/mustExist flags
+2026-12-17T09:54:05Z ag-5 pipelinq#5329 (draft) 78a095a: AppointmentEmailService mustExist flag split (2 BooleanArgumentFlag cleared, 30 unit tests OK, phpcs clean); left phpmd: 2 controller flags (routed params), Coupling 31, TooManyMethods 8, ExcessiveClassComplexity 7, ClassLength 3 (class splits)

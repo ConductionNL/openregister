@@ -1,1 +1,1 @@
-2026-12-17T07:37:39Z waiting on main code-quality run 49999305753 (abbb7f23, after #4454 merge); remaining reds from 04:27Z run: gate-16 (61 @spec), gates 22/53 shared vendored-schema, 122/123 maintainability floors
+2026-12-17T09:38:51Z main-green gates 16/22/53/122/123 are forced full-repo measures (600 SIG units, 61 @spec, shared vendored schema); main runs keep being cancelled by promotions, run 50014386978 queued since 08:52Z
