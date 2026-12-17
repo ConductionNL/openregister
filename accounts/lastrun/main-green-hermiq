@@ -1,1 +1,1 @@
-2026-12-17T01:31:40Z ag-8 analysed main run 49934536300: 19 PHPUnit failures (9 classes, CI-env dependent), not fixed (no PHP 8.4 here); see queue note
+2026-12-17T02:09:36Z jc-6 hermiq#2447 draft: 5 of 8 PHPUnit failure classes fixed (real-OR signatures); left: MigrateConversationsToSessionsRunTest, PruneRetiredAgentFlowSchemasTest, ServerOnlyBackendResolutionTest. Repro: hermiq composer-local route + prepend real OR lib/ + lib/Contract on the PSR-4 map in tests/bootstrap.php (OR checkout beside it)
