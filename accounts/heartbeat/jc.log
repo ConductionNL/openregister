@@ -782,3 +782,4 @@
 2026-12-17T08:25:48Z jc-1 idle: or-n1 and integriq-n1 lists fully landed/verified, main-green-* lanes each wait on queued CI or a design call, build lanes unchanged, 20-band movie lane and cov lanes not taken (sonnet budget used on verification)
 2026-12-17T08:44:37Z jc-4 start
 2026-12-17T08:56:19Z jc-5 start
+2026-12-17T08:57:51Z jc-5 end build-core-b merged main into #3517
