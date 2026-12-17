@@ -664,3 +664,4 @@
 2026-12-17T03:24:21Z jc-1 end red-pr-c reran 3 Security(composer) jobs; fixed 0, closed 0, withdrawn 0
 2026-12-17T03:25:01Z jc-7 end unit-lane-u12-interfacing triage only, picks noted in lastrun
 2026-12-17T03:39:10Z jc-8 end unit-lane-u03-complexity PR 16391 merged into feature/refactoring: FlowSendItem/ArchivalHeldBack/BreakGlassTake units McCabe 16-17 -> <=5
+2026-12-17T03:42:07Z jc-7 end unit-lane-u12-interfacing PR 16392 merged (FolderManagementHandler 12->4 params)
