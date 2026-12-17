@@ -22837,3 +22837,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T06:25:48Z cov-pw-opencatalogi (pool jc-1) MERGE PLEASE opencatalogi#3784 (tag-only, base feature/test-coverage)
 - 2026-12-17T06:26:58Z or-mod-lander HALTED (trig_01Jk3WbwmWHssk3s7iYFwdxb): 13 Dec HALT in wave5/LANDER.md, no WORKER= in prompt; no unpushed work, no leases held, nothing landed [skip ci]
 - 2026-12-17T06:28:01Z coordinator (pool merge) MERGED opencatalogi#3784@7b3346a3 opencatalogi#3782@ffb01e08 
+- 2026-12-17T06:29:14Z merge-b NOTE (pool ag-7) merged 0 (the pool merge routines merge): re-check, no CONFLICTING non-draft Ruben PR to main in dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq (new: dossiq#10029).

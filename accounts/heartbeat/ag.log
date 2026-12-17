@@ -1434,5 +1434,7 @@
 2026-12-17T06:28:42Z ag-7 end unit-lane-u10-complexity PR 16410 open, merge refused by auto mode
 2026-12-17T06:20:48Z ag-1 start
 2026-12-17T06:28:34Z ag-6 end cov-pw-integriq-2 stack only, no scenario landed (time)
+2026-12-17T06:29:14Z ag-7 end merge-b none conflicting
 2026-12-17T06:29:01Z ag-2 start
 2026-12-17T06:29:46Z ag-2 end main-green-launchpad waiting: PR 4454 open, remaining reds are shared baseline; no coverage stack started (run cut short)
+2026-12-17T06:29:28Z ag-7 start
