@@ -1,1 +1,1 @@
-2026-12-17T06:48:41Z ag-8 run 49978094945 still queued; nothing new to read
+2026-12-17T08:51:20Z ag-5 run 49978094945 (4dc81629) app-specific reds: phpmd 36 violations (CouplingBetweenObjects/TooManyMethods in lib/ e.g. ListenerRegistrar 35, StackiqEventListener 30 methods, MergeOrganisatieService 35; needs refactor, not done) and PHPUnit coverage-floor drop 1.5% (tests pass: 5415, no failures); plus Hydra Gates. Draft PR #2809 (gate-106 schema rename) still open. Newer main run 50011445245 in progress; no code change this run

@@ -1505,9 +1505,22 @@
 2026-12-17T08:28:47Z ag-2 end integriq-n1 nothing buildable, batch 11 issues all closed
 2026-12-17T08:29:20Z ag-2 end build-keepiq nothing buildable
 2026-12-17T08:29:42Z ag-2 end build-zeeland-set done: PR ready, merge routine has it
+2026-12-17T08:44:27Z ag-2 end main-green-pipelinq phpmd 3 more cleared, PR 5329 still draft
 2026-12-17T08:37:15Z ag-3 start
 2026-12-17T08:38:18Z ag-3 end main-green-hermiq no cheap fix (llphant pins vulnerable openai-php; phpmd structural)
 2026-12-17T08:38:39Z ag-3 end main-green-buildiq nothing cheap, waiting
+2026-12-17T08:45:06Z ag-3 end cov-pw-versioniq 3 scenarios, 62.6 -> 63.4%
 2026-12-17T08:39:01Z ag-7 end build-core-c #3514/#3528 44px rows, Tasks list+sidebar to boards
 2026-12-17T08:41:24Z ag-7 end merge-b none conflicting; .github#1094 replaces #1088
 2026-12-17T09:01:48Z ag-1 end cov-newman-1 decidiq newman 2 collections fixed (8a1def9), larpinq all green, openregister sweep invalid (429), recipe in lastrun
+2026-12-17T08:42:51Z ag-4 start
+2026-12-17T08:43:19Z ag-4 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T08:43:44Z ag-7 end merge-c none conflicting
+2026-12-17T08:44:26Z ag-7 end merge-a nothing actionable
+2026-12-17T08:46:26Z ag-8 end thematiq-css-consolidation #3511 5c3fbd4f
+2026-12-17T08:49:50Z ag-5 start
+2026-12-17T08:50:26Z ag-5 end main-green-opencatalogi shared gate-122 base only, no app fix
+2026-12-17T08:51:20Z ag-5 end main-green-stackiq diagnosed phpmd 36 + coverage floor; no code
+2026-12-17T08:54:48Z ag-4 end cov-pw-dossiq triage only, no test landed (spec-ahead / API-shaped leftovers)
+2026-12-17T08:56:02Z ag-6 start
+2026-12-17T08:57:36Z ag-6 end main-green-portaliq gate 7 fixed on portaliq#4665 (9e1ed0b)
