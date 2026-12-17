@@ -656,3 +656,4 @@
 2026-12-17T02:58:09Z jc-6 end red-pr-a fixed 0, closed 0, withdrawn 0
 2026-12-17T02:59:03Z jc-6 idle: only 50-band coverage lanes free; their recorded blockers (php -S + sqlite too slow for playwright, no PG16 for newman read-backs) still apply in this sandbox; env-install ran ok (NC35, php 8.4)
 2026-12-17T03:04:54Z jc-7 start
+2026-12-17T03:12:22Z jc-8 start
