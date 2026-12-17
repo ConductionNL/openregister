@@ -4,7 +4,7 @@ Written by lane tables-proto-base. The tables-proto-w* lanes start when this fil
 
 STATUS: in progress (not ready)
 
-Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516). Last push: 2026-12-17T17:26Z, ag-7, head 8e89114c. php -l clean on every PHP file that differs from upstream main. Step 5 not run as a whole; ag-7 ran the context unit tests (below).
+Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516). Last push: 2026-12-17T17:33Z, ag-8, head 9f65deda. php -l clean on every PHP file that differs from upstream main. Step 5 not run as a whole; ag-7 ran the context unit tests (below).
 
 ## Upstream PRs (step 3a)
 | What | PR head | Result | Notes |
@@ -36,7 +36,7 @@ Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516
 | feat/3350/1-relation-delete-behaviour | conflict (re-tried on 8e89114c by ag-7, aborted) | 148 commits not on proto/base (it brings SeedCoreFormats, json-logic-js and the rest of its stack). 9 hunks: info.xml post-migration (keep both steps + its install step), package.json (keep gridstack and json-logic-js, regenerate lock), UserDeletedListener (main's deleteApplications()/deleteTables() rewrite vs its TableDeleteRelationMode::UnlinkOnly: pass UnlinkOnly inside main's deleteTables()), RowService delete (main's view/table security block vs its findViewToDeleteIn() extraction: keep main's checks, note canDeleteRowsByViewId now takes the user id), add/add UserDeletedListenerTest, TablesMigratorTest. ag-7 2nd try: listener resolves cleanly (main's helpers, UnlinkOnly passed in deleteTables()); RowService::delete does NOT: the branch splits it into findViewToDeleteIn()/assertCanDeleteDirectly() and git's auto-merged result loses main's activityManager->snapshotRowVisibility(), the delete notification and rowVisibility->forget() around the delete. Rebuild delete() from main's body and call the branch's relation-delete step from it, then check the delete activity/notification tests |
 | feat/3347/2-relation-extend | merged 9cc15bf7f | clean |
 | feat/3207/search-index | conflict | Application, RowOCSController, Row2Mapper, RowQueryResolver, TablesMigrator + 2 tests |
-| feat/3206/2-tag-column-ui | conflict | Application, Row2Mapper, TablesMigrator |
+| feat/3206/2-tag-column-ui | merged 9f65deda (ag-8) | Application: kept its ManagerEvent import (SystemTagDeletedListener), dropped BeforeUserDeletedEvent (main's listener rewrite no longer uses it). Row2Mapper sort: tag columns sort by visible tag name (its branch), relation columns by label (main), else max(value). TablesMigrator: its exportTagCells()/importTagCells() plus main's importViews() docblock. info.xml 3.0.0-dev.6 (its Version3000Date20261215011600 migration). php -l clean; tests not run; openapi auto-merged, regenerate in step 5 |
 
 Most conflicts share one root: the ContextService/ContextScheme import code that #3200 rewrote. Next run: resolve #3201 first (the pattern then carries to #3202, #3203, #3482 and the 3094/3351 branches), then the row-layer branches (3093, 3207, 3206, 3350), regenerating openapi.json/openapi.ts rather than hand-merging them.
 
