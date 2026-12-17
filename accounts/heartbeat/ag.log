@@ -1268,3 +1268,4 @@
 2026-12-17T01:27:15Z ag-2 end env-green-thematiq-quality waiting on queued main run
 2026-12-17T01:27:54Z ag-2 end main-green-shillinq nothing pushed; CI queue is the blocker (thematiq+shillinq main runs queued)
 2026-12-17T01:30:31Z ag-8 end main-green-keepiq keepiq#2294 opened (gate-16), 122/123 left
+2026-12-17T01:31:40Z ag-8 end main-green-hermiq 19 PHPUnit failures analysed, no fix (PHP 8.3 sandbox)
