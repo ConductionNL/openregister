@@ -1,1 +1,1 @@
-2026-12-16T05:08:13Z ag-4 stack built (NC34+OR+dossiq), existing dossiq e2e spec too slow on php -S sqlite to verify any new test; no PR; notes in accounts/waiting/cov-pw-dossiq-3
+2026-12-17T04:48:53Z jc-4 env install only (NC35 ok; apt errored: no nginx/postgres), no PR
