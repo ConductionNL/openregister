@@ -1,1 +1,1 @@
-2026-12-17T20:31:38Z jc-7 READY thematiq#3563 (container image cache write ignore-error); floor work stays on jc-4's #3561
+2026-12-17T21:42:49Z rc-8 main run 50153487802 (ed8a3b0e): only Hydra Gates red = gate-122 full-repo figure (excluded); gate-123 in thematiq#3561 (CI queued). Nothing else to fix; waiting file written

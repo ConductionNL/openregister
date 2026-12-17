@@ -1,1 +1,1 @@
-2026-12-17T20:25:17Z jc-1 sonnet-run: e2e negative-assertion item already fixed in launchpad e6f82d5; nothing left in focus (only Hydra Gates red, not this focus)
+2026-12-17T21:25:30Z jc-1 frontend focus green at main 9f3b0c1, negative-assertion fix e6f82d522 already merged; waits on nightly

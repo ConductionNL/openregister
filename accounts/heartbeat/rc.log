@@ -1,1 +1,33 @@
 2026-12-17T21:07:34Z rc-1 start
+2026-12-17T21:44:05Z rc-1 end main-green-openregister psalm 162->147 on #16419
+2026-12-17T21:16:09Z rc-8 start
+2026-12-17T21:16:43Z rc-8 end env-green-launchpad-frontend focus green on main, nothing to do
+2026-12-17T21:16:59Z rc-8 end HEXWAVE-FADE waits on nc-vue#3606 yes
+2026-12-17T21:26:54Z rc-1 start
+2026-12-17T21:49:46Z rc-1 end main-green-integriq integriq#4889 opened (floor step 3)
+2026-12-17T21:33:46Z rc-2 start
+2026-12-17T21:42:54Z rc-2 end main-green-versioniq pushed c7596325 onto #1143 (gate-122 units)
+2026-12-17T21:34:49Z rc-8 end main-green-shillinq shillinq#4024 4 phpmd fixes, 32 left
+2026-12-17T21:41:16Z rc-3 start
+2026-12-17T21:41:06Z rc-8 end main-green-portaliq portaliq#4677 phpmd 7->4
+2026-12-17T22:08:43Z rc-3 end main-green-shillinq shillinq#4024 VAT check helpers split, unit suite green
+2026-12-17T21:42:15Z rc-8 end main-green-pipelinq analysis only, map in lane log
+2026-12-17T21:42:49Z rc-8 end main-green-thematiq waits on thematiq#3561
+2026-12-17T21:43:40Z rc-8 end github-rebuild-mockregister .github#1119
+2026-12-17T21:45:24Z rc-8 end github-rebuild-attributes draft .github#1120
+2026-12-17T21:46:38Z rc-8 end github-rebuild-l10n branch pushed, no PR (diff scope next)
+2026-12-17T21:47:27Z rc-8 end github-rebuild-deploy branch pushed, no PR (hooks/docs/PHP 8.4 next)
+2026-12-17T21:49:13Z rc-4 start
+2026-12-17T21:48:46Z rc-8 end github-rebuild-attributes .github#1120 READY
+2026-12-17T21:49:15Z rc-8 end main-green-portaliq SiteShell map only
+2026-12-17T21:50:40Z rc-1 idle: main-green-learniq leased by jc-2, restored its lease; no further lane taken
+2026-12-17T21:51:52Z rc-1 end main-green-pipelinq analysis only, no code (see lastrun)
+2026-12-17T21:52:40Z rc-4 end main-green-versioniq nothing left on work list (only gate-122)
+2026-12-17T21:55:58Z rc-5 start
+2026-12-17T22:01:32Z rc-6 start
+2026-12-17T22:08:49Z rc-4 end main-green-portaliq phpmd coupling x4 fixed on portaliq#4677, CI queued
+2026-12-17T22:09:46Z rc-7 start
+2026-12-17T22:12:27Z rc-7 end merge-a 0 conflicting
+2026-12-17T22:13:53Z rc-7 end merge-b main merged into portaliq#4573 #4586
+2026-12-17T22:15:24Z rc-6 end main-green-dossiq only gate-7 left, gate-side
+2026-12-17T22:15:48Z rc-6 end main-green-versioniq nothing to fix, #1143 open

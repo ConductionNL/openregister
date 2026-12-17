@@ -1,1 +1,1 @@
-2026-12-17T19:45:26Z jc-4 code check only (nextcloud-vue 2d385928): sticky th z-index 3 in index-page.css, actions-bar/index toolbars already flex-wrap; item 5 + round 4 need a seeded stackiq stack with 3 environment rows to measure; ask next laptop sweep
+2026-12-17T21:46:50Z waiting on a seeded stackiq stack measurement (items 4/5, round 4); sticky th already z-index 3 in index-page.css on development 2d385928, unmeasured

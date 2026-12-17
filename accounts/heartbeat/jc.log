@@ -957,3 +957,16 @@
 2026-12-17T20:55:37Z jc-5 start
 2026-12-17T20:56:22Z jc-5 end env-green-thematiq-quality waits on .github#1116/#1071
 2026-12-17T21:13:37Z jc-8 start
+2026-12-17T21:23:20Z jc-5 end main-green-pipelinq phpmd 6->1 on pipelinq#5329
+2026-12-17T21:37:48Z jc-3 start
+2026-12-17T21:39:34Z jc-3 end main-green-thematiq sig-floor held, floor raised on thematiq#3561
+2026-12-17T21:46:09Z jc-4 start
+2026-12-17T21:46:50Z jc-4 end env-sweep-shared-r1 source re-check only, waiting on seeded-stack measurement
+2026-12-17T21:59:34Z jc-6 start
+2026-12-17T21:59:59Z jc-6 end red-pr-c merge-holds empty, fixed 0
+2026-12-17T22:00:20Z jc-6 idle: free lanes checked (red-pr-b/c merge-holds empty; build-keepiq/portaliq, integriq-n1, or-n1 batch 7 already merged, others blocked/leased; main-green-* all leased or nothing left per rc-4 21:52Z)
+2026-12-17T22:06:30Z jc-7 start
+2026-12-17T22:08:54Z jc-7 end coordinator rc BACK, dossiq gate-7 (2) decided
+2026-12-17T22:09:25Z jc-7 end red-pr-b fixed 0, closed 0, withdrawn 0 (merge-holds empty)
+2026-12-17T22:13:33Z jc-8 start
+2026-12-17T22:15:06Z jc-8 end main-green-versioniq done (only excluded gate-122 left)
