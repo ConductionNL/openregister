@@ -36,7 +36,7 @@ services:
     #                                     fatal.
     # Eight fleet repos install this app while testing stable31, and procest's
     # e2e proved a stable31 install green after #2372.
-    image: nextcloud:32-apache
+    image: nextcloud:34-apache
     container_name: nextcloud
     user: root
     restart: unless-stopped
