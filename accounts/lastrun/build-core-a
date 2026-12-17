@@ -1,1 +1,1 @@
-2026-12-17T00:58:37Z ag-6 calendar #3522: month chips 24px pushed (c7a3a38); NC35 stack works on ag env (tarballs from github ok, app store blocked); still open: pixel diffs ClMonth/ClEvent/ClEditor/ClPhone, axe, check:strict; Files #3513 untouched
+2026-12-17T01:16:55Z ag-7 Files thematiq#3513 READY at d7e15c96 (main merged, gates run, open items settled vs build map); Calendar #3522 still draft: pixel diffs ClMonth/ClEvent/ClEditor/ClPhone, axe, check:strict open
