@@ -1,2 +1,1 @@
 2026-12-17T07:01:50Z learniq#3475 MERGED 07:01Z (gates 53/55/107/4 fixed, PHPUnit green); main still red on Hydra gates 7/18/23 (need decisions, QUESTION in queue) and phpmd (~240, refactor)
-2026-12-17T05:58:50Z phpmd 236 violations still red on learniq main (run 49966284091), refactor-sized; needs an opus refactor lane
