@@ -1,1 +1,1 @@
-2026-12-17T17:28:24Z ag-7 proto/base 8e89114c: merged #3202 (+fix 1ab1fc19), #3203, #3482; ContextService tests 81 OK; fork branches next (3350/1 tried, resolve plan in BASE.md)
+2026-12-17T17:29:15Z ag-7 proto/base 8e89114c unchanged in 2nd pass; feat/3350/1 resolve plan refined in BASE.md (RowService delete needs a hand rebuild)

@@ -1,1 +1,1 @@
-2026-12-17T16:22:11Z waits on stackiq#2817 CI and merge; then next one-over coupling classes (see ci-baseline/stackiq.md)
+2026-12-17T17:06:37Z stackiq#2817 converted to draft: gate-122 +10 units and floor unit_interfacing 4.30->4.28 are its own; rework needs a value object instead of 7 params, small helpers (see PR comment)
