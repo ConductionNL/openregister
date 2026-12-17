@@ -1,1 +1,1 @@
-2026-12-16T03:50:55Z cc-7 PR 16333 merged to feature/refactoring: 4 PermissionHandler refusal-logging units within 15 lines (22 -> 18 over bound)
+2026-12-17T05:30:28Z jc-8 PR 16400 merged to feature/refactoring: ToolGrantResolver::resolve 75->9, ObjectService resolveSchemaRef 67->8 and runAsAnonymous 58->15 lines; next: ObjectService consumePendingSchemaRef 58, paginateObjectSource 47; ToolGrantResolver descriptorsById 37, sanitizeGrants 35; TransitionEngine availableActions 39
