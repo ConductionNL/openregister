@@ -692,3 +692,4 @@
 2026-12-17T04:38:52Z jc-8 end merge-a no conflicts
 2026-12-17T04:39:28Z jc-8 end build-keepiq nothing buildable
 2026-12-17T04:41:36Z jc-8 end or-phpunit-failures #16379 waits on CI (ratchet red is main's)
+2026-12-17T04:43:03Z jc-8 end merge-b VERIFIED launchpad#4454 #4452 #4448
