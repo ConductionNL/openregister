@@ -1,4 +1,3 @@
-# PRs the pool merge held at 2026-12-17T13:24:30Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-hermiq#2449 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+# PRs the pool merge held at 2026-12-17T13:46:40Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 openregister#16366 new red: PHPUnit (PHP 8.3, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 2 of 4);
 openregister#16417 new red: PHPUnit (PHP 8.3, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 2 of 4);

@@ -1,1 +1,1 @@
-2026-12-17T11:52:38Z ag-3 PHPUnit reds from the 03:17Z dispatch (architecture CoverageMetadata test, NotificationsUncoveredMethods) look fixed by #16379/#16377; PR #16419 open; waiting on main run 50032100761 (a1005b9)
+2026-12-17T13:59:02Z main run 50067533532 pending and 50032100761 queued; PR #16419 open non-draft, nothing to fix until a run completes
