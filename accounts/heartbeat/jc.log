@@ -663,3 +663,12 @@
 2026-12-17T03:23:25Z jc-7 start
 2026-12-17T03:24:21Z jc-1 end red-pr-c reran 3 Security(composer) jobs; fixed 0, closed 0, withdrawn 0
 2026-12-17T03:25:01Z jc-7 end unit-lane-u12-interfacing triage only, picks noted in lastrun
+2026-12-17T03:39:10Z jc-8 end unit-lane-u03-complexity PR 16391 merged into feature/refactoring: FlowSendItem/ArchivalHeldBack/BreakGlassTake units McCabe 16-17 -> <=5
+2026-12-17T03:42:07Z jc-7 end unit-lane-u12-interfacing PR 16392 merged (FolderManagementHandler 12->4 params)
+2026-12-17T03:42:42Z jc-7 end movie-lane-mov already watched today by ag-1; run done (merge-c, unit-lane-u12)
+2026-12-17T03:44:09Z jc-4 start
+2026-12-17T03:44:19Z jc-8 end merge-a merged 0, no conflicts; fixed integriq#4879 own gate-122 units (7122a19)
+2026-12-17T03:44:49Z jc-4 end red-pr-b no holds in my repos
+2026-12-17T03:45:15Z jc-4 end main-green-openregister waiting on CI of 3 open PRs; no work done, run ended early
+2026-12-17T03:46:02Z jc-8 end merge-b merged 0, none conflicting, reds inherited
+2026-12-17T03:46:58Z jc-8 end main-green-openregister diagnosed #16373 ratchet red (area-order refs), nothing pushed
