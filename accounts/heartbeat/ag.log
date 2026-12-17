@@ -1344,3 +1344,4 @@
 2026-12-17T03:40:55Z ag-4 end env-portal-overview-r4 skipped, waiting on laptop render
 2026-12-17T03:41:48Z ag-4 idle: ENV-INSTALL leaves PHP 8.3 (apt PPA api.launchpad.net and download.nextcloud.com blocked by sandbox network), no 8.4 stack; remaining lanes all waiting on CI queue/render or need the stack
 2026-12-17T03:45:07Z ag-8 end main-green-dossiq dossiq#10026 @6cb04d5a gates 34/43/51/55
+2026-12-17T03:46:58Z ag-5 start
