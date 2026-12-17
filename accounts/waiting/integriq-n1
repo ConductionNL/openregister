@@ -1,1 +1,1 @@
-2026-12-17T05:12:09Z nothing buildable: remaining items blocked on nextcloud-vue 4.1, openregister #1969, .github, live checks or openspec-first L changes
+2026-12-17T15:28:04Z batch 1 (#2851/2852/2849) waits on or-mod port/beta-user-api and port/beta-scim-jobs (still unmerged branches); batches 2-3 and #1877/#2109/#2634 already in development d27f586

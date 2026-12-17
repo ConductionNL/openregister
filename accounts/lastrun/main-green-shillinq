@@ -1,1 +1,1 @@
-2026-12-17T14:24:45Z ag-7 shillinq#4018 + gate-119 fix (12->9); left gate-66/26/101/16, phpmd
+2026-12-17T15:26:58Z ag-8 shillinq#4018 +3 commits: phpmd BooleanArgumentFlag (DunningTickRunner) and ExcessiveClassLength (DunningRunService, VendorPerformanceAggregation via ScorecardPeriod) fixed, 53->50 locally; left TooManyMethods/CBO/complexity/Standards-checks length, LongClassName, Cents/RegisterSlug::of, BIK interface flag
