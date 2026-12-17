@@ -5,7 +5,7 @@ Question: is the floor red because ConductionNL/.github#1075 (merged 16 Dec 19:0
 Method: `hydra-gates/scripts/lib/floor_check.py measure` on each app's current main commit with the package at f057c90^1 (before #1075) and at f057c90 (#1075). Same app commit, only the package differs. Lizard 1.24.3 and jscpd as pinned by the package.
 
 ## Cause in the code
-#1075 changed the default reader of `build_report` to the scan-fitted one (PHP unit lines from signature to closing brace, file-level code as a unit, `??` as a branch) and made PHP module coupling count call sites. `floor_check.py` (the `[maintainability-floor]` step) and gate 123 (`check_sig_floor.py`) both call that same `build_report`, so both switched counting. Every committed floor was recorded with the old counting. Gate 123 keeps the plain unit reader, but its PHP module coupling switched to call-site fan-in too.
+#1075 changed the default reader of `build_report` to the scan-fitted one (PHP unit lines from signature to closing brace, file-level code as a unit, `??` as a branch) and made PHP module coupling count call sites. `floor_check.py` (the `[maintainability-floor]` step) and gate 123 (its own floor script in hydra-gates) both call that same `build_report`, so both switched counting. Every committed floor was recorded with the old counting. Gate 123 keeps the plain unit reader, but its PHP module coupling switched to call-site fan-in too.
 
 ## Results (overall; changed properties)
 
