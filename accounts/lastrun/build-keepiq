@@ -1,1 +1,1 @@
-2026-12-17T13:39:26Z jc-3 re-checked keepiq: no new commits since last check; open PRs are fixes/deps/cov/draft #2282; nothing buildable
+2026-12-17T16:37:21Z ag-3 re-read keepiq main 4162cf0: open changes only have external/other-repo/manual tasks or are covered by open PRs (#2282 draft, #2306, #2304); no new PR.
