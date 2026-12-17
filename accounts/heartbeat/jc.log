@@ -915,6 +915,8 @@
 2026-12-17T18:30:52Z jc-2 start
 2026-12-17T18:57:54Z jc-2 end main-green-learniq phpmd 98->95 on learniq#3480, draft
 2026-12-17T18:38:19Z jc-3 start
+2026-12-17T18:54:22Z jc-3 pipelinq#5329 phpmd 39->31 (traits), pushed; continuing
+2026-12-17T19:20:42Z jc-3 end main-green-pipelinq phpmd 94->12 on #5329
 2026-12-17T18:45:01Z jc-8 end main-green-openregister openregister#16419 +7 commits (head 3b6bf807): psalm 536 -> 276 locally (#[\Override] 42, baseline 17 stale entries dropped, float operand/concat casts ~150, readonly props set in constructors 23, json_encode JSON_THROW_ON_ERROR 6); touched unit tests pass; next: InvalidOperand 78 (Aggregation/Calculation/Geo/Sla maths), LessSpecificImplementedReturnType 53, InvalidPropertyAssignmentValue 21
 2026-12-17T19:06:35Z jc-7 start
 2026-12-17T19:07:59Z jc-7 end coordinator dossiq#10014 retargeted to main; no new questions
