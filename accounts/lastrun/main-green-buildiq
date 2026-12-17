@@ -1,1 +1,1 @@
-2026-12-16T23:36:29Z ag-3 buildiq#2482 vite fix still open (non-draft); gates 14 (scaffold scope) and 53 (not reproducible) need a decision, no new PR
+2026-12-17T01:37:25Z jc-3 no new work, main run 49933552211 only Hydra Gates red (14 scaffold scope, 53), waiting on decision/#2482 merge
