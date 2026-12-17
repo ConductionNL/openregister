@@ -964,3 +964,4 @@
 2026-12-17T21:46:50Z jc-4 end env-sweep-shared-r1 source re-check only, waiting on seeded-stack measurement
 2026-12-17T21:59:34Z jc-6 start
 2026-12-17T21:59:59Z jc-6 end red-pr-c merge-holds empty, fixed 0
+2026-12-17T22:00:20Z jc-6 idle: free lanes checked (red-pr-b/c merge-holds empty; build-keepiq/portaliq, integriq-n1, or-n1 batch 7 already merged, others blocked/leased; main-green-* all leased or nothing left per rc-4 21:52Z)
