@@ -615,3 +615,4 @@
 2026-12-17T01:36:52Z jc-3 start
 2026-12-17T01:37:25Z jc-3 end main-green-buildiq nothing actionable, waiting
 2026-12-17T01:38:14Z jc-3 end red-pr-b fixed 0 closed 0 withdrawn 0
+2026-12-17T01:39:08Z jc-3 idle: main-green/red-pr/build lanes saturated or waiting, coverage lanes need a full stack run beyond remaining window
