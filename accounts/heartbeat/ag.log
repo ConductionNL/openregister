@@ -1819,3 +1819,4 @@
 2026-12-17T17:28:24Z ag-2 start
 2026-12-17T17:28:29Z ag-8 end ovf-n1 closed openregister#1275 (PHPUnit completes on main 50067533532; failures are tracked main reds); #1276 commented: Newman red is mostly HTTP 429 rate limiting (~6000 rows) plus [budget]; left open
 2026-12-17T17:28:24Z ag-7 end tables-proto-base merged #3202 #3203 #3482 on proto/base 8e89114c; fork branches next
+2026-12-17T17:29:15Z ag-7 end tables-proto-base 2nd pass: 3350/1 plan in BASE.md, no new merge; run ends
