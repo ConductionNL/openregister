@@ -1,1 +1,1 @@
-2026-12-16T19:27:48Z ag-1 stack built, openregister at 100% route reach, decidiq newman 4/1314 assertions red (see app-lanes/log/cov-newman-1.md); continue with triage of those 4
+2026-12-17T07:05:53Z jc-6 cov-newman-1: triaged the 4 decidiq newman reds (publish 422->500, made-up id 500, hamerstukken 500, body keys): all four are sandbox-only. Cause in the NC log: sqlite has no JSON_UNQUOTE ('no such function' from OR MagicMapper search of the register+schema table), so agend
