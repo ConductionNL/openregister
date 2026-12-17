@@ -603,9 +603,6 @@
 2026-12-17T01:15:30Z jc-8 end merge-a nothing conflicting
 2026-12-17T01:14:16Z jc-7 end merge-b fixed portaliq#4651, refreshed #4586 #4573
 2026-12-17T01:17:02Z jc-8 end red-pr-c red-pr-c fixed 1, closed 0, withdrawn 0
-2026-12-17T01:14:16Z jc-7 end merge-b fixed portaliq#4651, refreshed #4586 #4573
-2026-12-17T01:15:30Z jc-8 end merge-a nothing conflicting
-2026-12-17T01:17:02Z jc-8 end red-pr-c red-pr-c fixed 1, closed 0, withdrawn 0
 2026-12-17T01:24:02Z jc-1 start
 2026-12-17T01:26:25Z jc-7 end env-core-apps-conformance #3512 verified, waiting on merge
 2026-12-17T01:26:28Z jc-1 end build-portaliq nothing buildable (only render checks / Q-gated left)
@@ -897,3 +894,7 @@
 2026-12-17T16:52:03Z jc-4 end main-green-shillinq shillinq#4018 phpmd 41 -> 39, pushed to its branch
 2026-12-17T16:59:10Z jc-6 start
 2026-12-17T17:08:12Z jc-7 start
+2026-12-17T17:17:31Z jc-7 end main-green-filinq filinq#2923 phpmd 60->51
+2026-12-17T17:12:54Z jc-6 end cov-pw-thematiq thematiq#3557 4 scenarios, merge refused by auto mode
+2026-12-17T17:13:38Z jc-8 start
+2026-12-17T17:14:18Z jc-8 end red-pr-b fixed 0, closed 0, withdrawn 0

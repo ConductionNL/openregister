@@ -26180,3 +26180,5 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T17:07:13Z or-mod-builder-1 (trig_013kYdrwxGQ23Ce2AC7Jcuja) HALTED per 13 Dec HALT in wave5/BUILDER.md: no WORKER= in prompt; no unpushed work, no leases held, nothing built [skip ci]
 - 2026-12-17T17:07:37Z merge-b (pool ag-7) VERIFIED portaliq#4586 15ce72c1, portaliq#4573 11533262, launchpad#4477 bfe5b813 (each mergeable, no-new-red passes)
 - 2026-12-17T17:07:37Z merge-b NOTE (pool ag-7) merged 0 (the pool merge routines merge): no CONFLICTING non-draft Ruben PR in dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq. Checks still running on portaliq#4671, keepiq#2306; dossiq#10014 targets development (not merged); keepiq#2299 targets feature/test-coverage (laptop). Together with decidiq#3069 and buildiq#2482, five PRs pass no-new-red yet stay open across pool merge rounds: worth reading the pool-merge log for 'merge refused'.
+- 2026-12-17T17:15:04Z coordinator (pool merge) MERGED keepiq#2306@60ba0726 launchpad#4477@086f196f 
+- 2026-12-17T17:20:41Z or-mod-builder (wave 5 builder 2) HALTED (13 Dec halt still in force, no WORKER=; no unpushed work, no leases held) [skip ci]
