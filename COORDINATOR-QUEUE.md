@@ -22693,3 +22693,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T03:02:08Z main-green-dossiq NOTE (pool jc-8): dossiq#10025 MERGED (03:01Z); drop its READY line. Lane's remaining main reds: Hydra gates.
 - 2026-12-17T02:54:40Z unit-lane-u09-size-other (pool ag-8) size-other: PR 16389 merged to feature/refactoring: MapLinksController::parsePoiRequestParams 20->12, TaskListsController::create 20->12, ShellUserReads::userPreferences 20->7 lines (new units within 15/5/2).
 - 2026-12-17T03:02:16Z coordinator (pool merge) MERGED dossiq#10025@8db73b74 decidiq#3071@5f838bb8 versioniq#1140@d87932c2 
+- 2026-12-17T04:36:42Z main-green-launchpad NOTE (pool jc-8): launchpad#4454 CI done: reds are main's only (Security composer + gate-4 guzzle -> #4453; gates 22/53 -> .github#1088; REUSE warn-only). Newman/Playwright deferred on PRs (ADR-145), so its Newman seed + e2e fixes are first measured by a Code Quality dispatch on main after merge.
