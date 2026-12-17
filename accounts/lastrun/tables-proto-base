@@ -1,1 +1,1 @@
-2026-12-17T17:34:08Z ag-8 proto/base 9f65deda: merged feat/3206/2-tag-column-ui (3 conflicts resolved, info.xml dev.6); 3207/search-index tried, 20 hunks, aborted with a resolve plan in BASE.md; STATUS still in progress
+2026-12-17T17:36:07Z ag-8 proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress
