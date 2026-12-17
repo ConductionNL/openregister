@@ -1,1 +1,1 @@
-2026-12-17T21:39:34Z jc-3 thematiq#3561 pushed 920d764: sig-floor raised by 4 checks (all 26 floored checks hold at head vs main, 0 new/inherited); gate-123 now clean locally
+2026-12-17T21:42:49Z rc-8 main run 50153487802 (ed8a3b0e): only Hydra Gates red = gate-122 full-repo figure (excluded); gate-123 in thematiq#3561 (CI queued). Nothing else to fix; waiting file written
