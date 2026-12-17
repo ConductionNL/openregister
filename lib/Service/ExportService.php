@@ -55,6 +55,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
@@ -173,9 +174,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	/**
 	 * Property RBAC handler for property-level authorization checks
 	 *
-	 * @var PropertyRbacHandler
+	 * @var PropertyAccessInterface
 	 */
-	private readonly PropertyRbacHandler $propertyRbacHandler;
+	private readonly PropertyAccessInterface $propertyRbacHandler;
 
 
 	/**
