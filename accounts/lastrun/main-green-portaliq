@@ -1,1 +1,1 @@
-2026-12-17T21:49:15Z rc-8 portaliq#4677 open (3 of 7 coupling fixed); SiteShell map logged, no new code
+2026-12-17T22:08:49Z rc-4 portaliq#4677 e952409: all phpmd coupling cleared (phpmd 0 both rulesets, unit 8479 green); CI queued; latest main run's Hydra Gates already green, only phpmd red
