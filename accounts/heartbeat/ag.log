@@ -1299,6 +1299,20 @@
 2026-12-17T02:12:17Z ag-8 end merge-c thematiq#3480 format fixed; nothing conflicting
 2026-12-17T02:18:12Z ag-8 end or-phpunit-failures #16379 b1628a86 edge fix, waits on CI
 2026-12-17T02:17:28Z ag-7 end main-green-versioniq waits on CI
+2026-12-17T02:23:22Z ag-7 end main-green-pipelinq pipelinq#5332 opened (risky x2)
 2026-12-17T02:21:06Z ag-8 end main-green-decidiq #3072 PHPUnit risky fixed
 2026-12-17T02:19:29Z ag-1 start
 2026-12-17T02:20:15Z ag-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (4 flaky Security(composer) jobs rerun)
+2026-12-17T02:26:59Z ag-8 end main-green-hermiq #2447 READY
+2026-12-17T02:26:02Z ag-2 start
+2026-12-17T02:27:14Z ag-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (integriq#4880 clears when integriq#4879 merges)
+2026-12-17T02:32:53Z ag-8 end unit-lane-u15-frontend PR 16387 merged
+2026-12-17T02:33:42Z ag-8 end merge-a nothing conflicting
+2026-12-17T02:34:38Z ag-8 end merge-b nothing conflicting
+2026-12-17T02:35:11Z ag-3 start
+2026-12-17T02:35:43Z ag-3 end build-core-c blocked (known), released
+2026-12-17T02:36:10Z ag-3 end or-n1 nothing free
+2026-12-17T02:36:10Z ag-3 idle (remaining free lanes need NC stack/opus; build-core-c blocked)
+2026-12-17T02:40:44Z ag-4 start
+2026-12-17T02:41:03Z ag-4 end red-pr-b nothing held
+2026-12-17T02:41:15Z ag-4 end integriq-n1 nothing new (waiting)
