@@ -53,3 +53,4 @@
 - 2026-12-17T01:49Z needed now: ag's cloud environment (env_019SSJUysNgTxqYoFhLBzNSK) blocks ppa.launchpad (ondrej/php) and download.nextcloud.com, so ENV-INSTALL cannot install PHP 8.4 or Nextcloud there; ag workers idle on PHP 8.4/stack lanes. Fix: claude.ai/code as al.gorithm, environment Network access = Full (same check for jc). DONE (Ruben, 17 Dec: network Full + setup script set).
 - 2026-12-17T06:03:21Z DONE: 01:49Z ag network allowlist, Ruben set ag to Full network + setup script (17 Dec 05:10Z).
 - 2026-12-17T09:28:09Z needed: Codeberg quota ('Forgejo: Quota exceeded'): free up space or upgrade the Codeberg account; the mirror workflow is paused in every repo until then (re-enable: gh workflow enable mirror-to-codeberg.yml per repo, or ask the coordinator).
+- 2026-12-17T09:47:22Z HEXWAVE-FADE: nextcloud-vue#3606 (draft, hex wave fades with distance from the emblem) needs your merge yes; design is already on design-system main (#1559/#1562).
