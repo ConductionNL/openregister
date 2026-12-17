@@ -11906,6 +11906,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function insertWith(MagicObjectInsert $insert, ?RegisterSchema $table=null): ObjectEntity {
+		// Taken first: a refused insert must not leave the deferral for the next one.
+		$defer    = $this->takeDeferNextAnnouncement();
 		$register = $table?->register;
 		$schema   = $table?->schema;
 
@@ -11917,7 +11919,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			throw new Exception('Cannot insert object without register and schema context');
 		}
 
-		$defer = $this->takeDeferNextAnnouncement();
 		\OCA\OpenRegister\Service\WritePhase::mark('mm:pre');
 		$insertedEntity = $this->insertObjectEntity(
 			entity: $insert->entity,
