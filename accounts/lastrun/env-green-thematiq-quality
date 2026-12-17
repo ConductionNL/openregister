@@ -1,1 +1,1 @@
-2026-12-17T20:09:44Z jc-6 thematiq#3562 gate-123 PASS locally; maintainability floor still 4.77 vs 5.11 (next: PHP/scripts unit sizes, duplication)
+2026-12-17T20:23:03Z jc-8 thematiq#3562 floor DROP (unit_interfacing 4.50->4.48) reproduced; fd67556 (pushed 20:16 by another run) fixes it: no DROP, gate-123 PASS locally; my parallel fix dropped (it broke gate-123 unit_size). Gate-122 diff 41 units remains (strict 15/5/2 ratchet on new split helpers)
