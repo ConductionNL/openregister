@@ -338,3 +338,4 @@ bench-publish	15	app-lanes/prompts/bench-publish.md	LANE=bench-publish (waits fo
 checker-meetlat-sync	15	app-lanes/prompts/checker-meetlat-sync.md	LANE=checker-meetlat-sync
 ci-report-github	2	app-lanes/prompts/ci-report.md	LANE=ci-report-github PART=github	opus
 ci-report-apps	3	app-lanes/prompts/ci-report.md	LANE=ci-report-apps PART=apps	any
+HEXWAVE-FADE	2	app-lanes/prompts/HEXWAVE-FADE.md	LANE=HEXWAVE-FADE	opus
