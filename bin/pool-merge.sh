@@ -34,16 +34,18 @@ check() { ref=$1; log=$2; max=$3
   why=$($NNR ConductionNL/$repo $num) || { echo "skip $ref failing checks: $why" >> $log; return; }
   [ "$(grep -c ^MERGED $log)" -ge $max ] && return
   # Merges into one repo run one at a time: a parallel merge moves the base and GitHub refuses the next one.
-  if sha=$(flock /tmp/pool-merge-$repo.lock bash -c "gh api -X PUT repos/ConductionNL/$repo/pulls/$num/merge -f merge_method=merge --jq .sha 2>/dev/null || { sleep 5; gh api -X PUT repos/ConductionNL/$repo/pulls/$num/merge -f merge_method=merge --jq .sha 2>/dev/null; }"); then
+  err=$(mktemp)
+  if sha=$(flock /tmp/pool-merge-$repo.lock bash -c "gh api -X PUT repos/ConductionNL/$repo/pulls/$num/merge -f merge_method=merge --jq .sha 2>$err || { sleep 5; gh api -X PUT repos/ConductionNL/$repo/pulls/$num/merge -f merge_method=merge --jq .sha 2>$err; }"); then
     echo "MERGED $ref ${sha:0:8}" >> $log
-  else echo "skip $ref merge refused" >> $log; fi
+  else echo "skip $ref merge refused ($mg): $(tr '\n' ' ' < $err | cut -c1-200)" >> $log; fi
+  rm -f $err
 }
 export -f check
 src | xargs -P 8 -I{} bash -c 'check "$@"' _ {} $log $max
 m=$(grep -c ^MERGED $log); s=$(grep -c ^skip $log)
 # The hold list the red-pr lanes work from: every PR held for new red or a conflict, with the reason.
 { echo "# PRs the pool merge held at $(date -u +%Y-%m-%dT%H:%M:%SZ): <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these."
-  grep -E "^skip .* (failing checks: new red|not mergeable \(CONFLICTING\))" $log | sed -E 's/^skip //; s/failing checks: //' | sort; } > accounts/merge-holds.txt
+  grep -E "^skip .* (failing checks: new red|not mergeable \(CONFLICTING\)|merge refused)" $log | sed -E 's/^skip //; s/failing checks: //' | sort; } > accounts/merge-holds.txt
 [ "$m" -gt 0 ] && echo "- $(date -u +%Y-%m-%dT%H:%M:%SZ) coordinator (pool merge) MERGED $(grep ^MERGED $log | awk '{printf "%s@%s ", $2, $3}')" >> COORDINATOR-QUEUE.md
 git add COORDINATOR-QUEUE.md accounts/merge-holds.txt
 if ! git diff --cached --quiet; then

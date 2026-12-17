@@ -57,3 +57,5 @@
 2026-12-17T15:01:33Z jc-6 end main-green-keepiq waiting on .github#1071, nothing fixable in keepiq
 2026-12-17T15:58:58Z jc-6 start
 2026-12-17T15:59:57Z jc-6 end env-green-thematiq-quality no change, waiting on #3546 CI; Newman red = perf budget only
+2026-12-17T17:59:41Z jc-6 start
+2026-12-17T18:08:00Z jc-6 end cloud-sweep-fixes-1217 PRs verified, READY queued

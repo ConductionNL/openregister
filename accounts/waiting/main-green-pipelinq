@@ -1,1 +1,0 @@
-2026-12-17T17:02:13Z ag-5 pipelinq#5329 6bcdcf5 gates run locally: remaining reds are structural and also red on main (gate-23 MDM queue + handoff services need OR migration, gate-26 7 visual baselines need a Playwright stack, gate-119 5 Woo-named files vs baseline 3 needs rename/config move); gate-22/53 only need npm ci; nothing small left
