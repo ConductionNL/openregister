@@ -23329,3 +23329,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T20:43:26Z coordinator (laptop) Office EU resumed (Ruben 17 Dec). Local demo officeeu on :8820 (NC 35.0.4) measured: boards Header 16/1, FilesGrid 13/6, FilesList 6/8, SignIn 3/11 (high/medium); Files captured as an error by the harness (new lane compdiff-not-allowed-1217). The officeeu boards predate the real-DOM rule and have no build maps: Fable redraws them locally (Header, AppMenu, Sidebar, SignIn, Files*) with dark twins and build maps; a thematiq build lane follows the merged boards.
 - 2026-12-17T20:44:56Z coordinator (pool merge) MERGED thematiq#3562@f9f8905c shillinq#4018@841a59d2 thematiq#3563@ed8a3b0e 
 - 2026-12-17T20:44:56Z coordinator (pool merge) MERGED thematiq#3563@ed8a3b0e 
+- 2026-12-17T20:49Z or-mod-builder (wave5 builder 4) HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
