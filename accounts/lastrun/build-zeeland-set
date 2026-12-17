@@ -1,1 +1,1 @@
-2026-12-17T01:40:46Z ag-3 thematiq#3523 draft @9533f81 unchanged; env has PHP 8.3 only (ENV-INSTALL apt/launchpad+download.nextcloud.com blocked), no stack run possible
+2026-12-17T02:26:13Z jc-7 thematiq#3523 45265924 main merged, own vitest reds fixed, goldens re-recorded; core-apps behind a real server still open
