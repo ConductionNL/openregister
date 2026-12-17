@@ -81,4 +81,18 @@ interface MagicUuidReaderInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findByRelationAcrossAllMagicTables(string $uuid, bool $includeDeleted = false): array;
+
+	/**
+	 * The magic tables with a live row whose relations mention the uuid anywhere, in one query.
+	 *
+	 * A superset of the rows any relation filter on the uuid matches (exact or
+	 * as the end of a URL), for a caller that then reads only these tables.
+	 *
+	 * @param string $uuid The referenced uuid.
+	 *
+	 * @return array<string, array{registerId: int, schemaId: int}>|null By full table name; null when the probe failed.
+	 *
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
+	 */
+	public function tablesRelatingTo(string $uuid): ?array;
 }//end interface
