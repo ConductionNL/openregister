@@ -326,3 +326,4 @@ motion-engine	10	app-lanes/prompts/motion-engine.md	LANE=motion-engine	any
 ci-thematiq	2	app-lanes/prompts/ci-thematiq.md	LANE=ci-thematiq	any
 ci-codeql-apps	2	app-lanes/prompts/ci-codeql-apps.md	LANE=ci-codeql-apps	any
 deps-guzzle-1217	10	app-lanes/prompts/deps-guzzle-1217.md	LANE=deps-guzzle-1217	any
+floor-investigation	3	app-lanes/prompts/floor-investigation.md	LANE=floor-investigation	opus

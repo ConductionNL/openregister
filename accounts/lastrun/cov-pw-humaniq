@@ -1,1 +1,1 @@
-2026-12-16T06:49:16Z ag-5 merge of humaniq#1578-1580 refused by classifier, queued MERGE PLEASE; no new code
+2026-12-17T05:14:50Z jc-5 humaniq feature/test-coverage: 4 new e2e specs (hours-leaf cross-user stop, jurisdiction pack gates, loonbeslag guards, wnt records, attendance lifecycle) and 22 scenarios traced, all run green on a local NC35 stack; comp-adjustment spec not tagged (needs ci-seed data). Suspect: POST /api/payroll/packs/{id}/deactivate answers 500 (OR ValidationException) on sqlite sandbox, unverified elsewhere
