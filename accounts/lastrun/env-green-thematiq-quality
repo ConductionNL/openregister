@@ -1,1 +1,1 @@
-2026-12-17T15:56:23Z jc-4 thematiq main local: phpmd/psalm/eslint clean; only gate-123 JS maintainability (refactor-sized) left; format on #3546
+2026-12-17T15:59:57Z jc-6 no change: format fix is on thematiq#3546 (CI queued); last non-cancelled main run (49966326046) Newman fails only on ADR-124 100ms budget asserts (22 POST/DELETE settings routes, no functional failure), Playwright shards 1,2,4,6,7,8 red, Hydra Gates + composer security red; main runs since are all cancelled so no fresh log
