@@ -1,1 +1,1 @@
-2026-12-17T20:26:23Z jc-7 pipelinq#5329 62f44e1 (draft): phpmd 12->6 (MailAddIn split, GdprSeamProviders, RegisterOptions); next ListenerRegistrar/Segment/Blast/CallTranscription
+2026-12-17T21:42:15Z rc-8 analysis only (no push): SegmentService CBO 17 needs -4; dependency map in the lane log

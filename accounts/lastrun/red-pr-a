@@ -1,1 +1,1 @@
-2026-12-17T18:16:36Z ag-6 red-pr-a fixed 1 (openregister#16417: two stale tests, pushed f9fa3f5; #16366 shard failures pass alone, #16418 same stale tests as main, hermiq#2449 CI re-queued after fresh push), closed 0, withdrawn 0
+2026-12-17T21:18:39Z jc-6 red-pr-a fixed 1 (hermiq#2449: psalm baseline + test), merged main into openregister#16366 #16418 #16422 (31 behind; shard reds were stale tests), closed 0, withdrawn 0

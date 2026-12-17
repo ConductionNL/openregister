@@ -10,7 +10,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | dd | worker from Sat 19 Dec | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | OUT until Sat 19 Dec 19:00 (94% of its week); pool dd-1..8 exist DISABLED, enable after the reset in a ~/.claude-dd window |
 | ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | OUT since 2026-12-17T18:28:10Z (last heartbeat; week at 96% on the 15:37Z usage), back Tue 22 Dec 06:00 |
 | jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | active (pool jc-1..8 created 15 Dec 17:44-17:46Z); env has no setup script, but workers run accounts/ENV-INSTALL.sh themselves (~10 min, playwright step fails, /opt/pw-browsers works), so stack lanes run |
-| rc | worker | Thu 22:00 |  | OUT until Thu 17 Dec 22:00, setup timer 22:05 |
+| rc | worker | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | active (pool rc-1..8 created 17 Dec 21:02-21:04Z; first heartbeat 21:07Z); env runs its setup script |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | OUT since 2026-12-14T04:15:28Z (budget-stop, week at the 95% cap), back Sat 19 Dec 04:00 |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | OUT until Sat 19 Dec 10:00, setup timer 10:05 |
 | cb | worker | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | OUT since 2026-12-16T03:59:57Z (budget-stop, week at 96%), back Sun 20 Dec 20:00 |
