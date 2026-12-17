@@ -1,1 +1,1 @@
-2026-12-16T21:37:04Z ag-3 versioniq#1136 #1138 #1116 are open and their CI is still queued; nothing to add until they run
+2026-12-17T00:10:33Z versioniq#1136 #1138 CI queued; main run 49893749692 reds all covered (eslint by merged #1139, lint/PHPUnit fatal by #1138, psalm by #1136; gate-122/floor are push delta-base, .github#1071)
