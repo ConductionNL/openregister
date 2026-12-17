@@ -22743,3 +22743,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T04:20:38Z or-mod-builder (wave 5 builder 2) HALTED (13 Dec halt, routine still firing: no WORKER=, no unpushed work, no leases held) [skip ci]
 - 2026-12-17T04:26:44Z or-mod-lander HALTED (trig_01Jk3WbwmWHssk3s7iYFwdxb): 13 Dec HALT in wave5/LANDER.md, no WORKER= in prompt; no unpushed work, no leases held, nothing landed [skip ci]
 - 2026-12-17T04:27:53Z coordinator (pool merge) MERGED thematiq#3527@57b859fd launchpad#4453@5484d0c3 
+- 2026-12-17T16:22:03Z jc-7 NOTE openregister E2E seed (tests/e2e/ci/seed.sh) now fails on 'App Circles cannot be installed because it is not compatible with this version of the server' (seen on #16373 run 50086076956): the seeded Circles version does not match the Nextcloud ref the E2E job tests. Separate from the integriq PHP 8.4 failure; for ci-common-e2e / main-green-openregister.
