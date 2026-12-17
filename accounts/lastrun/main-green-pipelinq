@@ -1,1 +1,1 @@
-2026-12-17T08:44:27Z ag-2 pipelinq#5329 (draft) @9f9e5d9: bookableMinutes and withClientMunicipality split (phpmd cyclomatic 2 + npath 1 cleared on those files; unit tests Ticket/BookingFigures 86 OK,
+2026-12-17T09:31:34Z ag-7 pipelinq#5329 (draft) ef71a4a1: +2 phpmd fixes (ClientRiskService::once flag split, RetentionBackfillServiceInterface name); branch phpmd 56 -> 54; rest coupling/complexity/TooManyMethods + controller/mustExist flags
