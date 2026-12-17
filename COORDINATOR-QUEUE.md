@@ -26197,3 +26197,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T17:47:38Z issue-link-convention (pool jc-4) READY hydra#839 bce99550
 - 2026-12-17T17:47:38Z issue-link-convention (pool jc-4) READY .github#1107 14715f4e (check workflow issue-keywords.yml not yet rolled out to caller workflows; follow-up via app-workflow-sync)
 - 2026-12-17T17:49:41Z or-mod-builder HALTED (wave5 builder 4; HALT 13 Dec, no WORKER=): no unpushed work, no leases held [skip ci]
+- 2026-12-17T17:54:25Z coordinator (laptop) NEW LANE cloud-sweep-fixes-1217 (priority 1): findings of the 17 Dec cloud sweep (phone header search clipped in every app; Contacts/Calendar/Notes/Files/Deck/Tasks axe; Launchpad secondary action contrast). Also: Tables is NOT installed on cloud (OCS 998), the laptop installs it tonight.
