@@ -683,3 +683,4 @@
 2026-12-17T04:12:15Z jc-8 start
 2026-12-17T04:15:48Z jc-8 end merge-c verified opencatalogi#3782; no conflicts
 2026-12-17T04:19:46Z jc-8 end red-pr-a fixed 0, closed 0, withdrawn 0 (holds are main's reds, fix on openregister#16373)
+2026-12-17T04:34:22Z jc-8 end main-green-openregister pushed bea0fd83 onto #16373 (modularity red fixed)
