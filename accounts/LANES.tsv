@@ -331,3 +331,4 @@ refactor-floor-thematiq	40	app-lanes/prompts/refactor-floor-thematiq.md	LANE=ref
 refactor-floor-buildiq	40	app-lanes/prompts/refactor-floor-buildiq.md	LANE=refactor-floor-buildiq REPO=buildiq	opus
 green-quick-nextcloud-vue	5	app-lanes/prompts/green-quick.md	LANE=green-quick-nextcloud-vue REPO=nextcloud-vue	any
 green-quick-launchpad	5	app-lanes/prompts/green-quick.md	LANE=green-quick-launchpad REPO=launchpad	any
+github-conflicts	3	app-lanes/prompts/github-conflicts.md	LANE=github-conflicts	opus
