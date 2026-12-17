@@ -69,3 +69,4 @@
 2026-12-17T21:51:02Z jc-1 end main-green-dossiq gate-7 20->4, .github#1118 opened
 2026-12-17T22:01:19Z jc-1 end main-green-dossiq gate-7 20->4, .github#1118; gate-23 clean on branch
 2026-12-17T22:23:48Z jc-1 start
+2026-12-17T22:24:34Z jc-1 end main-green-portaliq only phpmd red on main, fixed by #4677 awaiting merge
