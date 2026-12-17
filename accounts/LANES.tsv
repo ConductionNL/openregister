@@ -351,3 +351,4 @@ tables-proto-w8	21	app-lanes/prompts/tables-proto.md	LANE=tables-proto-w8 ISSUES
 tables-proto-w9	21	app-lanes/prompts/tables-proto.md	LANE=tables-proto-w9 ISSUES=3465,3466,3467,3464,3461,3462,3463	opus
 tables-proto-w10	21	app-lanes/prompts/tables-proto.md	LANE=tables-proto-w10 ISSUES=3468,3469,3471,3472,3473	opus
 tables-proto-w11	21	app-lanes/prompts/tables-proto.md	LANE=tables-proto-w11 ISSUES=3475,3476,3477,3480,3481,3460	opus
+checker-compare-cards	15	app-lanes/prompts/checker-compare-cards.md	LANE=checker-compare-cards
