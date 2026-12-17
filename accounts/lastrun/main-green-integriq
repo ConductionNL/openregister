@@ -1,1 +1,1 @@
-2026-12-17T00:27:15Z ag-8 integriq#4879 +8 commits: phpmd 68->58 (Scim flags/static, listener statics, 3 NPath/length splits), 2745 tests OK; left: Flow static helpers ~40
+2026-12-17T02:32:27Z jc-2 integriq#4879 +2 commits: gate 119 count back to baseline (js rename), gate 122 flagged units cut to <=2 params; not run locally (no composer vendor), CI to confirm; left: sig-floor component_independence, phpmd rest
