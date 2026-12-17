@@ -72,3 +72,4 @@ Read main run 49541711112 Playwright (32 reds over 8 shards) and Newman. Local s
 
 ## 2026-12-17T07:25:14Z ag-1
 - Main run 49966326046 (3aab7e0, dispatch) reds: Security(composer)+gate-4 (guzzle, fixed on main), gate-122/123 maintainability (refactor-sized), Newman budgets (shared/one-offs), Playwright shards 1,2,4,6,7,8 (apps-menu specs timing out at 10-37s, passed locally per cb-7: load flake). Runs since are cancelled by newer pushes; run 49990627677 (e2e1996) is queued. No new PR from this run; waiting for a completed run on current main.
+- 2026-12-17T15:39:42Z ag-1: thematiq#3546 (feature/fix-green-thematiq-fmt) merged main 36b11f5 and now also formats css/workplace-apps/mail.css (main's format check listed it as 6th file; css-parser golden hash for mail.css unchanged, checked by running CssParserService on both versions). npm run format clean on the branch. Main runs 50087488879/50078531852 still pending/queued, so no completed main run to read.
