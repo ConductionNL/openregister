@@ -1634,3 +1634,5 @@
 2026-12-17T11:50:23Z ag-5 end or-n1 nothing free
 2026-12-17T11:50:23Z ag-5 idle: demo-nc35 and launchpad-frontend waiting, or-n1 empty; remaining free lanes recently run
 2026-12-17T11:52:38Z ag-3 end main-green-openregister waiting on fresh main run
+2026-12-17T11:53:05Z ag-3 hermiq#2449 (ag-7) already open; no change
+2026-12-17T11:53:10Z ag-3 end nothing else free that is not already covered (buildiq#2482, hermiq#2449, opencatalogi waits on .github#1071); one PR this run: openregister#16419
