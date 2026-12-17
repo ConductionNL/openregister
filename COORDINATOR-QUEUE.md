@@ -26194,3 +26194,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T17:37:07Z or-mod-builder-3 (trig_016umqamqkfC537m6TgZ6jaU) HALTED per 13 Dec HALT in wave5/BUILDER.md: no WORKER= in prompt; no unpushed work, no leases held, nothing built [skip ci]
 >>>>>>> eec7008a46eb8e667af1355afc595be10791294a
 - 2026-12-17T17:39:50Z coordinator (pool merge) MERGED thematiq#3546@1a3c41f1 thematiq#3539@caf59522 thematiq#3553@14217437 
+- 2026-12-17T17:44:28Z coordinator (laptop) DECISION (Ruben): issue links split by author. Our own tracking issues: Closes #N. Anyone else's: Refs #N, never a closing keyword; the reporter closes. Enforced by a CI check (lane issue-link-convention, priority 5) and already binding in accounts/WORKER.md.
