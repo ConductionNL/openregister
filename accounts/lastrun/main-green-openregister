@@ -1,1 +1,1 @@
-2026-12-17T09:28:02Z ag-2 openregister main ff73c7c2 CI only queued (no red); waits on its full run
+2026-12-17T11:52:09Z ag-3 openregister#16419 (guzzle+graphql-php lock); openai-php/client advisory blocked by llphant ^0.19.2; other reds (phpstan, psalm, eslint, format, PHPUnit all legs, Newman, E2E) not yet read, next run continue from main run 50032100761
