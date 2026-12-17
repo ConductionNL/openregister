@@ -888,3 +888,5 @@
 2026-12-17T15:57:49Z jc-4 end cov-newman-4 no stack built (depth work on already-100% routes, ~15 min left of the run); remaining free lanes are stack-bound cov-pw/newman or refactor-sized phpmd/gate-123
 2026-12-17T16:06:35Z jc-7 start
 2026-12-17T16:08:51Z jc-7 end merge-c 0 conflicting, nothing to fix
+2026-12-17T16:13:47Z jc-8 start
+2026-12-17T16:14:26Z jc-8 end main-green-thematiq waiting on #3553 CI
