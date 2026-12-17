@@ -1,1 +1,1 @@
-2026-12-17T01:31:40Z ag-8 analysed main run 49934536300: 19 PHPUnit failures (9 classes, CI-env dependent), not fixed (no PHP 8.4 here); see queue note
+2026-12-17T02:26:59Z ag-8 hermiq#2447 365ef15 PHPUnit main failures all fixed, READY queued

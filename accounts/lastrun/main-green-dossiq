@@ -1,1 +1,1 @@
-2026-12-17T01:39:26Z jc-7 dossiq#10024: main merged + guzzle advisory fix; next: re-record object-listener-registrar fixture after fd3865ce, CaseTypeRights sibling-OR tests, psalm OOM
+2026-12-17T03:45:07Z ag-8 dossiq#10026 @6cb04d5a: gates 34, 43, 51, 55 fixed; open 6, 7, 23, 46 (+newer)

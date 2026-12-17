@@ -1,1 +1,1 @@
-2026-12-17T00:09:46Z openregister#16379 @01cb2c80 PHPUnit shards in progress (non-draft); waits on CI + merge, then ExportServiceAccess edge + ContractIsALeaf on a follow-up
+2026-12-17T02:18:12Z openregister#16379 @b1628a86 CI restarted after the ExportServiceAccess edge fix; waits on CI + merge, then ContractIsALeaf (Aggregation value objects into Kernel) as its own refactoring

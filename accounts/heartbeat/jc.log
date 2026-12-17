@@ -628,4 +628,51 @@
 2026-12-17T01:52:29Z jc-8 end php84-keepiq finished (#2287 merged)
 2026-12-17T01:58:35Z jc-8 end env-green-launchpad-frontend frontend green locally on a50923c
 2026-12-17T02:04:56Z jc-7 start
+2026-12-17T02:06:41Z jc-7 end coordinator decidiq#3036 main merged in; queue quiet
 2026-12-17T02:05:54Z jc-4 end main-green-opencatalogi skipped, still gate-122 only (needs refactor pass)
+2026-12-17T02:09:20Z jc-7 end merge-b launchpad#4448/#4452 main merged in, VERIFIED
+2026-12-17T02:10:12Z jc-7 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T02:11:29Z jc-7 end merge-a nothing conflicting
+2026-12-17T02:11:54Z jc-8 start
+2026-12-17T02:17:04Z jc-8 end main-green-launchpad launchpad#4454 READY, waiting on CI
+2026-12-17T02:17:22Z jc-8 start main-green-dossiq
+2026-12-17T02:22:55Z jc-1 start
+2026-12-17T02:46:42Z jc-1 end motion-engine thematiq#3524 verified live in 24 modes, cs fix pushed, draft
+2026-12-17T02:26:13Z jc-7 end build-zeeland-set #3523 main merged + 3 vitest reds fixed
+2026-12-17T02:28:46Z jc-7 end interfacing-fit Vue-props variant ruled out, notes pushed
+2026-12-17T02:29:31Z jc-7 end interfacing-fit destructured JS ruled out too
+2026-12-17T02:30:23Z jc-7 end interfacing-fit closures ruled out; band limits left
+2026-12-17T02:33:42Z jc-7 end routes-attribute-routing .github#1069 main merged in
+2026-12-17T02:35:01Z jc-8 end main-green-dossiq dossiq#10025 READY
+2026-12-17T02:35:40Z jc-8 start build-core-c
+2026-12-17T02:35:36Z jc-7 end unit-lane-u10-complexity no PR (run time), nothing pushed
+2026-12-17T02:37:41Z jc-8 start build-core-c
+2026-12-17T02:38:24Z jc-8 end build-core-c blocked (tarballs), released
+2026-12-17T02:38:42Z jc-8 start merge-c
+2026-12-17T02:42:39Z jc-8 end merge-c 0 conflicting, notes
+2026-12-17T02:57:42Z jc-1 end build-zeeland-set thematiq#3523 core-apps 8 pass, draft
+2026-12-17T02:49:55Z jc-8 dossiq#10025 updated (psalm)
+2026-12-17T02:57:40Z jc-6 start
+2026-12-17T02:58:09Z jc-6 end red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-17T02:59:03Z jc-6 idle: only 50-band coverage lanes free; their recorded blockers (php -S + sqlite too slow for playwright, no PG16 for newman read-backs) still apply in this sandbox; env-install ran ok (NC35, php 8.4)
+2026-12-17T03:04:54Z jc-7 start
+2026-12-17T03:12:22Z jc-8 start
+2026-12-17T03:13:26Z jc-8 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T03:22:59Z jc-1 start
+2026-12-17T03:23:03Z jc-7 end merge-c merged 3 dependabot, 2 drafts unconflicted, 1 superseded closed
+2026-12-17T03:23:25Z jc-7 start
+2026-12-17T03:24:21Z jc-1 end red-pr-c reran 3 Security(composer) jobs; fixed 0, closed 0, withdrawn 0
+2026-12-17T03:25:01Z jc-7 end unit-lane-u12-interfacing triage only, picks noted in lastrun
+2026-12-17T03:39:10Z jc-8 end unit-lane-u03-complexity PR 16391 merged into feature/refactoring: FlowSendItem/ArchivalHeldBack/BreakGlassTake units McCabe 16-17 -> <=5
+2026-12-17T03:42:07Z jc-7 end unit-lane-u12-interfacing PR 16392 merged (FolderManagementHandler 12->4 params)
+2026-12-17T03:42:42Z jc-7 end movie-lane-mov already watched today by ag-1; run done (merge-c, unit-lane-u12)
+2026-12-17T03:44:09Z jc-4 start
+2026-12-17T03:44:19Z jc-8 end merge-a merged 0, no conflicts; fixed integriq#4879 own gate-122 units (7122a19)
+2026-12-17T03:44:49Z jc-4 end red-pr-b no holds in my repos
+2026-12-17T03:45:15Z jc-4 end main-green-openregister waiting on CI of 3 open PRs; no work done, run ended early
+2026-12-17T03:46:02Z jc-8 end merge-b merged 0, none conflicting, reds inherited
+2026-12-17T03:46:58Z jc-8 end main-green-openregister diagnosed #16373 ratchet red (area-order refs), nothing pushed
+2026-12-17T03:47:51Z jc-8 end-of-run 4 lanes (red-pr-b, unit-lane-u03-complexity, merge-a, merge-b, main-green-openregister diag)
+2026-12-17T03:54:21Z jc-5 start
+2026-12-17T03:55:35Z jc-5 end red-pr-c nothing held
+2026-12-17T03:57:26Z jc-5 end cov-pw-launchpad released without work (env install only); build-core-a blocked on tarballs (403)
