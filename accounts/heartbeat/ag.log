@@ -1644,3 +1644,6 @@
 2026-12-17T12:01:29Z ag-2 end cov-pw-keepiq keepiq#2299 now 7 scenarios
 2026-12-17T12:04:25Z ag-7 start
 2026-12-17T12:05:16Z ag-4 end main-green-shillinq analysis only, see ci-baseline/shillinq.md
+2026-12-17T12:09:05Z ag-6 end cov-pw-learniq-2 1 scenario covered, merged to feature/test-coverage
+2026-12-17T12:10:19Z ag-6 end cov-pw-learniq-2 probe: remaining dashboard scenarios need school segment/po example set
+2026-12-17T12:09:51Z ag-8 start
