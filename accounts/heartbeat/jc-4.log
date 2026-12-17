@@ -51,3 +51,4 @@
 2026-12-17T10:50:42Z jc-4 end main-green-buildiq .github#1099 draft (gate-14 template exclusion); buildiq#2482 already has guzzle fix
 2026-12-17T10:51:26Z jc-4 end integriq-n1 nothing buildable (batches wait on port/* branches)
 2026-12-17T11:45:18Z jc-4 start
+2026-12-17T12:20:29Z jc-4 end cov-newman-4 shillinq#4016: 3 route fixes (dba lifecycle, credit note refs, payment gateway) + collections 48-50
