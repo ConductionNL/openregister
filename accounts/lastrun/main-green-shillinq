@@ -1,1 +1,1 @@
-2026-12-17T20:33:35Z jc-7 shillinq#4018 3f57fd2: VATReturn delete into service (coupling + gate-66 site); next: VATReturnController's other container lookups
+2026-12-17T21:26:52Z jc-6 measured shillinq main phpmd: 36 violations (CouplingBetweenObjects x7 at 20-22, TooManyMethods x16, ExcessiveClassLength x6, ExcessiveClassComplexity x6; smallest: CbcrController coupling 20 vs 19, every dependency is used, RegisterSlug::fromConfig would swap not drop one). No code pushed; open draft shillinq#4001 (naming) unrelated.
