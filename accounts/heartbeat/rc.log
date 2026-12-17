@@ -30,3 +30,4 @@
 2026-12-17T22:12:27Z rc-7 end merge-a 0 conflicting
 2026-12-17T22:13:53Z rc-7 end merge-b main merged into portaliq#4573 #4586
 2026-12-17T22:15:24Z rc-6 end main-green-dossiq only gate-7 left, gate-side
+2026-12-17T22:15:48Z rc-6 end main-green-versioniq nothing to fix, #1143 open
