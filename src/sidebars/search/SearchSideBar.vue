@@ -2150,33 +2150,10 @@ export default {
 				}
 
 				const isFavorited = this.isFavorited(view)
-				const currentFavoredBy = view.favoredBy || []
-
-				// Add or remove user from favoredBy array
-				const updatedFavoredBy = isFavorited
-					? currentFavoredBy.filter((uid) => uid !== currentUser)
-					: [...currentFavoredBy, currentUser]
-
-				// Use PATCH to update only the favoredBy property
-				const response = await fetch(
-					generateUrl(
-						`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
-					),
-					{
-						method: 'PATCH',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({
-							favoredBy: updatedFavoredBy,
-						}),
-					},
+				await this.patchFavoredBy(
+					view,
+					this.toggledFavoredBy(view, currentUser),
 				)
-
-				if (!response.ok) {
-					throw new Error('Failed to toggle favorite status')
-				}
 
 				// Refresh views list to get updated favoredBy
 				await viewsStore.fetchViews()
@@ -2189,6 +2166,46 @@ export default {
 			} catch (error) {
 				console.error('Error toggling favorite:', error)
 				showError(this.t('openregister', 'Failed to update favorite status'))
+			}
+		},
+
+		/**
+		 * The view's favoredBy list with the user added, or removed when already there.
+		 *
+		 * @param {object} view The view
+		 * @param {string} currentUser The user id
+		 * @return {Array<string>} The new favoredBy list
+		 */
+		toggledFavoredBy(view, currentUser) {
+			const currentFavoredBy = view.favoredBy || []
+			return this.isFavorited(view)
+				? currentFavoredBy.filter((uid) => uid !== currentUser)
+				: [...currentFavoredBy, currentUser]
+		},
+
+		/**
+		 * PATCH only the view's favoredBy property.
+		 *
+		 * @param {object} view The view
+		 * @param {Array<string>} favoredBy The new favoredBy list
+		 * @return {Promise<void>}
+		 */
+		async patchFavoredBy(view, favoredBy) {
+			const response = await fetch(
+				generateUrl(
+					`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
+				),
+				{
+					method: 'PATCH',
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: OC.requestToken,
+					},
+					body: JSON.stringify({ favoredBy }),
+				},
+			)
+			if (!response.ok) {
+				throw new Error('Failed to toggle favorite status')
 			}
 		},
 
