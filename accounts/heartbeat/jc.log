@@ -671,3 +671,4 @@
 2026-12-17T03:44:49Z jc-4 end red-pr-b no holds in my repos
 2026-12-17T03:45:15Z jc-4 end main-green-openregister waiting on CI of 3 open PRs; no work done, run ended early
 2026-12-17T03:46:02Z jc-8 end merge-b merged 0, none conflicting, reds inherited
+2026-12-17T03:46:58Z jc-8 end main-green-openregister diagnosed #16373 ratchet red (area-order refs), nothing pushed
