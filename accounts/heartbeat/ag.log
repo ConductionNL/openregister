@@ -1754,3 +1754,4 @@
 2026-12-17T15:26:28Z ag-7 end main-green-hermiq hermiq#2449 phpmd 43->40, risky tests fixed
 2026-12-17T15:26:58Z ag-8 end main-green-shillinq shillinq#4018 phpmd 53->50
 2026-12-17T15:27:30Z ag-2 start
+2026-12-17T15:28:04Z ag-2 end integriq-n1 nothing buildable (waiting on port branches)
