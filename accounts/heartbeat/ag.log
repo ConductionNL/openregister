@@ -1446,8 +1446,5 @@
 2026-12-17T06:41:53Z ag-4 start
 2026-12-17T06:42:23Z ag-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-17T06:42:23Z ag-4 idle (every other free lane has a fresh waiting file or lease)
-<<<<<<< HEAD
-=======
 2026-12-17T06:46:50Z ag-8 end routes-attribute-routing batch 1 openregister#16414 non-draft, routes.php 2705->2673
 2026-12-17T06:47:23Z ag-8 end merge-a merged 0, none conflicting
->>>>>>> 04a47e8aed8eb7810f75cf659f1526c20c3d9330
