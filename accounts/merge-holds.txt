@@ -1,2 +1,2 @@
-# PRs the pool merge held at 2026-12-17T11:14:44Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-17T11:21:42Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 integriq#4882 new red: Security (composer);
