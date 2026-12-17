@@ -1757,3 +1757,4 @@
 2026-12-17T15:27:30Z ag-2 start
 2026-12-17T15:28:04Z ag-2 end integriq-n1 nothing buildable (waiting on port branches)
 2026-12-17T15:37:13Z ag-3 start
+2026-12-17T15:37:49Z ag-3 end red-pr-b fixed 0, closed 0, withdrawn 0 (holds already mergeable)
