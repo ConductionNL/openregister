@@ -37,7 +37,7 @@ spl_autoload_register(function($c){if(strncmp($c,"OCP\\",4)===0){$f="vendor/next
 $r=require "appinfo/routes.php";
 $named=preg_grep('/#\[\s*\\\\?(?:[A-Za-z0-9_]+\\\\)*(?:FrontpageRoute|ApiRoute|Route)\s*\(/',array_map("file_get_contents",glob("lib/Controller/*Controller.php")?:[]));
 if(class_exists("OCP\\AppFramework\\Http\\Attribute\\Route")){$r=OCA\OpenRegister\Service\Observability\AttributeRoutes::prepend($r);}
-elseif($named!==[]){fwrite(STDERR,"routes are declared with routing attributes; run composer install so they can be read\n");exit(2);}
+elseif($named!==[]){require "__ATTRIBUTE_HELPER__";foreach(newman_attribute_routes(".") as $t=>$a){if($a!==[]){$r[$t]=array_merge($a,$r[$t]??[]);}}}
 $x="OCA\\OpenRegister\\Middleware\\Support\\ApiPathAliases"; if(class_exists($x)){$r=$x::expanded($r);} $o=[];
 foreach(($r["resources"]??[]) as $n=>$v){$u=$v["url"];$c=strtolower($n);
  foreach([["index","GET",""],["show","GET","/{id}"],["create","POST",""],["update","PUT","/{id}"],["destroy","DELETE","/{id}"]] as $a)
@@ -55,10 +55,11 @@ def load_routes(repo, routes_path=None):
         with open(routes_path) as fh:
             return json.load(fh)
     # routes.php wraps its list in ApiPathAliases (lib/, loaded by ROUTES_PHP's own autoloader, so
-    # no vendor/ is needed; routes declared with routing attributes need vendor/ for OCP and are
-    # put in front, or the run stops when vendor/ is missing), which serves every /api/ route again under /api/v1/. An alias is the
+    # no vendor/ is needed; routes declared with routing attributes are put in front: through lib/ with vendor/, else read
+    # from source by newman-attribute-routes.php), which serves every /api/ route again under /api/v1/. An alias is the
     # same controller method, so it is not a route of its own to cover.
-    routes = json.loads(subprocess.check_output(['php', '-r', ROUTES_PHP], cwd=repo))
+    helper = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'newman-attribute-routes.php')
+    routes = json.loads(subprocess.check_output(['php', '-r', ROUTES_PHP.replace('__ATTRIBUTE_HELPER__', helper)], cwd=repo))
     return [r for r in routes if not r['url'].lstrip('/').startswith('api/v1/')]
 
 

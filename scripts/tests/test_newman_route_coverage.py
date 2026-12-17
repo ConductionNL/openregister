@@ -160,6 +160,40 @@ class NewmanRouteCoverageTest(unittest.TestCase):
             [(r['name'], r['verb'], r['url']) for r in routes])
         self.assertEqual({'p': '.+'}, routes[-1]['req'])
 
+    @unittest.skipIf(shutil.which('php') is None, 'php not on PATH')
+    def test_attribute_routes_are_read_without_vendor(self):
+        os.makedirs(os.path.join(self.repo, 'appinfo'))
+        os.makedirs(os.path.join(self.repo, 'lib', 'Controller'))
+        with open(os.path.join(self.repo, 'appinfo', 'routes.php'), 'w') as fh:
+            fh.write("<?php return ['routes' => [['name' => 'a#b', 'url' => '/api/x', 'verb' => 'GET']]];")
+        with open(os.path.join(self.repo, 'lib', 'Controller', 'ThingController.php'), 'w') as fh:
+            fh.write("<?php\nclass ThingController {\n"
+                     "\t#[NoAdminRequired]\n"
+                     "\t#[FrontpageRoute(\n\t\tverb: 'POST',\n\t\turl: '/api/things/{id}',\n"
+                     "\t\trequirements: ['id' => '\\\\d+'],\n\t)]\n"
+                     "\tpublic function save(int $id) {}\n"
+                     "\t#[FrontpageRoute(verb: 'GET', url: '/api/things')]\n"
+                     "\t#[NoCSRFRequired]\n"
+                     "\tpublic function index() {}\n}\n")
+        routes = nrc.load_routes(self.repo)
+        # Attribute routes first, in declaration order, then routes.php.
+        self.assertEqual(
+            [('thing#save', 'POST', '/api/things/{id}'), ('thing#index', 'GET', '/api/things'), ('a#b', 'GET', '/api/x')],
+            [(r['name'], r['verb'], r['url']) for r in routes])
+        self.assertEqual({'id': '\\d+'}, routes[0]['req'])
+
+    @unittest.skipIf(shutil.which('php') is None, 'php not on PATH')
+    def test_an_attribute_that_cannot_be_read_stops_the_run(self):
+        os.makedirs(os.path.join(self.repo, 'appinfo'))
+        os.makedirs(os.path.join(self.repo, 'lib', 'Controller'))
+        with open(os.path.join(self.repo, 'appinfo', 'routes.php'), 'w') as fh:
+            fh.write("<?php return ['routes' => []];")
+        with open(os.path.join(self.repo, 'lib', 'Controller', 'ThingController.php'), 'w') as fh:
+            fh.write("<?php\nclass ThingController {\n\t#[FrontpageRoute(verb: 'GET', url: '/api/things')]\n"
+                     "\t/** a docblock between attribute and method */\n\tpublic function index() {}\n}\n")
+        with redirect_stderr(io.StringIO()), self.assertRaises(Exception):
+            nrc.load_routes(self.repo)
+
 
 if __name__ == '__main__':
     unittest.main()
