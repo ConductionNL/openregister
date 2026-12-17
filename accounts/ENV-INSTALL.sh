@@ -11,7 +11,16 @@ PHPV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;' 2>/dev/null || ech
 #    Ubuntu's PHP 8.3.6 is too old for psalm 7.16 (needs >= 8.3.16): take PHP 8.3 from the ondrej PPA.
 apt-get update -q >/dev/null 2>&1
 # The fleet requires PHP 8.4 since 16 Dec 2026; the sandbox image ships 8.3, so install 8.4 from ondrej/php.
-apt-get install -y -q software-properties-common >/dev/null 2>&1 && add-apt-repository -y ppa:ondrej/php >/dev/null 2>&1 && apt-get update -q >/dev/null 2>&1
+# Non-PHP packages first, so a broken PPA can never block them.
+apt-get update -q >/dev/null 2>&1
+apt-get install -y -q mariadb-server postgresql nginx redis-server qpdf jq software-properties-common >/dev/null 2>&1 || echo "setup: base packages had errors"
+add-apt-repository -y ppa:ondrej/php >/dev/null 2>&1
+# In some sandboxes add-apt-repository writes an unreadable sources file (a PGP block); apt then refuses every
+# install ('The list of sources could not be read'). Remove it rather than leave apt broken.
+if ! apt-get update -q >/dev/null 2>&1; then
+	for f in /etc/apt/sources.list.d/*; do grep -q 'BEGIN PGP' "$f" 2>/dev/null && rm -f "$f" && echo "setup: removed unreadable $f"; done
+	apt-get update -q >/dev/null 2>&1 || echo "setup: apt sources still unreadable"
+fi
 PHPV=8.4
 apt-get install -y -q \
 	php$PHPV-fpm php$PHPV-mysql php$PHPV-pgsql php$PHPV-sqlite3 php$PHPV-gd php$PHPV-zip php$PHPV-intl \

@@ -1,1 +1,1 @@
-2026-12-17T02:32:53Z ag-8 PR 16387 merged to feature/refactoring: RecordsTreeView, MachineCredentials, DependenciesSection long units split; next: unit-pick frontend (ApplicationsIndex, RegistersSideBar, PublishRegister, MassDeleteObject)
+2026-12-17T05:51:09Z ag-8 PR 16408 merged to feature/refactoring: SearchSideBar.toggleFavorite 46 -> 28 lines (+ toggledFavoredBy, patchFavoredBy); next: SearchSideBar syncSearchParamsAndRefetch/saveView, EditSchemaProperty objectConfiguration/mergedPropertyDefinition
