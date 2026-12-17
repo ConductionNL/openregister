@@ -354,3 +354,5 @@ tables-proto-w11	21	app-lanes/prompts/tables-proto.md	LANE=tables-proto-w11 ISSU
 checker-compare-cards	15	app-lanes/prompts/checker-compare-cards.md	LANE=checker-compare-cards
 refactor-floor-versioniq	40	app-lanes/prompts/refactor-floor-versioniq.md	LANE=refactor-floor-versioniq	opus
 floor-pr-check	3	app-lanes/prompts/floor-pr-check.md	LANE=floor-pr-check	opus
+checker-standards	20	app-lanes/prompts/checker-standards.md	LANE=checker-standards
+fix-thematiq-issues-1217	0	app-lanes/prompts/fix-thematiq-issues-1217.md	LANE=fix-thematiq-issues-1217	any
