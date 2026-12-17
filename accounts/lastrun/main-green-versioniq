@@ -1,1 +1,1 @@
-2026-12-17T22:15:06Z jc-8 verified: latest main run a8cebd46 red only on gate-122 (excluded measurement), full-repo gate list empty; marked done
+2026-12-17T22:27:00Z rc-7 versioniq#1143 psalm fixed (f25d179f), floor PASS locally, waits on CI
