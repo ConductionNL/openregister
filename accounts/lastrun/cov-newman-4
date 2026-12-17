@@ -1,1 +1,1 @@
-2026-12-17T09:24:53Z jc-4 shillinq#4016 widget anonymous-lookup + rotation-grace fixes, newman collections 45/46/47 (non-draft, main)
+2026-12-17T10:09:34Z ag-6 cov-newman-4: thematiq read collection +14 value-level assertions (502 total; 2 turn red under mutation) pushed feature/test-coverage 69a6a0a. Note: thematiq-api-read 'GET /settings/audit/export body is not empty' is red on a fresh stack (empty audit log; passes only after write collections ran first), sandbox/order artifact not a code bug. hermiq/shillinq depth still open
