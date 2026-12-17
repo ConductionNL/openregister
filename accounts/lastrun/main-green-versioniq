@@ -1,1 +1,1 @@
-2026-12-17T20:38:34Z jc-2 versioniq#1143 already READY non-draft, nothing to add
+2026-12-17T21:42:54Z rc-2 versioniq#1143 pushed c7596325: 15 gate-122 units refactored (params to arrays, tracker split, line trims); unit-only suite = only the 2 known golden failures; waits on CI
