@@ -1,1 +1,1 @@
-2026-12-16T23:27:50Z ag-2 hermiq: #2443 already open for phpstan/psalm, Security (composer) is a packagist outage, nothing new
+2026-12-17T01:31:40Z ag-8 analysed main run 49934536300: 19 PHPUnit failures (9 classes, CI-env dependent), not fixed (no PHP 8.4 here); see queue note
