@@ -2,7 +2,6 @@
 
 Written by lane tables-proto-base. The tables-proto-w* lanes start when this file has a line `STATUS: ready`.
 
-STATUS: in progress (not ready)
 
 Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516). Last push: 2026-12-17T17:35Z, ag-8, head 458d4888. php -l clean on every PHP file that differs from upstream main. Step 5 not run as a whole; ag-7 ran the context unit tests (below).
 
@@ -49,3 +48,15 @@ Next: the fork branches (3093, 3094/1+2, aggregation/3, 3351, 3350/1, 3207, 3206
 
 ## Branch phase closed (jc-7, 2026-12-17T23:2xZ)
 Every fork branch is merged or left out: 3093 superseded by #3229; 3094/1 and 3350/1 had their attempt; 3094/2, aggregation/3 and 3351 all contain 3094/1, so they go with it. The issue lanes that need them build on those branches themselves. Step 5 started on head 458d4888 (composer install with scoper, npm ci).
+
+## Step 5 (jc-7, 2026-12-17, head f8116c63)
+Environment: throwaway SQLite Nextcloud 35.0.4 (PHP 8.4), server tests/ from nextcloud/server stable35, app enabled with `occ app:enable tables` (info.xml max-version 36 accepts 35, no change). Composer per WORKER.md without psalm/phar (dist-only), php-scoper and openapi-extractor bins installed from source; psalm 7.29.0 phar from its release.
+- openapi: `generate-spec` + `npm run typescript:generate` produce no diff (openapi.json and openapi.ts already match the merged code).
+- PHP unit suite: OK (1858 tests). First run had 97 errors, all from the merges: fixed in ddf77983 (Row2Mapper, RowSleeveMapper, TableMapper, ViewMapper still called a removed DB_CHUNK_SIZE constant, a runtime break too; now Application::MAX_IN_PARAMETERS) and 21933594 (test constructors for the new SearchIndexService/TagService/SearchIndexMapper arguments; ContextPagesRoundTripTest: node permissions need read, scheme nodes resolve by real uuids through findAllByUuids).
+- psalm: 0 errors (was 2 in MenuService::export, fixed in f8116c63).
+- php-cs-fixer: clean. `npm ci && npm run build`: OK. `npm run lint`: 0 errors, 1 warning (jsdoc param in src/store/store.js:187).
+- Live check: app opens; an application ("Proto app", one table node) opens at /apps/tables/app/1 with its grid page (gridstack rendered, the table widget lists its 4 rows), no console errors, no failed requests; `GET /ocs/v2.php/apps/tables/api/2/tables/1/rows` answers 200 with {results, total: 4, page, pages, limit}.
+- Known red: none. Cosmetic: narrow text columns wrap per letter in the table widget on a 1280 px wide page.
+- Not in proto/base (issue lanes build on these themselves): feat/3093/row-uuid (superseded by #3229), feat/3094/1-technical-names, feat/3094/2-row-routes-by-name, feat/aggregation/3-timeseries, feat/3351/nested-schema-import, feat/3350/1-relation-delete-behaviour.
+
+STATUS: ready
