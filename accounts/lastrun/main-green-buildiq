@@ -1,1 +1,1 @@
-2026-12-17T08:38:39Z ag-3 main-green-buildiq buildiq main run 49982365327: only Hydra Gates (gate-4 guzzle fix in blocked #2482, gate-scope questions) + Security composer; nothing cheap, no change
+2026-12-17T10:51:05Z ag-4 main-green-buildiq .github#1100 (gate-14 skips lib/Resources/template scaffold, 5 findings; fixture-tested); buildiq#2482 already carries vite+guzzle fixes. Left: gate-16 (2 methods, diff-based, not reproducible without PR base), gate-101 (2 schemas), gate-122 maintainability (212 units)

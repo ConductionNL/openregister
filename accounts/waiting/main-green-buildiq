@@ -1,1 +1,1 @@
-2026-12-17T08:38:39Z #2482 merge and .github gate-scope decisions
+2026-12-17T10:51:05Z waits on ConductionNL/.github#1100 (gate-14 scaffold exclusion) and buildiq#2482 (vite+guzzle) merging
