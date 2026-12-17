@@ -335,3 +335,4 @@ github-conflicts	3	app-lanes/prompts/github-conflicts.md	LANE=github-conflicts	o
 fix-dark-primary-contrast	0	app-lanes/prompts/fix-dark-primary-contrast.md	LANE=fix-dark-primary-contrast	any
 bench-remeasure	15	app-lanes/prompts/bench-remeasure.md	LANE=bench-remeasure
 bench-publish	15	app-lanes/prompts/bench-publish.md	LANE=bench-publish (waits for FLEET-2026-12-17.md)
+checker-meetlat-sync	15	app-lanes/prompts/checker-meetlat-sync.md	LANE=checker-meetlat-sync
