@@ -1,1 +1,1 @@
-2026-12-16T16:01:45Z jc-4 cov-pw-pipelinq: 1 scenario covered and mutation-checked (find-client widget keyboard) on feature/test-coverage f3bbd67; other keyboard/notes/dashboard scenarios are spec drift, see log
+2026-12-17T11:51:06Z jc-1 cov-pw-pipelinq: gate covered 812->813, thin 31->20 (4 test files pushed to pipelinq feature/test-coverage 4b99386, mutation-checked); messaging settings route, pipeline sidebar, client-delete warning, request quick-log are spec drift, see app-lanes/log/cov-pw-pipelinq.md
