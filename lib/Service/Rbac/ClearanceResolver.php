@@ -57,18 +57,7 @@ final class ClearanceResolver {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
 	 */
 	public function resolve(ClassificationScale $scale, ?string $principal, array $groups): string {
-		$best = null;
-		foreach ($scale->clearances() as $entry) {
-			$level = ($entry['level'] ?? null);
-			if (in_array(($entry['group'] ?? null), $groups, true) === false || $scale->isKnown(label: $level) === false) {
-				continue;
-			}
-
-			if ($best === null || $scale->rankOf(label: $level) > $scale->rankOf(label: $best)) {
-				$best = $level;
-			}
-		}
-
+		$best = $this->highestHeld(scale: $scale, groups: $groups);
 		if ($best !== null) {
 			return $best;
 		}
@@ -82,6 +71,45 @@ final class ClearanceResolver {
 
 		return $default;
 	}//end resolve()
+
+	/**
+	 * The highest known level a mapping gives one of the groups, or null when none does.
+	 *
+	 * @param ClassificationScale $scale  The schema's scale.
+	 * @param array<int, string>  $groups The groups the principal holds.
+	 *
+	 * @return string|null
+	 */
+	private function highestHeld(ClassificationScale $scale, array $groups): ?string {
+		$best = null;
+		foreach ($this->heldLevels(scale: $scale, groups: $groups) as $level) {
+			if ($best === null || $scale->rankOf(label: $level) > $scale->rankOf(label: $best)) {
+				$best = $level;
+			}
+		}
+
+		return $best;
+	}//end highestHeld()
+
+	/**
+	 * The known levels the scale's mappings give the groups.
+	 *
+	 * @param ClassificationScale $scale  The schema's scale.
+	 * @param array<int, string>  $groups The groups the principal holds.
+	 *
+	 * @return array<int, string>
+	 */
+	private function heldLevels(ClassificationScale $scale, array $groups): array {
+		$levels = [];
+		foreach ($scale->clearances() as $entry) {
+			$level = ($entry['level'] ?? null);
+			if (in_array(($entry['group'] ?? null), $groups, true) === true && $scale->isKnown(label: $level) === true) {
+				$levels[] = $level;
+			}
+		}
+
+		return $levels;
+	}//end heldLevels()
 
 	/**
 	 * The clearance of an administrator.
