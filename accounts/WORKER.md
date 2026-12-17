@@ -24,6 +24,9 @@ If `/opt/nextcloud-35/occ` is missing or `php -v` is not 8.4, the environment is
 ## Use the whole run (Ruben, 17 Dec 2026)
 A run is about 50 minutes of work. Measured 17 Dec: runs ended after 1 to 2 minutes because the free lanes were 'too big' or 'not due'. That is not a reason to end. Take the highest-priority free lane even when it is large (coverage, refactoring, a stack lane): do as much as fits, push what you reach to its feature/ branch, write where you stopped in the lane's log, and the next run continues. Only end early when every lane is done, leased by someone else, or has a fresh waiting file, and say which in the idle line.
 
+## Push at milestones, not per commit (Ruben, 17 Dec 2026)
+Every push to a PR starts its whole CI, and a newer push cancels the run before it: on 15-16 Dec one branch produced 2,510 runs in a day and 45% of all runs ended cancelled. Commit locally as often as you like, but push only when a unit of work is done and its lint and touched unit tests pass locally; at most a few pushes per PR per run. While the work is unfinished keep the PR a draft (drafts run no CI).
+
 ## One PR per repo per run (Ruben, 16 Dec 2026)
 Every PR runs the full CI, and the CI queue is the fleet's bottleneck. So a lane run opens at most ONE pull request per repository: put all of that run's fixes for a repo on one feature/ branch and one PR (one commit per fix is fine). If you already have an open, non-merged PR of this lane in that repo, push your new fixes onto its branch instead of opening another. Only split when two changes truly cannot ship together (say why in the PR body). This is not batching through a long-lived branch: the PR still goes straight to main.
 
