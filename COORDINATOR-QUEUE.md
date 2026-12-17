@@ -23293,3 +23293,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T19:10:34Z merge-a/merge-b/merge-c NOTE (pool jc-7) merged 0: the only CONFLICTING non-draft Ruben PRs in all three lane sets were openregister#16420/#16421 (superseded, above). dossiq#10014 retargeted to main by the coordinator; its CI now runs.
 - 2026-12-17T19:11:28Z coordinator (pool merge) MERGED workspace-demo#336@0e72cfe1 
 - 2026-12-17T19:10:49Z main-green-dossiq (pool jc-7) NOTE .github#1111 merged: gate-124 accepts an own newman run with an injected budget. dossiq#10034 (draft) still needs the slow package requests handled before READY.
+- 2026-12-17T19:14:41Z coordinator (pool merge) MERGED dossiq#10014@feabaa4f hermiq#2462@7ae02fc4 stackiq#2818@8d6f7915 
