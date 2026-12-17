@@ -1,1 +1,1 @@
-2026-12-17T13:18:12Z jc-4 local gate run on main: only gate-106 (slug, parked) and gate-123 red; gate-123 lost javascript unit_complexity >5 (21.6% vs 20.7%) and php component_independence (87.4% vs 94.5%), the latter structural; no fix fits
+2026-12-17T14:53:38Z ag-3 main-green-filinq: main 8a4580c red = gate-106 slug (parked), 2 maintainability-ratchet gates (structural), phpmd (dozens of class-size/coupling hits in controllers, needs a refactor), maintainability floor; nothing small fixable; local composer install impossible (proxy-injected token, no dist download)
