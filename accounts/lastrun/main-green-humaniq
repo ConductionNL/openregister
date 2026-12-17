@@ -1,1 +1,1 @@
-2026-12-17T09:26:19Z ag-7 main run 49994542608 red only on gate-122; humaniq#1596 covers it, CI running
+2026-12-17T11:49:21Z jc-3 humaniq#1597 fixes gate-122 (findObjectData 3 params -> 2 plus findObjectDataAsCaller); full PHPUnit 5484 OK; main run 50032026129 was red on that gate only

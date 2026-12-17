@@ -1,1 +1,1 @@
-2026-12-17T10:45:30Z ag-4 main-green-hermiq hermiq#2449 (non-draft, MERGE PLEASE) adds documented composer audit ignore for PKSA-vsw1-c3px-5pp8 (no upgrade path); composer audit --locked exit 0. Left: phpmd ~50 class-level structural (TooManyMethods, ExcessiveClassComplexity, CouplingBetweenObjects) needing a multi-run refactor, gate-7/gate-122
+2026-12-17T11:15:07Z ag-7 hermiq#2449 fe887533 +4 phpmd complexity fixes; ~47 structural left

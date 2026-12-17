@@ -1597,9 +1597,34 @@
 2026-12-17T10:51:28Z ag-2 budget-check ok, next lane
 2026-12-17T10:51:50Z ag-2 end main-green-stackiq no change (36 phpmd findings need refactor lane)
 2026-12-17T10:52:02Z ag-2 end run: main-green-integriq -> integriq#4885, stackiq/pipelinq phpmd refactors too large for the remaining time (others mid-lane)
+2026-12-17T11:11:45Z ag-4 end build-core-c thematiq#3528 merged main, lint+vitest green
 2026-12-17T10:52:15Z ag-8 end merge-b nothing conflicting
 2026-12-17T10:56:43Z ag-6 start
+2026-12-17T11:09:30Z ag-3 end cov-pw-openregister-3 +3 scenarios on feature/test-coverage (42c483977)
 2026-12-17T11:00:12Z ag-6 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-17T11:03:22Z ag-7 start
 2026-12-17T11:04:35Z ag-7 end coordinator decisions+note
 2026-12-17T11:07:42Z ag-7 end merge-a 2 conflicts resolved (OR#16373, OR#16394)
+2026-12-17T11:09:47Z ag-3 idle: remaining free lanes are blocked on .github#1071 (main-green) or have only backend/retired-page scenarios left (cov-pw integriq/openregister, see their logs); no more cheap UI work in this run
+2026-12-17T11:09:39Z ag-7 end floor-pr-check .github#1101
+2026-12-17T11:10:40Z ag-7 end build-portaliq Q4/Q5 asked
+2026-12-17T11:10:32Z ag-8 start
+2026-12-17T11:15:07Z ag-7 end main-green-hermiq hermiq#2449 +4 phpmd fixes
+2026-12-17T11:20:13Z ag-7 end checker-compare-cards @d4e53622 ready
+2026-12-17T11:21:12Z ag-1 start
+2026-12-17T11:22:32Z ag-1 end main-green-buildiq gate-101 fixed on buildiq#2482
+2026-12-17T11:27:19Z ag-2 start
+2026-12-17T11:33:04Z ag-8 end main-green-pipelinq pipelinq#5329 (draft) cfdb84c: Hydra gates 7/50/55/57/58 cleared + gate-66 1 of 7 (POS jobs inject ObjectService), phpmd MailTransportService TooManyMethods; unit 11608 OK. Left: gate-66 x6 (anon ObjectService doubles in tests), gate-119 Woo rename (~66 refs), gate-53 = gate builder cannot see library template cn:organisation-detail (gate-package gap), gates 16/23/26/46/51/101/122/123, phpmd structural
+2026-12-17T11:33:17Z ag-8 start
+2026-12-17T11:35:07Z ag-8 end merge-b withdrew duplicate launchpad#4460, nothing conflicting
+2026-12-17T11:36:54Z ag-3 start
+2026-12-17T11:37:49Z ag-3 end main-green-thematiq no new fix, waiting
+2026-12-17T11:37:08Z ag-8 end merge-a integriq#4882 brought up to main; nothing conflicting
+2026-12-17T11:38:41Z ag-8 end merge-c nothing conflicting
+2026-12-17T11:39:15Z ag-8 end main-green-launchpad no new fix, reds structural/covered
+2026-12-17T11:39:32Z ag-3 end main-green-launchpad nothing new since ag-8 11:39Z read
+2026-12-17T11:39:39Z ag-3 end red-pr-c no holds
+2026-12-17T11:41:25Z ag-8 end tables-proto-base proto/base started, 2 of ~30 merged, 3201-3203 conflict noted
+2026-12-17T11:42:17Z ag-4 start
+2026-12-17T11:43:07Z ag-8 end tables-proto-base 13 merged, conflicts recorded in BASE.md
+2026-12-17T11:49:22Z ag-5 start
