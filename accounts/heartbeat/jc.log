@@ -980,3 +980,4 @@
 2026-12-17T22:41:52Z jc-7 end-run: coordinator, red-pr-b (empty), github-rebuild-l10n done (.github#1122), github-rebuild-deploy draft .github#1123
 2026-12-17T22:45:14Z jc-4 start
 2026-12-17T22:47:09Z jc-4 end main-green-portaliq noteIn/noteForRecord refactor pushed to portaliq#4677; App.vue CCN left
+2026-12-17T22:55:55Z jc-2 end main-green-integriq 9 splits pushed on integriq#4889, floor still short on duplication/unit_size/module_coupling
