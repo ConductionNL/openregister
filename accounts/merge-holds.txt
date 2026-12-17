@@ -1,5 +1,2 @@
-# PRs the pool merge held at 2026-12-17T15:34:17Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-17T15:46:33Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 openregister#16419 new red: Frontend Tests (unit);
-thematiq#3539 not mergeable (CONFLICTING)
-thematiq#3551 not mergeable (CONFLICTING)
-thematiq#3553 not mergeable (CONFLICTING)
