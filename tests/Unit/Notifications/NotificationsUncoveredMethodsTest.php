@@ -38,7 +38,10 @@ use OCA\OpenRegister\Notifications\Db\NotificationBroadcastMapper;
 use OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceiptMapper;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
+use OCA\OpenRegister\Notifications\Service\TimelineSeeds;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationBroadcastService;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -108,7 +111,8 @@ class NotificationsUncoveredMethodsTest extends TestCase {
 	 */
 	private function writer(TimelineEntryMapper $mapper): ExampleSetTimelineEntries {
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(TimelineEntryMapper::class)->willReturn($mapper);
+		$seeds = new TimelineSeeds(entries: $mapper, kinds: $this->createMock(TimelineKindService::class));
+		$container->method('get')->with(TimelineSeedInterface::class)->willReturn($seeds);
 		return new ExampleSetTimelineEntries(container: $container);
 	}//end writer()
 
