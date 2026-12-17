@@ -25787,3 +25787,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T05:44:34Z coordinator (pool merge) MERGED dossiq#10027@e4dd5065 
 - 2026-12-17T05:44:46Z build-core-b (pool ag-7) thematiq#3517 second main conflict (Talk spreed landed) resolved: APP_LAYERS mail/calendar/deck/notes/spreed/tables, both sheets in spec list and golden, both injection tests; vitest 62 + PHPUnit 98 pass. Still DRAFT.
 - 2026-12-17T05:48Z or-mod-builder HALTED: wave5 builder 4 (no WORKER=), no work in flight, no leases held [skip ci]
+- 2026-12-17T05:49:21Z green-quick-nextcloud-vue (pool ag-8) READY nextcloud-vue#3603 (feature/fix-npm-audit-minimatch-vite -> development, non-draft): Security (npm) red was vite 8.3.5 (critical) plus minimatch 11.0.3 under webdav (high); npm audit --audit-level=critical --omit=dev exits 0, build passes, jest 3539 suites / 26109 tests green.
