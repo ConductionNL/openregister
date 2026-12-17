@@ -1,1 +1,1 @@
-2026-12-17T03:56:10Z ag-6 main-green-buildiq no new work: main runs queued, only #2482 pending
+2026-12-17T07:39:32Z jc-3 buildiq main run 49982365327 red on gate-4 (guzzle, fixed in open #2482 which is blocked), gate-14/16/101/122 (scope/delta/structural, see ci-baseline notes); nothing cheap, no PR
