@@ -913,3 +913,4 @@
 2026-12-17T18:12:44Z jc-7 end main-green-opencatalogi nothing in code (gate-122 only)
 2026-12-17T18:23:03Z jc-7 end main-green-dossiq dossiq#10034 + .github#1111 (gate-124); run end
 2026-12-17T18:30:52Z jc-2 start
+2026-12-17T18:57:54Z jc-2 end main-green-learniq phpmd 98->95 on learniq#3480, draft
