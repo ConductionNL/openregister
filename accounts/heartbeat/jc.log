@@ -899,3 +899,5 @@
 2026-12-17T17:35:31Z jc-8 end build-keepiq nothing new (main 60ba072, test merges only)
 2026-12-17T17:37:59Z jc-8 end main-green-filinq filinq#2923 +4 phpmd StaticAccess fixed
 2026-12-17T17:42:46Z jc-8 end main-green-learniq triage only (map in ci-baseline/learniq.md)
+2026-12-17T17:45:18Z jc-4 start
+2026-12-17T17:45:34Z jc-8 end main-green-learniq learniq#3480 StaticAccess 5->3
