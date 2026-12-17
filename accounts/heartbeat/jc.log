@@ -926,3 +926,4 @@
 2026-12-17T19:13:46Z jc-8 end main-green-keepiq nothing app-specific (only gate-122)
 2026-12-17T19:32:38Z jc-7 end main-green-integriq integriq#4887 READY (floor drift step 1)
 2026-12-17T19:33:47Z jc-7 end env-sweep-shared-r1 pins checked (dev.143 carries #3594); stack measurement left for a full run
+2026-12-17T19:34:33Z jc-7 end merge-a/b/c 0 new conflicting
