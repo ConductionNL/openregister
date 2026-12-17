@@ -25857,3 +25857,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T08:29:32Z port-stale-or-prs (pool ag-7) openregister#16366 now 0169579f: fixed a bug in this PR (a refused insert left the one-shot defer flag set, so the next insert's created event would never be announced); flag now taken first in insertWith(), new test fails without it. CI on the previous heads: every real PHPUnit failure is main's at the same base, full unit suite matches main test for test; Newman/Playwright blocked by the integriq PHP 8.4 seed; phpmd and Hydra Gates cancelled at ~20 min twice. Needs a fresh VERIFIED at 0169579f.
 - 2026-12-17T08:34:58Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
 - 2026-12-17T08:34:32Z coordinator (pool merge) MERGED stackiq#2811@84b8d134 
+- 2026-12-17T08:36:58Z or-mod-builder-3 HALTED (13 Dec HALT in wave5/BUILDER.md; no WORKER=, no unpushed work, no leases held, no work started) [skip ci]
