@@ -1,1 +1,1 @@
-2026-12-17T17:38:10Z ag-3 checked phpmd list: no cheap fix, left as is
+2026-12-17T17:42:46Z jc-8 triage only: learniq phpmd StaticAccess/complexity map in ci-baseline/learniq.md, no code (run time out)
