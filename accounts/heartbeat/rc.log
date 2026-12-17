@@ -21,3 +21,4 @@
 2026-12-17T21:49:15Z rc-8 end main-green-portaliq SiteShell map only
 2026-12-17T21:50:40Z rc-1 idle: main-green-learniq leased by jc-2, restored its lease; no further lane taken
 2026-12-17T21:51:52Z rc-1 end main-green-pipelinq analysis only, no code (see lastrun)
+2026-12-17T21:52:40Z rc-4 end main-green-versioniq nothing left on work list (only gate-122)
