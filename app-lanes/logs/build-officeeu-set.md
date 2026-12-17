@@ -18,3 +18,6 @@
 
 ## 2026-12-17T22:56:11Z rc-8 (fourth pass)
 - thematiq#3565 f1899b66 (DRAFT): Files list card 16px, heads 600 12px Montserrat 0.04em, size in Montserrat, all via new --thematiq-files-* tokens in css/workplace-apps/files.css (fallbacks unchanged). Full vitest 3854 green, gate 0. Next: product squares per file kind, favourite badge, row actions 40px ghost, selection tint, grid/sidebar/New menu/viewer, eye 40px, login error, then pixel diffs with the seed and READY.
+
+## 2026-12-17T22:59:28Z rc-8 (fifth pass)
+- thematiq#3565 35886ec5 (DRAFT): login eye 40px centred via --thematiq-login-eye-size. Full vitest 3854 green, gate 0. Remaining list unchanged from the fourth pass minus the eye.
