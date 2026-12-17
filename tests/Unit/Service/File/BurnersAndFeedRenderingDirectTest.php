@@ -26,7 +26,9 @@ use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedRendering;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
+use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
@@ -128,13 +130,17 @@ final class BurnersAndFeedRenderingDirectTest extends TestCase {
 	 */
 	private function redaction(?OfficeMediaBurner $media): ImageRedactionService {
 		return new ImageRedactionService(
-			chunks: $this->createMock(ChunkSourceReaderInterface::class),
-			relations: $this->createMock(EntityRelationMapperInterface::class),
-			entities: $this->createMock(GdprEntityMapperInterface::class),
-			detectors: $this->createMock(ImageRegionDetectorRegistry::class),
-			locator: $this->createMock(OcrWordLocator::class),
-			burner: new ImageBurner(),
-			media: $media
+			records: new ImageRedactionRecords(
+				chunks: $this->createMock(ChunkSourceReaderInterface::class),
+				relations: $this->createMock(EntityRelationMapperInterface::class),
+				entities: $this->createMock(GdprEntityMapperInterface::class)
+			),
+			tools: new ImageRedactionTools(
+				detectors: $this->createMock(ImageRegionDetectorRegistry::class),
+				locator: $this->createMock(OcrWordLocator::class),
+				burner: new ImageBurner(),
+				media: $media
+			)
 		);
 	}//end redaction()
 }//end class
