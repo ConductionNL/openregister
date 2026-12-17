@@ -901,3 +901,4 @@
 2026-12-17T17:42:46Z jc-8 end main-green-learniq triage only (map in ci-baseline/learniq.md)
 2026-12-17T17:45:18Z jc-4 start
 2026-12-17T17:45:34Z jc-8 end main-green-learniq learniq#3480 StaticAccess 5->3
+2026-12-17T17:46:19Z jc-8 run end: red-pr-b (nothing held), or-phpunit-failures openregister#16421 (ready, last 2 shard-2 reds), merge-c/b/a (0, VERIFIED thematiq#3546), build-keepiq (nothing new), main-green-filinq filinq#2923 +RecipientSplit, main-green-learniq learniq#3480 StaticAccess 5->3; lost issue-link-convention race to jc-4; rest waiting or just run
