@@ -464,7 +464,7 @@ class TranslationMapper extends QBMapper implements
 			->where($qb->expr()->eq('source_language', $qb->createNamedParameter('')))
 			->andWhere(
 				'object_uuid IN (SELECT uuid FROM `*PREFIX*openregister_objects` WHERE register = '
-				. $qb->createNamedParameter($scope->registerId) . ')'
+				. (string) $qb->createNamedParameter($scope->registerId) . ')'
 			);
 	}//end scopeToRegister()
 
