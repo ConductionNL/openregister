@@ -856,11 +856,8 @@
 2026-12-17T14:22:06Z jc-7 end build-portaliq portaliq#4668 order summary rules
 2026-12-17T14:31:07Z jc-2 start
 2026-12-17T14:31:34Z jc-2 end build-core-b already finished (Mail READY 14:30Z); marked done
-<<<<<<< HEAD
 2026-12-17T14:34:31Z jc-2 end main-green-stackiq .github#1106 gate-101 fix
-=======
 2026-12-17T14:34:40Z jc-7 end main-green-decidiq decidiq#3072 phpmd 89->79
->>>>>>> 6d3dd239a473aff4c1276795463e718e397657d1
 2026-12-17T14:36:29Z jc-7 end main-green-decidiq decidiq#3072 phpmd ->76
 2026-12-17T14:37:57Z jc-7 end-run: main-green-thematiq thematiq#3553 (sheet tokens + setTokenSet wait), ci-report-rest-measure .github#1105 (done), build-portaliq portaliq#4668 order.js, main-green-opencatalogi still waits on .github#1071, main-green-decidiq decidiq#3072 phpmd 89->76, main-green-pipelinq measured only
 2026-12-17T14:45:21Z jc-4 start
@@ -878,3 +875,6 @@
 2026-12-17T15:37:00Z jc-8 end merge-c 3 thematiq conflicts resolved
 2026-12-17T15:38:38Z jc-3 start
 2026-12-17T15:49:35Z jc-3 end main-green-stackiq phpmd 36->33 on stackiq#2816 (pushed be4f2d1)
+2026-12-17T15:39:20Z jc-8 end merge-b none conflicting, portaliq#4573 refreshed
+2026-12-17T15:43:51Z jc-8 end tables-proto-base merged #3201, #3202/#3203 analysed
+2026-12-17T15:45:28Z jc-4 start
