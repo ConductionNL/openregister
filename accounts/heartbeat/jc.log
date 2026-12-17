@@ -754,3 +754,4 @@
 2026-12-17T06:55:24Z jc-8 end coupling-hub-classes ObjectService and MagicRbacHandler out of the fan-in band (#16412, #16415)
 2026-12-17T07:06:37Z jc-7 start
 2026-12-17T07:13:31Z jc-8 start
+2026-12-17T07:14:36Z jc-8 end coordinator release window done (no requests), accounts unchanged
