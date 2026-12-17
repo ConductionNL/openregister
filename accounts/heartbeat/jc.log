@@ -762,3 +762,8 @@
 2026-12-17T07:26:07Z jc-1 end red-pr-c fixed 1, closed 0, withdrawn 0
 2026-12-17T07:26:25Z jc-8 end merge-a none conflicting
 2026-12-17T07:45:45Z jc-7 end env-sweep-shared-r1 round 4 measured fixed; nextcloud-vue#3604 for the 390 focusable hidden head; item 7 open
+2026-12-17T07:38:24Z jc-3 start
+2026-12-17T07:39:06Z jc-3 end main-green-hermiq nothing cheap, remaining reds need decisions or structural refactors
+2026-12-17T07:39:32Z jc-3 end main-green-buildiq nothing cheap; waiting on #2482 merge
+2026-12-17T07:39:32Z jc-3 idle: hermiq/buildiq main-green have only decision/structural reds; remaining p10 build lanes unchanged since 04:xx-06:xx (nothing buildable)
+2026-12-17T07:44:08Z jc-8 end thematiq-css-consolidation #3511 bell panel anchored (1557f48)

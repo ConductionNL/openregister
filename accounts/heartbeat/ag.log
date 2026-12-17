@@ -1458,6 +1458,7 @@
 2026-12-17T07:03:44Z ag-7 start
 2026-12-17T07:28:09Z ag-7 end build-core-b Deck#3520 READY 493b9bd2
 2026-12-17T07:09:36Z ag-8 start
+2026-12-17T07:35:22Z ag-8 end env-green-launchpad-frontend launchpad#4457 (non-draft, fd811a03): 6 E2E causes from main run 49966279863 fixed (stable35 search rows, Calendars group, tile-sorting wait, spend copy, discussion widget placement); local NC35: 23+42 pass, talk 11/12 render (OR sqlite JSON_CONTAINS sandbox limit). Left: kvk demo specs, perf budget
 2026-12-17T07:21:22Z ag-1 start
 2026-12-17T07:24:33Z ag-1 end thematiq-css-consolidation #3511 main merged, vitest green, stays draft
 2026-12-17T07:25:14Z ag-1 end main-green-thematiq no PR, waiting on queued main run
@@ -1467,3 +1468,15 @@
 2026-12-17T07:29:34Z ag-7 end build-core-b Tables#3517 no change, TlRow chip decided per map, seed blocked
 2026-12-17T07:30:27Z ag-2 end red-pr-b fixed 0 (holds stale, CI queued)
 2026-12-17T07:30:44Z ag-2 idle: remaining free lanes need a PHP 8.4 stack and are held by open PRs (main-green-decidiq #3069/#3072); env-core-apps-conformance done, red-pr-b holds stale
+2026-12-17T07:39:07Z ag-8 end github-conflicts 5/5 handled: .github#1071 #1070 conflicts resolved + tests green (MERGE PLEASE Ruben); #1079 #1028 #1022 superseded by main (WITHDRAWN, comments)
+2026-12-17T07:36:59Z ag-3 start
+2026-12-17T07:37:39Z ag-3 end main-green-launchpad waiting on run 49999305753
+2026-12-17T07:42:03Z ag-8 end env-green-thematiq-quality thematiq main e2e1996 measured locally: prettier, eslint, stylelint, phpmd, psalm green; hydra-gates --full 1 fail = gate-123 (shared baseline); no completed main run yet (49990627677 queued), Newman/E2E still unmeasured
+2026-12-17T07:39:41Z ag-7 end build-core-b Tables#3517 828b27a6 TlRow grid + phone nav toggle
+2026-12-17T07:41:01Z ag-4 start
+2026-12-17T07:40:59Z ag-7 end github-conflicts already done by ag-8 07:39Z; added superseded comments on .github#1079/#1028/#1022 (agree with ag-8)
+2026-12-17T07:41:52Z ag-4 end demo-nc35 still waiting on #336
+2026-12-17T07:41:41Z ag-7 end build-core-b checked Deck phone toggle (x=7, button 34 wide vs map 44, left: Deck budget 10 bytes under cap); run over
+2026-12-17T07:42:06Z ag-4 end green-quick-launchpad nothing to do (main green bar mirror)
+2026-12-17T07:43:59Z ag-8 end merge-b no conflicting PRs; fixed portaliq#4663 format red (d6396702); rest inherited reds
+2026-12-17T07:44:39Z ag-8 run-end 4 lanes (env-green-launchpad-frontend launchpad#4457, github-conflicts done, env-green-thematiq-quality measured, merge-b portaliq#4663 fix)
