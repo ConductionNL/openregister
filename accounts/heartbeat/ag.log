@@ -1491,3 +1491,4 @@
 2026-12-17T08:03:21Z ag-7 start
 2026-12-17T08:08:55Z ag-4 end cov-pw-pipelinq-2 pipelinq#5333 (days-in-stage fix, scenarios 50+51)
 2026-12-17T08:10:45Z ag-8 start
+2026-12-17T08:11:43Z ag-8 end coordinator decided mysql shard timeout + PHP 8.4 seeds
