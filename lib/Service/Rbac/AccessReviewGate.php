@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
@@ -53,13 +53,13 @@ class AccessReviewGate implements AccessReviewGateInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService      $objectService Resolves the object through the RBAC boundary.
-	 * @param ObjectAccessReport $report        Resolves the schema the request named.
-	 * @param CallerContext      $caller        The calling principal and its groups.
-	 * @param GrantManageGuard   $grantManage   The owner, owning group, administrator and `grant_manage` rule.
+	 * @param ObjectHandlerAccessInterface $objectService Resolves the object through the RBAC boundary.
+	 * @param ObjectAccessReport           $report        Resolves the schema the request named.
+	 * @param CallerContext                $caller        The calling principal and its groups.
+	 * @param GrantManageGuard             $grantManage   The owner, owning group, administrator and `grant_manage` rule.
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		private readonly ObjectHandlerAccessInterface $objectService,
 		private readonly ObjectAccessReport $report,
 		private readonly CallerContext $caller,
 		private readonly GrantManageGuard $grantManage,
