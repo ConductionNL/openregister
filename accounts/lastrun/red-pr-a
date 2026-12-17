@@ -1,1 +1,1 @@
-2026-12-17T00:43:14Z ag-4 fixed 1 (openregister#16383 merged main in, docs-only), closed 0, withdrawn 0
+2026-12-17T01:20:45Z ag-1 fixed 1 (openregister#16382 merged main in; remaining red LinksControllersGoldenTest EmailLinksController link/destroy golden fixture stale vs main's update-right check, main-red not the PR's, no NC stack to re-record), closed 0, withdrawn 0
