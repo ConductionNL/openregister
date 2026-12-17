@@ -1,1 +1,1 @@
-2026-12-17T19:33:47Z jc-7 code check only: pipelinq/dossiq/stackiq/portaliq/launchpad all pin nextcloud-vue 2.312.0-dev.143 = development tip 2d385928, which carries #3594 (chip/badge labels, sort-button name), so items 4/6 code is in every app; item 5 (toolbar wrap, '3 van 3') and item 4 with real filters still need a seeded NC35 stack (see waiting file recipe); not started in this run (under 20 min left)
+2026-12-17T19:45:26Z jc-4 no stack; code read only, waiting for laptop sweep
