@@ -1323,3 +1323,4 @@
 2026-12-17T02:49:47Z ag-5 idle (priority 10 lanes worked by other workers within the last 20 min; 50-band lanes need a stack the sandbox cannot build: PHP 8.4 and download.nextcloud.com blocked)
 2026-12-17T02:54:40Z ag-8 end unit-lane-u09-size-other PR 16389 merged
 2026-12-17T02:54:35Z ag-6 start
+2026-12-17T02:56:00Z ag-6 end main-green-integriq env blocked (no PHP 8.4/NC: proxy 403 on download.nextcloud.com, api.launchpad.net)
