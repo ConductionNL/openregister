@@ -1,1 +1,1 @@
-2026-12-17T11:15:07Z ag-7 hermiq#2449 fe887533 +4 phpmd complexity fixes; ~47 structural left
+2026-12-17T12:05:17Z jc-5 hermiq#2449 95cbdeb StreamYieldChannel public methods 11->10 (delivered()); phpmd left 47: CBO x16, TooManyMethods x13, ExcessiveClassComplexity x10, TooManyPublicMethods RunTraceCollector(16), ExcessiveParameterList storeMessage(15)/createChatDriver(11, interface+many call sites)

@@ -1,1 +1,1 @@
-2026-12-17T11:42:01Z jc-8 item 6 dialog analysis written to queue (no branch yet); next: measure per-set dialog computed styles on NC35
+2026-12-17T12:01:24Z jc-8 feature/dialogs-shared-tokens c56b8296: conduction-new dialog corner+shadow via shared tokens (measured 10px/none); next backdrop+actions

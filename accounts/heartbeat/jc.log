@@ -821,3 +821,14 @@
 2026-12-17T11:44:27Z jc-1 end cov-pw-pipelinq thin 31->20, 3 test files pushed, spec drift logged
 2026-12-17T11:41:02Z jc-8 end build-core-c READY thematiq#3514 #3528, done
 2026-12-17T11:42:01Z jc-8 end thematiq-css-consolidation item 6 dialog analysed, plan in queue
+2026-12-17T11:51:06Z jc-1 end cov-pw-pipelinq covered +1, thin 31->20, spec drift logged
+2026-12-17T11:47:39Z jc-8 end thematiq-css-consolidation dialog baseline measured, conduction-new dialog rules mostly overridden
+2026-12-17T11:48:23Z jc-8 end run (build-core-c done; css-consolidation dialog analysis), nothing else fits the remaining minutes
+2026-12-17T11:55:00Z jc-5 start
+2026-12-17T11:55:25Z jc-5 end main-green-launchpad no fix fits, reds unchanged
+2026-12-17T12:05:17Z jc-5 end main-green-hermiq hermiq#2449 +1 phpmd fix, ~46 left
+2026-12-17T11:58:56Z jc-6 start
+2026-12-17T11:59:21Z jc-6 end main-green-launchpad skipped, jc-5 just re-read, nothing new
+2026-12-17T12:12:47Z jc-6 end cov-pw-humaniq humaniq#1598 open, 5 scenarios
+2026-12-17T12:01:24Z jc-8 end thematiq-css-consolidation dialogs step 1 pushed c56b8296
+2026-12-17T12:12:58Z jc-8 start

@@ -10,3 +10,11 @@
 2026-12-17T11:07:50Z jc-7 end merge-c no conflicts, CI pending on 6
 2026-12-17T11:08:32Z jc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-17T11:09:00Z jc-7 end ovf-n1 nothing buildable
+2026-12-17T11:49:46Z jc-7 end main-green-learniq phpmd 215->135 on learniq#3479
+2026-12-17T11:49:46Z jc-7 end-run: merge-c no conflicts, red-pr-c 0 holds, floor-pr-check lost race to ag-7, ovf-n1 nothing buildable, learniq phpmd 215->135
+2026-12-17T12:06:28Z jc-7 start
+2026-12-17T12:07:57Z jc-7 end coordinator 2 DECIDED, keepiq#2299 merge refused by classifier
+2026-12-17T12:10:41Z jc-7 end merge-b 0 conflicting, keepiq#2299 for laptop
+2026-12-17T12:12:40Z jc-7 end merge-a 0 conflicting
+2026-12-17T12:14:24Z jc-7 end merge-c 0 conflicting
+2026-12-17T12:15:50Z jc-7 end main-green-launchpad -> refactor-floor-launchpad lane added

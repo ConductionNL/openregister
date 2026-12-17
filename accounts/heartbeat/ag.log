@@ -1614,6 +1614,7 @@
 2026-12-17T11:21:12Z ag-1 start
 2026-12-17T11:22:32Z ag-1 end main-green-buildiq gate-101 fixed on buildiq#2482
 2026-12-17T11:27:19Z ag-2 start
+2026-12-17T11:58:39Z ag-2 end cov-pw-keepiq keepiq#2299 6 scenarios (admin-secret-types, admin-settings x4), mutation-checked
 2026-12-17T11:33:04Z ag-8 end main-green-pipelinq pipelinq#5329 (draft) cfdb84c: Hydra gates 7/50/55/57/58 cleared + gate-66 1 of 7 (POS jobs inject ObjectService), phpmd MailTransportService TooManyMethods; unit 11608 OK. Left: gate-66 x6 (anon ObjectService doubles in tests), gate-119 Woo rename (~66 refs), gate-53 = gate builder cannot see library template cn:organisation-detail (gate-package gap), gates 16/23/26/46/51/101/122/123, phpmd structural
 2026-12-17T11:33:17Z ag-8 start
 2026-12-17T11:35:07Z ag-8 end merge-b withdrew duplicate launchpad#4460, nothing conflicting
@@ -1624,6 +1625,25 @@
 2026-12-17T11:39:15Z ag-8 end main-green-launchpad no new fix, reds structural/covered
 2026-12-17T11:39:32Z ag-3 end main-green-launchpad nothing new since ag-8 11:39Z read
 2026-12-17T11:39:39Z ag-3 end red-pr-c no holds
+2026-12-17T11:52:09Z ag-3 end main-green-openregister openregister#16419 lock update; next: read PHPUnit/phpstan/eslint reds
 2026-12-17T11:41:25Z ag-8 end tables-proto-base proto/base started, 2 of ~30 merged, 3201-3203 conflict noted
 2026-12-17T11:42:17Z ag-4 start
+2026-12-17T11:59:29Z ag-4 end main-green-pipelinq pipelinq#5329 gate-66 6->5
 2026-12-17T11:43:07Z ag-8 end tables-proto-base 13 merged, conflicts recorded in BASE.md
+2026-12-17T11:49:22Z ag-5 start
+2026-12-17T11:49:51Z ag-5 end demo-nc35 #336 unchanged, waiting
+2026-12-17T11:50:07Z ag-5 end env-green-launchpad-frontend waiting on main Code Quality run
+2026-12-17T11:50:23Z ag-5 end or-n1 nothing free
+2026-12-17T11:50:23Z ag-5 idle: demo-nc35 and launchpad-frontend waiting, or-n1 empty; remaining free lanes recently run
+2026-12-17T11:52:38Z ag-3 end main-green-openregister waiting on fresh main run
+2026-12-17T11:53:05Z ag-3 hermiq#2449 (ag-7) already open; no change
+2026-12-17T11:53:10Z ag-3 end nothing else free that is not already covered (buildiq#2482, hermiq#2449, opencatalogi waits on .github#1071); one PR this run: openregister#16419
+2026-12-17T11:56:37Z ag-6 start
+2026-12-17T11:57:14Z ag-6 end main-green-filinq no fix fits (106/122/123/phpmd)
+2026-12-17T12:06:19Z ag-6 end cov-pw-learniq-2 stack verified, no test landed, next steps in lastrun
+2026-12-17T12:01:29Z ag-2 end cov-pw-keepiq keepiq#2299 now 7 scenarios
+2026-12-17T12:04:25Z ag-7 start
+2026-12-17T12:05:16Z ag-4 end main-green-shillinq analysis only, see ci-baseline/shillinq.md
+2026-12-17T12:09:05Z ag-6 end cov-pw-learniq-2 1 scenario covered, merged to feature/test-coverage
+2026-12-17T12:10:19Z ag-6 end cov-pw-learniq-2 probe: remaining dashboard scenarios need school segment/po example set
+2026-12-17T12:09:51Z ag-8 start

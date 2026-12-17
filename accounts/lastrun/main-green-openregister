@@ -1,1 +1,1 @@
-2026-12-17T09:28:02Z ag-2 openregister main ff73c7c2 CI only queued (no red); waits on its full run
+2026-12-17T11:52:38Z ag-3 PHPUnit reds from the 03:17Z dispatch (architecture CoverageMetadata test, NotificationsUncoveredMethods) look fixed by #16379/#16377; PR #16419 open; waiting on main run 50032100761 (a1005b9)
