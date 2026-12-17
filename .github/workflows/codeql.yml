@@ -8,12 +8,13 @@ name: CodeQL
 
 on:
   push:
-    branches: [main]
+    branches: [beta, 'stable*']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main]
+    branches: [beta, 'stable*']
   schedule:
     - cron: '17 3 * * 2'
+  workflow_dispatch:
 
 permissions: read-all
 
