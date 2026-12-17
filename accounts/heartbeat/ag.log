@@ -1488,6 +1488,7 @@
 2026-12-17T07:56:59Z ag-6 start
 2026-12-17T07:57:49Z ag-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (learniq#3477 CI queued)
 2026-12-17T07:58:20Z ag-6 end main-green-keepiq parked (gate-122 sig + coverage floor, not quick fixes)
+2026-12-17T08:12:02Z ag-6 end cov-pw-learniq stack verified, no new spec
 2026-12-17T08:03:21Z ag-7 start
 2026-12-17T08:08:55Z ag-4 end cov-pw-pipelinq-2 pipelinq#5333 (days-in-stage fix, scenarios 50+51)
 2026-12-17T08:10:45Z ag-8 start
