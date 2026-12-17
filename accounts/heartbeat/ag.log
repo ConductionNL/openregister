@@ -1669,6 +1669,7 @@
 2026-12-17T12:51:41Z ag-8 end env-sweep-shared-r1 READY pipelinq#5334; run ends (~45 min of work: 4 thematiq PRs, 3 merge lanes, 1 pin bump)
 2026-12-17T12:56:25Z ag-7 end build-core-b thematiq#3519 Settings READY; Mail #3541 next
 2026-12-17T12:57:08Z ag-6 start
+2026-12-17T13:44:05Z ag-6 end build-core-b thematiq#3541 draft pushed 609e5c44; check:strict phpunit unfinished
 2026-12-17T13:03:47Z ag-7 start
 2026-12-17T13:04:31Z ag-7 end coordinator HEALTH + no new questions
 2026-12-17T13:05:35Z ag-7 end merge-b nothing conflicting
@@ -1682,6 +1683,7 @@
 2026-12-17T13:23:22Z ag-7 end main-green-stackiq #2815 coverage floor
 2026-12-17T13:24:48Z ag-7 end env-sweep-shared-r1 item-2 analysis
 2026-12-17T13:28:04Z ag-2 start
+2026-12-17T13:45:45Z ag-2 end main-green-learniq phpmd 108->107 on learniq#3479
 2026-12-17T13:31:11Z ag-7 end build-portaliq #4668 yearly term
 2026-12-17T13:31:49Z ag-7 end main-green-buildiq waits on .github#1100
 2026-12-17T13:32:32Z ag-7 end merge-a/merge-b nothing conflicting
@@ -1698,3 +1700,7 @@
 2026-12-17T13:43:58Z ag-8 end main-green-pipelinq #5329 draft 50bb2ac gates 16->4 local, phpmd 48->42
 2026-12-17T13:44:11Z ag-8 start main-green-portaliq
 2026-12-17T13:58:41Z ag-4 end build-portaliq PlanOrder pushed on #4668
+2026-12-17T13:47:12Z ag-8 end main-green-portaliq #4671 +2 phpmd fixes (74->72)
+2026-12-17T13:47:12Z ag-8 run end (2 lanes: main-green-pipelinq #5329 gates 16->4 local, main-green-portaliq #4671 phpmd -2)
+2026-12-17T13:48:53Z ag-5 start
+2026-12-17T13:56:16Z ag-6 start

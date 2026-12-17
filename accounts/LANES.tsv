@@ -357,3 +357,7 @@ floor-pr-check	3	app-lanes/prompts/floor-pr-check.md	LANE=floor-pr-check	opus
 checker-standards	20	app-lanes/prompts/checker-standards.md	LANE=checker-standards
 fix-thematiq-issues-1217	0	app-lanes/prompts/fix-thematiq-issues-1217.md	LANE=fix-thematiq-issues-1217	any
 refactor-floor-launchpad	40	app-lanes/prompts/refactor-floor-launchpad.md	LANE=refactor-floor-launchpad REPO=launchpad	opus
+ci-report-rest-ncvue	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-ncvue PART=ncvue	opus
+ci-report-rest-canary	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-canary PART=canary	opus
+ci-report-rest-mirror	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-mirror PART=mirror	opus
+ci-report-rest-measure	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-measure PART=measure	opus
