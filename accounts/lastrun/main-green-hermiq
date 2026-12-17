@@ -1,1 +1,1 @@
-2026-12-17T02:09:36Z jc-6 hermiq#2447 draft: 5 of 8 PHPUnit failure classes fixed (real-OR signatures); left: MigrateConversationsToSessionsRunTest, PruneRetiredAgentFlowSchemasTest, ServerOnlyBackendResolutionTest. Repro: hermiq composer-local route + prepend real OR lib/ + lib/Contract on the PSR-4 map in tests/bootstrap.php (OR checkout beside it)
+2026-12-17T02:26:59Z ag-8 hermiq#2447 365ef15 PHPUnit main failures all fixed, READY queued
