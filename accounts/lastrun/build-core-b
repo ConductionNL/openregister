@@ -1,1 +1,1 @@
-2026-12-17T08:57:51Z jc-5 merged main into thematiq#3517, vitest ok, draft remains (avatars)
+2026-12-17T09:15:15Z jc-6 Tables#3517: same-content seed (Issues, 8 cols/8 rows) on NC35+Tables 2.5.0; fixed usergroup pill, row-editor foot buttons, half-width fields; TlTable 14.9/11.6%, TlRow 44.8/49.8%, TlSidebar 16.0/12.3% (content-dominated); open: dark content ground #171717 (shared layer); next: TlPhone, Notes#3515, Deck#3520
