@@ -110,29 +110,47 @@ final class ShellUserReads {
 	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
 	 */
 	private function userPreferences(IUser $user): array|null {
-		$uid    = $user->getUID();
-		$values = [];
-		$bytes  = 0;
-		foreach ($this->config->getUserKeys(userId: $uid, appName: AppIdentity::APP_ID) as $key) {
-			if (str_starts_with($key, 'pref_') === false || $key === 'pref_') {
-				continue;
-			}
-
-			$value = $this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $key, default: '');
-			if ($value === '') {
-				continue;
-			}
-
-			$bytes += strlen($value);
-			if ($bytes > ShellBootReads::PREFERENCES_MAX_BYTES) {
-				return null;
-			}
-
-			$values[substr($key, offset: 5)] = $value;
+		$values = $this->storedPreferences(uid: $user->getUID());
+		if (strlen(implode('', $values)) > ShellBootReads::PREFERENCES_MAX_BYTES) {
+			return null;
 		}
 
 		return ['values' => (object) $values];
 	}//end userPreferences()
+
+	/**
+	 * The user's set preferences, keyed without the `pref_` prefix; empty values left out.
+	 *
+	 * @param string $uid The user id.
+	 *
+	 * @return array<string, string>
+	 */
+	private function storedPreferences(string $uid): array {
+		$values = [];
+		foreach ($this->config->getUserKeys(userId: $uid, appName: AppIdentity::APP_ID) as $key) {
+			if (self::isPreferenceKey(key: $key) === false) {
+				continue;
+			}
+
+			$value = $this->config->getUserValue(userId: $uid, appName: AppIdentity::APP_ID, key: $key, default: '');
+			if ($value !== '') {
+				$values[substr($key, offset: 5)] = $value;
+			}
+		}
+
+		return $values;
+	}//end storedPreferences()
+
+	/**
+	 * Whether a stored key names a preference: `pref_` and a name.
+	 *
+	 * @param string $key The stored key.
+	 *
+	 * @return bool
+	 */
+	private static function isPreferenceKey(string $key): bool {
+		return str_starts_with($key, 'pref_') === true && $key !== 'pref_';
+	}//end isPreferenceKey()
 
 	/**
 	 * The two values `GET /api/preferences/{key}` answers for the walkthrough:
