@@ -48,3 +48,4 @@ Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzz
 
 ## 2026-12-17T17:37:59Z jc-8
 - filinq#2923 +796c18d: RecipientSplit instance replaces the 4 static RecipientRole::split calls (StaticAccess 9 -> 4; local `phpmd lib` 51 -> ~47). Left StaticAccess: PortalAddress::absoluteOrEmpty x2, CaseSystemDeliveryService::assertStoredMode, SigningVerificationService::unknownVerdict, FileEntityStatsService::countByType (see jc-7 note on mocks). Coupling/complexity findings unchanged (class splits).
+- 2026-12-17T18:45:18Z jc-7: filinq#2923 merged (phpmd 60 -> 45 with ag/other worker's RecipientSplit commit; gate-122 + risky-test fallout fixed in-PR). Note: on PRs, PHPUnit and Hydra Gates are skipped while phpmd is red, so PHPUnit was not re-verified on the final head (local tests/unit/Service with pcov: 0 risky).
