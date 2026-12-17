@@ -1,1 +1,1 @@
-2026-12-17T17:56:53Z ag-6 red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos in merge-holds 17:45Z)
+2026-12-17T21:23:48Z jc-6 red-pr-c fixed 1 (versioniq#1143: 14 psalm errors typed, 2 stale baseline entries, main merged; 2 golden unit tests red on main too, sandbox), closed 0, withdrawn 0
