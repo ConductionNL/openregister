@@ -23,5 +23,10 @@ One branch `proto/base` on the fork = current nextcloud/tables `main` plus every
 5. When all merges are done: `composer install` per WORKER.md, the PHP unit suite (warning: the Tables unit suite WIPES the database it runs against; run it only against a throwaway instance or SQLite), psalm, `npm ci && npm run build`, `npm run lint`. Fix what the merges broke with small `fix(proto): ...` commits. Install the app on the Nextcloud of this environment (see WORKER.md "No Nextcloud in this environment?"; if Tables' info.xml max-version refuses that Nextcloud, raise it locally and do not commit that) and check that the app opens, an application with a grid page opens, and `GET /ocs/v2.php/apps/tables/api/2/tables/{id}/rows` answers.
 6. Record the results in `tables-proto/BASE.md`: test counts (no timings), psalm, lint, the live check, known red with its cause.
 
+## Scope decided by Ruben (17 Dec 2026, overrides step 3b where they differ)
+- Drop `feat/3093/row-uuid`: upstream #3229 (merged on main) replaced it. Record it as "superseded by #3229" in BASE.md and do not try it again.
+- Every other fork branch gets one serious attempt. One that still conflicts after it is left out with its resolve plan in BASE.md; do not retry it in later runs. The issue lanes that need it build on that branch themselves.
+- As soon as every branch was merged or left out: run step 5 (tests, psalm, build, live check), then write `STATUS: ready`. Do not hold the issue lanes back for branches that were left out.
+
 ## Finished
 When `proto/base` is pushed, builds, and BASE.md says what is in it and what is red: say finished. The tables-proto-w* lanes wait until this file has a line `STATUS: ready`, so write that line last.
