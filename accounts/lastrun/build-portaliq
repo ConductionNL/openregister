@@ -1,1 +1,1 @@
-2026-12-17T08:01:19Z jc-6 nothing buildable (no new openspec change since jc-4 04:44Z; all open changes Q-gated or merge-pending)
+2026-12-17T09:26:00Z jc-7 client-organisation-users task 4 started on feature/client-organisation-users-own-card ade3263 (card builder + tests); endpoint + page block next; Q-gates were decided 16 Dec 23:02Z
