@@ -1,1 +1,1 @@
-2026-12-17T13:23:22Z ag-7 stackiq#2815 fixes the PHPUnit coverage-floor red; phpmd (design) + gates (.github#1071) left
+2026-12-17T14:34:31Z jc-2 main-green-stackiq .github#1106 gate-101 @ref false positive fixed (stackiq 5->0); rest structural (122/123/phpmd/26)
