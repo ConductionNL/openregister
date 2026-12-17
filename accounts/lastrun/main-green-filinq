@@ -1,1 +1,1 @@
-2026-12-17T09:56:26Z ag-6 main-green-filinq: #2922 CI queued, nothing to fix now
+2026-12-17T11:57:14Z ag-6 main-green-filinq: main run 50032049214 (8a4580c) reds only gate-106 slugs (data migration, parked), gate-122/123 maintainability floor (multi-run refactor), phpmd (design call); no fix fits

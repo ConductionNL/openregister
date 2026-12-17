@@ -818,3 +818,11 @@
 2026-12-17T10:48:20Z jc-8 end unit-lane-u05-frontend read only, next target logged; run end
 2026-12-17T11:12:51Z jc-8 start
 2026-12-17T11:24:12Z jc-1 start
+2026-12-17T11:44:27Z jc-1 end cov-pw-pipelinq thin 31->20, 3 test files pushed, spec drift logged
+2026-12-17T11:41:02Z jc-8 end build-core-c READY thematiq#3514 #3528, done
+2026-12-17T11:42:01Z jc-8 end thematiq-css-consolidation item 6 dialog analysed, plan in queue
+2026-12-17T11:51:06Z jc-1 end cov-pw-pipelinq covered +1, thin 31->20, spec drift logged
+2026-12-17T11:47:39Z jc-8 end thematiq-css-consolidation dialog baseline measured, conduction-new dialog rules mostly overridden
+2026-12-17T11:48:23Z jc-8 end run (build-core-c done; css-consolidation dialog analysis), nothing else fits the remaining minutes
+2026-12-17T11:55:00Z jc-5 start
+2026-12-17T11:55:25Z jc-5 end main-green-launchpad no fix fits, reds unchanged
