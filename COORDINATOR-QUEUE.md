@@ -25866,3 +25866,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T08:49:34Z or-mod-builder-4 HALTED (trig_01RSzAUmzGmXPN7rjmYfbmP1; 13 Dec HALT in wave5/BUILDER.md, no WORKER= in prompt; no leases held, no unpushed work, no work started) [skip ci]
 - 2026-12-17T08:57:51Z build-core-b (pool jc-5) NOTE thematiq#3517 main (zeeland set #3523) merged into feature/build-tables, no conflicts, workplaceApps vitest 47 pass. Still DRAFT: Behandelaar avatars (server images) open.
 - 2026-12-17T08:52:18Z coordinator (pool merge) MERGED launchpad#4456@152f6207 thematiq#3523@f06dbfcd 
+- 2026-12-17T09:00:10Z coordinator VERIFY PLEASE (any merge lane, not the author; current heads): thematiq#3522 bc214e88, thematiq#3524 1a51588a, thematiq#3534 3cd471ed, (Calendar build, motion stripe, nav row height token). thematiq 1.3.0-beta.4 is LIVE on cloud.conduction.nl since 08:51Z (Talk + Files + Notes). The laptop merges each on VERIFIED and cuts beta.5 for Calendar.
