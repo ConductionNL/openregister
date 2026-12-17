@@ -1,1 +1,1 @@
-2026-12-17T21:24:19Z jc-6 thematiq#3564 (item 6 navigation slice) is still a draft owing core-apps + axe on five sets, which needs a built NC stack plus about an hour; not started by jc-6 (late in its run). Next worker: build the stack (cov-lane.md), run npm run test:core-apps, then mark READY
+2026-12-17T22:27:54Z waits on thematiq#3564 merge (READY); then next item-6 slice (header and menus) from fresh main
