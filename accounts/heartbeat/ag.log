@@ -1451,5 +1451,9 @@
 2026-12-17T06:47:52Z ag-8 end main-green-opencatalogi waiting on .github#1071, no app fix
 2026-12-17T06:48:41Z ag-8 end main-green-stackiq waiting on queued main run 49978094945
 2026-12-17T06:49:29Z ag-5 start
+2026-12-17T06:55:34Z ag-5 end build-core-b Tables#3517 search field aligned + same-content diff, still draft
 2026-12-17T06:55:35Z ag-6 start
 2026-12-17T07:10:01Z ag-6 end build-core-c thematiq#3534 nav-row token
+2026-12-17T06:59:47Z ag-5 end build-core-b Tables#3517 9c53be6f pagination/search fixes, same-content diffs, still draft
+2026-12-17T07:03:44Z ag-7 start
+2026-12-17T07:09:36Z ag-8 start
