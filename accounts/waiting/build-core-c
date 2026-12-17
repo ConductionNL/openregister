@@ -1,1 +1,1 @@
-2026-12-17T04:52:28Z design call: Ta/Ct boards draw 44px nav rows and 50px header, shared layout forces 34px/64px; see COORDINATOR-QUEUE NOTE
+2026-12-17T07:02:12Z thematiq#3533 CI, then Contacts/Tasks set --tq-nav-row-height:44px
