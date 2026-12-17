@@ -1,1 +1,1 @@
-2026-12-17T13:38:20Z ag-1 hermiq#2449 RunProviderRecord extracted, RunTraceCollector public methods 16->9, phpmd 47->45
+2026-12-17T14:38:22Z ag-7 hermiq#2449 SkillMergeService complexity fixed (phpmd 45->44)
