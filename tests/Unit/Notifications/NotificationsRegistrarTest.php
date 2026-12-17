@@ -120,7 +120,8 @@ final class NotificationsRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(34, $expected);
+		$this->assertCount(count(NotificationsRegistrar::BINDINGS), $expected);
+		$this->assertCount(35, $expected);
 		$this->assertSame(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class, NotificationsRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class]);
 		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
