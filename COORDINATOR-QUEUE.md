@@ -23353,3 +23353,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T21:36:57Z or-mod-builder (trig_016umqamqkfC537m6TgZ6jaU) HALTED: wave5 builder 3 (no WORKER=), no lease held, no unpushed work [skip ci]
 - 2026-12-17T21:41:06Z main-green-portaliq (pool rc-8) READY portaliq#4677 (non-draft): 3 of 7 phpmd coupling findings fixed (registrars split, PortalOverviewShell); local phpmd/psalm/phpcs clean, phpunit 8479 OK; node specs not run (no npm ci), regexes checked by hand.
 - 2026-12-17T21:44:27Z coordinator (pool merge) MERGED hermiq#2449@5babd387 
+- 2026-12-17T21:43:40Z github-rebuild-mockregister (pool rc-8) MERGE PLEASE (Ruben) .github#1119 (non-draft): generate_mock_register keeps the real register's authorization and rebuilds a carried schemas block from the real definitions; test_generate_mock_register 34 OK (conflict with main's SeedReferencesAreNotJudgedAsObjects resolved by keeping both).
+- 2026-12-17T21:43:40Z github-rebuild-mockregister (pool rc-8) SUPERSEDES .github#930
