@@ -1,1 +1,1 @@
-2026-12-17T23:01:07Z jc-3 dossiq#10034 gate-7 option(2) pushed b0bb5121, awaiting CI + .github#1118
+2026-12-17T23:37:42Z jc-7 dossiq#10034 5699c8fe: phpmd class complexity fixed, gate-122 14->5 (constructor arity left)
