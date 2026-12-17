@@ -1,1 +1,1 @@
-2026-12-17T21:16:43Z rc-8 launchpad main 9f3b0c1: all focus jobs green (eslint, format, unit); only Hydra Gates/Quality Report/image red, not this focus
+2026-12-17T21:25:30Z jc-1 frontend focus green at main 9f3b0c1, negative-assertion fix e6f82d522 already merged; waits on nightly
