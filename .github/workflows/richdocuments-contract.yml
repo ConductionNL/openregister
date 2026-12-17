@@ -33,6 +33,7 @@ name: Richdocuments Contract
 # This suite needs no Nextcloud server at all, so it is one cheap job here.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   push:
     branches: [main, 'stable*']
@@ -50,6 +51,7 @@ permissions:
 
 jobs:
   contract:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: richdocuments ${{ matrix.richdocuments }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
