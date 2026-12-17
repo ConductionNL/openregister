@@ -1,1 +1,1 @@
-2026-12-17T00:22:28Z jc-7 merged 5 verified dependabot bumps (pipelinq#5293 #5292 #5288, dossiq#10015, keepiq#2261); no conflicting Ruben PRs
+2026-12-17T01:14:16Z jc-7 fixed portaliq#4651 own reds (phpcs dup tags + coverage test), refreshed portaliq#4586 #4573, no conflicting PRs
