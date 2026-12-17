@@ -1,1 +1,1 @@
-2026-12-17T14:38:22Z ag-7 hermiq#2449 SkillMergeService complexity fixed (phpmd 45->44)
+2026-12-17T14:39:59Z ag-7 hermiq#2449 phpmd 45->43 (SkillMergeService, ReportSimilarityService)
