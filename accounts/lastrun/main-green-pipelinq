@@ -1,1 +1,1 @@
-2026-12-17T12:57:33Z ag-5 d9e54f7 gate-49 fixed; gate-66 x5 injection, 119, 23, 26 open (see log)
+2026-12-17T13:43:58Z ag-8 pipelinq#5329 draft 50bb2ac: gates 16->4 locally (101, 66 x5, 16 cleared), phpmd 48->42; left gate-23/26/119 + gate-53 (gate bug)
