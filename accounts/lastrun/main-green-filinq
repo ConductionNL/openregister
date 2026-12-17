@@ -1,1 +1,1 @@
-2026-12-17T01:42:07Z jc-8 filinq#2919 gate 16 fix opened
+2026-12-17T06:40:53Z ag-3 no cheap fix: main 49970111396 red on gate-106 (2 schema slugs claim another app's word, naming decision), gate-122/123 and phpmd (class complexity/coupling), all refactoring-sized
