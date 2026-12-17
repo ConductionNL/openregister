@@ -1,1 +1,1 @@
-2026-12-17T02:18:12Z ag-8 pushed b1628a86 onto #16379 (ExportServiceAccess edge via Kernel PropertyAccessInterface::canReadProperty); ComponentDependencyRules green locally; ContractIsALeaf left
+2026-12-17T04:41:36Z jc-8 #16379 waits on its CI; ratchet red is main's; overlap with #16373 noted

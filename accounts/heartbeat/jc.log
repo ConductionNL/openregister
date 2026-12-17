@@ -689,5 +689,18 @@
 2026-12-17T04:24:45Z jc-1 end red-pr-b fixed 0 (thematiq#3512 waits on thematiq#3428 guzzle bump)
 2026-12-17T04:37:01Z jc-3 start
 2026-12-17T04:37:36Z jc-3 end motion-engine done, #3524 awaiting CI/merge
+2026-12-17T04:48:29Z jc-3 end main-green-dossiq dossiq#10027 gates 70,58
 2026-12-17T04:38:52Z jc-8 end merge-a no conflicts
 2026-12-17T04:39:28Z jc-8 end build-keepiq nothing buildable
+2026-12-17T04:41:36Z jc-8 end or-phpunit-failures #16379 waits on CI (ratchet red is main's)
+2026-12-17T04:43:03Z jc-8 end merge-b VERIFIED launchpad#4454 #4452 #4448
+2026-12-17T04:44:07Z jc-8 end merge-c no conflicts
+2026-12-17T04:43:46Z jc-4 start
+2026-12-17T04:44:17Z jc-4 end build-portaliq nothing buildable
+2026-12-17T04:48:53Z jc-4 end cov-pw-dossiq-3 env install only, no PR
+2026-12-17T04:45:19Z jc-8 end main-green-portaliq #4651 mergeable per no-new-red; reds triaged
+2026-12-17T04:46:09Z jc-8 end unit-lane-u04-interfacing no PR (picks too large for the time left)
+2026-12-17T04:46:09Z jc-8 run end (merge-c x2, red-pr-a, main-green-openregister: #16373 modularity fix pushed, merge-a, build-keepiq, or-phpunit-failures, merge-b: 3 launchpad PRs took main, main-green-portaliq triaged)
+2026-12-17T04:49:51Z jc-3 budget ok, next lane
+2026-12-17T04:50:11Z jc-3 end red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-17T04:50:28Z jc-3 end or-n1 nothing started (batches leased by others); ending run
