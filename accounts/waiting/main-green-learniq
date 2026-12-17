@@ -1,1 +1,1 @@
-2026-12-17T01:33:30Z learniq#3475 (gates 53/55/107) + .github#1090 (gate 18) CI queued; waits on CI + merge; then gates 4/7/23 + phpmd
+2026-12-17T03:47:52Z 4 interface-bound unused params, 236 phpmd violations need refactor lane; nothing pushed

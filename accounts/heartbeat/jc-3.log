@@ -39,3 +39,7 @@
 2026-12-17T00:37:50Z jc-3 end integriq-n1 unchanged, waiting
 2026-12-17T02:37:02Z jc-3 start
 2026-12-17T02:49:30Z jc-3 end main-green-integriq integriq#4879 +2 phpmd refactors, CI to confirm
+2026-12-17T03:36:35Z jc-3 start
+2026-12-17T03:37:27Z jc-3 end env-green-thematiq-quality main CI still queued, waiting
+2026-12-17T03:47:52Z jc-3 end main-green-learniq phpmd 236 violations refactor-sized, noted, nothing pushed
+2026-12-17T03:49:33Z jc-3 idle: free lanes need main CI (queued), a laptop render, or a 10+ min stack; checked thematiq, learniq, demo-nc35, build-core-a

@@ -655,3 +655,34 @@
 2026-12-17T02:57:40Z jc-6 start
 2026-12-17T02:58:09Z jc-6 end red-pr-a fixed 0, closed 0, withdrawn 0
 2026-12-17T02:59:03Z jc-6 idle: only 50-band coverage lanes free; their recorded blockers (php -S + sqlite too slow for playwright, no PG16 for newman read-backs) still apply in this sandbox; env-install ran ok (NC35, php 8.4)
+2026-12-17T03:04:54Z jc-7 start
+2026-12-17T03:12:22Z jc-8 start
+2026-12-17T03:13:26Z jc-8 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T03:22:59Z jc-1 start
+2026-12-17T03:23:03Z jc-7 end merge-c merged 3 dependabot, 2 drafts unconflicted, 1 superseded closed
+2026-12-17T03:23:25Z jc-7 start
+2026-12-17T03:24:21Z jc-1 end red-pr-c reran 3 Security(composer) jobs; fixed 0, closed 0, withdrawn 0
+2026-12-17T03:25:01Z jc-7 end unit-lane-u12-interfacing triage only, picks noted in lastrun
+2026-12-17T03:39:10Z jc-8 end unit-lane-u03-complexity PR 16391 merged into feature/refactoring: FlowSendItem/ArchivalHeldBack/BreakGlassTake units McCabe 16-17 -> <=5
+2026-12-17T03:42:07Z jc-7 end unit-lane-u12-interfacing PR 16392 merged (FolderManagementHandler 12->4 params)
+2026-12-17T03:42:42Z jc-7 end movie-lane-mov already watched today by ag-1; run done (merge-c, unit-lane-u12)
+2026-12-17T03:44:09Z jc-4 start
+2026-12-17T03:44:19Z jc-8 end merge-a merged 0, no conflicts; fixed integriq#4879 own gate-122 units (7122a19)
+2026-12-17T03:44:49Z jc-4 end red-pr-b no holds in my repos
+2026-12-17T03:45:15Z jc-4 end main-green-openregister waiting on CI of 3 open PRs; no work done, run ended early
+2026-12-17T03:46:02Z jc-8 end merge-b merged 0, none conflicting, reds inherited
+2026-12-17T03:46:58Z jc-8 end main-green-openregister diagnosed #16373 ratchet red (area-order refs), nothing pushed
+2026-12-17T03:47:51Z jc-8 end-of-run 4 lanes (red-pr-b, unit-lane-u03-complexity, merge-a, merge-b, main-green-openregister diag)
+2026-12-17T03:54:21Z jc-5 start
+2026-12-17T03:55:35Z jc-5 end red-pr-c nothing held
+2026-12-17T03:57:26Z jc-5 end cov-pw-launchpad released without work (env install only); build-core-a blocked on tarballs (403)
+2026-12-17T04:05:07Z jc-7 start
+2026-12-17T04:06:35Z jc-7 end coordinator decided 3, accounts unchanged
+2026-12-17T04:08:18Z jc-7 end merge-a merged 0
+2026-12-17T04:09:15Z jc-7 end merge-b merged 0
+2026-12-17T04:12:15Z jc-8 start
+2026-12-17T04:15:48Z jc-8 end merge-c verified opencatalogi#3782; no conflicts
+2026-12-17T04:19:46Z jc-8 end red-pr-a fixed 0, closed 0, withdrawn 0 (holds are main's reds, fix on openregister#16373)
+2026-12-17T04:23:12Z jc-1 start
+2026-12-17T04:23:52Z jc-1 end main-green-launchpad waiting on #4454 CI/main run
+2026-12-17T04:24:45Z jc-1 end red-pr-b fixed 0 (thematiq#3512 waits on thematiq#3428 guzzle bump)
