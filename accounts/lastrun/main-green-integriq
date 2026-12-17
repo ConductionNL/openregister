@@ -1,1 +1,1 @@
-2026-12-17T20:39:03Z jc-7 integriq#4888 WITHDRAWN (gate-122 3-param helpers, gate-123 unit_complexity share worse from simple-code dedup); next: split complex units
+2026-12-17T21:49:46Z rc-1 #4889 opened non-draft; McCabe>10 units split, longest NLOC units split; next remaining NLOC>60 units and gate-123 result

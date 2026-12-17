@@ -4,6 +4,7 @@
 2026-12-17T21:16:43Z rc-8 end env-green-launchpad-frontend focus green on main, nothing to do
 2026-12-17T21:16:59Z rc-8 end HEXWAVE-FADE waits on nc-vue#3606 yes
 2026-12-17T21:26:54Z rc-1 start
+2026-12-17T21:49:46Z rc-1 end main-green-integriq integriq#4889 opened (floor step 3)
 2026-12-17T21:33:46Z rc-2 start
 2026-12-17T21:42:54Z rc-2 end main-green-versioniq pushed c7596325 onto #1143 (gate-122 units)
 2026-12-17T21:34:49Z rc-8 end main-green-shillinq shillinq#4024 4 phpmd fixes, 32 left
@@ -17,3 +18,4 @@
 2026-12-17T21:47:27Z rc-8 end github-rebuild-deploy branch pushed, no PR (hooks/docs/PHP 8.4 next)
 2026-12-17T21:49:13Z rc-4 start
 2026-12-17T21:48:46Z rc-8 end github-rebuild-attributes .github#1120 READY
+2026-12-17T21:49:15Z rc-8 end main-green-portaliq SiteShell map only
