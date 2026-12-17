@@ -8851,6 +8851,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return ValidateObjectInterface
      */
+    #[\Override]
     public function getValidateHandler(): ValidateObjectInterface
     {
         return $this->validateHandler;

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 
 /**
  * What ObjectsController and TagsController ask of ObjectService: the
@@ -77,4 +78,11 @@ interface ObjectHandlerAccessInterface extends ObjectOperationsInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function getPermissionHandler(): PermissionHandlerInterface;
+
+	/**
+	 * The object-validation handler, for callers that validate without saving.
+	 *
+	 * @return ValidateObjectInterface The validation handler.
+	 */
+	public function getValidateHandler(): ValidateObjectInterface;
 }//end interface
