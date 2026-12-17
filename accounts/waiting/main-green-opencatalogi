@@ -1,1 +1,1 @@
-2026-12-17T14:22:52Z .github#1071 (push delta base for gates); main run 50034525651 red only on gate-122 (19 units 'this change adds' on a push run = the wrong-base case #1071 fixes)
+2026-12-17T18:12:44Z only Hydra Gates gate-122 push-base (excluded, .github#1071 open) and Quality Report red on main; full-repo gate list for opencatalogi is empty

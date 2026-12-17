@@ -890,3 +890,28 @@
 2026-12-17T16:08:51Z jc-7 end merge-c 0 conflicting, nothing to fix
 2026-12-17T16:13:47Z jc-8 start
 2026-12-17T16:14:26Z jc-8 end main-green-thematiq waiting on #3553 CI
+2026-12-17T17:06:37Z jc-5 stackiq#2817 draft: new gate-122/floor red from helper classes
+2026-12-17T17:31:38Z jc-2 start
+2026-12-17T17:31:58Z jc-8 end or-phpunit-failures openregister#16421 opened (ready), waits on merges
+2026-12-17T17:55:40Z jc-2 end main-green-portaliq portaliq#4671 +3 commits, phpmd lib 41->25
+2026-12-17T17:33:27Z jc-8 end merge-c merged 0, VERIFIED thematiq#3546
+2026-12-17T17:34:10Z jc-8 end merge-b merged 0, no conflicts
+2026-12-17T17:34:45Z jc-8 end merge-a merged 0
+2026-12-17T17:35:31Z jc-8 end build-keepiq nothing new (main 60ba072, test merges only)
+2026-12-17T17:37:59Z jc-8 end main-green-filinq filinq#2923 +4 phpmd StaticAccess fixed
+2026-12-17T17:42:46Z jc-8 end main-green-learniq triage only (map in ci-baseline/learniq.md)
+2026-12-17T17:45:18Z jc-4 start
+2026-12-17T17:45:34Z jc-8 end main-green-learniq learniq#3480 StaticAccess 5->3
+2026-12-17T17:46:19Z jc-8 run end: red-pr-b (nothing held), or-phpunit-failures openregister#16421 (ready, last 2 shard-2 reds), merge-c/b/a (0, VERIFIED thematiq#3546), build-keepiq (nothing new), main-green-filinq filinq#2923 +RecipientSplit, main-green-learniq learniq#3480 StaticAccess 5->3; lost issue-link-convention race to jc-4; rest waiting or just run
+2026-12-17T17:47:38Z jc-4 end issue-link-convention hydra#839 + .github#1107 opened, rollout pending
+2026-12-17T17:47:58Z jc-4 run end: issue-link-convention (hydra#839, .github#1107); rest waiting, leased (red-pr-b ag-1), not due (red-pr-c) or coverage lanes whose last runs found no remaining work
+2026-12-17T18:07:00Z jc-7 start
+2026-12-17T18:10:15Z jc-7 end coordinator pool-merge refused-merge reason logging
+2026-12-17T18:11:26Z jc-7 end merge-c VERIFIED decidiq#3072, no conflicts
+2026-12-17T18:12:08Z jc-7 end merge-a merge-b no conflicts
+2026-12-17T18:12:54Z jc-8 start
+2026-12-17T18:12:44Z jc-7 end main-green-opencatalogi nothing in code (gate-122 only)
+2026-12-17T18:23:03Z jc-7 end main-green-dossiq dossiq#10034 + .github#1111 (gate-124); run end
+2026-12-17T18:30:52Z jc-2 start
+2026-12-17T18:38:19Z jc-3 start
+2026-12-17T18:45:01Z jc-8 end main-green-openregister openregister#16419 +7 commits (head 3b6bf807): psalm 536 -> 276 locally (#[\Override] 42, baseline 17 stale entries dropped, float operand/concat casts ~150, readonly props set in constructors 23, json_encode JSON_THROW_ON_ERROR 6); touched unit tests pass; next: InvalidOperand 78 (Aggregation/Calculation/Geo/Sla maths), LessSpecificImplementedReturnType 53, InvalidPropertyAssignmentValue 21

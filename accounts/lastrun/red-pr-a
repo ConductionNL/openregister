@@ -1,1 +1,1 @@
-2026-12-17T15:16:18Z ag-5 fixed 1 (openregister#16373: merged main, regenerated component yaml), closed 0, withdrawn 0; #16366/#16417/#16418 wait on #16420 (main reds)
+2026-12-17T18:16:36Z ag-6 red-pr-a fixed 1 (openregister#16417: two stale tests, pushed f9fa3f5; #16366 shard failures pass alone, #16418 same stale tests as main, hermiq#2449 CI re-queued after fresh push), closed 0, withdrawn 0

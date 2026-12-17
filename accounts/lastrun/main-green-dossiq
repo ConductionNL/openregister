@@ -1,1 +1,1 @@
-2026-12-17T15:40:11Z ag-7 dossiq main d01ee771 PHP gates green locally (phpmd 0, psalm 0, phpstan OK, PHPUnit 23866 OK with sibling OR vendor); left Hydra Gates/debt ratchet for the next CI run
+2026-12-17T18:37:31Z jc-7 dossiq#10034 drafted: injected budget exposes 8+ slow OR object requests in packages read-back; next: speed pass or measured budget.json exceptions; then gate-23/46/7/53

@@ -41,3 +41,11 @@ Source: main push run 49313201778 (806e74bb, 14 Dec 14:47Z). Shared causes (guzz
 ## 2026-12-16T18:18:06Z ag-7
 - Main run 49788865877 (968efd78) reds mapped: eslint/format/PHPUnit (DocumentRegisterSchemaTest $ref 'case') -> #2909 #2910 #2917 (#2917 repeats #2909+#2910's changes; whichever lands first, the others should merge clean or become empty); gate-58 networkidle -> #2911; Newman = [budget]-only (shared, ci-common-newman); phpmd 97 incl. 3 BooleanArgumentFlag (design call, unchanged); gate-106 slugs (data migration, parked).
 - hydra-gates run locally on main ced3849 with base 968efd7~1: gate-16/122/123 no longer fail (fixed by #2912/#2914); left gate-58 (#2911) and gate-106; gate-22/53 fail locally only for lack of ajv.
+
+## 2026-12-17T17:17:31Z jc-7
+- Main run 50032049214 (8a4580c) red: Hydra Gates (gate-106 parked), phpmd 60, Quality Report. filinq#2923 (non-draft) clears 9 phpmd findings without suppressions (BridgeSourceBadges::forFiles split, short names id()/of() renamed, four static calls made instance calls); local phpmd 60 -> 51, PHPUnit tests/unit 9757 green.
+- Left in phpmd: 19 CouplingBetweenObjects, 12 ExcessiveClassComplexity, 2 ExcessiveClassLength, 4 TooManyPublicMethods, 1 TooManyMethods, 3 BooleanArgumentFlag (value-object ctors), 9 StaticAccess (RecipientRole::split x4, PortalAddress, CaseSystemDeliveryService::assertStoredMode with a nullable injection, SigningVerificationService::unknownVerdict static everywhere, FileEntityStatsService::countByType: a mocked instance cannot answer a static call). Composer route: ~/st/bin/composer-cloud.sh works in this env.
+
+## 2026-12-17T17:37:59Z jc-8
+- filinq#2923 +796c18d: RecipientSplit instance replaces the 4 static RecipientRole::split calls (StaticAccess 9 -> 4; local `phpmd lib` 51 -> ~47). Left StaticAccess: PortalAddress::absoluteOrEmpty x2, CaseSystemDeliveryService::assertStoredMode, SigningVerificationService::unknownVerdict, FileEntityStatsService::countByType (see jc-7 note on mocks). Coupling/complexity findings unchanged (class splits).
+- 2026-12-17T18:45:18Z jc-7: filinq#2923 merged (phpmd 60 -> 45 with ag/other worker's RecipientSplit commit; gate-122 + risky-test fallout fixed in-PR). Note: on PRs, PHPUnit and Hydra Gates are skipped while phpmd is red, so PHPUnit was not re-verified on the final head (local tests/unit/Service with pcov: 0 risky).

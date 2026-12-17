@@ -52,3 +52,10 @@
 2026-12-17T16:24:47Z jc-1 end thematiq-css-consolidation waiting on #3551 merge
 2026-12-17T16:26:18Z jc-1 end bench-remeasure FLEET-2026-12-17.md written; also thematiq-css waiting, main-green-launchpad waiting
 2026-12-17T16:27:13Z jc-1 idle: free lanes all waiting (thematiq #3551, launchpad/opencatalogi on .github#1071 + SIG refactor lanes, decidiq phpmd design-level, cov-pw lanes exhausted)
+2026-12-17T17:24:34Z jc-1 start
+2026-12-17T17:25:18Z jc-1 end main-green-integriq waiting on .github#1071
+2026-12-17T17:25:28Z jc-1 end main-green-larpinq waiting on .github#1071
+2026-12-17T17:25:45Z jc-1 end or-n1 nothing free
+2026-12-17T17:25:51Z jc-1 idle: main-green lanes wait on .github#1071, or-n1/ovf-n1 nothing free; coverage lanes not started this run
+2026-12-17T18:24:16Z jc-1 start
+2026-12-17T18:24:49Z jc-1 end env-portal-overview-r4 still waiting on laptop render

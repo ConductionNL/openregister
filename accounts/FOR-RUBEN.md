@@ -54,3 +54,5 @@
 - 2026-12-17T06:03:21Z DONE: 01:49Z ag network allowlist, Ruben set ag to Full network + setup script (17 Dec 05:10Z).
 - 2026-12-17T09:28:09Z needed: Codeberg quota ('Forgejo: Quota exceeded'): free up space or upgrade the Codeberg account; the mirror workflow is paused in every repo until then (re-enable: gh workflow enable mirror-to-codeberg.yml per repo, or ask the coordinator).
 - 2026-12-17T09:47:22Z HEXWAVE-FADE: nextcloud-vue#3606 (draft, hex wave fades with distance from the emblem) needs your merge yes; design is already on design-system main (#1559/#1562).
+- 2026-12-17T16:35:01Z DONE: ovf-a5 routine trig_01A35rncQb4gLgXMMySY65uv paused by its own halted run (answers the 2026-12-16T15:34:44Z line above).
+- 2026-12-17T18:09:59Z three pre-pool routines still fire hourly and only log HALTED (no WORKER=): or-mod-builder-1 trig_013kYdrwxGQ23Ce2AC7Jcuja, or-mod-builder-3 trig_016umqamqkfC537m6TgZ6jaU, or-mod-lander trig_01Jk3WbwmWHssk3s7iYFwdxb (about 495 HALTED lines so far). Pause them on their account; nothing waits on it.

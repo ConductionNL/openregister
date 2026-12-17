@@ -1,1 +1,1 @@
-2026-12-17T15:52:29Z ag-3 pipelinq#5329 (still DRAFT) 4133ebce4: GiftCardService TooManyMethods 35 -> 26 via traits GiftCardRedeemSteps + GiftCardValidationView (php -l only: composer install blocked, 'Could not authenticate against github.com', so no phpunit/phpmd/phpcs run; verify in CI). My duplicate ComplianceService trait dropped for ag-x's 7c4ccbd33. Next: MailTransportService 26, then CouplingBetweenObjects ~27.
+2026-12-17T17:02:13Z ag-5 pipelinq: only structural reds left (23/26/119), nothing pushed

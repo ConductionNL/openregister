@@ -1,1 +1,1 @@
-2026-12-17T15:43:51Z jc-8 proto/base 89dff983: merged #3201 (page rules into #3200's import); #3202/#3203 re-tried, causes and resolve path in BASE.md; step 5 not run
+2026-12-17T17:36:07Z ag-8 proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress
