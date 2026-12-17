@@ -1326,3 +1326,4 @@
 2026-12-17T02:56:00Z ag-6 end main-green-integriq env blocked (no PHP 8.4/NC: proxy 403 on download.nextcloud.com, api.launchpad.net)
 2026-12-17T03:01:50Z ag-7 start
 2026-12-17T03:02:34Z ag-7 end coordinator queue quiet, accounts unchanged
+2026-12-17T03:04:07Z ag-7 end merge-a nothing conflicting, OR main PHPUnit red
