@@ -843,3 +843,4 @@
 2026-12-17T13:13:30Z jc-8 start
 2026-12-17T13:24:04Z jc-1 start
 2026-12-17T13:24:30Z jc-1 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T13:24:53Z jc-1 idle: red-pr-b had no holds; priority-10 lanes re-checked with nothing buildable or waiting on decisions; coverage (50) lanes not started this run (stack build ~12-40 min, not attempted)
