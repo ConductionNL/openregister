@@ -1,1 +1,1 @@
-2026-12-17T13:59:02Z jc-6 main-green-openregister: CI runs on main still queued/pending, PR #16419 open; other lanes recently run or waiting (demo-nc35 #336 unchanged, versioniq on .github#1071)
+2026-12-17T16:32:23Z jc-7 #16419 +3: phpstan 36->0, psalm OOM fixed (6G), psalm 643->535; next: work psalm's 535 down on feature/fix-main-green-or-1217-12 (InvalidOperand casts first, UnusedBaselineEntry 17 easy)

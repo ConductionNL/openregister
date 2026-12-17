@@ -41,3 +41,6 @@ Follow accounts/BRANCH-MODEL.md: performance, refactoring and coverage work goes
 
 ## No [skip ci] (Ruben, 14 Dec 2026)
 Never put `[skip ci]` in a commit, merge, PR title or queue line. Every fleet app's workflows react only to main and stable*, so work on feature branches and on this state branch starts no runner, and a PR to main must run its full CI. Older lane files that ask for [skip ci] are overridden by this.
+
+## Issues someone else reported: never close them (Ruben, 17 Dec 2026)
+A PR or commit for an issue that someone other than Ruben or an automation opened says `Refs #n`, NEVER `Fixes #n`, `Closes #n` or `Resolves #n` (in any casing, in the PR body or in any commit message): GitHub closes the issue on merge under Ruben's account, and the reporter must close it after checking. When the fix is merged and released, the coordinator checks it in a real Nextcloud with the reporter's steps and comments on the issue with a screenshot of the same screen; it never closes it. `Closes #n` stays right for our own tracking issues (opened by Ruben's account for an OpenSpec change). Check the issue's author with `gh issue view <n> --json author` before you write the keyword.

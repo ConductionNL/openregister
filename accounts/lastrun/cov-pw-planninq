@@ -1,1 +1,1 @@
-2026-12-17T05:46:27Z ag-2 planninq#1671 admin-initial-state spec (2 tests, mutation-checked) merged into feature/test-coverage; rest of planninq is backend or spec drift (see log)
+2026-12-17T17:05:30Z ag-2 cov-pw-planninq: 4 specs strengthened/added + bulk-assign merged, uncovered 135->132; PG stack + scanner stand-in recipe logged

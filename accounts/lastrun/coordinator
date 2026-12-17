@@ -1,1 +1,1 @@
-2026-12-17T16:04:17Z ag-7 DECIDED hermiq major bumps (#2450/#2452 merge via no-new-red, #2460 phpunit 13 needs proof); no new questions
+2026-12-17T18:10:15Z jc-7 no new questions; pool-merge.sh now records refused merges with GitHub's reason (decidiq#3069 buildiq#2482 portaliq#4586/#4573 OR#16421 stuck); FOR-RUBEN 3 halted routines

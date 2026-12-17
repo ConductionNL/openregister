@@ -1,1 +1,1 @@
-2026-12-17T15:12:41Z ag-8 merged main into openregister#16373 (fixes shard-2 ComponentDefinitionTest staleness); waits on its CI
+2026-12-17T17:31:58Z jc-8 opened openregister#16421 (shard-2 revert + EmailLinks golden tests); rest of main reds in #16420/#16417/#16376

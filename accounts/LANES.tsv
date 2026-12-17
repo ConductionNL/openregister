@@ -185,27 +185,27 @@ estimator-fit	25	app-lanes/prompts/estimator-fit.md	LANE=estimator-fit	opus
 new-unit-bounds	25	app-lanes/prompts/new-unit-bounds.md	LANE=new-unit-bounds	opus
 routes-attribute-routing	25	app-lanes/prompts/routes-attribute-routing.md	LANE=routes-attribute-routing	opus
 thin-kernel-interfaces	25	app-lanes/prompts/thin-kernel-interfaces.md	LANE=thin-kernel-interfaces	opus
-main-green-integriq	10	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
-main-green-thematiq	2	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
-main-green-portaliq	10	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
+main-green-integriq	3	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
+main-green-thematiq	3	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
+main-green-portaliq	3	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
 ci-consolidate	8	app-lanes/prompts/ci-consolidate.md	LANE=ci-consolidate	opus
-main-green-openregister	10	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
-main-green-dossiq	10	app-lanes/prompts/main-green.md	LANE=main-green-dossiq REPO=dossiq	any
-main-green-pipelinq	10	app-lanes/prompts/main-green.md	LANE=main-green-pipelinq REPO=pipelinq	any
-main-green-shillinq	10	app-lanes/prompts/main-green.md	LANE=main-green-shillinq REPO=shillinq	any
-main-green-learniq	10	app-lanes/prompts/main-green.md	LANE=main-green-learniq REPO=learniq	any
-main-green-humaniq	10	app-lanes/prompts/main-green.md	LANE=main-green-humaniq REPO=humaniq	any
-main-green-filinq	10	app-lanes/prompts/main-green.md	LANE=main-green-filinq REPO=filinq	any
-main-green-decidiq	10	app-lanes/prompts/main-green.md	LANE=main-green-decidiq REPO=decidiq	any
-main-green-keepiq	10	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
-main-green-opencatalogi	10	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
-main-green-buildiq	10	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
-main-green-hermiq	10	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
-main-green-stackiq	10	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
-main-green-launchpad	2	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
-main-green-larpinq	10	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
-main-green-planninq	10	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
-main-green-versioniq	10	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
+main-green-openregister	3	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
+main-green-dossiq	3	app-lanes/prompts/main-green.md	LANE=main-green-dossiq REPO=dossiq	any
+main-green-pipelinq	3	app-lanes/prompts/main-green.md	LANE=main-green-pipelinq REPO=pipelinq	any
+main-green-shillinq	3	app-lanes/prompts/main-green.md	LANE=main-green-shillinq REPO=shillinq	any
+main-green-learniq	3	app-lanes/prompts/main-green.md	LANE=main-green-learniq REPO=learniq	any
+main-green-humaniq	3	app-lanes/prompts/main-green.md	LANE=main-green-humaniq REPO=humaniq	any
+main-green-filinq	3	app-lanes/prompts/main-green.md	LANE=main-green-filinq REPO=filinq	any
+main-green-decidiq	3	app-lanes/prompts/main-green.md	LANE=main-green-decidiq REPO=decidiq	any
+main-green-keepiq	3	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
+main-green-opencatalogi	3	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
+main-green-buildiq	3	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
+main-green-hermiq	3	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
+main-green-stackiq	3	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
+main-green-launchpad	3	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
+main-green-larpinq	3	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
+main-green-planninq	3	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
+main-green-versioniq	3	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
 ci-common-composer	4	app-lanes/prompts/ci-common-composer.md	LANE=ci-common-composer	opus
 ci-common-hydra-gates	4	app-lanes/prompts/ci-common-hydra-gates.md	LANE=ci-common-hydra-gates	opus
 ci-common-additional-apps	4	app-lanes/prompts/ci-common-additional-apps.md	LANE=ci-common-additional-apps	opus
@@ -363,3 +363,5 @@ ci-report-rest-mirror	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-
 ci-report-rest-measure	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-measure PART=measure	opus
 gate53-cn-templates	10	app-lanes/prompts/gate53-cn-templates.md	LANE=gate53-cn-templates	opus
 docs-portaliq-front	10	app-lanes/prompts/docs-portaliq-front.md	LANE=docs-portaliq-front	any
+issue-link-convention	5	app-lanes/prompts/issue-link-convention.md	LANE=issue-link-convention	any
+cloud-sweep-fixes-1217	1	app-lanes/prompts/cloud-sweep-fixes-1217.md	LANE=cloud-sweep-fixes-1217	any

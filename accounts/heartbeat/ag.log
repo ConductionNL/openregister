@@ -1781,6 +1781,7 @@
 2026-12-17T16:09:36Z ag-7 end red-pr-b fixed 0, closed 0, withdrawn 0
 2026-12-17T16:09:30Z ag-4 end env-sweep-shared-r1 measured items 2/3/6 green on local stack; item 5 and round 4 need seeded rows
 2026-12-17T16:11:27Z ag-8 start
+2026-12-17T16:33:52Z ag-8 end main-green-pipelinq gate 7 fixed on #5329 (draft)
 2026-12-17T16:12:00Z ag-6 end main-green-keepiq waiting on #2306 CI
 2026-12-17T16:23:27Z ag-6 end cov-pw-dossiq-3 stack proven, CM-03 spec contradicts app, no test written
 2026-12-17T16:16:39Z ag-7 end main-green-decidiq #3072 risky tests fixed (ee183c0)
@@ -1789,3 +1790,56 @@
 2026-12-17T16:22:03Z ag-1 end main-green-humaniq main green, nothing to fix
 2026-12-17T16:22:09Z ag-1 idle: free lanes red-pr-a/b/c (no holds for repos), others leased or waiting on merges/CI/.github PRs; main-green-humaniq already green
 2026-12-17T16:28:24Z ag-2 start
+2026-12-17T16:36:48Z ag-3 start
+2026-12-17T16:37:21Z ag-3 end build-keepiq nothing buildable
+2026-12-17T16:38:06Z ag-3 end ovf-n1 nothing left to build in scope; keepiq/opencatalogi/versioniq also nothing (blocked on .github#1071)
+2026-12-17T16:41:15Z ag-7 end main-green-shillinq #4018 phpmd 49->41 (c3ba412)
+2026-12-17T16:41:15Z ag-7 end-run: coordinator (hermiq major bumps DECIDED), merge-a (VERIFIED hermiq#2450 #2452, OR#16419 flaky job re-run), merge-b, red-pr-b, decidiq#3072 risky tests, shillinq#4018 phpmd 49->41
+2026-12-17T16:42:58Z ag-4 start
+2026-12-17T16:43:38Z ag-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos); main-green-openregister waiting on queued main run; filinq/shillinq refactor-sized; stopped without a cov lane (stack build not started)
+2026-12-17T16:48:51Z ag-5 start
+2026-12-17T17:02:13Z ag-5 end main-green-pipelinq only structural reds left (gate-23/26/119, also red on main); no push
+2026-12-17T17:02:13Z ag-5 start cov-newman-1 (next lane)
+2026-12-17T16:50:23Z ag-8 end merge-a no conflicting Ruben PRs in openregister/nextcloud-vue/hermiq/integriq except the never-land list (OR #9880 #10280 #10281 #10464 #10466)
+2026-12-17T16:56:03Z ag-6 start
+2026-12-17T16:56:18Z ag-6 end red-pr-c fixed 0 (no holds)
+2026-12-17T16:56:55Z ag-6 end build-portaliq nothing buildable (shillinq plans kind, order page scope); main-green-learniq main run still queued, nothing to fix; stopped for budget (ag week 96%)
+2026-12-17T17:09:08Z ag-5 end cov-newman-1 newman 40 reds -> 3 with APCu in php -S (apc.enable_cli=1); item-create 422 left; no push
+2026-12-17T17:03:36Z ag-7 start
+2026-12-17T17:05:07Z ag-7 end coordinator no new questions; buildiq#2482 flagged
+2026-12-17T17:06:42Z ag-7 end merge-c no conflicts; VERIFIED decidiq#3069 buildiq#2482
+2026-12-17T17:07:37Z ag-7 end merge-b no conflicts; VERIFIED portaliq#4586 #4573 launchpad#4477
+2026-12-17T17:10:52Z ag-8 start
+2026-12-17T17:11:49Z ag-8 end merge-a no conflicting Ruben PRs in openregister/nextcloud-vue/hermiq/integriq (all mergeable; reds are main-wide, left to red-pr/main-green)
+2026-12-17T17:25:59Z ag-8 end main-green-learniq main run 50098970129 red only on phpmd (101 design-level violations) + Hydra Gates (16/18/23/101/122, refactor-sized); fixed 1 phpmd (BooleanArgumentFlag) in draft learniq#3480, 100 left
+2026-12-17T17:21:55Z ag-1 start
+2026-12-17T17:05:30Z ag-2 end cov-pw-planninq uncovered 135->132 (5 scenarios merged into feature/test-coverage)
+2026-12-17T17:46:25Z ag-1 end red-pr-a fixed 2, closed 0, withdrawn 0
+2026-12-17T17:27:00Z ag-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos in merge-holds 17:15Z)
+2026-12-17T17:27:37Z ag-8 end ovf-n1 closed openregister#180 (docs links fixed on main by #14094, all three 200 with real titles); no other batch item fit (rest of OPENREGISTER-FIXES list needs a stack)
+2026-12-17T17:28:24Z ag-2 start
+2026-12-17T17:28:29Z ag-8 end ovf-n1 closed openregister#1275 (PHPUnit completes on main 50067533532; failures are tracked main reds); #1276 commented: Newman red is mostly HTTP 429 rate limiting (~6000 rows) plus [budget]; left open
+2026-12-17T17:28:24Z ag-7 end tables-proto-base merged #3202 #3203 #3482 on proto/base 8e89114c; fork branches next
+2026-12-17T17:31:29Z ag-8 end main-green-shillinq shillinq#4018 +1 commit 84785e4: phpmd 39 -> 38 (BIKStaffelCalculatorInterface BooleanArgumentFlag gets the implementation's debt note); left: 18 TooManyMethods (mostly Standards/Checks providers), 8 CBO, 6 ClassLength, 5 ClassComplexity, all class splits
+2026-12-17T17:29:15Z ag-7 end tables-proto-base 2nd pass: 3350/1 plan in BASE.md, no new merge; run ends
+2026-12-17T17:29:15Z ag-2 end integriq-n1 still blocked
+2026-12-17T17:29:30Z ag-2 idle: free 10-band lanes were just worked by jc-7/ag-8/jc-5 (main-green filinq/learniq/portaliq, refactor-sized remainder), integriq-n1 and or-n1 blocked, build-keepiq unchanged; account week 96%
+2026-12-17T17:32:28Z ag-8 end main-green-shillinq (2nd pass) tried a VatChecks helper split: trades TooManyMethods for TooManyPublicMethods + StaticAccess, reverted; nothing more pushed
+2026-12-17T17:34:08Z ag-8 end tables-proto-base proto/base 9f65deda: merged feat/3206/2-tag-column-ui (3 conflicts resolved, info.xml dev.6); 3207/search-index tried, 20 hunks, aborted with a resolve plan in BASE.md; STATUS still in progress
+2026-12-17T17:36:07Z ag-8 end tables-proto-base proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress
+2026-12-17T17:37:02Z ag-3 start
+2026-12-17T17:38:10Z ag-3 end main-green-learniq no cheap fix left (100 phpmd refactor-sized)
+2026-12-17T17:57:05Z ag-3 end cov-pw-shillinq-2 1 scenario shillinq#4020 merged to feature/test-coverage
+2026-12-17T17:42:49Z ag-4 start
+2026-12-17T18:10:15Z ag-4 end cov-pw-shillinq 4 scenarios in shillinq#4021-4023 merged to feature/test-coverage
+2026-12-17T17:49:34Z ag-5 start
+2026-12-17T17:46:44Z ag-1 start red-pr-b
+2026-12-17T17:49:28Z ag-1 end red-pr-b fixed 2, closed 0, withdrawn 0
+2026-12-17T17:51:31Z ag-5 end or-n1 nothing free
+2026-12-17T17:52:02Z ag-5 end cov-pw-filinq released unworked (backend-blocked); run ended, account week 96% at last reading
+2026-12-17T17:56:19Z ag-6 start
+2026-12-17T17:56:53Z ag-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-17T18:03:42Z ag-7 start
+2026-12-17T18:04:47Z ag-7 end env-green-launchpad-frontend frontend green on main 086f196; waits nightly E2E/Newman
+2026-12-17T18:11:11Z ag-7 end env-green-thematiq-quality thematiq#3559 opened (E2E workplace sheets)
+2026-12-17T18:11:06Z ag-8 start
