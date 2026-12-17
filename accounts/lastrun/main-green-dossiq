@@ -1,1 +1,1 @@
-2026-12-17T20:36:01Z jc-2 dossiq#10034 draft +d82a70f1 gate-7 29->20 (guard helpers named); rest needs trait support in gate-7 or authz decisions (see queue QUESTION)
+2026-12-17T22:01:19Z jc-1 dossiq#10034 draft: gate-7 20->4 (.github#1118 for the trait part), gate-23 clean on lib/ on the branch, gates 46/14/49/60/101 pass locally; 22/53 need ajv (npm ci) not run; QUESTION writerOf null-return; gate-124 slow requests left

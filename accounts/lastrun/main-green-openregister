@@ -1,1 +1,1 @@
-2026-12-17T21:02:22Z jc-2 openregister#16419 head 349a648b psalm 184->162; next: LessSpecific ~43, Nullable 15, InvalidPropertyAssignmentValue 11, RedundantPropertyInit 10
+2026-12-17T21:44:05Z rc-1 openregister#16419 head 475c168b psalm 162->147 (NullableReturnStatement 15->0); golden test ValidateObjectSchemaPreparationGolden failed once locally (not checked on clean head); next: LessSpecific ~43, UndefinedClass 13, UndefinedMethod 12, InvalidPropertyAssignmentValue 11

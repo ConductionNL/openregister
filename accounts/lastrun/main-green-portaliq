@@ -1,1 +1,1 @@
-2026-12-17T21:41:06Z rc-8 portaliq#4677 (non-draft): phpmd coupling 7->4 (ListenerRegistrar 25, CmsListenerRegistrar 22, PortalShell 19 split by concern, per-event listener order and shell key order unchanged); full phpunit 8479 OK. Left: NotificationDispatchJob 15, PortalIdentityMailer 16, SiteShell 17, PortalTimelineController 19
+2026-12-17T21:49:15Z rc-8 portaliq#4677 open (3 of 7 coupling fixed); SiteShell map logged, no new code
