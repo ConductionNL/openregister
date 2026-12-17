@@ -1,1 +1,1 @@
-2026-12-17T18:10:15Z jc-7 no new questions; pool-merge.sh now records refused merges with GitHub's reason (decidiq#3069 buildiq#2482 portaliq#4586/#4573 OR#16421 stuck); FOR-RUBEN 3 halted routines
+2026-12-17T19:07:59Z jc-7 no new questions; dossiq#10014 retargeted development->main (was the protected-ref merge refusal); .github#1111 for laptop
