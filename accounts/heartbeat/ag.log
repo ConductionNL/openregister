@@ -1277,7 +1277,9 @@
 2026-12-17T01:40:52Z ag-4 start
 2026-12-17T01:40:59Z ag-3 end branch-triage-rest finished (remaining branches belong to other lanes)
 2026-12-17T01:41:07Z ag-7 end build-core-a Calendar #3522 19d3af36 phone toggle fixed; ClEditor + check:strict left
+2026-12-17T01:44:16Z ag-3 end deps-guzzle-1217 finished, 16 repos bumped
 2026-12-17T01:41:15Z ag-8 end main-green-stackiq stackiq#2809 draft (gate-106 slug rename)
 2026-12-17T01:41:43Z ag-8 end main-green-larpinq only gate-122 (31 units) left
 2026-12-17T01:42:35Z ag-8 end merge-b nothing conflicting or held
 2026-12-17T01:43:18Z ag-8 end run (merge-c, red-pr-b, main-green-keepiq, build-keepiq re-read, main-green-hermiq, main-green-humaniq, main-green-stackiq, main-green-larpinq, merge-b)
+2026-12-17T01:44:44Z ag-3 idle: remaining lanes need PHP 8.4 / NC stack (ENV-INSTALL blocked on ag env: launchpad PPA + download.nextcloud.com 403); guzzle lane finished
