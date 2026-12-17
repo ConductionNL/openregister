@@ -8,3 +8,4 @@
 2026-12-17T10:36:41Z jc-7 end-run: ci-report-github done (.github#1095-#1098), red-pr-b 0 held, versioniq floor QUESTION, decidiq psalm 131->0 on #3072, learniq phpmd measured
 2026-12-17T11:06:43Z jc-7 start
 2026-12-17T11:07:50Z jc-7 end merge-c no conflicts, CI pending on 6
+2026-12-17T11:08:32Z jc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
