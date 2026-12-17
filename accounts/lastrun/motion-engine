@@ -1,1 +1,1 @@
-2026-12-17T03:16:26Z ag-7 thematiq#3524 grid-stops-stripe confirmed statically (not in Firefox); phpstan/frame strip/axe still open, composer failed in sandbox
+2026-12-17T03:34:29Z ag-1 thematiq#3524 verified on NC35 (stripe animates, reduced motion off, axe clean, local gates green), READY queued
