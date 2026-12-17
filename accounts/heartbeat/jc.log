@@ -832,3 +832,7 @@
 2026-12-17T12:12:47Z jc-6 end cov-pw-humaniq humaniq#1598 open, 5 scenarios
 2026-12-17T12:01:24Z jc-8 end thematiq-css-consolidation dialogs step 1 pushed c56b8296
 2026-12-17T12:12:58Z jc-8 start
+2026-12-17T12:31:01Z jc-2 start
+2026-12-17T12:38:07Z jc-3 start
+2026-12-17T12:38:46Z jc-3 end main-green-keepiq waiting (.github#1071, coverage floor)
+2026-12-17T12:39:21Z jc-3 end: 10-band main-green lanes all blocked on .github#1071 (queued for pool merge) plus per-app floors; 50-band cov-pw lanes need a full stack and were not started in this short run

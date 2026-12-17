@@ -1,1 +1,1 @@
-2026-12-17T11:49:21Z jc-3 humaniq#1597 fixes gate-122 (findObjectData 3 params -> 2 plus findObjectDataAsCaller); full PHPUnit 5484 OK; main run 50032026129 was red on that gate only
+2026-12-17T12:29:44Z ag-2 main-green-humaniq: #1597 merged 12:21Z; verifying run 50051593405 still queued, waiting

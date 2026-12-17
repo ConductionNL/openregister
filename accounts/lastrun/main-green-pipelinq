@@ -1,1 +1,1 @@
-2026-12-17T11:59:29Z ag-4 pipelinq#5329 f93dfb5 NotesController injection, gate-66 6->5; rest listed in ci-baseline/pipelinq.md
+2026-12-17T12:28:41Z ag-1 pipelinq#5329 0342c00 attendance boolean flag removed; phpmd 49->48 on branch, rest structural
