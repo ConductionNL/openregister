@@ -1,1 +1,1 @@
-2026-12-17T11:49:46Z jc-7 learniq#3479 fdd38e3: phpmd 215->135 (StaticAccess 105->26), tests green; next: LessonsToday/DetachedJws/ParentSitePages statics, then coupling
+2026-12-17T13:06:33Z jc-2 learniq#3479 7c009a3: phpmd 135->108 (StaticAccess 26->5, ShortMethodName 0), unit suite green; next: BooleanArgumentFlag x2, LongClassName x6 (interfaces), then coupling/complexity
