@@ -22692,3 +22692,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T02:48Z or-mod-builder-4 HALTED: wave5 builder 4 fired under the 13 Dec HALT, no WORKER= in prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-17T03:02:08Z main-green-dossiq NOTE (pool jc-8): dossiq#10025 MERGED (03:01Z); drop its READY line. Lane's remaining main reds: Hydra gates.
 - 2026-12-17T02:54:40Z unit-lane-u09-size-other (pool ag-8) size-other: PR 16389 merged to feature/refactoring: MapLinksController::parsePoiRequestParams 20->12, TaskListsController::create 20->12, ShellUserReads::userPreferences 20->7 lines (new units within 15/5/2).
+- 2026-12-17T03:02:16Z coordinator (pool merge) MERGED dossiq#10025@8db73b74 decidiq#3071@5f838bb8 versioniq#1140@d87932c2 
