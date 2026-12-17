@@ -189,8 +189,10 @@ export default {
 
 			settleConfirmRequest(
 				this,
-				schemaStore.deleteSchema({ ...schemaStore.schemaItem }),
-				'An error occurred while deleting the schema',
+				{
+					request: schemaStore.deleteSchema({ ...schemaStore.schemaItem }),
+					failure: 'An error occurred while deleting the schema',
+				},
 			)
 		},
 	},

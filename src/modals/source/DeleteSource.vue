@@ -54,8 +54,10 @@ export default {
 
 			settleConfirmRequest(
 				this,
-				sourceStore.deleteSource({ ...sourceStore.sourceItem }),
-				'An error occurred while deleting the source',
+				{
+					request: sourceStore.deleteSource({ ...sourceStore.sourceItem }),
+					failure: 'An error occurred while deleting the source',
+				},
 			)
 		},
 	},

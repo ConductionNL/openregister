@@ -45,11 +45,10 @@ export function confirmDialogState(unanswered) {
  * `loading` ends either way.
  *
  * @param {object} dialog The dialog component (`success`, `error`, `loading`, `closeModalTimeout`, `closeDialog`)
- * @param {Promise<{response: Response}>} request The store request
- * @param {string} failure The message shown when the error carries none
+ * @param {{request: Promise<{response: Response}>, failure: string}} outcome The store request, and the message shown when its error carries none
  * @return {Promise<void>} Settles once the outcome is shown
  */
-export function settleConfirmRequest(dialog, request, failure) {
+export function settleConfirmRequest(dialog, { request, failure }) {
 	return request
 		.then(({ response }) => {
 			dialog.success = response.ok
