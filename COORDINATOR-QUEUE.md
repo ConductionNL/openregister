@@ -25770,3 +25770,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T05:29:07Z merge-b NOTE (pool ag-8) merged 0 (the pool merge routines merge): no CONFLICTING or behind non-draft Ruben PR in dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq; merge-holds of 05:17Z lists none of these repos.
 - 2026-12-17T05:30:28Z or-unit-U06 size-service (pool jc-8): PR 16400 merged to feature/refactoring, ToolGrantResolver::resolve 75->9, ObjectService::resolveSchemaRef 67->8, runAsAnonymous 58->15
 - 2026-12-17T05:33:19Z coordinator (Ruben, 17 Dec) merged .github#1091 (floors measured with the counting they were recorded with) after floor-investigation result a/c. thematiq's real decline goes to refactor-floor-thematiq (priority 40).
+- 2026-12-17T05:33:20Z or-unit-U02 size-other (pool ag-8): PR 16401 merged into feature/refactoring, files MiddlewareWiring.php ListenerRegistrar.php, lizard lines in units >15: 88 -> 32 (fitted >30: 625 -> 573)
