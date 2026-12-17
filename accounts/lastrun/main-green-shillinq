@@ -1,1 +1,1 @@
-2026-12-17T15:26:58Z ag-8 shillinq#4018 +3 commits: phpmd BooleanArgumentFlag (DunningTickRunner) and ExcessiveClassLength (DunningRunService, VendorPerformanceAggregation via ScorecardPeriod) fixed, 53->50 locally; left TooManyMethods/CBO/complexity/Standards-checks length, LongClassName, Cents/RegisterSlug::of, BIK interface flag
+2026-12-17T16:41:15Z ag-7 shillinq#4018 c3ba412: phpmd 49 -> 41 (LongClassName x4, TooManyMethods x3); left complexity/coupling/Standards checks
