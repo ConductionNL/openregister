@@ -5003,7 +5003,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function ignoreUndeclaredFieldFilter(IQueryBuilder $qb, int|string $field): void {
-		$this->ignoredFilters[] = $field;
+		$this->ignoredFilters[] = (string) $field;
 		$qb->andWhere('1 = 0');
 	}//end ignoreUndeclaredFieldFilter()
 
