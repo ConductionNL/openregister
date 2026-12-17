@@ -1,1 +1,1 @@
-2026-12-17T10:49:42Z ag-2 integriq#4885 opened (phpmd 8 findings fixed locally: 6 refactors, 2 documented suppressions; unit tests not run locally); CI queued
+2026-12-17T13:12:01Z ag-7 #4885 phpmd clean locally; waits on its CI and .github#1071

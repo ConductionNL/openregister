@@ -1,1 +1,1 @@
-2026-12-17T12:51:41Z ag-8 pipelinq#5334 pins nextcloud-vue dev.143 (carries #3604); next: same bump in dossiq, stackiq, portaliq; items 2-6 + round 4 open
+2026-12-17T13:13:58Z jc-5 pin bumps dev.143 PRs dossiq#10032 stackiq#2814 portaliq#4672 (all non-draft, tests green); items 2-6 and round 4 still open for browser sweep
