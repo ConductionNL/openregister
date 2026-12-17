@@ -66,6 +66,7 @@ class DbalWriteException extends RuntimeException implements ExternalDatabaseFai
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function getStatusCode(): int {
 		return $this->statusCode;
 	}//end getStatusCode()
@@ -77,6 +78,7 @@ class DbalWriteException extends RuntimeException implements ExternalDatabaseFai
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function operation(): string {
 		return 'write';
 	}//end operation()

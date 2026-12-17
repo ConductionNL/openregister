@@ -253,6 +253,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/contracts/compliance.md
 	 */
+	#[\Override]
 	public function effectiveMethod(): string {
 		return $this->getState()->effectiveMethod;
 	}//end effectiveMethod()

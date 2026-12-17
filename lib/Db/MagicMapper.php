@@ -7973,6 +7973,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
 	 */
+	#[\Override]
 	public function tablesRelatingTo(string $uuid): ?array {
 		if ($uuid === '') {
 			return [];

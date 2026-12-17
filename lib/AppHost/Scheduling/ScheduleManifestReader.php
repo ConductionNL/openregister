@@ -45,6 +45,7 @@ final class ScheduleManifestReader implements ScheduleManifestReaderInterface {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function read(string $applicationId, array $manifest): array {
 		$parsed = ScheduleManifest::fromManifest(
 			applicationId: $applicationId,
@@ -67,6 +68,7 @@ final class ScheduleManifestReader implements ScheduleManifestReaderInterface {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function flowNode(ScheduleDescriptor $schedule): ?array {
 		return (new ScheduleActionNodes())->flowNode(schedule: $schedule);
 	}//end flowNode()

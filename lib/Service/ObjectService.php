@@ -6895,6 +6895,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude One-line delegation to lock handler; break behavior owned by the lock handler.
      */
+    #[\Override]
     public function breakObjectLock(string $identifier): bool
     {
         return $this->lockHandler->breakLock(identifier: $identifier);
