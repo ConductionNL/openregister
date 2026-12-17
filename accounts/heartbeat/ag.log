@@ -1486,3 +1486,4 @@
 2026-12-17T07:57:06Z ag-5 end main-green-openregister analysis only, no new code (openai-php upstream-blocked, phpstan Contracts type tangle, psalm OOM)
 2026-12-17T07:50:56Z ag-4 end ovf-n1 nothing free (pipelinq quote items already on main)
 2026-12-17T07:56:59Z ag-6 start
+2026-12-17T07:57:49Z ag-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (learniq#3477 CI queued)
