@@ -23,3 +23,9 @@ phpstan 2.4.0 locally on main: 8 errors, none in the baselines' scope (breakObje
 - Local recipe worked: composer-local route (phpstan removed), install --prefer-source takes ~4 min; full output saved nowhere (re-run).
 - Still unread: PHPUnit legs, Newman, Playwright, Hydra gates.
 - 2026-12-15T13:13:39Z cc-6: no code change; ObservabilityWiring phpmd hits are dynamic-dispatch false positives (see ci-baseline/openregister.md).
+
+## 2026-12-16T23:14:44Z jc-6
+- Pushed 35dd1c97a onto openregister#16380 (branch feature/fix-main-green-openregister-phpcs-linelength): 6 phpstan throws.notThrowable errors fixed (4 interfaces, \Exception / \InvalidArgumentException in @throws).
+- phpstan 2.4.0 on main b3e61e419 still has 60 errors after that: 17 argument.type + 6 return.type + 1 generator.valueType (Db\ObjectEntity expected, Kernel\Contracts\Core\ObjectEntity given: Archival/*, Edepot/MdtoContainment, Calculation, ExportHandler, WholeTableRows, EmailService), 8 method.childReturnType (Files FileMapper/FileListingInterface vs ObjectFileRecordsInterface array vs FilecacheRow), 3 method.notFound (AuditRecordInterface getCauseRun/getId/getRegisterUuid in ExampleSetAuditEntries), AgentInterface&Entity intersections (McpAgentScope, ChatController), LLPhant OllamaChat::$lastUsage. These all come from the Kernel contracts refactor; needs a decision on the contract types, not a cast.
+- Jest on main: only tests/unit/wizardDismissAction.spec.js fails (fixed by #16380). The ObjectsList.spec paging failure seen in CI on #16380 (3 calls instead of 1) does not reproduce on main (5 runs, plus full jest): treat as flaky or stale-base.
+- REUSE job failure on #16380 is Docker Hub 401/429 (infra). Security (composer): symfony/cache + http-foundation advisories were fixed by #16368 (merged); openai-php/client still needs the audit.ignore decision. Format: #16373.

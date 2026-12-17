@@ -1,5 +1,1 @@
-# PRs the pool merge held at 2026-12-16T23:16:51Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-decidiq#3036 new red: CodeQL Frontend Tests (unit) REUSE compliance lint-check;
-portaliq#4646 new red: Integration Tests (Newman);
-shillinq#4005 new red: E2E Tests (Playwright) Integration Tests (Newman);
-thematiq#3480 new red: PHPUnit (PHP 8.3, NC stable35, shard 4) PHPUnit (PHP 8.3, NC stable35, shard 6) Security (composer);
+# PRs the pool merge held at 2026-12-17T00:14:55Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
