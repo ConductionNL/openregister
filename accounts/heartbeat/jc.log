@@ -639,3 +639,4 @@
 2026-12-17T02:22:55Z jc-1 start
 2026-12-17T02:26:13Z jc-7 end build-zeeland-set #3523 main merged + 3 vitest reds fixed
 2026-12-17T02:28:46Z jc-7 end interfacing-fit Vue-props variant ruled out, notes pushed
+2026-12-17T02:29:31Z jc-7 end interfacing-fit destructured JS ruled out too
