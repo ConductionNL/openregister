@@ -1,1 +1,1 @@
-2026-12-17T21:45:24Z rc-8 draft .github#1120 (rebuild of #900, feature/php-attribute-walk): helper + 7 gates, conflicts resolved, all touched gate suites OK, fixtures for gates 6/61 added. Left: fixtures for contract coverage, gate 57, caller-identity exemption, redundant controllers; then mark READY
+2026-12-17T21:48:46Z rc-8 .github#1120 fixtures done, READY
