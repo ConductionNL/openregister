@@ -1,1 +1,1 @@
-2026-12-17T05:16:04Z jc-7 #3511 a31910b: phone overflow + bell caret fixed, 5 sets measured, stays draft
+2026-12-17T07:24:33Z ag-1 #3511 55747c8: main merged clean, full vitest 3765 passed, stylelint clean, token-set-gate not run (no vendor); stays draft, needs core-apps/axe + notification rows

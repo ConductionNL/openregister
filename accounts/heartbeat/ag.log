@@ -1453,7 +1453,18 @@
 2026-12-17T06:49:29Z ag-5 start
 2026-12-17T06:55:34Z ag-5 end build-core-b Tables#3517 search field aligned + same-content diff, still draft
 2026-12-17T06:55:35Z ag-6 start
+2026-12-17T07:10:01Z ag-6 end build-core-c thematiq#3534 nav-row token
 2026-12-17T06:59:47Z ag-5 end build-core-b Tables#3517 9c53be6f pagination/search fixes, same-content diffs, still draft
 2026-12-17T07:03:44Z ag-7 start
+2026-12-17T07:28:09Z ag-7 end build-core-b Deck#3520 READY 493b9bd2
 2026-12-17T07:09:36Z ag-8 start
 2026-12-17T07:35:22Z ag-8 end env-green-launchpad-frontend launchpad#4457 (non-draft, fd811a03): 6 E2E causes from main run 49966279863 fixed (stable35 search rows, Calendars group, tile-sorting wait, spend copy, discussion widget placement); local NC35: 23+42 pass, talk 11/12 render (OR sqlite JSON_CONTAINS sandbox limit). Left: kvk demo specs, perf budget
+2026-12-17T07:21:22Z ag-1 start
+2026-12-17T07:24:33Z ag-1 end thematiq-css-consolidation #3511 main merged, vitest green, stays draft
+2026-12-17T07:25:14Z ag-1 end main-green-thematiq no PR, waiting on queued main run
+2026-12-17T07:28:29Z ag-7 start
+2026-12-17T07:29:30Z ag-2 start
+2026-12-17T07:29:41Z ag-2 end env-core-apps-conformance done (thematiq#3512 merged)
+2026-12-17T07:29:34Z ag-7 end build-core-b Tables#3517 no change, TlRow chip decided per map, seed blocked
+2026-12-17T07:30:27Z ag-2 end red-pr-b fixed 0 (holds stale, CI queued)
+2026-12-17T07:30:44Z ag-2 idle: remaining free lanes need a PHP 8.4 stack and are held by open PRs (main-green-decidiq #3069/#3072); env-core-apps-conformance done, red-pr-b holds stale
