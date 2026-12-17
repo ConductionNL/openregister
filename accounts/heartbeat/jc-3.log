@@ -58,3 +58,5 @@
 2026-12-17T11:37:56Z jc-3 start
 2026-12-17T11:38:16Z jc-3 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
 2026-12-17T11:49:21Z jc-3 end main-green-humaniq humaniq#1597 opened (gate-122 only red on main)
+2026-12-17T11:56:16Z jc-3 end main-green-portaliq portaliq#4670 opened (gate-101)
+2026-12-17T11:56:45Z jc-3 idle after 2 lanes: free lanes left are cov-pw (needs a 10-min stack; ephemeral, no result in the remaining time), movie/build/ovf/integriq lanes waiting or nothing buildable, hermiq/pipelinq/or leased
