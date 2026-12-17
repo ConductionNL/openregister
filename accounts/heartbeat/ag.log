@@ -1394,5 +1394,6 @@
 2026-12-17T05:37:58Z ag-3 end cov-pw-integriq no drivable scenario left, waiting file
 2026-12-17T05:36:36Z ag-8 end unit-lane-u11-complexity PR 16404 merged
 2026-12-17T05:37:07Z ag-7 end unit-lane-u08-size-other PR 16405 merged
+2026-12-17T05:38:38Z ag-7 end env-green-thematiq-quality format green, waiting on main CI
 2026-12-17T05:38:23Z ag-3 end cov-pw-shillinq-2 not taken (jc-3 held lease; restored)
 2026-12-17T05:38:34Z ag-3 start demo-nc35
