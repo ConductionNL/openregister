@@ -1,1 +1,1 @@
-2026-12-17T22:58:08Z jc-5 fixed 0, closed 0, withdrawn 0: merge-holds.txt empty
+2026-12-17T23:41:33Z rc-7 integriq#4889 8de46bb psalm TaintedFile fixed (removeFile deletes only files writeFile made; baseline entry dropped); openregister#16419 9072d3e phpcs inline-if fixed; its PHPUnit shard-4 failures not compared with main yet

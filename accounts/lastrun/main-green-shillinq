@@ -1,1 +1,1 @@
-2026-12-17T22:47:58Z jc-8 shillinq#4025 VatBbvLedgerTailChecks + VatChecks TooManyMethods cleared (phpmd 30->27); next RemainingVatChecks, the other Checks classes, CBO
+2026-12-17T23:43:05Z jc-7 shillinq#4026 216e6be4 CbcrFiguresService TooManyMethods 42->32; phpmd TooManyMethods 14->13
