@@ -696,3 +696,4 @@
 2026-12-17T04:44:07Z jc-8 end merge-c no conflicts
 2026-12-17T04:43:46Z jc-4 start
 2026-12-17T04:44:17Z jc-4 end build-portaliq nothing buildable
+2026-12-17T04:45:19Z jc-8 end main-green-portaliq #4651 mergeable per no-new-red; reds triaged
