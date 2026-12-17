@@ -1657,3 +1657,4 @@
 2026-12-17T12:41:45Z ag-3 end env-green-thematiq-quality thematiq#3546 format fix; hydra gates 122/123 red from #3514 left
 2026-12-17T12:42:15Z ag-4 start
 2026-12-17T12:42:59Z ag-4 end main-green-versioniq nothing app-specific, waits on .github#1071
+2026-12-17T12:42:45Z ag-8 end fix-thematiq-issues-1217 READY thematiq#3547 #3548 #3549 #3550
