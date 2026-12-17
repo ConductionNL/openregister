@@ -1,1 +1,1 @@
-2026-12-17T15:00:29Z jc-6 launchpad main 06f0083: frontend jobs (eslint, format, vitest, build, stylelint) all green on CI; open #4475 (shard 4) by jc-8; remaining reds are Hydra Gates (schema/cn-templates, .github#1094/#1103) and SIG ratchet, not frontend
+2026-12-17T15:14:18Z ag-7 launchpad#4476 shard-7 job cap 45->60 (MERGE PLEASE); next: read the next main Code Quality run's E2E legs
