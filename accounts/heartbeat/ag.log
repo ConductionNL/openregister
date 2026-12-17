@@ -1290,3 +1290,4 @@
 2026-12-17T01:55:06Z ag-6 end thematiq-css-consolidation waiting on #3509/#3513
 2026-12-17T01:55:26Z ag-6 end main-green-portaliq waiting on #4651 and queued main CI; no new work
 2026-12-17T02:01:51Z ag-7 start
+2026-12-17T02:07:05Z ag-7 end build-core-b merged main into Tables/Deck drafts, green; render blocked
