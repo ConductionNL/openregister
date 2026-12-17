@@ -1,1 +1,1 @@
-2026-12-17T10:03:47Z ag-6 cov-newman-2: planninq read collection +8 value-level assertions (122 total, 2 red under mutation) pushed feature/test-coverage 73a68a4; dossiq/keepiq depth still open (stack recipe works, apps need only composer --no-dev)
+2026-12-17T14:39:03Z jc-3 cov-newman-2: log shows routes of dossiq/keepiq/planninq all reached with seeded success paths; no remaining depth worth a stack build this run
