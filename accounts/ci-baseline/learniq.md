@@ -1,0 +1,4 @@
+
+## 2026-12-17T17:42:46Z jc-8 (learniq phpmd triage, no code)
+- local `phpmd lib` on learniq#3480 head 165ffd6: 52 CBO, 19 ExcessiveClassComplexity, 11 Cyclomatic, 5 NPath, 5 TooManyPublicMethods, 5 StaticAccess, 1 each TooManyMethods/MethodLength/ClassLength.
+- StaticAccess candidates: GradeFormulaEvaluator::fetchScaleRule -> GradeScaleRule::fromScale (named ctor); AttendanceFacts::overLimitNotReported -> AbsenceToReport::toReport (AttendanceFacts is built with no deps in FirstTodayProbe, so give the flag check a dependency-free instance class and let toReport delegate); RollCallService::pupils -> RollCallReader; PlannerTodayService::dayFacts -> CourseDayStatusService; FirstTodayService::reviewFor -> ReviewToday. ReviewToday::rows is McCabe 32 / NPath 288960: the biggest single complexity win.
