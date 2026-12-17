@@ -62,3 +62,5 @@
 2026-12-17T18:18:01Z jc-6 end main-green-portaliq phpmd 25->22 pushed to portaliq#4671
 2026-12-17T18:25:36Z jc-6 end main-green-shillinq measured gates only (see lastrun); stop at 18:3x to keep tokens
 2026-12-17T18:26:11Z jc-6 idle-end: run done after cloud-sweep (2 PRs ready), portaliq phpmd 25->22, shillinq gate measurement; decidiq guzzle advisory already fixed on its main-green PR branch
+2026-12-17T18:59:01Z jc-6 start
+2026-12-17T18:59:32Z jc-6 end main-green-larpinq no failing gate beyond gate-122
