@@ -1,1 +1,1 @@
-2026-12-17T13:13:58Z jc-5 pin bumps dev.143 PRs dossiq#10032 stackiq#2814 portaliq#4672 (all non-draft, tests green); items 2-6 and round 4 still open for browser sweep
+2026-12-17T13:24:48Z ag-7 item 2 cause located in look-board.css (open-nav inset 0), needs a stack to measure; no PR
