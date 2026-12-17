@@ -7,7 +7,9 @@ Design: ConductionNL/design-system PR #1559 (branch design/hexwave-fade; the coo
   keyframes multiply every stage by --hw-f (peak 0.14*f, dub 0.08*f, rest 0.02*f). Static honeycomb lines, timing, gap, emblem inset, reduced motion unchanged.
   Radius: sign-in 1000 (560 under 760px); welcome banner 900 (480 under 720px). The token must be read from the host, never declared inside the grid element itself (it would shadow the host's value).
 
-Task, STEP 1 ONLY until Ruben approves the design:
-1. ConductionNL/nextcloud-vue, branch feature/hexwave-fade from development: add the fade to src/css/hex-wave.css, mountHexWave/hexWaveGrid (src/utils/hexWave.js) and CnHexWaveBackground: token --cn-hex-wave-fade-radius (unitless px; unset = no fade, so current consumers do not change) plus a fadeRadius prop/option. Unit tests for the factor at d=0, d=R/2 (0.5), d>=R (0). Open the PR to development as a DRAFT and write "HEXWAVE-FADE draft nextcloud-vue#<n> awaits Ruben's design approval of design-system#1559" in COORDINATOR-QUEUE.md. Do NOT merge, do NOT mark ready.
-2. Then write accounts/waiting/HEXWAVE-FADE ('waits for Ruben: design-system#1559 approval and nc-vue merge yes') and stop.
+NOTE 17 Dec: the design is MERGED on design-system main (#1559, #1562). Only the nextcloud-vue merge needs Ruben's yes.
+
+Task, STEP 1 ONLY until Ruben says yes to the nextcloud-vue merge:
+1. ConductionNL/nextcloud-vue, branch feature/hexwave-fade from development: add the fade to src/css/hex-wave.css, mountHexWave/hexWaveGrid (src/utils/hexWave.js) and CnHexWaveBackground: token --cn-hex-wave-fade-radius (unitless px; unset = no fade, so current consumers do not change) plus a fadeRadius prop/option. Unit tests for the factor at d=0, d=R/2 (0.5), d>=R (0). Open the PR to development as a DRAFT and write "HEXWAVE-FADE draft nextcloud-vue#<n> awaits Ruben's merge yes (nextcloud-vue rule); design merged as design-system#1559/#1562" in COORDINATOR-QUEUE.md. Do NOT merge, do NOT mark ready.
+2. Then write accounts/waiting/HEXWAVE-FADE ('waits for Ruben: nc-vue merge yes') and stop.
 After approval (the coordinator removes the waiting file and says so in COORDINATOR-QUEUE.md): thematiq conduction-new sets fade radius 1000/560, launchpad Conduction template sets 900/480, pin both to the released nc-vue, workspace-demo pin; same flow as LOGIN-HEXWAVE.
