@@ -781,3 +781,11 @@
 2026-12-17T08:25:23Z jc-1 end or-n1 verified batch 14 items already on main, no code
 2026-12-17T08:25:48Z jc-1 idle: or-n1 and integriq-n1 lists fully landed/verified, main-green-* lanes each wait on queued CI or a design call, build lanes unchanged, 20-band movie lane and cov lanes not taken (sonnet budget used on verification)
 2026-12-17T08:44:37Z jc-4 start
+2026-12-17T08:56:19Z jc-5 start
+2026-12-17T08:57:51Z jc-5 end build-core-b merged main into #3517
+2026-12-17T08:59:14Z jc-6 start
+2026-12-17T09:07:01Z jc-7 start
+2026-12-17T09:07:48Z jc-7 end coordinator no new questions, 1 decision (.github#1093 follow-up)
+2026-12-17T09:10:20Z jc-7 end merge-b merged 0, none conflicting
+2026-12-17T09:12:45Z jc-8 start
+2026-12-17T09:13:28Z jc-7 end merge-c fixed humaniq#1596 coverage red
