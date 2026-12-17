@@ -1,1 +1,1 @@
-2026-12-17T21:46:50Z waiting on a seeded stackiq stack measurement (items 4/5, round 4); sticky th already z-index 3 in index-page.css on development 2d385928, unmeasured
+2026-12-17T23:59:28Z waiting on a seeded stackiq stack measurement (round 4 covered buttons): source on nv development 2d385928 already has th z-index 3; no further source change justified without elementFromPoint measurement
