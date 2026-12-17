@@ -1,1 +1,1 @@
-2026-12-17T02:26:59Z ag-8 hermiq#2447 365ef15 PHPUnit main failures all fixed, READY queued
+2026-12-17T07:39:06Z jc-3 main-green-hermiq main run 49978061780 (6725944e) red only on gate-4 (openai-php advisory, needs audit-ignore decision), gate-7 (1 method, product decision), gate-122 (179 units, structural), phpmd; no cheap fix; next main run ec8016f2 queued
