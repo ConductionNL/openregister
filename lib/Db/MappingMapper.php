@@ -32,6 +32,7 @@ use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
@@ -70,6 +71,13 @@ use Symfony\Component\Uid\Uuid;
  */
 class MappingMapper extends QBMapper implements MappingMapperInterface, MappingLookupInterface {
 	use MultiTenancyTrait;
+
+	/**
+	 * App configuration the tenancy traits read when the host has one; this mapper injects none, so it stays null.
+	 *
+	 * @var IAppConfig|null
+	 */
+	protected ?IAppConfig $appConfig = null;
 
 	/**
 	 * User session for current user
