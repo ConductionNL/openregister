@@ -45,3 +45,4 @@
 2026-12-17T22:35:03Z rc-2 end conduction-boards-gap-1217 partial: workspace-demo#339 draft (Shell spec, header pins); no Docker for rerun
 2026-12-17T22:41:23Z rc-3 start
 2026-12-17T22:41:56Z rc-3 ovf-n1 nothing free (prompt items done, rest waits on merges). No PR.
+2026-12-17T22:42:45Z rc-3 end cov-newman-2 no test added (lanes 10/20 nothing free, pw-integriq/opencatalogi exhausted or sandbox-blocked, newman-2 items blocked)
