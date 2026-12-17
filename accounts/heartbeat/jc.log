@@ -951,3 +951,5 @@
 2026-12-17T20:36:01Z jc-2 end main-green-dossiq gate-7 29->20
 2026-12-17T20:34:09Z jc-7 end main-green-pipelinq released: next items (ListenerRegistrar 78 split by domain keeping registration order; Segment 20/Blast 17 need more than RegisterOptions' -2) did not fit the rest of this run
 2026-12-17T20:34:09Z jc-7 end-run: coordinator (portaliq REQ-PDE-004 wording DECIDED), merge-a/b/c 0 conflicting, shillinq#4018 phpstan 6->0 + RegisterWrite + VATReturn delete into service, larpinq/keepiq unchanged, pipelinq#5329 phpmd 12->6 (draft), integriq#4888 READY (floor step 2), thematiq#3563 READY (container image cache), env-portal-overview-r4 still waits on render
+2026-12-17T20:49:42Z jc-8 end main-green-learniq learniq#3480 phpmd 83->76, gate-122 24 left on branch
+2026-12-17T20:52:10Z jc-8 end main-green-learniq learniq#3480 8f42094 gate-122 branch 24->22
