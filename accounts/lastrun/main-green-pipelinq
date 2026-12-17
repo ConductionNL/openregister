@@ -1,1 +1,1 @@
-2026-12-17T14:37:57Z jc-7 pipelinq#5329 phpmd 42 left, all structural; nearest: TicketService 1016/1000 lines, ReportingService 27/25 methods; nothing pushed
+2026-12-17T15:04:57Z ag-6 pipelinq#5329 (draft) 47330bf: ReportingService SLA table + arithmetic into trait ReportingSlaMath (phpmd TooManyMethods 27->23); 153 reporting tests OK; ~41 phpmd left
