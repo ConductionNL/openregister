@@ -1,2 +1,1 @@
-2026-12-17T10:51:05Z waits on ConductionNL/.github#1100 (gate-14 scaffold exclusion) and buildiq#2482 (vite+guzzle) merging
-2026-12-17T10:50:42Z waiting on .github#1099 and buildiq#2482 merge
+2026-12-17T13:31:49Z .github#1100 (gate-14 skips the app-template scaffold under lib/Resources/template): buildiq#2482 e2c6e8e4 is red on Hydra gate-14 only (gate-16 now PASS)

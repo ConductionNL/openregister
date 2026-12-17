@@ -1,1 +1,1 @@
-2026-12-17T12:41:45Z ag-3 thematiq#3546 fixes Frontend Check (format) on main (4 files prettier + spec regex, vitest 3837 pass); Hydra Gates still red on main from #3514 size (sig ratchet gates 122/123), not fixed
+2026-12-17T13:24:16Z jc-6 env-green-thematiq-quality shard 2/8 measured (95 pass 4 fail), notes in queue; shards 1,3-8 open
