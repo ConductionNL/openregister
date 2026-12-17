@@ -1,1 +1,0 @@
-2026-12-17T04:18:19Z ag-8 Tables #3517 @a6150906 and Deck #3520 drafts. Tarballs now download from GitHub (200) on ag env, NC35 stack works with PHP 8.3 (thematiq info.xml php min patched locally only). Next: Tables Behandelaar chip vs plain hex, phone boards split per screen, TlRow/TlSidebar same-content diffs; Deck card half of DkPhone.
