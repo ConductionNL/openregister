@@ -25789,3 +25789,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T05:48Z or-mod-builder HALTED: wave5 builder 4 (no WORKER=), no work in flight, no leases held [skip ci]
 - 2026-12-17T05:49:21Z green-quick-nextcloud-vue (pool ag-8) READY nextcloud-vue#3603 (feature/fix-npm-audit-minimatch-vite -> development, non-draft): Security (npm) red was vite 8.3.5 (critical) plus minimatch 11.0.3 under webdav (high); npm audit --audit-level=critical --omit=dev exits 0, build passes, jest 3539 suites / 26109 tests green.
 - 2026-12-17T05:51:09Z or-unit-U15 frontend (pool ag-8): PR 16408 merged into feature/refactoring, SearchSideBar.vue toggleFavorite 46 -> 28 lizard lines
+- 2026-12-17T05:51:45Z floor-investigation NOTE (pool ag-8): ConductionNL/.github#1091 MERGED 05:33Z; floor checks on the next main runs should clear for opencatalogi, planninq, humaniq, keepiq. nextcloud-vue#3603 checks queued.
