@@ -1,1 +1,1 @@
-2026-12-17T21:42:49Z rc-8 main run 50153487802 (ed8a3b0e): only Hydra Gates red = gate-122 full-repo figure (excluded); gate-123 in thematiq#3561 (CI queued). Nothing else to fix; waiting file written
+2026-12-17T23:16:44Z rc-8 main 50170593824 (4885ac48): gate-123 PASS after #3561; only Hydra Gates gate-122 full-repo figure (excluded, .github#1071) + Quality Report red
