@@ -1,0 +1,1 @@
+2026-12-17T17:38:10Z ag-3 main-green-learniq main 50098970129 still red on 100 phpmd (52 coupling, 19 class complexity, 11 cyclomatic, 5 npath, 5 static access = need DI/refactor) + Hydra Gates; learniq#3480 draft open; nothing small left
