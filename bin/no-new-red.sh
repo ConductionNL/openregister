@@ -15,7 +15,7 @@ c=$(runs $head)
 [ -z "$(echo "$c" | grep -vF '${{' | awk -F'\t' '$2!="completed"')" ] || { echo "checks still running"; exit 2; }
 # Cancelled runs are not red: a superseded run is cancelled, and its jobs keep unexpanded matrix names (${{ ... }})
 # that no newer run ever reports again.
-fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|action_required|startup_failure)$/{print $1}' | grep -vF '${{' | grep -vE "Codeberg|Analyze \(" | norm | sed '/^$/d')
+fails=$(echo "$c" | awk -F'\t' '$3~/^(failure|timed_out|action_required|startup_failure)$/{print $1}' | grep -vF '${{' | grep -vE "Codeberg|Analyze \(|not yet blocking" | norm | sed '/^$/d')
 [ -z "$fails" ] && exit 0
 cache=${TMPDIR:-/tmp}/no-new-red/${R//\//_}_${base//\//_}; mkdir -p ${cache%/*}
 if [ -n "$(find $cache -mmin -10 2>/dev/null)" ]; then mainfails=$(cat $cache); else
