@@ -1,1 +1,1 @@
-2026-12-17T05:58:04Z ag-5 PHP 8.4 env installed; pushed 9c25efe to integriq#4879: gate 123 php component_independence now passes locally (DownloadRuleFileName extraction); other checks queued, phpunit/phpcs not run locally (composer lock incompatible without phpstan)
+2026-12-17T06:15:29Z jc-7 integriq#4879 phpmd 58->8 pushed (3283368); CI queued
