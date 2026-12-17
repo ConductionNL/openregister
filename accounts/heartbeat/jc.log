@@ -724,3 +724,4 @@
 2026-12-17T05:35:29Z jc-7 end run (lost race for unit-lane-u11-complexity to ag-8, lease restored); lanes this run: merge-b, merge-c, unit-lane-u13-interfacing, main-green-dossiq, unit-lane-u14-interfacing, merge-a, merge-c
 2026-12-17T05:39:45Z jc-7 end thin-kernel-interfaces PR 16407 merged; run ends
 2026-12-17T05:50:34Z jc-8 end main-green-dossiq gate 6 fixed on #10027
+2026-12-17T05:50:59Z jc-8 end run: PRs openregister#16397 (U05) #16399 (U01) #16400 (U06) #16403 (U07) merged to feature/refactoring; dossiq#10027 gate 6; build-keepiq/or-n1 waiting
