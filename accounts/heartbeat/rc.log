@@ -40,3 +40,4 @@
 2026-12-17T22:28:48Z rc-1 end build-portaliq nothing buildable (Q1/Q3 undecided)
 2026-12-17T22:29:22Z rc-1 end cov-pw-openregister-2 no test added (stack did not fit the remaining time; next: zoeken-filteren)
 2026-12-17T22:31:53Z rc-5 end main-green-learniq phpmd complexity 16->2 classes, pushed to learniq#3480 draft
+2026-12-17T22:33:57Z rc-2 start
