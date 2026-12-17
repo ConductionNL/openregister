@@ -86,6 +86,19 @@ class ContractIsALeafTest extends TestCase {
 		'Objects/ObjectRenderingInterface.php',
 		'Objects/ObjectValidationInterface.php',
 		'Objects/ObjectWriterInterface.php',
+		'TimeseriesRequestValidatorInterface.php',
+	];
+
+	/**
+	 * The aggregation value objects a contract may name: plain data holders with no mapper or service behind them.
+	 *
+	 * They still live under lib/Search; this list shrinks as they move into lib/Kernel.
+	 *
+	 * @var array<int, string>
+	 */
+	private const KERNEL_VALUE_TYPES = [
+		'OCA\\OpenRegister\\Search\\Service\\Aggregation\\AggregationQuery',
+		'OCA\\OpenRegister\\Search\\Service\\Aggregation\\AggregationSlot',
 	];
 
 	/**
@@ -228,6 +241,10 @@ class ContractIsALeafTest extends TestCase {
 	 * @return bool
 	 */
 	private function isKernelType(string $class): bool {
+		if (in_array($class, self::KERNEL_VALUE_TYPES, true) === true) {
+			return true;
+		}
+
 		if (str_starts_with($class, 'OCA\\OpenRegister\\Event\\') === true
 			|| str_starts_with($class, 'OCA\\OpenRegister\\Exception\\') === true
 		) {
