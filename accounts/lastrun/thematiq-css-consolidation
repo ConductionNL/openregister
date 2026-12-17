@@ -1,1 +1,1 @@
-2026-12-17T12:01:24Z jc-8 feature/dialogs-shared-tokens c56b8296: conduction-new dialog corner+shadow via shared tokens (measured 10px/none); next backdrop+actions
+2026-12-17T13:09:34Z jc-8 thematiq#3551 (draft) 491129a: dialog backdrop/outline/actions as shared tokens; next: core-apps zuiddrecht officeeu commonground kvk, 390, axe in dialog, then READY
