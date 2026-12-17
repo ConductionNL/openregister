@@ -22842,3 +22842,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T06:34:22Z ovf-a5 HALTED (routine 'cloud app lane ovf-a5 overflow :33' still fires every hour under the 13 Dec halt, no WORKER=; consider disabling it)
 - 2026-12-17T06:37:00Z or-mod-builder-3 HALTED (trig_016umqamqkfC537m6TgZ6jaU, wave5 builder 3 hourly): 13 Dec HALT in wave5/BUILDER.md, no WORKER= in prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-17T06:39:32Z or-unit-U09 size-other (pool jc-7): PR 16413 merged to feature/refactoring (78c29658): SchemasController gatedDefinitionChange split (unit-size lines above 15 in the file 41 -> 24); FederationController already within bounds on feature/refactoring (fitted list is stale there). SchemasController's 24-line constructor needs another shape: helper assignment trips phpstan readonly.
+- 2026-12-17T06:44:37Z coordinator (pool merge) MERGED humaniq#1594@cb894291 
