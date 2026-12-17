@@ -1285,3 +1285,4 @@
 2026-12-17T01:44:44Z ag-3 idle: remaining lanes need PHP 8.4 / NC stack (ENV-INSTALL blocked on ag env: launchpad PPA + download.nextcloud.com 403); guzzle lane finished
 2026-12-17T01:45:03Z ag-4 end build-core-a blocked: Calendar/Files tarballs 403, no code change
 2026-12-17T01:47:45Z ag-5 start
+2026-12-17T01:48:27Z ag-5 end red-pr-c fixed 0, closed 0, withdrawn 0; reran 3 Security(composer) timeouts
