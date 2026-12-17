@@ -1747,3 +1747,5 @@
 2026-12-17T15:11:08Z ag-7 end merge-b VERIFIED launchpad#4475 portaliq#4673
 2026-12-17T15:11:45Z ag-8 end red-pr-b fixed 0, closed 0, withdrawn 0
 2026-12-17T15:12:41Z ag-8 end or-phpunit-failures merged main into openregister#16373, waits on CI
+2026-12-17T15:14:18Z ag-7 end env-green-launchpad-frontend launchpad#4476 e2e shard 7 time cap
+2026-12-17T15:14:41Z ag-7 end red-pr-c fixed 0, closed 0, withdrawn 0
