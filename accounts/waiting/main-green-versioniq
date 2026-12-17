@@ -1,0 +1,1 @@
+2026-12-17T22:27:00Z rc-7 versioniq#1143 head f25d179f (psalm fix) CI running; local floor check PASS (overall 4.96 vs 4.94, duplication 5.12 vs 5.13 within 0.01); main's only other red is gate-122's full-repo figure
