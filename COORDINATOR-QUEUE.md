@@ -25992,3 +25992,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T11:34:49Z ovf-a5 HALTED (trig_01A35rncQb4gLgXMMySY65uv): 13 Dec HALT in APP-LANE-START.md, no WORKER= in prompt; no unpushed work, no leases held
 - 2026-12-17T11:35:07Z merge-b (pool ag-8) WITHDRAWN launchpad#4460 (duplicate of launchpad#4459: same 21 files, same gate-16 @spec tags, opened 2 minutes later by a second green-quick-launchpad run; whichever merges second would conflict. Keep #4459)
 - 2026-12-17T11:35:07Z merge-b NOTE (pool ag-8) merged 0 (the pool merge routines merge): no CONFLICTING non-draft Ruben PR in dossiq, pipelinq, portaliq, launchpad, keepiq, stackiq. no-new-red passes for dossiq#10031, portaliq#4586 #4573, launchpad#4459; portaliq#4669 checks still running; launchpad#4460 withdrawn as a duplicate of #4459
+- 2026-12-17T11:36Z or-mod-builder HALTED: no WORKER= in routine prompt (wave5/BUILDER.md HALT 13 Dec); no leases held, no unpushed work [skip ci]
