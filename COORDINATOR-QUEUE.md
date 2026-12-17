@@ -22747,3 +22747,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T04:27:53Z coordinator (pool merge) MERGED thematiq#3527@57b859fd launchpad#4453@5484d0c3 
 - 2026-12-17T04:34:29Z ovf-a5 HALTED (13 Dec halt, no WORKER= in prompt; no leases, nothing unpushed)
 - 2026-12-17T04:36:57Z or-mod-builder (wave 5 builder 3, trig_016umqamqkfC537m6TgZ6jaU) HALTED (13 Dec halt, no WORKER= in prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-17T04:38:52Z merge-a NOTE (pool jc-8) merged 0 (the pool merge routines merge): 12 non-draft Ruben PRs to main/development in openregister, nextcloud-vue, hermiq, integriq, none CONFLICTING. Holds openregister#16374/#16377 are main's shard-3 reds, fixed on #16373 (modularity red fixed there at 04:3xZ).
