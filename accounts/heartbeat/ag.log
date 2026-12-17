@@ -1615,3 +1615,4 @@
 2026-12-17T11:22:32Z ag-1 end main-green-buildiq gate-101 fixed on buildiq#2482
 2026-12-17T11:27:19Z ag-2 start
 2026-12-17T11:33:04Z ag-8 end main-green-pipelinq pipelinq#5329 (draft) cfdb84c: Hydra gates 7/50/55/57/58 cleared + gate-66 1 of 7 (POS jobs inject ObjectService), phpmd MailTransportService TooManyMethods; unit 11608 OK. Left: gate-66 x6 (anon ObjectService doubles in tests), gate-119 Woo rename (~66 refs), gate-53 = gate builder cannot see library template cn:organisation-detail (gate-package gap), gates 16/23/26/46/51/101/122/123, phpmd structural
+2026-12-17T11:33:17Z ag-8 start
