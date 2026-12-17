@@ -740,3 +740,4 @@
 2026-12-17T06:22:38Z jc-7 marked main-green-integriq/pipelinq waiting on CI; movie skipped (watched 03:35Z)
 2026-12-17T06:22:38Z jc-7 start unit-lane-u10-complexity
 2026-12-17T06:23:01Z jc-1 start
+2026-12-17T06:22:51Z jc-7 lost the race for unit-lane-u10-complexity (ag-7 holds it), lease restored
