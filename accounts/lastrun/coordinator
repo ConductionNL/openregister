@@ -1,1 +1,1 @@
-2026-12-17T08:11:43Z ag-8 no new questions/requests; decided OR mysql shard timeout (raise to 60) and Newman/E2E to PHP 8.4; .github#1070/#1071 CI queued
+2026-12-17T09:07:48Z jc-7 no new questions; decided keep .github#1093 but skip OR timeout bump unless shards exceed 40 min
