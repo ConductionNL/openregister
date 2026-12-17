@@ -1678,6 +1678,7 @@
 2026-12-17T13:11:24Z ag-8 start
 2026-12-17T13:12:01Z ag-7 end main-green-integriq waits on #4885 CI
 2026-12-17T13:21:57Z ag-1 start
+2026-12-17T13:38:20Z ag-1 end main-green-hermiq hermiq#2449 phpmd 47->45 (RunTraceCollector split)
 2026-12-17T13:23:22Z ag-7 end main-green-stackiq #2815 coverage floor
 2026-12-17T13:24:48Z ag-7 end env-sweep-shared-r1 item-2 analysis
 2026-12-17T13:28:04Z ag-2 start
@@ -1686,3 +1687,5 @@
 2026-12-17T13:32:32Z ag-7 end merge-a/merge-b nothing conflicting
 2026-12-17T13:33:54Z ag-7 end red-pr-a fixed 1, closed 0, withdrawn 0
 2026-12-17T13:36:16Z ag-3 start
+2026-12-17T13:38:31Z ag-3 end env-sweep-shared-r1 static analysis only, needs stack
+2026-12-17T13:38:39Z ag-7 end checker-standards @e0ddf36 part 2 + part of 1
