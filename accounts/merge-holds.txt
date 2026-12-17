@@ -1,8 +1,7 @@
-# PRs the pool merge held at 2026-12-17T18:45:00Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-dossiq#10014 merge refused (blocked): gh: Repository rule violations found  Cannot update this protected ref.   (HTTP 405) 
-hermiq#2449 new red: PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
+# PRs the pool merge held at 2026-12-17T19:44:58Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+hermiq#2449 new red: Hydra Gates PHP Quality (psalm) PHPUnit (PHP 8.4, NC stable35, pgsql);
+launchpad#4479 new red: Frontend Check (format);
 openregister#16366 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
 openregister#16418 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
-openregister#16420 not mergeable (CONFLICTING)
-openregister#16421 not mergeable (CONFLICTING)
-shillinq#4018 new red: PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, pgsql);
+openregister#16422 new red: PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 4 of 4);
+shillinq#4018 new red: PHP Quality (phpstan);

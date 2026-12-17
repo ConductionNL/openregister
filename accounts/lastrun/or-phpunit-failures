@@ -1,1 +1,1 @@
-2026-12-17T17:31:58Z jc-8 opened openregister#16421 (shard-2 revert + EmailLinks golden tests); rest of main reds in #16420/#16417/#16376
+2026-12-17T19:15:43Z jc-8 openregister#16421 closed: superseded by #16373 on main; remaining main PHPUnit reds are in #16420/#16417
