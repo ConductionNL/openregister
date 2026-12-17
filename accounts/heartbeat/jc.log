@@ -975,3 +975,5 @@
 2026-12-17T22:27:54Z jc-8 end thematiq-css-consolidation #3564 READY @8deaae7, kvk+cn Talk nav regression fixed, probe 80/80 identical
 2026-12-17T22:31:01Z jc-2 start
 2026-12-17T22:36:57Z jc-8 end ci-consolidate waiting on FLEET_DISPATCH_TOKEN workflow scope
+2026-12-17T22:41:52Z jc-7 end github-rebuild-deploy .github#1123 draft, PHP 8.4 base left
+2026-12-17T22:41:52Z jc-7 end-run: coordinator, red-pr-b (empty), github-rebuild-l10n done (.github#1122), github-rebuild-deploy draft .github#1123
