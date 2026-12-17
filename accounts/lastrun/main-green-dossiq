@@ -1,1 +1,1 @@
-2026-12-17T21:51:02Z jc-1 dossiq#10034 draft: gate-7 20->4 (.github#1118 pending), QUESTION on writerOf null-return; gate-23/46/53/124 left
+2026-12-17T22:15:24Z rc-6 dossiq#10034: only gate-7 (7 methods) left, needs .github#1118 + writerOf null-return gate fix
