@@ -3,8 +3,9 @@
 /**
  * Characterisation test of ExampleSetTimelineEntries::write().
  *
- * Pins every field of a written entry, the reuse of an entry an earlier
- * install wrote, and the error for a missing object or a failed write.
+ * Pins what the entry hands the timeline seed port (the row's data plus its
+ * source), the uuid it reports back, and the error for a missing object or a
+ * failed write. The entry's own fields are pinned in TimelineSeedsTest.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -28,12 +29,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\ExampleSet;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- test doubles named for what they stand in for.
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Notifications\Db\TimelineEntry;
-use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
-use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\TrustedObjectReadInterface;
+use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,22 +40,18 @@ use Psr\Container\ContainerInterface;
 class ExampleSetTimelineEntriesWriteTest extends TestCase {
 	private TrustedObjectReadInterface&MockObject $parties;
 
-	private TimelineEntryMapper&MockObject $mapper;
-
-	private TimelineKindService&MockObject $kinds;
+	private TimelineSeedInterface&MockObject $seeds;
 
 	private ExampleSetTimelineEntries $entries;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->parties = $this->createMock(TrustedObjectReadInterface::class);
-		$this->mapper = $this->createMock(TimelineEntryMapper::class);
-		$this->kinds = $this->createMock(TimelineKindService::class);
+		$this->seeds = $this->createMock(TimelineSeedInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
 			TrustedObjectReadInterface::class => $this->parties,
-			TimelineEntryMapper::class => $this->mapper,
-			TimelineKindService::class => $this->kinds,
+			TimelineSeedInterface::class => $this->seeds,
 		});
 		$this->entries = new ExampleSetTimelineEntries(container: $container);
 	}
@@ -85,93 +80,36 @@ class ExampleSetTimelineEntriesWriteTest extends TestCase {
 
 	public function testAMissingObjectIsAnError(): void {
 		$this->parties->method('findUnscoped')->with('obj-1')->willReturn(null);
-		$this->mapper->expects($this->never())->method('insert');
+		$this->seeds->expects($this->never())->method('seed');
 
 		$this->assertSame(['error' => 'no object "obj-1" to give the entry', 'entry' => null], $this->entries->write(self::row()));
 	}
 
-	public function testAnEntryAnEarlierInstallWroteIsReused(): void {
-		$this->parties->method('findUnscoped')->willReturn($this->object());
-		$other = new TimelineEntry();
-		$other->setUuid('other');
-		$other->setRawSource('example-set:alpha/other');
-		$earlier = new TimelineEntry();
-		$earlier->setUuid('earlier');
-		$earlier->setRawSource('example-set:alpha/status-1');
-		$this->mapper->expects($this->once())->method('findForObject')->with('obj-1', null, 500)->willReturn([$other, $earlier]);
-		$this->mapper->expects($this->never())->method('insert');
-		$this->kinds->expects($this->never())->method('validateFields');
+	public function testTheSeedPortGetsTheRowAndItsSourceAndItsUuidIsReported(): void {
+		$object = $this->object();
+		$this->parties->method('findUnscoped')->willReturn($object);
+		$row = self::row();
+		$this->seeds->expects($this->once())->method('seed')
+			->with($row->data + ['source' => 'example-set:alpha/status-1'], $object)
+			->willReturn('saved-uuid');
 
-		$this->assertSame(['error' => '', 'entry' => ['uuid' => 'earlier', 'object' => 'obj-1']], $this->entries->write(self::row()));
-	}
-
-	public function testANewEntryCarriesEveryField(): void {
-		$this->parties->method('findUnscoped')->willReturn($this->object());
-		$this->mapper->method('findForObject')->willReturn([]);
-		$this->kinds->expects($this->once())->method('validateFields')
-			->with('statuswijziging', ['to' => 'Open'])->willReturn(['to' => 'Open!']);
-		$inserted = null;
-		$this->mapper->expects($this->once())->method('insert')->willReturnCallback(
-			static function (TimelineEntry $entry) use (&$inserted): TimelineEntry {
-				$inserted = $entry;
-				$saved = new TimelineEntry();
-				$saved->setUuid('saved-uuid');
-				return $saved;
-			}
-		);
-
-		$this->assertSame(['error' => '', 'entry' => ['uuid' => 'saved-uuid', 'object' => 'obj-1']], $this->entries->write(self::row()));
-
-		$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', (string) $inserted->getUuid());
-		$this->assertSame(
-			['obj-1', '7', '9', 'statuswijziging', 'esra', 'internal', 'Status gewijzigd', ['to' => 'Open!'], false, 'example-set:alpha/status-1'],
-			[
-				$inserted->getObjectUuid(), $inserted->getRegister(), $inserted->getSchema(), $inserted->getKind(),
-				$inserted->getAuthor(), $inserted->getVisibility(), $inserted->getMessage(), $inserted->getFields(),
-				$inserted->getPinned(), $inserted->getRawSource(),
-			]
-		);
-		$this->assertSame('2026-10-04T09:12:00+02:00', $inserted->getCreated()->format('c'));
-		$this->assertEquals($inserted->getCreated(), $inserted->getUpdated());
-	}
-
-	public function testAnEntryWithoutAuthorOrFieldsIsTheSystemsWithEmptyFields(): void {
-		$this->parties->method('findUnscoped')->willReturn($this->object());
-		$this->mapper->method('findForObject')->willReturn([]);
-		$this->kinds->expects($this->once())->method('validateFields')->with('statuswijziging', [])->willReturn([]);
-		$inserted = null;
-		$this->mapper->method('insert')->willReturnCallback(
-			static function (TimelineEntry $entry) use (&$inserted): TimelineEntry {
-				$inserted = $entry;
-				return $entry;
-			}
-		);
-		$row = self::row(['visibility' => 'public']);
-		$data = $row->data;
-		unset($data['author'], $data['fields']);
-
-		$result = $this->entries->write(new ExampleSetRow('alpha', 'status-1', $data));
-
-		$this->assertSame('', $result['error']);
-		$this->assertNull($inserted->getAuthor());
-		$this->assertSame('public', $inserted->getVisibility());
+		$this->assertSame(['error' => '', 'entry' => ['uuid' => 'saved-uuid', 'object' => 'obj-1']], $this->entries->write($row));
 	}
 
 	public function testAFailedWriteIsTheError(): void {
 		$this->parties->method('findUnscoped')->willReturn($this->object());
-		$this->mapper->method('findForObject')->willReturn([]);
-		$this->kinds->method('validateFields')->willThrowException(new \InvalidArgumentException('No entry kind named x'));
-		$this->mapper->expects($this->never())->method('insert');
+		$this->seeds->method('seed')->willThrowException(new \InvalidArgumentException('No entry kind named x'));
 
 		$this->assertSame(['error' => 'No entry kind named x', 'entry' => null], $this->entries->write(self::row()));
 	}
 
 	public function testAFailedLookupIsTheError(): void {
 		$this->parties->method('findUnscoped')->willReturn($this->object());
-		$this->mapper->method('findForObject')->willThrowException(new \RuntimeException('db down'));
+		$this->seeds->method('seed')->willThrowException(new \RuntimeException('db down'));
 
 		$this->assertSame(['error' => 'db down', 'entry' => null], $this->entries->write(self::row()));
 	}
+
 	public static function refusals(): array {
 		$good = ['object' => 'o', 'kind' => 'k', 'message' => 'm', 'at' => '2026-10-04T09:12:00+02:00', 'author' => 'esra'];
 		return [
