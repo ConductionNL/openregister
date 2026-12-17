@@ -1413,6 +1413,7 @@
 2026-12-17T05:58:04Z ag-5 end main-green-integriq integriq#4879 +9c25efe gate-123 floor passes locally; CI pending
 2026-12-17T05:51:09Z ag-8 end unit-lane-u15-frontend PR 16408 merged; run over (7 lanes)
 2026-12-17T05:56:23Z ag-6 start
+2026-12-17T06:19:51Z ag-6 end build-core-a thematiq#3522 ClEditor done, READY queued
 2026-12-17T06:02:26Z ag-7 start
 2026-12-17T06:03:21Z ag-7 end coordinator 2 decisions, accounts unchanged
 2026-12-17T06:03:32Z ag-7 start
@@ -1424,7 +1425,10 @@
 2026-12-17T06:06:37Z ag-7 start
 2026-12-17T06:06:51Z ag-7 end red-pr-c fixed 0, closed 0, withdrawn 0
 2026-12-17T06:06:58Z ag-7 start
+2026-12-17T06:14:59Z ag-7 end main-green-dossiq #10029 gates 6+57
 2026-12-17T06:07:45Z ag-3 end cov-pw-decidiq 6 scenarios, 1 app fix (#3073 #3074)
 2026-12-17T06:11:37Z ag-4 end cov-pw-portaliq PR 4664 merged (3 scenarios)
 2026-12-17T06:12:14Z ag-8 start
 2026-12-17T06:12:45Z ag-8 end red-pr-b fixed 0, closed 0, withdrawn 0 (thematiq#3513 already merged)
+2026-12-17T06:16:46Z ag-7 start
+2026-12-17T06:20:48Z ag-1 start
