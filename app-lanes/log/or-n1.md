@@ -76,3 +76,4 @@
 - 2026-12-17T08:25:23Z or-n1 (pool jc-1): or-n1: VERIFIED on main (ff73c7c2), issues still open: #2426 (scalarFilter reads top-level register/schema), #2434 (getMapper resolves slugs, unknown stays unconstrained only for type hints), #2726 (_name mirror cut by mb_substr, MagicRowMetadata), #3593 (409 ambiguous-identifier by design, no uuids leaked). No code change.
 - 2026-12-17T11:50:23Z or-n1 (pool ag-5): nothing free, no code; no new rubenvdlinde issues since 08:00Z. No leases held.
 2026-12-17T16:32:04Z jc-2 nothing free, no code; open items need a live stack or are others' issues
+2026-12-17T17:51:31Z ag-5 nothing free, no code; no new issues by rubenvdlinde since 11:50Z. No leases held.
