@@ -78,5 +78,9 @@
 2026-12-17T23:34:17Z rc-2 start
 2026-12-17T23:33:55Z rc-7 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-17T23:33:55Z rc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T23:43:31Z rc-2 end main-green-integriq duplicate psalm fix dropped, branch has a concurrent worker
+2026-12-17T23:41:33Z rc-7 end red-pr-a fixed 2, closed 0, withdrawn 0 (integriq#4889 psalm, openregister#16419 phpcs; OR PHPUnit shard 4 left)
+2026-12-17T23:41:33Z rc-7 end run (lanes: main-green-pipelinq READY #5329, compdiff no proof, red-pr-b/c none, red-pr-a fixed 2)
 2026-12-17T23:40:39Z rc-3 start
 2026-12-17T23:53:34Z rc-3 end build-officeeu-set tabs/close/New-menu tokens on thematiq#3565 (draft)
+2026-12-17T23:49:25Z rc-4 start
