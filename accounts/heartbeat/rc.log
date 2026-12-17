@@ -26,3 +26,4 @@
 2026-12-17T21:55:58Z rc-5 start
 2026-12-17T22:01:32Z rc-6 start
 2026-12-17T22:08:49Z rc-4 end main-green-portaliq phpmd coupling x4 fixed on portaliq#4677, CI queued
+2026-12-17T22:34:03Z rc-4 end main-green-shillinq shillinq#4025 three phpmd splits
