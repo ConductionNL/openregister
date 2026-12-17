@@ -637,6 +637,7 @@
 2026-12-17T02:17:04Z jc-8 end main-green-launchpad launchpad#4454 READY, waiting on CI
 2026-12-17T02:17:22Z jc-8 start main-green-dossiq
 2026-12-17T02:22:55Z jc-1 start
+2026-12-17T02:46:42Z jc-1 end motion-engine thematiq#3524 verified live in 24 modes, cs fix pushed, draft
 2026-12-17T02:26:13Z jc-7 end build-zeeland-set #3523 main merged + 3 vitest reds fixed
 2026-12-17T02:28:46Z jc-7 end interfacing-fit Vue-props variant ruled out, notes pushed
 2026-12-17T02:29:31Z jc-7 end interfacing-fit destructured JS ruled out too
@@ -649,3 +650,8 @@
 2026-12-17T02:38:24Z jc-8 end build-core-c blocked (tarballs), released
 2026-12-17T02:38:42Z jc-8 start merge-c
 2026-12-17T02:42:39Z jc-8 end merge-c 0 conflicting, notes
+2026-12-17T02:57:42Z jc-1 end build-zeeland-set thematiq#3523 core-apps 8 pass, draft
+2026-12-17T02:49:55Z jc-8 dossiq#10025 updated (psalm)
+2026-12-17T02:57:40Z jc-6 start
+2026-12-17T02:58:09Z jc-6 end red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-17T02:59:03Z jc-6 idle: only 50-band coverage lanes free; their recorded blockers (php -S + sqlite too slow for playwright, no PG16 for newman read-backs) still apply in this sandbox; env-install ran ok (NC35, php 8.4)

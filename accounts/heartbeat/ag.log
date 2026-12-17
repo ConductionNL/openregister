@@ -1316,3 +1316,11 @@
 2026-12-17T02:40:44Z ag-4 start
 2026-12-17T02:41:03Z ag-4 end red-pr-b nothing held
 2026-12-17T02:41:15Z ag-4 end integriq-n1 nothing new (waiting)
+2026-12-17T02:46:59Z ag-8 end unit-lane-u10-complexity PR 16388 merged
+2026-12-17T02:47:42Z ag-5 start
+2026-12-17T02:47:41Z ag-8 end main-green-thematiq waits on main run + #3428
+2026-12-17T02:49:34Z ag-5 end env-sweep-shared-r1 waiting (no measurable stack, items 1-6 shipped)
+2026-12-17T02:49:47Z ag-5 idle (priority 10 lanes worked by other workers within the last 20 min; 50-band lanes need a stack the sandbox cannot build: PHP 8.4 and download.nextcloud.com blocked)
+2026-12-17T02:54:40Z ag-8 end unit-lane-u09-size-other PR 16389 merged
+2026-12-17T02:54:35Z ag-6 start
+2026-12-17T02:56:00Z ag-6 end main-green-integriq env blocked (no PHP 8.4/NC: proxy 403 on download.nextcloud.com, api.launchpad.net)

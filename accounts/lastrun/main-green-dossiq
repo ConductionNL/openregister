@@ -1,1 +1,1 @@
-2026-12-17T02:59:06Z jc-4 dossiq#10025: psalm Override + 3G, phpstan/phpmd/debt-ratchet verified clean locally on branch; next: Hydra gates, PHPUnit CI result
+2026-12-17T03:05:00Z jc-4 dossiq#10025 993d4c97: psalm/phpstan/phpmd/debt-ratchet verified clean locally (merged with jc-8's 5386bb96); left: Hydra gates, PHPUnit CI result
