@@ -1,1 +1,1 @@
-2026-12-17T12:28:41Z ag-1 pipelinq#5329 0342c00 attendance boolean flag removed; phpmd 49->48 on branch, rest structural
+2026-12-17T12:57:33Z ag-5 d9e54f7 gate-49 fixed; gate-66 x5 injection, 119, 23, 26 open (see log)

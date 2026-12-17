@@ -1,1 +1,1 @@
-2026-12-17T09:41:05Z ag-8 item 7 fixed in portaliq#4667 (mijn-commonground dark header axe 3/2 -> 0, other lockup portals pixel-identical); open: pin bump once a nextcloud-vue dev build after dev.141 carries #3604
+2026-12-17T12:51:41Z ag-8 pipelinq#5334 pins nextcloud-vue dev.143 (carries #3604); next: same bump in dossiq, stackiq, portaliq; items 2-6 + round 4 open

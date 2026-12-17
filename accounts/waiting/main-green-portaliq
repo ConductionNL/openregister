@@ -1,1 +1,0 @@
-2026-12-17T08:57:36Z ag-6 portaliq#4665 gate 7 fixed locally (signIn: URL build moved to helper, checker clean), pushed 9e1ed0b; still red: gate 26 visual baseline, 16/101/122/123, phpmd; phpunit not run (no vendor)
