@@ -614,6 +614,7 @@
   "lib/Kernel/Contracts/Core/TenantKeyRotationInterface.php",
   "lib/Kernel/Contracts/Core/TextSignatureRowsInterface.php",
   "lib/Kernel/Contracts/Core/TextSignatureStoreInterface.php",
+  "lib/Kernel/Contracts/Core/TmloServiceInterface.php",
   "lib/Kernel/Contracts/Core/ToolCallAuditInterface.php",
   "lib/Kernel/Contracts/Core/ToolInvocation.php",
   "lib/Kernel/Contracts/Core/TransferredRecordStatesInterface.php",
@@ -1189,7 +1190,6 @@
   "lib/Service/PersonLinkRef.php",
   "lib/Service/ProcessingRead.php",
   "lib/Service/PropertyAccessRequest.php",
-  "lib/Service/PropertyRbacHandler.php",
   "lib/Service/PropertyRbacHandlerInterface.php",
   "lib/Service/Quality/QualityAuditPass.php",
   "lib/Service/Quality/QualityListingRequest.php",
@@ -1275,7 +1275,6 @@
   "lib/Service/SystemOperationContext.php",
   "lib/Service/TableDeletionOptions.php",
   "lib/Service/TenantKeyService.php",
-  "lib/Service/TmloServiceInterface.php",
   "lib/Service/TranslationSearch.php",
   "lib/Service/TranslationStatusServiceInterface.php",
   "lib/Service/UrnServiceInterface.php",
@@ -1300,13 +1299,13 @@
  "exposed_loc": {
   "Compliance": 650,
   "Configuration": 121,
-  "Core": 18443,
+  "Core": 18059,
   "Files": 266,
   "Integrations": 1957,
   "Kernel": 14004,
   "Notifications": 880,
   "Platform": 0,
-  "Processes": 669,
+  "Processes": 678,
   "Search": 343
  },
  "kernel_files": [
@@ -2102,6 +2101,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16744,
- "total_loc": 575653,
+ "total_loc": 575857,
  "violation_degree": 0.0019
 }
