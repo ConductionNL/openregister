@@ -1410,3 +1410,4 @@
 2026-12-17T05:49:29Z ag-5 start
 2026-12-17T05:50:38Z ag-2 end cov-pw-pipelinq-3 no PR, spec drift in pipeline spec (log)
 2026-12-17T05:49:21Z ag-8 end green-quick-nextcloud-vue nextcloud-vue#3603 open
+2026-12-17T05:58:04Z ag-5 end main-green-integriq integriq#4879 +9c25efe gate-123 floor passes locally; CI pending
