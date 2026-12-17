@@ -14,4 +14,11 @@ Snapshot c14c238, openregister. Target (from the estimator-fit doc, "Unit interf
 - Unit lines above 2 / 4 / 6: 429 / 17 / 0 as lizard counts, 843 / 46 / 2 expanded; 1,206 functions change.
 - Closing the >2 gap needs roughly +34,000 unit lines above 2 parameters (12.5% minus 5.3% of the unit volume); this adds about 400. Negligible, so not the rule. Only one function in all of src passes 14 destructured keys, and it is a test spec.
 
-Still to test (lane step 2): named-argument call sites; closure/arrow parameters as their own units; match/?? interaction; the v17 / v18.1 band limits applied to the fitted profile.
+## PHP closures and arrow functions as their own units: ruled out
+- 1,847 closures / arrow functions in lib (regex pass, parameters counted at depth 1 of the parameter list, `use` variables not counted, body lines non-blank).
+- Only 6 have more than 2 parameters (widest 4, `SearchIndexCommand.php:190`), 32 lines in all; none above 4. Splitting them out as units would also take their lines out of the enclosing method, so the >2 share can only fall. Not the rule.
+
+## Named-argument call sites: not a counting rule for declared width
+- Named arguments change how a call is written, not how many parameters the declared unit takes; the interfacing profile is over declared units. Without a documented rule that counts call-site arguments this is not tested further.
+
+Still to test: the v17 / v18.1 band limits applied to the fitted profile (needs the published limit tables, not derived ones), and whether `match`/`??` heavy units shift interfacing at all (they are a complexity effect).
