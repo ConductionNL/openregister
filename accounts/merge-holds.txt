@@ -1,6 +1,4 @@
-# PRs the pool merge held at 2026-12-17T03:23:32Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-buildiq#2483 new red: Security (composer);
-humaniq#1594 new red: Security (composer);
+# PRs the pool merge held at 2026-12-17T03:45:40Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 integriq#4880 new red: Security (composer);
-larpinq#1367 new red: Security (composer);
-planninq#1668 new red: Security (composer);
+openregister#16377 new red: PHPUnit (PHP 8.3, NC stable35, mysql, shard 3 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 3 of 4) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 3 of 4);
+thematiq#3527 not mergeable (CONFLICTING)
