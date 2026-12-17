@@ -1,1 +1,1 @@
-2026-12-17T02:33:42Z .github#1069 merge (gates 25/30/57/floor read attribute routes); then batch 1 = first controller group into attributes on cloud/routes-attr-2
+2026-12-17T06:46:50Z waits on openregister#16414 (batch 1) merge; next group: credential, organisation, task, auditTrail (no precedes pairs; Settings/* subfolder controllers cannot move: Nextcloud scans lib/Controller/*Controller.php only)

@@ -1433,9 +1433,21 @@
 2026-12-17T06:16:46Z ag-7 start
 2026-12-17T06:28:42Z ag-7 end unit-lane-u10-complexity PR 16410 open, merge refused by auto mode
 2026-12-17T06:20:48Z ag-1 start
+2026-12-17T06:44:37Z ag-1 end build-core-b Deck#3520 main merged + card tab fix pushed, still draft
 2026-12-17T06:28:34Z ag-6 end cov-pw-integriq-2 stack only, no scenario landed (time)
 2026-12-17T06:29:14Z ag-7 end merge-b none conflicting
 2026-12-17T06:29:01Z ag-2 start
 2026-12-17T06:29:46Z ag-2 end main-green-launchpad waiting: PR 4454 open, remaining reds are shared baseline; no coverage stack started (run cut short)
 2026-12-17T06:29:28Z ag-7 start
 2026-12-17T06:30:37Z ag-7 end unit-lane-u03-complexity PR 16411 open
+2026-12-17T06:39:15Z ag-3 start
+2026-12-17T06:40:21Z ag-3 end main-green-larpinq larpinq#1369 guzzle bump
+2026-12-17T06:40:53Z ag-3 end main-green-filinq no cheap fix, refactoring-sized reds; run ended
+2026-12-17T06:41:53Z ag-4 start
+2026-12-17T06:42:23Z ag-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T06:42:23Z ag-4 idle (every other free lane has a fresh waiting file or lease)
+2026-12-17T06:46:50Z ag-8 end routes-attribute-routing batch 1 openregister#16414 non-draft, routes.php 2705->2673
+2026-12-17T06:47:23Z ag-8 end merge-a merged 0, none conflicting
+2026-12-17T06:47:52Z ag-8 end main-green-opencatalogi waiting on .github#1071, no app fix
+2026-12-17T06:48:41Z ag-8 end main-green-stackiq waiting on queued main run 49978094945
+2026-12-17T06:49:29Z ag-5 start
