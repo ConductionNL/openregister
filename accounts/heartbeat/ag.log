@@ -1456,3 +1456,4 @@
 2026-12-17T06:59:47Z ag-5 end build-core-b Tables#3517 9c53be6f pagination/search fixes, same-content diffs, still draft
 2026-12-17T07:03:44Z ag-7 start
 2026-12-17T07:09:36Z ag-8 start
+2026-12-17T07:35:22Z ag-8 end env-green-launchpad-frontend launchpad#4457 (non-draft, fd811a03): 6 E2E causes from main run 49966279863 fixed (stable35 search rows, Calendars group, tile-sorting wait, spend copy, discussion widget placement); local NC35: 23+42 pass, talk 11/12 render (OR sqlite JSON_CONTAINS sandbox limit). Left: kvk demo specs, perf budget
