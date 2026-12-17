@@ -1,1 +1,1 @@
-2026-12-17T16:41:15Z ag-7 shillinq#4018 c3ba412: phpmd 49 -> 41 (LongClassName x4, TooManyMethods x3); left complexity/coupling/Standards checks
+2026-12-17T16:52:03Z jc-4 shillinq#4018 24b9a2d..: phpmd 41 -> 39 (TimeIntakeService TooManyMethods, FeeScheduleService + BbvComplianceGuard ExcessiveClassComplexity); stale ~/.cache/pdepend gave false 82, clear it before measuring

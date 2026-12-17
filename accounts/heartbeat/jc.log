@@ -891,5 +891,8 @@
 2026-12-17T16:13:47Z jc-8 start
 2026-12-17T16:14:26Z jc-8 end main-green-thematiq waiting on #3553 CI
 2026-12-17T16:28:20Z jc-8 end main-green-portaliq portaliq#4671 +4 commits a5cf7bd: phpmd class complexity gone on FieldWidgetNormaliser/InboxMessageFields/AccountRecordChoices (ChoiceCardKeys, InboxRecordLink, RecordChoiceBadge), PortalShell ctor 11->10; phpmd lib 48->44, unit 8473 OK. Left: CBO, TooManyMethods, big controllers (CitizenCase/Session/PortalIntake), PortalPageController ctor 13, ListenerRegistrar NPath
+2026-12-17T16:48:25Z jc-8 end main-green-portaliq phpmd 44->31 on #4671
 2026-12-17T16:32:23Z jc-7 end main-green-openregister #16419: phpstan 36->0, psalm OOM->535 errors
 2026-12-17T16:45:30Z jc-4 start
+2026-12-17T16:52:03Z jc-4 end main-green-shillinq shillinq#4018 phpmd 41 -> 39, pushed to its branch
+2026-12-17T16:59:10Z jc-6 start
