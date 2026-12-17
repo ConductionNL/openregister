@@ -1,1 +1,1 @@
-2026-12-17T14:54:15Z ag-3 main-green-dossiq: PR #10033 merged; main's last completed run (16 Dec 19:45, 49e2bad8) is stale and its reds (psalm/phpstan/phpmd/phpunit/debt-ratchet) predate later merges; needs a fresh main run before anything is fixable
+2026-12-17T15:40:11Z ag-7 dossiq main d01ee771 PHP gates green locally (phpmd 0, psalm 0, phpstan OK, PHPUnit 23866 OK with sibling OR vendor); left Hydra Gates/debt ratchet for the next CI run

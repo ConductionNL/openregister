@@ -1,1 +1,1 @@
-2026-12-17T15:04:57Z ag-6 pipelinq#5329 (draft) 47330bf: ReportingService SLA table + arithmetic into trait ReportingSlaMath (phpmd TooManyMethods 27->23); 153 reporting tests OK; ~41 phpmd left
+2026-12-17T15:39:58Z jc-2 pipelinq#5329 (still DRAFT) 7c4ccbd: ComplianceService split into traits ComplianceTemplates + ComplianceWithdrawal (46 methods -> ~31 own; php -l and reflection check only: composer cannot install in this sandbox (auth), so phpmd/phpunit NOT run). Next: verify phpmd count + ComplianceService unit tests, GiftCardService 35, MailTransportService 26.
