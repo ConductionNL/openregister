@@ -1669,9 +1669,7 @@
 2026-12-17T12:51:41Z ag-8 end env-sweep-shared-r1 READY pipelinq#5334; run ends (~45 min of work: 4 thematiq PRs, 3 merge lanes, 1 pin bump)
 2026-12-17T12:56:25Z ag-7 end build-core-b thematiq#3519 Settings READY; Mail #3541 next
 2026-12-17T12:57:08Z ag-6 start
-<<<<<<< HEAD
 2026-12-17T13:44:05Z ag-6 end build-core-b thematiq#3541 draft pushed 609e5c44; check:strict phpunit unfinished
-=======
 2026-12-17T13:03:47Z ag-7 start
 2026-12-17T13:04:31Z ag-7 end coordinator HEALTH + no new questions
 2026-12-17T13:05:35Z ag-7 end merge-b nothing conflicting
@@ -1699,4 +1697,4 @@
 2026-12-17T13:43:04Z ag-7 end checker-standards @09b5403
 2026-12-17T13:43:04Z ag-7 end run: coordinator HEALTH, merge-a/b/c x2, main-green decidiq#3072 + stackiq#2815 + integriq/larpinq/buildiq waiting, red-pr-a hermiq#2449, build-portaliq#4668 yearly term, env-sweep item-2 analysis, checker-standards @09b5403
 2026-12-17T13:43:58Z ag-8 end main-green-pipelinq #5329 draft 50bb2ac gates 16->4 local, phpmd 48->42
->>>>>>> 8d0e9e342ac0b04bfe093edd1cc1e6626347b388
+2026-12-17T13:44:11Z ag-8 start main-green-portaliq
