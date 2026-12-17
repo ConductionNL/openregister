@@ -1,1 +1,1 @@
-2026-12-16T10:46:33Z jc-1 cov-pw-integriq-3: integriq e0317fb flow-save-validation (1 scenario, red under mutation) on feature/test-coverage; flow-orchestration Discard/untouched scenarios are spec drift (issues/integriq-consumer-findings-jc2.md)
+2026-12-17T10:57:35Z ag-3 integriq 63ec718: +2 scenarios (connection-monitor.spec.ts, sources-list.spec.ts), mutants red; rest of integriq uncovered is backend or retired pages (see log)
