@@ -14,3 +14,4 @@
 - Gate 57: MandaatEscalatieService::createEscalatie is superseded by CaseMandates::escalate (escalateCreate route uses it); removing it means the interface method, openTarget/saveCreated and 7 tests in MandaatEscalatieServiceTest/CoverageTest. Not done this run.
 - Gate 49: DecisionAdviceController::override is a name false positive (calls advice->find, which throws only the caught DecisionAdviceRefusal).
 - Gate 106: slug supplierQualification (register.d/99-supplier-qualification.json) belongs to shillinq; needs a rename + migration decision.
+- 2026-12-17T05:50:59Z jc-8 (pool): gate 57 left: createEscalatie is the fixture of 7 tests (approve/reject/reroute seed rows through it); deleting it needs those tests to seed MandaatEscalatie rows directly, and a decision whether approve/reject of legacy rows stays
