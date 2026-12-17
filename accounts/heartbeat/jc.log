@@ -609,3 +609,4 @@
 2026-12-17T01:26:25Z jc-7 end env-core-apps-conformance #3512 verified, waiting on merge
 2026-12-17T01:27:24Z jc-7 end build-keepiq nothing buildable
 2026-12-17T01:28:19Z jc-7 end ovf-n1 archive sweep, nothing new
+2026-12-17T01:29:08Z jc-7 re-read demo-nc35 + ci-consolidate (both still waiting)
