@@ -885,3 +885,4 @@
 2026-12-17T15:55:35Z jc-5 start
 2026-12-17T15:56:44Z jc-4 start (2nd lane)
 2026-12-17T15:57:12Z jc-4 end main-green-decidiq read-only, nothing pushed
+2026-12-17T15:57:49Z jc-4 end cov-newman-4 no stack built (depth work on already-100% routes, ~15 min left of the run); remaining free lanes are stack-bound cov-pw/newman or refactor-sized phpmd/gate-123
