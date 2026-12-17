@@ -1,1 +1,1 @@
-2026-12-17T21:42:15Z rc-8 analysis only (no push): SegmentService CBO 17 needs -4; dependency map in the lane log
+2026-12-17T21:51:52Z rc-1 no code change: SegmentService coupling 17->13 needs the estimate cache AND the app-config slug reads out of the class (ctor: ICacheFactory and IAppConfig both go; 13 test sites in 9 files pass mocks for them); extracting only the cache is -1. Plan for next run: SegmentEstimateCache(ICacheFactory, IAppConfig, LoggerInterface) with read/write/ttl, SegmentSettings for the slugs, update tests in one commit, then Hydra Gates items
