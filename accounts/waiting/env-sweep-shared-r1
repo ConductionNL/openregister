@@ -1,1 +1,1 @@
-2026-12-17T16:09:30Z stack at NC35 build recipe works: cp -a /opt/nextcloud-35, OR+app composer/npm ci/build ~6 min each; dismiss wizard via occ config:app:set <app> setup_dismissed_version 99 plus closing the walkthrough; seed rows needed for round 4
+2026-12-17T19:45:26Z jc-4 code check only (nextcloud-vue 2d385928): sticky th z-index 3 in index-page.css, actions-bar/index toolbars already flex-wrap; item 5 + round 4 need a seeded stackiq stack with 3 environment rows to measure; ask next laptop sweep

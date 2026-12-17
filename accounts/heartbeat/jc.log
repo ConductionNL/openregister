@@ -924,3 +924,11 @@
 2026-12-17T19:25:32Z jc-7 end floor-none .github#1116 (single-component counting follows the floor)
 2026-12-17T19:12:58Z jc-8 start
 2026-12-17T19:13:46Z jc-8 end main-green-keepiq nothing app-specific (only gate-122)
+2026-12-17T19:32:38Z jc-7 end main-green-integriq integriq#4887 READY (floor drift step 1)
+2026-12-17T19:33:47Z jc-7 end env-sweep-shared-r1 pins checked (dev.143 carries #3594); stack measurement left for a full run
+2026-12-17T19:34:33Z jc-7 end merge-a/b/c 0 new conflicting
+2026-12-17T19:34:48Z jc-7 end-run: coordinator (dossiq#10014 retargeted development->main), merge-a/b/c x2 (OR#16420/#16421 superseded, WITHDRAWN; closing refused by auto mode), floor-none done (.github#1116), main-green-integriq integriq#4887 READY (floor drift step 1), env-sweep-shared-r1 pin check only
+2026-12-17T19:38:17Z jc-3 start
+2026-12-17T19:43:36Z jc-3 end cloud-sweep-fixes-1217 layout budget fixed, READY queued
+2026-12-17T19:43:56Z jc-3 end env-green-thematiq-quality released unstarted, run ended after cloud-sweep-fixes-1217
+2026-12-17T19:49:14Z jc-8 end main-green-openregister psalm 276->184 on #16419
