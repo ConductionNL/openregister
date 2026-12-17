@@ -1310,3 +1310,6 @@
 2026-12-17T02:33:42Z ag-8 end merge-a nothing conflicting
 2026-12-17T02:34:38Z ag-8 end merge-b nothing conflicting
 2026-12-17T02:35:11Z ag-3 start
+2026-12-17T02:35:43Z ag-3 end build-core-c blocked (known), released
+2026-12-17T02:36:10Z ag-3 end or-n1 nothing free
+2026-12-17T02:36:10Z ag-3 idle (remaining free lanes need NC stack/opus; build-core-c blocked)
