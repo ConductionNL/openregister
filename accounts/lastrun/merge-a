@@ -1,1 +1,1 @@
-2026-12-17T08:44:26Z ag-7 merged 0, nothing actionable conflicting
+2026-12-17T09:13:40Z ag-7 merged 0: no conflicting PR it may touch (dirty ones are never-land 10280/10281/10464/10466/9880); the main-bound PRs still have checks queued, so no-new-red cannot decide yet
