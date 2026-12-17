@@ -30,3 +30,5 @@
 2026-12-17T23:29:16Z jc-7 end main-green-opencatalogi waits on next main push run (.github#1071 merged)
 2026-12-17T23:37:42Z jc-7 end main-green-dossiq dossiq#10034 phpmd fixed, gate-122 14->5
 2026-12-17T23:39:22Z jc-7 end main-green-keepiq waits on next main push run (also wrote larpinq's waiting file, same cause)
+2026-12-17T23:43:05Z jc-7 end main-green-shillinq shillinq#4026 Cbcr split (TooManyMethods 14->13)
+2026-12-17T23:43:05Z jc-7 end-run: coordinator (HEALTH tables-proto-base), tables-proto-base FINISHED (proto/base f8116c63 ready), opencatalogi/keepiq/larpinq wait on post-#1071 main runs, dossiq#10034 gate-122 14->5 + phpmd, shillinq#4026 Cbcr split

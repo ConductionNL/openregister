@@ -1,1 +1,1 @@
-2026-12-17T23:33:45Z rc-6 shillinq#4026 RemainingVatChecks TooManyMethods 49 -> under 35 (VatReturn filing checks + ReadsVatFields trait); next: other Checks classes (VatChecks, VatBbvLedgerTailChecks, LedgerIntegrityChecks, SustainabilityChecks, IfrsUsGaapChecks...), CBO controllers, Cbcr/Pipelinq/ThreeWay/PortalPayment
+2026-12-17T23:43:05Z jc-7 shillinq#4026 216e6be4 CbcrFiguresService TooManyMethods 42->32; phpmd TooManyMethods 14->13
