@@ -27,3 +27,4 @@
 2026-12-17T23:05:51Z jc-7 start
 2026-12-17T23:06:57Z jc-7 end coordinator no new items, HEALTH tables-proto-base starved
 2026-12-17T23:26:58Z jc-7 end tables-proto-base proto/base f8116c63 STATUS ready (unit 1858 OK, psalm 0)
+2026-12-17T23:29:16Z jc-7 end main-green-opencatalogi waits on next main push run (.github#1071 merged)
