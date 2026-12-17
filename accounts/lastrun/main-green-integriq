@@ -1,1 +1,1 @@
-2026-12-17T02:32:27Z jc-2 integriq#4879 +2 commits: gate 119 count back to baseline (js rename), gate 122 flagged units cut to <=2 params; not run locally (no composer vendor), CI to confirm; left: sig-floor component_independence, phpmd rest
+2026-12-17T02:49:30Z jc-3 (sonnet) integriq#4879 +2 commits: phpmd dispatchRequest and processWriteFileRule cleared; ~55 phpmd findings left (static access, coupling), CI to confirm
