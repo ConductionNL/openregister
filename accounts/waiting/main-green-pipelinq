@@ -1,1 +1,1 @@
-2026-12-17T04:15:11Z ag-7 pipelinq#5332 MERGED (PHPUnit risky 2->0, 11636 passed). Left: draft #5329 phpmd, #5331 guzzle, gates
+2026-12-17T06:22:28Z main Code Quality on 5c48aee9 (queued) to see which reds remain after #5328/#5331/#5332; pipelinq#5329 draft structural phpmd
