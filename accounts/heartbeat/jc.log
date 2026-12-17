@@ -791,3 +791,4 @@
 2026-12-17T09:13:28Z jc-7 end merge-c fixed humaniq#1596 coverage red
 2026-12-17T09:14:40Z jc-7 end merge-a merged 0, checks running
 2026-12-17T09:15:19Z jc-7 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T09:24:53Z jc-4 end cov-newman-4 shillinq#4016: 2 real widget fixes + 3 collections (45 widget, 46 3wm exceptions, 47 3wm audit)
