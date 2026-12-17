@@ -1,1 +1,1 @@
-2026-12-17T00:24:04Z jc-1 main-green-openregister: no code change; ENV-INSTALL failed again (apt errors, no /opt/nextcloud-35), so no stack; 6 non-draft fix PRs already open (#16366 #16373 #16376 #16377 #16379 #16382), main run 49915593937 still queued
+2026-12-17T04:34:22Z jc-8 fixed #16373's modularity red (contracts to Kernel/Contracts/Core, 3 ObjectSource files stay Core), pushed bea0fd83

@@ -1,1 +1,1 @@
-2026-12-16T22:48:23Z jc-2 #4007 psalm 599->0 (stubs + 4 code fixes); gates 23/26/66/119/7/102 open
+2026-12-17T03:47:55Z ag-5 checked: Security (composer) already fixed on main (guzzle 7.19.1, audit clean); remaining red is phpmd/phpstan/psalm/PHPUnit/gates, needs PHP 8.4 stack (env here is 8.3), nothing pushed

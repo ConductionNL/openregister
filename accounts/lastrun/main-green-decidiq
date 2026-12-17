@@ -1,1 +1,1 @@
-2026-12-16T23:37:20Z ag-3 no fix without PHP 8.4 stack (ENV-INSTALL blocked: download.nextcloud.com 403); phpmd 702 findings need decision
+2026-12-17T02:21:06Z ag-8 decidiq#3072 d6befce PHPUnit risky 36->0; psalm left (no PHP 8.4)

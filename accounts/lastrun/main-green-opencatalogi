@@ -1,1 +1,1 @@
-2026-12-17T00:48:10Z ag-5 main main is red only on gate-122 sig-maintainability (19 units over the ratchet); needs a refactoring pass with the gate runner, no code this run
+2026-12-17T06:47:52Z ag-8 run 49970113003 still only gate-122/floor red from the shared delta base (.github#1071 open); no app fix

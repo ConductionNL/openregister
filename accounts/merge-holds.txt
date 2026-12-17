@@ -2,3 +2,5 @@
 decidiq#3036 new red: CodeQL lint-check;
 openregister#16382 new red: Object create p95 under 500 ms (live NC, not yet blocking) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 3 of 4);
 thematiq#3512 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-17T07:01:13Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+learniq#3477 new red: Frontend Check (format) Vue Quality (eslint) lint-check;

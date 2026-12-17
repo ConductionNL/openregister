@@ -1,1 +1,2 @@
-2026-12-17T00:08:49Z launchpad#4446 882dec23 checks queued and main code-quality run 49934550413 (185553d3) pending
+2026-12-17T07:01:22Z launchpad main Code Quality dispatch after #4454 (Newman/E2E measure)
+2026-12-17T06:29:46Z launchpad#4454 still open; its Hydra Gates red (gates 4,16,22,53,122,123) is the shared set in ci-baseline COMMON, main run 49975862809 queued, nothing launchpad-specific to fix

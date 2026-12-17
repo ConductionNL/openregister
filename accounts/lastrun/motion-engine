@@ -1,1 +1,1 @@
-2026-12-17T00:21:51Z ag-1 motion-engine thematiq#3524: merged main into the branch, vitest 316 files/3715 tests green, eslint clean; still draft: NC35 login verification + composer check:strict need an NC tree (php 8.3, NC download hosts blocked here)
+2026-12-17T04:37:36Z jc-3 thematiq#3524 READY queued, CI running; nothing left to build

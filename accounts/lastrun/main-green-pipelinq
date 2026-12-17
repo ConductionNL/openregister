@@ -1,1 +1,1 @@
-2026-12-17T00:16:52Z ag-7 analysed #5328 risky tests (trait not used by covered classes); needs a pcov run, waiting
+2026-12-17T06:21:15Z jc-7 pipelinq#5329 phpmd 89->58 (draft, structural rest); main run on 5c48aee9 queued

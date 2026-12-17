@@ -1,1 +1,1 @@
-2026-12-16T23:42:34Z ag-4 pushed @copyright on 5 files to #4651 branch; remaining gate reds listed in waiting file
+2026-12-17T04:45:19Z jc-8 #4651 passes no-new-red, left untouched; main reds triaged (phpmd 74 structural, gates 7/26/40/101/122)

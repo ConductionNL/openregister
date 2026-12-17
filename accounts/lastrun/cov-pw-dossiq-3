@@ -1,1 +1,1 @@
-2026-12-16T05:08:13Z ag-4 stack built (NC34+OR+dossiq), existing dossiq e2e spec too slow on php -S sqlite to verify any new test; no PR; notes in accounts/waiting/cov-pw-dossiq-3
+2026-12-17T05:03:25Z ag-4 dossiq#10028 merged into feature/test-coverage (CM-07d tagged on an existing test, mutation red/green proven, gate 19 covered 1290->1291); stack recipe tools/cov-pw-dossiq-stack.md; next: cm-03a/b/c delete, cm-09a-c, cm-10a-d, cm-13a

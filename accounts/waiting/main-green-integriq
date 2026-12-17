@@ -1,1 +1,1 @@
-2026-12-17T00:27:15Z integriq#4879 @3549db4 (gate-10 + phpmd 68->58) CI queued; waits on CI + merge; gate-119 awaits .github#1070
+2026-12-17T06:22:28Z integriq#4879 CI (re-queued by 3283368) and main Code Quality; then the 8 structural phpmd + gate 122/123

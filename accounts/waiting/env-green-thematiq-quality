@@ -1,1 +1,1 @@
-2026-12-16T23:25:08Z main Code Quality run 49918459206 on thematiq 752753d9 (queued); gate-123 floor red needs a refactor decision
+2026-12-17T05:38:38Z a completed thematiq main code-quality run (every main run since 16 Dec 03:11Z was cancelled by merges); format/eslint/stylelint already green locally on 8d349c9f

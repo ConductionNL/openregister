@@ -1,1 +1,1 @@
-2026-12-17T00:27:15Z ag-8 integriq#4879 +8 commits: phpmd 68->58 (Scim flags/static, listener statics, 3 NPath/length splits), 2745 tests OK; left: Flow static helpers ~40
+2026-12-17T06:15:29Z jc-7 integriq#4879 phpmd 58->8 pushed (3283368); CI queued

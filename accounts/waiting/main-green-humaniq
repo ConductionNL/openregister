@@ -1,1 +1,1 @@
-2026-12-16T20:48:02Z humaniq#1587 open, non-draft; its PHPUnit/E2E/Newman reds are Docker Hub 429 on postgres:16 pull (infra), main run 49877977347 still queued
+2026-12-17T04:35:58Z main code-quality runs queued/in progress; nothing to fix until one completes

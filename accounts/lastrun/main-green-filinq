@@ -1,1 +1,1 @@
-2026-12-16T22:56:29Z ag-5 no new fix: main run 49893587661 PHPUnit and REUSE reds are Docker pull/Docker Hub auth failures (infra), rest is known (phpmd design call, gate-106 parked, #2911)
+2026-12-17T06:40:53Z ag-3 no cheap fix: main 49970111396 red on gate-106 (2 schema slugs claim another app's word, naming decision), gate-122/123 and phpmd (class complexity/coupling), all refactoring-sized

@@ -1,1 +1,1 @@
-2026-12-16T21:29:28Z stackiq#2800 (gate-101) merge + coordinator decision on gate-106 'environment' slug; rest refactor-sized
+2026-12-17T06:48:41Z waits on main code-quality run 49978094945 (after #2810, queued since 04:44Z); then phpmd 36 design findings are the app work left; gate-106 (#2809), gates 122/123 (.github#1071) shared

@@ -1,1 +1,1 @@
-2026-12-16T03:54:16Z cc-7 PR 16334 merged to feature/refactoring: 12 units in AnnotationNotificationDispatcher + VectorizationService within 15 lines
+2026-12-17T05:33:20Z ag-8 PR 16401 merged to feature/refactoring: MiddlewareWiring 2 + ListenerRegistrar 3 registration methods split in order (lizard >15 lines 88 -> 32); next by fitted size: MagicMapper updateObjectIn/searchAcrossMultipleTablesWithUnion/restoreObject (98/71/69), migrations' changeSchema

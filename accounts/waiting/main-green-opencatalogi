@@ -1,1 +1,1 @@
-2026-12-16T22:19:10Z opencatalogi#3781 merge + next main run; gate-122/maintainability floor (19 units from the feature/test-coverage merge) still red after it
+2026-12-17T06:47:52Z waits on .github#1071 (gates take the push's before-sha as delta base; open) and main run 49992193947 (queued); last completed run 49970113003 red only on gate-122 + maintainability floor from the stale development delta base, no app fix

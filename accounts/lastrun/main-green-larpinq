@@ -1,1 +1,1 @@
-2026-12-16T23:44:51Z jc-4 larpinq main run 49912615938: only red is gate-122 (31 units over ratchet, refactor-sized) + Quality Report; #1366 merged; no PR
+2026-12-17T06:40:21Z ag-3 larpinq#1369 guzzle 7.19.1 lock bump (clears composer audit + gate-4); remaining red gate-122 + floor refactoring-sized
