@@ -22784,3 +22784,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T05:17:05Z coordinator (pool merge) MERGED buildiq#2483@4745e1a5 
 - 2026-12-17T05:17:07Z coordinator DECIDED (Ruben, 17 Dec): investigate before lowering anything: lane floor-investigation finds out whether the maintainability floor failures come from .github#1075's new counting or from real decline.
 - 2026-12-17T05:20:18Z or-unit-U05 frontend (pool ag-8): PR 16396 merged into feature/refactoring, files EditSchemaProperty.vue MdmConflictResolutionModal.vue, unit lines >15: 555 -> 424, >30: 321 -> 207
+- 2026-12-17T05:20:47Z or-unit-U05 frontend (pool jc-8): PR 16397 merged to feature/refactoring, files propertyValues.js confirmDialogState.js registerModel.js, js interfacing 0.40% -> 0.29%
