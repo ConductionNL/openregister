@@ -1714,3 +1714,4 @@
 2026-12-17T14:11:54Z ag-7 end ci-report-rest-mirror .github#1104
 2026-12-17T14:15:58Z ag-7 end ci-report-rest-ncvue nextcloud-vue#3608
 2026-12-17T14:17:13Z ag-7 end red-pr-b fixed 0, closed 0, withdrawn 0; red-pr-c same (merge-holds lists only openregister#16366 #16373, PHPUnit shard 2 cap, waits .github#1093)
+2026-12-17T14:21:37Z ag-1 start
