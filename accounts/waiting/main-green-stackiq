@@ -1,1 +1,1 @@
-2026-12-17T06:48:41Z waits on main code-quality run 49978094945 (after #2810, queued since 04:44Z); then phpmd 36 design findings are the app work left; gate-106 (#2809), gates 122/123 (.github#1071) shared
+2026-12-17T10:51:50Z phpmd 36 findings: needs refactor lane, see lastrun

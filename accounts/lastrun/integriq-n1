@@ -1,1 +1,1 @@
-2026-12-17T09:34:25Z ag-1 integriq-n1: re-checked, #2434/#2853 fixed on main, rest blocked (nextcloud-vue 4.1, p-bo, shared .github workflow, live checks, L items); nothing buildable
+2026-12-17T10:51:26Z jc-4 re-read INTEGRIQ-FIXES batches; batches 1-5 all wait on or-mod port/* branches (not mergeable from here); nothing buildable
