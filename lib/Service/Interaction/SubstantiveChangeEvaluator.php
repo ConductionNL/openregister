@@ -76,7 +76,7 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 	 * A bulk write touches one schema hundreds of times; re-reading the schema
 	 * row per object would turn one save into an N+1 on the write path.
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * @var array<int|string, array<array-key, mixed>>
 	 */
 	private array $annotationMemo = [];
 

@@ -44,14 +44,14 @@ final class SaveLookups {
 	/**
 	 * Schemas found, by id.
 	 *
-	 * @var array<string, Schema>
+	 * @var array<int|string, Schema>
 	 */
 	private array $schemaCache = [];
 
 	/**
 	 * Registers found, by id.
 	 *
-	 * @var array<string, Register>
+	 * @var array<int|string, Register>
 	 */
 	private array $registerCache = [];
 

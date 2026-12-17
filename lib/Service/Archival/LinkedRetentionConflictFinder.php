@@ -65,7 +65,7 @@ class LinkedRetentionConflictFinder {
 	/**
 	 * Archive configurations by schema id, read once per call.
 	 *
-	 * @var array<string, array<string, mixed>>
+	 * @var array<int|string, array<array-key, mixed>>
 	 */
 	private array $archives = [];
 

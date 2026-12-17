@@ -124,7 +124,7 @@ class ImportService implements ObjectImporterInterface {
 	/**
 	 * Cache for schema properties during import operations
 	 *
-	 * @var array<string, array>
+	 * @var array<int|string, array>
 	 */
 	private array $schemaPropertiesCache = [];
 

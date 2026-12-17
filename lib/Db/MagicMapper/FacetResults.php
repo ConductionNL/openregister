@@ -31,14 +31,14 @@ final class FacetResults {
 	/**
 	 * The facets computed so far, keyed by field ('@self' holds the metadata facets).
 	 *
-	 * @var array<string, mixed>
+	 * @var array<int|string, mixed>
 	 */
 	public array $facets = [];
 
 	/**
 	 * The time each facet took in milliseconds, keyed by field ('@self.<field>' for metadata).
 	 *
-	 * @var array<string, float>
+	 * @var array<int|string, float>
 	 */
 	public array $times = [];
 
