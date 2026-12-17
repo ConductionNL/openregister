@@ -1368,3 +1368,5 @@
 2026-12-17T04:49:06Z ag-5 end cov-lane-none ENV-INSTALL: PHP stays 8.3.6 (apt/launchpad + download.nextcloud.com blocked 403), so no 8.4 stack; no coverage lane run; 10-band lanes exhausted, main-green-thematiq runs queued
 2026-12-17T04:52:28Z ag-4 end build-core-c sandbox recipe + first diffs recorded, waiting on design call
 2026-12-17T04:54:08Z ag-6 start
+2026-12-17T04:55:04Z ag-6 end live-n1 only stack-build items remain; env has PHP 8.3 only (launchpad/download.nextcloud.com blocked)
+2026-12-17T04:55:04Z ag-6 idle (no lane free without PHP 8.4 stack)
