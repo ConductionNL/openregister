@@ -1,1 +1,1 @@
-2026-12-16T22:56:02Z ag-5 no new fix: only red is gate-122 (19 units over the ratchet), noted in ci-baseline/planninq.md; planninq#1666 main merged
+2026-12-17T01:35:46Z jc-7 planninq#1669 READY: 18 of 19 gate-122 units fixed (JS + PHP helpers), tests green
