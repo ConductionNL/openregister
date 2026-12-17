@@ -72,3 +72,4 @@
 2026-12-17T22:24:34Z jc-1 end main-green-portaliq only phpmd red on main, fixed by #4677 awaiting merge
 2026-12-17T22:24:59Z jc-1 idle: prio 0-5 lanes leased or waiting <2h, main-green dossiq/integriq/shillinq/learniq/pipelinq have active workers/PRs, red-pr-c not due until 22:29Z (versioniq#1143 psalm held), rest of 10+ waiting
 2026-12-17T23:24:04Z jc-1 start
+2026-12-17T23:39:53Z jc-1 end build-officeeu-set partial: Files tokens pushed to thematiq#3565
