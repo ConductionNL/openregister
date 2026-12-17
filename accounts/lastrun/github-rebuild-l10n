@@ -1,1 +1,1 @@
-2026-12-17T21:46:38Z rc-8 branch feature/gate-l10n-source-coverage (no PR yet): #782 rebuilt on main, conflict with gates 119-125 resolved, bash -n OK, gate-117 acceptance OK; next: diff scoping, Package invariants, then PR
+2026-12-17T22:40:33Z jc-7 .github#1122 opened non-draft (gate 117 diff-scoped, Package invariants fixed)

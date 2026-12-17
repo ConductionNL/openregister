@@ -58,3 +58,7 @@
 2026-12-17T19:56:20Z jc-5 end cloud-sweep-fixes-1217 verified done; other free lanes large (main-green, cov), thematiq main CI still running
 2026-12-17T21:55:14Z jc-5 start
 2026-12-17T22:22:28Z jc-5 end main-green-integriq 8 unit splits on integriq#4889; floor still below on duplication/unit_size/module_coupling
+2026-12-17T22:54:55Z jc-5 start
+2026-12-17T22:56:02Z jc-5 end main-green-larpinq unchanged, only excluded gate-122 red
+2026-12-17T22:58:08Z jc-5 end red-pr-a fixed 0 closed 0 withdrawn 0 (no holds)
+2026-12-17T23:06:10Z jc-5 end cov-pw-pipelinq-3 stack built, no PR (spec drift in lead-management 9,10,50,51), see log
