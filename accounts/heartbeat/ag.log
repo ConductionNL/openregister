@@ -1768,3 +1768,4 @@
 2026-12-17T15:50:35Z ag-5 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos)
 2026-12-17T15:54:23Z ag-2 end main-green-decidiq analysis only, nothing pushed
 2026-12-17T15:52:29Z ag-3 end main-green-pipelinq GiftCardService 35->26 on #5329 draft (untested, no vendor)
+2026-12-17T15:55:42Z ag-2 end run: keepiq#2306 (handover coverage tests), integriq-n1 waiting, decidiq phpmd analysis
