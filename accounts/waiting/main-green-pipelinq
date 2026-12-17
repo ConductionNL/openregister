@@ -1,1 +1,2 @@
+2026-12-17T00:33:46Z pipelinq#5328 MERGED (risky 23->2). PHPUnit on main still red on 2 risky tests (TaskAssignedListenerTest, BackfillLeadCloseDatesTest) attributed to trait Service\Support\CastingSerialisedToArray despite @uses; needs investigation under the CI (NC) bootstrap
 2026-12-17T00:16:52Z pipelinq#5328 PHPUnit risky x2 (CastingSerialisedToArray attribution, needs pcov under NC bootstrap); phpmd/gates main's
