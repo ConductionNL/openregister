@@ -1,1 +1,1 @@
-2026-12-17T10:37:14Z waiting on .github#1071 merge (stale delta base makes gate-122/floor red on main pushes)
+2026-12-17T13:06:45Z .github#1071 (main run 50008722233 at fdc06745 still red only on Hydra gate-122 + floor from the empty push delta base; no newer main run)

@@ -1,1 +1,1 @@
-2026-12-17T11:56:16Z jc-3 portaliq#4670 fixes gate-101 (portalPageGrid had 0 demo objects, three added; checker, register check and 64 unit tests pass). Other gates left: 7,16,26,40,115,maintainability, phpmd
+2026-12-17T13:01:42Z jc-4 portaliq#4671 (non-draft): gate-123 floor restored (javascript unit_interfacing >2 16.2% -> 15.38%, 11 private helpers take one options object, specs green); local gate run: only gate-26 (RecordConversationsView visual baseline, needs stack) still red

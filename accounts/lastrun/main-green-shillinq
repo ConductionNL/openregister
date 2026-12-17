@@ -1,1 +1,1 @@
-2026-12-17T12:44:43Z ag-3 shillinq#4017 fixes check:schema-l10n red on main (bookingId title+description keys); phpmd and gates 66/122/123 left
+2026-12-17T13:18:12Z jc-4 shillinq#4018 (non-draft): gate-23 fixed by renaming ApprovalChainActivityListener to ApprovalDecisionActivityListener; local run left red: gate-66 x28, gate-119 (12 vs baseline 9), gate-26; phpunit not run (composer timed out)

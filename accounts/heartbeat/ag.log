@@ -1665,7 +1665,38 @@
 2026-12-17T12:46:28Z ag-8 end merge-c VERIFIED thematiq#3539
 2026-12-17T12:49:57Z ag-5 start
 2026-12-17T12:50:24Z ag-5 end red-pr-c no holds for REPOS
+2026-12-17T12:57:33Z ag-5 end main-green-pipelinq gate-49 fixed, gate-66 x5 open
 2026-12-17T12:51:41Z ag-8 end env-sweep-shared-r1 READY pipelinq#5334; run ends (~45 min of work: 4 thematiq PRs, 3 merge lanes, 1 pin bump)
 2026-12-17T12:56:25Z ag-7 end build-core-b thematiq#3519 Settings READY; Mail #3541 next
 2026-12-17T12:57:08Z ag-6 start
+<<<<<<< HEAD
 2026-12-17T13:44:05Z ag-6 end build-core-b thematiq#3541 draft pushed 609e5c44; check:strict phpunit unfinished
+=======
+2026-12-17T13:03:47Z ag-7 start
+2026-12-17T13:04:31Z ag-7 end coordinator HEALTH + no new questions
+2026-12-17T13:05:35Z ag-7 end merge-b nothing conflicting
+2026-12-17T13:06:17Z ag-7 end merge-a nothing conflicting; HEXWAVE-FADE waiting file
+2026-12-17T13:06:45Z ag-7 end main-green-larpinq waits on .github#1071
+2026-12-17T13:09:38Z ag-7 end main-green-decidiq #3072 +2 complexity fixes
+2026-12-17T13:11:24Z ag-8 start
+2026-12-17T13:12:01Z ag-7 end main-green-integriq waits on #4885 CI
+2026-12-17T13:21:57Z ag-1 start
+2026-12-17T13:38:20Z ag-1 end main-green-hermiq hermiq#2449 phpmd 47->45 (RunTraceCollector split)
+2026-12-17T13:23:22Z ag-7 end main-green-stackiq #2815 coverage floor
+2026-12-17T13:24:48Z ag-7 end env-sweep-shared-r1 item-2 analysis
+2026-12-17T13:28:04Z ag-2 start
+2026-12-17T13:31:11Z ag-7 end build-portaliq #4668 yearly term
+2026-12-17T13:31:49Z ag-7 end main-green-buildiq waits on .github#1100
+2026-12-17T13:32:32Z ag-7 end merge-a/merge-b nothing conflicting
+2026-12-17T13:33:54Z ag-7 end red-pr-a fixed 1, closed 0, withdrawn 0
+2026-12-17T13:36:16Z ag-3 start
+2026-12-17T13:38:31Z ag-3 end env-sweep-shared-r1 static analysis only, needs stack
+2026-12-17T13:38:46Z ag-3 idle: remaining free lanes need a live stack (env-sweep-shared-r1 waiting file written), or are blocked on shared gate .github#1071 (main-green-versioniq) / stack-only gate-26 (main-green-portaliq)
+2026-12-17T13:38:39Z ag-7 end checker-standards @e0ddf36 part 2 + part of 1
+2026-12-17T13:40:35Z ag-7 end checker-standards @91137d1
+2026-12-17T13:41:50Z ag-7 end checker-standards @8a20f72
+2026-12-17T13:43:21Z ag-4 start
+2026-12-17T13:43:04Z ag-7 end checker-standards @09b5403
+2026-12-17T13:43:04Z ag-7 end run: coordinator HEALTH, merge-a/b/c x2, main-green decidiq#3072 + stackiq#2815 + integriq/larpinq/buildiq waiting, red-pr-a hermiq#2449, build-portaliq#4668 yearly term, env-sweep item-2 analysis, checker-standards @09b5403
+2026-12-17T13:43:58Z ag-8 end main-green-pipelinq #5329 draft 50bb2ac gates 16->4 local, phpmd 48->42
+>>>>>>> 8d0e9e342ac0b04bfe093edd1cc1e6626347b388

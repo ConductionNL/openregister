@@ -1,1 +1,1 @@
-2026-12-17T12:49:24Z jc-4 pipelinq#5329 (11650cec, 7415a472): gate-51 fixed (50 property titles/descriptions, helper rc 0), gate-46 @spec 89->0 (tags retargeted, stub tags dropped); left on Hydra Gates: gate-66 x6, 119, 53, 16/23/26/101/122/123, gate-50 re-check; phpmd structural
+2026-12-17T13:43:58Z ag-8 pipelinq#5329 draft 50bb2ac: gates 16->4 locally (101, 66 x5, 16 cleared), phpmd 48->42; left gate-23/26/119 + gate-53 (gate bug)
