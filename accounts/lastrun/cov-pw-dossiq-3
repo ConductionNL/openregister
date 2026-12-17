@@ -1,1 +1,1 @@
-2026-12-17T04:48:53Z jc-4 env install only (NC35 ok; apt errored: no nginx/postgres), no PR
+2026-12-17T05:00:41Z ag-4 dossiq playwright stack proven end to end on PHP 8.3 (seed ok, existing spec runs; recipe in tools/cov-pw-dossiq-stack.md), no new spec written
