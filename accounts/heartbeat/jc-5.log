@@ -48,3 +48,6 @@
 2026-12-17T15:35:15Z jc-5 end env-green-thematiq-quality thematiq#3556 draft, baarn/officeeu/proxyservices nav reds fixed
 2026-12-17T16:55:45Z jc-5 start
 2026-12-17T17:06:25Z jc-5 end main-green-portaliq portaliq#4671 +2 commits, phpmd NPath fixed
+2026-12-17T17:55:37Z jc-5 start
+2026-12-17T17:58:58Z jc-5 end cloud-sweep-fixes-1217 drafts thematiq#3558 launchpad#4478, unverified in browser
+2026-12-17T17:59:44Z jc-5 end run: ovf-n1 pipelinq quote items need a stack to verify (editableWhen not in local nextcloud-vue), left for next run
