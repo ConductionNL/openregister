@@ -1,1 +1,1 @@
-2026-12-17T14:52:35Z ag-8 format: settings.css onto #3546; Playwright shards 5 (green), 6 (7 red), 7 (1 red + flaky) measured; shard 8 and nav-cluster cause left
+2026-12-17T15:35:15Z jc-5 thematiq#3556 DRAFT: Files open entry follows soft/rail style (baarn+officeeu+proxyservices specs 19/19, vitest 3850); other shard reds listed in PR
