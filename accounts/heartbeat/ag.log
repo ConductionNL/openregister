@@ -1342,3 +1342,4 @@
 2026-12-17T03:35:33Z ag-1 end movie-lane-mov watch done, nothing new
 2026-12-17T03:40:24Z ag-4 start
 2026-12-17T03:40:55Z ag-4 end env-portal-overview-r4 skipped, waiting on laptop render
+2026-12-17T03:41:48Z ag-4 idle: ENV-INSTALL leaves PHP 8.3 (apt PPA api.launchpad.net and download.nextcloud.com blocked by sandbox network), no 8.4 stack; remaining lanes all waiting on CI queue/render or need the stack
