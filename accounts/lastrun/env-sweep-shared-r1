@@ -1,1 +1,1 @@
-2026-12-17T05:03:34Z jc-5 analysis only, waiting for a stack with demo data
+2026-12-17T07:45:45Z jc-7 round 4 measured fixed at 1440 (13/13 header buttons hit-test themselves, axe 0); 390 hidden-but-focusable head fixed in nextcloud-vue#3604; items 2, 5, 6b measured clean; item 7 open
