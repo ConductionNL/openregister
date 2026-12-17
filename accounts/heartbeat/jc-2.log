@@ -44,3 +44,4 @@
 2026-12-17T09:30:51Z jc-2 start
 2026-12-17T09:32:17Z jc-2 end main-green-decidiq guzzle advisory fixed on #3072 (1e851e4), READY queued; psalm needs OR release, phpmd coupling needs ruleset decision
 2026-12-17T10:31:14Z jc-2 start
+2026-12-17T10:31:35Z jc-2 end red-pr-c no holds
