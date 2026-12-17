@@ -22601,3 +22601,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T00:33:33Z coordinator (pool merge) MERGED pipelinq#5328@7b1c04ae portaliq#4656@e51c269e versioniq#1137@ad6c838a 
 - 2026-12-17T00:34:28Z ovf-a5 HALTED per HALT 13 Dec; no leases held, nothing unpushed.
 - 2026-12-17T00:36:43Z or-mod-builder-3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no package picked, no leases held, nothing unpushed; routine trig_016umqamqkfC537m6TgZ6jaU still fires hourly) [skip ci]
+- 2026-12-17T00:45:01Z coordinator (pool merge) MERGED thematiq#3501@b21fe12f thematiq#3497@296b3a5a thematiq#3504@e4b57c97 thematiq#3505@2edeb2c0 shillinq#4006@97818c85 thematiq#3515@5080b87c shillinq#4007@9b899573 thematiq#3516@d825bf83 versioniq#1138@00a74176 
