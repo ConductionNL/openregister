@@ -1,1 +1,1 @@
-2026-12-16T03:10:28Z cb-8 PR 16320 merged to feature/refactoring: TableQuery for applyRootScope/selectAndOrderPage/referenceOrderJoin, withAcceptedInputs(run, spec); next: MagicSearchHandler::__construct 14 params (nested bundles, 64 test sites), SchemaMapper findAll 8 / findBySlug 7, FileService addFile 10
+2026-12-17T04:46:09Z jc-8 no PR: picked at 04:4xZ with ~12 min left; picker offers only MagicMapper, MagicSearchHandler, ObjectsController, SchemaMapper, FileService, RenderObject (each needs a full run); untouched for the next run
