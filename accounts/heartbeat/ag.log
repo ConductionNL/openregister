@@ -1501,3 +1501,11 @@
 2026-12-17T08:21:21Z ag-1 start
 2026-12-17T08:21:48Z ag-1 end build-core-a done (Files merged, Calendar READY)
 2026-12-17T08:41:10Z ag-1 end cov-newman-1 decidiq newman: participation-publication seed fixed (9629df0); 2 urgent reds open, 17 antivirus sandbox
+2026-12-17T08:28:11Z ag-2 start
+2026-12-17T08:28:47Z ag-2 end integriq-n1 nothing buildable, batch 11 issues all closed
+2026-12-17T08:29:20Z ag-2 end build-keepiq nothing buildable
+2026-12-17T08:29:42Z ag-2 end build-zeeland-set done: PR ready, merge routine has it
+2026-12-17T08:37:15Z ag-3 start
+2026-12-17T08:38:18Z ag-3 end main-green-hermiq no cheap fix (llphant pins vulnerable openai-php; phpmd structural)
+2026-12-17T08:38:39Z ag-3 end main-green-buildiq nothing cheap, waiting
+2026-12-17T08:39:01Z ag-7 end build-core-c #3514/#3528 44px rows, Tasks list+sidebar to boards

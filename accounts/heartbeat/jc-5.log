@@ -33,5 +33,6 @@
 2026-12-17T05:55:30Z jc-5 end red-pr-a fixed 2, closed 0, withdrawn 0
 2026-12-17T06:54:55Z jc-5 start
 2026-12-17T07:02:12Z jc-5 end build-core-c thematiq#3533 draft: nav-row token
+2026-12-17T08:31:54Z jc-5 note build-core-c #3533 closed unmerged
 2026-12-17T07:55:23Z jc-5 start
 2026-12-17T08:13:00Z jc-5 end cov-pw-learniq-3 +1 scenario learniq#3478 MERGE PLEASE

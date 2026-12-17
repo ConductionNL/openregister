@@ -1,1 +1,1 @@
-2026-12-17T08:00:13Z jc-4 red-pr-b fixed 0, closed 0, withdrawn 0 (only held: launchpad#4456/stackiq#2811 already carry the format fix; learniq#3477 head 0116d00 has no failing check, format and lint clean locally)
+2026-12-17T08:31:20Z jc-2 red-pr-b fixed 0, closed 0, withdrawn 0 (merge-holds.txt empty)
