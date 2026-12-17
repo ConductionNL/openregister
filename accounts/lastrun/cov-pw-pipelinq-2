@@ -1,1 +1,1 @@
-2026-12-16T09:56:06Z jc-1 cov-pw-pipelinq-2: lead-product-link 3 scenarios covered (feature/test-coverage); no remove-line UI on the lead page (spec MUST)
+2026-12-17T08:07:48Z ag-4 pipelinq#5333 non-draft: days-in-stage fix + lead-management 50,51 spec (red before, mutation red); stack recipe: pgsql+php -S works, Playwright needs PIPELINQ_E2E_ALLOW_SHARED_INSTANCE=http://localhost:8080 and symlink pw-browsers chromium-1259 -> 1243; next: lead-management 24,25,10,20
