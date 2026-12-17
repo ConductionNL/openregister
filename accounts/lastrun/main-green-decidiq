@@ -1,1 +1,1 @@
-2026-12-17T13:09:38Z ag-7 decidiq#3072 41e9bf2d: evaluate + recordOnRun complexity fixed; phpmd left 89 design-level (CBO 54, StaticAccess 16, class complexity 10, ...)
+2026-12-17T14:36:29Z jc-7 decidiq#3072 phpmd 89->76 (7 commits), unit 6748 green, psalm clean

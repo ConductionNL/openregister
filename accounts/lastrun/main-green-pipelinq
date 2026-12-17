@@ -1,1 +1,1 @@
-2026-12-17T13:43:58Z ag-8 pipelinq#5329 draft 50bb2ac: gates 16->4 locally (101, 66 x5, 16 cleared), phpmd 48->42; left gate-23/26/119 + gate-53 (gate bug)
+2026-12-17T14:37:57Z jc-7 pipelinq#5329 phpmd 42 left, all structural; nearest: TicketService 1016/1000 lines, ReportingService 27/25 methods; nothing pushed
