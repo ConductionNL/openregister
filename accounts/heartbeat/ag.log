@@ -1270,3 +1270,4 @@
 2026-12-17T01:30:31Z ag-8 end main-green-keepiq keepiq#2294 opened (gate-16), 122/123 left
 2026-12-17T01:31:40Z ag-8 end main-green-hermiq 19 PHPUnit failures analysed, no fix (PHP 8.3 sandbox)
 2026-12-17T01:33:43Z ag-8 end main-green-humaniq only gate-122 left (14 units), refactor-sized
+2026-12-17T01:34:45Z ag-7 end build-core-a Calendar #3522 2cf04551 axe contrast fixes + diffs; phone toggle off-screen found
