@@ -1,1 +1,1 @@
-2026-12-17T17:06:25Z jc-5 portaliq#4671 +2 commits 40272aa: phpmd NPath ListenerRegistrar gone (lib 31->30), unit 8473 OK, phpcs clean. Left: CBO, CitizenCase/PortalIntake/Session controllers length+methods, PortalShell, PortalAccountService, ProposalController, PortalFormBindingResolver
+2026-12-17T17:55:40Z jc-2 portaliq#4671 +3 commits 73b17a3: phpmd lib 41->25 (ClientTeamAccounts, PortalFooter, SessionAccountFacts, PortalPageController param list); left: CBO + class-level splits of Session/CitizenCase/PortalIntake controllers
