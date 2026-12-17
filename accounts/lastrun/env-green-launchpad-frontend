@@ -1,1 +1,1 @@
-2026-12-17T15:57:52Z ag-6 waiting on CI
+2026-12-17T18:04:47Z ag-7 main 086f196 run 50111296943: eslint, format, vitest, stylelint, build all green; only Hydra Gates red (not this focus); E2E/Newman skipped on push, measured by nightly dispatch
