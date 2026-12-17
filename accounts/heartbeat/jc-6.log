@@ -68,3 +68,6 @@
 2026-12-17T19:26:28Z jc-6 end main-green-learniq learniq#3480 +3 commits
 2026-12-17T19:58:57Z jc-6 start
 2026-12-17T20:09:44Z jc-6 end env-green-thematiq-quality thematiq#3562 opened (gate 123 pass locally)
+2026-12-17T20:59:10Z jc-6 start
+2026-12-17T21:01:16Z jc-6 end compdiff-not-allowed-1217 cause found (PROPFIND refused), draft PRs #1566/#338
+2026-12-17T21:02:07Z jc-6 end issue-link-convention .github#1117 READY

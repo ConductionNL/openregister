@@ -1,1 +1,1 @@
-2026-12-17T18:22:38Z jc-4 .github#1107 MERGED (issue-keywords.yml + checker live in .github main); next: roll out a caller of issue-keywords.yml to the fleet via app-workflow-sync, after hydra#840 merges
+2026-12-17T21:02:07Z jc-6 .github#1117 caller job in ci.yml template (non-draft, 11 sync tests pass); next: sync PRs per app after merge
