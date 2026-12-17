@@ -1,1 +1,1 @@
-2026-12-17T00:15:16Z jc-3 contacts PR thematiq#3514 (draft) +4 fixes: dialog selectors dead on NC35, search/edit field heights, counters; Tasks draft thematiq#3528 first increment (axe clean at 390); next: Tasks dates/dark/sidebar diff, then Settings (#3519 exists), Mail; board renders for Ct*/Ta* are stale on design-system main (rebuild with build.py --only conduction-<Board>)
+2026-12-17T00:31:47Z ag-2 build-core-c blocked: Tasks app unreachable, released
