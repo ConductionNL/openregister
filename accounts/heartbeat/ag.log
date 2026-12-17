@@ -1402,4 +1402,4 @@
 2026-12-17T05:38:52Z ag-3 start green-quick-launchpad
 2026-12-17T05:40:14Z ag-3 end green-quick-launchpad no PR (see lastrun)
 2026-12-17T05:39:09Z ag-8 end unit-lane-u01-size-service PR 16406 merged
-2026-12-17T05:40:20Z ag-3 start green-quick-nextcloud-vue
+2026-12-17T05:40:27Z ag-3 end green-quick-nextcloud-vue not taken (ag-8 held the lease; restored)
