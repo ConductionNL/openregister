@@ -2,7 +2,7 @@
 # no-new-red.sh <owner/repo> <pr>: exit 0 when every check on the PR head finished and each failing check also fails on
 # main (latest completed code-quality run, plus main's own check runs) (Ruben, 14 Dec 2026: merge when nothing gets
 # worse, until main is green). REST only: cloud sessions have no GraphQL. Prints the reason when it says no.
-# The Codeberg mirror and CodeQL Analyze are not counted.
+# The Codeberg mirror, CodeQL Analyze and checks named "not yet blocking" are not counted.
 R=$1; n=$2
 norm() { sed 's#^.*/ ##; s# (pull_request)$##; s# (push)$##' | sort -u; }
 # Latest check run per name on a commit, as "name<TAB>status<TAB>conclusion".
