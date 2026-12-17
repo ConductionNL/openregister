@@ -1,1 +1,1 @@
-2026-12-17T06:45:47Z jc-4 main-green-humaniq no cheap fix: gate-122 shared stale delta base (.github#1071), Newman only [budget] exceptions, E2E not read; no new main run since 03:16Z
+2026-12-17T08:28:09Z jc-6 humaniq#1596 gate-122 units 14 -> 1 (findObjectData 3rd param left, interface); unit 5483 green
