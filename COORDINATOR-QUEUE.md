@@ -22713,3 +22713,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T03:30:30Z main-green-dossiq (pool ag-8) NOTE dossiq#10026 updated @35cabba9: + gates 55/60 (22 unregistered icon names registered in src/icons.js). gate 60 Tier A 'My work' InboxOutline is pinned by the board test simpleMenuBoardIcons.spec.js, left as is.
 - 2026-12-17T03:34:30Z ovf-a5 HALTED (13 Dec halt, no WORKER=; no leases held, nothing unpushed)
 - 2026-12-17T03:36Z or-mod-builder HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-17T03:39:04Z or-unit-U03 complexity (pool jc-8): PR 16391 merged into feature/refactoring, files FlowSendItem, ArchivalHeldBackController, BreakGlassTake, php complexity share 2.84% -> 2.83%
