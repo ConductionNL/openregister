@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-licentie.
 
     <!-- @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-007 -->
     <dependencies>
-        <php min-version="8.3" min-int-size="64"/>
+        <php min-version="8.4" min-int-size="64"/>
         <database min-version="10">pgsql</database>
         <database>sqlite</database>
         <database min-version="8.0">mysql</database>
@@ -114,8 +114,8 @@ Vrij en open source onder de EUPL-licentie.
              regression — if these failures reappear, the fix is to move the
              consumer matrices up, NOT to lower this floor again.
 
-             Note: `<php min-version="8.3">` above is enforced independently of
-             the Nextcloud version, so the PHP 8.3 requirement does not itself
+             Note: `<php min-version="8.4">` above is enforced independently of
+             the Nextcloud version, so the PHP 8.4 requirement does not itself
              depend on this floor.
 
              max-version is 35 as of 2026-09-15 for Nextcloud 35 readiness.
