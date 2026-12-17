@@ -1354,7 +1354,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			// An exhausted entropy source must not stop a notification. A
 			// weaker id still groups this firing's transports, which is all the
 			// column claims; it is not a security token.
-			return sprintf('%013x%06x', (int)(microtime(true) * 1000), mt_rand(0, 0xFFFFFF));
+			return sprintf('%013x%06x', (int)(microtime(true) * 1000.0), mt_rand(0, 0xFFFFFF));
 		}
 	}//end newEventId()
 

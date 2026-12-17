@@ -344,7 +344,7 @@ class HexIconService {
 		$glyph->setBackgroundColor(new ImagickPixel('transparent'));
 		$glyph->readImage($svgPath);
 		$glyph->setImageFormat('png');
-		$glyphSize = (int)(self::ICON_SIZE * 0.6);
+		$glyphSize = (int)((float) self::ICON_SIZE * 0.6);
 		$glyph->resizeImage($glyphSize, $glyphSize, \Imagick::FILTER_LANCZOS, 1, true);
 
 		return $glyph;

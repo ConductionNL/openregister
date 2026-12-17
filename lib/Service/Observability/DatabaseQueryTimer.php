@@ -95,7 +95,7 @@ class DatabaseQueryTimer implements QueryTimerInterface {
 		try {
 			return $run();
 		} finally {
-			$this->record(operation: $operation, durationMs: (int) round((hrtime(true) - $started) / 1e6), table: $table);
+			$this->record(operation: $operation, durationMs: (int) round((float) (hrtime(true) - $started) / 1e6), table: $table);
 		}
 	}//end measure()
 

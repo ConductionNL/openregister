@@ -212,7 +212,7 @@ final class WritePhaseProbe {
 
 		$now = microtime(true);
 		if (self::$last !== null && $phase !== 'start') {
-			self::$phases[$phase] = ((self::$phases[$phase] ?? 0.0) + (($now - self::$last) * 1000));
+			self::$phases[$phase] = ((self::$phases[$phase] ?? 0.0) + (($now - self::$last) * 1000.0));
 		}
 
 		self::$last = $now;

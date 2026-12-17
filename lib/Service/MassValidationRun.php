@@ -364,8 +364,8 @@ final class MassValidationRun {
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'memoryUsage' => (string) (round(memory_get_usage() / 1024 / 1024, 2)) . 'MB',
-				'peakMemory' => (string) (round(memory_get_peak_usage() / 1024 / 1024, 2)) . 'MB',
+				'memoryUsage' => (string) (round((float) memory_get_usage() / 1024.0 / 1024.0, 2)) . 'MB',
+				'peakMemory' => (string) (round((float) memory_get_peak_usage() / 1024.0 / 1024.0, 2)) . 'MB',
 			]
 		);
 		gc_collect_cycles();
@@ -678,7 +678,7 @@ final class MassValidationRun {
 	 * @return array The memory_usage entry of the result.
 	 */
 	private function memoryUsage(int $endMemory, int $peakMemory): array {
-		$peakPercentage = round(($peakMemory / (1024 * 1024 * 1024)) * 100, 1);
+		$peakPercentage = round(((float) $peakMemory / (1024.0 * 1024.0 * 1024.0)) * 100.0, 1);
 		return [
 			'start_memory' => $this->start['memory'],
 			'end_memory' => $endMemory,

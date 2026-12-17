@@ -445,7 +445,7 @@ class TransferExecutionJob extends QueuedJob {
 		$capped = min($base, self::MAX_BACKOFF_SECONDS);
 
 		// ±10 % jitter to avoid synchronised retries (thundering herd).
-		$jitterRange = (int)floor($capped * 0.10);
+		$jitterRange = (int)floor((float) $capped * 0.10);
 		$jitter = 0;
 		if ($jitterRange > 0) {
 			$jitter = random_int(($jitterRange * -1), $jitterRange);

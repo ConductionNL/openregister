@@ -297,7 +297,7 @@ class MetricsService implements MetricsRetentionInterface {
 		// Pricing: text-embedding-3-large = $0.00013 per 1K tokens.
 		// Average: 500 tokens per embedding = 0.5K tokens.
 		// Cost per embedding: $0.00013 * 0.5 = $0.000065.
-		$estimatedCost = $successful * 0.000065;
+		$estimatedCost = (float) $successful * 0.000065;
 
 		// Return comprehensive statistics array.
 		return [
@@ -642,7 +642,7 @@ class MetricsService implements MetricsRetentionInterface {
 
 		// Calculate percentage: (successful / total) * 100.
 		// Round to 2 decimal places for readability.
-		return round(($successful / $total) * 100, 2);
+		return round(((float) $successful / (float) $total) * 100.0, 2);
 	}//end calculateSuccessRate()
 
 	/**

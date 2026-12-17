@@ -369,7 +369,7 @@ class ValidationSettingsController extends Controller {
 			'limit' => $memoryLimitBytes,
 			'available' => $availableMemory,
 			// Use 80% as safety margin.
-			'safe' => $totalEstimatedMemory < ($availableMemory * 0.8),
+			'safe' => $totalEstimatedMemory < ((float) $availableMemory * 0.8),
 		];
 	}//end memoryEstimate()
 
