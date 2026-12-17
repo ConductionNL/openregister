@@ -220,7 +220,7 @@ final class WorkingCalendar implements WorkingCalendarInterface {
 	 */
 	#[\Override]
 	public function getDayEndsAtMinute(): int {
-		$end = ($this->getDayStartsAtMinute() + (int)round($this->getHoursPerWorkingDay() * 60));
+		$end = ($this->getDayStartsAtMinute() + (int)round($this->getHoursPerWorkingDay() * 60.0));
 
 		// A twelve-hour day starting at 18:00 would close at 06:00 the next
 		// morning, which is a second day's worth of bookkeeping for a case

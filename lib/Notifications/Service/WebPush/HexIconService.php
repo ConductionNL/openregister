@@ -282,7 +282,7 @@ class HexIconService {
 		// (width:height) ratio. Rendering it into a square canvas would
 		// stretch it ~15% horizontally and distort the shape, so fit it
 		// to the canvas height and centre it horizontally instead.
-		$hexWidth = (int)round($size * (100 / 115));
+		$hexWidth = (int)round((float) $size * (100.0 / 115.0));
 		$hex->readImageBlob($this->hexSvg(width: $hexWidth, height: $size));
 		$hex->setImageFormat('png');
 		$hexX = (int)(($size - $hexWidth) / 2);

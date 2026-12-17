@@ -83,7 +83,7 @@ final class SearchTrailQueryConfig {
 		}
 
 		if ($page === null && $offset !== null) {
-			$page = floor($offset / $limit) + 1;
+			$page = floor($offset / $limit) + 1.0;
 		}
 
 		return ['limit' => $limit, 'offset' => $offset ?? 0, 'page' => $page ?? 1];
