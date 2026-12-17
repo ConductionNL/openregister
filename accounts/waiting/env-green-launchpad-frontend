@@ -1,1 +1,1 @@
-2026-12-17T09:36:09Z main run 49975862809 (last completed non-cancelled) fails only Hydra Gates; frontend/E2E jobs green or not yet re-run (50014386978 queued). #4457 open
+2026-12-17T09:44:59Z launchpad#4457 MERGED 09:44Z; waits on the next Code Quality dispatch on main to measure Newman/E2E
