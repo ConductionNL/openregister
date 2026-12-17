@@ -1,1 +1,1 @@
-2026-12-17T17:29:15Z ag-7 proto/base 8e89114c unchanged in 2nd pass; feat/3350/1 resolve plan refined in BASE.md (RowService delete needs a hand rebuild)
+2026-12-17T17:34:08Z ag-8 proto/base 9f65deda: merged feat/3206/2-tag-column-ui (3 conflicts resolved, info.xml dev.6); 3207/search-index tried, 20 hunks, aborted with a resolve plan in BASE.md; STATUS still in progress
