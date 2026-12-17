@@ -57,3 +57,4 @@
 2026-12-17T15:41:09Z jc-2 end main-green-portaliq not worked: composer install fails in this sandbox (Could not authenticate against github.com, with and without COMPOSER_AUTH), so no phpmd/phpunit; lane untouched
 2026-12-17T16:31:26Z jc-2 start
 2026-12-17T16:32:04Z jc-2 end or-n1 nothing free
+2026-12-17T16:32:28Z jc-2 idle: bands 0-10 done/waiting/nothing buildable (or-n1 re-verified nothing free, build-keepiq/main-green-opencatalogi/ovf-n1 waiting on external merges, movie-lane-mov next 18 Dec); coverage lanes (newman/playwright) have no browser/route gaps left per their logs (all routes reached, rest sandbox-blocked)
