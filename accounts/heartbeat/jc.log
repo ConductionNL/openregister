@@ -753,3 +753,11 @@
 2026-12-17T06:48:02Z jc-7 run end (5 lanes: LOGIN-HEXWAVE wait, merge-a, main-green-integriq, main-green-pipelinq, ci-consolidate wait, u09 PR 16413, merge-c)
 2026-12-17T06:55:24Z jc-8 end coupling-hub-classes ObjectService and MagicRbacHandler out of the fan-in band (#16412, #16415)
 2026-12-17T07:06:37Z jc-7 start
+2026-12-17T07:13:31Z jc-8 start
+2026-12-17T07:14:36Z jc-8 end coordinator release window done (no requests), accounts unchanged
+2026-12-17T07:04:18Z jc-2 end cov-pw-shillinq-3 shillinq#4014 and #4015 merged into feature/test-coverage, 6 scenarios
+2026-12-17T07:18:43Z jc-8 end merge-b format fixes launchpad#4456 stackiq#2811, nothing conflicting
+2026-12-17T07:24:00Z jc-8 end merge-c format/lint fixes learniq#3477 buildiq#2484
+2026-12-17T07:24:22Z jc-1 start
+2026-12-17T07:26:07Z jc-1 end red-pr-c fixed 1, closed 0, withdrawn 0
+2026-12-17T07:26:25Z jc-8 end merge-a none conflicting
