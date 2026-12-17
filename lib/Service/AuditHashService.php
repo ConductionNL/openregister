@@ -321,7 +321,7 @@ class AuditHashService implements
 		// Sort keys for deterministic output.
 		ksort($data);
 
-		return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 	}//end getCanonicalJson()
 
 	/**
