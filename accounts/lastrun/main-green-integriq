@@ -1,1 +1,1 @@
-2026-12-17T22:55:55Z jc-2 floor still short: duplication 3.93/3.97, unit_size 3.55/3.59, module_coupling 5.12/5.17 on integriq#4889; 9 splits + FlowNodeContract pushed
+2026-12-17T23:29:05Z rc-8 integriq#4889 +4 commits (4718074ae): duplication 3.93->3.96 (floor 3.97); unit_size 3.55/3.59 and module_coupling 5.12/5.17 still short
