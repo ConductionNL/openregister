@@ -111,7 +111,7 @@
 		]
 	},
 	"require": {
-		"php": "^8.3",
+		"php": "^8.4",
 		"ext-sodium": "*",
 		"adbario/php-dot-notation": "^3.3.0",
 		"bamarni/composer-bin-plugin": "^1.8",
@@ -172,7 +172,7 @@
 		"optimize-autoloader": true,
 		"sort-packages": true,
 		"platform": {
-			"php": "8.3.37",
+			"php": "8.4.28",
 			"ext-xsl": "1"
 		}
 	},
