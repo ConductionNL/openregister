@@ -755,3 +755,28 @@
 2026-12-17T07:06:37Z jc-7 start
 2026-12-17T07:13:31Z jc-8 start
 2026-12-17T07:14:36Z jc-8 end coordinator release window done (no requests), accounts unchanged
+2026-12-17T07:04:18Z jc-2 end cov-pw-shillinq-3 shillinq#4014 and #4015 merged into feature/test-coverage, 6 scenarios
+2026-12-17T07:18:43Z jc-8 end merge-b format fixes launchpad#4456 stackiq#2811, nothing conflicting
+2026-12-17T07:24:00Z jc-8 end merge-c format/lint fixes learniq#3477 buildiq#2484
+2026-12-17T07:24:22Z jc-1 start
+2026-12-17T07:26:07Z jc-1 end red-pr-c fixed 1, closed 0, withdrawn 0
+2026-12-17T07:26:25Z jc-8 end merge-a none conflicting
+2026-12-17T07:45:45Z jc-7 end env-sweep-shared-r1 round 4 measured fixed; nextcloud-vue#3604 for the 390 focusable hidden head; item 7 open
+2026-12-17T07:38:24Z jc-3 start
+2026-12-17T07:39:06Z jc-3 end main-green-hermiq nothing cheap, remaining reds need decisions or structural refactors
+2026-12-17T07:39:32Z jc-3 end main-green-buildiq nothing cheap; waiting on #2482 merge
+2026-12-17T07:39:32Z jc-3 idle: hermiq/buildiq main-green have only decision/structural reds; remaining p10 build lanes unchanged since 04:xx-06:xx (nothing buildable)
+2026-12-17T07:44:08Z jc-8 end thematiq-css-consolidation #3511 bell panel anchored (1557f48)
+2026-12-17T07:46:28Z jc-7 end env-portal-overview-r4 still waiting on laptop render
+2026-12-17T07:46:28Z jc-7 run end (2 lanes: env-sweep-shared-r1 round 4 measured + nextcloud-vue#3604, env-portal-overview-r4 wait)
+2026-12-17T07:46:20Z jc-8 end merge-c re-check none conflicting
+2026-12-17T08:00:26Z jc-8 end thematiq-css-consolidation core-apps partial on #3511; run over (~48 min)
+2026-12-17T08:06:12Z jc-7 start
+2026-12-17T08:08:07Z jc-7 end LOGIN-HEXWAVE DONE, workspace-demo#337 pin opened
+2026-12-17T08:14:25Z jc-8 start
+2026-12-17T08:20:38Z jc-7 end merge-a fixed integriq#4879 own reds
+2026-12-17T08:23:03Z jc-7 end or-phpunit-failures triage only, scope noted
+2026-12-17T08:24:34Z jc-1 start
+2026-12-17T08:24:42Z jc-7 end unit-lane-u12-interfacing no PR (remaining picks are wide APIs, scope noted); run ends
+2026-12-17T08:25:23Z jc-1 end or-n1 verified batch 14 items already on main, no code
+2026-12-17T08:25:48Z jc-1 idle: or-n1 and integriq-n1 lists fully landed/verified, main-green-* lanes each wait on queued CI or a design call, build lanes unchanged, 20-band movie lane and cov lanes not taken (sonnet budget used on verification)

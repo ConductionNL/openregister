@@ -1,1 +1,1 @@
-2026-12-17T05:38:38Z ag-7 format/eslint/stylelint green on main 8d349c9f; rest waits on a completed main run
+2026-12-17T07:42:03Z ag-8 thematiq main e2e1996 measured locally: prettier, eslint, stylelint, phpmd, psalm green; hydra-gates --full 1 fail = gate-123 (shared baseline); no completed main run yet (49990627677 queued), Newman/E2E still unmeasured

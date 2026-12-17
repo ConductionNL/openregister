@@ -1,2 +1,1 @@
-# PRs the pool merge held at 2026-12-17T07:01:13Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-learniq#3477 new red: Frontend Check (format) Vue Quality (eslint) lint-check;
+# PRs the pool merge held at 2026-12-17T08:18:32Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
