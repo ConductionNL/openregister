@@ -1,1 +1,1 @@
-2026-12-17T01:39:26Z jc-7 dossiq#10024: main merged + guzzle advisory fix; next: re-record object-listener-registrar fixture after fd3865ce, CaseTypeRights sibling-OR tests, psalm OOM
+2026-12-17T02:35:01Z jc-8 dossiq#10025 READY: PHPUnit 15 failures fixed (fixture, sibling DBAL, palette); next: psalm OOM, Hydra gates
