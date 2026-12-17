@@ -62,3 +62,4 @@
 2026-12-17T11:56:45Z jc-3 idle after 2 lanes: free lanes left are cov-pw (needs a 10-min stack; ephemeral, no result in the remaining time), movie/build/ovf/integriq lanes waiting or nothing buildable, hermiq/pipelinq/or leased
 2026-12-17T13:38:39Z jc-3 start
 2026-12-17T13:39:26Z jc-3 end build-keepiq nothing buildable
+2026-12-17T14:02:14Z jc-3 end cov-pw-decidiq 9 scenarios, decidiq#3075-3077 merged (feature/test-coverage)
