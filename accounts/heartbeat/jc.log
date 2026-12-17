@@ -891,3 +891,4 @@
 2026-12-17T16:13:47Z jc-8 start
 2026-12-17T16:14:26Z jc-8 end main-green-thematiq waiting on #3553 CI
 2026-12-17T17:06:37Z jc-5 stackiq#2817 draft: new gate-122/floor red from helper classes
+2026-12-17T17:31:58Z jc-8 end or-phpunit-failures openregister#16421 opened (ready), waits on merges
