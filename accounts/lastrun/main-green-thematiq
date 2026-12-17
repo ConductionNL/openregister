@@ -1,1 +1,1 @@
-2026-12-17T20:31:38Z jc-7 READY thematiq#3563 (container image cache write ignore-error); floor work stays on jc-4's #3561
+2026-12-17T21:18:58Z jc-7 thematiq#3561 READY aa3614d: 3 PHP units McCabe 11-12 split (floor complexity 4.82->4.83); next coupling/duplication
