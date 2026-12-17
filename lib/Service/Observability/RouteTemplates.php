@@ -22,9 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Observability;
 
-use OCA\OpenRegister\Middleware\Support\AttributeRoutes;
-
-
 /**
  * Turns a route key (`objects.index`) into its URL template (`/api/objects/{register}/{schema}`).
  *

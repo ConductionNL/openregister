@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Middleware
- * @package  OCA\OpenRegister\Middleware\Support
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Observability
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Middleware\Support;
+namespace OCA\OpenRegister\Service\Observability;
 
 use OCP\AppFramework\Http\Attribute\Route as RouteAttribute;
 use ReflectionAttribute;

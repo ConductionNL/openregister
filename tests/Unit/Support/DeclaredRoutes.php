@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
-use OCA\OpenRegister\Middleware\Support\AttributeRoutes;
+use OCA\OpenRegister\Service\Observability\AttributeRoutes;
 
 /**
  * The routes the app declares: routing attributes on lib/Controller/*Controller.php

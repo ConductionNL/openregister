@@ -36,7 +36,7 @@ if(is_file("vendor/autoload.php")){require "vendor/autoload.php";}
 spl_autoload_register(function($c){if(strncmp($c,"OCP\\",4)===0){$f="vendor/nextcloud/ocp/".str_replace("\\","/",$c).".php";if(is_file($f)){require $f;}}});
 $r=require "appinfo/routes.php";
 $named=preg_grep('/#\[\s*\\\\?(?:[A-Za-z0-9_]+\\\\)*(?:FrontpageRoute|ApiRoute|Route)\s*\(/',array_map("file_get_contents",glob("lib/Controller/*Controller.php")?:[]));
-if(class_exists("OCP\\AppFramework\\Http\\Attribute\\Route")){$r=OCA\OpenRegister\Middleware\Support\AttributeRoutes::prepend($r);}
+if(class_exists("OCP\\AppFramework\\Http\\Attribute\\Route")){$r=OCA\OpenRegister\Service\Observability\AttributeRoutes::prepend($r);}
 elseif($named!==[]){fwrite(STDERR,"routes are declared with routing attributes; run composer install so they can be read\n");exit(2);}
 $x="OCA\\OpenRegister\\Middleware\\Support\\ApiPathAliases"; if(class_exists($x)){$r=$x::expanded($r);} $o=[];
 foreach(($r["resources"]??[]) as $n=>$v){$u=$v["url"];$c=strtolower($n);

@@ -19,7 +19,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // Routes are moving to #[FrontpageRoute] attributes on the controller
         // methods (Nextcloud registers those BEFORE this file). Already moved:
         // setup, exampleSet, federation, federatedConfig. Readers of this file
-        // put them back in front with Middleware\Support\AttributeRoutes::prepend();
+        // put them back in front with Service\Observability\AttributeRoutes::prepend();
         // tests/Unit/Architecture/RouteTableSnapshotTest guards the whole table.
 
         // Credential broker (credential-broker-service) — owner-scoped credential
