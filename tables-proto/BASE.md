@@ -4,7 +4,7 @@ Written by lane tables-proto-base. The tables-proto-w* lanes start when this fil
 
 STATUS: in progress (not ready)
 
-Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516). Last push: 2026-12-17T17:26Z, ag-7, head f01ccf7a. php -l clean on every PHP file that differs from upstream main. Step 5 not run as a whole; ag-7 ran the context unit tests (below).
+Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516). Last push: 2026-12-17T17:26Z, ag-7, head 8e89114c. php -l clean on every PHP file that differs from upstream main. Step 5 not run as a whole; ag-7 ran the context unit tests (below).
 
 ## Upstream PRs (step 3a)
 | What | PR head | Result | Notes |
@@ -16,7 +16,7 @@ Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516
 | #3203 | fb6249f49 | merged f01ccf7a (ag-7) | ContextService kept as HEAD: #3200's import already has the three checks (typed node-type match in importedNode(), owner type in TablesMigrator::importContexts(), atomic insertImportedContext()); #3203's typed entity columns came in clean. Its two old-signature tests: node-type ported to importContext(array, owner, tableIds, viewIds); owner-type dropped (the migrator's check) |
 | #3213-#3216 | | in via #3217 | ancestors of #3217 |
 | #3217 | | merged a8d09663e | package.json: dompurify ^3.5.1 (main) + gridstack ^13.3.0 (PR); package-lock regenerated with npm install --package-lock-only |
-| #3482 | | conflict, not merged | ContextService.php, ContextServiceTest.php (context import area again) |
+| #3482 | 43a9bffc | merged 8e89114c (ag-7) | Its importContext/importScheme bodies predate #3200, so its rules were ported into #3200's code: importContext() gives a node without usable permissions read permissions (importedNodePermissions(), warning), importScheme() runs ContextNodeInput::toPermissions() on node permissions before resolving, and a scheme node without permissions is passed to update() without the key. Its provider test ported to the new signature; #3200's test expecting such a node to get 0 dropped. Repair step FixApplicationNodesWithoutPermissions and info.xml 3.0.0-dev.5 came in clean |
 | #3509 | | merged faf692263 | clean |
 | #3412 | | merged cff4e08e5 | clean |
 | #3415 | | merged 81b835ec2 | ContextController::importScheme: PR's attribute fix (type: 'context' instead of typeParam) with main's signature (takes $menu) |
@@ -40,9 +40,9 @@ Branch `proto/base` on the fork, cut from nextcloud/tables main 135d1aa69 (#3516
 
 Most conflicts share one root: the ContextService/ContextScheme import code that #3200 rewrote. Next run: resolve #3201 first (the pattern then carries to #3202, #3203, #3482 and the 3094/3351 branches), then the row-layer branches (3093, 3207, 3206, 3350), regenerating openapi.json/openapi.ts rather than hand-merging them.
 
-## Unit tests (ag-7, 2026-12-17, on f01ccf7a)
+## Unit tests (ag-7, 2026-12-17, on 8e89114c)
 Run on a throwaway SQLite Nextcloud 35 (server tests/ from nextcloud/server stable35), TEST_MODE=local, scoped vendor built with php-scoper:
-- tests/unit/Service/ContextServiceTest.php: OK (72 tests)
+- tests/unit/Service/ContextServiceTest.php: OK (81 tests)
 - tests/unit/Controller/ContextControllerTest.php: OK (5), ContextControllerNodeInputTest.php: OK (6)
 - DB-backed tests (MenuServiceTest, ContextPagesRoundTripTest, EntityVirtualPropertiesTest) not conclusive here: the test bootstrap's migrations fail with 'no such table: oc_tables_shares' because the app was never installed on that instance (occ app:enable tables first, step 5).
-Next: #3482 (context import area again), then the fork branches; then step 5 (composer run openapi, the full suite with the app installed, psalm, npm build/lint).
+Next: the fork branches (3093, 3094/1+2, aggregation/3, 3351, 3350/1, 3207, 3206/2); then step 5 (composer run openapi, the full suite with the app installed, psalm, npm build/lint).
