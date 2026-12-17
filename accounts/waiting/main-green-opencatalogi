@@ -1,1 +1,1 @@
-2026-12-17T11:39:40Z .github#1071 (push delta base): main run 50034525651 on 98376ae4 (a CI-only merge of #3785) is red only on gate-122 with 19 units the push never touched, so the gate is diffing against the wrong base (ag-8)
+2026-12-17T14:22:34Z main run 50034525651 red on Hydra gate-122 only (shared empty push base, .github#1071)
