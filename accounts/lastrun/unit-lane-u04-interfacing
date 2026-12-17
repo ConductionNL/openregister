@@ -1,1 +1,1 @@
-2026-12-17T04:46:09Z jc-8 no PR: picked at 04:4xZ with ~12 min left; picker offers only MagicMapper, MagicSearchHandler, ObjectsController, SchemaMapper, FileService, RenderObject (each needs a full run); untouched for the next run
+2026-12-17T09:40:17Z ag-7 no PR: picked at 36 min into the run; each candidate (MagicMapper, MagicSearchHandler, ObjectsController, SchemaMapper, FileService, RenderObject) needs a full run plus an openregister composer install; untouched for the next run
