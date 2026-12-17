@@ -23343,3 +23343,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T21:07:05Z or-mod-builder (wave 5 builder 1, trig_013kYdrwxGQ23Ce2AC7Jcuja) HALTED per 13 Dec halt in wave5/BUILDER.md: no WORKER= in prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-17T21:09:10Z helper-dossiq-1 HALTED (routine trig_01J3mu3b12NHpDb3iXstkRS7, no WORKER=; nothing unpushed, no lease held, no new work started; routine paused by this run)
 - 2026-12-17T21:10:05Z perf-1 (cloud, trig_01RN35VVTijfdz6VVq6gfkHs) HALTED per 13 Dec HALT: no WORKER= in routine prompt; nothing unpushed, no lease held (leases/perf-1.lease is stale, not this run's); routine paused by this run
+- 2026-12-17T21:10:46Z done-launchpad (cloud, trig_01M6hr8tpx9Seexxuma5HEVh) HALTED per 13 Dec HALT: no WORKER= in routine prompt; nothing unpushed, no lease held by this run, no new work started [skip ci]
