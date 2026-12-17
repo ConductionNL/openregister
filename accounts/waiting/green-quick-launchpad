@@ -1,0 +1,1 @@
+2026-12-17T05:40:14Z guzzle done (#4453 merged, lock 7.19.1 >= fix). Gate 16 red on main push run is diff-scoped to that push (locally 0 vs merge first parent); gates 22/53 are vendored schema 2.249.0 behind lib 2.251.0 (.github hydra-gates-schema-sync, not fixable in app); 122/123 recheck after .github#1091 lands
