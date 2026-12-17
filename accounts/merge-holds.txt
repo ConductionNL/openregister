@@ -1,1 +1,7 @@
-# PRs the pool merge held at 2026-12-17T09:19:38Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-17T09:45:05Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+openregister#16373 new red: PHPUnit (PHP 8.3, NC stable35, sqlite, shard 2 of 4);
+openregister#16374 new red: PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4);
+openregister#16376 new red: Frontend Coverage Frontend Tests (unit) PHP Quality (phpcs) PHPUnit (PHP 8.3, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 2 of 4);
+openregister#16379 new red: Object create p95 under 500 ms (live NC, not yet blocking);
+openregister#16393 new red: Object create p95 under 500 ms (live NC, not yet blocking);
+openregister#16395 new red: Frontend Coverage Frontend Tests (unit) Object create p95 under 500 ms (live NC, not yet blocking);
