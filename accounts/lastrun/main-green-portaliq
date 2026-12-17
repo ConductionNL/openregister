@@ -1,1 +1,1 @@
-2026-12-17T22:45:11Z rc-7 #4677 441b7ee7 (gate-46/26/7); floor next: blockNotes.js noteIn/noteForRecord/countsOf CCN 30-31, App.vue:293 lizard unit CCN 80
+2026-12-17T22:46:42Z rc-7 #4677 79b3075f: countsOf split (CCN 30 -> <10) + gate-46/26/7; next noteIn/noteForRecord CCN 31, App.vue:293 CCN 80
