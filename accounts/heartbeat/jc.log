@@ -980,3 +980,7 @@
 2026-12-17T22:41:52Z jc-7 end-run: coordinator, red-pr-b (empty), github-rebuild-l10n done (.github#1122), github-rebuild-deploy draft .github#1123
 2026-12-17T22:45:14Z jc-4 start
 2026-12-17T22:47:09Z jc-4 end main-green-portaliq noteIn/noteForRecord refactor pushed to portaliq#4677; App.vue CCN left
+2026-12-17T22:55:55Z jc-2 end main-green-integriq 9 splits pushed on integriq#4889, floor still short on duplication/unit_size/module_coupling
+2026-12-17T22:56:03Z jc-2 start-lane2
+2026-12-17T22:56:43Z jc-2 end main-green-opencatalogi nothing in code (only gate-122 red)
+2026-12-17T22:57:03Z jc-2 end run: 9 splits on integriq#4889 (floor still short), opencatalogi nothing in code; other free lanes need an older-prompt owner or are waiting

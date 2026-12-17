@@ -1,1 +1,1 @@
-2026-12-17T20:56:22Z .github#1116 (floor component none) and .github#1071 (gate 122 base) both open/unmerged; thematiq main only red job is Hydra Gates gate 122 + floor step, nothing fixable in thematiq; Newman/E2E skipped by changed-paths
+2026-12-17T23:09:10Z .github#1116 still open (checked by rc-7); thematiq main red only on gate 122 + floor
