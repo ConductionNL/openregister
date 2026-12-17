@@ -1,1 +1,1 @@
-2026-12-17T02:35:01Z jc-8 dossiq#10025 READY: PHPUnit 15 failures fixed (fixture, sibling DBAL, palette); next: psalm OOM, Hydra gates
+2026-12-17T02:59:06Z jc-4 dossiq#10025: psalm Override + 3G, phpstan/phpmd/debt-ratchet verified clean locally on branch; next: Hydra gates, PHPUnit CI result
