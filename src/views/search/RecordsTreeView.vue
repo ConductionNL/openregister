@@ -98,9 +98,9 @@ import {
 	findNode,
 	hierarchyParentField,
 	LEVEL_LIMIT,
+	listedRecords,
 	needsBranch,
 	newlyOpened,
-	recordId,
 	rememberBranches,
 	rememberedBranches,
 	rootParams,
@@ -238,10 +238,7 @@ export default {
 			try {
 				this.applyRoots(await this.list(rootParams(page)), page)
 			} catch {
-				this.error = t(
-					'openregister',
-					'Part of the tree could not be loaded.',
-				)
+				this.showLoadError()
 			} finally {
 				this.loadingRoots = false
 				this.loadingMore = false
@@ -277,20 +274,30 @@ export default {
 				return
 			}
 			try {
-				const objects = await this.list(
-					branchParams(this.parentField, id, 1),
-				)
-				this.nodes = withChildren(
-					this.nodes,
-					id,
-					treeNodes(objects, this.config),
-				)
+				this.nodes = withChildren(this.nodes, id, await this.branchNodes(id))
 			} catch {
-				this.error = t(
-					'openregister',
-					'Part of the tree could not be loaded.',
-				)
+				this.showLoadError()
 			}
+		},
+
+		/**
+		 * The first page of a branch's children, as tree nodes.
+		 *
+		 * @param {string} id The parent node.
+		 * @return {Promise<Array<object>>} The child nodes.
+		 */
+		async branchNodes(id) {
+			const objects = await this.list(branchParams(this.parentField, id, 1))
+			return treeNodes(objects, this.config)
+		},
+
+		/**
+		 * Tell the user part of the tree did not load.
+		 *
+		 * @return {void}
+		 */
+		showLoadError() {
+			this.error = t('openregister', 'Part of the tree could not be loaded.')
 		},
 
 		/**
@@ -337,12 +344,7 @@ export default {
 				),
 				{ params },
 			)
-			const results = Array.isArray(data?.results)
-				? data.results
-				: Array.isArray(data)
-					? data
-					: []
-			return results.filter((object) => recordId(object) !== '')
+			return listedRecords(data)
 		},
 	},
 }
