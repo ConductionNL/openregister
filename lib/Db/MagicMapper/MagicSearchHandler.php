@@ -3813,7 +3813,8 @@ class MagicSearchHandler {
 		$conditions = [];
 		foreach ($paths as $path) {
 			$column     = $this->quoteIdentifier(name: '_' . $path['root'], isPostgres: $run->isPostgres);
-			$conditions = array_merge($conditions, $this->metadataPathConditions(path: $path, root: new NestedPathTarget(expression: $column, bind: $quote, isPostgres: $run->isPostgres)));
+			$target     = new NestedPathTarget(expression: $column, bind: $quote, isPostgres: $run->isPostgres);
+			$conditions = array_merge($conditions, $this->metadataPathConditions(path: $path, root: $target));
 		}
 
 		foreach ($metadataFilters as $field => $value) {
@@ -4613,7 +4614,8 @@ class MagicSearchHandler {
 		$isPostgres = $paths !== [] && $this->isPostgresPlatform();
 		foreach ($paths as $path) {
 			$column = "t._{$path['root']}";
-			$this->andWhereEach(qb: $qb, conditions: $this->metadataPathConditions(path: $path, root: new NestedPathTarget(expression: $column, bind: $bind, isPostgres: $isPostgres)));
+			$target = new NestedPathTarget(expression: $column, bind: $bind, isPostgres: $isPostgres);
+			$this->andWhereEach(qb: $qb, conditions: $this->metadataPathConditions(path: $path, root: $target));
 		}
 
 		foreach ($filters as $field => $value) {
