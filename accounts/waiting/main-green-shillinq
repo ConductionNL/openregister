@@ -1,1 +1,1 @@
-2026-12-17T07:50:33Z shillinq main run 49999342874 still queued (since 07:17Z); last completed red = Hydra Gates, phpmd (ShortMethodName fixed by #3992 on main), no new cause to fix; recheck when run completes
+2026-12-17T09:59:16Z main-green-shillinq: latest main run red on phpmd structural limits (CBO/TooManyMethods/ClassLength) + Hydra Gates; refactor-scale, no cheap fix
