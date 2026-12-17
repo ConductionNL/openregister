@@ -224,10 +224,7 @@ final class EncryptedSetHeader {
 	 * @return bool True when a reader can start on them.
 	 */
 	private static function isKnown(array $fields): bool {
-		if (($fields['version'] ?? null) !== self::VERSION
-			|| ($fields['cipher'] ?? null) !== self::CIPHER
-			|| ($fields['chunkSize'] ?? null) !== self::CHUNK_SIZE
-		) {
+		if (self::hasKnownFormat(fields: $fields) === false) {
 			return false;
 		}
 
@@ -235,9 +232,33 @@ final class EncryptedSetHeader {
 			return is_string($fields['keyFingerprint']) === true && isset($fields['kdf']) === false;
 		}
 
+		return self::hasKnownPassphraseKdf(fields: $fields);
+	}//end isKnown()
+
+	/**
+	 * Whether the header names this format's version, cipher and chunk size.
+	 *
+	 * @param array<string, mixed> $fields The decoded header fields.
+	 *
+	 * @return bool True when all three match.
+	 */
+	private static function hasKnownFormat(array $fields): bool {
+		return ($fields['version'] ?? null) === self::VERSION
+			&& ($fields['cipher'] ?? null) === self::CIPHER
+			&& ($fields['chunkSize'] ?? null) === self::CHUNK_SIZE;
+	}//end hasKnownFormat()
+
+	/**
+	 * Whether a passphrase-sealed header carries this format's key derivation and its parameters.
+	 *
+	 * @param array<string, mixed> $fields The decoded header fields.
+	 *
+	 * @return bool True when the kdf, opslimit, memlimit and salt are present and well-typed.
+	 */
+	private static function hasKnownPassphraseKdf(array $fields): bool {
 		return ($fields['kdf'] ?? null) === self::KDF
 			&& is_int($fields['opslimit'] ?? null) === true
 			&& is_int($fields['memlimit'] ?? null) === true
 			&& is_string($fields['salt'] ?? null) === true;
-	}//end isKnown()
+	}//end hasKnownPassphraseKdf()
 }//end class
