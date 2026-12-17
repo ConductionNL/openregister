@@ -857,6 +857,7 @@ Db/MagicMapper/MagicSchemaColumns.php,218,Db,Service,Service/Db/MagicMapper/Magi
 Db/MagicMapper/MagicSearchHandler.php,2298,Db,Service,Service/Db/MagicMapper/MagicSearchHandler.php,5,,Core
 Db/MagicMapper/MagicStatisticsHandler.php,378,Db,Service,Service/Db/MagicMapper/MagicStatisticsHandler.php,0,,Core
 Db/MagicMapper/MagicTableDdl.php,27,Db,Service,Service/Db/MagicMapper/MagicTableDdl.php,0,,Core
+Db/MagicMapper/MagicTableCache.php,43,Db,Service,Service/Db/MagicMapper/MagicTableCache.php,0,,Core
 Db/MagicMapper/MagicTableHandler.php,337,Db,Service,Service/Db/MagicMapper/MagicTableHandler.php,0,,Core
 Db/MagicMapper/MagicTableIndexRun.php,19,Db,Service,Service/Db/MagicMapper/MagicTableIndexRun.php,0,,Core
 Db/MagicMapper/MagicUnionArm.php,30,Db,Service,Service/Db/MagicMapper/MagicUnionArm.php,0,,Core
