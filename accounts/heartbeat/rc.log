@@ -46,3 +46,4 @@
 2026-12-17T22:41:23Z rc-3 start
 2026-12-17T22:41:56Z rc-3 ovf-n1 nothing free (prompt items done, rest waits on merges). No PR.
 2026-12-17T22:42:45Z rc-3 end cov-newman-2 no test added (lanes 10/20 nothing free, pw-integriq/opencatalogi exhausted or sandbox-blocked, newman-2 items blocked)
+2026-12-17T22:42:59Z rc-7 end main-green-portaliq gate-46/26/7 fixed on #4677, floor drift logged

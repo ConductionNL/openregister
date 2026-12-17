@@ -1,1 +1,1 @@
-2026-12-17T22:24:34Z jc-1 main's latest completed run red only on phpmd, which portaliq#4677 (non-draft, phpmd green on it, Hydra Gates still running) fixes; nothing left to change
+2026-12-17T22:42:59Z rc-7 #4677 +gate-46/26/7 fixes (441b7ee7); floor real drift (unit_complexity 4.50->3.28), next: split vue McCabe>25 units
