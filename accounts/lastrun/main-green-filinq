@@ -1,1 +1,1 @@
-2026-12-17T11:57:14Z ag-6 main-green-filinq: main run 50032049214 (8a4580c) reds only gate-106 slugs (data migration, parked), gate-122/123 maintainability floor (multi-run refactor), phpmd (design call); no fix fits
+2026-12-17T13:18:12Z jc-4 local gate run on main: only gate-106 (slug, parked) and gate-123 red; gate-123 lost javascript unit_complexity >5 (21.6% vs 20.7%) and php component_independence (87.4% vs 94.5%), the latter structural; no fix fits
