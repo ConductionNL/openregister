@@ -66,13 +66,14 @@ class BaseImportHistory {
 			$uuid = $pass->uuidOf(table: $entry['parent'], rowId: $this->parentRowId(values: $values, column: $entry['column']));
 			if ($uuid === null) {
 				// The parent row was not imported (not in the export, refused, or past a trial's rows).
-				$outcome['skipped']++;
+				$outcome['skipped'] = ((int) $outcome['skipped']) + 1;
 				continue;
 			}
 
 			unset($values[$entry['column']]);
 			$context = $this->contextOf(write: $write, row: ['row' => (string) $rowId, 'values' => $values]);
-			$outcome[$this->recordedAs(uuid: $uuid, context: $context)]++;
+			$recorded = $this->recordedAs(uuid: $uuid, context: $context);
+			$outcome[$recorded] = ((int) $outcome[$recorded]) + 1;
 		}
 
 		return $outcome;
