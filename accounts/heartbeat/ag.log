@@ -1277,3 +1277,4 @@
 2026-12-17T01:40:59Z ag-3 end branch-triage-rest finished (remaining branches belong to other lanes)
 2026-12-17T01:41:07Z ag-7 end build-core-a Calendar #3522 19d3af36 phone toggle fixed; ClEditor + check:strict left
 2026-12-17T01:41:15Z ag-8 end main-green-stackiq stackiq#2809 draft (gate-106 slug rename)
+2026-12-17T01:41:43Z ag-8 end main-green-larpinq only gate-122 (31 units) left
