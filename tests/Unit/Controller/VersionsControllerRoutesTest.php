@@ -80,6 +80,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class VersionsControllerRoutesTest extends TestCase {
 

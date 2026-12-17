@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Calculation\PropertyCalculations
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PropertyCalculationsEdgeTest extends TestCase
 {

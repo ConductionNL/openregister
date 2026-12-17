@@ -116,6 +116,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
  * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class ComponentRegistrarWiringTest extends TestCase
 {
     /**

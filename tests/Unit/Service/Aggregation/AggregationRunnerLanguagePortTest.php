@@ -38,6 +38,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
  * @covers \OCA\OpenRegister\Service\Aggregation\AggregationPresentation
  * @covers \OCA\OpenRegister\Service\LanguageService
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AggregationRunnerLanguagePortTest extends TestCase {
 

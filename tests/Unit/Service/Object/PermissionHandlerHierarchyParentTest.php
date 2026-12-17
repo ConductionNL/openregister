@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class PermissionHandlerHierarchyParentTest extends TestCase {
 

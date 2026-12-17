@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Controller\ActionRightsController
  * @uses   \OCA\OpenRegister\Controller\Support\AdministratorOnlyGate
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ActionRightsControllerTest extends TestCase {
 

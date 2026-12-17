@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ConfigurationFlowTransfer::class)]
 #[UsesClass(Flow::class)]
 #[UsesClass(Configuration::class)]

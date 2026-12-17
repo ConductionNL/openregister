@@ -867,6 +867,7 @@ components:
       - ".*/lib/Service/File/FolderAccessDenial[.]php"
       - ".*/lib/Service/File/FolderBindRun[.]php"
       - ".*/lib/Service/File/FolderManagementHandler[.]php"
+      - ".*/lib/Service/File/FolderManagementHandlerServices[.]php"
       - ".*/lib/Service/File/ObjectFileCarrier[.]php"
       - ".*/lib/Service/File/ObjectFileReader[.]php"
       - ".*/lib/Service/File/ObjectFolderOptions[.]php"

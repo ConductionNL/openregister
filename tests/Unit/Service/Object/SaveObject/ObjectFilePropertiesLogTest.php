@@ -33,6 +33,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectFilePropertiesLogTest extends TestCase {
 

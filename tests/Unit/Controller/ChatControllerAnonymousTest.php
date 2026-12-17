@@ -32,6 +32,7 @@ use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,6 +42,10 @@ use Psr\Log\LoggerInterface;
  * action runs; a non-nullable constructor made every /api/chat route answer a
  * 500 for an anonymous caller (same defect as the conversation controller).
  */
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatPlatform::class)]
 #[CoversClass(ChatController::class)]
 final class ChatControllerAnonymousTest extends TestCase {
 

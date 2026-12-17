@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Exception\LockedException
  * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
  * @uses \OCA\OpenRegister\Exception\ValidationException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RevertControllerA24GoldenTest extends TestCase {
 

@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\File\FileUpload
  * @uses \OCA\OpenRegister\Service\WriteCause
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class FilesControllerUnreadableUploadTest extends TestCase {
 
 	/**

@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Exception\RepairRefusedException
  *
  * @spec openspec/specs/production-observability/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class OperationsConsistencyControllerTest extends TestCase {
 

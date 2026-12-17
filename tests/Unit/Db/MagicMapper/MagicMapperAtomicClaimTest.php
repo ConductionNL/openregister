@@ -45,6 +45,8 @@ use ReflectionProperty;
 /**
  * Tests for the atomic lock claim.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
 #[CoversClass(MagicMapper::class)]
 #[UsesClass(MagicLockClaim::class)]
 #[UsesClass(ObjectEntity::class)]

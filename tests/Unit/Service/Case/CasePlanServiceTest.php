@@ -117,6 +117,7 @@ use OCA\OpenRegister\Service\Case\CasePlanTrigger;
  * @uses \OCA\OpenRegister\Service\Case\CaseEnsureRun
  * @uses \OCA\OpenRegister\Service\Case\CaseEnsuredHistory
  * @uses \OCA\OpenRegister\Service\Case\CaseItemsEnsureRequest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CasePlanServiceTest extends TestCase {
 

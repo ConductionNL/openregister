@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Exception\EncryptedFieldFilterException
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Support\OrderParameter
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class EncryptedOrderRefusalTest extends TestCase {
 	private function schema(array $properties): Schema {

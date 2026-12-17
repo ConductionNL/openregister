@@ -34,6 +34,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Db\CatalogueScope
  *
  * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-catalogue-query-reads-the-instances-own-database-only
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CatalogueScopeTest extends TestCase {
 

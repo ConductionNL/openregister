@@ -15,9 +15,11 @@ use OCA\OpenRegister\Service\Audit\AuditSinkStatus;
 use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AuditSinkStatus::class)]
 #[CoversClass(SecuritySettingRegistry::class)]
 final class AuditSettingsUnreadableConfigTest extends TestCase {

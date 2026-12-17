@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
  * action runs; a non-nullable constructor made every conversation route answer
  * a 500 for an anonymous caller.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ConversationController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationControllerServices::class)]

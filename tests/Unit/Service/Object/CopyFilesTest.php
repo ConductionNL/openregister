@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  *
  * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CopyFilesTest extends TestCase {
 

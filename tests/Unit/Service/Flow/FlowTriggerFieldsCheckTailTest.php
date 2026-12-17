@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * FlowTriggerFieldsCheck with an unreadable schema in the register.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(FlowTriggerFieldsCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]

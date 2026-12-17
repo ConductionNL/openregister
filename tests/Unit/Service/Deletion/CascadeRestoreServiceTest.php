@@ -68,6 +68,13 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
  * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';

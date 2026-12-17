@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
  * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AwaitSignalCorrelationTest extends TestCase {
 

@@ -3319,8 +3319,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function providedObjectId(array $object): ?string
     {
-        $providedId = $object['@self']['id'] ?? $object['id'] ?? null;
-        if ($providedId === null || empty(trim($providedId)) === true) {
+        $providedId = ($object['@self']['id'] ?? $object['id'] ?? null);
+        // A client can send any JSON type: a number is read as its text, an array or object is no id.
+        if (is_int($providedId) === true || is_float($providedId) === true) {
+            $providedId = (string) $providedId;
+        }
+
+        if (is_string($providedId) === false || empty(trim($providedId)) === true) {
             return null;
         }
 

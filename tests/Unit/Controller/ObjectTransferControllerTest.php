@@ -39,6 +39,7 @@ use RuntimeException;
 /**
  * Tests for the transfer routes.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ObjectTransferController::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectGraphTransferRefusal::class)]

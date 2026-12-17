@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Capability\ToolGrantSet
  * @uses   \OCA\OpenRegister\Service\Capability\ToolGrantCoordinates
  * @uses \OCA\OpenRegister\Service\Capability\ToolGrantCodec
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ToolGrantResolverEmptyGrantsTest extends TestCase {
 

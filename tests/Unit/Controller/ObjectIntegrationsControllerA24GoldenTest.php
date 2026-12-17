@@ -71,6 +71,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateRequest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectIntegrationsControllerA24GoldenTest extends TestCase {
 

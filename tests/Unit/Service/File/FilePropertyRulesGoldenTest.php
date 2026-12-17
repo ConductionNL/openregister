@@ -36,6 +36,7 @@ use Throwable;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\FilePropertyRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilePropertyRulesGoldenTest extends TestCase {
 

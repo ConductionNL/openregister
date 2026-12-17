@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDerivation
  * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerSources
  * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowTriggerIndexBehaviourTest extends TestCase {
 

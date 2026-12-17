@@ -60,6 +60,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
  * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowShareableConfigTypeGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/flow-shareable-config-golden.json';

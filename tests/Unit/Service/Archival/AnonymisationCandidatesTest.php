@@ -42,6 +42,7 @@ require_once __DIR__ . '/AnonymisationRunTest.php';
 /**
  * Tests for AnonymisationCandidates.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AnonymisationCandidates::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]

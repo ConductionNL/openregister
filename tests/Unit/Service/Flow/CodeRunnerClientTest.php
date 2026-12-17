@@ -29,6 +29,7 @@ use RuntimeException;
 
 /**
  * A stand-in for AppAPI's PublicFunctions that records the calls and answers what it is told.
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FakeCodeRunnerPublicFunctions {
 

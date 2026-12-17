@@ -96,6 +96,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
  * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class NearDuplicateEndpointTest extends TestCase {
 

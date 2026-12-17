@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
  * @uses   \OCA\OpenRegister\Service\Flow\MacroActionBinding
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TableStructureColumnSqlTest extends TestCase {
 

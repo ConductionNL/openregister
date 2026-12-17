@@ -36,6 +36,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersion
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ApiCapabilitiesServiceBehaviourTest extends TestCase
 {

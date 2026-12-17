@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * The key a reference cites its target by.
  *
  * @covers \OCA\OpenRegister\Service\Object\ReferenceKey
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ReferenceKeyTest extends TestCase {
 

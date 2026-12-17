@@ -46,6 +46,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RelationFieldMatch
  * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicSearchHandlerLensFiltersTest extends TestCase {
 

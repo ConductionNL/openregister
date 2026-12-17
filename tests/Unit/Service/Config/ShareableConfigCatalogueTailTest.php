@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The stamp reaches the install as its prepare step, and that step stamps the bundle.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ShareableConfigCatalogue::class)]
 #[UsesClass(BundleObjectStamp::class)]
 final class ShareableConfigCatalogueTailTest extends TestCase {

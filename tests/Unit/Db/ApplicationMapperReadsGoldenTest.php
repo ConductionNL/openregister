@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\LinkColumn
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ApplicationMapperReadsGoldenTest extends TestCase {
 	use RecordsQueries;

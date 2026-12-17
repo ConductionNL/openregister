@@ -43,6 +43,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Exception\ConditionGroupException
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ConditionGroupParserTest extends TestCase {
 

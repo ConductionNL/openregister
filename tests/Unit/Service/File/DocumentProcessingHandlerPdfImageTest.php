@@ -72,6 +72,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DocumentProcessingHandlerPdfImageTest extends TestCase {
 	use PdfAnonymiseHarness;

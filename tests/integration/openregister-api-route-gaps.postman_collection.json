@@ -6967,7 +6967,7 @@
 									"});",
 									"pm.test(\"the problem names why\", function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b.detail || b.error || b.message).to.eql(\"Changing a record's classification is recorded, so a reason is required\");",
+									"    pm.expect(b.detail || b.error || b.message).to.eql(\"Setting a category is recorded, so a classification and a reason are required\");",
 									"});"
 								]
 							}
@@ -7013,7 +7013,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{\"reason\": \"newman\", \"classification\": null}"
+							"raw": "{\"reason\": \"newman\", \"classification\": \"B1\"}"
 						},
 						"auth": {
 							"type": "basic",
@@ -7042,7 +7042,7 @@
 									"});",
 									"pm.test(\"the problem names why\", function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b.detail || b.error || b.message).to.eql(\"This schema declares no archiving, so the record has no classification to set\");",
+									"    pm.expect(b.detail || b.error || b.message).to.eql(\"This schema lets no record set its own category\");",
 									"});"
 								]
 							}
@@ -7117,7 +7117,7 @@
 									"});",
 									"pm.test(\"the problem names why\", function () {",
 									"    const b = pm.response.json();",
-									"    pm.expect(b.detail || b.error || b.message).to.eql(\"The classification must be a selectielijst category (text) or null\");",
+									"    pm.expect(b.detail || b.error || b.message).to.eql(\"Setting a category is recorded, so a classification and a reason are required\");",
 									"});"
 								]
 							}

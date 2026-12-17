@@ -52,6 +52,7 @@ use TypeError;
  * @covers \OCA\OpenRegister\Controller\Settings\ValidationSettingsController
  * @uses \OCA\OpenRegister\Controller\Support\ValidationSettingsControllerServices
  * @uses \OCA\OpenRegister\Kernel\Contracts\MassValidationRequest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ValidationSettingsControllerGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/validation-settings-golden.json';

@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
  * @uses   \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AuditTrailMapperIntegrityActionTest extends TestCase {
 

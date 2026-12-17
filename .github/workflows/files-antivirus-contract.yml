@@ -20,6 +20,7 @@ name: Files Antivirus Contract
 # needs the release tarball and no Nextcloud server.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   push:
     branches: [main, 'stable*']
@@ -36,6 +37,7 @@ permissions:
 
 jobs:
   contract:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: files_antivirus ${{ matrix.files_antivirus }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

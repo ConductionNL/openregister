@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\AuditAggregationService
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AuditAggregationServiceTest extends TestCase {
 

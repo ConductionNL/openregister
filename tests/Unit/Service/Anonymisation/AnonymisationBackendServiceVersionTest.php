@@ -56,6 +56,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
  * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AnonymisationBackendServiceVersionTest extends TestCase {
 	use InMemoryAppConfigTrait;

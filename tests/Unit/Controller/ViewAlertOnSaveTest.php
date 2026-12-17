@@ -61,6 +61,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReachedView
  * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
  * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ViewAlertOnSaveTest extends TestCase {
 

@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  * @uses \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
  * @uses \OCA\OpenRegister\Service\Dbal\ReadOnlyQueryGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ConfigurationCheckTest extends TestCase {
 	private const REFUSED_PATH = ['x-openregister-writeonly-paths' => ['secrt.key']];

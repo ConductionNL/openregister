@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
  * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectAccessReportTest extends TestCase {
 

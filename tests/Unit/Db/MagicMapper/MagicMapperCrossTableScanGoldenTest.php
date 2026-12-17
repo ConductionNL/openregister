@@ -63,6 +63,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\CatalogueScope
  * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperCrossTableScanGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

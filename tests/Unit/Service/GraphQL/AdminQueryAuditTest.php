@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
+ * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryRequest
  */
 class AdminQueryAuditTest extends TestCase {
 

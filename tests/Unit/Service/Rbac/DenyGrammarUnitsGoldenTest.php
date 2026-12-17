@@ -53,6 +53,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantUse
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenNarrowing
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DenyGrammarUnitsGoldenTest extends TestCase {
 

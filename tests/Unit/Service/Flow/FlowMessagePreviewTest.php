@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
  * @uses \OCA\OpenRegister\Service\Flow\MessageSend
  * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowMessagePreviewTest extends TestCase {
 

@@ -77,6 +77,8 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Configuration\SeedReferenceResolver
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerSeedDataGoldenTest extends TestCase {
 

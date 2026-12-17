@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantRenewals
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class TokenGrantRenewalsTest extends TestCase {
 

@@ -19,11 +19,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use OCA\OpenRegister\Service\Flow\Timer\EscalationAudience;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The subject task and role bindings an escalation rung reaches. Every constructor argument is carried unchanged.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(EscalationAudience::class)]
 final class EscalationAudienceValueTest extends TestCase {
 

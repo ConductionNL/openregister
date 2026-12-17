@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\PropertyAccessRequest
  * @covers \OCA\OpenRegister\Service\Rbac\ClassificationCaller
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AdministratorVerdictTest extends TestCase {
 

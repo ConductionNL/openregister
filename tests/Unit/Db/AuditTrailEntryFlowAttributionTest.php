@@ -71,6 +71,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuditTrailEntryFlowAttributionTest extends TestCase {
 	use RecordingQueryBuilderTrait;

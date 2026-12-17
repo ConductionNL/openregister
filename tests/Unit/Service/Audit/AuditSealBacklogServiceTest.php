@@ -33,11 +33,13 @@ use OCA\OpenRegister\Service\Audit\AuditSealBacklogService;
 use OCA\OpenRegister\Service\Audit\AuditSealWindowInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Drives AuditSealBacklogService over an in-memory audit table.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AuditSealBacklogService::class)]
 class AuditSealBacklogServiceTest extends TestCase {
 

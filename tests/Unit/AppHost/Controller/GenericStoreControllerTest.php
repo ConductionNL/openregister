@@ -86,6 +86,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericStoreControllerTest extends TestCase {
 	/** @var ManifestLoader&MockObject */
 	private $manifestLoader;

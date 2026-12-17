@@ -97,6 +97,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskResolution
+ * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
 class TaskServiceTest extends TestCase {
 

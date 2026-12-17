@@ -46,6 +46,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
  * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicColumnNameTest extends TestCase {
 

@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MapNodeReferenceBehaviourTest extends TestCase {
 

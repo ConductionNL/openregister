@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(MagicListRequest::class)]
 #[UsesClass(ListQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Survey\SurveyPlace::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 class SurveyRecordsTest extends TestCase {
 
 	/**

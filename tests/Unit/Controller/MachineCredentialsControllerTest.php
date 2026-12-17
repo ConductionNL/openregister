@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(MachineCredentialsController::class)]
 #[UsesClass(MachineCredentialsServices::class)]
 #[UsesClass(MachineCredentialGrantServices::class)]

@@ -36,6 +36,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\AnonymiqRegionDetector
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AnonymiqRegionDetectorTailW12Test extends TestCase {
 

@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\UploadSessionMapper
  * @uses   \OCA\OpenRegister\Db\FlowMoment
  * @uses   \OCA\OpenRegister\Db\UploadSession
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 	use RecordsQueries;

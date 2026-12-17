@@ -43,6 +43,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeTree
  * @uses   \OCA\OpenRegister\Files\Service\File\FileReadScopeRules
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FileReadScopeManagedFileTest extends TestCase {
 

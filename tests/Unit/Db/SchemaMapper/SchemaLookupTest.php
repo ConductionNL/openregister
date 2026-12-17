@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * The not-found message of one schema lookup.
  *
  * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaLookup
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SchemaLookupTest extends TestCase {
 	/**

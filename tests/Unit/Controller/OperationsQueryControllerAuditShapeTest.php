@@ -47,6 +47,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  *
  * @spec openspec/specs/admin-query-console/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryRequest
  */
 class OperationsQueryControllerAuditShapeTest extends TestCase {
 

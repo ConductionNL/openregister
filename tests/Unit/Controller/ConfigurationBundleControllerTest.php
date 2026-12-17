@@ -40,6 +40,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\ConfigurationBinding
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ConfigurationBundleControllerTest extends TestCase {
 

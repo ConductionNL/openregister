@@ -42,6 +42,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Controller\PublicFormPageController
  * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
  * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PublicFormPageControllerTest extends TestCase {
 

@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
  * @uses \OCA\OpenRegister\Service\ExampleSet\HeldTalkCall
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ExampleSetTalkConversationsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-talk-conversations-golden.json';

@@ -31,6 +31,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraphFinding
  * @uses \OCA\OpenRegister\Service\Flow\FlowGraphRevision
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowSemanticVersionPublishBehaviourTest extends TestCase {
 

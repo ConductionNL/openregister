@@ -74,6 +74,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AggregationRunnerPrivateTailsTest extends TestCase {
 
