@@ -1,1 +1,1 @@
-2026-12-17T07:14:36Z jc-8 release window done (no requests), no new questions, accounts unchanged, 4 stale leases removed
+2026-12-17T08:11:43Z ag-8 no new questions/requests; decided OR mysql shard timeout (raise to 60) and Newman/E2E to PHP 8.4; .github#1070/#1071 CI queued

@@ -1,1 +1,1 @@
-2026-12-17T04:41:36Z openregister#16379 CI run on b48ce6ba (re-queued 04:3xZ)
+2026-12-17T08:14:15Z .github#1093 merge (then bump openregister's quality.yml pin + phpunit-timeout-minutes: 60)

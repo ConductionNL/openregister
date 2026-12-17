@@ -1,1 +1,1 @@
-2026-12-17T04:35:44Z main-green runs 49974102042/49966271526/49960274746 on main still queued/pending; nothing to fix until a run completes
+2026-12-17T07:58:20Z ag-6 main run 49974102042 red only on gate-122 sig-maintainability (396 units, refactor-scale) and PHPUnit coverage 94.83% vs committed floor 99.36%; neither fixable as a quick edit (no floor weakening); new run 49996897437 queued since 07:01Z

@@ -1,1 +1,1 @@
-2026-12-17T07:44:08Z jc-8 #3511 1557f48: bell panel anchored under the bell (4 of 5 sets exact, commonground 12px pre-existing offset); needs notification boards + core-apps/axe
+2026-12-17T08:00:26Z jc-8 #3511 1557f48 core-apps attempt timed out (php -S, 5 sets in one call); next: per-set core-apps main vs branch, axe, notification boards
