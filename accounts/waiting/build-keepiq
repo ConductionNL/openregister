@@ -1,1 +1,1 @@
-2026-12-16T22:18:49Z every open keepiq change re-read: remaining tasks are manual/device, external review, other repos (portaliq/pipelinq/stackiq), undrawn boards (passwork 1.2) or need a running stack; nothing buildable
+2026-12-17T01:27:24Z no keepiq openspec change touched since 22:00Z; re-checked handover-hardening (open items: review, AIO backup statement, test-instance log scan, section 3 is portaliq's), passwork-sync (needs recorded Passwork 7 responses + undrawn boards), client-organisation-scope (pipelinq/portaliq/stackiq side). Nothing buildable.
