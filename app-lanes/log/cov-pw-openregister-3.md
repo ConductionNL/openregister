@@ -53,3 +53,9 @@ Stack (about 10 min): cp -a /opt/nextcloud-34, shallow clone feature/test-covera
 
 ## 2026-12-16T23:51:34Z jc-2
 Stack: NC35 sqlite on :8095, Playwright via symlinked browsers (PLAYWRIGHT_BROWSERS_PATH, repo wants chromium 1259, sandbox has 1243). register-i18n: openregister#16384 (Dutch editor labels test + t() for Add/Remove defaults) and #16385 (UI follows user language), both merged into feature/test-coverage. Next candidates: most uncovered openregister specs are backend/API scenarios (Newman), UI ones already tagged or excluded.
+
+## 2026-12-17T11:09:30Z ag-3 (pool) openregister feature/test-coverage 42c483977
++3 scenarios in one new spec tests/e2e/ci/calendar-provider-tab.spec.ts: calendar-provider calendar-provider-tab-appears-on-schema-detail, toggle-to-enable-disable-calendar-provider, configuration-form-shows-available-properties. Green on a fresh NC35 stack, red under two mutants (every property offered as date field; v-if on the switch removed), both rebuilt with npm run build (~2.5 min each).
+Not UI any more: workflow-operations Workflows-tab hook list/edit/delete/execution-history (SchemaWorkflowTab.vue now holds only TaskSequencePanel and StateFieldRulesPanel: spec drift). 'Saving configuration updates schema' (calendar-provider) left: needs a save-and-reload round trip and the success toast text.
+Note: the first-run setup wizard (dialog 'Set up Open Register') can sit over the schema page even with the globalSetup storageState; the spec cancels it when visible. getByRole('tab') finds nothing on the schema detail page, the tabs are buttons.
+Left for next run: gate-19 uncovered UI-shaped by spec: mail-sidebar (needs Mail), geo-metadata-kaart 14 (Switch between map layers etc.), generic-integrations 12, register-i18n 11, contacts-actions 10, realtime-updates 8, saved-search-views 4, shared-ui-components 4 (component-level).
