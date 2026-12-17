@@ -24,3 +24,4 @@
 2026-12-17T21:52:40Z rc-4 end main-green-versioniq nothing left on work list (only gate-122)
 2026-12-17T21:55:58Z rc-5 start
 2026-12-17T22:01:32Z rc-6 start
+2026-12-17T22:08:49Z rc-4 end main-green-portaliq phpmd coupling x4 fixed on portaliq#4677, CI queued
