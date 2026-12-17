@@ -1,1 +1,1 @@
-2026-12-17T19:32:38Z jc-7 integriq#4887 (floor drift, step 1); main still below floor, worklist in PR body
+2026-12-17T20:29:37Z jc-7 integriq#4888 floor step 2 (FlowNodeSupport path helpers, RuleItemNode::getId); next guard-listener preamble
