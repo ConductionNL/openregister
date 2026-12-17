@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\Files\Config\ICachedMountFileInfo;
@@ -89,15 +90,17 @@ class FolderManagementHandlerSystemContextTest extends TestCase {
 		$this->fileService = $this->createMock(FileService::class);
 
 		$this->handler = new FolderManagementHandler(
-			rootFolder: $this->rootFolder,
-			objectEntityMapper: $this->createMock(MagicMapper::class),
-			registerMapper: $this->createMock(RegisterMapper::class),
-			userSession: $this->userSession,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			eventDispatcher: new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->createMock(LoggerInterface::class)),
-			mountCache: $this->mountCache,
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			services: new FolderManagementHandlerServices(
+				rootFolder: $this->rootFolder,
+				objectEntityMapper: $this->createMock(MagicMapper::class),
+				registerMapper: $this->createMock(RegisterMapper::class),
+				userSession: $this->userSession,
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $this->createMock(LoggerInterface::class),
+				eventDispatcher: new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->createMock(LoggerInterface::class)),
+				mountCache: $this->mountCache,
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			)
 		);
 		$this->handler->setFileService($this->fileService);
 
