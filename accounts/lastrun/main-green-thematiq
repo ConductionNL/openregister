@@ -1,1 +1,1 @@
-2026-12-17T04:48:14Z ag-5 no PR: thematiq main code-quality runs still queued/pending (latest completed all cancelled); nothing to fix
+2026-12-17T05:10:14Z ag-8 no PR: last finished main run 49945114645 (3aab7e0) red only on Security(composer)+gate-4 (guzzle, fixed on main by 6c0d458), gate-122 (168 units) and gate-123/maintainability floor (refactor-sized); PHPUnit all green; Newman/E2E skipped there
