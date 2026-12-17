@@ -1,1 +1,1 @@
-2026-12-16T23:44:23Z jc-4 no PR: main run 49918441436 still red on phpmd + Hydra gates 106/122/123 etc (refactor-sized or decision), same as jc-8; nothing new to fix
+2026-12-17T01:41:15Z ag-8 stackiq#2809 draft: environment -> clientEnvironment slug rename + repair (gate-106), needs a live upgrade test before READY
