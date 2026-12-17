@@ -1828,3 +1828,4 @@
 2026-12-17T17:36:07Z ag-8 end tables-proto-base proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress
 2026-12-17T17:37:02Z ag-3 start
 2026-12-17T17:38:10Z ag-3 end main-green-learniq no cheap fix left (100 phpmd refactor-sized)
+2026-12-17T17:57:05Z ag-3 end cov-pw-shillinq-2 1 scenario shillinq#4020 merged to feature/test-coverage
