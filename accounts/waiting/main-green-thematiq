@@ -1,1 +1,1 @@
-2026-12-17T02:47:41Z main run 49945114645 queued; gate-4/Security wait on thematiq#3428 (guzzle)
+2026-12-17T05:10:14Z main run 49981193070 (8d349c9, after guzzle 7.19.1 + #3428) pending; earlier main runs keep being cancelled by merges

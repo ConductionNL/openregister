@@ -704,3 +704,8 @@
 2026-12-17T04:49:51Z jc-3 budget ok, next lane
 2026-12-17T04:50:11Z jc-3 end red-pr-a fixed 0, closed 0, withdrawn 0
 2026-12-17T04:50:28Z jc-3 end or-n1 nothing started (batches leased by others); ending run
+2026-12-17T05:05:17Z jc-7 start
+2026-12-17T05:07:19Z jc-7 end merge-b launchpad#4455 conflict resolved
+2026-12-17T05:11:01Z jc-7 end merge-c 4 conflicts resolved
+2026-12-17T05:12:17Z jc-8 start
+2026-12-17T05:12:57Z jc-8 end build-keepiq nothing buildable (unchanged)
