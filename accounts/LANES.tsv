@@ -361,3 +361,4 @@ ci-report-rest-ncvue	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-n
 ci-report-rest-canary	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-canary PART=canary	opus
 ci-report-rest-mirror	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-mirror PART=mirror	opus
 ci-report-rest-measure	5	app-lanes/prompts/ci-report-rest.md	LANE=ci-report-rest-measure PART=measure	opus
+gate53-cn-templates	10	app-lanes/prompts/gate53-cn-templates.md	LANE=gate53-cn-templates	opus
