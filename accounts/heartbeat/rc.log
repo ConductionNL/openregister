@@ -65,5 +65,16 @@
 2026-12-17T23:08:46Z rc-7 start
 2026-12-17T23:16:00Z rc-8 start
 2026-12-17T23:16:44Z rc-8 end main-green-thematiq gate-123 green; only excluded gate-122 left
+2026-12-17T23:29:05Z rc-8 end main-green-integriq #4889 dup 3.93->3.96, unit_size/coupling still short; run ends
 2026-12-17T23:17:08Z rc-6 end build-officeeu-set no push, shared-layer plan logged
 2026-12-17T23:17:58Z rc-6 end main-green-keepiq unchanged
+2026-12-17T23:33:45Z rc-6 end main-green-shillinq shillinq#4026 opened
+2026-12-17T23:26:36Z rc-1 start
+2026-12-17T23:27:04Z rc-1 end env-green-launchpad-frontend frontend green, nothing to do
+2026-12-17T23:27:25Z rc-1 end main-green-larpinq unchanged
+2026-12-17T23:29:35Z rc-1 end main-green-portaliq portaliq#4677 +2 refactor commits
+2026-12-17T23:31:05Z rc-7 end main-green-pipelinq #5329 phpmd clean + gate-16, READY
+2026-12-17T23:33:39Z rc-7 end compdiff-not-allowed-1217 no proof: demo images private on ghcr, needs ./demo build officeeu
+2026-12-17T23:34:17Z rc-2 start
+2026-12-17T23:33:55Z rc-7 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T23:33:55Z rc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)

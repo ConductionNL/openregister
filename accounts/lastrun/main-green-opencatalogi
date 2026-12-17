@@ -1,1 +1,1 @@
-2026-12-17T22:56:43Z jc-2 nothing in code: main's only red gate is gate-122 (excluded: measurement of full-repo run, .github#1071); other jobs green on 50034525651
+2026-12-17T23:29:16Z jc-7 no code: only gate-122 red, measured before .github#1071 (merged 22:48Z); waits on next main push run
