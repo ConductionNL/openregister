@@ -1,1 +1,1 @@
-2026-12-17T14:46:27Z jc-4 main-green-learniq learniq#3479 CI still running (11 checks pending) after ag-1's 14:31Z push; remaining reds design-level; nothing pushed
+2026-12-17T17:25:59Z ag-8 main run 50098970129 red only on phpmd (101 design-level violations) + Hydra Gates (16/18/23/101/122, refactor-sized); fixed 1 phpmd (BooleanArgumentFlag) in draft learniq#3480, 100 left

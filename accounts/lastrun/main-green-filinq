@@ -1,1 +1,1 @@
-2026-12-17T14:53:38Z ag-3 main-green-filinq: main 8a4580c red = gate-106 slug (parked), 2 maintainability-ratchet gates (structural), phpmd (dozens of class-size/coupling hits in controllers, needs a refactor), maintainability floor; nothing small fixable; local composer install impossible (proxy-injected token, no dist download)
+2026-12-17T17:17:31Z jc-7 filinq#2923 (phpmd 60->51, non-draft); rest needs class splits

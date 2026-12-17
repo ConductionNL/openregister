@@ -1,1 +1,1 @@
-2026-12-17T16:16:39Z ag-7 decidiq#3072 ee183c0: 32 risky tests (ObjectRef @uses) fixed; phpmd trio left
+2026-12-17T16:27:13Z jc-1 released, no change (design-level phpmd left, #3072 awaiting merge)

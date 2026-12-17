@@ -36,3 +36,6 @@
 - thematiq#3530 (feature/test-external-address -> feature/test-coverage), NOT merged: the merge call was refused by auto mode, so the PR is open for the next worker or the coordinator (merge commit). 3 scenarios in apps-menu-settings: http address refused (400 externalApps), https and loopback http kept, SVG with script not stored (422). Both mutations (allowedScheme returns true, isSafeSvg dropped) go red.
 - Stack: ENV-INSTALL.sh, NC35 sqlite on php -S :8095 (8080 is refused as the shared instance by tests/e2e/shared-instance.ts), thematiq feature/test-coverage + main, symlinks in ~/pwb with chromium(-headless-shell)-1259 and ffmpeg-1011.
 - Next: apps-menu-settings (about 24 left: pins policy, show titles, classic menu switches, bundle policy), workplace-layout, frankendesk-token-set.
+
+## 2026-12-17T17:12:54Z jc-6
+- thematiq#3557 open (not merged, auto mode refuses merge): 4 apps-menu-settings policy scenarios, mutation-checked. Next: apps-menu-settings rest, workplace-layout, frankendesk-token-set.

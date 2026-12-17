@@ -1,1 +1,1 @@
-2026-12-17T15:43:51Z jc-8 proto/base 89dff983: merged #3201 (page rules into #3200's import); #3202/#3203 re-tried, causes and resolve path in BASE.md; step 5 not run
+2026-12-17T17:28:24Z ag-7 proto/base 8e89114c: merged #3202 (+fix 1ab1fc19), #3203, #3482; ContextService tests 81 OK; fork branches next (3350/1 tried, resolve plan in BASE.md)
