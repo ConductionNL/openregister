@@ -1,1 +1,1 @@
-2026-12-16T17:06:46Z ag-5 thematiq#3512 merged main, full vitest 3710 ok, READY queued
+2026-12-17T01:26:25Z jc-7 thematiq#3512 re-verified on e28d33f2 (PHPUnit parity with main, goldens, vitest, lint), waits on merge
