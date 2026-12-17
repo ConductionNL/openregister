@@ -6,3 +6,7 @@
 
 ## 2026-12-17T21:26:52Z jc-6
 - phpmd on shillinq main (841a59d): 36 violations: Coupling 7 (BookingNotificationController 23, CbcrController 20, ExtractionRequestController 21, ReportGenerationService 22, DunningRunService 21, PortalPaymentSessionService 22), TooManyMethods 16, ExcessiveClassLength 6, ExcessiveClassComplexity 6. Next: split Standards/Checks/* classes by check family (largest block, mechanical) and PortalContributionProvider (1700 lines). No code pushed this run.
+
+## 2026-12-17T21:35:07Z rc-8
+- shillinq#4024 (non-draft): CbcrController coupling (GroupEntityRecords), SupplierInvoiceImportController complexity (Support\InvoiceUploadText), DunningRunService coupling (Dunning\DunningRecords). 32 left.
+- ExtractionRequestController coupling 21 -> 19 done on feature/fix-main-green-shillinq-extraction-wip (a1c018a, no PR): committer injected, draft lookups moved into ExtractionDraftCommitter, STATUS_PENDING_REVIEW on the interface. Before it can ship: ExtractionDraftCommitter must take ObjectServiceInterface instead of container->get (gate-66 flags touched files), and ExtractionRequestControllerTest:946/1007 (container failure cases) rewritten against a throwing object service. Push it onto #4024's branch if that is still open.

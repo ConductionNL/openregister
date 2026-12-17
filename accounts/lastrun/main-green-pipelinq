@@ -1,1 +1,1 @@
-2026-12-17T21:23:20Z jc-5 jc-5 pipelinq#5329 e775ae5 (draft): phpmd 6->1 locally (only SegmentService CBO 17 left, needs 13): ListenerRegistrar split in 10, CallAudioTranscriber, SettingsValueGuard, BlastObjectStore, SegmentObjectStore/RuleValidator/ValueCoercion; unit 11616 green, phpcs clean; next: SegmentService (cache class needs ICacheFactory dropped from ctor = 13 test sites, or extract the narrowed-load/compiler block), then Hydra Gates items
+2026-12-17T21:42:15Z rc-8 analysis only (no push): SegmentService CBO 17 needs -4; dependency map in the lane log

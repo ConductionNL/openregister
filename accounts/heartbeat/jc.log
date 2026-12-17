@@ -958,3 +958,7 @@
 2026-12-17T20:56:22Z jc-5 end env-green-thematiq-quality waits on .github#1116/#1071
 2026-12-17T21:13:37Z jc-8 start
 2026-12-17T21:23:20Z jc-5 end main-green-pipelinq phpmd 6->1 on pipelinq#5329
+2026-12-17T21:37:48Z jc-3 start
+2026-12-17T21:39:34Z jc-3 end main-green-thematiq sig-floor held, floor raised on thematiq#3561
+2026-12-17T21:46:09Z jc-4 start
+2026-12-17T21:46:50Z jc-4 end env-sweep-shared-r1 source re-check only, waiting on seeded-stack measurement

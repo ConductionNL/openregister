@@ -1,0 +1,1 @@
+2026-12-17T21:47:27Z rc-8 branch feature/app-deploy-template (no PR yet): #928 rebuilt on main (release.yml conflict with the docs/features.json include kept both); YAML/bash parse OK. Next: hook wiring, docs/ page, PHP 8.4 base
