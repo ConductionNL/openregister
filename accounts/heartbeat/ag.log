@@ -1303,6 +1303,7 @@
 2026-12-17T02:21:06Z ag-8 end main-green-decidiq #3072 PHPUnit risky fixed
 2026-12-17T02:19:29Z ag-1 start
 2026-12-17T02:20:15Z ag-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (4 flaky Security(composer) jobs rerun)
+2026-12-17T03:06:04Z ag-7 end coupling-hub-classes MagicMapper fan-in 14->3 (#16390 merged to feature/refactoring)
 2026-12-17T02:26:59Z ag-8 end main-green-hermiq #2447 READY
 2026-12-17T02:26:02Z ag-2 start
 2026-12-17T02:27:14Z ag-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (integriq#4880 clears when integriq#4879 merges)
