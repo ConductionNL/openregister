@@ -171,22 +171,39 @@ class MapLinksController extends Controller {
 
 		$latParam = $this->request->getParam('lat');
 		$lngParam = $this->request->getParam('lng');
-		if ($latParam === null || $latParam === '' || $lngParam === null || $lngParam === '') {
+		if (self::isBlank(value: $latParam) === true || self::isBlank(value: $lngParam) === true) {
 			return new JSONResponse(['error' => 'lat and lng are required'], 400);
 		}
 
-		$category = $this->request->getParam('category');
-		if ($category !== null) {
-			$category = (string)$category;
-		}
-
-		$comment = $this->request->getParam('comment');
-		if ($comment !== null) {
-			$comment = (string)$comment;
-		}
-
-		return [$name, (float)$latParam, (float)$lngParam, $category, $comment];
+		return [$name, (float)$latParam, (float)$lngParam, $this->optionalParam(key: 'category'), $this->optionalParam(key: 'comment')];
 	}//end parsePoiRequestParams()
+
+	/**
+	 * Whether a request parameter is missing or empty.
+	 *
+	 * @param mixed $value The parameter.
+	 *
+	 * @return bool
+	 */
+	private static function isBlank(mixed $value): bool {
+		return $value === null || $value === '';
+	}//end isBlank()
+
+	/**
+	 * An optional request parameter as a string, or null when it is absent.
+	 *
+	 * @param string $key The parameter name.
+	 *
+	 * @return string|null
+	 */
+	private function optionalParam(string $key): ?string {
+		$value = $this->request->getParam($key);
+		if ($value === null) {
+			return null;
+		}
+
+		return (string)$value;
+	}//end optionalParam()
 
 	/**
 	 * Unlink a Maps POI.

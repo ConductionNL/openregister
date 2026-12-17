@@ -110,22 +110,41 @@ class TaskListsController extends Controller {
 			return new JSONResponse(data: ['error' => 'No session'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		$name = trim((string)($this->request->getParam('name') ?? ''));
-		if ($name === '') {
-			$name = $this->l10n?->t('Tasks') ?? 'Tasks';
-		}
-
 		try {
-			$list = $this->locator->ensureForUser(uid: $uid, name: $name);
+			$list = $this->locator->ensureForUser(uid: $uid, name: $this->listName());
 		} catch (Exception $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		$status = Http::STATUS_OK;
+		return new JSONResponse(data: $list, statusCode: self::statusFor(list: $list));
+	}//end create()
+
+	/**
+	 * 201 for a list made now, 200 for one that existed.
+	 *
+	 * @param array<string, mixed> $list The list `ensureForUser()` answered.
+	 *
+	 * @return int
+	 */
+	private static function statusFor(array $list): int {
 		if ($list['created'] === true) {
-			$status = Http::STATUS_CREATED;
+			return Http::STATUS_CREATED;
 		}
 
-		return new JSONResponse(data: $list, statusCode: $status);
-	}//end create()
+		return Http::STATUS_OK;
+	}//end statusFor()
+
+	/**
+	 * The name the request gives the list, else the translated default.
+	 *
+	 * @return string
+	 */
+	private function listName(): string {
+		$name = trim((string)($this->request->getParam('name') ?? ''));
+		if ($name !== '') {
+			return $name;
+		}
+
+		return $this->l10n?->t('Tasks') ?? 'Tasks';
+	}//end listName()
 }//end class
