@@ -856,11 +856,8 @@
 2026-12-17T14:22:06Z jc-7 end build-portaliq portaliq#4668 order summary rules
 2026-12-17T14:31:07Z jc-2 start
 2026-12-17T14:31:34Z jc-2 end build-core-b already finished (Mail READY 14:30Z); marked done
-<<<<<<< HEAD
 2026-12-17T14:34:31Z jc-2 end main-green-stackiq .github#1106 gate-101 fix
-=======
 2026-12-17T14:34:40Z jc-7 end main-green-decidiq decidiq#3072 phpmd 89->79
->>>>>>> 6d3dd239a473aff4c1276795463e718e397657d1
 2026-12-17T14:36:29Z jc-7 end main-green-decidiq decidiq#3072 phpmd ->76
 2026-12-17T14:37:57Z jc-7 end-run: main-green-thematiq thematiq#3553 (sheet tokens + setTokenSet wait), ci-report-rest-measure .github#1105 (done), build-portaliq portaliq#4668 order.js, main-green-opencatalogi still waits on .github#1071, main-green-decidiq decidiq#3072 phpmd 89->76, main-green-pipelinq measured only
 2026-12-17T14:45:21Z jc-4 start
@@ -877,4 +874,27 @@
 2026-12-17T15:34:06Z jc-8 end main-green-portaliq portaliq#4671 phpmd 70->49
 2026-12-17T15:37:00Z jc-8 end merge-c 3 thematiq conflicts resolved
 2026-12-17T15:38:38Z jc-3 start
+2026-12-17T15:49:35Z jc-3 end main-green-stackiq phpmd 36->33 on stackiq#2816 (pushed be4f2d1)
 2026-12-17T15:39:20Z jc-8 end merge-b none conflicting, portaliq#4573 refreshed
+2026-12-17T15:43:51Z jc-8 end tables-proto-base merged #3201, #3202/#3203 analysed
+2026-12-17T15:45:28Z jc-4 start
+2026-12-17T15:56:23Z jc-4 end env-green-thematiq-quality verified phpmd/psalm/eslint clean, gate-123 refactor-sized
+2026-12-17T15:50:08Z jc-3 start main-green-portaliq
+2026-12-17T15:52:52Z jc-3 end main-green-portaliq read-only, 49 class-level phpmd findings remain, no change pushed
+2026-12-17T15:53:18Z jc-3 idle after 2 lanes: priority 1-10 lanes leased/waiting (portaliq taken by ag-5, pipelinq by ag-3), cov-unit lanes done, only stack-bound cov-pw/newman lanes left and 25 min do not cover a stack build
+2026-12-17T15:55:35Z jc-5 start
+2026-12-17T15:56:44Z jc-4 start (2nd lane)
+2026-12-17T15:57:12Z jc-4 end main-green-decidiq read-only, nothing pushed
+2026-12-17T15:57:49Z jc-4 end cov-newman-4 no stack built (depth work on already-100% routes, ~15 min left of the run); remaining free lanes are stack-bound cov-pw/newman or refactor-sized phpmd/gate-123
+2026-12-17T16:06:35Z jc-7 start
+2026-12-17T16:08:51Z jc-7 end merge-c 0 conflicting, nothing to fix
+2026-12-17T16:13:47Z jc-8 start
+2026-12-17T16:14:26Z jc-8 end main-green-thematiq waiting on #3553 CI
+2026-12-17T17:06:37Z jc-5 stackiq#2817 draft: new gate-122/floor red from helper classes
+2026-12-17T17:31:38Z jc-2 start
+2026-12-17T17:31:58Z jc-8 end or-phpunit-failures openregister#16421 opened (ready), waits on merges
+2026-12-17T17:33:27Z jc-8 end merge-c merged 0, VERIFIED thematiq#3546
+2026-12-17T17:34:10Z jc-8 end merge-b merged 0, no conflicts
+2026-12-17T17:34:45Z jc-8 end merge-a merged 0
+2026-12-17T17:35:31Z jc-8 end build-keepiq nothing new (main 60ba072, test merges only)
+2026-12-17T17:37:59Z jc-8 end main-green-filinq filinq#2923 +4 phpmd StaticAccess fixed

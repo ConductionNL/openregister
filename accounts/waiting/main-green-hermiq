@@ -1,1 +1,1 @@
-2026-12-17T08:38:18Z llphant 1.10.12 pins openai-php ^0.19.2; waits on llphant release or audit-ignore decision, phpmd structural refactor
+2026-12-17T15:58:31Z hermiq#2449 (phpmd+composer audit fixes) CI in progress; main run 50087464897 pending

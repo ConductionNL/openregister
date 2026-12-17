@@ -1,1 +1,1 @@
-2026-12-17T11:43:07Z ag-8 proto/base 81b835ec2: merged #3138 #3200 #3217(+3213-3216) #3509 #3412 #3415 #3416 #3178 #3196 feat/3347/2-relation-extend; conflicts left (#3201-3203 #3482, 8 fork branches) listed with causes in tables-proto/BASE.md
+2026-12-17T17:36:07Z ag-8 proto/base 458d4888: merged feat/3206/2-tag-column-ui and feat/3207/search-index (php -l clean, tests not run); 3094/1 tried, aborted with a resolve plan in BASE.md; STATUS still in progress

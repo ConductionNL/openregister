@@ -1,1 +1,1 @@
-2026-12-17T15:39:58Z jc-2 pipelinq#5329 (still DRAFT) 7c4ccbd: ComplianceService split into traits ComplianceTemplates + ComplianceWithdrawal (46 methods -> ~31 own; php -l and reflection check only: composer cannot install in this sandbox (auth), so phpmd/phpunit NOT run). Next: verify phpmd count + ComplianceService unit tests, GiftCardService 35, MailTransportService 26.
+2026-12-17T17:02:13Z ag-5 pipelinq: only structural reds left (23/26/119), nothing pushed

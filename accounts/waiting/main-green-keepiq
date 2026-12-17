@@ -1,1 +1,1 @@
-2026-12-17T12:38:46Z jc-3 still blocked: gate-122 needs ConductionNL/.github#1071 (open, unmerged); PHPUnit coverage floor = coverage-lane work (~1400 untested lines). Latest main run 50054593748 pending.
+2026-12-17T16:12:00Z keepiq#2306 CI queued (231e4d0b); read PHPUnit coverage line when done
