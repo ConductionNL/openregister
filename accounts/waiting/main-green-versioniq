@@ -1,1 +1,1 @@
-2026-12-17T00:10:33Z versioniq#1136 #1138 CI queued; main run 49893749692 reds all covered (eslint by merged #1139, lint/PHPUnit fatal by #1138, psalm by #1136; gate-122/floor are push delta-base, .github#1071)
+2026-12-17T02:17:28Z ag-7 versioniq#1136 (psalm) non-draft, all checks still queued (runner backlog); #1138 merged 00:45Z; main run 49947744683 (716a8f30) queued; npm run lint on main 0 errors

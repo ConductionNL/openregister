@@ -1,1 +1,1 @@
-2026-12-17T01:41:15Z ag-8 stackiq#2809 draft: environment -> clientEnvironment slug rename + repair (gate-106), needs a live upgrade test before READY
+2026-12-17T02:16:20Z ag-7 opened stackiq#2810: eslint list-style rename + copyright headers, @uses for 34 risky tests; phpmd 36 design findings left
