@@ -1,1 +1,1 @@
-2026-12-17T03:44:19Z jc-8 PHP 8.4 env here: pushed 7122a19 to integriq#4879 (gate 122 units); remaining: component_independence share and CI result
+2026-12-17T06:22:28Z integriq#4879 CI (re-queued by 3283368) and main Code Quality; then the 8 structural phpmd + gate 122/123

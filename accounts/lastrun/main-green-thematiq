@@ -1,1 +1,1 @@
-2026-12-17T02:47:41Z ag-8 no PR: only main red visible is the guzzle advisory (on #3428); main run queued
+2026-12-17T05:10:14Z ag-8 no PR: last finished main run 49945114645 (3aab7e0) red only on Security(composer)+gate-4 (guzzle, fixed on main by 6c0d458), gate-122 (168 units) and gate-123/maintainability floor (refactor-sized); PHPUnit all green; Newman/E2E skipped there

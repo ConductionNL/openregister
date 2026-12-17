@@ -31,3 +31,6 @@
 2026-12-16T20:24:00Z jc-1 end main-green-opencatalogi waiting on queued main run
 2026-12-16T20:26:52Z jc-1 end red-pr-c fixed 1, closed 1, withdrawn 0
 2026-12-16T20:28:04Z jc-1 end php84-buildiq/dossiq/pipelinq READY queued; red-pr-c fixed 1 closed 1
+2026-12-17T05:22:55Z jc-1 start
+2026-12-17T05:23:29Z jc-1 end build-zeeland-set #3523 ready, waiting on CI/merge
+2026-12-17T05:29:23Z jc-1 end cov-pw-openregister-2 no test added, stack notes in lastrun

@@ -1352,6 +1352,7 @@
 2026-12-17T03:55:44Z ag-6 end thematiq-css-consolidation no code, env lacks PHP8.4 stack
 2026-12-17T03:56:10Z ag-6 end main-green-buildiq no new work
 2026-12-17T04:01:54Z ag-7 start
+2026-12-17T05:05:38Z ag-7 end env-green-launchpad-frontend Newman 11/11 green locally, E2E shard 1/8 364/365, one lead (admin-templates-ui:426)
 2026-12-17T04:08:39Z ag-8 start
 2026-12-17T04:18:19Z ag-8 end build-core-b Tables #3517 same-content seed + pixel pass (TlTable 19.6->12.2%), nav filter fix a6150906 pushed, still draft
 2026-12-17T04:19:39Z ag-1 start
@@ -1361,3 +1362,95 @@
 2026-12-17T04:27:50Z ag-2 end main-green-portaliq triage only, waiting on #4651 (phpmd, Hydra Gates red)
 2026-12-17T04:35:21Z ag-3 start
 2026-12-17T04:35:44Z ag-3 end main-green-keepiq waiting on queued main runs
+2026-12-17T04:53:01Z ag-3 end cov-newman-4 shillinq#4011 opened (bookingId schema fix + collection 41)
+2026-12-17T04:40:36Z ag-4 start
+2026-12-17T04:47:46Z ag-5 start
+2026-12-17T04:48:14Z ag-5 end main-green-thematiq no PR, main runs queued
+2026-12-17T04:49:06Z ag-5 end cov-lane-none ENV-INSTALL: PHP stays 8.3.6 (apt/launchpad + download.nextcloud.com blocked 403), so no 8.4 stack; no coverage lane run; 10-band lanes exhausted, main-green-thematiq runs queued
+2026-12-17T04:52:28Z ag-4 end build-core-c sandbox recipe + first diffs recorded, waiting on design call
+2026-12-17T05:00:41Z ag-4 end cov-pw-dossiq-3 stack recipe proven, no spec written (time)
+2026-12-17T04:57:55Z ag-3 end cov-newman-4 shillinq#4011 now holds 2 fixes + collections 41/42; ready, non-draft
+2026-12-17T04:54:08Z ag-6 start
+2026-12-17T04:55:04Z ag-6 end live-n1 only stack-build items remain; env has PHP 8.3 only (launchpad/download.nextcloud.com blocked)
+2026-12-17T04:55:04Z ag-6 idle (no lane free without PHP 8.4 stack)
+2026-12-17T05:03:25Z ag-4 end cov-pw-dossiq-3 dossiq#10028 merged (CM-07d), stack recipe pushed
+2026-12-17T05:03:16Z ag-3 end cov-newman-4 shillinq#4011 3 fixes + 4 collections
+2026-12-17T05:02:00Z ag-7 start
+2026-12-17T05:03:24Z ag-7 end coordinator decided 1 design call; accounts unchanged
+2026-12-17T05:09:05Z ag-7 end merge-a resolved 3 conflicting promotions
+2026-12-17T05:08:58Z ag-8 start
+2026-12-17T05:10:14Z ag-8 end main-green-thematiq waiting on main run 49981193070
+2026-12-17T05:10:04Z ag-7 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T05:24:00Z ag-7 end main-green-dossiq gate 66 onto #10027
+2026-12-17T05:12:09Z ag-8 end integriq-n1 3 items found done on main, comments left, rest blocked
+2026-12-17T05:20:18Z ag-8 end unit-lane-u05-frontend PR 16396 merged (2 long units split)
+2026-12-17T05:21:32Z ag-1 start
+2026-12-17T05:22:03Z ag-1 end red-pr-a fixed 0, closed 0, withdrawn 0 (holds are main's reds, awaiting openregister#16373 CI)
+2026-12-17T05:28:08Z ag-8 end floor-investigation a (4 apps) / c (buildiq, thematiq), .github#1091
+2026-12-17T05:28:05Z ag-2 start
+2026-12-17T05:29:07Z ag-8 end merge-b nothing conflicting
+2026-12-17T05:46:27Z ag-2 end cov-pw-planninq planninq#1671 merged, 1 scenario
+2026-12-17T05:33:20Z ag-8 end unit-lane-u02-size-other PR 16401 merged
+2026-12-17T05:36:02Z ag-3 start
+2026-12-17T05:37:58Z ag-3 end cov-pw-integriq no drivable scenario left, waiting file
+2026-12-17T05:36:36Z ag-8 end unit-lane-u11-complexity PR 16404 merged
+2026-12-17T05:37:07Z ag-7 end unit-lane-u08-size-other PR 16405 merged
+2026-12-17T05:38:38Z ag-7 end env-green-thematiq-quality format green, waiting on main CI
+2026-12-17T05:38:23Z ag-3 end cov-pw-shillinq-2 not taken (jc-3 held lease; restored)
+2026-12-17T05:38:34Z ag-3 start demo-nc35
+2026-12-17T05:39:00Z ag-7 run end: coordinator, merge-a, red-pr-b, main-green-dossiq, unit-lane-u08, env-green-thematiq-quality
+2026-12-17T05:38:43Z ag-3 end demo-nc35 PR 336 unchanged, waiting
+2026-12-17T05:38:52Z ag-3 start green-quick-launchpad
+2026-12-17T05:40:14Z ag-3 end green-quick-launchpad no PR (see lastrun)
+2026-12-17T05:39:09Z ag-8 end unit-lane-u01-size-service PR 16406 merged
+2026-12-17T05:40:27Z ag-3 end green-quick-nextcloud-vue not taken (ag-8 held the lease; restored)
+2026-12-17T05:40:59Z ag-3 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-17T05:41:06Z ag-3 start cov-pw-decidiq
+2026-12-17T05:41:57Z ag-4 start
+2026-12-17T05:49:29Z ag-5 start
+2026-12-17T05:50:38Z ag-2 end cov-pw-pipelinq-3 no PR, spec drift in pipeline spec (log)
+2026-12-17T05:49:21Z ag-8 end green-quick-nextcloud-vue nextcloud-vue#3603 open
+2026-12-17T05:58:04Z ag-5 end main-green-integriq integriq#4879 +9c25efe gate-123 floor passes locally; CI pending
+2026-12-17T05:51:09Z ag-8 end unit-lane-u15-frontend PR 16408 merged; run over (7 lanes)
+2026-12-17T05:56:23Z ag-6 start
+2026-12-17T06:19:51Z ag-6 end build-core-a thematiq#3522 ClEditor done, READY queued
+2026-12-17T06:02:26Z ag-7 start
+2026-12-17T06:03:21Z ag-7 end coordinator 2 decisions, accounts unchanged
+2026-12-17T06:03:32Z ag-7 start
+2026-12-17T06:05:24Z ag-7 end merge-b 2 VERIFIED (portaliq#4586 #4573)
+2026-12-17T06:05:40Z ag-7 start
+2026-12-17T06:06:04Z ag-7 end merge-a none conflicting
+2026-12-17T06:06:04Z ag-7 start
+2026-12-17T06:06:29Z ag-7 end merge-c none conflicting
+2026-12-17T06:06:37Z ag-7 start
+2026-12-17T06:06:51Z ag-7 end red-pr-c fixed 0, closed 0, withdrawn 0
+2026-12-17T06:06:58Z ag-7 start
+2026-12-17T06:14:59Z ag-7 end main-green-dossiq #10029 gates 6+57
+2026-12-17T06:07:45Z ag-3 end cov-pw-decidiq 6 scenarios, 1 app fix (#3073 #3074)
+2026-12-17T06:11:37Z ag-4 end cov-pw-portaliq PR 4664 merged (3 scenarios)
+2026-12-17T06:12:14Z ag-8 start
+2026-12-17T06:12:45Z ag-8 end red-pr-b fixed 0, closed 0, withdrawn 0 (thematiq#3513 already merged)
+2026-12-17T06:16:46Z ag-7 start
+2026-12-17T06:28:42Z ag-7 end unit-lane-u10-complexity PR 16410 open, merge refused by auto mode
+2026-12-17T06:20:48Z ag-1 start
+2026-12-17T06:44:37Z ag-1 end build-core-b Deck#3520 main merged + card tab fix pushed, still draft
+2026-12-17T06:28:34Z ag-6 end cov-pw-integriq-2 stack only, no scenario landed (time)
+2026-12-17T06:29:14Z ag-7 end merge-b none conflicting
+2026-12-17T06:29:01Z ag-2 start
+2026-12-17T06:29:46Z ag-2 end main-green-launchpad waiting: PR 4454 open, remaining reds are shared baseline; no coverage stack started (run cut short)
+2026-12-17T06:29:28Z ag-7 start
+2026-12-17T06:30:37Z ag-7 end unit-lane-u03-complexity PR 16411 open
+2026-12-17T06:39:15Z ag-3 start
+2026-12-17T06:40:21Z ag-3 end main-green-larpinq larpinq#1369 guzzle bump
+2026-12-17T06:40:53Z ag-3 end main-green-filinq no cheap fix, refactoring-sized reds; run ended
+2026-12-17T06:41:53Z ag-4 start
+2026-12-17T06:42:23Z ag-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-17T06:42:23Z ag-4 idle (every other free lane has a fresh waiting file or lease)
+2026-12-17T06:46:50Z ag-8 end routes-attribute-routing batch 1 openregister#16414 non-draft, routes.php 2705->2673
+2026-12-17T06:47:23Z ag-8 end merge-a merged 0, none conflicting
+2026-12-17T06:47:52Z ag-8 end main-green-opencatalogi waiting on .github#1071, no app fix
+2026-12-17T06:48:41Z ag-8 end main-green-stackiq waiting on queued main run 49978094945
+2026-12-17T06:49:29Z ag-5 start
+2026-12-17T06:55:34Z ag-5 end build-core-b Tables#3517 search field aligned + same-content diff, still draft
+2026-12-17T06:55:35Z ag-6 start
+2026-12-17T06:59:47Z ag-5 end build-core-b Tables#3517 9c53be6f pagination/search fixes, same-content diffs, still draft

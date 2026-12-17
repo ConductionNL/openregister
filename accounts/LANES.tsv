@@ -326,3 +326,9 @@ motion-engine	10	app-lanes/prompts/motion-engine.md	LANE=motion-engine	any
 ci-thematiq	2	app-lanes/prompts/ci-thematiq.md	LANE=ci-thematiq	any
 ci-codeql-apps	2	app-lanes/prompts/ci-codeql-apps.md	LANE=ci-codeql-apps	any
 deps-guzzle-1217	10	app-lanes/prompts/deps-guzzle-1217.md	LANE=deps-guzzle-1217	any
+floor-investigation	3	app-lanes/prompts/floor-investigation.md	LANE=floor-investigation	opus
+refactor-floor-thematiq	40	app-lanes/prompts/refactor-floor-thematiq.md	LANE=refactor-floor-thematiq REPO=thematiq	opus
+refactor-floor-buildiq	40	app-lanes/prompts/refactor-floor-buildiq.md	LANE=refactor-floor-buildiq REPO=buildiq	opus
+green-quick-nextcloud-vue	5	app-lanes/prompts/green-quick.md	LANE=green-quick-nextcloud-vue REPO=nextcloud-vue	any
+green-quick-launchpad	5	app-lanes/prompts/green-quick.md	LANE=green-quick-launchpad REPO=launchpad	any
+github-conflicts	3	app-lanes/prompts/github-conflicts.md	LANE=github-conflicts	opus
