@@ -1,1 +1,1 @@
-2026-12-17T16:11:22Z ag-6 shillinq#4018 +1 commit: phpmd ShortMethodName 0 (Cents::of -> fromEuros, RegisterSlug::of -> fromConfig, 295 files); unit PublicSector+Support OK; left: BIK BooleanArgumentFlag, 4 LongClassName interfaces, CBO, TooManyMethods/ExcessiveClass*
+2026-12-17T16:41:15Z ag-7 shillinq#4018 c3ba412: phpmd 49 -> 41 (LongClassName x4, TooManyMethods x3); left complexity/coupling/Standards checks
