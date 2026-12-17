@@ -15,3 +15,7 @@
 - Gate 49: DecisionAdviceController::override is a name false positive (calls advice->find, which throws only the caught DecisionAdviceRefusal).
 - Gate 106: slug supplierQualification (register.d/99-supplier-qualification.json) belongs to shillinq; needs a rename + migration decision.
 - 2026-12-17T05:50:59Z jc-8 (pool): gate 57 left: createEscalatie is the fixture of 7 tests (approve/reject/reroute seed rows through it); deleting it needs those tests to seed MandaatEscalatie rows directly, and a decision whether approve/reject of legacy rows stays
+
+## 2026-12-17T06:14:59Z ag-7 (pool)
+- dossiq#10029: cherry-picked fcbf84cf (gate 6) from the merged #10027 branch, plus gate 57: MandaatEscalatieService::createEscalatie/openTarget/saveCreated + interface method removed; MandaatEscalatieServiceTest seeds open rows via openEscalation(); path test uses resolveEscalatiePath(); failed-create coverage test removed. resolveEscalatiePath now has no lib caller (read-only; left).
+- Gate 46 breakdown: 222 findings, the biggest targets are openspec/specs/flow-tasks, object-lifecycle, flow-send-email-external-recipients, flow-business-timers, integration-leaf-foundation, notificatie-engine (OpenRegister-owned specs cited from dossiq) and unarchived openspec/changes/* paths. Needs a rule for cross-repo @spec (point at openregister's spec, or drop) before a mechanical repoint.
