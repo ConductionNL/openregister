@@ -1,1 +1,1 @@
-2026-12-17T21:49:15Z rc-8 portaliq#4677 open (3 of 7 coupling fixed); SiteShell map logged, no new code
+2026-12-17T22:24:34Z jc-1 main's latest completed run red only on phpmd, which portaliq#4677 (non-draft, phpmd green on it, Hydra Gates still running) fixes; nothing left to change

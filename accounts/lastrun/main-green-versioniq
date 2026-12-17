@@ -1,1 +1,1 @@
-2026-12-17T21:52:40Z rc-4 versioniq main (run 50019237926, a8cebd46): only gate-122 red (excluded measurement fault), full-repo list empty, psalm/PHPUnit/etc green; nothing left to fix
+2026-12-17T22:27:00Z rc-7 versioniq#1143 psalm fixed (f25d179f), floor PASS locally, waits on CI

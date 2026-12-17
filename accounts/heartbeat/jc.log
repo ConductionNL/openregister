@@ -966,3 +966,12 @@
 2026-12-17T21:59:59Z jc-6 end red-pr-c merge-holds empty, fixed 0
 2026-12-17T22:00:20Z jc-6 idle: free lanes checked (red-pr-b/c merge-holds empty; build-keepiq/portaliq, integriq-n1, or-n1 batch 7 already merged, others blocked/leased; main-green-* all leased or nothing left per rc-4 21:52Z)
 2026-12-17T22:06:30Z jc-7 start
+2026-12-17T22:08:54Z jc-7 end coordinator rc BACK, dossiq gate-7 (2) decided
+2026-12-17T22:09:25Z jc-7 end red-pr-b fixed 0, closed 0, withdrawn 0 (merge-holds empty)
+2026-12-17T22:40:33Z jc-7 end github-rebuild-l10n .github#1122 open, done
+2026-12-17T22:13:33Z jc-8 start
+2026-12-17T22:15:06Z jc-8 end main-green-versioniq done (only excluded gate-122 left)
+2026-12-17T22:34:07Z jc-8 end ci-report-rest-canary .github#1121 open
+2026-12-17T22:27:54Z jc-8 end thematiq-css-consolidation #3564 READY @8deaae7, kvk+cn Talk nav regression fixed, probe 80/80 identical
+2026-12-17T22:31:01Z jc-2 start
+2026-12-17T22:36:57Z jc-8 end ci-consolidate waiting on FLEET_DISPATCH_TOKEN workflow scope
