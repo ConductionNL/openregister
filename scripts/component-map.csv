@@ -852,6 +852,7 @@ Db/MagicMapper/MagicNumberColumnSizes.php,34,Db,Service,Service/Db/MagicMapper/M
 Db/MagicMapper/MagicObjectLookup.php,19,Db,Service,Service/Db/MagicMapper/MagicObjectLookup.php,0,,Core
 Db/MagicMapper/MagicOrganizationHandler.php,203,Db,Service,Service/Db/MagicMapper/MagicOrganizationHandler.php,4,,Core
 Db/MagicMapper/MagicRbacHandler.php,1574,Db,Service,Service/Db/MagicMapper/MagicRbacHandler.php,5,,Core
+Db/MagicMapper/MagicRbacQueryInterface.php,20,Db,Service,Service/Db/MagicMapper/MagicRbacQueryInterface.php,0,,Core
 Db/MagicMapper/MagicRowWrite.php,18,Db,Service,Service/Db/MagicMapper/MagicRowWrite.php,0,,Core
 Db/MagicMapper/MagicSchemaColumns.php,218,Db,Service,Service/Db/MagicMapper/MagicSchemaColumns.php,0,,Core
 Db/MagicMapper/MagicSearchHandler.php,2298,Db,Service,Service/Db/MagicMapper/MagicSearchHandler.php,5,,Core
