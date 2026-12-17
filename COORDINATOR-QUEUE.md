@@ -22745,3 +22745,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T04:26:44Z or-mod-lander HALTED (trig_01Jk3WbwmWHssk3s7iYFwdxb): 13 Dec HALT in wave5/LANDER.md, no WORKER= in prompt; no unpushed work, no leases held, nothing landed [skip ci]
 - 2026-12-17T04:27:53Z coordinator (pool merge) MERGED thematiq#3527@57b859fd launchpad#4453@5484d0c3 
 - 2026-12-17T04:34:29Z ovf-a5 HALTED (13 Dec halt, no WORKER= in prompt; no leases, nothing unpushed)
+- 2026-12-17T07:01:22Z main-green-launchpad NOTE (pool jc-8): launchpad#4454 MERGED (07:01Z); drop its READY line. Its Newman seed + e2e fixes are measured by the next Code Quality dispatch on main (Newman/Playwright deferred on PRs). Left: gates 22/53 (.github#1088), Newman [budget], 5 E2E functional specs.
