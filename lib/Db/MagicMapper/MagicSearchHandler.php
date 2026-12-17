@@ -3810,7 +3810,13 @@ class MagicSearchHandler {
 		[$metadataFilters, $paths] = $this->nestedPaths->split(filters: $metadataFilters, properties: self::METADATA_PATH_ROOTS);
 		$connection = $run->connection;
 		$quote      = static fn (string $text): string => (string)$connection->quote($text);
-		$conditions = $this->metadataPathConditionsSql(run: $run, paths: $paths, quote: $quote);
+		$conditions = [];
+		foreach ($paths as $path) {
+			$column     = $this->quoteIdentifier(name: '_' . $path['root'], isPostgres: $run->isPostgres);
+			$target     = new NestedPathTarget(expression: $column, bind: $quote, isPostgres: $run->isPostgres);
+			$conditions = array_merge($conditions, $this->metadataPathConditions(path: $path, root: $target));
+		}
+
 		foreach ($metadataFilters as $field => $value) {
 			$column     = $this->quotedMetadataColumn(run: $run, field: $field);
 			$conditions = array_merge($conditions, $this->metadataValueConditionsSql(column: $column, value: $value));
@@ -3818,28 +3824,6 @@ class MagicSearchHandler {
 
 		return $conditions;
 	}//end buildMetadataFilterConditionsSql()
-
-	/**
-	 * The SQL conditions of the `@self` filters that name a field inside a metadata column.
-	 *
-	 * @param ConditionSqlRun          $run   The condition pass: query, table, connection and platform.
-	 * @param array<int, array>        $paths The nested-path filters, as split off by NestedPaths.
-	 * @param callable(string):string $quote Quotes a value for the connection.
-	 *
-	 * @return string[] Array of SQL conditions
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-self-filter-can-name-a-field-inside-the-archival-metadata
-	 */
-	private function metadataPathConditionsSql(ConditionSqlRun $run, array $paths, callable $quote): array {
-		$conditions = [];
-		foreach ($paths as $path) {
-			$column     = $this->quoteIdentifier(name: '_' . $path['root'], isPostgres: $run->isPostgres);
-			$root       = new NestedPathTarget(expression: $column, bind: $quote, isPostgres: $run->isPostgres);
-			$conditions = array_merge($conditions, $this->metadataPathConditions(path: $path, root: $root));
-		}
-
-		return $conditions;
-	}//end metadataPathConditionsSql()
 
 	/**
 	 * The quoted metadata column a `@self` key names, with the connection that quotes its values
@@ -4630,8 +4614,8 @@ class MagicSearchHandler {
 		$isPostgres = $paths !== [] && $this->isPostgresPlatform();
 		foreach ($paths as $path) {
 			$column = "t._{$path['root']}";
-			$root   = new NestedPathTarget(expression: $column, bind: $bind, isPostgres: $isPostgres);
-			$this->andWhereEach(qb: $qb, conditions: $this->metadataPathConditions(path: $path, root: $root));
+			$target = new NestedPathTarget(expression: $column, bind: $bind, isPostgres: $isPostgres);
+			$this->andWhereEach(qb: $qb, conditions: $this->metadataPathConditions(path: $path, root: $target));
 		}
 
 		foreach ($filters as $field => $value) {

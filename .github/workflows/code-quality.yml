@@ -62,7 +62,7 @@ on:
     #
     # hermiq's copy of this workflow omits `types:` entirely, which defaults to
     # [opened, synchronize, reopened]. This repo is the outlier.
-    types: [opened, reopened, synchronize]
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -163,8 +163,7 @@ permissions:
 
 jobs:
   quality:
-    if: >-
-      github.event_name != 'push' || github.event.created != true
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'push' || github.event.created != true)
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
@@ -513,8 +512,7 @@ jobs:
   # tests/.coverage-baseline.json (floor = value - tolerance). The summary goes
   # to the job summary and the full report (lcov, json-summary) to an artifact.
   frontend-coverage:
-    if: >-
-      github.event_name != 'push' || github.event.created != true
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'push' || github.event.created != true)
     runs-on: ubuntu-latest
     name: "Frontend Coverage"
     timeout-minutes: 20
