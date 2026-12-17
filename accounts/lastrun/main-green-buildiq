@@ -1,1 +1,1 @@
-2026-12-17T07:39:32Z jc-3 buildiq main run 49982365327 red on gate-4 (guzzle, fixed in open #2482 which is blocked), gate-14/16/101/122 (scope/delta/structural, see ci-baseline notes); nothing cheap, no PR
+2026-12-17T08:38:39Z ag-3 main-green-buildiq buildiq main run 49982365327: only Hydra Gates (gate-4 guzzle fix in blocked #2482, gate-scope questions) + Security composer; nothing cheap, no change
