@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\EmptyPropertyClaim;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
+use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -52,6 +53,7 @@ class MagicMapperEmptyPropertyClaimTest extends TestCase {
 
 	protected function setUp(): void {
 		EmptyPropertyClaim::consume(uuid: 'uuid-1');
+		DraftStatusPolicy::resetPromotions();
 		$this->where = [];
 		$this->set = [];
 	}//end setUp()
