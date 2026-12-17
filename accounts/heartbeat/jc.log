@@ -647,3 +647,4 @@
 2026-12-17T02:35:36Z jc-7 end unit-lane-u10-complexity no PR (run time), nothing pushed
 2026-12-17T02:37:41Z jc-8 start build-core-c
 2026-12-17T02:38:24Z jc-8 end build-core-c blocked (tarballs), released
+2026-12-17T02:38:42Z jc-8 start merge-c
