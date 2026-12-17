@@ -441,8 +441,8 @@ class TransferExecutionJob extends QueuedJob {
 	 */
 	public function backoffSeconds(int $attempt): int {
 		$exponent = max(0, ($attempt - 1));
-		$base = (self::BASE_BACKOFF_SECONDS * (2 ** $exponent));
-		$capped = min($base, self::MAX_BACKOFF_SECONDS);
+		$base = ((float) self::BASE_BACKOFF_SECONDS * (2.0 ** $exponent));
+		$capped = (int) min($base, (float) self::MAX_BACKOFF_SECONDS);
 
 		// ±10 % jitter to avoid synchronised retries (thundering herd).
 		$jitterRange = (int)floor((float) $capped * 0.10);

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTime;
+use OCA\OpenRegister\Support\NumericValue;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -426,7 +427,7 @@ class SpreadsheetReportWriter {
 		}
 
 		if (is_numeric($value) === true) {
-			return ($value + 0);
+			return NumericValue::of(value: $value);
 		}
 
 		return (string)$value;

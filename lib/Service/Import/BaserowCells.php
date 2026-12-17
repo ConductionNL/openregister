@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use OCA\OpenRegister\Support\NumericValue;
+
 /**
  * Converts the cells of a Baserow export: link ids as strings, select option
  * ids as their labels, decimals as numbers, files as attachments.
@@ -109,6 +111,6 @@ final class BaserowCells {
 			return $raw;
 		}
 
-		return ($raw + 0);
+		return NumericValue::of(value: $raw);
 	}//end number()
 }//end class

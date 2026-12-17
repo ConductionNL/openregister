@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Buckets, labels, ranges and changes of time in a report.
@@ -198,10 +199,16 @@ final class AggregateReportPeriods {
 			return ['absolute' => null, 'percentage' => null];
 		}
 
-		$absolute = (($current + 0) - ($previous + 0));
+		$currentFigure  = NumericValue::of(value: $current);
+		$previousFigure = NumericValue::of(value: $previous);
+		$absolute       = ((float) $currentFigure - (float) $previousFigure);
+		if (is_int($currentFigure) === true && is_int($previousFigure) === true) {
+			$absolute = ($currentFigure - $previousFigure);
+		}
+
 		$percentage = null;
 		if ((float)$previous !== 0.0) {
-			$percentage = round(($absolute / ($previous + 0)) * 100, 2);
+			$percentage = round(((float) $absolute / (float) $previousFigure) * 100.0, 2);
 		}
 
 		return ['absolute' => $absolute, 'percentage' => $percentage];

@@ -186,16 +186,16 @@ class QueryComplexityAnalyzer {
 	 */
 	private function analyzeSelectionSet(SelectionSetNode $selectionSet, SelectionContext $context): array {
 		$maxDepth = $context->depth;
-		$totalCost = 0;
+		$costs = [];
 		foreach ($selectionSet->selections as $selection) {
 			$result = $this->analyzeSelection(selection: $selection, context: $context);
 			$maxDepth = max($maxDepth, $result['depth']);
 			foreach ($result['costs'] as $cost) {
-				$totalCost += $cost;
+				$costs[] = $cost;
 			}
 		}
 
-		return ['depth' => $maxDepth, 'cost' => $totalCost];
+		return ['depth' => $maxDepth, 'cost' => array_sum($costs)];
 	}//end analyzeSelectionSet()
 
 	/**

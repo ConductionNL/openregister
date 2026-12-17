@@ -230,7 +230,10 @@ final class PermissionMatrixExporter {
 
 		$grants = [];
 		foreach ($set['holders'] as $holder) {
-			$grants = [...$grants, ...$holder['rules']];
+			$rules = ($holder['rules'] ?? []);
+			if (is_array($rules) === true) {
+				$grants = [...$grants, ...$rules];
+			}
 		}
 
 		// A deny is not overridden by a broader grant, so the register's denies

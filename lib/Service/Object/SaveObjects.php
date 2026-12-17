@@ -3053,7 +3053,8 @@ class SaveObjects {
 	/**
 	 * A chunk's result before anything is processed.
 	 *
-	 * @return array
+	 * @return array{saved: list<mixed>, updated: list<mixed>, unchanged: list<mixed>, invalid: list<mixed>,
+	 *               errors: list<mixed>, statistics: array<string, int>}
 	 */
 	private function emptyChunkResult(): array {
 		$counters = ['saved' => 0, 'updated' => 0, 'unchanged' => 0, 'invalid' => 0, 'errors' => 0];

@@ -160,7 +160,7 @@ final class TriggerCalendarMoment {
 			$moment = $this->calculator->add(
 				addition: new SlaAddition(
 					start: $moment,
-					value: ($sign * $hours),
+					value: ((float) $sign * (float) $hours),
 					unit: SlaCalculatorInterface::UNIT_HOURS,
 					calendar: $calendar
 				)

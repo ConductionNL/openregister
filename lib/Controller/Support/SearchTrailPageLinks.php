@@ -55,11 +55,11 @@ final class SearchTrailPageLinks {
 	public function around(int|float $page, int|float $pages): array {
 		$targets = [];
 		if ($page < $pages) {
-			$targets['next'] = ($page + 1);
+			$targets['next'] = ((float) $page + 1.0);
 		}
 
 		if ($page > 1) {
-			$targets['prev'] = ($page - 1);
+			$targets['prev'] = ((float) $page - 1.0);
 		}
 
 		return array_map(fn (int|float $target): string => $this->toPage(page: $target), $targets);

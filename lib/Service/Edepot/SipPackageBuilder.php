@@ -171,12 +171,12 @@ class SipPackageBuilder {
 	 */
 	private static function splitIntoBatches(array $objectsWithFiles, int $maxSize): array {
 		$batches     = [[]];
-		$currentSize = 0;
+		$currentSize = 0.0;
 		foreach ($objectsWithFiles as $item) {
-			$itemSize = array_sum(array_column($item['files'], 'size'));
+			$itemSize = (float) array_sum(array_column($item['files'], 'size'));
 			if (end($batches) !== [] && ($currentSize + $itemSize) > $maxSize) {
 				$batches[]   = [];
-				$currentSize = 0;
+				$currentSize = 0.0;
 			}
 
 			$batches[array_key_last($batches)][] = $item;
