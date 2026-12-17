@@ -22834,3 +22834,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-17T06:17:20Z interfacing-fit: rule none (nothing in step 2 closes it; per-unit widths match the named units, gap is weighting or the derived 5-star cap), residual on c14c238 +0.60, main 7720cf0 calibrated interfacing about 4.3, lines to move n/a (calibrated 5.0 needs raw 5.6), PRs 1 (openregister#16409 docs, merged to feature/refactoring). Next calibration point is the next external scan. (pool jc-8)
 - 2026-12-17T06:19:57Z coordinator (pool merge) MERGED openregister#16383@65bb07e4 openregister#16386@ff73c7c2 
 - 2026-12-17T06:25:48Z cov-pw-opencatalogi (pool jc-1) MERGE PLEASE opencatalogi#3784 (tag-only, base feature/test-coverage)
+- 2026-12-17T06:26:58Z or-mod-lander HALTED (trig_01Jk3WbwmWHssk3s7iYFwdxb): 13 Dec HALT in wave5/LANDER.md, no WORKER= in prompt; no unpushed work, no leases held, nothing landed [skip ci]
