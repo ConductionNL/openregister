@@ -1389,6 +1389,7 @@
 2026-12-17T05:28:08Z ag-8 end floor-investigation a (4 apps) / c (buildiq, thematiq), .github#1091
 2026-12-17T05:28:05Z ag-2 start
 2026-12-17T05:29:07Z ag-8 end merge-b nothing conflicting
+2026-12-17T05:46:27Z ag-2 end cov-pw-planninq planninq#1671 merged, 1 scenario
 2026-12-17T05:33:20Z ag-8 end unit-lane-u02-size-other PR 16401 merged
 2026-12-17T05:36:02Z ag-3 start
 2026-12-17T05:37:58Z ag-3 end cov-pw-integriq no drivable scenario left, waiting file
@@ -1406,3 +1407,4 @@
 2026-12-17T05:40:59Z ag-3 end red-pr-b fixed 0, closed 0, withdrawn 0
 2026-12-17T05:41:06Z ag-3 start cov-pw-decidiq
 2026-12-17T05:41:57Z ag-4 start
+2026-12-17T05:49:21Z ag-8 end green-quick-nextcloud-vue nextcloud-vue#3603 open
