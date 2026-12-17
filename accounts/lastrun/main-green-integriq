@@ -1,1 +1,1 @@
-2026-12-17T02:32:27Z jc-2 integriq#4879 +2 commits: gate 119 count back to baseline (js rename), gate 122 flagged units cut to <=2 params; not run locally (no composer vendor), CI to confirm; left: sig-floor component_independence, phpmd rest
+2026-12-17T02:56:00Z ag-6 sandbox env not ready: PHP 8.3.6, download.nextcloud.com and api.launchpad.net 403 (ENV-INSTALL cannot finish); integriq phpmd needs PHP 8.4, so #4879 follow-ups unverifiable
