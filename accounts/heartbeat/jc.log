@@ -914,3 +914,5 @@
 2026-12-17T18:23:03Z jc-7 end main-green-dossiq dossiq#10034 + .github#1111 (gate-124); run end
 2026-12-17T18:30:52Z jc-2 start
 2026-12-17T18:57:54Z jc-2 end main-green-learniq phpmd 98->95 on learniq#3480, draft
+2026-12-17T18:38:19Z jc-3 start
+2026-12-17T18:45:01Z jc-8 end main-green-openregister openregister#16419 +7 commits (head 3b6bf807): psalm 536 -> 276 locally (#[\Override] 42, baseline 17 stale entries dropped, float operand/concat casts ~150, readonly props set in constructors 23, json_encode JSON_THROW_ON_ERROR 6); touched unit tests pass; next: InvalidOperand 78 (Aggregation/Calculation/Geo/Sla maths), LessSpecificImplementedReturnType 53, InvalidPropertyAssignmentValue 21
