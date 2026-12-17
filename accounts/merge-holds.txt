@@ -1,1 +1,2 @@
-# PRs the pool merge held at 2026-12-17T00:14:55Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-17T00:45:01Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+decidiq#3036 new red: CodeQL lint-check;
