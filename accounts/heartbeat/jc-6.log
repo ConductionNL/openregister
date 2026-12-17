@@ -34,3 +34,5 @@
 2026-12-17T04:16:09Z jc-6 end cov-pw-stackiq stack built, no UI scenario left worth a test (rest API-level); waiting file written
 2026-12-17T04:57:58Z jc-6 start
 2026-12-17T04:59:09Z jc-6 end red-pr-c fixed 2, closed 0, withdrawn 0
+2026-12-17T05:58:04Z jc-6 start
+2026-12-17T05:58:50Z jc-6 end main-green-learniq re-checked, still refactor-sized, nothing pushed

@@ -1,1 +1,1 @@
-2026-12-17T02:56:00Z ag-6 sandbox env not ready: PHP 8.3.6, download.nextcloud.com and api.launchpad.net 403 (ENV-INSTALL cannot finish); integriq phpmd needs PHP 8.4, so #4879 follow-ups unverifiable
+2026-12-17T05:58:04Z ag-5 PHP 8.4 env installed; pushed 9c25efe to integriq#4879: gate 123 php component_independence now passes locally (DownloadRuleFileName extraction); other checks queued, phpunit/phpcs not run locally (composer lock incompatible without phpstan)
