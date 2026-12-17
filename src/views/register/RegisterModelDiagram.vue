@@ -389,7 +389,7 @@ export default {
 		 * @return {void}
 		 */
 		downloadSvg() {
-			const svg = modelToSvg(this.nodes, this.edges, {
+			const svg = modelToSvg({ nodes: this.nodes, edges: this.edges }, {
 				hidden: t('openregister', 'A schema you cannot open'),
 				dangling: t('openregister', 'Broken link'),
 			})
