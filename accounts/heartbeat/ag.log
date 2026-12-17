@@ -1614,3 +1614,4 @@
 2026-12-17T11:21:12Z ag-1 start
 2026-12-17T11:22:32Z ag-1 end main-green-buildiq gate-101 fixed on buildiq#2482
 2026-12-17T11:27:19Z ag-2 start
+2026-12-17T11:58:39Z ag-2 end cov-pw-keepiq keepiq#2299 6 scenarios (admin-secret-types, admin-settings x4), mutation-checked
