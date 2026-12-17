@@ -856,3 +856,4 @@
 2026-12-17T14:22:06Z jc-7 end build-portaliq portaliq#4668 order summary rules
 2026-12-17T14:31:07Z jc-2 start
 2026-12-17T14:31:34Z jc-2 end build-core-b already finished (Mail READY 14:30Z); marked done
+2026-12-17T14:34:40Z jc-7 end main-green-decidiq decidiq#3072 phpmd 89->79
