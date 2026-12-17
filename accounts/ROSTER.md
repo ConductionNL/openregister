@@ -8,7 +8,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 |---|---|---|---|---|
 | gm | COORDINATOR (since Mon 14 Dec, main laptop profile) | Mon 05:00 |  | coordinating |
 | dd | worker from Sat 19 Dec | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | OUT until Sat 19 Dec 19:00 (94% of its week); pool dd-1..8 exist DISABLED, enable after the reset in a ~/.claude-dd window |
-| ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | active (pool ag-1..8 created 15 Dec 05:22-05:23Z) |
+| ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | OUT since 2026-12-17T18:28:10Z (last heartbeat; week at 96% on the 15:37Z usage), back Tue 22 Dec 06:00 |
 | jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | active (pool jc-1..8 created 15 Dec 17:44-17:46Z); env has no setup script, but workers run accounts/ENV-INSTALL.sh themselves (~10 min, playwright step fails, /opt/pw-browsers works), so stack lanes run |
 | rc | worker | Thu 22:00 |  | OUT until Thu 17 Dec 22:00, setup timer 22:05 |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | OUT since 2026-12-14T04:15:28Z (budget-stop, week at the 95% cap), back Sat 19 Dec 04:00 |
