@@ -1371,3 +1371,4 @@
 2026-12-17T04:54:08Z ag-6 start
 2026-12-17T04:55:04Z ag-6 end live-n1 only stack-build items remain; env has PHP 8.3 only (launchpad/download.nextcloud.com blocked)
 2026-12-17T04:55:04Z ag-6 idle (no lane free without PHP 8.4 stack)
+2026-12-17T05:03:16Z ag-3 end cov-newman-4 shillinq#4011 3 fixes + 4 collections
