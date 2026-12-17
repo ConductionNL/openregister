@@ -896,3 +896,4 @@
 2026-12-17T16:45:30Z jc-4 start
 2026-12-17T16:52:03Z jc-4 end main-green-shillinq shillinq#4018 phpmd 41 -> 39, pushed to its branch
 2026-12-17T16:59:10Z jc-6 start
+2026-12-17T17:12:54Z jc-6 end cov-pw-thematiq thematiq#3557 4 scenarios, merge refused by auto mode
