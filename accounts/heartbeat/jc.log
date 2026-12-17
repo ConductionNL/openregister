@@ -966,3 +966,4 @@
 2026-12-17T21:59:59Z jc-6 end red-pr-c merge-holds empty, fixed 0
 2026-12-17T22:00:20Z jc-6 idle: free lanes checked (red-pr-b/c merge-holds empty; build-keepiq/portaliq, integriq-n1, or-n1 batch 7 already merged, others blocked/leased; main-green-* all leased or nothing left per rc-4 21:52Z)
 2026-12-17T22:06:30Z jc-7 start
+2026-12-17T22:08:54Z jc-7 end coordinator rc BACK, dossiq gate-7 (2) decided
