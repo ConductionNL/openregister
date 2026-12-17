@@ -688,3 +688,4 @@
 2026-12-17T04:24:45Z jc-1 end red-pr-b fixed 0 (thematiq#3512 waits on thematiq#3428 guzzle bump)
 2026-12-17T04:37:01Z jc-3 start
 2026-12-17T04:37:36Z jc-3 end motion-engine done, #3524 awaiting CI/merge
+2026-12-17T04:48:29Z jc-3 end main-green-dossiq dossiq#10027 gates 70,58
