@@ -1,1 +1,1 @@
-2026-12-17T08:14:15Z .github#1093 merge (then bump openregister's quality.yml pin + phpunit-timeout-minutes: 60)
+2026-12-17T10:43:27Z waits on openregister#16373 merge (carries the remaining fixes) and the shard-2 45-min limit decision

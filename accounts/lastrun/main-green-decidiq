@@ -1,1 +1,1 @@
-2026-12-17T09:32:17Z jc-2 decidiq#3072 guzzle bump pushed, ready; psalm/phpmd-coupling left
+2026-12-17T10:33:00Z jc-7 decidiq#3072 290dd02d psalm 131->0; phpmd coupling/StaticAccess, gates, PHPUnit pgsql left
