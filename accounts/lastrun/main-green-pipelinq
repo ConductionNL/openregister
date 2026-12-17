@@ -1,1 +1,1 @@
-2026-12-17T20:26:23Z jc-7 pipelinq#5329 62f44e1 (draft): phpmd 12->6 (MailAddIn split, GdprSeamProviders, RegisterOptions); next ListenerRegistrar/Segment/Blast/CallTranscription
+2026-12-17T21:16:22Z jc-5 jc-5 pipelinq#5329 pushed 3 more commits (draft): phpmd 6->2 (ListenerRegistrar split in 10 registrars, CallAudioTranscriber, guards moved to SettingsValueGuard); left BlastService 17 and SegmentService 20 (extract object persistence, cache, rule validator); unit 11616 pass
