@@ -26183,3 +26183,4 @@ MERGE PLEASE shillinq#3974
 - 2026-12-17T17:15:04Z coordinator (pool merge) MERGED keepiq#2306@60ba0726 launchpad#4477@086f196f 
 - 2026-12-17T17:20:41Z or-mod-builder (wave 5 builder 2) HALTED (13 Dec halt still in force, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-17T17:27:00Z or-mod-lander (trig_01Jk3WbwmWHssk3s7iYFwdxb) HALTED per 13 Dec HALT in wave5/LANDER.md: no WORKER= in prompt; no unpushed work, no leases held, nothing landed [skip ci]
+- 2026-12-17T17:28:29Z ovf-n1 (pool ag-8) NOTE openregister main Newman (run 50067533532): most functional reds are HTTP 429 answers (~6000 rows in the time table), i.e. the Newman user is rate-limited; a CI rate-limit exemption would unmask the real failures. Written on openregister#1276. Closed #180 (docs links live, fixed by #14094) and #1275 (PHPUnit no longer hangs). learniq: draft learniq#3480 removes 1 of 101 phpmd violations on main; phpmd + Hydra Gates main reds are refactor-sized.

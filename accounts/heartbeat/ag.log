@@ -1816,4 +1816,5 @@
 2026-12-17T17:05:30Z ag-2 end cov-pw-planninq uncovered 135->132 (5 scenarios merged into feature/test-coverage)
 2026-12-17T17:27:00Z ag-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos in merge-holds 17:15Z)
 2026-12-17T17:27:37Z ag-8 end ovf-n1 closed openregister#180 (docs links fixed on main by #14094, all three 200 with real titles); no other batch item fit (rest of OPENREGISTER-FIXES list needs a stack)
+2026-12-17T17:28:29Z ag-8 end ovf-n1 closed openregister#1275 (PHPUnit completes on main 50067533532; failures are tracked main reds); #1276 commented: Newman red is mostly HTTP 429 rate limiting (~6000 rows) plus [budget]; left open
 2026-12-17T17:28:24Z ag-7 end tables-proto-base merged #3202 #3203 #3482 on proto/base 8e89114c; fork branches next
