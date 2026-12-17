@@ -1,1 +1,1 @@
-2026-12-17T08:11:41Z jc-6 portaliq#4665 gate 40 fixed (3 inputs aria-labelledby); still red: gate 7 signIn, 26 visual baseline, 16/101/122/123, phpmd
+2026-12-17T08:57:36Z ag-6 gate 7 fix pushed onto portaliq#4665; remaining gates 26/16/101/122/123, phpmd
