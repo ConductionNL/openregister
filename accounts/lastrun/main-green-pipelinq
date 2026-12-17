@@ -1,1 +1,1 @@
-2026-12-17T00:16:52Z ag-7 analysed #5328 risky tests (trait not used by covered classes); needs a pcov run, waiting
+2026-12-17T02:23:22Z ag-7 opened pipelinq#5332: full unit suite under pcov had exactly 2 risky, cause nested trait SerialisedPayload; fixed with @uses

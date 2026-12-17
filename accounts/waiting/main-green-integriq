@@ -1,1 +1,1 @@
-2026-12-17T00:27:15Z integriq#4879 @3549db4 (gate-10 + phpmd 68->58) CI queued; waits on CI + merge; gate-119 awaits .github#1070
+2026-12-17T03:44:19Z jc-8 PHP 8.4 env here: pushed 7122a19 to integriq#4879 (gate 122 units); remaining: component_independence share and CI result

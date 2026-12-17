@@ -1,2 +1,5 @@
-# PRs the pool merge held at 2026-12-17T00:45:01Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-decidiq#3036 new red: CodeQL lint-check;
+# PRs the pool merge held at 2026-12-17T04:14:55Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+opencatalogi#3782 new red: Security (composer);
+openregister#16374 new red: PHPUnit (PHP 8.4, NC stable35, sqlite, shard 3 of 4);
+openregister#16377 new red: PHPUnit (PHP 8.3, NC stable35, mysql, shard 3 of 4) PHPUnit (PHP 8.3, NC stable35, pgsql, shard 3 of 4) PHPUnit (PHP 8.3, NC stable35, sqlite, shard 3 of 4);
+thematiq#3512 new red: Security (composer);

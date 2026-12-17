@@ -1255,3 +1255,104 @@
 2026-12-17T00:47:35Z ag-5 start
 2026-12-17T00:47:52Z ag-5 lane main-green-opencatalogi
 2026-12-17T00:48:10Z ag-5 end main-green-opencatalogi only gate-122 left, refactoring work, released
+2026-12-17T00:55:05Z ag-6 start
+2026-12-17T00:58:37Z ag-6 end build-core-a calendar month chips pushed, rest open
+2026-12-17T01:01:10Z ag-7 start
+2026-12-17T01:08:38Z ag-8 start
+2026-12-17T01:16:55Z ag-7 end build-core-a Files #3513 READY, Calendar #3522 open
+2026-12-17T01:19:01Z ag-1 start
+2026-12-17T01:20:45Z ag-1 end red-pr-a fixed 1, closed 0, withdrawn 0
+2026-12-17T01:22:42Z ag-8 end merge-c 3 conflicting PRs fixed, VERIFIED
+2026-12-17T01:23:03Z ag-8 end red-pr-b fixed 1, closed 0, withdrawn 0
+2026-12-17T01:26:48Z ag-2 start
+2026-12-17T01:27:15Z ag-2 end env-green-thematiq-quality waiting on queued main run
+2026-12-17T01:27:54Z ag-2 end main-green-shillinq nothing pushed; CI queue is the blocker (thematiq+shillinq main runs queued)
+2026-12-17T01:30:31Z ag-8 end main-green-keepiq keepiq#2294 opened (gate-16), 122/123 left
+2026-12-17T01:31:40Z ag-8 end main-green-hermiq 19 PHPUnit failures analysed, no fix (PHP 8.3 sandbox)
+2026-12-17T01:33:43Z ag-8 end main-green-humaniq only gate-122 left (14 units), refactor-sized
+2026-12-17T01:34:56Z ag-3 start
+2026-12-17T01:34:45Z ag-7 end build-core-a Calendar #3522 2cf04551 axe contrast fixes + diffs; phone toggle off-screen found
+2026-12-17T01:35:35Z ag-3 end env-portal-overview-r4 skipped, waiting on laptop render
+2026-12-17T01:35:50Z ag-3 end main-green-larpinq no change, only gate-122 red
+2026-12-17T01:40:52Z ag-4 start
+2026-12-17T01:40:59Z ag-3 end branch-triage-rest finished (remaining branches belong to other lanes)
+2026-12-17T01:41:07Z ag-7 end build-core-a Calendar #3522 19d3af36 phone toggle fixed; ClEditor + check:strict left
+2026-12-17T01:44:16Z ag-3 end deps-guzzle-1217 finished, 16 repos bumped
+2026-12-17T01:41:15Z ag-8 end main-green-stackiq stackiq#2809 draft (gate-106 slug rename)
+2026-12-17T01:41:43Z ag-8 end main-green-larpinq only gate-122 (31 units) left
+2026-12-17T01:42:35Z ag-8 end merge-b nothing conflicting or held
+2026-12-17T01:43:18Z ag-8 end run (merge-c, red-pr-b, main-green-keepiq, build-keepiq re-read, main-green-hermiq, main-green-humaniq, main-green-stackiq, main-green-larpinq, merge-b)
+2026-12-17T01:44:44Z ag-3 idle: remaining lanes need PHP 8.4 / NC stack (ENV-INSTALL blocked on ag env: launchpad PPA + download.nextcloud.com 403); guzzle lane finished
+2026-12-17T01:45:03Z ag-4 end build-core-a blocked: Calendar/Files tarballs 403, no code change
+2026-12-17T01:47:45Z ag-5 start
+2026-12-17T01:48:27Z ag-5 end red-pr-c fixed 0, closed 0, withdrawn 0; reran 3 Security(composer) timeouts
+2026-12-17T01:54:22Z ag-6 start
+2026-12-17T01:55:06Z ag-6 end thematiq-css-consolidation waiting on #3509/#3513
+2026-12-17T01:55:26Z ag-6 end main-green-portaliq waiting on #4651 and queued main CI; no new work
+2026-12-17T02:01:51Z ag-7 start
+2026-12-17T02:07:05Z ag-7 end build-core-b merged main into Tables/Deck drafts, green; render blocked
+2026-12-17T02:08:03Z ag-7 end main-green-opencatalogi waits on .github#1071 (gate-122 delta base)
+2026-12-17T02:08:17Z ag-7 end build-portaliq unchanged, waiting
+2026-12-17T02:08:45Z ag-8 start
+2026-12-17T02:08:42Z ag-7 end main-green-humaniq waits on .github#1071
+2026-12-17T02:16:20Z ag-7 end main-green-stackiq stackiq#2810 opened (eslint+PHPUnit)
+2026-12-17T02:12:17Z ag-8 end merge-c thematiq#3480 format fixed; nothing conflicting
+2026-12-17T02:18:12Z ag-8 end or-phpunit-failures #16379 b1628a86 edge fix, waits on CI
+2026-12-17T02:17:28Z ag-7 end main-green-versioniq waits on CI
+2026-12-17T02:23:22Z ag-7 end main-green-pipelinq pipelinq#5332 opened (risky x2)
+2026-12-17T02:21:06Z ag-8 end main-green-decidiq #3072 PHPUnit risky fixed
+2026-12-17T02:19:29Z ag-1 start
+2026-12-17T02:20:15Z ag-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (4 flaky Security(composer) jobs rerun)
+2026-12-17T03:06:04Z ag-7 end coupling-hub-classes MagicMapper fan-in 14->3 (#16390 merged to feature/refactoring)
+2026-12-17T02:26:59Z ag-8 end main-green-hermiq #2447 READY
+2026-12-17T02:26:02Z ag-2 start
+2026-12-17T02:27:14Z ag-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (integriq#4880 clears when integriq#4879 merges)
+2026-12-17T02:32:53Z ag-8 end unit-lane-u15-frontend PR 16387 merged
+2026-12-17T02:33:42Z ag-8 end merge-a nothing conflicting
+2026-12-17T02:34:38Z ag-8 end merge-b nothing conflicting
+2026-12-17T02:35:11Z ag-3 start
+2026-12-17T02:35:43Z ag-3 end build-core-c blocked (known), released
+2026-12-17T02:36:10Z ag-3 end or-n1 nothing free
+2026-12-17T02:36:10Z ag-3 idle (remaining free lanes need NC stack/opus; build-core-c blocked)
+2026-12-17T02:40:44Z ag-4 start
+2026-12-17T02:41:03Z ag-4 end red-pr-b nothing held
+2026-12-17T02:41:15Z ag-4 end integriq-n1 nothing new (waiting)
+2026-12-17T02:46:59Z ag-8 end unit-lane-u10-complexity PR 16388 merged
+2026-12-17T02:47:42Z ag-5 start
+2026-12-17T02:47:41Z ag-8 end main-green-thematiq waits on main run + #3428
+2026-12-17T02:49:34Z ag-5 end env-sweep-shared-r1 waiting (no measurable stack, items 1-6 shipped)
+2026-12-17T02:49:47Z ag-5 idle (priority 10 lanes worked by other workers within the last 20 min; 50-band lanes need a stack the sandbox cannot build: PHP 8.4 and download.nextcloud.com blocked)
+2026-12-17T02:54:40Z ag-8 end unit-lane-u09-size-other PR 16389 merged
+2026-12-17T02:54:35Z ag-6 start
+2026-12-17T02:56:00Z ag-6 end main-green-integriq env blocked (no PHP 8.4/NC: proxy 403 on download.nextcloud.com, api.launchpad.net)
+2026-12-17T03:01:50Z ag-7 start
+2026-12-17T03:02:34Z ag-7 end coordinator queue quiet, accounts unchanged
+2026-12-17T03:04:07Z ag-7 end merge-a nothing conflicting, OR main PHPUnit red
+2026-12-17T03:05:09Z ag-7 end merge-b none conflicting
+2026-12-17T03:07:15Z ag-7 end or-n1 nothing free, #1904 literal surface exhausted
+2026-12-17T03:16:26Z ag-7 end motion-engine grid check done, phpstan/strip/axe open
+2026-12-17T03:08:44Z ag-8 start
+2026-12-17T03:19:49Z ag-1 start
+2026-12-17T03:34:29Z ag-1 end motion-engine #3524 verified, READY queued
+2026-12-17T03:20:17Z ag-8 end build-zeeland-set thematiq#3523 READY (first PR; second PR not needed)
+2026-12-17T03:26:33Z ag-2 start
+2026-12-17T03:27:40Z ag-2 NOTE ENV-INSTALL on ag env failed: download.nextcloud.com and api.launchpad.net refused by proxy (403), NC35 tarball corrupt, PHP stays 8.3, nginx missing; no stack possible, no lane worked. Needs those hosts allowed on env_019SSJUysNgTxqYoFhLBzNSK
+2026-12-17T03:29:13Z ag-8 end main-green-dossiq dossiq#10026 gates 34+43
+2026-12-17T03:34:55Z ag-3 start
+2026-12-17T03:47:01Z ag-3 end env-green-thematiq-quality format/lint/vitest green on main, php jobs not checkable here
+2026-12-17T03:35:33Z ag-1 end movie-lane-mov watch done, nothing new
+2026-12-17T03:40:24Z ag-4 start
+2026-12-17T03:40:55Z ag-4 end env-portal-overview-r4 skipped, waiting on laptop render
+2026-12-17T03:41:48Z ag-4 idle: ENV-INSTALL leaves PHP 8.3 (apt PPA api.launchpad.net and download.nextcloud.com blocked by sandbox network), no 8.4 stack; remaining lanes all waiting on CI queue/render or need the stack
+2026-12-17T03:45:07Z ag-8 end main-green-dossiq dossiq#10026 @6cb04d5a gates 34/43/51/55
+2026-12-17T03:46:58Z ag-5 start
+2026-12-17T03:47:03Z ag-8 end merge-c conflicts resolved thematiq#3527 buildiq#2482
+2026-12-17T03:47:55Z ag-5 end main-green-shillinq composer audit already green on main; heavy php work needs 8.4 stack
+2026-12-17T03:55:04Z ag-6 start
+2026-12-17T03:55:44Z ag-6 end thematiq-css-consolidation no code, env lacks PHP8.4 stack
+2026-12-17T03:56:10Z ag-6 end main-green-buildiq no new work
+2026-12-17T04:01:54Z ag-7 start
+2026-12-17T04:08:39Z ag-8 start
+2026-12-17T04:18:19Z ag-8 end build-core-b Tables #3517 same-content seed + pixel pass (TlTable 19.6->12.2%), nav filter fix a6150906 pushed, still draft
+2026-12-17T04:19:39Z ag-1 start
+2026-12-17T04:20:56Z ag-1 end build-core-b blocked by sandbox network (php 8.3, no app downloads)

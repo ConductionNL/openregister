@@ -1,1 +1,1 @@
-2026-12-16T23:41:51Z workspace-demo Image run 49934023205 (emblem fix, launchpad 8a1c4fe) and launchpad#4448 merge; then the workspace-demo pin
+2026-12-17T03:44:49Z launchpad#4448 853b0ced still open (blocked); waits on launchpad#4453 guzzle fix merge, then pool merge + workspace-demo pin

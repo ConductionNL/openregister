@@ -1,1 +1,1 @@
-2026-12-16T21:30:19Z larpinq#1366 (gates 53/58): only red is PHPUnit pgsql = Docker Hub login 429 (fleet infra, FOR-RUBEN); rerun requested
+2026-12-17T02:08:42Z ag-7 main run 49912615938 red only on gate-122 with Delta base origin/development (shared cause); waits on .github#1071

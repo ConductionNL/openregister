@@ -1,1 +1,1 @@
-2026-12-17T00:27:15Z ag-8 integriq#4879 +8 commits: phpmd 68->58 (Scim flags/static, listener statics, 3 NPath/length splits), 2745 tests OK; left: Flow static helpers ~40
+2026-12-17T02:56:00Z ag-6 sandbox env not ready: PHP 8.3.6, download.nextcloud.com and api.launchpad.net 403 (ENV-INSTALL cannot finish); integriq phpmd needs PHP 8.4, so #4879 follow-ups unverifiable

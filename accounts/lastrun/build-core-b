@@ -1,1 +1,1 @@
-2026-12-16T23:56:40Z ag-6 build-core-b blocked: no app tarballs/PHP 8.4 in sandbox, waiting file written
+2026-12-17T04:20:56Z ag-1 blocked: sandbox network refuses PHP 8.4 PPA + nextcloud downloads, no stack

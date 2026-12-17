@@ -1,1 +1,1 @@
-2026-12-17T00:15:21Z ag-7 READY dossiq#10024 (phpstan, SPDX, debt-ratchet); psalm OOM, composer advisory, gates left
+2026-12-17T03:45:07Z ag-8 dossiq#10026 @6cb04d5a: gates 34, 43, 51, 55 fixed; open 6, 7, 23, 46 (+newer)

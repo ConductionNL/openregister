@@ -1,1 +1,1 @@
-2026-12-16T23:28:11Z .github#1089 READY (sync PR-opening step); next: per-app bootstrap + code-quality.yml test repoints
+2026-12-17T04:16:21Z .github#1089 still open (non-draft, no-new-red passes, waits on Ruben's .github merge); per-app bootstrap follows its merge (re-read by jc-8)
