@@ -1,2 +1,1 @@
-2026-12-17T14:03:04Z jc-5 frontend focus green on main 06f0083 (npm run lint, format, vitest 603 files/5630 tests all pass); E2E/Newman
-2026-12-17T14:02:34Z ag-6 locally green (lint/format/unit), nothing to fix; Code Quality run stuck queued
+2026-12-17T14:53:45Z jc-8 launchpad#4475 (shard 4 Mijn werk expectation, verified locally 17/17 + mutation); Doorlooptijd passes on today's mains; local shard 4/8 run reached 186/371 (local-only failures: ffmpeg-1013 missing, sqlite analytics), left: shard 8 perf, Newman budget
