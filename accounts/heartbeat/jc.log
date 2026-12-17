@@ -763,3 +763,5 @@
 2026-12-17T07:26:25Z jc-8 end merge-a none conflicting
 2026-12-17T07:38:24Z jc-3 start
 2026-12-17T07:39:06Z jc-3 end main-green-hermiq nothing cheap, remaining reds need decisions or structural refactors
+2026-12-17T07:39:32Z jc-3 end main-green-buildiq nothing cheap; waiting on #2482 merge
+2026-12-17T07:39:32Z jc-3 idle: hermiq/buildiq main-green have only decision/structural reds; remaining p10 build lanes unchanged since 04:xx-06:xx (nothing buildable)
