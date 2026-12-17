@@ -590,3 +590,4 @@
 2026-12-17T00:15:40Z jc-8 end pr-watch: launchpad#4441, hermiq#2443, openregister#16380 and all 20 draft-no-ci PRs merged; dossiq#10023 closed (already on main)
 2026-12-17T00:22:28Z jc-7 end merge-b merged 5 verified dependabot bumps
 2026-12-17T00:23:09Z jc-1 start
+2026-12-17T00:24:04Z jc-1 end main-green-openregister no stack (ENV-INSTALL apt errors); open fix PRs await CI
