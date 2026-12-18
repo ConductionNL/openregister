@@ -100,3 +100,17 @@
 2026-12-18T00:19:25Z rc-8 end main-green-pipelinq gate-119/gate-23 analysed, 2 QUESTIONs, no code
 2026-12-18T00:24:24Z rc-6 end main-green-learniq phpmd CBO 50->44 on learniq#3480
 2026-12-18T00:27:07Z rc-1 start
+2026-12-18T00:33:59Z rc-1 end main-green-integriq refactors pushed to integriq#4889, gate-122 not cleared
+2026-12-18T00:34:33Z rc-2 start
+2026-12-18T00:40:53Z rc-3 start
+2026-12-18T00:41:31Z rc-7 end main-green-portaliq #4677 gate-122 30->2, 2 DI ctors left (QUESTION)
+2026-12-18T00:42:36Z rc-7 end merge-c 0 conflicting, nothing to fix
+2026-12-18T00:44:59Z rc-7 end main-green-integriq #4889 gate-122 108->106
+2026-12-18T00:44:59Z rc-7 end run (lanes: main-green-portaliq #4677 gate-122 30->2 + QUESTION DI ctors, merge-c 0 conflicting, main-green-integriq 108->106)
+2026-12-18T00:45:27Z rc-8 end main-green-pipelinq gate-26 0, gate-23 1 left, gate-119 QUESTION
+2026-12-18T00:49:23Z rc-4 start
+2026-12-18T00:49:53Z rc-4 end main-green-dossiq nothing actionable, CI running on #10034
+2026-12-18T00:50:03Z rc-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (nothing held)
+2026-12-18T00:50:14Z rc-4 end build-keepiq main unchanged, nothing to build
+2026-12-18T00:52:14Z rc-8 end main-green-integriq gate-122 106->101 on integriq#4889
+2026-12-18T00:55:04Z rc-5 start

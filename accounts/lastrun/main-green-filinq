@@ -1,1 +1,1 @@
-2026-12-17T17:37:59Z jc-8 filinq#2923 +RecipientSplit (4 StaticAccess fixed); rest needs class splits
+2026-12-18T00:49:44Z jc-3 sonnet filinq#2924 merged main, +bf1dbe56: StaticAccess fixed in SigningMail/AnonymizationService (phpmd 43->41), 9759 unit tests, phpcs, psalm green; marked READY (gate 106 + JS floor already in PR). Left: 41 phpmd class splits (CouplingBetweenObjects 19, ExcessiveClassComplexity 11, TooManyPublicMethods 4, BooleanArgumentFlag 3, ExcessiveClassLength 2) and php component_independence floor
