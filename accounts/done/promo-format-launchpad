@@ -1,0 +1,1 @@
+2026-12-18T07:04:56Z jc-3: the promotion's Frontend Check (format), Vue Quality (eslint/stylelint) and lint-check are green; nothing to format. Promotion still red on Hydra Gates (floor independence = .github#1116) and, buildiq, Security (composer): other lanes
