@@ -904,8 +904,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * timestamp, the subject (table + row id), and only the fields that
 	 * actually changed.
 	 *
-	 * Takes a DecisionMetadataEdit, or a relation, fields and acting user, by name or by position; an edit wins. The relation, fields and acting user are
-	 * also the form the Files port EntityMentionDecisionsInterface declares; a relation that is not the
+	 * Takes a DecisionMetadataEdit, or a relation, fields and acting user, by name or by position; an edit wins.
+	 * The relation, fields and acting user are also the form the Files port EntityMentionDecisionsInterface declares; a relation that is not the
 	 * stored row is read by its id first.
 	 *
 	 * @param DecisionMetadataEdit|EntityRelationInterface|null $relation   The pre-loaded relation row (callers handle find/404), or a complete edit.
