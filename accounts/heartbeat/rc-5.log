@@ -8,3 +8,4 @@
 2026-12-18T16:55:24Z rc-5 start
 2026-12-18T17:25:25Z rc-5 end cov-pw-pipelinq-3 2 scenarios (pipelinq#5358, #5359 merged); 3 product gaps logged
 2026-12-18T17:55:57Z rc-5 start
+2026-12-18T17:58:11Z rc-5 end or-n1 no code: batch 7 and 4259 already on main, other lanes leased or waiting
