@@ -243,7 +243,10 @@ export function readStateUrl(address) {
  * @return {Promise<boolean>} Whether the server accepted it
  * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
-export async function sendReadState({ address, method }, fetchFn = globalThis.fetch) {
+export async function sendReadState(
+	{ address, method },
+	fetchFn = globalThis.fetch,
+) {
 	try {
 		const response = await fetchFn(readStateUrl(address), {
 			method,
