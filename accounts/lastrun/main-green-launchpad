@@ -1,1 +1,1 @@
-2026-12-18T14:45:06Z rc-3 main 358396ea: only Hydra Gates floor red (component_independence/entanglement 5.50 -> none, one-component scope; fix is .github#1116, open, MERGE PLEASE); Container image failure is a GHA cache-write token error, not code; nothing to change in launchpad
+2026-12-18T14:59:38Z jc-4 nothing to change: only floor component_* red, fix is .github#1116 (same as thematiq)
