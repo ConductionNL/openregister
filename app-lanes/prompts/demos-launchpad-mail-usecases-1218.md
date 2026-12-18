@@ -48,3 +48,11 @@ Copy follows the writing skill (no em-dashes, no Title Case headings).
 ## Hand back
 
 `READY workspace-demo#<pr> demos-launchpad-mail-usecases-1218 <one line>` in COORDINATOR-QUEUE.md. Any question: `QUESTION demos-launchpad-mail-usecases-1218 ...`, then carry on with your best call. Kill processes by PID only.
+
+## Deadline and release (added 18 Dec, 07:10Z)
+
+Ruben shares the demo repository at 13:00 CET today. READY by 10:30Z, priority 0. Order if time runs short: part 4 (use-cases/officeeu.md and use-cases/conduction.md first, then the rest), part 1, part 2, part 3.
+
+- thematiq 1.3.0-beta.9 is released with the Office EU workplace set (#3565). Pin the demos that carry thematiq to it (wherever `apps.env` names a thematiq version) and rebuild the officeeu image with it.
+- Fold in workspace-demo#344's open stdin bug if that PR is not merged yet: `dc exec` inside a `while read` loop swallows the remaining rows; give every `dc exec` and `run.sh` call inside such a loop `< /dev/null`.
+- The README's first screen points to `use-cases/` so a reader who gets the link knows where to start.

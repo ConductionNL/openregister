@@ -1,1 +1,1 @@
-2026-12-18T06:29:43Z jc-7 stackiq#2822 non-draft: phpmd 12->6 (Portfolio/Merge/EventListener/GroupHandler orphan 2e6ad4c) + gate-66 OrganisationMemberAdder; next: ListenerRegistrar CBO35, CatalogueLocator, StackiqContactSyncService, ViewService
+2026-12-18T06:49:05Z rc-1 stackiq#2822 +80421e9: ListenerRegistrar split (phpmd 6->5), PHPUnit 5499 ok; next: CatalogueLocator, StackiqContactSyncService, ViewService
