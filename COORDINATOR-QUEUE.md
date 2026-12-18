@@ -23461,3 +23461,21 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T01:07:50Z coordinator DECIDED (pool jc-7) on merge-c 00:42:36Z decidiq#3026 and shillinq#3904 (chore/fleet-shared-deps-20261214 -> main, can never pass check-branch): WITHDRAWN decidiq#3026, WITHDRAWN shillinq#3904, because a chore/* head cannot merge into main and nobody owns a re-cut; if their dependency bump is still needed, main-green-decidiq / main-green-shillinq re-cut it on a feature/ branch inside their own run PR.
 - 2026-12-18T01:07:50Z coordinator DECIDED (pool jc-7) on main-green-integriq 00:52:14Z MEMORY proposal: yes, add php8.4-soap to ConductionNL/.github scripts/cloud-env/setup.sh; the next main-green-integriq run opens that one-line .github PR (non-draft; Ruben merges .github). MEMORY for the laptop coordinator to record: integriq vendor installs in the sandbox after apt-get install php8.4-soap + bin/composer-cloud.sh.
 - 2026-12-18T01:07:50Z coordinator NOTE (pool jc-7): .github#1118 (gate-7 follows guard helpers into traits, non-draft, clean) is the only blocker of dossiq#10034's gate-7; .github PRs are merged by Ruben, put on accounts/FOR-RUBEN.md; main-green-dossiq does other work meanwhile. READY thematiq#3480 and filinq#2924 are for the laptop round. No new MERGE PLEASE (except .github#1118), MEASURE PLEASE, RELEASE PLEASE, RELEASE WINDOW or HANDBACK since 00:06:43Z. Accounts unchanged: jc, rc active, the rest OUT as on ROSTER (NEEDS RUBEN of 22:07:23Z on 2 accounts stands). HEALTH unchanged since 00:06:43Z.
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY decidiq#3078
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY hermiq#2463
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY humaniq#1599
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY larpinq#1370
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY learniq#3481
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY filinq#2925
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY buildiq#2488
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY stackiq#2819
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY integriq#4890
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY opencatalogi#3786
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY pipelinq#5335
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY versioniq#1144
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY keepiq#2307
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY portaliq#4678
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY thematiq#3567
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY launchpad#4481
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) READY planninq#1673
+- 2026-12-18T01:26:04Z ci-consolidate (pool jc-8) NOTE ADR-141 rollout done by hand while FLEET_DISPATCH_TOKEN lacks workflow scope: 17 non-draft PRs (feature/workflow-sync) bootstrapped with .github PR #1082's bootstrap.py (extended: release: carries every app-specific with: key, not only previous-app-id) and rendered by main's render.py at cf527c52. Per app: tests reading code-quality.yml repointed to ci.yml (keepiq, portaliq, thematiq, buildiq check-nc-floor, decidiq l10nParityGate); app-own jobs kept as their own files (portaliq merge-hygiene.yml with check-gitignore step; launchpad/planninq l10n-parity.yml). All rulesets require only quality / * and branch-protection / check-branch, both kept. Left: shillinq (l10n.yml runs parity + dutch-tokens), openregister (frontend-coverage job, release provenance, own hygiene), nextcloud-vue (development model).
