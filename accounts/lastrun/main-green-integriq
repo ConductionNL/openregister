@@ -1,1 +1,1 @@
-2026-12-18T00:52:14Z rc-8 integriq#4889 3b2ce0f0: gate-122 106->101 (FilePartRules, CallRecorder, EndpointService::uriPropertyNames); vendor works after php8.4-soap
+2026-12-18T01:32:37Z jc-5 integriq#4889 3bf25941: phpcs/phpmd/psalm reds of the PR fixed; gate-122 and coverage ratchet left

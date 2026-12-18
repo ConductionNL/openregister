@@ -1,1 +1,1 @@
-2026-12-18T00:58:17Z jc-5 main-green-dossiq: gate-119 fixed on dossiq#10034 (cfedbd0a); gate-7 clean with .github#1118, waits on its merge
+2026-12-18T01:17:08Z jc-4 dossiq#10034 cfedbd0a checked: all gates green locally except gate-7 (waits on .github#1118); PR CI still running

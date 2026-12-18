@@ -1,1 +1,1 @@
-2026-12-18T00:45:27Z rc-8 pipelinq#5329 2a50debc: gate-26 7->0 (widget e2e verified live), gate-23 2->1 (ADR-004); left gate-119 (QUESTION) and TimeBillingHandoffService -> x-openregister-handoff
+2026-12-18T01:23:51Z jc-7 pipelinq#5329 phpmd NPath fixed (5f83826e); left gate-119 (decided: wait), gate-23 QUESTION (OR has no batch handoff)
