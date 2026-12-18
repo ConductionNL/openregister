@@ -1,1 +1,1 @@
-2026-12-18T14:45:41Z rc-3 integriq main 8f85bc80 unchanged since rc-2's check: only the floor/gate-122 measurement reds; open #4888 carries the floor work; nothing to change
+2026-12-18T15:18:52Z rc-8 integriq#4888 (floor + gate-122) all 43 checks green, non-draft, waits on the pool merge; main 8f85bc80 red only on gate-122 push-delta measurement; nothing to change
