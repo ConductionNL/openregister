@@ -1,0 +1,12 @@
+{
+ "rows": [
+  {
+   "measured": "2026-12-18",
+   "open_changes": 140,
+   "apps_total": 20,
+   "apps_green": 3,
+   "perf_open": 702,
+   "perf_done": 347
+  }
+ ]
+}

@@ -376,3 +376,4 @@ conduction-boards-gap-1217	1	app-lanes/prompts/conduction-boards-gap-1217.md	LAN
 promo-format-thematiq	5	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-thematiq	any
 compdiff-files-view-1218	5	app-lanes/prompts/compdiff-files-view-1218.md	LANE=compdiff-files-view-1218	any
 demos-launchpad-mail-usecases-1218	5	app-lanes/prompts/demos-launchpad-mail-usecases-1218.md	LANE=demos-launchpad-mail-usecases-1218	any
+burndown-measure	5	app-lanes/prompts/burndown-measure.md	LANE=burndown-measure EVERY=1440	any
