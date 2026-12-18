@@ -181,7 +181,8 @@ final class LeanBoot {
 		\OC::setRequiredIniValues();
 		self::inOc(
 			closure: static function (): void {
-				static::handleAuthHeaders();
+				$oc = \OC::class;
+				$oc::handleAuthHeaders();
 			}
 		);
 		libxml_set_external_entity_loader(
@@ -216,7 +217,7 @@ final class LeanBoot {
 	private static function startServer(): void {
 		$config = self::inOc(
 			closure: static function (): \OC\Config {
-				return static::$config;
+				return \OC::$config;
 			}
 		);
 		\OC\AppFramework\Utility\SimpleContainer::$useLazyObjects = (bool)$config->getValue(key: 'enable_lazy_objects', default: true);
@@ -252,7 +253,8 @@ final class LeanBoot {
 		self::setUpUserBackends();
 		self::inOc(
 			closure: static function (): void {
-				static::addSecurityHeaders();
+				$oc = \OC::class;
+				$oc::addSecurityHeaders();
 			}
 		);
 		self::container()->get(\OCP\App\IAppManager::class)->loadApps(types: ['authentication']);
@@ -269,11 +271,15 @@ final class LeanBoot {
 	 */
 	public static function registerForWrite(): void {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
-		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
+		/** @var list<string> $enabled */
+		$enabled = $appManager->getEnabledApps();
+		self::register(apps: ['core', ...$enabled]);
 		self::completeHooks();
 		self::inOc(
 			closure: static function (): void {
-				static::addSecurityHeaders();
+				$oc = \OC::class;
+				$oc::addSecurityHeaders();
 			}
 		);
 		$appManager->loadApps(types: ['authentication']);
@@ -341,7 +347,10 @@ final class LeanBoot {
 	 */
 	public static function completeAndHandle(): void {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
-		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
+		/** @var list<string> $enabled */
+		$enabled = $appManager->getEnabledApps();
+		self::register(apps: ['core', ...$enabled]);
 		$appManager->loadApps(types: ['session']);
 		if (self::completeSessionAndChecks() === false) {
 			return;
@@ -366,8 +375,9 @@ final class LeanBoot {
 		\OC::checkInstalled(systemConfig: $systemConfig);
 		self::inOc(
 			closure: static function () use ($config): void {
-				static::performSameSiteCookieProtection(config: $config);
-				static::addSecurityHeaders();
+				$oc = \OC::class;
+				$oc::performSameSiteCookieProtection(config: $config);
+				$oc::addSecurityHeaders();
 			}
 		);
 
@@ -411,12 +421,13 @@ final class LeanBoot {
 	 */
 	private static function privateHooks(): Closure {
 		return static function (): void {
-			static::registerEncryptionWrapperAndHooks();
-			static::registerAccountHooks();
-			static::registerResourceCollectionHooks();
-			static::registerFileReferenceEventListener();
-			static::registerRenderReferenceEventListener();
-			static::registerAppRestrictionsHooks();
+			$oc = \OC::class;
+			$oc::registerEncryptionWrapperAndHooks();
+			$oc::registerAccountHooks();
+			$oc::registerResourceCollectionHooks();
+			$oc::registerFileReferenceEventListener();
+			$oc::registerRenderReferenceEventListener();
+			$oc::registerAppRestrictionsHooks();
 		};
 	}//end privateHooks()
 
