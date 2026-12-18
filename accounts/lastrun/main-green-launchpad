@@ -1,1 +1,1 @@
-2026-12-17T12:15:50Z jc-7 only Hydra Gates red; own part is refactoring -> new lane refactor-floor-launchpad
+2026-12-18T02:39:39Z jc-8 launchpad#4482: api.js split into apiClient modules + dashboard store helpers; floor still below on unit_complexity/module_coupling (PHP next)

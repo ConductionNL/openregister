@@ -1,1 +1,1 @@
-2026-12-17T16:27:13Z jc-1 released, no change (design-level phpmd left, #3072 awaiting merge)
+2026-12-18T02:52:00Z jc-2 phpmd 68 left on #3072, mapped in ci-baseline/decidiq.md, no code change
