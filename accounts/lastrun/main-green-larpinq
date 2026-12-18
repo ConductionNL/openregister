@@ -1,1 +1,1 @@
-2026-12-18T13:17:01Z rc-8 rechecked: main CI 11:15Z only red = floor (component rows none, .github#1116 open); waiting
+2026-12-18T15:28:44Z rc-1 main 25f6ee18 only red is Hydra Gates floor (needs .github#1116, open, not merged); nothing in larpinq code to change

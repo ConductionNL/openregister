@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 2026-12-18T15:35:56Z jc-4 thematiq#3583 CI fixes (phpcs, psalm/phpstan Http import, phpmd static access/class complexity/method name) + interfacing; floor passes except component_* (.github#1116); wait for CI
+=======
+2026-12-18T15:34:07Z rc-8 thematiq#3583 +94780c7: phpcs red (5 errors) fixed, lib/ phpcs clean, touched unit tests OK
+>>>>>>> 1ff8f0cd9689eec8a729dec05e7f90a882c610ed

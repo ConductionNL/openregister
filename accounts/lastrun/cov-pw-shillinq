@@ -1,1 +1,1 @@
-2026-12-17T18:10:15Z ag-4 3 PRs merged (#4021-#4023, 4 scenarios, mutation-checked); see app-lanes/log/cov-pw-shillinq.md
+2026-12-18T15:15:52Z rc-5 stack recipe proven (see app-lanes/log/cov-pw-shillinq.md), 0 scenarios; main-green-integriq/portaliq/openregister/launchpad checked: all only wait on .github#1116/#16419, nothing to change
