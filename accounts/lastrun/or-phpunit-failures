@@ -1,1 +1,1 @@
-2026-12-17T19:15:43Z jc-8 openregister#16421 closed: superseded by #16373 on main; remaining main PHPUnit reds are in #16420/#16417
+2026-12-18T08:35:23Z rc-7 main 920ad06d PHPUnit: shard 3 red on 169 risky only (0 errors/failures); fix is in openregister#16419 (main-green-openregister), not duplicated; waiting
