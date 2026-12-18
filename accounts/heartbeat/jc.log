@@ -1193,3 +1193,4 @@
 2026-12-18T12:18:44Z jc-7 end main-green-stackiq #2830 floor branch merged in, 4.69, gate-122 0; waits CI/.github#1116
 2026-12-18T12:22:08Z jc-7 end tables-proto-w1 #3420 api/2 json column + sort/filter exclusion pushed (abb545c5), partial
 2026-12-18T12:22:08Z jc-7 run end (~50 min): red-pr-b, main-green-stackiq, tables-proto-w1
+2026-12-18T12:23:46Z jc-1 start
