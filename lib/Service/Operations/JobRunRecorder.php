@@ -358,7 +358,7 @@ class JobRunRecorder implements JobRunRecorderInterface, JobRunProgressInterface
 	private function markEnded(RecordingRun $run, ?string $failure): void {
 		$row = $run->row;
 		$row->setEnded(new DateTime());
-		$row->setDurationMs((int)round(((microtime(true) - $run->startedAt) * 1000)));
+		$row->setDurationMs((int)round(((microtime(true) - $run->startedAt) * 1000.0)));
 		$row->setOutcome(JobRun::OUTCOME_FAILED);
 
 		if ($failure === null) {

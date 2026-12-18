@@ -36,7 +36,7 @@ final class UnifiedSearchProviders {
 	 *
 	 * @var class-string
 	 */
-	public const OBJECTS = 'OCA\OpenRegister\Search\ObjectsProvider';
+	public const OBJECTS = \OCA\OpenRegister\Search\ObjectsProvider::class;
 
 	/**
 	 * Not instantiated: a holder of constants.

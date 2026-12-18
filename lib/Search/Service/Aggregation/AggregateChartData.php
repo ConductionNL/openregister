@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Reshapes report rows into chart labels and series.
@@ -134,7 +135,7 @@ final class AggregateChartData {
 			}
 
 			if (is_numeric($value) === true) {
-				$values[] = ($value + 0);
+				$values[] = NumericValue::of(value: $value);
 				continue;
 			}
 
@@ -160,7 +161,7 @@ final class AggregateChartData {
 				continue;
 			}
 
-			$shares[] = round(($value / $sum) * 100, 1);
+			$shares[] = round(((float) $value / (float) $sum) * 100.0, 1);
 		}
 
 		return $shares;

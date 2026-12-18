@@ -113,7 +113,7 @@ class DatabasePressureMeter {
 	 */
 	public function record(float $seconds, bool $databaseError): void {
 		$this->count(part: 'requests');
-		if (($seconds * 1000) > $this->threshold(key: 'slow_ms', max: PHP_INT_MAX)) {
+		if (($seconds * 1000.0) > $this->threshold(key: 'slow_ms', max: PHP_INT_MAX)) {
 			$this->count(part: 'slow');
 		}
 

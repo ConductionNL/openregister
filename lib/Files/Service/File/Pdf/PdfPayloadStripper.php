@@ -427,7 +427,7 @@ class PdfPayloadStripper {
 		return [
 			'name' => $this->text(value: $fileSpec['UF'] ?? ($fileSpec['F'] ?? $key)),
 			'key' => (string) $key,
-			'reference' => $specOid . ' 0 R',
+			'reference' => (string) $specOid . ' 0 R',
 			'relationship' => $relationship,
 		];
 	}//end archivalAttachment()

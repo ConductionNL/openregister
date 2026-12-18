@@ -98,7 +98,7 @@ class GrantShare {
 				continue;
 			}
 
-			$largest = max($largest, (100.0 * ($counts[(int) $schema->getId()] ?? 0)) / $total);
+			$largest = max($largest, (100.0 * (float) ($counts[(int) $schema->getId()] ?? 0)) / (float) $total);
 		}
 
 		return $largest;

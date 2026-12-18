@@ -321,7 +321,7 @@ class AuditHashService implements
 		// Sort keys for deterministic output.
 		ksort($data);
 
-		return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+		return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 	}//end getCanonicalJson()
 
 	/**
@@ -839,7 +839,7 @@ class AuditHashService implements
 	 */
 	private function sealedCoverage(int $sealed, int $total): float {
 		if ($total > 0) {
-			return round((($sealed / $total) * 100), 2);
+			return round((((float) $sealed / (float) $total) * 100.0), 2);
 		}
 
 		return 100.0;

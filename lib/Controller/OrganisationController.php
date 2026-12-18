@@ -1826,7 +1826,7 @@ class OrganisationController extends Controller {
 	 */
 	private static function percentOfQuota(int $used, ?int $quota): ?float {
 		if ($quota !== null && $quota > 0) {
-			return round((($used / $quota) * 100), 1);
+			return round((((float) $used / (float) $quota) * 100.0), 1);
 		}
 
 		return null;

@@ -71,6 +71,10 @@ final class FetchedFile {
 	 */
 	public function stream() {
 		$stream = fopen('php://temp', 'r+b');
+		if ($stream === false) {
+			throw new \RuntimeException('Could not open a temporary stream.');
+		}
+
 		fwrite($stream, $this->bytes);
 		rewind($stream);
 

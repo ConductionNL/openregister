@@ -32,6 +32,7 @@ use InvalidArgumentException;
 use OCP\IAppConfig;
 use OCP\ITempManager;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Builder for SIP (Submission Information Package) archives.
@@ -174,13 +175,13 @@ class SipPackageBuilder {
 		$currentSize = 0;
 		foreach ($objectsWithFiles as $item) {
 			$itemSize = array_sum(array_column($item['files'], 'size'));
-			if (end($batches) !== [] && ($currentSize + $itemSize) > $maxSize) {
+			if (end($batches) !== [] && NumericValue::add(left: $currentSize, right: $itemSize) > $maxSize) {
 				$batches[]   = [];
 				$currentSize = 0;
 			}
 
 			$batches[array_key_last($batches)][] = $item;
-			$currentSize += $itemSize;
+			$currentSize = NumericValue::add(left: $currentSize, right: $itemSize);
 		}
 
 		return $batches;

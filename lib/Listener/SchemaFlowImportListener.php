@@ -461,7 +461,7 @@ class SchemaFlowImportListener implements IEventListener, SchemaFlowImportListen
 		if ($version !== null) {
 			$this->logger->info(
 				message: '[SchemaFlowImport] Published the updated declaration of flow "' . $flow->getUuid()
-					. '" as version ' . $version->getVersion() . '.'
+					. '" as version ' . (string) $version->getVersion() . '.'
 			);
 		}
 	}//end logPublishedUpdate()

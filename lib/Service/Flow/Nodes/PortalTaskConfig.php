@@ -231,7 +231,7 @@ final class PortalTaskConfig {
 
 		$maxBytes = null;
 		if (is_numeric($config['uploadMaxSizeMb'] ?? null) === true && (float)$config['uploadMaxSizeMb'] > 0) {
-			$maxBytes = (int)round((float)$config['uploadMaxSizeMb'] * 1024 * 1024);
+			$maxBytes = (int)round((float)$config['uploadMaxSizeMb'] * 1024.0 * 1024.0);
 		}
 
 		return [

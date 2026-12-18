@@ -40,6 +40,10 @@ use OCP\IDBConnection;
  *   subtly wrong and nothing says so.
  */
 class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<ContactLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	use CountLinksByObjectUuidTrait;

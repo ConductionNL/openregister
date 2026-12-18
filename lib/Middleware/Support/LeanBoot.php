@@ -176,6 +176,9 @@ final class LeanBoot {
 	 * PHP settings, the auth-header copy, the libxml guard and UTC, as `OC::init()` sets them first.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	private static function preparePhp(): void {
 		\OC::setRequiredIniValues();
@@ -246,6 +249,9 @@ final class LeanBoot {
 	 * @return void
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	public static function registerMinimal(array $planApps=[]): void {
 		self::register(apps: [...self::minimalApps(), ...$planApps]);
@@ -266,10 +272,13 @@ final class LeanBoot {
 	 * @return void
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	public static function registerForWrite(): void {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
-		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
+		self::register(apps: ['core', ...(array) $appManager->getEnabledApps()]);
 		self::completeHooks();
 		self::inOc(
 			closure: static function (): void {
@@ -341,7 +350,7 @@ final class LeanBoot {
 	 */
 	public static function completeAndHandle(): void {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
-		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
+		self::register(apps: ['core', ...(array) $appManager->getEnabledApps()]);
 		$appManager->loadApps(types: ['session']);
 		if (self::completeSessionAndChecks() === false) {
 			return;
@@ -356,6 +365,9 @@ final class LeanBoot {
 	 * The session, config and installation checks, same-site cookies, security headers and server checks.
 	 *
 	 * @return bool False when the server checks answered with their error page.
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	private static function completeSessionAndChecks(): bool {
 		$container    = self::container();
@@ -408,6 +420,9 @@ final class LeanBoot {
 	 * The hooks `OC::init()` registers through its private methods, as a closure to run in `OC`'s scope.
 	 *
 	 * @return Closure The closure.
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	private static function privateHooks(): Closure {
 		return static function (): void {

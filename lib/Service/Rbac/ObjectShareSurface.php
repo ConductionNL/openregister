@@ -74,20 +74,9 @@ final class ObjectShareSurface {
 		public readonly SharerFolderAccess $sharerAccess,
 		ObjectShareGrantParts $grants=new ObjectShareGrantParts(),
 	) {
-		$this->adoptGrants(grants: $grants);
-	}//end __construct()
-
-	/**
-	 * Take the optional grant collaborators from their bundle.
-	 *
-	 * @param ObjectShareGrantParts $grants The share reader, share-time writer, holder ceiling and grant acceptance.
-	 *
-	 * @return void
-	 */
-	private function adoptGrants(ObjectShareGrantParts $grants): void {
 		$this->shareReader   = $grants->shareReader;
 		$this->shareTimes    = $grants->shareTimes;
 		$this->holderCeiling = $grants->holderCeiling;
 		$this->acceptance    = $grants->acceptance;
-	}//end adoptGrants()
+	}//end __construct()
 }//end class

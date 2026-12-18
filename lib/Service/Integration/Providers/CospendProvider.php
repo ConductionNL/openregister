@@ -194,7 +194,7 @@ class CospendProvider extends AbstractIntegrationProvider {
 	private function entryIdOf(CospendLink $link): string {
 		$projectId = (string)$link->getProjectId();
 		if ((string)$link->getEntryType() === 'bill' && $link->getBillId() !== null) {
-			return $projectId . '/' . $link->getBillId();
+			return $projectId . '/' . (string) $link->getBillId();
 		}
 
 		return $projectId;

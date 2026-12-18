@@ -33,6 +33,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Csv;
 use PhpOffice\PhpSpreadsheet\Writer\IWriter;
 use PhpOffice\PhpSpreadsheet\Writer\Ods;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Render a resolved dashboard to CSV / XLSX / ODS via PhpSpreadsheet.
@@ -426,7 +427,7 @@ class SpreadsheetReportWriter {
 		}
 
 		if (is_numeric($value) === true) {
-			return ($value + 0);
+			return NumericValue::of(value: $value);
 		}
 
 		return (string)$value;
