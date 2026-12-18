@@ -1,1 +1,1 @@
-2026-12-18T12:41:24Z jc-8 #3450 done (ConductionNL/tables#103: manifest export + schema, 21 tests, suite OK, live owner/reader); #3451 partial (#105: preview + table/column import in one transaction, 30 tests, suite 1888 OK, live round trip); next: #3451 views/pages/menu/delete option
+2026-12-18T12:44:59Z jc-8 #3450 done (tables#103); #3451 partial (tables#105: preview + import of tables, columns, views in one transaction, 30 tests, suite 1888 OK, live round trip keep); next: #3451 pages/widgets/menu import, delete option, import as new application
