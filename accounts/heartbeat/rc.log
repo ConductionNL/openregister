@@ -199,3 +199,4 @@
 2026-12-18T04:24:37Z rc-5 end main-green-filinq filinq#2924 phpmd 28->16 (only CouplingBetweenObjects left)
 2026-12-18T04:27:19Z rc-1 start
 2026-12-18T04:33:47Z rc-2 start
+2026-12-18T04:36:00Z rc-2 end main-green-pipelinq #5336 duplicate-declaration fix pushed
