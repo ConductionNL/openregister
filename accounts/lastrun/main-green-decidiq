@@ -1,1 +1,1 @@
-2026-12-18T03:42:02Z jc-2 phpmd 68 -> 66 on #3072 (d8d9691): GoverningDocumentConsolidationService split in 3; next SpeakingRequestService
+2026-12-18T04:12:48Z rc-6 decidiq#3072 139761e: NotificationPreferenceRequestValidator split (delegation part to NotificationDelegationValidator), phpmd/phpcs/psalm clean on both files, 23 unit tests pass; phpmd 66 -> 65; next: ExcessiveClassComplexity ApprovalRouteCommandService/ProofPackageService/PublicationPayloadService/MeetingService/VotingRoundGuard/PortalCreateOpenParentGuardListener; jc-2 on SpeakingRequestService
