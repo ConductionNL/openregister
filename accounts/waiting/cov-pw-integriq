@@ -1,1 +1,1 @@
-2026-12-17T05:37:58Z spec decision needed: remaining integriq UI scenarios are retired/stale or backend (see app-lanes/log/cov-pw-integriq.md 2026-12-16); moving to Newman/PHPUnit or spec cleanup
+2026-12-18T16:38:02Z integriq#4894 open; remaining integriq UI scenarios stale or backend (see log)

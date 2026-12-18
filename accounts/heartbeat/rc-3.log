@@ -2,3 +2,5 @@
 2026-12-18T15:53:03Z rc-3 end main-green-portaliq opened portaliq#4696 (gates 24/60/122 fixed locally)
 2026-12-18T15:53:56Z rc-3 end red-pr-c fixed 0, closed 0, withdrawn 0
 2026-12-18T16:12:17Z rc-3 portaliq#4696 CI green; run ends (coverage lanes need a stack build that does not fit the remaining time)
+2026-12-18T16:41:26Z rc-3 start
+2026-12-18T16:42:22Z rc-3 end cov-pw-pipelinq-2 no stack built, nothing pushed (pipelinq e2e saturated per last 2 runs; other free lanes red-pr-*/main-green-* ran <35 min ago)

@@ -1,1 +1,1 @@
-2026-12-18T16:16:33Z jc-6 opened openregister#16436 (psalm 6G + phpstan import fixes, phpstan 28->1 locally); psalm ~640 real findings and phpmd ~1100 left, see accounts/main-green/openregister.notes
+2026-12-18T16:41:57Z jc-8 no push: #16419 reds read; ImageRedaction JPEG/ODT one-colour reds not reproducible here (GD 2.3.3, libjpeg-turbo 2.1.5 encode, 3.2 decode: 1 colour); phpmd/Hydra cancelled at job timeout

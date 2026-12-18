@@ -1,1 +1,1 @@
-2026-12-17T22:42:11Z rc-3 cov-pw-integriq no test added: remaining uncovered scenarios have no UI driver (see log); next worker should decide excludes
+2026-12-18T16:38:02Z rc-2 integriq#4894 spec excludes for 2 retired index scenarios; rest needs owner decision
