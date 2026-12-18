@@ -73,6 +73,7 @@
 2026-12-17T23:27:04Z rc-1 end env-green-launchpad-frontend frontend green, nothing to do
 2026-12-17T23:27:25Z rc-1 end main-green-larpinq unchanged
 2026-12-17T23:29:35Z rc-1 end main-green-portaliq portaliq#4677 +2 refactor commits
+2026-12-17T23:53:29Z rc-1 end main-green-dossiq dossiq#10034 gates green with #1118 gate
 2026-12-17T23:31:05Z rc-7 end main-green-pipelinq #5329 phpmd clean + gate-16, READY
 2026-12-17T23:33:39Z rc-7 end compdiff-not-allowed-1217 no proof: demo images private on ghcr, needs ./demo build officeeu
 2026-12-17T23:34:17Z rc-2 start
@@ -82,3 +83,11 @@
 2026-12-17T23:41:33Z rc-7 end red-pr-a fixed 2, closed 0, withdrawn 0 (integriq#4889 psalm, openregister#16419 phpcs; OR PHPUnit shard 4 left)
 2026-12-17T23:41:33Z rc-7 end run (lanes: main-green-pipelinq READY #5329, compdiff no proof, red-pr-b/c none, red-pr-a fixed 2)
 2026-12-17T23:40:39Z rc-3 start
+2026-12-17T23:53:34Z rc-3 end build-officeeu-set tabs/close/New-menu tokens on thematiq#3565 (draft)
+2026-12-17T23:49:25Z rc-4 start
+<<<<<<< HEAD
+2026-12-18T00:05:06Z rc-4 end main-green-portaliq floor fix pushed to portaliq#4677
+=======
+2026-12-17T23:58:30Z rc-5 start
+2026-12-18T00:02:04Z rc-6 start
+>>>>>>> 7836bc8358e7553977177c2f31a9584b4ff8af4f
