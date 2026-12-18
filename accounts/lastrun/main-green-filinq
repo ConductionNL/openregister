@@ -1,1 +1,1 @@
-2026-12-18T08:33:48Z jc-7 gate-122 on filinq#2926 53->22 (all NLOC/CCN gone, 15 param bundles; left: constructors, header clones), unit/psalm/phpcs/phpmd clean; QUESTION on ctor/header bound
+2026-12-18T08:43:48Z jc-7 full hydra-gates on filinq#2926: only 106 (main's) and 122 (decided kinds); inherited line added, READY written; .github gate PR not started
