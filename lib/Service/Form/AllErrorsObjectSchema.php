@@ -61,10 +61,6 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 */
 	#[\Override]
 	public function doValidate(ValidationContext $context): ?ValidationError {
-		if ($context->stopAtFirstError() === true) {
-			return parent::doValidate(context: $context);
-		}
-
 		$errors = [];
 		foreach ($this->keywordGroups(type: $context->currentDataType()) as $group) {
 			if ($group === null || $group === []) {
@@ -72,9 +68,16 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 			}
 
 			$error = $this->applyKeywords(keywords: $group, context: $context);
-			if ($error !== null) {
-				$errors[] = $error;
+			if ($error === null) {
+				continue;
 			}
+
+			// Stopping at the first error is what opis's own doValidate() does.
+			if ($context->stopAtFirstError() === true) {
+				return $error;
+			}
+
+			$errors[] = $error;
 		}
 
 		if ($errors === []) {
