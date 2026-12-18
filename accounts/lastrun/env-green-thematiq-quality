@@ -1,1 +1,1 @@
-2026-12-18T11:58:52Z rc-3 waiting on .github#1116, see waiting file
+2026-12-18T16:10:26Z rc-7 thematiq main 5ff3770: format, phpmd, psalm, lint, Newman, Playwright all green; only Hydra Gates maintainability floor red (main-green-thematiq #3583 + .github#1116)
