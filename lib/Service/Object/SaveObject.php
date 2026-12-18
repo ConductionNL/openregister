@@ -4296,6 +4296,10 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Prepares an object for update by applying all necessary transformations.
 	 *
+	 * Relations are set here once, from the prepared data; they are not updated
+	 * again elsewhere, since a duplicate call would overwrite them after the
+	 * write-back removes properties.
+	 *
 	 * @param UpdatePreparation $preparation The stored object, its schema, the updated data with its @self metadata,
 	 *                                       and the explicit acting user for `@self.folder` access checks.
 	 *
@@ -4304,63 +4308,51 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If there is an error during preparation.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
-	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectForUpdate(UpdatePreparation $preparation): ObjectEntity {
 		$existingObject = $preparation->existingObject;
-		$schema         = $preparation->schema;
-		$data           = $preparation->payload->data;
-		$selfData       = $preparation->payload->selfData;
+		$preparedData   = $this->preparedUpdateData(preparation: $preparation);
+		$existingObject->setObject($preparedData);
+		$this->applyUpdateMetadata(preparation: $preparation);
+		$existingObject->setRelations($this->preparedDataRelations(data: $preparedData, schema: $preparation->schema));
 
-		// The stored record as property rules see it, taken before this request's
-		// `@self` is applied to the entity.
-		$storedRecord = $existingObject->getMatchEnvelope();
+		return $existingObject;
+	}//end prepareObjectForUpdate()
 
+	/**
+	 * The update's data, cascaded, reference-checked, with omitted write-only values
+	 * carried forward and absent schema properties filled with null.
+	 *
+	 * The stored record as property rules see it is taken before this request's
+	 * `@self` is stamped onto the entity, and the pre-update data snapshot before
+	 * prepareCascadeData runs (its preCacheParentName writes the incoming data back
+	 * into the entity, so reading it afterwards would yield the new data and break
+	 * the "skip validation when reference unchanged" check).
+	 *
+	 * Omitted write-only values are carried forward from the stored object
+	 * (openregister#463): the read boundary strips writeOnly from every response,
+	 * so a GET/edit/PUT round-trip re-sends a body without the secret it was never
+	 * shown. This must run AFTER prepareCascadeData (where FieldEncryptionHandler
+	 * encrypts; the stored value is ciphertext, restoring earlier would
+	 * double-encrypt) and BEFORE the null-fill (after which an omitted secret is
+	 * indistinguishable from one explicitly cleared). It is skipped when nothing
+	 * was omitted, like the read path's schemaHasWriteOnlyRule() gate.
+	 *
+	 * PUT semantics: missing schema properties become null, because the magic
+	 * mapper only issues SET clauses for properties present in the data.
+	 *
+	 * @param UpdatePreparation $preparation The stored object, its schema and the update payload.
+	 *
+	 * @return array<string, mixed> The prepared data.
+	 *
+	 * @throws Exception If cascading or reference validation fails.
+	 */
+	private function preparedUpdateData(UpdatePreparation $preparation): array {
+		$storedRecord = $preparation->existingObject->getMatchEnvelope();
 		$this->stampUpdateSelf(preparation: $preparation);
-
-		// Set folder ID if provided.
-		// Snapshot the object's pre-update data BEFORE prepareCascadeData runs.
-		// prepareCascadeData calls preCacheParentName which writes the incoming
-		// data back into $existingObject via setObject() so cascade descendants
-		// can resolve the parent's name template; reading getObject() afterwards
-		// would yield the new data, not the original. Capturing here keeps the
-		// "skip validation when reference unchanged" check honest.
-		$oldData = $existingObject->getObject();
-
+		$oldData          = $preparation->existingObject->getObject();
 		$omittedWriteOnly = $this->omittedCarryForwardPaths(preparation: $preparation, storedRecord: $storedRecord);
-
-		// Prepare the data.
-		$preparedData = $this->prepareCascadeData(run: CascadeRun::forObject(parent: $existingObject, data: $data), schema: $schema);
-
-		// Validate reference existence for properties with validateReference: true.
-		// On updates, skip validation for unchanged values to avoid re-validating existing references.
-		$referenceRun = ReferencePropertyRun::forSave(data: $preparedData, register: $existingObject->getRegister());
-		$referenceRun->oldData = $oldData;
-		$this->validateReferences(schema: $schema, run: $referenceRun);
-
-		// Carry omitted write-only values forward from the stored object (openregister#463).
-		// The read boundary strips writeOnly from every response, so a client doing the
-		// natural GET/edit/PUT round-trip re-sends a body without the secret it was never
-		// shown; the PUT-semantic null-fill immediately below would then destroy it. This
-		// is the save-side half of the writeOnly contract, symmetric with the read-side
-		// strip in PropertyRbacHandler::stripWriteOnlyProperties().
-		//
-		// Ordering is load-bearing in both directions. It must run AFTER prepareCascadeData
-		// because that is where FieldEncryptionHandler::encryptProperties() runs: $oldData
-		// holds the stored value, which for an encrypted property is ciphertext, and
-		// restoring it any earlier would double-encrypt it. It must run BEFORE the null-fill
-		// because that fill materializes every absent property as null, after which an
-		// omitted secret is indistinguishable from one the client explicitly cleared.
-		//
-		// $oldData is the raw ObjectEntity::getObject() snapshot taken above — never a
-		// rendered read, which by construction would already have the secret stripped.
-		//
-		// Short-circuited on the common case exactly as the read path is (RenderObject
-		// gates its strip on schemaHasWriteOnlyRule()): the overwhelming majority of
-		// schemas declare no write-only location, and for those this whole rule must be
-		// provably inert rather than merely harmless.
+		$preparedData     = $this->cascadeUpdateData(preparation: $preparation, oldData: $oldData);
 		if (empty($omittedWriteOnly) === false) {
 			$preparedData = $this->propertyRbacHandler->restoreWriteOnlyValues(
 				prepared: $preparedData,
@@ -4368,35 +4360,58 @@ class SaveObject implements SaveObjectInterface {
 			);
 		}
 
-		// PUT semantics: fill missing schema properties with null to ensure complete replacement.
-		// For magic-mapped objects, the MagicMapper generates SET clauses only for properties
-		// present in the data. Without this, removed properties would retain their old values
-		// because the mapper never issues a SET column=NULL for missing keys.
-		$preparedData = $this->fillMissingSchemaPropertiesWithNull(data: $preparedData, schemaId: $schema->getId());
+		return $this->fillMissingSchemaPropertiesWithNull(data: $preparedData, schemaId: $preparation->schema->getId());
+	}//end preparedUpdateData()
 
-		// Set the prepared data.
-		$existingObject->setObject($preparedData);
+	/**
+	 * Cascade the update's data and validate its references, skipping references whose value did not change.
+	 *
+	 * @param UpdatePreparation    $preparation The stored object, its schema and the update payload.
+	 * @param array<string, mixed> $oldData     The object's data before this update.
+	 *
+	 * @return array<string, mixed> The cascaded data.
+	 *
+	 * @throws Exception If cascading or reference validation fails.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
+	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function cascadeUpdateData(UpdatePreparation $preparation, array $oldData): array {
+		$existingObject = $preparation->existingObject;
+		$preparedData   = $this->prepareCascadeData(
+			run: CascadeRun::forObject(parent: $existingObject, data: $preparation->payload->data),
+			schema: $preparation->schema
+		);
 
-		// Hydrate name and description from schema configuration.
+		$referenceRun          = ReferencePropertyRun::forSave(data: $preparedData, register: $existingObject->getRegister());
+		$referenceRun->oldData = $oldData;
+		$this->validateReferences(schema: $preparation->schema, run: $referenceRun);
+
+		return $preparedData;
+	}//end cascadeUpdateData()
+
+	/**
+	 * Hydrate name and description, apply the property-named organisation, link Nc* entities and validate TMLO.
+	 *
+	 * The organisation rule is the same as on create: the property the schema
+	 * names decides, so an update that moves the property moves the object's rights.
+	 *
+	 * @param UpdatePreparation $preparation The stored object (with its prepared data set), its schema and `@self` data.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception If TMLO validation fails.
+	 */
+	private function applyUpdateMetadata(UpdatePreparation $preparation): void {
+		$existingObject = $preparation->existingObject;
+		$schema         = $preparation->schema;
+		$selfData       = $preparation->payload->selfData;
+
 		$this->hydrateObjectMetadata(entity: $existingObject, schema: $schema);
-
-		// The same organisation rule as on create: the property the schema names
-		// decides, so an update that moves the property moves the object's rights.
 		$this->organisationFromProperty()->apply(object: $existingObject, schema: $schema, selfData: $selfData);
-
-		// Extract Nc* property references and populate linked entity metadata columns.
 		$this->properties->linkedEntityHandler->extractAndPopulate($existingObject, $schema);
-
-		// Validate TMLO metadata if present (status transitions and field values).
 		$this->validateTmloOnUpdate(existingObject: $existingObject, selfData: $selfData);
-
-		// NOTE: Relations are already updated in prepareObjectForCreation() - no need to update again
-		// Duplicate call would overwrite relations after the write-back removes properties
-		// Update object relations (result currently unused but operation has side effects).
-		$existingObject->setRelations($this->preparedDataRelations(data: $preparedData, schema: $schema));
-
-		return $existingObject;
-	}//end prepareObjectForUpdate()
+	}//end applyUpdateMetadata()
 
 	/**
 	 * Stamp this request's `@self` metadata, the requested expiry and the advanced version onto the stored object.

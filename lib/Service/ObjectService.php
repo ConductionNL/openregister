@@ -807,6 +807,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * off (WOO-578). It restores the previous subject in a `finally`, so
      * nesting composes and a throw never leaks the cleared identity forward.
      *
+     * INCOGNITO MODE, NOT setVolatileActiveUser(null). In `Session::getUser()`,
+     * a null active user means "not resolved yet", not "no user": the next
+     * getUser() re-reads `user_id` from the PHP session and hands back the same
+     * signed-in user, so the scope would be a no-op exactly where it must bite
+     * (runAs() escapes this only because it writes a NON-null user).
+     * `OC_User::isIncognitoMode()` is checked FIRST in getUser() and returns null
+     * unconditionally; core uses it to serve a public link while a session exists
+     * (ShareController, PublicAuth, BearerAuth). The volatile clear stays as well,
+     * so the memoised copy does not survive the scope either. Both are ALWAYS
+     * restored, including on a throw (see runAs()), to their PREVIOUS state rather
+     * than switched off, so nesting inside a genuinely incognito request composes.
+     *
      * @param callable $operation The operation to execute as an anonymous caller.
      *
      * @return mixed Whatever the callable returns.
@@ -819,28 +831,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     #[\Override]
     public function runAsAnonymous(callable $operation)
     {
-        // INCOGNITO MODE, NOT setVolatileActiveUser(null).
-        //
-        // `setVolatileActiveUser(null)` looks like the obvious inverse of what
-        // runAs() does, and it is wrong here. In `Session::getUser()`, null is not
-        // "there is no user" — it is "not resolved yet":
-        //
-        //     if (is_null($this->activeUser)) {
-        //         $uid = $this->session->get('user_id');   // still the signed-in user
-        //         ...
-        //         $this->activeUser = $this->manager->get($uid);
-        //     }
-        //
-        // So on a real request the very next getUser() re-reads `user_id` from the
-        // PHP session and hands back the same admin — the scope would be a no-op
-        // exactly where it is supposed to bite. runAs() escapes this only because
-        // it writes a NON-null user.
-        //
-        // `OC_User::isIncognitoMode()` is checked FIRST in getUser(), before the
-        // activeUser fallback, and returns null unconditionally. It is what core
-        // itself uses to serve a public link while a session exists — see
-        // ShareController, PublicAuth and BearerAuth. The volatile clear stays as
-        // well, so the memoised copy does not survive the scope either.
         $previousIncognito = \OC_User::isIncognitoMode();
         $previousUser      = $this->caller->userSession->getUser();
 
@@ -848,33 +838,42 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->caller->userSession->setVolatileActiveUser(null);
 
         try {
-            // The token grant is per-request state on a DI service, not on the
-            // session, so neither of the two clears above reaches it. Suspend it
-            // around the same callable; TokenGrantSource restores it in its own
-            // `finally`, so the two scopes unwind independently and a throw in
-            // either one still leaves the request as it found it.
-            // `?? null` rather than `=== null`: several unit tests build this
-            // service with newInstanceWithoutConstructor(), which leaves every
-            // promoted property UNINITIALISED — a parameter default is not a
-            // property default. Reading one with `===` raises "must not be
-            // accessed before initialization"; `??` and isset() answer without
-            // throwing. Verified on PHP 8.3.
-            $grantSource = ($this->caller->tokenGrantSource ?? null);
-            if ($grantSource === null) {
-                return AnonymousEvaluationContext::run($operation);
-            }
-
-            return $grantSource->runWithoutGrant(
-                static fn () => AnonymousEvaluationContext::run($operation)
-            );
+            return $this->runWithoutTokenGrant(operation: $operation);
         } finally {
-            // ALWAYS restore, including on a throw — see runAs(). Restore the
-            // PREVIOUS incognito state rather than switching it off, so nesting
-            // inside a genuinely incognito request composes.
             $this->caller->userSession->setVolatileActiveUser($previousUser);
             \OC_User::setIncognitoMode($previousIncognito);
         }
     }//end runAsAnonymous()
+
+    /**
+     * Run a callable in an anonymous evaluation context with the request's token grant suspended.
+     *
+     * The token grant is per-request state on a DI service, not on the session,
+     * so neither incognito mode nor the volatile-user clear reaches it.
+     * TokenGrantSource restores it in its own `finally`, so the two scopes unwind
+     * independently and a throw in either still leaves the request as it found it.
+     * `?? null` rather than `=== null`: several unit tests build this service with
+     * newInstanceWithoutConstructor(), which leaves every promoted property
+     * UNINITIALISED; reading one with `===` raises "must not be accessed before
+     * initialization", while `??` answers without throwing.
+     *
+     * @param callable $operation The operation to execute.
+     *
+     * @return mixed Whatever the callable returns.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is a request-wide nesting depth, shared by design.
+     */
+    private function runWithoutTokenGrant(callable $operation): mixed
+    {
+        $grantSource = ($this->caller->tokenGrantSource ?? null);
+        if ($grantSource === null) {
+            return AnonymousEvaluationContext::run($operation);
+        }
+
+        return $grantSource->runWithoutGrant(
+            static fn () => AnonymousEvaluationContext::run($operation)
+        );
+    }//end runWithoutTokenGrant()
 
     /**
      * Run a callable acting for one organisation, as a caller who is not a Nextcloud user.
@@ -1128,6 +1127,20 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Resolve a schema identifier inside the current register, or globally without one.
      *
+     * REGISTER-SCOPED RESOLUTION. SchemaMapper::find() resolves a slug by
+     * LOWER(slug) GLOBALLY across every register and app, returning whichever row
+     * its tie-break orders first. Naming a register makes it a BOUNDARY: a caller
+     * that supplied one must never be served a schema from outside it, so a scoped
+     * miss throws instead of falling through. This used to fall back, and the
+     * comment called that "transparent". It was not: measured 2026-08-16, register
+     * `document` resolved the shared slug `anonymizationLink` to a schema with no
+     * table under that register, so slug reads returned EMPTY while real rows sat
+     * in the register's own table, indistinguishable from "no objects". The
+     * boundary holds for EVERY identifier form (slug, numeric id, uuid) via the
+     * shared RegisterScopedSchemaResolver; measured 2026-08-21, `TimeEntry` had
+     * resolved to planix's schema instead of hrmq's by id. Callers with no
+     * register still resolve globally.
+     *
      * @param string|int $schemaRef The schema's id, uuid or slug.
      *
      * @return Schema The resolved schema.
@@ -1138,71 +1151,46 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function resolveSchemaRef(string|int $schemaRef): Schema
     {
-        // REGISTER-SCOPED SLUG RESOLUTION.
-        // SchemaMapper::find() resolves a slug by LOWER(slug) GLOBALLY across
-        // every register and every app on the instance, returning whichever row
-        // its tie-break orders first. Naming a register makes it a BOUNDARY: a
-        // caller that supplied one must never be served a schema from outside
-        // it, so a scoped miss throws here instead of falling through.
-        //
-        // This used to fall back, and the comment called that "transparent". It
-        // was not. Measured 2026-08-16: register `document` (id 6) carried an
-        // empty schemas list while nine docudesk-owned schemas shared the slug
-        // `anonymizationLink`; the fallback resolved to id 5084, which has no
-        // table under register 6 at all, so slug reads returned EMPTY while four
-        // real rows sat in oc_openregister_table_6_9177. An empty result set is
-        // indistinguishable from "this register has no objects", which is how
-        // the defect survived unnoticed.
-        //
-        // The boundary now holds for EVERY identifier form, via the shared
-        // RegisterScopedSchemaResolver. It used to apply to SLUGS only, letting
-        // a numeric id or a uuid resolve globally — the same silent cross-app
-        // read wearing a different identifier. Measured 2026-08-21 on the
-        // aggregation endpoints: `TimeEntry` resolved to planix's schema 161
-        // instead of hrmq's 9466. Callers with no register still resolve
-        // globally, below.
         if ($this->currentRegister === null) {
             return $this->findSchemaGlobally(schemaRef: $schemaRef);
         }
 
+        return $this->resolveSchemaInCurrentRegister(schemaRef: $schemaRef);
+    }//end resolveSchemaRef()
+
+    /**
+     * Resolve a schema identifier inside the current register, and drop the pending ref.
+     *
+     * THE PENDING REF HAS ALREADY DONE ITS JOB HERE. It exists for exactly one
+     * case: `setSchema($s)` called before any register is known, so that a LATER
+     * `setRegister($r)` can re-resolve $s inside $r. Here a register was already
+     * set and the resolution was scoped by it. Leaving the ref set leaks
+     * instance-level state across unrelated operations: ObjectService is shared
+     * for the whole request, so the NEXT caller's setRegister() re-resolved a
+     * finished operation's slug inside a register that never heard of it, and
+     * refused that caller. Measured 2026-08-27: buildiq's Application::boot()
+     * left `application` pending on every request, so portaliq's PortalResolver
+     * was told `Schema slug "application" is not carried by register "portaliq"`
+     * and every public portal page 404'd (the same leak reached buildiq and
+     * hermiq on the cron path). #2803 cleared the ref on the save path; this is
+     * the read path.
+     *
+     * @param string|int $schemaRef The schema's id, uuid or slug.
+     *
+     * @return Schema The resolved schema.
+     *
+     * @throws \OCP\AppFramework\Db\DoesNotExistException When the register does not carry the schema.
+     */
+    private function resolveSchemaInCurrentRegister(string|int $schemaRef): Schema
+    {
         $schema = $this->scopedSchemaResolver->resolveSchemaWithin(
             register: $this->currentRegister,
             schemaRef: $schemaRef
         );
-
-        // THE PENDING REF HAS ALREADY DONE ITS JOB — DROP IT HERE.
-        //
-        // It exists for exactly one case: `setSchema($s)` called before any
-        // register is known, so that the LATER `setRegister($r)` can
-        // re-resolve $s inside $r. On this branch a register was already
-        // set, the resolution above was scoped by it, and there is nothing
-        // left for a later setRegister() to consume.
-        //
-        // Leaving it set is what makes this instance-level state leak
-        // across unrelated operations. ObjectService is shared for the
-        // whole request, so the ref outlives the chain that created it and
-        // the NEXT caller's setRegister() re-resolves a finished
-        // operation's slug inside a register that has never heard of it —
-        // and refuses that caller.
-        //
-        // Measured 2026-08-27 on a fresh instance: buildiq registers its
-        // navigation entries from Application::boot(), which runs on EVERY
-        // request and calls findAll() -> prepareFindAllConfig(), which calls
-        // setRegister() and then setSchema('application'). Every request
-        // therefore ended with `application` pending. Portaliq's
-        // PortalResolver — typically the first caller afterwards to name its
-        // own register — was told `Schema slug "application" is not carried
-        // by register "portaliq"`. It fails closed by design, so every
-        // public portal page 404'd with no error attributable to portaliq
-        // at all. The same leak reached buildiq (`automation`) and hermiq
-        // (`job_log`) on the cron path.
-        //
-        // #2803 cleared the ref on the save path. This is the read path,
-        // which it did not cover.
         $this->currentSchemaRef = null;
 
         return $schema;
-    }//end resolveSchemaRef()
+    }//end resolveSchemaInCurrentRegister()
 
     /**
      * Resolve a schema identifier across the whole instance.
@@ -8863,6 +8851,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return ValidateObjectInterface
      */
+    #[\Override]
     public function getValidateHandler(): ValidateObjectInterface
     {
         return $this->validateHandler;

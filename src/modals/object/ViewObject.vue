@@ -3100,7 +3100,10 @@ export default {
 			const isRequired =
 				this.currentSchema?.required?.includes(key)
 				|| schemaProperty.required
-			return isValidPropertyValue(value, schemaProperty, isRequired)
+			return isValidPropertyValue(value, {
+				property: schemaProperty,
+				isRequired,
+			})
 		},
 
 		/**
