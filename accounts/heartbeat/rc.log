@@ -177,3 +177,4 @@
 2026-12-18T03:38:19Z rc-7 end env-green-launchpad-frontend still green, no change
 2026-12-18T03:38:19Z rc-7 end main-green-opencatalogi DONE: main green (run 50204286336)
 2026-12-18T03:40:33Z rc-3 start
+2026-12-18T03:49:01Z rc-7 end main-green-openregister #16419 psalm 25->23
