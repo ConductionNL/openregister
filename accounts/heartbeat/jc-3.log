@@ -87,3 +87,6 @@
 2026-12-18T04:45:17Z jc-3 end red-pr-b fixed 1, closed 0, withdrawn 0 (pipelinq#5336 format)
 2026-12-18T05:38:34Z jc-3 start
 2026-12-18T05:44:14Z jc-3 end main-green-learniq learniq#3480 gates 7,16 fixed; also conduction-boards-gap-1217 BLOCKED (ghcr denied)
+2026-12-18T06:37:57Z jc-3 start
+2026-12-18T06:41:39Z jc-3 end main-green-thematiq QUESTION floor 'none' independence not code-fixable
+2026-12-18T06:42:59Z jc-3 end main-green-shillinq waiting on #4026 CI

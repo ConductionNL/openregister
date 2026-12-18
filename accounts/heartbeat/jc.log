@@ -1072,3 +1072,15 @@
 2026-12-18T06:09:57Z jc-6 end main-green-larpinq released unworked (jc-8 active on larpinq#1372; stackiq/filinq/hermiq/thematiq each had a worker push in the last 10 min)
 2026-12-18T06:13:29Z jc-8 start
 2026-12-18T06:24:39Z jc-1 start
+2026-12-18T06:29:03Z jc-1 end red-pr-a fixed 3, closed 0, withdrawn 0 (format only; openregister phpstan/psalm/phpunit reds not examined)
+2026-12-18T06:29:43Z jc-7 end main-green-stackiq stackiq#2822 non-draft: phpmd 12->6 (Portfolio/Merge/EventListener/GroupHandler orphan 2e6ad4c) + gate-66 OrganisationMemberAdder; next: ListenerRegistrar CBO35, CatalogueLocator, StackiqContactSyncService, ViewService
+2026-12-18T06:30:06Z jc-7 start merge-a
+2026-12-18T06:31:05Z jc-2 start
+2026-12-18T06:35:55Z jc-7 end merge-a merged hermiq#2457 #2455 (dependabot, verified); closed superseded openregister#16420; nothing else conflicting
+2026-12-18T06:36:18Z jc-7 start coordinator
+2026-12-18T06:36:35Z jc-7 release coordinator (rc-7 ran it 06:31Z, not due)
+2026-12-18T06:37:01Z jc-7 start main-green-decidiq
+2026-12-18T06:41:43Z jc-7 end main-green-decidiq decidiq#3072 +0b0b44d PortalContributionProvider 29->22 methods (PortalActions); left CBO x32, FullExportService StaticAccess
+2026-12-18T06:42:17Z jc-7 start main-green-portaliq
+2026-12-18T06:42:01Z jc-2 end red-pr-b fixed 2, closed 0, withdrawn 0
+2026-12-18T06:43:20Z jc-7 end main-green-portaliq no code: portaliq#4677 still open/blocked on gate-122 (DI ctors, .github#1130); waiting file refreshed

@@ -1,1 +1,1 @@
-2026-12-18T06:03:48Z jc-6 shillinq#4026 +8dddece: gate-122 locally 6 -> 3 (clones PipelinqPublishOutcomes/CbcXml residence, StatementFields::sumReconciles params); left DI constructors MultiPoConsolidationController(7), BookingAccessGuard(6), PortalPaymentSessionService(8); full unit 15638 green under pcov, phpmd 0
+2026-12-18T06:42:59Z jc-3 checked: main red only phpmd, fixed in #4026, CI queued; waiting

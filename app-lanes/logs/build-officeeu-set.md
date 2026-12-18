@@ -49,3 +49,8 @@
   - ea1773e/0fea215: prettier on officeeu.css + workplace-login.css (format failed on the branch); loginRememberMeAndDevice spec reads via helpers/cssSource.js.
 - Proof: NC35 sqlite sandbox computed styles light/dark (media + data-themes=dark), axe 0 on Files list+grid light+dark, gate 0, full vitest 3870 green. PR body updated.
 - Still owed: board pixel diffs (laptop compdiff; FilesList/FilesGrid wait on compdiff-files-view-1218), sidebar figure product tile, dark product-square/selection re-check, menu_defaults OpenSpec change.
+
+## 2026-12-18T06:31:14Z rc-8
+- thematiq#3565 b7b2878a: fixed the 06:08Z remaining items (view toggle borderless 44px; selection batch actions 34px blue text buttons, !important needed against the NL Design secondary button and workplace-layout's 14px list rule; search 14px + titled width token 420px; login focus edge, the grey reading was the border transition caught mid-way plus the shared .login-form edge rule). layoutBudget: header-workplace.css comments trimmed to stay under the cap. Tests updated: officeeuTokenSet (toggle and batch specs), sameShellCompdiff (titled width token).
+- Proof: NC35 sqlite sandbox computed styles light+dark, axe 0, gate 0, vitest 3872 green. READY written in the queue.
+- Left for others: FilesGrid (compdiff-files-view-1218), header pin Launchpad vs Dashboard (board, coordinator), menu_defaults OpenSpec change.

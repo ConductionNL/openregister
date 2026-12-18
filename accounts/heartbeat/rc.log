@@ -246,3 +246,18 @@
 2026-12-18T06:26:56Z rc-5 end main-green-learniq gate-7 fixed on learniq#3480; only floor component_* none (gate defect) left
 2026-12-18T06:28:25Z rc-1 start
 2026-12-18T06:43:27Z rc-1 end thematiq-css-consolidation thematiq#3572 draft nav icon tokens, vitest green, core-apps owed
+2026-12-18T06:30:25Z rc-7 end main-green-filinq filinq#2926 phpmd clean (split from held #2924)
+2026-12-18T06:31:14Z rc-8 end build-officeeu-set READY thematiq#3565 b7b2878a
+2026-12-18T06:31:10Z rc-7 end coordinator 2 QUESTIONs decided
+2026-12-18T06:31:46Z rc-8 start stale-pr-triage-b
+2026-12-18T06:34:09Z rc-2 start
+2026-12-18T06:34:40Z rc-2 end build-officeeu-set waiting on measure/merge (no work)
+2026-12-18T06:38:28Z rc-2 end red-pr-c fixed 3 (buildiq#2489, shillinq#4026, shillinq#4028 partial), closed 0, withdrawn 0
+2026-12-18T06:34:45Z rc-7 end stale-pr-triage-a 1 landed-ready, 8 withdrawn
+2026-12-18T06:35:05Z rc-8 end stale-pr-triage-b 7 updated, 6 withdrawn
+2026-12-18T06:35:27Z rc-8 start stale-pr-triage-c
+2026-12-18T06:37:21Z rc-7 end stale-pr-triage-c 11 withdrawn, 20 left
+2026-12-18T06:38:02Z rc-7 end merge-b 0 conflicting
+2026-12-18T06:40:37Z rc-2 end main-green-openregister openregister#16419 +3c240280 UsesClass x87
+2026-12-18T06:39:30Z rc-7 end main-green-openregister #16419 audit ignore + psalm suppress pushed
+2026-12-18T06:39:30Z rc-7 end-run: filinq#2926 (phpmd clean), coordinator 2 decisions, triage-a 1+8, triage-c 11 withdrawn, merge-b 0 conflicting, OR#16419 +1
