@@ -1,1 +1,1 @@
-2026-12-18T11:15:20Z jc-6 humaniq#1601 (merged into feature/test-coverage): org-chart-view 2 new scenarios (org-chart-view.spec.ts, 2 mutants red) + leave approval-queue tag; gate-19 164->167. Note: leave-approval-queue-and-detail test 2 (submit from page) stays draft on sqlite+php -S stack. Next: more untagged-but-tested scenarios, hours-leaf, jurisdiction-packs UI
+2026-12-18T17:47:38Z rc-1 hours-leaf-timer spec is API-only (9 green), not tagged; move to Newman, UI timer test open; no PR

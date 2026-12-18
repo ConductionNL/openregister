@@ -557,3 +557,12 @@
 2026-12-18T17:37:20Z rc-7 end thematiq-css-consolidation thematiq#3572 2a03fb04 slice-13 nav width token: conduction-new divider 270->264 aligned with column, gate+vitest green (4 main-baseline fails), Talk probe owed
 2026-12-18T17:39:59Z rc-7 end thematiq-css-consolidation thematiq#3572 slice-13 dark+390 verified (divider=column 264 in dark for 5 sets), PR body updated
 2026-12-18T17:41:39Z rc-8 end stackiq-uptime-probe-1218 duplicate of an unleased push, dropped
+2026-12-18T17:42:27Z rc-7 end widget-chrome-1218 nextcloud-vue#3611 @0e0e6467: 4.2 helper formatWeekRelativeDate + jest (17/17) + Tomorrow key en/nl; next: wire it in CnCellRenderer (format style date relative week, <time>, cn-cell--today/overdue), then 1.1 rest, 3.1/3.2 rowCheck, 6.x, 7.1
+2026-12-18T17:44:16Z rc-7 end widget-chrome-1218 nextcloud-vue#3611 @452ae1fd: 4.2 done (formatWeekRelativeDate + CnCellRenderer date/relative week with today/overdue/doneField, jest 231/231 CnCellRenderer+boardDate, eslint/stylelint clean, docs line); next 1.1 rest, 3.1/3.2 rowCheck, 6.x full vitest+docs, 7.1 launchpad seeds
+2026-12-18T17:45:20Z rc-7 end main-green-buildiq no push: Security red (guzzle PKSA-m2sm) is from the 17 Dec run, main already locks guzzle 7.19.1 and composer audit is clean locally; remaining gates (demo-data, route-reachability, spec-coverage) still wait on .github#1127; main needs a fresh code-quality run
+2026-12-18T17:45:39Z rc-7 idle rest: top free lanes just ran (env-portal-boards 17:35, stackiq-uptime 17:41) or wait (or-phpunit-failures on openregister#16419, ovf-n1/integriq-n1/or-n1 no-work)
+2026-12-18T17:49:53Z rc-4 start
+2026-12-18T17:50:32Z rc-4 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-18T17:50:45Z rc-4 idle-after-red-pr-b: main-green-buildiq waiting on .github#1127; run ended early
+2026-12-18T18:09:36Z rc-7 start
+2026-12-18T18:16:09Z rc-8 start
