@@ -595,3 +595,4 @@
 2026-12-18T19:39:24Z rc-1 end red-pr-a fixed 1, closed 0, withdrawn 0
 2026-12-18T19:39:24Z rc-8 end env-portal-boards-conduction no code; gap list + render prerequisites in lastrun; run ends
 2026-12-18T19:42:54Z rc-7 end main-green-openregister psalm 131->63 on #16437
+2026-12-18T19:43:08Z rc-7 start merge-a
