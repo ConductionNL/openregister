@@ -1,1 +1,1 @@
-2026-12-18T08:06:42Z rc-5 repair-step base pushed on larpinq#1373
+2026-12-18T08:30:25Z jc-8 larpinq#1373 +2 refactors: maintainability floor passes locally with .github#1116 (duplication 5.13); only main-wide component 'none' (waits #1116) left
