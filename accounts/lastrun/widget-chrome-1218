@@ -1,1 +1,1 @@
-2026-12-18T16:51:32Z jc-8 nextcloud-vue#3611 (draft) @5c0b5d6e: 2.3, 3.3, 3.4 (+schema 2.252.0), 3.5 done this run; next 1.1 rest, 3.1/3.2 rowCheck, 4.2 relative week dates, 6.x docs + full vitest, 7.1 launchpad seeds
+2026-12-18T17:42:27Z rc-7 nextcloud-vue#3611 @0e0e6467: 4.2 helper formatWeekRelativeDate + jest (17/17) + Tomorrow key en/nl; next: wire it in CnCellRenderer (format style date relative week, <time>, cn-cell--today/overdue), then 1.1 rest, 3.1/3.2 rowCheck, 6.x, 7.1
