@@ -1,1 +1,1 @@
-2026-12-18T01:31:53Z rc-1 thematiq#3568 sigrid scope: generated compiled token-sets out (dup 4.99->5.19); floor still below on PHP size/complexity growth (16.2->21.6%, 4.2->10.3%), see ci-baseline/thematiq.md
+2026-12-18T02:14:40Z jc-4 thematiq#3568: 6 more refactor commits (menu sections, list state, login grid validator, login copy, contrast pairs, dark HSL); php unit complexity share 10.3 -> ~9.6%; floor still not reached, continues in a next run
