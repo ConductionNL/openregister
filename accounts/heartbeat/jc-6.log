@@ -92,3 +92,4 @@
 2026-12-18T04:11:27Z jc-6 start-lane main-green-dossiq
 2026-12-18T04:11:35Z jc-6 end main-green-dossiq nothing to change (only gate-7 left, waits on .github#1118)
 2026-12-18T04:58:37Z jc-6 start
+2026-12-18T04:59:07Z jc-6 end env-sweep-shared-r1 waiting on nextcloud-vue#3609 merge
