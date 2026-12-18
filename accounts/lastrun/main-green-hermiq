@@ -1,1 +1,1 @@
-2026-12-17T15:58:31Z ag-6 waiting on hermiq#2449 CI
+2026-12-18T02:33:28Z jc-1 pool: hermiq#2464 non-draft, phpmd 36->34 (GuardrailPolicyService, SkillMaturityService); left 34: TooManyMethods/CBO/ExcessiveClassComplexity, storeMessage(15) params, createChatDriver(11)
