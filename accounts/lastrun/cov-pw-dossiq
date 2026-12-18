@@ -1,1 +1,1 @@
-2026-12-18T08:50:30Z rc-4 triage from log only: dossiq browser-testable leftovers exhausted per ag-1/ag-3/ag-4/jc-5 notes; no stack built; next worker take another app
+2026-12-18T16:56:00Z jc-3 cov-pw-dossiq: dossiq#10036 required-fields scenario covered, merged into feature/test-coverage (1 scenario; stack cost most of the run)

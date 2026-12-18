@@ -13,3 +13,5 @@
 2026-12-18T15:50:00Z rc-4 start
 2026-12-18T16:05:15Z rc-4 end thematiq-css-consolidation slice 11 pushed to #3572 (draft), vitest at main baseline; token-set-gate/test:core-apps not run
 2026-12-18T16:50:09Z rc-4 start
+2026-12-18T16:55:42Z rc-4 end thematiq-css-consolidation #3572 main merged, checks = main baseline
+2026-12-18T16:57:23Z rc-4 idle after thematiq-css-consolidation; red-pr-a only hold hermiq#2469 too large (jc-8 16:50Z), other lanes leased or waiting

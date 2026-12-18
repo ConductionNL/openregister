@@ -15,3 +15,5 @@
 2026-12-18T16:36:25Z rc-2 end main-green-decidiq #3069 CI running, gate-7 waits .github#1118
 2026-12-18T16:36:46Z rc-2 end main-green-openregister CI running on #16419, no push
 2026-12-18T16:38:02Z rc-2 end cov-pw-integriq integriq#4894 spec excludes for 2 retired scenarios
+2026-12-18T16:59:07Z rc-2 end cov-pw-launchpad +6 scenarios on launchpad feature/test-coverage c3bb468
+2026-12-18T17:05:09Z rc-2 end cov-pw-launchpad +7 scenarios on launchpad feature/test-coverage c69cf66
