@@ -456,3 +456,4 @@
 2026-12-18T12:42:26Z rc-3 end integriq-n1 no change
 2026-12-18T12:43:46Z rc-7 end conduction-boards-gap-1217 2nd pass: READY portaliq#4686 (session per portal on shared host + side-note widgets get the session; both proven in the sandbox demo). Earlier: READY workspace-demo#339, launchpad#4487. Left: item 4 portal sort table, PtStart English health headers/figure cards, server-side portal naming
 2026-12-18T12:44:22Z rc-7 end run: conduction-boards-gap-1217 x2 -> READY workspace-demo#339, launchpad#4487, portaliq#4686; remaining free lanes (env-portal-boards-*, widget-chrome-1218) too large for the minutes left
+2026-12-18T12:55:19Z rc-5 start
