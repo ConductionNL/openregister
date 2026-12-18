@@ -42,6 +42,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Capabilities\PlatformIntegrations
  * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PlatformCapabilityTest extends TestCase {
 
 	/**

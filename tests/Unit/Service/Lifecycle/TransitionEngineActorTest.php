@@ -76,6 +76,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
 class TransitionEngineActorTest extends TestCase {
 
 	/**

@@ -93,6 +93,10 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
  * @uses \OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ChildCountQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\PatternedTermRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchedProperty::class)]
 final class MagicSearchHandlerBranchTailsTest extends TestCase {
 
 	private RelatedRowQueryApplier&MockObject $relatedRows;

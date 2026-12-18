@@ -85,6 +85,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectQuotaRefusal
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class A29SaveGuardsGoldenTest extends TestCase {
 
 	/**

@@ -167,6 +167,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymousEnvelopeReadPathsTest extends TestCase {
 
 	/**

@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TenancyServices::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FederatedShareMapperFiltersTailTest extends TestCase {
 
 	public function testEachFilterBecomesABoundEqualityBeforeTheRead(): void {
