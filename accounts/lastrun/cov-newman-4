@@ -1,1 +1,1 @@
-2026-12-18T14:50:07Z rc-2 shillinq collections 54 (10 req admin error/body shapes), 55 (17 refusal-field requests), 56 (20 unknown-id/missing-param requests) pushed to feature/test-coverage, 19 mutants red; next: hermiq, thematiq (no depth added yet), shillinq remaining thin: GET read-shape on dashboards, v2 flux, xml/import/POS
+2026-12-18T23:15:12Z rc-3 hermiq collection success-paths-1 pushed to feature/test-coverage (61 req/111 asserts, 4 mutants red); next skills, templates, schedules, then thematiq

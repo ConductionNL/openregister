@@ -642,7 +642,12 @@
 2026-12-18T22:40:57Z rc-8 end widget-chrome-1218 #3611 @9ce28ec0 5.3+6.1, QUESTION 1.1-rest
 2026-12-18T22:42:41Z rc-8 end env-portal-boards-conduction READY stackiq#2837
 2026-12-18T22:49:57Z rc-4 start
+2026-12-18T23:09:31Z rc-4 end thematiq-css-consolidation 3 slices on thematiq#3572 (pin tabs, launchpad column, login lost link), probes identical
 2026-12-18T23:02:03Z rc-6 start
+2026-12-18T23:09:00Z rc-6 end build-officeeu-set READY thematiq#3588 queued, live width + axe verified
 2026-12-18T23:09:14Z rc-7 start
 2026-12-18T23:09:37Z rc-7 end HEXWAVE-FADE waits nc-vue#3606
 2026-12-18T23:24:06Z rc-7 end main-green-decidiq decidiq#3069 488fd63: psalm chain fixed at the root (@psalm-api on NotificationPreferenceController), 65 baseline lines dropped incl. apply/writeFor; gate-7 still waits .github#1118
+2026-12-18T23:11:13Z rc-6 start (2nd lane)
+2026-12-18T23:11:28Z rc-6 end main-green-decidiq no code item left (gate-7 waits .github#1118); run ends, other lanes leased/recent
+2026-12-18T23:16:15Z rc-8 start
