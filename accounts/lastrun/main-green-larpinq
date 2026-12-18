@@ -1,1 +1,1 @@
-2026-12-18T05:37:00Z jc-8 floor red for real even with .github#1116 (overall/duplication/unit size/complexity/interfacing below floor); worklist in accounts/main-green/larpinq-floor-worklist.md; no code yet
+2026-12-18T05:42:39Z jc-8 larpinq#1372 non-draft (+878e925f): HungarianAssignment + CastingCostMatrix, unit interfacing 4.21->4.40 vs floor 4.66; gate-122 ratchet 0; 1549 unit OK; next: worklist accounts/main-green/larpinq-floor-worklist.md (EventMessageService::queue, RegistrationChangeService, TransferOffers, XpAwardBatchService...)
