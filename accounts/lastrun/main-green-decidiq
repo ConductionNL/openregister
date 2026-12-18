@@ -1,1 +1,1 @@
-2026-12-18T03:42:02Z jc-2 phpmd 68 -> 66 on #3072 (d8d9691): GoverningDocumentConsolidationService split in 3; next SpeakingRequestService
+2026-12-18T04:16:48Z rc-6 decidiq#3072 8ff574e: 4 class splits this run (NotificationDelegationValidator, ProofPackageMarkdownRenderer, ApprovalStepRules, DecisionPublicationFacts), each clean on phpmd/phpcs/psalm with related units passing; phpmd 66 -> 61; left: ExcessiveClassComplexity MeetingService, VotingRoundGuard, PortalCreateOpenParentGuardListener (SpeakingRequestService is jc-2's), plus ~50 CouplingBetweenObjects
