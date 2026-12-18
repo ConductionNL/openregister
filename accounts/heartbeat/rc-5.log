@@ -6,3 +6,4 @@
 2026-12-18T16:19:37Z rc-5 end cov-pw-learniq-2 +1 scenario (learniq#3488 merged); 1 product gap logged
 2026-12-18T16:21:45Z rc-5 end cov-pw-learniq-3 0 new scenarios (duplicate removed learniq#3489); filter-on-open-flags left for next run
 2026-12-18T16:55:24Z rc-5 start
+2026-12-18T17:25:25Z rc-5 end cov-pw-pipelinq-3 2 scenarios (pipelinq#5358, #5359 merged); 3 product gaps logged

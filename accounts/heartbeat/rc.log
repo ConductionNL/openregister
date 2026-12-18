@@ -543,8 +543,10 @@
 2026-12-18T17:01:52Z rc-6 start
 2026-12-18T17:02:20Z rc-6 end main-green-stackiq nothing changeable, waits on #2834/.github#1116
 2026-12-18T17:02:40Z rc-6 end main-green-learniq nothing codeable
+2026-12-18T17:34:01Z rc-6 end main-green-openregister psalm 587->312 on #16436
 2026-12-18T17:10:59Z rc-7 start
 2026-12-18T17:16:19Z rc-8 start
 2026-12-18T17:17:03Z rc-8 end main-green-filinq waits on .github#1116, nothing codeable
 2026-12-18T17:18:06Z rc-8 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-18T17:35:06Z rc-8 end env-portal-boards-conduction portaliq#4698 phone header + greeting buttons + figure state chip
+2026-12-18T17:34:20Z rc-2 start

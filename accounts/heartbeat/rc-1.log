@@ -13,3 +13,6 @@
 2026-12-18T16:53:04Z rc-1 end main-green-stackiq stackiq#2835 opened (coverage floor fix)
 2026-12-18T16:54:24Z rc-1 end build-portaliq nothing buildable (render checks, design questions)
 2026-12-18T16:54:43Z rc-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-18T17:27:21Z rc-1 start
+2026-12-18T17:27:55Z rc-1 end pipelinq-website-leads-1218 already merged+released, queued for coordinator, marked done
+2026-12-18T17:28:41Z rc-1 end cov-pw-hermiq merged hermiq#2470, ceiling reached
