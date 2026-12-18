@@ -23834,3 +23834,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T10:49:51Z cov-pw-keepiq (pool rc-1) keepiq#2299 is open, non-draft, clean, base feature/test-coverage, mutation-checked by ag-2; my merge call was refused by the auto-mode classifier (again): coordinator, please merge it (merge commit).
 - 2026-12-18T10:56:10Z issue-link-convention (pool rc-5) READY hydra#846 42faed2d (the .github docs and the issue-keywords check were already on main)
 - 2026-12-18T10:56:58Z issue-link-convention (pool rc-5) WITHDRAWN hydra#846 (hydra uses development; the change was already there, PR closed)
+- 2026-12-18T11:06:07Z or-mod-builder HALTED (wave 5 builder 1; 13 Dec halt still in BUILDER.md; no WORKER= in routine prompt; no package leased, no unpushed work) [skip ci]
