@@ -453,8 +453,8 @@ class MagicBulkHandler {
 		$averageSize = $totalSize / $sampleSize;
 
 		// Calculate safe chunk size based on packet size.
-		$maxPacketSize = $this->getMaxAllowedPacketSize() * $this->packetSizeBuffer();
-		$safeChunkSize = intval($maxPacketSize / $averageSize);
+		$maxPacketSize = (float) $this->getMaxAllowedPacketSize() * $this->packetSizeBuffer();
+		$safeChunkSize = intval($maxPacketSize / (float) $averageSize);
 
 		// Keep within reasonable bounds.
 		return max(5, min(500, $safeChunkSize));

@@ -923,14 +923,15 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		$unitCount = count($units);
 
 		$unitIndex = 0;
-		for (; $bytes > 1024 && $unitIndex < $unitCount - 1; $unitIndex++) {
-			$bytes /= 1024.0;
+		$size      = (float) $bytes;
+		for (; $size > 1024.0 && $unitIndex < $unitCount - 1; $unitIndex++) {
+			$size /= 1024.0;
 		}
 
 		// Ensure $unitIndex is within bounds (0-4) for the $units array.
 		$unitIndex = min($unitIndex, $unitCount - 1);
 
-		return (string) round($bytes, $precision) . ' ' . $units[$unitIndex];
+		return (string) round($size, $precision) . ' ' . $units[$unitIndex];
 	}//end formatBytes()
 
 	/**

@@ -859,7 +859,7 @@ class VectorSearchHandler {
 
 			$combinedScores[$key] ??= $this->vectorEntry(result: $result);
 
-			$combinedScores[$key]['combined_score'] += $vector->weight / (self::RRF_K + (int)$rank + 1);
+			$combinedScores[$key]['combined_score'] += $vector->weight / (float) (self::RRF_K + (int)$rank + 1);
 			$combinedScores[$key]['in_vector']       = true;
 			$combinedScores[$key]['vector_rank']     = (int)$rank + 1;
 		}//end foreach
@@ -881,7 +881,7 @@ class VectorSearchHandler {
 
 			$combinedScores[$key] ??= $this->keywordEntry(result: $result);
 
-			$combinedScores[$key]['combined_score'] += $keyword->weight / (self::RRF_K + (int)$rank + 1);
+			$combinedScores[$key]['combined_score'] += $keyword->weight / (float) (self::RRF_K + (int)$rank + 1);
 			$combinedScores[$key]['in_keyword']      = true;
 			$combinedScores[$key]['keyword_rank']    = (int)$rank + 1;
 			$combinedScores[$key]['keyword_score']   = $result['score'] ?? null;

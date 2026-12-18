@@ -120,6 +120,6 @@ final class SearchTrailActivityInsights {
 			$sumX2 += $i * $i;
 		}
 
-		return ($n * $sumXY - $sumX * $sumY) / ($n * $sumX2 - $sumX * $sumX);
+		return ((float) $n * (float) $sumXY - (float) $sumX * (float) $sumY) / ((float) $n * (float) $sumX2 - (float) $sumX * (float) $sumX);
 	}//end slope()
 }//end class

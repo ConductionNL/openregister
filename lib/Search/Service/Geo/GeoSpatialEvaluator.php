@@ -375,7 +375,7 @@ class GeoSpatialEvaluator {
 			return null;
 		}
 
-		return [(array_sum(array_column($points, 0)) / $count), (array_sum(array_column($points, 1)) / $count)];
+		return [((float) array_sum(array_column($points, 0)) / (float) $count), ((float) array_sum(array_column($points, 1)) / (float) $count)];
 	}//end ringCentroid()
 
 	/**
