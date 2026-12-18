@@ -1,1 +1,1 @@
-2026-12-18T12:37:34Z .github#1135 merge (gate-122 constructor bound); then rework hermiq#2469 splits per coordinator 10:35Z DECIDED
+2026-12-18T15:34:08Z waits on hermiq#2469 CI at 0a007cb (PHPUnit coverage guard + Hydra Gates now run) and the pool merge
