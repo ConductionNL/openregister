@@ -1,5 +1,5 @@
-# PRs the pool merge held at 2026-12-18T21:16:02Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-18T21:44:31Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 openregister#16419 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, mysql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, mysql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 2 of 4) PHPUnit (PHP 8.4, NC stable35, pgsql, shard 4 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 1 of 4) PHPUnit (PHP 8.4, NC stable35, sqlite, shard 2 of 4);
 pipelinq#5356 new red: Hydra Gates;
 pipelinq#5361 new red: Hydra Gates;
-portaliq#4699 new red: Hydra Gates;
+stackiq#2832 new red: PHP Quality (phpstan);
