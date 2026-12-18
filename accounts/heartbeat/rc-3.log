@@ -11,3 +11,4 @@
 2026-12-18T18:54:00Z rc-3 end cov-pw-planninq stack built, spec on branch unverified (notifications do not fire on stack)
 2026-12-18T19:41:05Z rc-3 start
 2026-12-18T19:41:32Z rc-3 end conduction-boards-gap-1217 waiting on #350 image rebuild (still draft, no CI)
+2026-12-18T19:41:50Z rc-3 end idle: free lanes all blocked on open merges (.github#1116/#1118, workspace-demo#350, stackiq#2834, integriq#4888); thematiq-css-consolidation worked by rc-1 at 19:36Z
