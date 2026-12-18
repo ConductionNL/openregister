@@ -1,1 +1,1 @@
-2026-12-18T07:30:03Z rc-1 openregister#16419 dbbe0f74: merged main (conflict only in modularity baseline), regenerated it, --check rc 0; awaits CI (Newman/PHPUnit live-NC jobs were red before, re-read after run)
+2026-12-18T07:39:28Z jc-3 openregister#16419 f081c2f6: ratchet fixed (stale deptrac areas.yaml); other checks pending
