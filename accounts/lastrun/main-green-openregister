@@ -1,1 +1,1 @@
-2026-12-18T08:05:41Z rc-5 split Vue/JS units on openregister#16419, ratchet green locally
+2026-12-18T08:23:28Z jc-8 #16419 +2 fixes from main's api-test-coverage run (release secrets by name, UsesClass CredentialTokenSources); left component edge ImageRedactionRecords->GdprEntityMapperInterface needs a Kernel contract, ImageRedaction GD colour tests, Newman/E2E/Vue
