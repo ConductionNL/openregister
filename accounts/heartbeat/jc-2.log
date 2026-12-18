@@ -69,3 +69,5 @@
 2026-12-18T01:31:18Z jc-2 start
 2026-12-18T01:44:18Z jc-2 end main-green-pipelinq pipelinq#5336 phpmd NPath fixed
 2026-12-18T01:48:41Z jc-2 end main-green-integriq pushed 1bf2259 to integriq#4889; also pipelinq#5336 phpmd
+2026-12-18T02:03:49Z jc-2 pipelinq#5336 +gate-122 fix (fillFromLead split, all units <=15 NLOC); gate-119, gate-23 remain
+2026-12-18T02:16:47Z jc-2 note pipelinq#5336 PHPUnit pgsql leg red on unrelated tests (Blast/Setup/CallEvent; none touch QuoteFromLeadCreatingListener; they pass locally on the PR head and on main); gates left: 119, 23
