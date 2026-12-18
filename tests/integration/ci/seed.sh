@@ -38,6 +38,16 @@ if ! curl -sf "http://127.0.0.1:${STUB_PORT}/api/tags" > /dev/null; then
 	exit 1
 fi
 
+# Brute-force throttling off on this throwaway instance. Every collection signs
+# in from 127.0.0.1, and several assert a refused login on purpose (wrong
+# password, a revoked token, an anonymous read). Past ten failed logins in half
+# an hour Nextcloud answers 429 to EVERY basic-auth request from that address,
+# the administrator's included: main run 50175989270 got 6,064 of them and half
+# its assertions failed on a 429 instead of the answer under test. This is the
+# server's login throttle only; the app's own rate limits (#[AnonRateLimit],
+# asserted by openregister-bag-address-lookup) stay on.
+php occ config:system:set auth.bruteforce.protection.enabled --type=boolean --value=false
+
 # 0. A malware scanner: without one every upload is refused (upload-malware-scan).
 bash "${HERE}/files-antivirus.sh"
 
