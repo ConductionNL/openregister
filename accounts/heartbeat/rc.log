@@ -436,3 +436,5 @@
 2026-12-18T11:59:35Z rc-3 start lane main-green-shillinq
 2026-12-18T12:00:02Z rc-3 end main-green-shillinq nothing to change (#4030 CI running, only #1116 floor left)
 2026-12-18T12:00:02Z rc-3 start lane ovf-n1
+2026-12-18T12:00:19Z rc-3 end ovf-n1 released unworked (stale overflow procedure; no free lane of higher value fits)
+2026-12-18T12:00:19Z rc-3 end run: red-pr-a fixed 1, learniq/shillinq/thematiq blocked on .github#1116, launchpad frontend done
