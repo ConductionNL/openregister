@@ -11,3 +11,4 @@
 2026-12-18T12:53:34Z rc-4 end main-green-openregister openregister#16434 opened (non-draft), JPEG redaction tests left
 2026-12-18T12:53:57Z rc-4 idle: every other lane has a fresh waiting file, a lease, or is blocked (officeeu needs the private snapshot); main-green-portaliq was worked by rc-6 at 12:42Z (#4687 open, 114 JS units left), left for the next run
 2026-12-18T15:50:00Z rc-4 start
+2026-12-18T16:05:15Z rc-4 end thematiq-css-consolidation slice 11 pushed to #3572 (draft), vitest at main baseline; token-set-gate/test:core-apps not run

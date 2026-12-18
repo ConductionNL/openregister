@@ -1,1 +1,1 @@
-2026-12-18T15:47:01Z jc-4 tenth slice (rijkshuisstijl search label size to --thematiq-bar-search-size) thematiq#3572 00fb4b46, vitest 36/36, draft
+2026-12-18T16:05:15Z rc-4 eleventh slice (text-tab pin icon/name rules of kvk, rijkshuisstijl, zuidwaard, conduction-new to shared tokens in app-menu.css) thematiq#3572 d3063d4da, vitest = main baseline (4 pre-existing fails), token-set-gate not run (no vendor), draft
