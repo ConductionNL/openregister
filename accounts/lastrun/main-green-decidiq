@@ -1,1 +1,1 @@
-2026-12-18T18:39:31Z rc-7 decidiq#3069 ad14b12d: removed the accidental empty '--help' file from the PR; main b66a6c49 red on psalm UnusedMethod writeFor (fixed on #3069 via a baseline line beside apply) and gate-7 (waits .github#1118)
+2026-12-18T23:24:06Z rc-7 decidiq#3069 488fd63: psalm chain fixed at the root (@psalm-api on NotificationPreferenceController), 65 baseline lines dropped incl. apply/writeFor; gate-7 still waits .github#1118

@@ -645,3 +645,4 @@
 2026-12-18T23:02:03Z rc-6 start
 2026-12-18T23:09:14Z rc-7 start
 2026-12-18T23:09:37Z rc-7 end HEXWAVE-FADE waits nc-vue#3606
+2026-12-18T23:24:06Z rc-7 end main-green-decidiq decidiq#3069 488fd63: psalm chain fixed at the root (@psalm-api on NotificationPreferenceController), 65 baseline lines dropped incl. apply/writeFor; gate-7 still waits .github#1118
