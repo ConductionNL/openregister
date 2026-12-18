@@ -681,7 +681,7 @@ class CacheSettingsHandler {
 		return [
 			'success' => true,
 			'loaded_names' => $loadedCount,
-			'execution_time' => $executionTime . 'ms',
+			'execution_time' => (string) $executionTime . 'ms',
 			'before' => self::nameWarmupStats(stats: $beforeStats),
 			'after' => self::nameWarmupStats(stats: $cache->getStats()),
 		];

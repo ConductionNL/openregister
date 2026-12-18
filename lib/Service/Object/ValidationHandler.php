@@ -603,7 +603,7 @@ class ValidationHandler {
 		return [
 			'chunk_size' => count($chunk->objects),
 			'progress_pct' => round(($chunk->offset / $run->objectsToProcess) * 100, 1),
-			'memory_usage' => round(memory_get_usage(true) / 1024 / 1024) . ' MB',
+			'memory_usage' => (string) round(memory_get_usage(true) / 1024 / 1024) . ' MB',
 		];
 	}//end chunkStartDetails()
 
@@ -639,7 +639,7 @@ class ValidationHandler {
 			'chunk_updated' => $counts['updated'],
 			'chunk_failed' => $counts['failed'],
 			'total_progress' => $counts['processed'] . '/' . $run->objectsToProcess,
-			'memory_after' => round(memory_get_usage(true) / 1024 / 1024) . ' MB',
+			'memory_after' => (string) round(memory_get_usage(true) / 1024 / 1024) . ' MB',
 		];
 	}//end chunkDoneDetails()
 

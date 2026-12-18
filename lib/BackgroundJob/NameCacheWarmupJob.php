@@ -155,7 +155,7 @@ class NameCacheWarmupJob extends TimedJob {
 			'line' => __LINE__,
 			'job_id' => $this->getId(),
 			'names_loaded' => $namesLoaded,
-			'execution_time' => $executionTime . 'ms',
+			'execution_time' => (string) $executionTime . 'ms',
 		];
 	}//end completedContext()
 
@@ -175,7 +175,7 @@ class NameCacheWarmupJob extends TimedJob {
 			'line' => __LINE__,
 			'job_id' => $this->getId(),
 			'error' => $error->getMessage(),
-			'execution_time' => $executionTime . 'ms',
+			'execution_time' => (string) $executionTime . 'ms',
 		];
 	}//end failedContext()
 

@@ -326,7 +326,7 @@ class NamesController extends Controller {
 				'names' => $names,
 				'total' => count($names),
 				'cached' => true,
-				'execution_time' => $executionTime . 'ms',
+				'execution_time' => (string) $executionTime . 'ms',
 				'cache_stats' => $this->objectCacheService->getStats(),
 			]
 		);
@@ -408,7 +408,7 @@ class NamesController extends Controller {
 				'line' => __LINE__,
 				'requested_count' => count($requestedIds),
 				'found_count' => count($names),
-				'execution_time' => $executionTime . 'ms',
+				'execution_time' => (string) $executionTime . 'ms',
 			]
 		);
 
@@ -418,7 +418,7 @@ class NamesController extends Controller {
 				'total' => count($names),
 				'requested' => count($requestedIds),
 				'cached' => true,
-				'execution_time' => $executionTime . 'ms',
+				'execution_time' => (string) $executionTime . 'ms',
 				'cache_stats' => $this->objectCacheService->getStats(),
 			]
 		);

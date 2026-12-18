@@ -930,7 +930,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		// Ensure $unitIndex is within bounds (0-4) for the $units array.
 		$unitIndex = min($unitIndex, $unitCount - 1);
 
-		return round($bytes, $precision) . ' ' . $units[$unitIndex];
+		return (string) round($bytes, $precision) . ' ' . $units[$unitIndex];
 	}//end formatBytes()
 
 	/**

@@ -178,7 +178,7 @@ final class MassValidationRun {
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'totalBatches' => $batchCount,
-				'estimatedDuration' => round(($batchCount * 2)) . 's',
+				'estimatedDuration' => (string) round(($batchCount * 2)) . 's',
 			]
 		);
 	}//end logBatchJobsCreated()
@@ -332,7 +332,7 @@ final class MassValidationRun {
 			'processed' => $batch['processed'],
 			'successful' => $batch['successful'],
 			'failed' => $batch['failed'],
-			'batchDuration' => round($batch['duration'] * 1000) . 'ms',
+			'batchDuration' => (string) round($batch['duration'] * 1000) . 'ms',
 			'objectsPerSecond' => $this->objectsPerSecond(batch: $batch),
 			'totalProcessed' => $this->results['stats']['processed_objects'],
 		];
@@ -688,7 +688,7 @@ final class MassValidationRun {
 			'formatted' => [
 				'actual_used' => $this->settings->formatBytes(bytes: $endMemory - $this->start['memory']),
 				'peak_usage' => $this->settings->formatBytes(bytes: $peakMemory),
-				'peak_percentage' => $peakPercentage . '%',
+				'peak_percentage' => (string) $peakPercentage . '%',
 			],
 		];
 	}//end memoryUsage()
