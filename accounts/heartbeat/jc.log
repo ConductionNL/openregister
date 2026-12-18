@@ -1062,3 +1062,5 @@
 2026-12-18T05:35:28Z jc-8 end main-green-pipelinq waits on .github#1116 (verified passes with it); larpinq floor red for real, waiting removed
 2026-12-18T05:37:00Z jc-8 end main-green-larpinq worklist written (accounts/main-green/larpinq-floor-worklist.md), refactor open
 2026-12-18T05:37:00Z jc-8 end-run: main-green-stackiq #2820 GroupHandler CBO; red-pr-c learniq#3480 phpstan + decidiq#3079 prettier; coordinator (MEASURE REQUEST thematiq#3565, demo-db parked); pipelinq waits .github#1116 (verified); larpinq floor worklist
+2026-12-18T05:42:39Z jc-8 end main-green-larpinq larpinq#1372 non-draft, interfacing 4.21->4.40
+2026-12-18T05:41:13Z jc-7 end main-green-launchpad launchpad#4484 995e9c2c unit_complexity 3.79->3.98
