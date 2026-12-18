@@ -1,1 +1,1 @@
-2026-12-18T04:42:28Z rc-3 launchpad main 99483a9b: still only maintainability-floor step red (overall 4.21->4.10, unit_complexity 4.02->3.79, module_coupling 4.65->4.52); no verified-measurement tool here, skipped
+2026-12-18T05:41:13Z jc-7 launchpad#4484 (non-draft, 995e9c2c): unit_complexity 3.79->3.98, overall 4.10->4.16 by floor_check against-floor; owed: unit_complexity ->4.01, module_coupling 4.52->4.64; component_* none = gate defect
