@@ -515,14 +515,10 @@ function svgBox(node, labels) {
 function svgFrame(nodes) {
 	const minX = Math.min(0, ...nodes.map((node) => node.position.x))
 	const minY = Math.min(0, ...nodes.map((node) => node.position.y))
-	const maxX = Math.max(
-		0,
-		...nodes.map((node) => node.position.x + SVG_NODE_WIDTH),
-	)
-	const maxY = Math.max(
-		0,
-		...nodes.map((node) => node.position.y + boxHeight(node)),
-	)
+	const rights = nodes.map((node) => node.position.x + SVG_NODE_WIDTH)
+	const bottoms = nodes.map((node) => node.position.y + boxHeight(node))
+	const maxX = Math.max(0, ...rights)
+	const maxY = Math.max(0, ...bottoms)
 
 	return {
 		x: minX - 10,
