@@ -230,3 +230,4 @@
 2026-12-18T05:40:46Z rc-3 start
 2026-12-18T05:41:38Z rc-3 end main-green-integriq no new work: remaining red is gate-122 (excluded) and floor, covered by open PRs integriq#4888/#4889
 2026-12-18T05:44:25Z rc-8 end main-green-filinq filinq#2924 CBO 7->6 (Template fixed, PolicyCrud/SignedArtifact lowered)
+2026-12-18T05:44:53Z rc-8 end main-green-stackiq no change, #2820 merged; next PortfolioReportService split
