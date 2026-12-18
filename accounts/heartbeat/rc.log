@@ -143,3 +143,4 @@
 2026-12-18T01:57:35Z rc-5 start
 2026-12-18T02:00:49Z rc-5 end main-green-integriq floor gap measured (unit_size 3.56/3.59, coupling 5.12/5.17), no code pushed
 2026-12-18T02:02:08Z rc-6 start
+2026-12-18T02:22:05Z rc-6 end main-green-integriq pushed 40ddf8a to integriq#4889 (SecretRedactor+SecretValueScrubber extracted from CallService)
