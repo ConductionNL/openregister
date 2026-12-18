@@ -1,1 +1,1 @@
-2026-12-18T16:33:06Z rc-6 openregister#16436: +42 #[Override], -15 dead baseline entries (psalm 644->587); psalm/phpmd/audit/shards still open, see openregister.notes
+2026-12-18T16:36:46Z rc-2 main-green-openregister: #16419 CI running on 5768fc92, no push to avoid cancelling; notes appended
