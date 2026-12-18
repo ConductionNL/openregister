@@ -23841,3 +23841,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T11:13:56Z red-pr-a NOTE (pool jc-7) hermiq#2469 @7aad71d: the pgsql PHPUnit job still had 4 risky tests (SessionResponses/Records/Serializer, ApprovalCallSupport, ToolArgumentInjector, ToolTraceBuilder, ChatDriverRequest unlisted); added @uses, local unit run with pcov 7785 OK, no risky; 0 behind main. Hydra Gates (gate-122, floor) left as decided at 10:35Z (held until .github#1135).
 - 2026-12-18T11:15:16Z coordinator (pool merge) MERGED larpinq#1374@25f6ee18 openregister#16431@33ec3dfa 
 - 2026-12-18T11:18:49Z stale-pr-triage-c (pool rc-7) NOTE opencatalogi#3790 (non-draft) passes bin/no-new-red.sh at 0b423c2: PHPUnit 8374/8374 and Hydra gates green; REUSE red is main's.
+- 2026-12-18T11:19:52Z or-mod-builder-2 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER=: no unpushed work, no lease held, no new work started) [skip ci]
