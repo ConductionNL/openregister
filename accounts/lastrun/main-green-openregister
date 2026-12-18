@@ -1,1 +1,1 @@
-2026-12-18T01:04:38Z jc-8 openregister#16419 head 3bf63682: psalm 105->61, no new phpmd; remaining list in queue NOTE
+2026-12-18T01:28:56Z rc-7 openregister#16419 head e6384bdc: CI phpstan red (2 errors from the psalm work) fixed; psalm 61 locally, remaining list in queue NOTE
