@@ -1,1 +1,1 @@
-2026-12-18T19:30:18Z rc-1 pipelinq#5356 (non-draft) Hydra Gates red only on floor component_independence/entanglement 'none' (.github#1116 estimator, open; floor_check against-floor all other properties pass at 4.60 vs 4.00); PHP Quality+psalm green; no code left to change
+2026-12-18T23:41:44Z rc-3 re-checked: pipelinq#5356 open, only floor pair via .github#1116 (open); nothing codeable
