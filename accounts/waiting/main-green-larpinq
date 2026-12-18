@@ -1,1 +1,1 @@
-2026-12-18T11:13:20Z .github#1116 (floor estimator, Ruben) and larpinq#1374 merge; no larpinq code item left
+2026-12-18T13:17:01Z .github#1116 merge (maintainability-floor component rows 'none'; overall 4.99->4.95 on main CI 11:15Z, only red left; Hydra gates otherwise pass)

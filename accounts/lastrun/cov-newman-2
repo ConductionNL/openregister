@@ -1,1 +1,1 @@
-2026-12-17T22:42:45Z rc-3 cov-newman-2 no test added: keepiq/dossiq/planninq newman depth already merged per log (planninq#1546/#1547, keepiq 347/348 reach); remaining items need encryption suite or dossiq install; stack not built in the time left
+2026-12-18T12:47:26Z jc-1 keepiq checked: 7 collections run on sqlite/php -S stack, 0 failures except 3 serviceworker.js 404 asserts (php -S serves the static file, sandbox artefact); dossiq, planninq not started
