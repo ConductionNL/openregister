@@ -397,3 +397,4 @@ vng-demo-video	2	app-lanes/prompts/vng-demo-video.md	LANE=vng-demo-video	opus
 stackiq-uptime-probe-1218	5	app-lanes/prompts/stackiq-uptime-probe-1218.md	LANE=stackiq-uptime-probe-1218	opus
 pipelinq-website-leads-1218	5	app-lanes/prompts/pipelinq-website-leads-1218.md	LANE=pipelinq-website-leads-1218	any
 build-pipelinq-spec-gaps-1218	10	app-lanes/prompts/build-pipelinq-spec-gaps-1218.md	LANE=build-pipelinq-spec-gaps-1218	any
+fix-or-contact-match-1218	10	app-lanes/prompts/fix-or-contact-match-1218.md	LANE=fix-or-contact-match-1218	any

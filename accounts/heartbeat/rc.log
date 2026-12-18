@@ -633,3 +633,4 @@
 2026-12-18T22:30:33Z rc-7 end main-green-dossiq no code: #10034 already fixes main's PHPUnit red, waits .github#1118
 2026-12-18T22:31:25Z rc-8 end red-pr-b red-pr-b fixed 2 (pipelinq#5360 prettier @15a2efb, stackiq#2832 phpstan @d80f193), closed 0, withdrawn 0; pipelinq#5356/#5361 left (floor pair .github#1116)
 2026-12-18T22:31:50Z rc-8 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0; openregister#16419 no longer conflicting (main merged 22:21Z by another run, CI running at 263fbbfe); its psalm/phpstan/ratchet reds are main's too (psalm/phpstan fixed in openregister#16438)
+2026-12-18T22:32:31Z rc-8 end coordinator new lane fix-or-contact-match-1218; accounts unchanged
