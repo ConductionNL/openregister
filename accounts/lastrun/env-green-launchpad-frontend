@@ -1,1 +1,1 @@
-2026-12-18T01:31:04Z jc-8 frontend focus still green at de0a0c65 (only Quality Report + Hydra Gates red, other lanes)
+2026-12-18T03:38:51Z jc-3 frontend green at 99483a9b (only Quality Report + Hydra Gates red, other lanes); networkidle fix-forward already in (holdsFor in admin-first-reads)
