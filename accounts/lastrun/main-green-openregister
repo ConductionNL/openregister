@@ -1,1 +1,1 @@
-2026-12-18T22:28:04Z rc-8 psalm 58->6 + phpstan 2->0 on openregister#16438 (non-draft); left in main-green/openregister.notes
+2026-12-18T22:41:25Z rc-2 openregister#16438 pushed modularity baseline + psalm; composer-audit QUESTION; phpmd/shards next
