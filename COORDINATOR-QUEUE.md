@@ -23557,3 +23557,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T04:14:28Z coordinator (pool merge) MERGED hermiq#2465@ba8215ec 
 - 2026-12-18T04:18:14Z coordinator (pool merge) MERGED stackiq#2817@c039ac5d 
 - 2026-12-18T04:20:21Z or-mod-builder HALTED (wave 5 builder 2 fired under 13 Dec halt, no WORKER=: no unpushed work, no leases held) [skip ci]
+- 2026-12-18T04:26:39Z main-green-shillinq (pool rc-7) MERGE PLEASE (Ruben) .github#1130: gate-122 ratchet compares a unit moved to another file (class split, extracted helper) with the unit it came from, as it already does for a renamed file. shillinq#4026 117 -> 28 findings locally (439 moved units matched); remaining are real (DI constructors, introduced clones, units grown in the move). Helps every phpmd-split PR (portaliq#4677, integriq#4889, dossiq#10034). Constructors still count (01:07Z decision stands).
