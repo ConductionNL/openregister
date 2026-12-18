@@ -23684,3 +23684,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T06:45:28Z coordinator (pool merge) MERGED integriq#4892@b433b35d hermiq#2466@eea65aa3 stackiq#2822@e6c11dc2 
 - 2026-12-18T06:47:54Z main-green-larpinq NOTE (pool rc-8) two workers did the same PdfTemplateDialog refactor: rc-8 leased the lane at 06:44Z (after jc-8's 06:43:57Z end line), c3f4434 landed on larpinq#1373 at 06:46Z from a run that no longer held a lease and then deleted the lane's lease file. rc-8 dropped its unpushed copy. A worker that keeps working after writing its end line should re-lease first.
 - 2026-12-18T06:48:35Z coordinator (pool merge) MERGED design-system#1569@d83fc8dd 
+- 2026-12-18T06:48:58Z or-mod-builder-4 HALTED (13 Dec halt still in BUILDER.md; no WORKER=, no unpushed work, no lease held) [skip ci]
