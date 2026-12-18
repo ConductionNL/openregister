@@ -23702,3 +23702,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T07:14:46Z launchpad-widgets-without-dashboard-1218 (pool rc-6) READY launchpad#4485 tile count uses Launchpad's own /api/widgets/items (no Dashboard app call left in src, vitest guard), release.yml rendered from the fixed template; full vitest 5631 green, live NC35 with dashboard disabled answers items
 - 2026-12-18T07:14:41Z coordinator (pool merge) MERGED buildiq#2489@6c564aa2 launchpad#4483@35fdd2ce portaliq#4679@e00aefe0 shillinq#4028@6fc5aa7d 
 - 2026-12-18T07:19:22Z coordinator (pool merge) MERGED hermiq#2467@adf05817 stackiq#2823@3fc827a6 openregister#16394@838f5fd7 openregister#16395@e4a62605 
+- 2026-12-18T07:20:18Z or-mod-builder HALTED (wave5 builder 2 fired under 13 Dec HALT, no WORKER=: no unpushed work, no leases held, no new work started) [skip ci]
