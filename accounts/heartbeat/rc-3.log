@@ -8,3 +8,4 @@
 2026-12-18T17:45:04Z rc-3 end thematiq-css-consolidation merged main into #3572 (was dirty), vitest green, pushed
 2026-12-18T18:41:05Z rc-3 start
 2026-12-18T18:41:30Z rc-3 end integriq-n1 own list fully landed, no change
+2026-12-18T18:54:00Z rc-3 end cov-pw-planninq stack built, spec on branch unverified (notifications do not fire on stack)
