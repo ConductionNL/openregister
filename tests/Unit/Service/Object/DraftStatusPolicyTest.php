@@ -44,6 +44,10 @@ class DraftStatusPolicyTest extends TestCase {
 		DraftStatusPolicy::resetPromotions();
 	}//end setUp()
 
+	protected function tearDown(): void {
+		DraftStatusPolicy::resetPromotions();
+	}//end tearDown()
+
 	/**
 	 * An object entity, new (no id) or stored, in a given status.
 	 */

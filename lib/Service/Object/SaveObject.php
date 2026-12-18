@@ -3791,11 +3791,7 @@ class SaveObject implements SaveObjectInterface {
 		// UPDATE branch on what this path calls a create (#2212/#2217).
 		$mapperWriteAction = $this->unifiedObjectMapper->getLastWriteAction();
 
-		$this->cacheSavedName(savedEntity: $savedEntity);
-		$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
-		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
-
-		$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $mapperWriteAction);
+		$savedEntity = $this->recordCreated(call: $call, savedEntity: $savedEntity);
 
 		$this->updateInverseRelationsOfCreated(call: $call, savedEntity: $savedEntity);
 
@@ -3808,6 +3804,39 @@ class SaveObject implements SaveObjectInterface {
 
 		return $savedEntity;
 	}//end handleObjectCreation()
+
+	/**
+	 * Store a created object's name and file properties, write its audit row, then announce it.
+	 *
+	 * The insert held the created event back (insertCreated): it is announced after the audit
+	 * row, so a listener that saves this same object on create (an on-create flow step) cannot
+	 * write its update row before the create row. A failure on the way still announces it.
+	 *
+	 * Called right after the insert, so the mapper's last write action is still this row's.
+	 *
+	 * @param ObjectSaveCall $call        The save call.
+	 * @param ObjectEntity   $savedEntity The inserted object.
+	 *
+	 * @return ObjectEntity The object with its stored file properties.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
+	 */
+	private function recordCreated(ObjectSaveCall $call, ObjectEntity $savedEntity): ObjectEntity {
+		$inserted    = $savedEntity;
+		$writeAction = $this->unifiedObjectMapper->getLastWriteAction();
+		try {
+			$this->cacheSavedName(savedEntity: $savedEntity);
+			$savedEntity = $this->storeCreatedFileProperties(call: $call, savedEntity: $savedEntity);
+			\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:FILEPROPS');
+			$this->auditCreation(call: $call, savedEntity: $savedEntity, writeAction: $writeAction);
+		} finally {
+			$this->unifiedObjectMapper->announceDeferredInsert(inserted: $inserted);
+		}
+
+		return $savedEntity;
+	}//end recordCreated()
 
 	/**
 	 * A create that is not persisted: the prepared object, and on a dry run the outcome it would have had.
@@ -3836,6 +3865,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function insertCreated(ObjectSaveCall $call, ObjectEntity $preparedObject): ObjectEntity {
 		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:pre-insert');
+		$this->unifiedObjectMapper->deferNextInsertAnnouncement();
 		$savedEntity = $this->unifiedObjectMapper->insert(
 			entity: $preparedObject,
 			register: $call->register,
