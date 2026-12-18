@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation;
 
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use Psr\Log\LoggerInterface;
@@ -182,7 +183,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 * saving object's register so the fold stays within the same dataset.
 	 *
 	 * @param array<string, mixed> $spec Single aggregate-reference declaration.
-	 * @param string|int|null $registerRef Saving object's register ref (default context).
+	 * @param Register|string|int|null $registerRef Saving object's register ref (default context).
 	 *
 	 * @return array{schema: string, metric: string, register: string}|null The target, or null.
 	 */
