@@ -1,1 +1,1 @@
-2026-12-18T15:28:20Z workspace-demo#350 (draft, pin bump) needs an image rebuild; Image job on main fails at 'Push the tested images' (3 runs 18 Dec 00:29-01:18Z), sandbox cannot rebuild
+2026-12-18T17:32:16Z workspace-demo#350 still draft, Image job on main still failing since 18 Dec 01:18Z (no run since); rerun needs a rebuilt image
