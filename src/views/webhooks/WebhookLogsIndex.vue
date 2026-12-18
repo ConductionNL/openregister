@@ -160,6 +160,7 @@ import OffsetPager from '../../components/shared/OffsetPager.vue'
 import ListTableStates from '../ListTableStates.vue'
 import { displayDateTime } from '../../services/displayDateTime.js'
 import { navigationStore } from '../../store/store.js'
+import { wrappedColumn } from '../wrappedColumn.js'
 
 /**
  * Webhook Logs Index View
@@ -201,21 +202,13 @@ export default {
 		 */
 		logColumns() {
 			return [
-				{
-					key: 'webhookId',
-					label: t('openregister', 'Webhook'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrappedColumn('webhookId', t('openregister', 'Webhook')),
 				{ key: 'eventClass', label: t('openregister', 'Event') },
 				{ key: 'success', label: t('openregister', 'Status') },
 				{ key: 'statusCode', label: t('openregister', 'Status code') },
 				{ key: 'attempt', label: t('openregister', 'Attempt') },
 				{ key: 'created', label: t('openregister', 'Created') },
-				{
-					key: 'errorMessage',
-					label: t('openregister', 'Error'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrappedColumn('errorMessage', t('openregister', 'Error')),
 			]
 		},
 
