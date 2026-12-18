@@ -1,1 +1,1 @@
-2026-12-18T16:36:46Z rc-2 main-green-openregister: #16419 CI running on 5768fc92, no push to avoid cancelling; notes appended
+2026-12-18T16:41:57Z jc-8 no push: #16419 reds read; ImageRedaction JPEG/ODT one-colour reds not reproducible here (GD 2.3.3, libjpeg-turbo 2.1.5 encode, 3.2 decode: 1 colour); phpmd/Hydra cancelled at job timeout

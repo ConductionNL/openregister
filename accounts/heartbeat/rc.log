@@ -526,6 +526,7 @@
 2026-12-18T16:09:47Z rc-7 start
 2026-12-18T16:10:26Z rc-7 end env-green-thematiq-quality focus green, done
 2026-12-18T16:11:26Z rc-7 end coordinator merged or#16435 to feature/test-coverage, 2 decisions
+2026-12-18T16:38:01Z rc-7 end thematiq-css-consolidation thematiq#3572 3bfda3dac slice-11 frankendesk regression fixed, probe identical
 2026-12-18T16:16:22Z rc-8 start
 2026-12-18T16:17:53Z rc-8 end main-green-larpinq floor met in code with #1116 (overall 5.05), waits on .github#1116
 2026-12-18T16:23:40Z rc-6 end main-green-portaliq re-measured, no PR (phpmd/gate-26 green; gate-7, gate-102 noted)
@@ -533,3 +534,9 @@
 2026-12-18T16:34:50Z rc-8 end env-portal-boards-commonground portaliq#4697 + stackiq#2833 health tiles
 2026-12-18T16:35:14Z rc-8 end red-pr-b fixed 0, closed 0, withdrawn 0
 2026-12-18T16:35:59Z rc-8 end main-green-portaliq finished: main CI green at 2903dbca
+2026-12-18T16:44:02Z rc-7 end thematiq-css-consolidation dark pin probe identical; run ends
+2026-12-18T16:40:08Z rc-8 end env-portal-boards-conduction portaliq#4697 +where filter (open tickets only)
+2026-12-18T16:42:32Z rc-8 end stackiq-uptime-probe-1218 stackiq#2832 UA version + docs
+2026-12-18T16:43:20Z rc-8 end main-green-thematiq waits on .github#1116 (thematiq#3583 floor pair only)
+2026-12-18T16:45:30Z rc-8 end env-portal-boards-commonground pipelinq#5357 category words
+2026-12-18T16:46:07Z rc-8 end stackiq-uptime-probe-1218 task 6 scoped (env-health shows probe result; probe config/paused display left)

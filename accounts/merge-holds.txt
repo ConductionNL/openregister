@@ -1,1 +1,2 @@
-# PRs the pool merge held at 2026-12-18T16:17:15Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-18T16:44:59Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+hermiq#2469 new red: Hydra Gates;
