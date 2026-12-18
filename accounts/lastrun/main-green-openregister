@@ -1,1 +1,1 @@
-2026-12-18T07:06:40Z rc-6 no-change, ratchet red is main's (prettier reflow drift + splits), needs baseline decision
+2026-12-18T07:30:03Z rc-1 openregister#16419 dbbe0f74: merged main (conflict only in modularity baseline), regenerated it, --check rc 0; awaits CI (Newman/PHPUnit live-NC jobs were red before, re-read after run)
