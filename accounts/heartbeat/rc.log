@@ -335,3 +335,4 @@
 2026-12-18T08:46:24Z rc-1 end integriq-n1 own list closed; batch 1 waits on port branches; remaining free lanes were run by siblings in the last 15 min or are waiting on .github PRs (#1127, #1130, #1116); budget-light end
 2026-12-18T08:49:14Z rc-4 start
 2026-12-18T08:49:54Z rc-4 end main-green-launchpad blocked on .github#1116
+2026-12-18T09:05:25Z rc-4 end cov-pw-buildiq 3 scenarios pushed; earlier: launchpad blocked on .github#1116, ovf-n1/dossiq nothing free
