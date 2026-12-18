@@ -1,1 +1,1 @@
-2026-12-18T06:38:28Z rc-2 fixed 3, closed 0, withdrawn 0; left design-system#1569, integriq#4892, launchpad#4483, openregister#16394/5, portaliq#4677/9, shillinq#4028 gates
+2026-12-18T06:43:45Z jc-2 fixed design-system#1569 (merged main, canvas.json conflict, 055aa45); buildiq#2489/shillinq#4026/#4028 already re-running green-pending, left; fixed 1, closed 0, withdrawn 0
