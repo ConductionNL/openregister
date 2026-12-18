@@ -1,2 +1,5 @@
-# PRs the pool merge held at 2026-12-18T01:49:15Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-18T02:21:17Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+integriq#4889 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+pipelinq#5336 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
 portaliq#4677 new red: Hydra Gates;
+shillinq#4026 new red: Frontend Tests (unit) PHP Quality (phpstan) PHP Quality (psalm);
