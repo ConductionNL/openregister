@@ -1,1 +1,1 @@
-2026-12-18T21:05:31Z rc-6 no change: PR 3572 (draft) already contains main, full vitest green (329 files/3940 tests); token-set-gate needs composer vendor, not run; officeeu Files restyle move (item 3) needs 5-set before/after screenshots, left for a stack-capable run
+2026-12-18T22:23:44Z rc-7 #3572 core-apps 8 sets main vs branch: no added findings; 2 unannounced settings-nav changes (commonground section headings shrink to captions, kvk entries 2px tighter) to fix next; gate+lint green
