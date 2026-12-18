@@ -1,1 +1,1 @@
-2026-12-18T04:36:00Z rc-2 pipelinq#5336 merged main in and renamed the duplicate RequestConversionSection (vitest 99 pass); PR was red on registry.js duplicate declaration, phpmd fix unchanged
+2026-12-18T05:08:16Z jc-6 pipelinq#5349 (adr-004 covers TimeBillingHandoffService per DECIDED 04:22Z, OR issue openregister#16424); gate-23 0 locally; phpmd 0; left: floor line 'component_independence 5.50 -> none' in Hydra Gates job (not investigated)
