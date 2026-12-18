@@ -1,1 +1,1 @@
-2026-12-18T12:00:19Z rc-3 no run: prompt follows the 5 Dec overflow procedure (development branches, [skip ci]) that current rules override; its pipelinq items need a live stack and rc-2 already found the quote lock on main
+2026-12-18T18:35:18Z rc-2 nothing free, prompt items done, remaining batches leased or L/live-check
