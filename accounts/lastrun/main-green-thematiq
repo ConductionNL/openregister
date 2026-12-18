@@ -1,1 +1,1 @@
-2026-12-17T23:16:44Z rc-8 main 50170593824 (4885ac48): gate-123 PASS after #3561; only Hydra Gates gate-122 full-repo figure (excluded, .github#1071) + Quality Report red
+2026-12-18T01:26:27Z jc-7 main red only on maintainability floor (+ .github#1116 for component_*); analysed levers, no push; next: lib/Service unit size
