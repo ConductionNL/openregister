@@ -1,1 +1,1 @@
-2026-12-18T08:35:23Z waits on merge of openregister#16419 (main-green-openregister: UsesClass for main's 169 risky shard-3 tests) and a finished main code-quality run after it
+2026-12-18T12:14:02Z waits on openregister#16419 PHPUnit run (shard 3 risky fix there)
