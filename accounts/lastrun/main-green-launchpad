@@ -1,1 +1,1 @@
-2026-12-18T02:39:39Z jc-8 launchpad#4482: api.js split into apiClient modules + dashboard store helpers; floor still below on unit_complexity/module_coupling (PHP next)
+2026-12-18T03:29:28Z rc-1 launchpad#4482 merged, main CI 50215609907 in progress and green so far; QUESTION about maintainability-floor 'none' metrics queued

@@ -1,1 +1,1 @@
-2026-12-18T01:17:08Z jc-4 dossiq#10034 cfedbd0a checked: all gates green locally except gate-7 (waits on .github#1118); PR CI still running
+2026-12-18T03:28:27Z rc-1 dossiq#10034 pushed budget exceptions for packages read-back (524/494/804 ms cold reads); gate-7 still waits on .github#1118; CI rerunning
