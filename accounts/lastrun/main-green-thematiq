@@ -1,1 +1,1 @@
-2026-12-18T15:57:15Z jc-7 thematiq#3583 +3 commits: main's 6 vitest reds fixed (designed conduction-new dark restored, nav spec, layout budget)
+2026-12-18T16:39:50Z jc-8 no change: PHPUnit risky/stale-docs fix already pushed to thematiq#3583 by another session (b5939eb, 5b4c560); only floor component pair left = .github#1116
