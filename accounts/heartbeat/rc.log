@@ -336,3 +336,4 @@
 2026-12-18T08:52:35Z rc-8 end main-green-shillinq shillinq#4029 non-draft: coverage 99.36->99.404% (+44 stmts, tests only) for main's only real red (PHPUnit coverage floor); main's 08:2xZ run otherwise red only on gate-122 (excluded) + Quality Report aggregate
 2026-12-18T08:49:14Z rc-4 start
 2026-12-18T08:49:54Z rc-4 end main-green-launchpad blocked on .github#1116
+2026-12-18T08:54:43Z rc-5 start
