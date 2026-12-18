@@ -1,1 +1,1 @@
-2026-12-18T11:55:41Z rc-1 decidiq#3087 merged, gate-19 decidiq 713 -> 716 (3 timeline scenarios)
+2026-12-18T19:02:31Z rc-6 released unworked: decidiq playwright leftovers are drift/API-only per the log (rc-1 11:55Z), no stack started; other free lanes (or-n1, ovf-n1, integriq-n1, build-keepiq, build-portaliq) report own lists landed
