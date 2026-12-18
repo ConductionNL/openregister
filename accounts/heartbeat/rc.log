@@ -366,3 +366,4 @@
 2026-12-18T09:40:50Z rc-5 end main-green-hermiq hermiq#2469 phpmd 11->0 psalm/phpstan/gates green
 2026-12-18T09:40:48Z rc-3 start
 2026-12-18T09:42:23Z rc-3 end main-green-dossiq only gate-7 left, .github#1118 unmerged
+2026-12-18T09:42:53Z rc-3 idle: main-green dossiq/decidiq/hermiq each worked by another pool worker within 10 min (PRs open, only gate-7 on .github#1118 left); released untouched
