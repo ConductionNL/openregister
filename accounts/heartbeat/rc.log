@@ -83,3 +83,4 @@
 2026-12-17T23:41:33Z rc-7 end run (lanes: main-green-pipelinq READY #5329, compdiff no proof, red-pr-b/c none, red-pr-a fixed 2)
 2026-12-17T23:40:39Z rc-3 start
 2026-12-17T23:49:25Z rc-4 start
+2026-12-18T00:05:06Z rc-4 end main-green-portaliq floor fix pushed to portaliq#4677
