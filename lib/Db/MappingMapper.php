@@ -284,7 +284,7 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 *
 	 * @param string $reference The reference value to search for
 	 *
-	 * @return Mapping[] Array of mapping entities
+	 * @return array<int, Mapping> Array of mapping entities
 	 */
 	#[\Override]
 	public function findByRef(string $reference): array {

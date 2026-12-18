@@ -4111,7 +4111,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *                                  column (when non-empty) overrides
 	 *                                  schema/register rules action-by-action.
 	 *
-	 * @return array|null The effective authorization array, or null if none configured.
+	 * @return array<string, mixed>|null The effective authorization array, or null if none configured.
 	 *
 	 * Returns null when NO authorization is configured anywhere in the cascade
 	 * (callers treat that as open). It THROWS when the cascade could not be

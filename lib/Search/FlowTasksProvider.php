@@ -39,6 +39,7 @@ use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
+use OCP\Search\FilterDefinition;
 use OCP\Search\IFilteringProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
@@ -188,7 +189,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	/**
 	 * None.
 	 *
-	 * @return array<int, mixed>
+	 * @return list<FilterDefinition>
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *

@@ -52,7 +52,7 @@ interface ContactLinkPartiesInterface extends ObjectPartyLinksInterface {
 	 *
 	 * @param string $objectUuid The object uuid.
 	 *
-	 * @return ContactLink[] The links naming a party.
+	 * @return list<ContactLink> The links naming a party.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
