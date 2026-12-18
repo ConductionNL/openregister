@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -211,6 +212,16 @@ class RowFieldLevelSecurityNonAdminIntegrationTest extends TestCase {
 		$args = [];
 		foreach ($params as $param) {
 			$name = $param->getName();
+			$type = $param->getType();
+			if ($type instanceof \ReflectionNamedType && $type->getName() === ExportRequest::class) {
+				$args[] = new ExportRequest(
+					register: $this->testRegister,
+					schema: $this->authedSchema,
+					currentUser: $this->testUser
+				);
+				continue;
+			}
+
 			if ($name === 'schema' || $name === 'schemaObject' || str_contains($name, 'chema') === true) {
 				$args[] = $this->authedSchema;
 				continue;
