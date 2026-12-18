@@ -1,1 +1,1 @@
-2026-12-18T06:44:58Z rc-2 inspected shillinq#4026 gate-122 constructors; no change (needs param cuts across 3 classes + tests, low value until .github#1130)
+2026-12-18T08:52:35Z rc-8 shillinq#4029 non-draft: coverage 99.36->99.404% (+44 stmts, tests only) for main's only real red (PHPUnit coverage floor); main's 08:2xZ run otherwise red only on gate-122 (excluded) + Quality Report aggregate
