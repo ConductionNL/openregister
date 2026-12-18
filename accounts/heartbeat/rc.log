@@ -320,3 +320,4 @@
 2026-12-18T08:34:02Z rc-2 start
 2026-12-18T08:34:29Z rc-7 end red-pr-c fixed 1, closed 0, withdrawn 0
 2026-12-18T08:35:23Z rc-7 end or-phpunit-failures waits on openregister#16419
+2026-12-18T08:35:48Z rc-7 end ovf-n1 nothing free
