@@ -181,3 +181,11 @@
 2026-12-18T03:49:01Z rc-7 end main-green-openregister #16419 psalm 25->23
 2026-12-18T03:49:49Z rc-4 start
 2026-12-18T03:51:29Z rc-3 end main-green-pipelinq QUESTION queued, no code; run ends after build-officeeu-set chip work
+2026-12-18T03:55:35Z rc-5 start
+2026-12-18T03:56:37Z rc-5 end main-green-portaliq no new work, #4677 waits on coordinator hand-merge
+2026-12-18T03:56:53Z rc-5 end main-green-larpinq waits .github#1116
+2026-12-18T03:57:02Z rc-5 end main-green-keepiq main shows no red
+2026-12-18T04:01:56Z rc-6 start
+2026-12-18T04:03:19Z rc-6 end main-green-dossiq bid budget exceptions pushed on dossiq#10034; gate-7 awaits .github#1118
+2026-12-18T04:04:03Z rc-6 end main-green-launchpad no change (floor measurement tool needed)
+2026-12-18T04:09:03Z rc-7 start
