@@ -1,1 +1,1 @@
-2026-12-18T00:52:14Z rc-8 integriq#4889 3b2ce0f0: gate-122 106->101 (FilePartRules, CallRecorder, EndpointService::uriPropertyNames); vendor works after php8.4-soap
+2026-12-18T01:37:56Z rc-2 integriq#4889 aad4acb: ApplyMappingNode::failureState 5->3 params; fixed OnErrorFieldGoldenTest (ContractMatchNode form property uninitialised since 3bf25941); .github#1126 php8.4-soap

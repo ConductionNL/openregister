@@ -1,1 +1,1 @@
-2026-12-18T00:50:03Z rc-4 nothing held for this group in merge-holds 00:49Z
+2026-12-18T01:32:49Z jc-8 only portaliq#4677 held (gate-122: SiteShellRequest/ProvenTimelineObject constructors); left to main-green-portaliq, whose waiting file is removed because the coordinator DECIDED its question at 01:07Z

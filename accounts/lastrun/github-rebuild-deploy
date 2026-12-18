@@ -1,1 +1,1 @@
-2026-12-17T22:41:52Z jc-7 .github#1123 draft opened (docs page, render checked); next: PHP 8.4 base + real docker build, then READY
+2026-12-18T01:41:43Z rc-7 .github#1123 READY: base already PHP 8.4, real versioniq build + PostgreSQL run OK, vendor-bin fix pushed (394a449)
