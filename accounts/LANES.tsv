@@ -387,3 +387,4 @@ launchpad-widgets-without-dashboard-1218	0	app-lanes/prompts/launchpad-widgets-w
 ncvue-widgets-without-dashboard-1218	10	app-lanes/prompts/ncvue-widgets-without-dashboard-1218.md	LANE=ncvue-widgets-without-dashboard-1218	any
 gate122-scope	3	app-lanes/prompts/gate122-scope.md	LANE=gate122-scope	opus
 officeeu-signature-fixes-1218	0	app-lanes/prompts/officeeu-signature-fixes-1218.md	LANE=officeeu-signature-fixes-1218	any
+launchpad-hexwave-setting-1218	5	app-lanes/prompts/launchpad-hexwave-setting-1218.md	LANE=launchpad-hexwave-setting-1218	any
