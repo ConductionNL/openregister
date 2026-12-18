@@ -482,6 +482,7 @@
 2026-12-18T13:48:16Z rc-7 end main-green-launchpad main has no red, lint clean
 2026-12-18T13:48:16Z rc-7 end run: merge-a 0 conflicting; stackiq#2809 conflict resolved (VERIFIED); thematiq#3580 floor step 1; portaliq#4690 gate-122 fix; integriq#4888 flake rerun; coordinator no questions
 2026-12-18T13:50:01Z rc-4 start
+2026-12-18T14:24:22Z rc-4 end main-green-portaliq draft portaliq#4692, floor short only on module_coupling
 2026-12-18T13:55:58Z rc-5 start
 2026-12-18T14:01:27Z rc-5 end red-pr-c fixed 1, closed 0, withdrawn 0 (shillinq#4030)
 2026-12-18T14:12:36Z rc-5 end cov-pw-larpinq larpinq#1375 merged (4 dashboard scenarios, 159->155 uncovered)

@@ -1,1 +1,1 @@
-2026-12-18T13:32:15Z jc-2 decidiq: #3086 merged; only gate-7 (.github#1118 open) left; no post-merge main run yet; nothing changeable
+2026-12-18T14:26:57Z jc-8 decidiq main red only psalm UnusedMethod writeFor (#3088 extract); baselined beside apply on #3069 (merged main in), psalm+phpmd clean locally

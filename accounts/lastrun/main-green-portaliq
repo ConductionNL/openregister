@@ -1,2 +1,1 @@
-2026-12-18T13:47:42Z rc-3 portaliq#4690 +9 JS units below McCabe 6 (eafacaa), 4229 specs pass; ~90 left
-2026-12-18T13:46:36Z rc-7 portaliq#4690: main's gate-122 unit (registerProposalQueueLeaf) split; floor interfacing/complexity left
+2026-12-18T14:24:22Z rc-4 portaliq#4692 draft: JS CCN<=5 done, params cut, floor fails only module_coupling 5.07 vs 5.09
