@@ -98,3 +98,4 @@
 2026-12-18T15:33:13Z jc-1 end thematiq-css-consolidation thematiq#3572 11414957 eighth slice, probe identical
 2026-12-18T16:24:36Z jc-1 start
 2026-12-18T16:24:58Z jc-1 end red-pr-c fixed 0, closed 0, withdrawn 0: merge-holds empty
+2026-12-18T16:25:14Z jc-1 idle: only coverage (50-band) lanes free besides red-pr-c (done this run, no holds) and main-green-portaliq (re-measured 16:23Z by rc-6); stack lane not started, no cover work pushed
