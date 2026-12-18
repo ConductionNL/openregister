@@ -1,1 +1,1 @@
-2026-12-18T09:15:46Z jc-5 thematiq#3572 25825d6: search box tokens (zuidwaard, kvk, rijkshuisstijl), vitest 3872, token-set-gate green, probe identical; still draft, core-apps/axe/screenshots owed
+2026-12-18T10:01:30Z rc-8 thematiq#3572 53780d5: found+fixed Deck nav regression (icon box 44px, frankendesk gap 0; !important lost), Deck/Files computed style now identical to main for 5 sets, core-apps findings equal main for zuidwaard/kvk/rijks; vitest green except officeeu pre-existing; token-set-gate not run (composer); still draft

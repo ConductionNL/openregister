@@ -346,3 +346,4 @@
 2026-12-18T09:09:27Z rc-7 start
 2026-12-18T09:14:14Z rc-5 end main-green-hermiq hermiq#2469 phpmd 11->8
 2026-12-18T09:16:56Z rc-8 start
+2026-12-18T10:01:30Z rc-8 end thematiq-css-consolidation thematiq#3572 53780d5: found+fixed Deck nav regression (icon box 44px, frankendesk gap 0; !important lost), Deck/Files computed style now identical to main for 5 sets, core-apps findings equal main for zuidwaard/kvk/rijks; vitest green except officeeu pre-existing; token-set-gate not run (composer); still draft
