@@ -1,1 +1,1 @@
-2026-12-18T06:43:27Z CI on the 15 updated/merged PRs (see lastrun); next run: no-new-red each, then opencatalogi#3226 and #3166 one per run
+2026-12-18T08:20:18Z next run: no-new-red on thematiq#3224 #3576, opencatalogi#3788; carry opencatalogi#3513 then #3464 to feature/; fix #3460 (prettier + psalm locally); #3226/#3166 a run each
