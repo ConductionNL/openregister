@@ -94,28 +94,50 @@ function breakerGroup() {
 	return {
 		id: 'breaker',
 		label: t('openregister', 'Dependency breakers'),
-		fields: [
-			field(
-				'breakerMinCalls',
-				t('openregister', 'Calls a breaker needs before it can open'),
+		fields: fieldList({
+			...breakerTripLabels(),
+			breakerFailurePercent: t(
+				'openregister',
+				'Share of failed calls that opens a breaker (%)',
 			),
-			field(
-				'breakerMinFailures',
-				t('openregister', 'Failures a breaker needs before it can open'),
-			),
-			field(
-				'breakerFailurePercent',
-				t('openregister', 'Share of failed calls that opens a breaker (%)'),
-			),
-			field(
-				'breakerCoolDown',
-				t('openregister', 'First wait before a trial call (seconds)'),
-			),
-			field(
-				'breakerMaxCoolDown',
-				t('openregister', 'Longest wait before a trial call (seconds)'),
-			),
-		],
+			...breakerWaitLabels(),
+		}),
+	}
+}
+
+/**
+ * The labels of the call counts a breaker needs before it can open.
+ *
+ * @return {object} Label per field name.
+ */
+function breakerTripLabels() {
+	return {
+		breakerMinCalls: t(
+			'openregister',
+			'Calls a breaker needs before it can open',
+		),
+		breakerMinFailures: t(
+			'openregister',
+			'Failures a breaker needs before it can open',
+		),
+	}
+}
+
+/**
+ * The labels of the fields that decide how long a breaker waits.
+ *
+ * @return {object} Label per field name.
+ */
+function breakerWaitLabels() {
+	return {
+		breakerCoolDown: t(
+			'openregister',
+			'First wait before a trial call (seconds)',
+		),
+		breakerMaxCoolDown: t(
+			'openregister',
+			'Longest wait before a trial call (seconds)',
+		),
 	}
 }
 
@@ -128,28 +150,54 @@ function pressureGroup() {
 	return {
 		id: 'pressure',
 		label: t('openregister', 'Database pressure'),
-		fields: [
-			field(
-				'pressureMinRequests',
-				t('openregister', 'Requests needed before pressure is judged'),
-			),
-			field(
-				'pressureSlowMs',
-				t('openregister', 'A request counts as slow after (milliseconds)'),
-			),
-			field(
-				'pressureSlowPercent',
-				t('openregister', 'Share of slow requests that means pressure (%)'),
-			),
-			field(
-				'pressureErrorPercent',
-				t(
-					'openregister',
-					'Share of database errors that means pressure (%)',
-				),
-			),
-		],
+		fields: fieldList({ ...pressureRequestLabels(), ...pressureShareLabels() }),
 	}
+}
+
+/**
+ * The labels of the fields that say which requests are judged.
+ *
+ * @return {object} Label per field name.
+ */
+function pressureRequestLabels() {
+	return {
+		pressureMinRequests: t(
+			'openregister',
+			'Requests needed before pressure is judged',
+		),
+		pressureSlowMs: t(
+			'openregister',
+			'A request counts as slow after (milliseconds)',
+		),
+	}
+}
+
+/**
+ * The labels of the fields that say what share means pressure.
+ *
+ * @return {object} Label per field name.
+ */
+function pressureShareLabels() {
+	return {
+		pressureSlowPercent: t(
+			'openregister',
+			'Share of slow requests that means pressure (%)',
+		),
+		pressureErrorPercent: t(
+			'openregister',
+			'Share of database errors that means pressure (%)',
+		),
+	}
+}
+
+/**
+ * The fields of a group, in the order of their labels.
+ *
+ * @param {object} labels Label per field name.
+ * @return {Array<{name: string, label: string}>} The fields.
+ */
+function fieldList(labels) {
+	return Object.entries(labels).map(([name, label]) => field(name, label))
 }
 
 export default {
