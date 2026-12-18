@@ -1,1 +1,1 @@
-2026-12-18T22:48:17Z rc-1 PR #3572 settings nav: commonground + frankendesk caption fixed (rule moved to component-scopes, opt-in flag); kvk 42px/0.66px and baarn/zuiddrecht 15px in settings announced; vitest 3940 green; core-apps/axe/screens still open
+2026-12-18T23:09:31Z rc-4 pin-tab, launchpad-column and login lost-link slices pushed to thematiq#3572 (d7f1e3b86), vitest 3940/3940, probes identical; gate/core-apps/axe/screenshots not run (no composer vendor); next candidates: brand name/caption text, app-menu popover title row
