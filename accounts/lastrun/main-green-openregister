@@ -1,1 +1,1 @@
-2026-12-18T15:41:00Z jc-3 main-green-openregister openregister#16419: 4 stale-test reds fixed, pushed; NoAuthorization conditions red left
+2026-12-18T16:16:33Z jc-6 opened openregister#16436 (psalm 6G + phpstan import fixes, phpstan 28->1 locally); psalm ~640 real findings and phpmd ~1100 left, see accounts/main-green/openregister.notes
