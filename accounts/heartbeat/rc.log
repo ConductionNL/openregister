@@ -542,3 +542,4 @@
 2026-12-18T16:46:07Z rc-8 end stackiq-uptime-probe-1218 task 6 scoped (env-health shows probe result; probe config/paused display left)
 2026-12-18T17:01:52Z rc-6 start
 2026-12-18T17:02:20Z rc-6 end main-green-stackiq nothing changeable, waits on #2834/.github#1116
+2026-12-18T17:02:40Z rc-6 end main-green-learniq nothing codeable
