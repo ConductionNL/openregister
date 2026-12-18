@@ -1,1 +1,1 @@
-2026-12-18T00:10:53Z jc-4 openregister#16419 head 2c507213: psalm 147->106 total (LessSpecific 43->3; array shapes stated on implementations); phpcs clean on touched files; next: SettingsService updateOrganisationSettingsOnly shape, Register jsonSerialize shape, UndefinedClass/Method (LeanBoot, OC\ classes), logger RedundantPropertyInitializationCheck traits, ImpureMethodCall DescriptorValue, InvalidPropertyAssignmentValue
+2026-12-18T01:04:38Z jc-8 openregister#16419 head 3bf63682: psalm 105->61, no new phpmd; remaining list in queue NOTE
