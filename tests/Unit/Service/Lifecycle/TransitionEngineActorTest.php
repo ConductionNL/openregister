@@ -66,6 +66,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
@@ -76,7 +77,6 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
 class TransitionEngineActorTest extends TestCase {
 
 	/**

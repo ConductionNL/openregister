@@ -58,7 +58,7 @@ class LegacyRemainingArgumentsTest extends TestCase {
 			'TaskService::terminateAsMoot'                => [TaskService::class, 'terminateAsMoot', ['uuid', 'trigger'], ['reason', 'source']],
 			'TaskService::applyTimerOutcome'              => [TaskService::class, 'applyTimerOutcome', ['uuid', 'outcome'], ['source', 'reason']],
 			'TaskService::offer'                          => [TaskService::class, 'offer', ['ref', 'pool'], ['uuid', 'actor']],
-			'EntityRelationMapper::updateDecisionMetadata' => [EntityRelationMapper::class, 'updateDecisionMetadata', ['edit'], ['relation', 'fields', 'actingUser']],
+			'EntityRelationMapper::updateDecisionMetadata' => [EntityRelationMapper::class, 'updateDecisionMetadata', ['relation', 'fields'], ['actingUser']],
 			'FlowTimerService::arm'                       => [FlowTimerService::class, 'arm', ['config', 'act'], ['actor', 'now']],
 			'MessageDispatchProvider::dispatch'           => [MessageDispatchProvider::class, 'dispatch', ['source', 'message'], ['body', 'path', 'headers']],
 			'MetricSample::single'                        => [MetricSample::class, 'single', ['name', 'type', 'help', 'value', 'labels'], []],
