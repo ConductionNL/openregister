@@ -1,1 +1,1 @@
-2026-12-18T04:44:08Z rc-7 #4026 risky 241->0 (unit green locally), gate-122 117->18 with .github#1130; continues
+2026-12-18T06:03:48Z jc-6 shillinq#4026 +8dddece: gate-122 locally 6 -> 3 (clones PipelinqPublishOutcomes/CbcXml residence, StatementFields::sumReconciles params); left DI constructors MultiPoConsolidationController(7), BookingAccessGuard(6), PortalPaymentSessionService(8); full unit 15638 green under pcov, phpmd 0
