@@ -1404,7 +1404,9 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @param string $userId The user.
 	 *
-	 * @return array<int, mixed> The organisations.
+	 * @return Organisation[] The organisations.
+	 *
+	 * @psalm-return array<int, Organisation>
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
