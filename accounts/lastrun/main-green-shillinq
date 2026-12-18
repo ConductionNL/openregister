@@ -1,1 +1,1 @@
-2026-12-18T18:38:34Z rc-7 main c10aecb4 still red only on the floor counting step (job 155218233362), fix is .github#1116 (open); nothing to change in shillinq
+2026-12-18T21:43:14Z rc-3 nothing new: #4030 merged, latest main CI has no failed job; only component_independence left, waits .github#1116 (open, not merged)
