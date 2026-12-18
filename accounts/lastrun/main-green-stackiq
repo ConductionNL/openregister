@@ -1,1 +1,1 @@
-2026-12-18T11:43:08Z rc-8 floor branch @a9a89e2e: 7+ band 385->328, unit_interfacing 4.69 >= 4.67; waits #2830 merge and .github#1116
+2026-12-18T11:46:15Z rc-8 main re-measured: only gate-106/17 (#2830) and the floor (branch @a9a89e2e + .github#1116) left
