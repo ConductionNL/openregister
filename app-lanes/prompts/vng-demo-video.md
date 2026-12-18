@@ -17,6 +17,17 @@ Fictitious data only (the fictitious municipality "Zuiddrecht", a council decisi
 
 Captions follow the Conduction voice: short sentences, the user as subject, no em-dashes, sentence case. Show a title card first ("Archiefwaardige opslag in Nextcloud", the date, "Alles wat u ziet is echt, de gegevens zijn verzonnen").
 
+## It must prove every acceptance point of the client's closing note (16 Dec 2026)
+Map each scene to these points and list the mapping, with timestamps, in `docs/project/demo.mdx`:
+- **D2**: a deletion during a retention period is refused (with the reason in the UI); a deletion after a registered destruction decision is carried out; both are logged (show the log lines); automated tests exist (show the green acceptance workflow run in a closing card, with its URL).
+- **D3**: the metadata from the storage layer, read-only, with source and read time.
+- **D5**: the identifier in the Archive tab; a resolver outside Nextcloud that leads to the current location; the identifier stays the same after rename, after a move, and after a change of storage (show all three, with the id visibly unchanged); automated tests (closing card with the run).
+- **D5 in D2's logging**: the record id appears in the destruction log line.
+- **D1, D4, D6** are documents: a closing card names where they are (`archiefmeta.conduction.nl/project/d1-analyse`, `.../d4-verslag`, `.../installatie`, `.../architectuur`, `.../acceptatie`).
+
+## YouTube
+The video will be uploaded to YouTube by Ruben. Deliver it ready for that: MP4 H.264 + AAC-free (silent is fine), 1920x1080 (render the page at 1920x1080 or letterbox), under 25 MB if possible (else keep it in the artifact and in a GitHub release asset, not in git). Also write `docs/project/demo-youtube.md` with a Dutch title (max 100 characters), a Dutch description (what it shows, the links to the site and the repository, AGPL, fictitious data) and chapter timestamps (`0:00 Inleiding`, ...), so Ruben can paste them.
+
 ## How
 - A workflow `.github/workflows/demo-video.yml` (`workflow_dispatch` only) that sets up the environment the way the acceptance workflows do, seeds the demo data, runs a Playwright script (`tests/Demo/record.mjs` or similar, `recordVideo`, caption and terminal overlays injected into the page), converts to MP4 (H.264, yuv420p, faststart; ffmpeg is on the runner) and uploads it as an artifact.
 - Run it via workflow_dispatch on your branch until the recording is clean. Check it frame by frame (contact sheets every 6 seconds): no dead time over about 3 seconds, no credentials, no browser error toasts, captions readable, every step visibly succeeds. Keep the MP4 under 25 MB.
