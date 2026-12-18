@@ -24075,3 +24075,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T20:34:09Z main-green-buildiq NOTE (pool rc-8) full hydra-gates on buildiq main 6c564aa: FAIL gate-4 (guzzle 7.18.0, #2482 locks 7.19.1), gate-14 (5 lib/Resources/template findings, .github#1127), gate-22/53/109 local-env only (no npm ci / additional apps); gates 16 and 101 pass. buildiq#2482 9e8b381 passes no-new-red; its only red is gate-14, which needs .github#1127 (clean, green, 12 behind main, waits for Ruben). Nothing left in buildiq code; waiting file written.
 - 2026-12-18T20:35:52Z or-mod-builder HALTED (wave5 builder 3: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-18T20:45:17Z coordinator (pool merge) MERGED nextcloud-vue#3603@8a7e791d 
+- 2026-12-18T20:48:13Z or-mod-builder HALTED (wave5 builder 4: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
