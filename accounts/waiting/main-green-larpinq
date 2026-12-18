@@ -1,1 +1,1 @@
-2026-12-18T16:17:53Z .github#1116 merge (larpinq main 25f6ee1 passes the floor with #1116: overall 5.05 vs 4.99, all checks within tolerance; CI red only on component_* none)
+2026-12-18T18:28:20Z larpinq main CI red only on Hydra Gates floor step; passes with ConductionNL/.github#1116 (open, unmerged); waiting on that merge

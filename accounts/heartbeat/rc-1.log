@@ -20,3 +20,4 @@
 2026-12-18T17:44:09Z rc-1 end cov-pw-versioniq no PR (App Store needed), logged
 2026-12-18T17:47:38Z rc-1 end cov-pw-humaniq no PR, API-only specs found, logged
 2026-12-18T18:27:37Z rc-1 start
+2026-12-18T18:28:20Z rc-1 end main-green-larpinq floor-only, waits on .github#1116
