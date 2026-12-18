@@ -150,14 +150,24 @@ export default {
 		 * @param {boolean} dryRun Count only, write nothing.
 		 * @return {Promise<void>} Resolves when the answer is shown.
 		 */
+		/**
+		 * The recompute endpoint of this register and schema.
+		 *
+		 * @spec exclude helper of run
+		 * @return {string} The URL
+		 */
+		recomputeUrl() {
+			const { register, schema } = this
+			return generateUrl(
+				`/apps/openregister/api/objects/${register}/${schema}/recompute`,
+			)
+		},
+
 		async run(dryRun) {
 			this.busy = true
 			this.refusal = ''
 			try {
-				const url = generateUrl(
-					`/apps/openregister/api/objects/${this.register}/${this.schema}/recompute`,
-				)
-				const response = await axios.post(url, {
+				const response = await axios.post(this.recomputeUrl(), {
 					ids: this.ids.map(String),
 					dryRun,
 				})

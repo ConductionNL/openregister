@@ -117,16 +117,22 @@ export default {
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
 		 */
+		/**
+		 * The changes endpoint of this entity.
+		 *
+		 * @spec exclude helper of load
+		 * @return {string} The URL
+		 */
+		changesUrl() {
+			const route = '/apps/openregister/api/v1/{kind}/{id}/changes'
+			return generateUrl(route, { kind: this.kind, id: this.entityId })
+		},
+
 		async load(page) {
 			this.loading = true
 			this.error = null
 			try {
-				const route = '/apps/openregister/api/v1/{kind}/{id}/changes'
-				const url = generateUrl(route, {
-					kind: this.kind,
-					id: this.entityId,
-				})
-				const response = await axios.get(url, {
+				const response = await axios.get(this.changesUrl(), {
 					params: { _page: page, _limit: 20 },
 				})
 				this.showPage(page, response?.data ?? {})
