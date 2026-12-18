@@ -630,3 +630,4 @@
 2026-12-18T22:21:54Z rc-7 end merge-a or#16419 de-conflicted
 2026-12-18T22:28:04Z rc-8 end main-green-openregister psalm 58->6 + phpstan 2->0 on openregister#16438 (non-draft)
 2026-12-18T22:29:33Z rc-7 end main-green-hermiq hermiq#2471 phpmd 11->9
+2026-12-18T22:30:33Z rc-7 end main-green-dossiq no code: #10034 already fixes main's PHPUnit red, waits .github#1118
