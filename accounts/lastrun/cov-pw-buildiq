@@ -1,1 +1,1 @@
-2026-12-18T14:25:43Z rc-6 +2 buildiq schema-designer relation scenarios on feature/test-coverage (0421749), mutation-checked
+2026-12-18T14:39:31Z rc-6 +4 buildiq schema-designer scenarios total (relations x2, a11y labels x2) on feature/test-coverage, mutation-checked; remaining: page-designer validator-debounce
