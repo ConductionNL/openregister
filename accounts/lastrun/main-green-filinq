@@ -1,1 +1,1 @@
-2026-12-18T11:37:05Z jc-1 filinq#2927 opened (gate 106 slugs on current main; #2924 superseded, rest already on main via #2926); local PHPUnit not run (composer dist blocked)
+2026-12-18T13:31:05Z jc-7 main red only on floor: components wait .github#1116 (verified locally), unit_interfacing 2.76<2.81 is filinq code work, not started (see log)
