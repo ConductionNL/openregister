@@ -1,1 +1,1 @@
-2026-12-18T08:23:28Z jc-8 #16419 +2 fixes from main's api-test-coverage run (release secrets by name, UsesClass CredentialTokenSources); left component edge ImageRedactionRecords->GdprEntityMapperInterface needs a Kernel contract, ImageRedaction GD colour tests, Newman/E2E/Vue
+2026-12-18T08:43:39Z rc-1 main-green-openregister: #16419 jest syntax + unit-size + deptrac fixes pushed (4f441f1509)
