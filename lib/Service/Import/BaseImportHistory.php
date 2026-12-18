@@ -71,8 +71,7 @@ class BaseImportHistory {
 			}
 
 			unset($values[$entry['column']]);
-			$context = $this->contextOf(write: $write, row: ['row' => (string) $rowId, 'values' => $values]);
-			$recorded = $this->recordedAs(uuid: $uuid, context: $context);
+			$recorded = $this->recordedAs(uuid: $uuid, context: $this->contextOf(write: $write, row: ['row' => (string) $rowId, 'values' => $values]));
 			$outcome[$recorded] = ((int) $outcome[$recorded]) + 1;
 		}
 

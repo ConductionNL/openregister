@@ -163,20 +163,30 @@ trait EntityRbacTrait {
 			return;
 		}
 
+		$this->logAnonymousRefusal(logger: $logger, context: [
+			'plane' => 'entity',
+			'entityType' => $entityType,
+			'action' => $action,
+			'cause' => $cause,
+			'authorizationDeclared' => $ruleExists,
+		]);
+	}//end recordAnonymousRefusal()
+
+	/**
+	 * Log the refusal with the hint on how to admit the caller.
+	 *
+	 * @param \Psr\Log\LoggerInterface $logger  The tenancy logger
+	 * @param array<string, mixed>       $context The refusal's plane, entity type, action and cause
+	 *
+	 * @return void
+	 */
+	private function logAnonymousRefusal(\Psr\Log\LoggerInterface $logger, array $context): void {
 		$logger->info(
 			message: '[EntityRbac] Anonymous caller refused: to admit it, add the `public` group to the'
 				. ' organisation\'s authorization for this entity type and action',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'plane' => 'entity',
-				'entityType' => $entityType,
-				'action' => $action,
-				'cause' => $cause,
-				'authorizationDeclared' => $ruleExists,
-			]
+			context: ['file' => __FILE__, 'line' => __LINE__] + $context
 		);
-	}//end recordAnonymousRefusal()
+	}//end logAnonymousRefusal()
 
 	/**
 	 * Whether the active organisation's authorization config lets the session user act.

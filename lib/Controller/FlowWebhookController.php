@@ -447,17 +447,12 @@ class FlowWebhookController extends Controller {
 	 * @return array<array-key, mixed>|string|int|float|bool|\stdClass|\JsonSerializable|null
 	 */
 	private static function jsonBody(mixed $body): array|string|int|float|bool|\stdClass|\JsonSerializable|null {
-		if ($body === null || is_scalar($body) === true || is_array($body) === true
-			|| $body instanceof \stdClass || $body instanceof \JsonSerializable
-		) {
-			return $body;
-		}
-
-		if (is_object($body) === true) {
-			return get_object_vars($body);
-		}
-
-		return null;
+		return match (true) {
+			$body === null, is_scalar($body) === true, is_array($body) === true => $body,
+			$body instanceof \stdClass, $body instanceof \JsonSerializable => $body,
+			is_object($body) === true => get_object_vars($body),
+			default => null,
+		};
 	}//end jsonBody()
 
 	/**

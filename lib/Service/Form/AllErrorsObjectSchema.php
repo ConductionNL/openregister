@@ -63,11 +63,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	public function doValidate(ValidationContext $context): ?ValidationError {
 		$errors = [];
 		foreach ($this->keywordGroups(type: $context->currentDataType()) as $group) {
-			if ($group === null || $group === []) {
-				continue;
-			}
-
-			$error = $this->applyKeywords(keywords: $group, context: $context);
+			$error = $this->groupError(group: $group, context: $context);
 			if ($error === null) {
 				continue;
 			}
@@ -80,12 +76,36 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 			$errors[] = $error;
 		}
 
-		if ($errors === []) {
+		return $this->combined(errors: $errors, context: $context);
+	}//end doValidate()
+
+	/**
+	 * The error of one keyword group, or null when the group is empty or holds.
+	 *
+	 * @param mixed             $group   The keyword group.
+	 * @param ValidationContext $context The validation context.
+	 *
+	 * @return ValidationError|null The error.
+	 */
+	private function groupError(mixed $group, ValidationContext $context): ?ValidationError {
+		if ($group === null || $group === []) {
 			return null;
 		}
 
-		if (count($errors) === 1) {
-			return $errors[0];
+		return $this->applyKeywords(keywords: $group, context: $context);
+	}//end groupError()
+
+	/**
+	 * The one error, or all of them under a single parent, or null without any.
+	 *
+	 * @param array<int, ValidationError> $errors  The errors of every group.
+	 * @param ValidationContext           $context The validation context.
+	 *
+	 * @return ValidationError|null The combined error.
+	 */
+	private function combined(array $errors, ValidationContext $context): ?ValidationError {
+		if (count($errors) <= 1) {
+			return ($errors[0] ?? null);
 		}
 
 		return new ValidationError(
@@ -96,7 +116,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 			args: [],
 			subErrors: $errors
 		);
-	}//end doValidate()
+	}//end combined()
 
 	/**
 	 * The keyword groups to apply, in order: before, the data type's, its JSON super type's, after.

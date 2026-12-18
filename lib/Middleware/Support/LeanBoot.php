@@ -369,10 +369,22 @@ final class LeanBoot {
 	private static function completeSessionAndChecks(): bool {
 		$container    = self::container();
 		$systemConfig = $container->get(SystemConfig::class);
-		$config       = $container->get(\OCP\IConfig::class);
 		\OC::initSession();
 		\OC::checkConfig();
 		\OC::checkInstalled(systemConfig: $systemConfig);
+		self::protectCookiesAndHeaders(config: $container->get(\OCP\IConfig::class));
+
+		return self::serverBroken(container: $container, systemConfig: $systemConfig) === false;
+	}//end completeSessionAndChecks()
+
+	/**
+	 * Same-site cookie protection and the security headers.
+	 *
+	 * @param \OCP\IConfig $config The server config
+	 *
+	 * @return void
+	 */
+	private static function protectCookiesAndHeaders(\OCP\IConfig $config): void {
 		self::inOc(
 			closure: static function () use ($config): void {
 				$oc = \OC::class;
@@ -380,9 +392,7 @@ final class LeanBoot {
 				$oc::addSecurityHeaders();
 			}
 		);
-
-		return self::serverBroken(container: $container, systemConfig: $systemConfig) === false;
-	}//end completeSessionAndChecks()
+	}//end protectCookiesAndHeaders()
 
 	/**
 	 * The user backends and every hook `OC::init()` registers.

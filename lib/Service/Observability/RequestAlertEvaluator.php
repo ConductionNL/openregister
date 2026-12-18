@@ -326,18 +326,31 @@ class RequestAlertEvaluator {
 		$rate     = (100 * $window['errors'] / $window['requests']);
 		$exceeded = ($rate > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->alerter->raise(
-				alert: new RequestAlert(
-					subject: self::SUBJECT_ERROR_RATE,
-					parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
-				),
-				logLine: '[Observability] error rate '.(string) round($rate, 1).'% over the last '.$minutes
-					.' minutes is over the alert threshold of '.$threshold.'%'
-			);
+			$this->raiseErrorRate(rate: $rate, threshold: $threshold, minutes: $minutes);
 		}
 
 		return $exceeded;
 	}//end judgeErrorRate()
+
+	/**
+	 * Raise the error-rate alert.
+	 *
+	 * @param float     $rate      The error rate in percent.
+	 * @param int|float $threshold The alert threshold in percent.
+	 * @param int       $minutes   The window length.
+	 *
+	 * @return void
+	 */
+	private function raiseErrorRate(float $rate, int|float $threshold, int $minutes): void {
+		$this->alerter->raise(
+			alert: new RequestAlert(
+				subject: self::SUBJECT_ERROR_RATE,
+				parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
+			),
+			logLine: '[Observability] error rate '.(string) round($rate, 1).'% over the last '.$minutes
+				.' minutes is over the alert threshold of '.$threshold.'%'
+		);
+	}//end raiseErrorRate()
 
 	/**
 	 * Judge the p95 response time of a window, alerting when it starts exceeding.

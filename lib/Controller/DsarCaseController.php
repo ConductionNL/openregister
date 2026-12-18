@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
+use OCA\OpenRegister\Controller\Support\DsarCaseDisclosure;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseAccessControlInterface;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
@@ -167,12 +168,22 @@ class DsarCaseController extends Controller {
 		$this->userSession = $services->platform->userSession;
 		$this->identityRegistry = $services->registries->identityRegistry;
 		$this->regulatorRegistry = $services->registries->regulatorRegistry;
-		$this->harvestService = $services->disclosure->harvestService;
-		$this->redactionService = $services->disclosure->redactionService;
-		$this->bundleService = $services->disclosure->bundleService;
-		$this->packResolver = $services->disclosure->packResolver;
-
+		$this->bindDisclosure(disclosure: $services->disclosure);
 	}//end __construct()
+
+	/**
+	 * Take the disclosure services from their bundle.
+	 *
+	 * @param DsarCaseDisclosure $disclosure The disclosure services
+	 *
+	 * @return void
+	 */
+	private function bindDisclosure(DsarCaseDisclosure $disclosure): void {
+		$this->harvestService = $disclosure->harvestService;
+		$this->redactionService = $disclosure->redactionService;
+		$this->bundleService = $disclosure->bundleService;
+		$this->packResolver = $disclosure->packResolver;
+	}//end bindDisclosure()
 
 	/**
 	 * POST /api/gdpr/cases — create a data-subject-request case.

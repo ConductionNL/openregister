@@ -423,11 +423,25 @@ class WebhookService {
 			return;
 		}
 
-		// Enqueue delivery (including the FIRST attempt) as a background job so
-		// the object-write response never blocks on an external endpoint — with
-		// N webhooks each up to a 30s timeout, synchronous delivery made write
-		// latency a function of third-party uptime (async-webhook-delivery /
-		// ADR-009 Rule 5). WebhookDeliveryJob performs the same delivery + logging.
+		$queued = $this->queueDeliveries(webhooks: $webhooks, event: $event);
+		$this->logDispatch(eventName: $eventName, counts: ['count' => count($webhooks), 'queued' => $queued]);
+	}//end dispatch()
+
+	/**
+	 * Enqueue the delivery job of each webhook the event is not skipped for.
+	 *
+	 * Delivery (including the FIRST attempt) is a background job so the
+	 * object-write response never blocks on an external endpoint: with N
+	 * webhooks each up to a 30s timeout, synchronous delivery made write
+	 * latency a function of third-party uptime (async-webhook-delivery /
+	 * ADR-009 Rule 5). WebhookDeliveryJob performs the same delivery + logging.
+	 *
+	 * @param iterable<Webhook> $webhooks The webhooks subscribed to the event.
+	 * @param WebhookEvent      $event    The event name and payload.
+	 *
+	 * @return int The number of jobs queued (skipped and refused ones excluded).
+	 */
+	private function queueDeliveries(iterable $webhooks, WebhookEvent $event): int {
 		$queued = 0;
 		foreach ($webhooks as $webhook) {
 			if ($this->broadcastSkips(webhook: $webhook, event: $event) === false
@@ -437,27 +451,26 @@ class WebhookService {
 			}
 		}
 
-		$this->logDispatch(eventName: $eventName, count: count($webhooks), queued: $queued);
-	}//end dispatch()
+		return $queued;
+	}//end queueDeliveries()
 
 	/**
 	 * Log that an event goes out to its webhooks.
 	 *
-	 * @param string $eventName The event class name.
-	 * @param int    $count     The number of webhooks subscribed to it.
-	 * @param int    $queued    The number of delivery jobs queued (skipped and refused ones excluded).
+	 * @param string                           $eventName The event class name.
+	 * @param array{count: int, queued: int}   $counts    The number of webhooks subscribed to it, and of delivery jobs queued (skipped and refused ones excluded).
 	 *
 	 * @return void
 	 */
-	private function logDispatch(string $eventName, int $count, int $queued): void {
+	private function logDispatch(string $eventName, array $counts): void {
 		$this->logger->info(
 			message: '[WebhookService] Dispatching event to webhooks',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'event' => $eventName,
-				'webhook_count' => $count,
-				'queued' => $queued,
+				'webhook_count' => $counts['count'],
+				'queued' => $counts['queued'],
 			]
 		);
 	}//end logDispatch()

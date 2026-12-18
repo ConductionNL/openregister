@@ -166,7 +166,7 @@ final class WriteOnlyPathWalker {
 		// Deliberately never logs the value — only that a restore happened.
 		$this->logPath(message: '[PropertyRbacHandler] Preserved omitted write-only value on save', path: $stored->path);
 
-		$this->assignAt(node: $prepared, segments: $segments, value: $stored->value);
+		$this->assignAt(node: $prepared, leaf: ['segments' => $segments, 'value' => $stored->value]);
 		return $prepared;
 	}//end restore()
 
@@ -237,20 +237,19 @@ final class WriteOnlyPathWalker {
 	 *
 	 * Only called once canHold() said every parent can hold a child.
 	 *
-	 * @param array              $node     The payload the value is written into.
-	 * @param array<int, string> $segments The path segments, at least one.
-	 * @param mixed              $value    The value to write.
+	 * @param array                                              $node The payload the value is written into.
+	 * @param array{segments: array<int, string>, value: mixed} $leaf The path segments (at least one) and the value to write.
 	 *
 	 * @return void
 	 */
-	private function assignAt(array &$node, array $segments, mixed $value): void {
+	private function assignAt(array &$node, array $leaf): void {
 		$cursor = &$node;
-		foreach ($segments as $segment) {
+		foreach ($leaf['segments'] as $segment) {
 			$cursor[$segment] = ($cursor[$segment] ?? []);
 			$cursor = &$cursor[$segment];
 		}
 
-		$cursor = $value;
+		$cursor = $leaf['value'];
 		unset($cursor);
 	}//end assignAt()
 
