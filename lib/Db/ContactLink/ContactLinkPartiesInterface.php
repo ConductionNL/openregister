@@ -56,6 +56,7 @@ interface ContactLinkPartiesInterface extends ObjectPartyLinksInterface {
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
+	#[\Override]
 	public function findPartiesForObject(string $objectUuid): array;
 
 	/**

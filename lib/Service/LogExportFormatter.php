@@ -77,6 +77,7 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-be-exportable-for-compliance-audits
 	 */
+	#[\Override]
 	public function rows(array $entries, array $config): array {
 		$flags = [
 			'changes' => (($config['includeChanges'] ?? true) === true),
@@ -169,6 +170,7 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-be-exportable-for-compliance-audits
 	 */
+	#[\Override]
 	public function render(string $format, array $rows): array {
 		return match (strtolower($format)) {
 			'csv' => self::toCsv(data: $rows),
