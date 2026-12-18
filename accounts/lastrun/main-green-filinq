@@ -1,1 +1,1 @@
-2026-12-18T00:55:32Z rc-8 filinq#2924 899208e: phpmd 41->40 (DetectionResult fellBack derived from warning); left DetectionRequest force, generateFromHtml log, class splits
+2026-12-18T01:13:13Z rc-6 phpmd 40 left on PR filinq#2924 (draft); removed DocumentService StaticAccess; CaseSystemDeliveryService complexity 69->65; next: BooleanArgumentFlag x2, CBO/complexity class splits
