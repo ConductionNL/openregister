@@ -394,3 +394,5 @@ env-portal-boards-commonground	5	app-lanes/prompts/env-portal-boards-commongroun
 filinq-2924-migration	3	app-lanes/prompts/filinq-2924-migration.md	LANE=filinq-2924-migration	opus
 env-portal-client-accounts-ui	2	app-lanes/prompts/env-portal-client-accounts-ui.md	LANE=env-portal-client-accounts-ui	opus
 vng-demo-video	10	app-lanes/prompts/vng-demo-video.md	LANE=vng-demo-video	opus
+stackiq-uptime-probe-1218	5	app-lanes/prompts/stackiq-uptime-probe-1218.md	LANE=stackiq-uptime-probe-1218	opus
+pipelinq-website-leads-1218	5	app-lanes/prompts/pipelinq-website-leads-1218.md	LANE=pipelinq-website-leads-1218	any

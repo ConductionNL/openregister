@@ -1,1 +1,1 @@
-2026-12-18T14:44:31Z jc-7 thematiq#3582 floor step 2 (21 PHP units split; complexity 5.06->5.16, size 4.96->5.00, overall 5.09/5.11); continue on ~100 PHP units McCabe>5 (Controllers, AppMenu*, SearchPlaceholder, CustomCssValidator) and duplication 5.19/5.22
+2026-12-18T14:57:13Z jc-4 thematiq#3583 floor step 3: units<=5 all of lib, dup 5.23, coupling 4.93; only component_independence/entanglement 'none' left (QUESTION queued); READY queued
