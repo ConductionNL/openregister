@@ -33,6 +33,7 @@ use OCP\IDBConnection;
 class CollectiveLinkMapper extends QBMapper implements CollectiveLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
 	/**
 	 * @use FindLinksByObjectUuidTrait<CollectiveLink>
 	 */

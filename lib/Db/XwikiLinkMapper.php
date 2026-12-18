@@ -33,6 +33,7 @@ use OCP\IDBConnection;
 class XwikiLinkMapper extends QBMapper implements XwikiLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
 	/**
 	 * @use FindLinksByObjectUuidTrait<XwikiLink>
 	 */
