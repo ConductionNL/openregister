@@ -1,1 +1,1 @@
-2026-12-18T11:21:22Z jc-6 openregister#16433 draft: follow-from-page spec red on main (page loses 'following' after reload, DEFECT queued). stack: nginx not needed, sqlite+php -S ok; recipe: cp -a /opt/nextcloud-35, composer-cloud.sh, npm run build ~6 min total on this env; skip-demo-data + disable firstrunwizard needed; PW browsers: symlink chromium_*-<ver> dirs to /opt/pw-browsers/*-1243 under a private PLAYWRIGHT_BROWSERS_PATH
+2026-12-18T21:58:53Z rc-4 stack proven, no test written: contacts-actions blocked by matching defect (queued), realtime-updates all excluded
