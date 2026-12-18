@@ -1,17 +1,19 @@
 <?php
 
 /**
- * NumericValue — a numeric value as the int or float PHP's `+ 0` would make of it.
+ * NumericValue — turn a numeric value into an int or a float, the way `$value + 0` does.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Support
  * @package  OCA\OpenRegister\Support
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @link https://www.OpenRegister.app
  */
 
 declare(strict_types=1);
@@ -19,42 +21,46 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Support;
 
 /**
- * Turns an int, a float or a numeric string into an int or a float, with the
- * result `$value + 0` gives, without the implicit numeric-string arithmetic that
- * strict operand checking refuses.
+ * Normalises a numeric value without mixing number types in one operation.
  *
- * A string of digits (optionally signed, surrounding whitespace allowed) that
- * fits an int becomes an int; every other numeric string ("1.5", "1e3", an
- * integer beyond PHP_INT_MAX) becomes a float.
+ * @spec openspec/specs/aggregation-api/spec.md
  */
 final class NumericValue {
 	/**
-	 * The value as an int or a float.
+	 * The int or float a numeric value stands for: an integer string within range
+	 * becomes an int, every other numeric string a float.
 	 *
-	 * @param int|float|numeric-string $value The value.
+	 * @param int|float|string $value An int, a float or a numeric string.
 	 *
 	 * @return int|float
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	public static function of(int|float|string $value): int|float {
 		if (is_int($value) === true || is_float($value) === true) {
 			return $value;
 		}
 
-		$trimmed = trim($value, " \t\n\r\v\f");
-		if (preg_match('/^[+-]?\d+$/', $trimmed) === 1 && self::fitsInt(digits: $trimmed) === true) {
-			return (int) $trimmed;
+		$float = (float) $value;
+		if (preg_match('/^\s*[+-]?\d+\s*$/', $value) === 1
+			&& $float >= (float) PHP_INT_MIN
+			&& $float < (float) PHP_INT_MAX
+		) {
+			return (int) $value;
 		}
 
-		return (float) $trimmed;
-	}//end of()
+		return $float;
+	}
 
 	/**
-	 * The sum of two numbers: an int when both are ints, as `+` gives, a float otherwise.
+	 * The sum of two numbers: an int when both are ints, otherwise a float.
 	 *
 	 * @param int|float $left  The first number.
 	 * @param int|float $right The second number.
 	 *
 	 * @return int|float
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	public static function add(int|float $left, int|float $right): int|float {
 		if (is_int($left) === true && is_int($right) === true) {
@@ -62,15 +68,17 @@ final class NumericValue {
 		}
 
 		return ((float) $left + (float) $right);
-	}//end add()
+	}
 
 	/**
-	 * The difference of two numbers: an int when both are ints, as `-` gives, a float otherwise.
+	 * The difference of two numbers: an int when both are ints, otherwise a float.
 	 *
-	 * @param int|float $left  The number subtracted from.
-	 * @param int|float $right The number subtracted.
+	 * @param int|float $left  The number to subtract from.
+	 * @param int|float $right The number to subtract.
 	 *
 	 * @return int|float
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	public static function subtract(int|float $left, int|float $right): int|float {
 		if (is_int($left) === true && is_int($right) === true) {
@@ -78,15 +86,17 @@ final class NumericValue {
 		}
 
 		return ((float) $left - (float) $right);
-	}//end subtract()
+	}
 
 	/**
-	 * The product of two numbers: an int when both are ints, as `*` gives, a float otherwise.
+	 * The product of two numbers: an int when both are ints, otherwise a float.
 	 *
-	 * @param int|float $left  The first factor.
-	 * @param int|float $right The second factor.
+	 * @param int|float $left  The first number.
+	 * @param int|float $right The second number.
 	 *
 	 * @return int|float
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	public static function multiply(int|float $left, int|float $right): int|float {
 		if (is_int($left) === true && is_int($right) === true) {
@@ -94,26 +104,5 @@ final class NumericValue {
 		}
 
 		return ((float) $left * (float) $right);
-	}//end multiply()
-
-	/**
-	 * Whether a signed string of digits lies within the int range.
-	 *
-	 * @param string $digits The digits, optionally led by a sign.
-	 *
-	 * @return bool
-	 */
-	private static function fitsInt(string $digits): bool {
-		$limit = (string) PHP_INT_MAX;
-		if (str_starts_with($digits, '-') === true) {
-			$limit = substr((string) PHP_INT_MIN, 1);
-		}
-
-		$body = ltrim(ltrim($digits, '+-'), '0');
-		if (strlen($body) !== strlen($limit)) {
-			return strlen($body) < strlen($limit);
-		}
-
-		return strcmp($body, $limit) <= 0;
-	}//end fitsInt()
-}//end class
+	}
+}

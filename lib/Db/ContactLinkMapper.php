@@ -41,7 +41,9 @@ use OCP\IDBConnection;
  */
 class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
-	/** @use FindLinksByObjectUuidTrait<ContactLink> */
+	/**
+	 * @use FindLinksByObjectUuidTrait<ContactLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	use CountLinksByObjectUuidTrait;
@@ -249,7 +251,7 @@ class ContactLinkMapper extends QBMapper implements ContactLinkMapperInterface {
 	 *
 	 * @param string $objectUuid The object uuid.
 	 *
-	 * @return list<ContactLink> The links naming a party.
+	 * @return ContactLink[] The links naming a party.
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */

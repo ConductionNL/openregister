@@ -326,32 +326,18 @@ class RequestAlertEvaluator {
 		$rate     = (100 * $window['errors'] / $window['requests']);
 		$exceeded = ($rate > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->raiseErrorRate(rate: $rate, limit: ['threshold' => $threshold, 'minutes' => $minutes]);
+			$this->alerter->raise(
+				alert: new RequestAlert(
+					subject: self::SUBJECT_ERROR_RATE,
+					parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
+				),
+				logLine: '[Observability] error rate '.(string) round($rate, 1)
+					.'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%'
+			);
 		}
 
 		return $exceeded;
 	}//end judgeErrorRate()
-
-	/**
-	 * Raise the error-rate alert.
-	 *
-	 * @param float                                     $rate  The error rate in percent.
-	 * @param array{threshold: int|float, minutes: int} $limit The alert threshold in percent and the window length.
-	 *
-	 * @return void
-	 */
-	private function raiseErrorRate(float $rate, array $limit): void {
-		$threshold = $limit['threshold'];
-		$minutes   = $limit['minutes'];
-		$this->alerter->raise(
-			alert: new RequestAlert(
-				subject: self::SUBJECT_ERROR_RATE,
-				parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
-			),
-			logLine: '[Observability] error rate '.(string) round($rate, 1).'% over the last '.$minutes
-				.' minutes is over the alert threshold of '.(string) $threshold.'%'
-		);
-	}//end raiseErrorRate()
 
 	/**
 	 * Judge the p95 response time of a window, alerting when it starts exceeding.
@@ -376,7 +362,7 @@ class RequestAlertEvaluator {
 					subject: self::SUBJECT_RESPONSE_TIME,
 					parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
 				),
-				logLine: '[Observability] p95 response time '.(string) round($p95).' ms over the last '.$minutes
+				logLine: '[Observability] p95 response time '.(int) round($p95).' ms over the last '.$minutes
 					.' minutes is over the alert threshold of '.$threshold.' ms'
 			);
 		}

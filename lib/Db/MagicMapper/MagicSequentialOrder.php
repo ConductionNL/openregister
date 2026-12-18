@@ -231,7 +231,7 @@ final class MagicSequentialOrder {
 		}
 
 		if ($entity->getRelevance() !== null) {
-			return ((float) $entity->getRelevance() / 100.0);
+			return ((float)$entity->getRelevance() / 100.0);
 		}
 
 		return 0;

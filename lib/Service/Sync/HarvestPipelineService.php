@@ -438,8 +438,8 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		$target = new SourceMapping(source: $harvest->source, mapping: $this->resolveMapping(source: $harvest->source));
 
 		foreach ($records as $record) {
-			$outcome = $this->outcomeOf(target: $target, record: $record);
-			$summary[$outcome] = ((int) $summary[$outcome]) + 1;
+			$outcome           = $this->outcomeOf(target: $target, record: $record);
+			$summary[$outcome] = ((int) $summary[$outcome] + 1);
 		}
 
 		$summary['status'] = $this->deriveStatus(summary: $summary);

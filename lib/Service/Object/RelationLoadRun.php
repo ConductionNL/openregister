@@ -62,7 +62,7 @@ final class RelationLoadRun {
 			'totalRequested' => $this->requested,
 			'totalLoaded' => $loaded,
 			'totalTime' => (string) round($totalTime, 2) . 'ms',
-			'avgPerBatch' => (string) round($totalTime / (float) $this->batches, 2) . 'ms',
+			'avgPerBatch' => (string) round((float)$totalTime / (float)$this->batches, 2) . 'ms',
 		];
 	}//end doneContext()
 }//end class

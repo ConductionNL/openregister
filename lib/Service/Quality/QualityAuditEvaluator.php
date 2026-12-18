@@ -315,7 +315,7 @@ class QualityAuditEvaluator {
 	 */
 	private function scoreOf(array $tally): float {
 		if ($tally['evaluated'] > 0) {
-			return round($tally['total'] / (float) $tally['evaluated'], 4);
+			return round((float)$tally['total'] / (float)$tally['evaluated'], 4);
 		}
 
 		return 1.0;

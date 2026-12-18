@@ -192,7 +192,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	private static function summary(QualityStatisticsRun $run): array {
 		$average = null;
 		if ($run->total > 0) {
-			$average = round(((float) $run->sum / (float) $run->total), 4);
+			$average = round(((float)$run->sum / (float)$run->total), 4);
 		}
 
 		return [
@@ -564,12 +564,12 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 */
 	private function emptyHistogram(): array {
 		$histogram = [];
-		$width = (1.0 / (float) self::HISTOGRAM_BUCKETS);
+		$width = (1.0 / (float)self::HISTOGRAM_BUCKETS);
 
 		for ($i = 0; $i < self::HISTOGRAM_BUCKETS; $i++) {
 			$histogram[$i] = [
-				'min' => round(((float) $i * $width), 4),
-				'max' => round(((float) ($i + 1) * $width), 4),
+				'min' => round(((float)$i * $width), 4),
+				'max' => round(((float)($i + 1) * $width), 4),
 				'count' => 0,
 			];
 		}
@@ -589,7 +589,7 @@ class QualityStatisticsService implements QualityStatisticsServiceInterface {
 	 */
 	private function histogramIndex(float $score): int {
 		$clamped = max(0.0, min(1.0, $score));
-		$index = (int)floor($clamped * (float) self::HISTOGRAM_BUCKETS);
+		$index = (int)floor((float)$clamped * (float)self::HISTOGRAM_BUCKETS);
 
 		if ($index >= self::HISTOGRAM_BUCKETS) {
 			$index = (self::HISTOGRAM_BUCKETS - 1);

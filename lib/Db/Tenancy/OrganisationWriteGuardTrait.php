@@ -68,9 +68,10 @@ trait OrganisationWriteGuardTrait {
 			return;
 		}
 
+		$appConfig = $this->tenancyAppConfig();
 		// @phpstan-ignore-next-line Entity::getOrganisation() is dispatched via __call.
-		if ($entity->getOrganisation() === null && isset($this->appConfig) === true) {
-			$this->setDefaultOrganisation(entity: $entity, appConfig: $this->appConfig);
+		if ($entity->getOrganisation() === null && $appConfig !== null) {
+			$this->setDefaultOrganisation(entity: $entity, appConfig: $appConfig);
 		}
 	}//end setOrganisationOnCreate()
 

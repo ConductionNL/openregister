@@ -183,32 +183,15 @@ class ExpiredObjectSweeper {
 		$sweep = new ExpiredTableSweep(register: $table['register'], schema: $table['schema'], declaration: $declaration, dryRun: $dryRun);
 		$total = $this->store->countExpired(register: $sweep->register, schema: $sweep->schema, now: $now);
 		$batch = $this->store->expired(register: $sweep->register, schema: $sweep->schema, now: $now, limit: $this->batchSize());
-		foreach ($this->tally(sweep: $sweep, batch: $batch) as $outcome => $count) {
-			$report[$outcome] = ((int) $report[$outcome]) + $count;
+		foreach ($batch as $object) {
+			$outcome          = $this->handle(sweep: $sweep, object: $object);
+			$report[$outcome] = ((int) $report[$outcome] + 1);
 		}
 
 		$report['left'] = max(0, $total - count($batch));
 
 		return $report;
 	}//end sweepTable()
-
-	/**
-	 * Handle every object of a batch and count each outcome.
-	 *
-	 * @param ExpiredTableSweep $sweep The table's sweep.
-	 * @param iterable<mixed>   $batch The expired objects.
-	 *
-	 * @return array<string, int> The number of objects per outcome.
-	 */
-	private function tally(ExpiredTableSweep $sweep, iterable $batch): array {
-		$counts = [];
-		foreach ($batch as $object) {
-			$handled = $this->handle(sweep: $sweep, object: $object);
-			$counts[$handled] = ($counts[$handled] ?? 0) + 1;
-		}
-
-		return $counts;
-	}//end tally()
 
 	/**
 	 * A report for one table with every count at zero.

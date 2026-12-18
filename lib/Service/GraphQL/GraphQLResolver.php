@@ -113,7 +113,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 */
 	#[\Override]
 	public function resolveSingle(Schema $schema, array $args): ?array {
-		$id = $args['id'];
+		$id = (string) $args['id'];
 
 		// Check schema-level RBAC.
 		$this->checkSchemaPermission(schema: $schema, action: 'read');
@@ -273,7 +273,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	public function resolveUpdate(Schema $schema, array $args): array {
 		$this->checkSchemaPermission(schema: $schema, action: 'update');
 
-		$id = $args['id'];
+		$id = (string) $args['id'];
 		$input = $args['input'];
 		$register = $this->findRegisterForSchema(schema: $schema);
 

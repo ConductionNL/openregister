@@ -69,11 +69,12 @@ trait OrganisationFilterTrait {
 	 * @return mixed The decoded config, or null.
 	 */
 	private function multitenancyConfig(): mixed {
-		if (isset($this->appConfig) === false) {
+		$appConfig = $this->tenancyAppConfig();
+		if ($appConfig === null) {
 			return null;
 		}
 
-		$multitenancyConfig = $this->appConfig->getValueString('openregister', 'multitenancy', '');
+		$multitenancyConfig = $appConfig->getValueString('openregister', 'multitenancy', '');
 		if (empty($multitenancyConfig) === true) {
 			return null;
 		}

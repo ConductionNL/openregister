@@ -139,13 +139,7 @@ class VocabularyCsvReader {
 	 * @return array<int,string|null>|false The row, or false at end of file.
 	 */
 	private function readRow($handle): array|false {
-		$row = fgetcsv(stream: $handle, length: null, separator: ',', enclosure: '"', escape: '');
-
-		if (is_array($row) === false) {
-			return false;
-		}
-
-		return $row;
+		return (fgetcsv(stream: $handle, length: null, separator: ',', enclosure: '"', escape: '') ?? false);
 	}//end readRow()
 
 	/**

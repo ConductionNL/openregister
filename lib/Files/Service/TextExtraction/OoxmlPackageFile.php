@@ -98,9 +98,9 @@ final class OoxmlPackageFile {
 	public function close(): void {
 		$this->zip?->close();
 
-		if (is_resource($this->tempFile) === true) {
-			$handle         = $this->tempFile;
-			$this->tempFile = null;
+		$handle = $this->tempFile;
+		$this->tempFile = null;
+		if (is_resource($handle) === true) {
 			fclose($handle);
 		}
 	}//end close()

@@ -155,7 +155,10 @@ class DsarCaseController extends Controller {
 	 * @param IRequest $request The request.
 	 * @param DsarCaseControllerServices $services The dsar case controller services.
 	 */
-	public function __construct(IRequest $request, DsarCaseControllerServices $services) {
+	public function __construct(
+		IRequest $request,
+		DsarCaseControllerServices $services,
+	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->objectService = $services->cases->objectService;
 		$this->accessor = $services->cases->accessor;
@@ -168,6 +171,7 @@ class DsarCaseController extends Controller {
 		$this->redactionService = $services->disclosure->redactionService;
 		$this->bundleService = $services->disclosure->bundleService;
 		$this->packResolver = $services->disclosure->packResolver;
+
 	}//end __construct()
 
 	/**

@@ -26,7 +26,6 @@ use Opis\JsonSchema\Parsers\Drafts\Draft06;
 use Opis\JsonSchema\Parsers\Drafts\Draft07;
 use Opis\JsonSchema\Parsers\Drafts\Draft201909;
 use Opis\JsonSchema\Parsers\Drafts\Draft202012;
-use Opis\JsonSchema\Parsers\KeywordParser;
 use Opis\JsonSchema\Parsers\SchemaParser;
 use Opis\JsonSchema\Parsers\Vocabulary;
 
@@ -50,7 +49,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				/**
 				 * The draft's keyword parsers with the exact multipleOf parser.
 				 *
-				 * @return array<int, KeywordParser> The keyword parsers.
+				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
 				 */
 				#[\Override]
 				protected function getKeywordParsers(): array {
@@ -61,7 +60,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				/**
 				 * The draft's keyword parsers with the exact multipleOf parser.
 				 *
-				 * @return array<int, KeywordParser> The keyword parsers.
+				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
 				 */
 				#[\Override]
 				protected function getKeywordParsers(): array {
@@ -72,7 +71,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				/**
 				 * The draft's keyword parsers with the exact multipleOf parser.
 				 *
-				 * @return array<int, KeywordParser> The keyword parsers.
+				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
 				 */
 				#[\Override]
 				protected function getKeywordParsers(): array {
@@ -83,7 +82,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				/**
 				 * The draft's keyword parsers with the exact multipleOf parser.
 				 *
-				 * @return array<int, KeywordParser> The keyword parsers.
+				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
 				 */
 				#[\Override]
 				protected function getKeywordParsers(): array {

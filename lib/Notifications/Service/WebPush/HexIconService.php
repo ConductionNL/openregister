@@ -282,7 +282,7 @@ class HexIconService {
 		// (width:height) ratio. Rendering it into a square canvas would
 		// stretch it ~15% horizontally and distort the shape, so fit it
 		// to the canvas height and centre it horizontally instead.
-		$hexWidth = (int)round((float) $size * (100.0 / 115.0));
+		$hexWidth = (int)round((float)$size * (100.0 / 115.0));
 		$hex->readImageBlob($this->hexSvg(width: $hexWidth, height: $size));
 		$hex->setImageFormat('png');
 		$hexX = (int)(($size - $hexWidth) / 2);
@@ -344,7 +344,7 @@ class HexIconService {
 		$glyph->setBackgroundColor(new ImagickPixel('transparent'));
 		$glyph->readImage($svgPath);
 		$glyph->setImageFormat('png');
-		$glyphSize = (int)((float) self::ICON_SIZE * 0.6);
+		$glyphSize = (int)((float)self::ICON_SIZE * 0.6);
 		$glyph->resizeImage($glyphSize, $glyphSize, \Imagick::FILTER_LANCZOS, 1, true);
 
 		return $glyph;

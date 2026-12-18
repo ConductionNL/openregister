@@ -149,7 +149,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @param array<string, mixed> $row The row.
 	 *
-	 * @return Consumer The consumer.
+	 * @return \OCA\OpenRegister\Db\Consumer The consumer.
 	 */
 	#[\Override]
 	protected function mapRowToEntity(array $row): Entity {

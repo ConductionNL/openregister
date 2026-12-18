@@ -180,7 +180,10 @@ class AccessLinkController extends Controller {
 	 * @param IRequest $request Current request.
 	 * @param AccessLinkControllerServices $services The access link controller services.
 	 */
-	public function __construct(IRequest $request, AccessLinkControllerServices $services) {
+	public function __construct(
+		IRequest $request,
+		AccessLinkControllerServices $services,
+	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->links = $services->domain->links;
 		$this->reader = $services->domain->reader;
@@ -188,9 +191,9 @@ class AccessLinkController extends Controller {
 		$this->acts = $services->domain->acts;
 		$this->subjectLinks = $services->domain->subjectLinks;
 		$this->journeys = $services->domain->journeys;
-		$this->urls = $services->urls;
 		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
+		$this->urls = $services->urls;
 		$this->rejections = self::rejectionCounter(platform: $services->platform);
 	}//end __construct()
 

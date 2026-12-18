@@ -70,7 +70,7 @@ final class SearchTrailActivityInsights {
 			'low_period' => $activity[array_search(min($counts), $counts)]['period'] ?? null,
 			'low_count' => min($counts),
 			'trend' => $this->trend(counts: $counts),
-			'average_searches_per_period' => round((float) array_sum($counts) / (float) count($counts), 2),
+			'average_searches_per_period' => round((float)array_sum($counts) / (float)count($counts), 2),
 			'total_periods' => count($activity),
 		];
 	}//end insights()
@@ -106,9 +106,9 @@ final class SearchTrailActivityInsights {
 	 *
 	 * @param array $counts At least two count values in period order
 	 *
-	 * @return float
+	 * @return int|float
 	 */
-	private function slope(array $counts): float {
+	private function slope(array $counts): int|float {
 		$n = count($counts);
 		$sumX = array_sum(range(0, $n - 1));
 		$sumY = array_sum($counts);

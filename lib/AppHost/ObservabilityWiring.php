@@ -158,7 +158,7 @@ final class ObservabilityWiring {
 		$context->registerService(ProviderMetricSource::class, self::providerMetricSource(...));
 		$context->registerService(
 			PrometheusRenderer::class,
-			static function () {
+			static function (): PrometheusRenderer {
 				return new PrometheusRenderer();
 			}
 		);

@@ -68,7 +68,6 @@ use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Support\NullFilter;
-use OCA\OpenRegister\Support\NumericValue;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -77,6 +76,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Runs a named aggregation against a schema.

@@ -286,13 +286,7 @@ final class OdtFont {
 		}
 
 		$header = unpack('Nflavor/Nlength/nnumTables/nreserved/NtotalSfntSize', $bytes, 4);
-		if ($header === false) {
-			return null;
-		}
-
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
-		/** @var array<string, int> $header */
-		if (self::woffHeaderFits(header: $header, size: strlen($bytes)) === false) {
+		if ($header === false || self::woffHeaderFits(header: $header, size: strlen($bytes)) === false) {
 			return null;
 		}
 

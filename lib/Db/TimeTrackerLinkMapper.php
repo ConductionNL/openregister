@@ -34,7 +34,9 @@ use OCP\IDBConnection;
  */
 class TimeTrackerLinkMapper extends QBMapper implements TimeTrackerLinkMapperInterface {
 	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
-	/** @use FindLinksByObjectUuidTrait<TimeTrackerLink> */
+	/**
+	 * @use FindLinksByObjectUuidTrait<TimeTrackerLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

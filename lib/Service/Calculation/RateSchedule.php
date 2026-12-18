@@ -170,8 +170,8 @@ final class RateSchedule {
 			}
 
 			$ceiling = $this->ceilingOf(band: $band, quantity: $quantity);
-			$width  = NumericValue::subtract(left: $ceiling, right: $floor);
-			$total  = NumericValue::add(left: $total, right: NumericValue::multiply(left: $width, right: $band['rate']));
+			$amount = NumericValue::multiply(left: NumericValue::subtract(left: $ceiling, right: $floor), right: $band['rate']);
+			$total  = NumericValue::add(left: $total, right: $amount);
 			$floor  = $ceiling;
 		}
 

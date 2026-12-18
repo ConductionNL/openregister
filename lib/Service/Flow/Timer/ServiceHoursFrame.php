@@ -61,7 +61,7 @@ final class ServiceHoursFrame {
 	 */
 	public function due(DateTimeInterface $from, float $hours): DateTimeImmutable {
 		$moment = $this->inZone(moment: $from);
-		$remaining = (int)round($hours * 60.0);
+		$remaining = (int)round((float)$hours * 60.0);
 		if ($remaining <= 0) {
 			return $moment;
 		}

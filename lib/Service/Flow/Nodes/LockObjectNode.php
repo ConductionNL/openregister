@@ -644,8 +644,8 @@ class LockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	 * @return DateTime The next wake time.
 	 */
 	private function nextAttemptAt(int $attempts, DateTime $deadline): DateTime {
-		$backoff = ((float) self::MIN_RETRY_SECONDS * (2.0 ** min($attempts - 1, 8)));
-		$backoff = min($backoff, (float) self::MAX_RETRY_SECONDS);
+		$backoff = (int) round((float) self::MIN_RETRY_SECONDS * (float) (2 ** min($attempts - 1, 8)));
+		$backoff = min($backoff, self::MAX_RETRY_SECONDS);
 
 		$attemptAt = (new DateTime())->modify('+' . (string) $backoff . ' seconds');
 		if ($attemptAt > $deadline) {

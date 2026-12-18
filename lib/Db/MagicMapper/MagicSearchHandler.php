@@ -359,7 +359,7 @@ class MagicSearchHandler {
 	 * Tracks filter properties that don't exist in the schema during search.
 	 * Reset at the start of each searchObjects call.
 	 *
-	 * @var array<string>
+	 * @var array<int|string>
 	 */
 	private array $ignoredFilters = [];
 
@@ -390,7 +390,7 @@ class MagicSearchHandler {
 	 * sanitizeColumnName for every property on every row; memoising it makes
 	 * it once-per-schema instead of once-per-row.
 	 *
-	 * @var array<int, array{types: array<string, string>, columns: array<string, string>, formats?: array<string, string>}>
+	 * @var array<int, array{types: array<string, string>, formats: array<string, string>, columns: array<string, string>}>
 	 */
 	private array $schemaColumnMapCache = [];
 
@@ -5003,7 +5003,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function ignoreUndeclaredFieldFilter(IQueryBuilder $qb, int|string $field): void {
-		$this->ignoredFilters[] = (string) $field;
+		$this->ignoredFilters[] = $field;
 		$qb->andWhere('1 = 0');
 	}//end ignoreUndeclaredFieldFilter()
 

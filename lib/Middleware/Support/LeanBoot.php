@@ -176,13 +176,15 @@ final class LeanBoot {
 	 * PHP settings, the auth-header copy, the libxml guard and UTC, as `OC::init()` sets them first.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	private static function preparePhp(): void {
 		\OC::setRequiredIniValues();
 		self::inOc(
 			closure: static function (): void {
-				$oc = \OC::class;
-				$oc::handleAuthHeaders();
+				static::handleAuthHeaders();
 			}
 		);
 		libxml_set_external_entity_loader(
@@ -217,7 +219,7 @@ final class LeanBoot {
 	private static function startServer(): void {
 		$config = self::inOc(
 			closure: static function (): \OC\Config {
-				return \OC::$config;
+				return static::$config;
 			}
 		);
 		\OC\AppFramework\Utility\SimpleContainer::$useLazyObjects = (bool)$config->getValue(key: 'enable_lazy_objects', default: true);
@@ -247,14 +249,16 @@ final class LeanBoot {
 	 * @return void
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	public static function registerMinimal(array $planApps=[]): void {
 		self::register(apps: [...self::minimalApps(), ...$planApps]);
 		self::setUpUserBackends();
 		self::inOc(
 			closure: static function (): void {
-				$oc = \OC::class;
-				$oc::addSecurityHeaders();
+				static::addSecurityHeaders();
 			}
 		);
 		self::container()->get(\OCP\App\IAppManager::class)->loadApps(types: ['authentication']);
@@ -268,18 +272,17 @@ final class LeanBoot {
 	 * @return void
 	 *
 	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	public static function registerForWrite(): void {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
-		/** @var list<string> $enabled */
-		$enabled = $appManager->getEnabledApps();
-		self::register(apps: ['core', ...$enabled]);
+		self::register(apps: ['core', ...(array) $appManager->getEnabledApps()]);
 		self::completeHooks();
 		self::inOc(
 			closure: static function (): void {
-				$oc = \OC::class;
-				$oc::addSecurityHeaders();
+				static::addSecurityHeaders();
 			}
 		);
 		$appManager->loadApps(types: ['authentication']);
@@ -347,10 +350,7 @@ final class LeanBoot {
 	 */
 	public static function completeAndHandle(): void {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
-		/** @var list<string> $enabled */
-		$enabled = $appManager->getEnabledApps();
-		self::register(apps: ['core', ...$enabled]);
+		self::register(apps: ['core', ...(array) $appManager->getEnabledApps()]);
 		$appManager->loadApps(types: ['session']);
 		if (self::completeSessionAndChecks() === false) {
 			return;
@@ -365,34 +365,26 @@ final class LeanBoot {
 	 * The session, config and installation checks, same-site cookies, security headers and server checks.
 	 *
 	 * @return bool False when the server checks answered with their error page.
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	private static function completeSessionAndChecks(): bool {
 		$container    = self::container();
 		$systemConfig = $container->get(SystemConfig::class);
+		$config       = $container->get(\OCP\IConfig::class);
 		\OC::initSession();
 		\OC::checkConfig();
 		\OC::checkInstalled(systemConfig: $systemConfig);
-		self::protectCookiesAndHeaders(config: $container->get(\OCP\IConfig::class));
+		self::inOc(
+			closure: static function () use ($config): void {
+				static::performSameSiteCookieProtection(config: $config);
+				static::addSecurityHeaders();
+			}
+		);
 
 		return self::serverBroken(container: $container, systemConfig: $systemConfig) === false;
 	}//end completeSessionAndChecks()
-
-	/**
-	 * Same-site cookie protection and the security headers.
-	 *
-	 * @param \OCP\IConfig $config The server config
-	 *
-	 * @return void
-	 */
-	private static function protectCookiesAndHeaders(\OCP\IConfig $config): void {
-		self::inOc(
-			closure: static function () use ($config): void {
-				$oc = \OC::class;
-				$oc::performSameSiteCookieProtection(config: $config);
-				$oc::addSecurityHeaders();
-			}
-		);
-	}//end protectCookiesAndHeaders()
 
 	/**
 	 * The user backends and every hook `OC::init()` registers.
@@ -428,16 +420,18 @@ final class LeanBoot {
 	 * The hooks `OC::init()` registers through its private methods, as a closure to run in `OC`'s scope.
 	 *
 	 * @return Closure The closure.
+	 *
+	 * @psalm-suppress UndefinedMethod The closure runs bound to the OC class (see inOc()), so static:: is OC and
+	 *                                  its private methods exist there, not on this class.
 	 */
 	private static function privateHooks(): Closure {
 		return static function (): void {
-			$oc = \OC::class;
-			$oc::registerEncryptionWrapperAndHooks();
-			$oc::registerAccountHooks();
-			$oc::registerResourceCollectionHooks();
-			$oc::registerFileReferenceEventListener();
-			$oc::registerRenderReferenceEventListener();
-			$oc::registerAppRestrictionsHooks();
+			static::registerEncryptionWrapperAndHooks();
+			static::registerAccountHooks();
+			static::registerResourceCollectionHooks();
+			static::registerFileReferenceEventListener();
+			static::registerRenderReferenceEventListener();
+			static::registerAppRestrictionsHooks();
 		};
 	}//end privateHooks()
 

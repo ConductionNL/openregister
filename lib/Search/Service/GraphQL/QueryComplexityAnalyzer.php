@@ -30,6 +30,7 @@ use GraphQL\Language\AST\SelectionSetNode;
 use GraphQL\Language\AST\ValueNode;
 use GraphQL\Language\AST\VariableNode;
 use OCP\IAppConfig;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Analyzes GraphQL query complexity and enforces limits.
@@ -186,16 +187,16 @@ class QueryComplexityAnalyzer {
 	 */
 	private function analyzeSelectionSet(SelectionSetNode $selectionSet, SelectionContext $context): array {
 		$maxDepth = $context->depth;
-		$costs = [];
+		$totalCost = 0;
 		foreach ($selectionSet->selections as $selection) {
 			$result = $this->analyzeSelection(selection: $selection, context: $context);
 			$maxDepth = max($maxDepth, $result['depth']);
 			foreach ($result['costs'] as $cost) {
-				$costs[] = $cost;
+				$totalCost = NumericValue::add(left: $totalCost, right: $cost);
 			}
 		}
 
-		return ['depth' => $maxDepth, 'cost' => array_sum($costs)];
+		return ['depth' => $maxDepth, 'cost' => $totalCost];
 	}//end analyzeSelectionSet()
 
 	/**

@@ -30,8 +30,8 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
-use OCA\OpenRegister\Support\NumericValue;
 use Throwable;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Expression AST evaluator.
@@ -866,13 +866,11 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 		$args = $operands['args'];
 		$argCount = count($args);
 		for ($i = 1; $i < $argCount; $i++) {
-			$acc = NumericValue::subtract(
-				left: $acc,
-				right: $this->numberOf(
-					value: $this->evaluateNode(object: $object, expression: $args[$i]),
-					message: '- operand not numeric.'
-				)
+			$operand = $this->numberOf(
+				value: $this->evaluateNode(object: $object, expression: $args[$i]),
+				message: '- operand not numeric.'
 			);
+			$acc     = NumericValue::subtract(left: $acc, right: $operand);
 		}
 
 		return $acc;

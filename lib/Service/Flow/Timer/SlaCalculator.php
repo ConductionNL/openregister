@@ -457,7 +457,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 			$available = ((float) abs($next->getTimestamp() - $cursor->getTimestamp()) / (float) self::DAY);
 			if ($addition->examine(day: self::earlier(cursor: $cursor, next: $next), collector: $collector) === true) {
 				if ($remaining <= ($available + self::EPSILON)) {
-					return $this->shift(moment: $cursor, modifier: sprintf('%+d seconds', $addition->sign() * (int)round((float) $remaining * (float) self::DAY)));
+					return $this->shift(moment: $cursor, modifier: sprintf('%+d seconds', $addition->sign() * (int)round($remaining * (float) self::DAY)));
 				}
 
 				$remaining -= $available;
@@ -529,7 +529,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 */
 	private static function calendarDaysBetween(DateTimeInterface $from, DateTimeInterface $to): float {
 		$diff = $from->diff($to);
-		$days = ((float) (int)$diff->days + ((float) ($diff->h * 3600 + $diff->i * 60 + $diff->s) / (float) self::DAY));
+		$days = ((float) $diff->days + ((float) ($diff->h * 3600 + $diff->i * 60 + $diff->s) / (float) self::DAY));
 		if ($diff->invert === 1) {
 			return -$days;
 		}

@@ -226,7 +226,12 @@ final class PermissionMatrixExporter {
 		}
 
 		$roles = $this->roleDefinitionsOf(register: $register);
-		$set   = $this->resolver->holders(blocks: [$level => $block], roleDefinitions: $roles);
+		$set = $this->resolver->holders(blocks: [$level => $block], roleDefinitions: $roles);
+
+		$grants = [];
+		foreach ($set['holders'] as $holder) {
+			$grants = [...$grants, ...(array) $holder['rules']];
+		}
 
 		// A deny is not overridden by a broader grant, so the register's denies
 		// reach a schema that writes its own block, and both are read.
@@ -235,27 +240,8 @@ final class PermissionMatrixExporter {
 			roleDefinitions: $roles
 		);
 
-		return ['grants' => self::grantsOf(holders: $set['holders']), 'denied' => $denies['denied']];
+		return ['grants' => $grants, 'denied' => $denies['denied']];
 	}//end decidingRules()
-
-	/**
-	 * Every rule the holders carry, in holder order.
-	 *
-	 * @param array<int|string, mixed> $holders The holders of the deciding block.
-	 *
-	 * @return array<int, array<string, mixed>> The rules.
-	 */
-	private static function grantsOf(array $holders): array {
-		$grants = [];
-		foreach ($holders as $holder) {
-			$rules = ($holder['rules'] ?? []);
-			if (is_array($rules) === true) {
-				$grants = [...$grants, ...$rules];
-			}
-		}
-
-		return $grants;
-	}//end grantsOf()
 
 	/**
 	 * Which block decides: the schema's own, else the register's, else none.

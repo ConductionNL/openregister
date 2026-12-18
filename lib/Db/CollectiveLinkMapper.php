@@ -34,7 +34,9 @@ class CollectiveLinkMapper extends QBMapper implements CollectiveLinkMapperInter
 
 	use ObjectKeyLinkTrait;
 	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
-	/** @use FindLinksByObjectUuidTrait<CollectiveLink> */
+	/**
+	 * @use FindLinksByObjectUuidTrait<CollectiveLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

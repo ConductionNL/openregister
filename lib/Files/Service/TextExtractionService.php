@@ -2639,7 +2639,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		$chunk = substr($text, 0, $chunkSize);
 		$lastSpace = strrpos($chunk, ' ');
-		if ($lastSpace !== false && $lastSpace > (float) $chunkSize * 0.8) {
+		if ($lastSpace !== false && (float)$lastSpace > (float)$chunkSize * 0.8) {
 			return substr($chunk, 0, $lastSpace);
 		}
 

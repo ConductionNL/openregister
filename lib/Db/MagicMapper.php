@@ -4605,7 +4605,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @throws Exception If unable to get table columns
 	 *
-	 * @return array<string, mixed> Array of existing column definitions
+	 * @return (bool|mixed)[][] Array of existing column definitions
 	 */
 	#[\Override]
 	public function getExistingTableColumns(string $tableName): array {
@@ -7204,7 +7204,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param array $uuids          The uuids to search for.
 	 * @param bool  $includeDeleted Whether to include soft-deleted objects.
 	 *
-	 * @return array<int, ObjectEntity> The found objects (may be fewer than requested).
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The found objects (may be fewer than requested).
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
@@ -10088,7 +10088,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				'uuid' => $uuid,
 				'tableCount' => count($tables),
 				'resultCount' => count($results),
-				'executionTime' => (string) (round((microtime(true) - $startTime) * 1000.0, 2)) . 'ms',
+				'executionTime' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			]
 		);
 
@@ -10165,7 +10165,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param Schema          $schema The schema whose magic table to search.
 	 * @param LinkedEntityRef $link   The column holding the link and the linked entity id.
 	 *
-	 * @return array<int, ObjectEntity> The linked objects.
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The linked objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	#[\Override]
@@ -10251,7 +10251,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param RegisterSchemaRef   $ref    The register and schema ids of the table.
 	 * @param RelationBatchLookup $lookup The uuids and the relation fields to match in.
 	 *
-	 * @return array<int, ObjectEntity> The matching objects.
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The matching objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	#[\Override]
@@ -10492,7 +10492,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * Discovers magic tables from information_schema and extracts register/schema IDs
 	 * from table names (oc_openregister_table_{registerId}_{schemaId}).
 	 *
-	 * @return array<int, array{registerId: int, schemaId: int}> Array of register/schema ID pairs
+	 * @return array<array{registerId: int, schemaId: int}> Array of register/schema ID pairs
 	 */
 	#[\Override]
 	public function getAllRegisterSchemaPairs(): array {
@@ -11837,7 +11837,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param int       $schemaId The schema id.
 	 * @param ListQuery $listing  The limit (unbounded for all rows), offset and filters per table.
 	 *
-	 * @return array<int, ObjectEntity> The objects.
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity> The objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	#[\Override]
@@ -13471,7 +13471,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param bool               $_rbac         Whether to apply RBAC checks.
 	 * @param bool               $_multitenancy Whether to apply multitenancy filtering.
 	 *
-	 * @return array<int, ObjectEntity>|int The objects.
+	 * @return array<int, \OCA\OpenRegister\Db\ObjectEntity>|int The objects.
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	#[\Override]

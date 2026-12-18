@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use Closure;
-use RuntimeException;
 use ddn\sapp\PDFDoc;
 use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueObject;
@@ -356,14 +355,12 @@ final class PdfImageDecoder {
 	 * @param array{0: int, 1: int, 2: int} $size    Width, height and components (1 or 3).
 	 *
 	 * @return GdImage The raster.
-	 *
-	 * @throws RuntimeException When the stream or image cannot be created.
 	 */
 	private static function pixelRaster(string $samples, array $size): GdImage {
 		[$width, $height, $components] = $size;
 		$raster = imagecreatetruecolor($width, $height);
 		if ($raster === false) {
-			throw new RuntimeException('Could not create the image raster');
+			throw new \RuntimeException('Could not allocate the raster.');
 		}
 
 		$offset = 0;

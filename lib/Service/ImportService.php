@@ -124,7 +124,7 @@ class ImportService implements ObjectImporterInterface {
 	/**
 	 * Cache for schema properties during import operations
 	 *
-	 * @var array<int|string, array>
+	 * @var array<array-key, array>
 	 */
 	private array $schemaPropertiesCache = [];
 
@@ -1905,7 +1905,7 @@ class ImportService implements ObjectImporterInterface {
 		}
 
 		$totalProcessed = count($summary['created']) + count($summary['updated']) + $unchangedCount;
-		return (string) (round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1)) . '% operations avoided';
+		return (string) round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**

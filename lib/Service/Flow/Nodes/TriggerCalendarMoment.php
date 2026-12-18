@@ -155,12 +155,12 @@ final class TriggerCalendarMoment {
 			);
 		}
 
-		$hours = (($interval->h * 3600) + ($interval->i * 60) + $interval->s) / 3600;
+		$hours = (float) (($interval->h * 3600) + ($interval->i * 60) + $interval->s) / 3600.0;
 		if ($hours > 0) {
 			$moment = $this->calculator->add(
 				addition: new SlaAddition(
 					start: $moment,
-					value: ((float) $sign * (float) $hours),
+					value: ((float) $sign * $hours),
 					unit: SlaCalculatorInterface::UNIT_HOURS,
 					calendar: $calendar
 				)

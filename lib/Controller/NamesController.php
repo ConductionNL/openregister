@@ -280,7 +280,7 @@ class NamesController extends Controller {
 				'line' => __LINE__,
 				'requested_count' => count($requestedIds),
 				'found_count' => count($names),
-				'execution_time' => (string) (round((microtime(true) - $startTime) * 1000.0, 2)) . 'ms',
+				'execution_time' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			]
 		);
 
@@ -303,7 +303,7 @@ class NamesController extends Controller {
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'total_names' => count($names),
-				'execution_time' => (string) (round((microtime(true) - $startTime) * 1000.0, 2)) . 'ms',
+				'execution_time' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			]
 		);
 

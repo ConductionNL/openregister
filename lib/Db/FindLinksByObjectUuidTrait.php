@@ -28,7 +28,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * The using mapper provides `$this->db` and `getTableName()` (as QBMapper does).
  *
- * @template T of Entity
+ * @template TLink of Entity
  */
 trait FindLinksByObjectUuidTrait {
 
@@ -37,7 +37,7 @@ trait FindLinksByObjectUuidTrait {
 	 *
 	 * @param string $objectUuid The object UUID.
 	 *
-	 * @return list<T> The links.
+	 * @return array<array-key, TLink> The links.
 	 *
 	 * @spec exclude shared link-mapper plumbing, not a capability of its own
 	 */
@@ -48,10 +48,6 @@ trait FindLinksByObjectUuidTrait {
 			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)))
 			->orderBy('linked_at', 'DESC');
 
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
-		/** @var list<T> $links */
-		$links = $this->findEntities(query: $qb);
-
-		return $links;
+		return $this->findEntities(query: $qb);
 	}//end findByObjectUuid()
 }//end trait

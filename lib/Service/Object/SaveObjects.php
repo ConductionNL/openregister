@@ -704,7 +704,7 @@ class SaveObjects {
 			...self::chunkCounts(statistics: ($chunkResult['statistics'] ?? [])),
 			// Milliseconds; objects per second; the per-phase breakdown in milliseconds.
 			'processingTime' => round($chunkTime * 1000.0, 2),
-			'speed' => round((float) count($chunk) / max($chunkTime, 0.001), 2),
+			'speed' => round((float)count($chunk) / max((float)$chunkTime, 0.001), 2),
 			'phaseMs' => ($chunkResult['statistics']['phaseMs'] ?? []),
 		];
 	}//end saveBulkChunk()
@@ -776,7 +776,7 @@ class SaveObjects {
 		return [
 			'totalTime' => round($totalTime, 3),
 			'totalTimeMs' => round($totalTime * 1000.0, 2),
-			'objectsPerSecond' => round((float) $processedCount / max($totalTime, 0.001), 2),
+			'objectsPerSecond' => round((float)$processedCount / max((float)$totalTime, 0.001), 2),
 			'totalProcessed' => $processedCount,
 			'totalRequested' => $run->totalObjects,
 			'efficiency' => self::preparedShare(processedCount: $processedCount, totalObjects: $run->totalObjects),
@@ -816,7 +816,7 @@ class SaveObjects {
 
 		$totalProcessed = count($result['saved']) + count($result['updated']) + $unchangedCount;
 
-		return (string) (round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1)) . '% operations avoided';
+		return (string) round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**
@@ -833,7 +833,7 @@ class SaveObjects {
 	 */
 	private function initializeSaveResult(int $totalObjects): array {
 		$result = $this->emptyChunkResult();
-		$result['statistics'] = ['totalProcessed' => $totalObjects, ...$result['statistics'], 'processingTimeMs' => 0];
+		$result['statistics'] = ['totalProcessed' => $totalObjects, ...(array) $result['statistics'], 'processingTimeMs' => 0];
 
 		return $result;
 	}//end initializeSaveResult()
@@ -2440,7 +2440,7 @@ class SaveObjects {
 			[
 				'objectsProcessed' => count($preparedObjects),
 				'timeMs' => round($elapsed * 1000.0, 2),
-				'speed' => round((float) count($preparedObjects) / max($elapsed, 0.001), 2),
+				'speed' => round((float)count($preparedObjects) / max((float)$elapsed, 0.001), 2),
 			]
 		);
 	}//end logSingleSchemaPreparation()
@@ -3053,8 +3053,7 @@ class SaveObjects {
 	/**
 	 * A chunk's result before anything is processed.
 	 *
-	 * @return array{saved: list<mixed>, updated: list<mixed>, unchanged: list<mixed>, invalid: list<mixed>,
-	 *               errors: list<mixed>, statistics: array<string, int>}
+	 * @return array
 	 */
 	private function emptyChunkResult(): array {
 		$counters = ['saved' => 0, 'updated' => 0, 'unchanged' => 0, 'invalid' => 0, 'errors' => 0];

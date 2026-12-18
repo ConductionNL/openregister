@@ -1406,6 +1406,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @return array<int, Organisation> The organisations.
 	 *
+	 * @psalm-return array<int, Organisation>
+	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-organisation-credential-names-and-lets-the-admin-choose-its-organisation
 	 */
 	#[\Override]

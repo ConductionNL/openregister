@@ -199,44 +199,15 @@ final class AggregateReportPeriods {
 			return ['absolute' => null, 'percentage' => null];
 		}
 
-		$currentFigure  = NumericValue::of(value: $current);
-		$previousFigure = NumericValue::of(value: $previous);
-		$absolute       = self::difference(current: $currentFigure, previous: $previousFigure);
+		$earlier    = NumericValue::of(value: $previous);
+		$absolute   = NumericValue::subtract(left: NumericValue::of(value: $current), right: $earlier);
+		$percentage = null;
+		if ((float) $earlier !== 0.0) {
+			$percentage = round(((float) $absolute / (float) $earlier) * 100.0, 2);
+		}
 
-		return ['absolute' => $absolute, 'percentage' => self::percentageOf(absolute: $absolute, previous: $previousFigure)];
+		return ['absolute' => $absolute, 'percentage' => $percentage];
 	}//end change()
-
-	/**
-	 * The difference of two figures, an integer when both are.
-	 *
-	 * @param int|float $current  The later figure
-	 * @param int|float $previous The earlier figure
-	 *
-	 * @return int|float The difference
-	 */
-	private static function difference(int|float $current, int|float $previous): int|float {
-		if (is_int($current) === true && is_int($previous) === true) {
-			return ($current - $previous);
-		}
-
-		return ((float) $current - (float) $previous);
-	}//end difference()
-
-	/**
-	 * The change as a percentage of the earlier figure, null when that is zero.
-	 *
-	 * @param int|float $absolute The difference
-	 * @param int|float $previous The earlier figure
-	 *
-	 * @return float|null The percentage, rounded to two decimals
-	 */
-	private static function percentageOf(int|float $absolute, int|float $previous): ?float {
-		if ((float) $previous === 0.0) {
-			return null;
-		}
-
-		return round(((float) $absolute / (float) $previous) * 100.0, 2);
-	}//end percentageOf()
 
 	/**
 	 * A time series with each row's previous figure and its percentage

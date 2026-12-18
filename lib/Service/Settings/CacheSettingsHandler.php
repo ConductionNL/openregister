@@ -785,7 +785,7 @@ class CacheSettingsHandler {
 			'by_type' => [],
 			'memory_cache_size' => 0,
 			'cache_table' => 'openregister_schema_facet_cache',
-			'query_time' => (string) (round((microtime(true) - $startTime) * 1000.0, 2)) . 'ms',
+			'query_time' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			'timestamp' => time(),
 		];
 	}//end emptyFacetStatistics()

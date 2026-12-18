@@ -30,7 +30,9 @@ class FlowLinkMapper extends QBMapper implements FlowLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
 	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
-	/** @use FindLinksByObjectUuidTrait<FlowLink> */
+	/**
+	 * @use FindLinksByObjectUuidTrait<FlowLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

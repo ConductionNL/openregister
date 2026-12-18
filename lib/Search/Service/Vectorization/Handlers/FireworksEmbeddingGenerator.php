@@ -168,13 +168,11 @@ final class FireworksEmbeddingGenerator implements EmbeddingGeneratorInterface {
 	 * @param string $text Text to embed
 	 *
 	 * @return CurlHandle Configured handle, not yet executed
-	 *
-	 * @throws Exception When curl cannot open the request.
 	 */
 	private function openRequest(string $url, string $text): CurlHandle {
 		$ch = curl_init($url);
 		if ($ch === false) {
-			throw new Exception('Fireworks embedding request could not be opened');
+			throw new \RuntimeException('Could not start the embedding request.');
 		}
 
 		curl_setopt($ch, CURLOPT_POST, true);

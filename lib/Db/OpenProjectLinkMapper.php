@@ -34,7 +34,9 @@ class OpenProjectLinkMapper extends QBMapper implements OpenProjectLinkMapperInt
 
 	use ObjectKeyLinkTrait;
 	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
-	/** @use FindLinksByObjectUuidTrait<OpenProjectLink> */
+	/**
+	 * @use FindLinksByObjectUuidTrait<OpenProjectLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

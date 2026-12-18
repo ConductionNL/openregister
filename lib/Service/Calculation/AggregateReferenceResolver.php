@@ -182,7 +182,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 * The aggregate-reference may override the register; it defaults to the
 	 * saving object's register so the fold stays within the same dataset.
 	 *
-	 * @param array<string, mixed>     $spec        Single aggregate-reference declaration.
+	 * @param array<string, mixed> $spec Single aggregate-reference declaration.
 	 * @param Register|string|int|null $registerRef Saving object's register ref (default context).
 	 *
 	 * @return array{schema: string, metric: string, register: string}|null The target, or null.

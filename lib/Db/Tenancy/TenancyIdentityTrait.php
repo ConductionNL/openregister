@@ -202,12 +202,48 @@ trait TenancyIdentityTrait {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function tenancyAppConfig(): ?IAppConfig {
-		if (isset($this->appConfig) === false) {
-			return null;
+		// Dynamic name on purpose: the property is declared by only some hosts.
+		$appConfig = $this->optionalHostProperty(name: 'appConfig');
+		if ($appConfig instanceof IAppConfig) {
+			return $appConfig;
 		}
 
-		return $this->appConfig;
+		return null;
 	}//end tenancyAppConfig()
+
+	/**
+	 * Read a property the host mapper may or may not declare.
+	 *
+	 * The name arrives as an argument so static analysis does not resolve it
+	 * against one host; isset() keeps an uninitialised typed property safe.
+	 *
+	 * @param string $name The property name.
+	 *
+	 * @return mixed The value, or null when the host has none.
+	 */
+	private function optionalHostProperty(string $name): mixed {
+		if (isset($this->$name) === true) {
+			return $this->$name;
+		}
+
+		return null;
+	}//end optionalHostProperty()
+
+	/**
+	 * The logger of the host mapper, or null when the host declares none.
+	 *
+	 * Same probe as tenancyAppConfig(), for the same reason.
+	 *
+	 * @return LoggerInterface|null The logger, or null.
+	 */
+	private function tenancyLogger(): ?LoggerInterface {
+		$logger = $this->optionalHostProperty(name: 'logger');
+		if ($logger instanceof LoggerInterface) {
+			return $logger;
+		}
+
+		return null;
+	}//end tenancyLogger()
 
 	/**
 	 * Get the active organisation UUID from the session.
@@ -273,24 +309,6 @@ trait TenancyIdentityTrait {
 	}//end debugTenancy()
 
 	/**
-	 * The host's logger, or null when the host has none.
-	 *
-	 * Hosts declare the logger themselves: some as a nullable property, some as
-	 * a readonly one set in the constructor, so this is the one place that asks.
-	 *
-	 * @return LoggerInterface|null The logger, or null.
-	 */
-	private function tenancyLogger(): ?LoggerInterface {
-		$host = get_object_vars($this);
-		$logger = $host['logger'] ?? null;
-		if ($logger instanceof LoggerInterface) {
-			return $logger;
-		}
-
-		return null;
-	}//end tenancyLogger()
-
-	/**
 	 * Get default organisation UUID from config
 	 *
 	 * This method provides a fallback for when OrganisationMapper is not available.
@@ -307,11 +325,12 @@ trait TenancyIdentityTrait {
 		}
 
 		// Fallback to direct config access if mapper not available.
-		if (isset($this->appConfig) === false) {
+		$appConfig = $this->tenancyAppConfig();
+		if ($appConfig === null) {
 			return null;
 		}
 
-		return $this->defaultOrganisationFromAppConfig(appConfig: $this->appConfig);
+		return $this->defaultOrganisationFromAppConfig(appConfig: $appConfig);
 	}//end getDefaultOrganisationUuid()
 
 	/**

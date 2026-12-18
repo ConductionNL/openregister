@@ -32,7 +32,6 @@ use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
@@ -71,13 +70,6 @@ use Symfony\Component\Uid\Uuid;
  */
 class MappingMapper extends QBMapper implements MappingMapperInterface, MappingLookupInterface {
 	use MultiTenancyTrait;
-
-	/**
-	 * App configuration the tenancy traits read when the host has one; this mapper injects none, so it stays null.
-	 *
-	 * @var IAppConfig|null
-	 */
-	protected ?IAppConfig $appConfig = null;
 
 	/**
 	 * User session for current user
@@ -284,7 +276,9 @@ class MappingMapper extends QBMapper implements MappingMapperInterface, MappingL
 	 *
 	 * @param string $reference The reference value to search for
 	 *
-	 * @return array<int, Mapping> Array of mapping entities
+	 * @return Mapping[] Array of mapping entities
+	 *
+	 * @psalm-return array<int, Mapping>
 	 */
 	#[\Override]
 	public function findByRef(string $reference): array {
