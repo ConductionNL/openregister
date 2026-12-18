@@ -413,3 +413,4 @@
 2026-12-18T11:27:24Z rc-1 start
 2026-12-18T11:28:03Z rc-7 end main-green-stackiq interfacing 4.21->4.44, pushed #2830
 2026-12-18T11:28:54Z rc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-18T11:34:02Z rc-8 end main-green-integriq #4888 gate-122/123 fixed, waits CI
