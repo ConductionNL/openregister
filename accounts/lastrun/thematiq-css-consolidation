@@ -1,1 +1,1 @@
-2026-12-18T07:49:26Z rc-7 thematiq#3572 (draft) real-page check on local NC35: nav-entry computed style identical main vs branch on 5 sets light+dark; core-apps files/talk/deck findings unchanged (Talk flaky); still owed: other 22 pages, screenshots
+2026-12-18T07:55:23Z rc-8 thematiq#3572 5e7a988: token-set-gate 0, vitest 3872, lint/stylelint/prettier clean; core-apps/axe/screenshots still owed
