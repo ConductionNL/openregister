@@ -424,58 +424,111 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				let wrotePersistentRule = false
-
-				for (const conflict of this.conflicts) {
-					const winner = this.selections[conflict.attribute]
-					const outcome = this.outcomes[conflict.attribute] ?? 'persistent'
-
-					if (outcome === 'one-off') {
-						await qualityStore.setAttributeOverride(this.object.id, {
-							attribute: conflict.attribute,
-							value: winner.value,
-							rationale: this.rationale || undefined,
-						})
-						continue
-					}
-
-					await qualityStore.persistTrustRule({
-						entityType: this.resolveEntityType(),
-						attribute: conflict.attribute,
-						sourceSystem: winner.sourceSystem,
-						trustTier: 'gold',
-						rationale: this.rationale || undefined,
-					})
-					wrotePersistentRule = true
-				}
-
-				if (wrotePersistentRule) {
-					const register =
-						this.object?.['@self']?.register ?? this.object?.register
-					const schema =
-						this.object?.['@self']?.schema
-						?? this.object?.schema
-						?? this.resolveEntityType()
-					if (register && schema) {
-						await qualityStore.touchObject({
-							register,
-							schema,
-							id: this.object.id,
-						})
-					}
-				}
-
+				await this.writeResolution()
 				this.$emit('saved')
 				this.$emit('close')
 			} catch (e) {
-				this.error =
-					e.response?.data?.error
-					|| t(
-						'openregister',
-						'The conflict resolution could not be saved.',
-					)
+				this.error = this.saveErrorMessage(e)
 			} finally {
 				this.saving = false
+			}
+		},
+
+		/**
+		 * Write the chosen winners, then touch the object when a trust rule changed.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async writeResolution() {
+			if (await this.saveConflictChoices()) {
+				await this.touchResolvedObject()
+			}
+		},
+
+		/**
+		 * The message shown when saving failed: the server's own error, else a generic one.
+		 *
+		 * @param {Error} e The failure
+		 * @return {string} The message
+		 */
+		saveErrorMessage(e) {
+			return (
+				e.response?.data?.error
+				|| t('openregister', 'The conflict resolution could not be saved.')
+			)
+		},
+
+		/**
+		 * Write every conflict's chosen winner, as a per-object override or a trust rule.
+		 *
+		 * @return {Promise<boolean>} True when at least one persistent trust rule was written.
+		 */
+		async saveConflictChoices() {
+			let wrotePersistentRule = false
+			for (const conflict of this.conflicts) {
+				const outcome = this.outcomes[conflict.attribute] ?? 'persistent'
+				await this.saveConflictChoice(conflict, outcome)
+				wrotePersistentRule = wrotePersistentRule || outcome !== 'one-off'
+			}
+			return wrotePersistentRule
+		},
+
+		/**
+		 * Write one conflict's chosen winner.
+		 *
+		 * @param {object} conflict The conflict being resolved.
+		 * @param {string} outcome 'one-off' for a per-object override, otherwise a persistent trust rule.
+		 * @return {Promise<void>}
+		 */
+		async saveConflictChoice(conflict, outcome) {
+			const winner = this.selections[conflict.attribute]
+			const rationale = this.rationale || undefined
+			if (outcome === 'one-off') {
+				await qualityStore.setAttributeOverride(this.object.id, {
+					attribute: conflict.attribute,
+					value: winner.value,
+					rationale,
+				})
+				return
+			}
+			await qualityStore.persistTrustRule(this.trustRule(conflict, winner))
+		},
+
+		/**
+		 * The persistent trust rule that makes the winner's source system gold for the attribute.
+		 *
+		 * @param {object} conflict The conflict being resolved.
+		 * @param {object} winner The chosen source value.
+		 * @return {object} The trust rule
+		 */
+		trustRule(conflict, winner) {
+			return {
+				entityType: this.resolveEntityType(),
+				attribute: conflict.attribute,
+				sourceSystem: winner.sourceSystem,
+				trustTier: 'gold',
+				rationale: this.rationale || undefined,
+			}
+		},
+
+		/**
+		 * Touch the object so its golden record is recomputed under the new trust rules.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async touchResolvedObject() {
+			const register =
+				this.object?.['@self']?.register ?? this.object?.register
+			const schema =
+				this.object?.['@self']?.schema
+				?? this.object?.schema
+				?? this.resolveEntityType()
+			if (register && schema) {
+				await qualityStore.touchObject({
+					register,
+					schema,
+					id: this.object.id,
+				})
 			}
 		},
 	},

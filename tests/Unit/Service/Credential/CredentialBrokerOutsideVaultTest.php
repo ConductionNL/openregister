@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
+use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -260,7 +261,7 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 		return new CredentialBrokerService(
 			sources: $sources,
 			principals: new CredentialPrincipals(userSession: $session, organisationService: $this->createMock(OrganisationService::class)),
-			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, outsideCustody: $custody)
+			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, tokens: new CredentialTokenSources(outsideCustody: $custody))
 		);
 	}
 

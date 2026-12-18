@@ -398,12 +398,11 @@ function boxHeight(node) {
  * theme to read CSS variables from.
  *
  * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
- * @param {Array<object>} nodes Canvas nodes, with positions.
- * @param {Array<object>} edges Canvas edges.
+ * @param {{nodes: Array<object>, edges: Array<object>}} canvas Canvas nodes, with positions, and canvas edges.
  * @param {{hidden: string, dangling: string}} labels The names of a schema the reader cannot open and of a broken link.
  * @return {string} The SVG document.
  */
-export function modelToSvg(nodes, edges, labels) {
+export function modelToSvg({ nodes, edges }, labels) {
 	const placed = new Map(nodes.map((node) => [node.id, node]))
 	const lines = edges.map((edge) => svgEdge(edge, placed))
 	const boxes = nodes.map((node) => svgBox(node, labels))

@@ -431,7 +431,7 @@ class MagicSearchHandler {
 	 *
 	 * @param IDBConnection $db Database connection for queries
 	 * @param LoggerInterface $logger Logger for debugging and error reporting
-	 * @param MagicRbacHandler $rbacHandler RBAC handler for access control
+	 * @param MagicRbacQueryInterface $rbacHandler RBAC handler for access control
 	 * @param MagicOrganizationHandler $organizationHandler Organization handler for multi-tenancy
 	 * @param SchemaTypeConverterInterface $schemaTypeConverter Schema-driven type converter for row values
 	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for date/date-time property formats
@@ -458,7 +458,7 @@ class MagicSearchHandler {
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly MagicRbacHandler $rbacHandler,
+		private readonly MagicRbacQueryInterface $rbacHandler,
 		private readonly MagicOrganizationHandler $organizationHandler,
 		private readonly SchemaTypeConverterInterface $schemaTypeConverter,
 		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,

@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
+use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -441,7 +442,9 @@ class GitHubAppInstallationTokensTest extends TestCase {
 			outbound: new CredentialOutbound(
 				clientService: $this->clients(),
 				logger: $logger,
-				githubAppTokens: $withMinter === true ? $this->minter() : null
+				tokens: new CredentialTokenSources(
+					githubAppTokens: $withMinter === true ? $this->minter() : null
+				)
 			)
 		);
 	}//end broker()

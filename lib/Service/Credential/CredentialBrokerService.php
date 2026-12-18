@@ -438,7 +438,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
 	 */
 	private function exchangedToken(BrokerCallRun $run): string {
-		$exchange = $this->outbound->clientCredentials;
+		$exchange = $this->outbound->tokens->clientCredentials;
 		$block    = ($run->provider['tokenExchange'] ?? null);
 		if ($exchange === null || is_array($block) === false) {
 			$this->deny(reason: 'client-credentials provider has no usable token exchange', credentialId: $run->credentialId);
@@ -677,7 +677,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		$provider = $this->resolveProvider(data: $data, credentialId: $request->credentialId);
 		$kind     = $this->kindOf(provider: $provider);
 		$plain    = $this->isInjectOnly(provider: $provider);
-		$writer   = $this->outbound->secretWriter;
+		$writer   = $this->outbound->tokens->secretWriter;
 		if ($plain === false || $writer === null || in_array($kind, [self::KIND_OUTSIDE_VAULT, self::KIND_GITHUB_APP], true) === true
 			|| $this->secretStaysInside(kind: $kind) === true
 		) {
@@ -819,7 +819,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		// The stored App key document stays in custody; the caller gets a one-hour installation token.
 		if ($this->kindOf(provider: $provider) === self::KIND_GITHUB_APP) {
-			$minter = $this->outbound->githubAppTokens;
+			$minter = $this->outbound->tokens->githubAppTokens;
 			if ($minter === null) {
 				$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
 			}
@@ -912,7 +912,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
 	 */
 	private function outsideSecret(array $data, string $credentialId): string {
-		$custody = $this->outbound->outsideCustody;
+		$custody = $this->outbound->tokens->outsideCustody;
 		if ($custody === null) {
 			$this->deny(reason: 'outside vault reader is unavailable', credentialId: $credentialId);
 		}
@@ -979,11 +979,11 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		// An outside credential holds no secret here, and must name a vault connection
 		// of its own organisation or owner (credential-outside-vault-reference 1.2).
 		if (OutsideCustody::isOutside(data: $data) === true) {
-			if ($this->outbound->outsideCustody === null) {
+			if ($this->outbound->tokens->outsideCustody === null) {
 				throw new InvalidArgumentException(message: 'Outside vault credentials are not available on this instance');
 			}
 
-			$this->outbound->outsideCustody->assertMintable(data: $data, secret: $secret);
+			$this->outbound->tokens->outsideCustody->assertMintable(data: $data, secret: $secret);
 		}
 
 		// Persist the credential-metadata object in system context. Mint is a trusted,
@@ -1890,7 +1890,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 			$this->deny(reason: 'provider declares the oauth2-token-set kind but carries no oauth2 block', credentialId: $run->credentialId);
 		}
 
-		if ($this->outbound->oauth2Refresh === null) {
+		if ($this->outbound->tokens->oauth2Refresh === null) {
 			// Fail CLOSED. Without the refresh service the stored document is a
 			// token SET, not a bearer token, so falling through to the `secret`
 			// branch would inject a JSON blob into an Authorization header and read
@@ -1900,7 +1900,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 
 		$address = new TokenSetAddress(credentialId: $run->credentialId, scope: $run->scope);
 
-		return $this->outbound->oauth2Refresh->accessTokenFor(
+		return $this->outbound->tokens->oauth2Refresh->accessTokenFor(
 			target: new OAuth2RefreshTarget(credential: $run->data, provider: $run->provider, address: $address, actingUserId: $run->actingUserId)
 		);
 	}//end injectionSecret()

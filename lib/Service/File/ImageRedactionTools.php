@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * What the image redaction service finds and burns regions with.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\File
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/image-anonymisation/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\File;
+
+use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
+
+/**
+ * The tools of the image redaction service: the detectors, the OCR word locator, the
+ * burners for images and office media, and the PDF page image and text-layer readers.
+ *
+ * @spec openspec/specs/image-anonymisation/spec.md
+ */
+final class ImageRedactionTools {
+	/**
+	 * Bundle the tools.
+	 *
+	 * @param ImageRegionDetectorRegistry $detectors The registered detectors.
+	 * @param OcrWordLocator              $locator   Finds values among OCR words.
+	 * @param ImageBurnerInterface        $burner    Burns regions into pixels.
+	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
+	 * @param PdfPageImagesInterface|null $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
+	 * @param PdfTextLayerWords|null      $textLayer Places a scanned PDF's text-layer words on its page image; none locates nothing without OCR words.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md
+	 */
+	public function __construct(
+		public readonly ImageRegionDetectorRegistry $detectors,
+		public readonly OcrWordLocator $locator,
+		public readonly ImageBurnerInterface $burner,
+		public readonly ?OfficeMediaBurner $media = null,
+		public readonly ?PdfPageImagesInterface $pdfImages = null,
+		public readonly ?PdfTextLayerWords $textLayer = null,
+	) {
+	}//end __construct()
+}//end class

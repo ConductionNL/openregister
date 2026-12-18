@@ -231,7 +231,7 @@ export default {
 
 		addLabel: {
 			type: String,
-			default: 'Add',
+			default: () => t('openregister', 'Add'),
 		},
 
 		moveUpLabel: {
@@ -246,7 +246,7 @@ export default {
 
 		removeLabel: {
 			type: String,
-			default: 'Remove',
+			default: () => t('openregister', 'Remove'),
 		},
 	},
 

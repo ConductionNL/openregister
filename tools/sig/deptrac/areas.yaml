@@ -1072,6 +1072,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableBusyException[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableCache[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicTableCacheInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableColumnReader[.]php$'
@@ -1699,6 +1701,8 @@ deptrac:
           value: 'lib/Service/File/FolderBindRun[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderManagementHandler[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FolderManagementHandlerServices[.]php$'
         - type: directory
           value: 'lib/Service/File/ObjectFileCarrier[.]php$'
         - type: directory

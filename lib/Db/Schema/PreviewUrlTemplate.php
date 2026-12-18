@@ -69,6 +69,32 @@ final class PreviewUrlTemplate {
 	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
 	 */
 	public static function validated(mixed $value): ?string {
+		$template = self::declaredTemplate(value: $value);
+		if ($template === null) {
+			return null;
+		}
+
+		if (strlen($template) > self::MAX_LENGTH) {
+			throw new InvalidArgumentException('previewUrl is longer than ' . self::MAX_LENGTH . ' characters.');
+		}
+
+		if (self::isAbsoluteWebUrl(url: self::checkedSample(template: $template)) === false) {
+			throw new InvalidArgumentException('previewUrl must be an absolute http or https URL.');
+		}
+
+		return $template;
+	}//end validated()
+
+	/**
+	 * The declared value trimmed, or null when nothing is declared.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return string|null The trimmed template, or null for null or an empty string.
+	 *
+	 * @throws InvalidArgumentException When the value is not a string.
+	 */
+	private static function declaredTemplate(mixed $value): ?string {
 		if ($value === null) {
 			return null;
 		}
@@ -82,19 +108,21 @@ final class PreviewUrlTemplate {
 			return null;
 		}
 
-		if (strlen($template) > self::MAX_LENGTH) {
-			throw new InvalidArgumentException('previewUrl is longer than ' . self::MAX_LENGTH . ' characters.');
-		}
-
-		$sample = self::checkedSample(template: $template);
-		$scheme = strtolower((string)parse_url($sample, PHP_URL_SCHEME));
-		$host   = (string)parse_url($sample, PHP_URL_HOST);
-		if (in_array($scheme, ['http', 'https'], true) === false || $host === '' || preg_match('/\s/', $sample) === 1) {
-			throw new InvalidArgumentException('previewUrl must be an absolute http or https URL.');
-		}
-
 		return $template;
-	}//end validated()
+	}//end declaredTemplate()
+
+	/**
+	 * Whether a URL is absolute http or https, with a host and no whitespace.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return bool
+	 */
+	private static function isAbsoluteWebUrl(string $url): bool {
+		$scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+		$host   = (string)parse_url($url, PHP_URL_HOST);
+		return in_array($scheme, ['http', 'https'], true) === true && $host !== '' && preg_match('/\s/', $url) !== 1;
+	}//end isAbsoluteWebUrl()
 
 	/**
 	 * The template filled with sample values, after refusing an unknown placeholder or an unbalanced brace.
