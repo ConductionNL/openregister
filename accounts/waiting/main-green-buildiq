@@ -1,1 +1,1 @@
-2026-12-18T13:41:56Z .github#1127 merge (gate-14 nested app roots); buildiq#2482 otherwise green
+2026-12-18T15:44:08Z .github#1127 (gate-14 nested app roots) still open; buildiq#2482 otherwise green, only Hydra Gates + Quality Report red from it
