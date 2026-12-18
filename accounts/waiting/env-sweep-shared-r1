@@ -1,1 +1,1 @@
-2026-12-18T13:10:21Z nextcloud-vue#3609 still open, blocked (no approving review), CI otherwise green; pin bumps wait on merge
+2026-12-18T15:12:21Z nextcloud-vue#3609 merge (then pin bumps in stackiq, pipelinq, dossiq, portaliq)
