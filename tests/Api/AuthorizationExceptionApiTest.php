@@ -45,7 +45,7 @@ class AuthorizationExceptionApiTest extends TestCase {
 	private $client;
 
 	/** @var string */
-	private $baseUrl = 'http://localhost/index.php/apps/openregister/api';
+	private $baseUrl = '';
 
 	/** @var array<string, string> */
 	private $headers;
@@ -58,6 +58,8 @@ class AuthorizationExceptionApiTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
+		$root = (getenv('NEXTCLOUD_URL') ?: (getenv('BASE_URL') ?: 'http://localhost:8080'));
+		$this->baseUrl = rtrim($root, '/').'/index.php/apps/openregister/api';
 		$this->client = new Client(['base_uri' => $this->baseUrl]);
 		$this->headers = [
 			'Content-Type' => 'application/json',
