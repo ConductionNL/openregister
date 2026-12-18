@@ -275,3 +275,4 @@
 2026-12-18T06:59:42Z rc-2 end red-pr-a fixed 0, closed 0, withdrawn 0
 2026-12-18T07:00:10Z rc-2 end run
 2026-12-18T07:03:21Z rc-6 start
+2026-12-18T07:04:03Z rc-6 end env-sweep-shared-r1 waiting on nextcloud-vue#3609 merge
