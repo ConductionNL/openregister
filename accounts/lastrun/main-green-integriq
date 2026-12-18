@@ -1,1 +1,1 @@
-2026-12-18T01:32:37Z jc-5 integriq#4889 3bf25941: phpcs/phpmd/psalm reds of the PR fixed; gate-122 and coverage ratchet left
+2026-12-18T01:37:56Z rc-2 integriq#4889 aad4acb: ApplyMappingNode::failureState 5->3 params; fixed OnErrorFieldGoldenTest (ContractMatchNode form property uninitialised since 3bf25941); .github#1126 php8.4-soap
