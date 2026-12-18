@@ -1,1 +1,1 @@
-2026-12-18T14:57:13Z jc-4 thematiq#3583 floor step 3: units<=5 all of lib, dup 5.23, coupling 4.93; only component_independence/entanglement 'none' left (QUESTION queued); READY queued
+2026-12-18T15:34:07Z rc-8 thematiq#3583 +94780c7: phpcs red (5 errors) fixed, lib/ phpcs clean, touched unit tests OK
