@@ -98,3 +98,4 @@
 2026-12-18T06:58:49Z jc-6 start
 2026-12-18T07:00:14Z jc-6 end main-green-larpinq larpinq#1373 +4d0a5ff dialog start-state dedupe
 2026-12-18T07:58:38Z jc-6 start
+2026-12-18T07:59:21Z jc-6 end conduction-boards-gap-1217 blocked: ghcr pull denied, waiting refreshed

@@ -1,1 +1,1 @@
-2026-12-18T05:51:02Z docker pull ghcr.io/conductionnl/workspace-demo-conduction-db denied from cloud sandbox (dockerd starts); partial PRs workspace-demo#339/#345 are drafts; needs a runner with ghcr access
+2026-12-18T07:59:21Z docker pull ghcr.io/conductionnl/workspace-demo-conduction-db still denied from cloud sandbox (jc-6, dockerd up); needs a runner with ghcr access
