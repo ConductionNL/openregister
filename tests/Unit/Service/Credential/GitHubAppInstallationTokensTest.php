@@ -52,6 +52,7 @@ use RuntimeException;
 #[CoversClass(CredentialBrokerService::class)]
 #[UsesClass(CredentialOutbound::class)]
 #[UsesClass(CredentialSources::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[UsesClass(CredentialPrincipals::class)]
 #[UsesClass(InjectableSecretRequest::class)]
 #[UsesClass(ObjectEntity::class)]
