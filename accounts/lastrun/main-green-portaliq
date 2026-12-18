@@ -1,1 +1,1 @@
-2026-12-18T16:12:17Z rc-3 portaliq#4696 all checks green incl. Hydra Gates (gates 24/60/122 fixed, no-use-before-define fixed); non-draft, merge routine takes it
+2026-12-18T16:23:40Z rc-6 portaliq main-green re-measured: phpmd and gate-26 green on main, only gate-7 (2 methods, decision) and gate-102 (484 nl strings) open, no PR
