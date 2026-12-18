@@ -232,8 +232,9 @@ trait OrganisationFilterTrait {
 	 * @return void
 	 */
 	private function failClosed(IQueryBuilder $qb): void {
-		if (isset($this->logger) === true) {
-			$this->logger->warning(
+		$logger = $this->tenancyLogger();
+		if ($logger !== null) {
+			$logger->warning(
 				message: '[MultiTenancyTrait] applyActiveOrgFilter built zero org predicates '
 					. '— failing closed (no rows) instead of calling orX() with no arguments',
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -287,7 +288,7 @@ trait OrganisationFilterTrait {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function logAdminOverride(mixed $user): void {
-		if (isset($this->logger) === false) {
+		if ($this->tenancyLogger() === null) {
 			return;
 		}
 
