@@ -201,18 +201,6 @@ function listQueryDefaults() {
 /**
  * Main view for managing and monitoring file text extraction status
  */
-/**
- * One table header column, sortable when `sort` is given.
- *
- * @param {string} key The column key.
- * @param {string} label The translated label.
- * @param {string} [sort] The sort field.
- * @return {{key: string, label: string, sort?: string}} The column.
- */
-function headerColumn(key, label, sort) {
-	return sort ? { key, label, sort } : { key, label }
-}
-
 export default {
 	name: 'FilesIndex',
 	components: {
@@ -254,18 +242,18 @@ export default {
 		 * @return {Array<{key: string, label: string, sort?: string}>}
 		 */
 		headerColumns() {
-			const entities = t('openregister', 'Entities')
-			const extracted = t('openregister', 'Extracted at')
 			return [
-				headerColumn('filename', t('openregister', 'File name'), 'fileName'),
-				headerColumn('mimetype', t('openregister', 'Type')),
-				headerColumn('size', t('openregister', 'Size'), 'fileSize'),
-				headerColumn('chunks', t('openregister', 'Chunks'), 'chunkCount'),
-				headerColumn('entities', entities, 'entityCount'),
-				headerColumn('risk', t('openregister', 'Risk level'), 'riskLevel'),
-				headerColumn('extracted', extracted, 'extractedAt'),
-				headerColumn('actions', t('openregister', 'Actions')),
-			]
+				['filename', t('openregister', 'File name'), 'fileName'],
+				['mimetype', t('openregister', 'Type')],
+				['size', t('openregister', 'Size'), 'fileSize'],
+				['chunks', t('openregister', 'Chunks'), 'chunkCount'],
+				['entities', t('openregister', 'Entities'), 'entityCount'],
+				['risk', t('openregister', 'Risk level'), 'riskLevel'],
+				['extracted', t('openregister', 'Extracted at'), 'extractedAt'],
+				['actions', t('openregister', 'Actions')],
+			].map(([key, label, sort]) =>
+				sort ? { key, label, sort } : { key, label },
+			)
 		},
 	},
 

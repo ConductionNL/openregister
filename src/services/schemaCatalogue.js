@@ -103,33 +103,17 @@ export function classificationLabel(id) {
  */
 export function catalogueRows(schema) {
 	const catalogue = schema?.catalogue || {}
+	const contact = contactValue(catalogue)
+	const source = joinParts(catalogue.sourceSystem)
+	const frequency = frequencyValue(catalogue)
+	const classification = classificationLabel(schema?.classification)
 	return [
-		{
-			key: 'owner',
-			label: t('openregister', 'Owner'),
-			value: ownerValue(catalogue),
-		},
-		{
-			key: 'contact',
-			label: t('openregister', 'Contact person'),
-			value: contactValue(catalogue),
-		},
-		{
-			key: 'sourceSystem',
-			label: t('openregister', 'Source system'),
-			value: joinParts(catalogue.sourceSystem),
-		},
-		{
-			key: 'updateFrequency',
-			label: t('openregister', 'Update frequency'),
-			value: frequencyValue(catalogue),
-		},
-		{
-			key: 'classification',
-			label: t('openregister', 'Confidentiality'),
-			value: classificationLabel(schema?.classification),
-		},
-	]
+		['owner', t('openregister', 'Owner'), ownerValue(catalogue)],
+		['contact', t('openregister', 'Contact person'), contact],
+		['sourceSystem', t('openregister', 'Source system'), source],
+		['updateFrequency', t('openregister', 'Update frequency'), frequency],
+		['classification', t('openregister', 'Confidentiality'), classification],
+	].map(([key, label, value]) => ({ key, label, value }))
 }
 
 /**
