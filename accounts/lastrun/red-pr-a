@@ -1,1 +1,1 @@
-2026-12-18T02:40:54Z jc-2 integriq#4889 ContractMatchForm key order restored for PaletteMetadataGoldenTest (pushed, not run locally); its gate-122 FAIL (110 units) is the floor refactor's, left; no other held PR in group a
+2026-12-18T06:29:03Z jc-1 pushed prettier fixes: integriq#4892, openregister#16394, #16395 (PHP reds on 16394/16395 not examined)
