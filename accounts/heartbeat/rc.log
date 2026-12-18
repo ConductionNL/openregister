@@ -402,3 +402,4 @@
 2026-12-18T10:56:10Z rc-5 end issue-link-convention hydra#846
 2026-12-18T10:57:21Z rc-2 end red-pr-b no holds, nothing to fix
 2026-12-18T10:57:50Z rc-2 end build-portaliq nothing buildable, waits on Q4/Q5/shillinq plans kind
+2026-12-18T10:58:59Z rc-2 end ovf-n1 #4926 already fixed on main, no PR
