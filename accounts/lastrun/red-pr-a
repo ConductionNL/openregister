@@ -1,1 +1,1 @@
-2026-12-18T18:47:31Z rc-1 red-pr-a fixed 0, closed 0, withdrawn 0 (no holds in its repos)
+2026-12-18T19:39:24Z rc-1 red-pr-a fixed 1 (openregister#16419: AuditTrail @method getId() tag int -> int|null to match the audit record contract, 92660f48; only PHPUnit mysql shard 4 was red, other shards/NC versions were cancelled by fail-fast; not run locally, no vendor tree), closed 0, withdrawn 0
