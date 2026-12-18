@@ -1139,4 +1139,7 @@
 2026-12-18T09:06:20Z jc-7 start
 2026-12-18T09:06:55Z jc-7 end demos-launchpad-mail-usecases-1218 marked done (#347 merged)
 2026-12-18T09:08:26Z jc-7 end merge-b 0 conflicting, nothing own-red to fix
-2026-12-18T09:15:42Z jc-7 end main-green-integriq #4889 coverage-guard fix pushed
+2026-12-18T09:10:46Z jc-6 end main-green-portaliq portaliq#4683 floor still red (3.83/4.50)
+2026-12-18T09:13:45Z jc-8 start
+2026-12-18T09:15:07Z jc-8 end stale-pr-triage-a done: only openregister#14207 left, no-new-red green
+2026-12-18T09:15:30Z jc-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
