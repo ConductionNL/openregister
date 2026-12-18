@@ -1060,3 +1060,5 @@
 2026-12-18T05:30:54Z jc-2 start
 2026-12-18T05:33:04Z jc-8 end coordinator 1 measure request, 1 decided, accounts unchanged
 2026-12-18T05:35:28Z jc-8 end main-green-pipelinq waits on .github#1116 (verified passes with it); larpinq floor red for real, waiting removed
+2026-12-18T05:37:00Z jc-8 end main-green-larpinq worklist written (accounts/main-green/larpinq-floor-worklist.md), refactor open
+2026-12-18T05:37:00Z jc-8 end-run: main-green-stackiq #2820 GroupHandler CBO; red-pr-c learniq#3480 phpstan + decidiq#3079 prettier; coordinator (MEASURE REQUEST thematiq#3565, demo-db parked); pipelinq waits .github#1116 (verified); larpinq floor worklist
