@@ -1,1 +1,1 @@
-2026-12-18T07:50:39Z rc-8 gate-122 on filinq#2926 122->53 (head 878a1fc2), unit/psalm/phpcs/phpmd clean; Hydra Gates still red (gate-106 held, QUESTION written)
+2026-12-18T08:33:48Z jc-7 gate-122 on filinq#2926 53->22 (all NLOC/CCN gone, 15 param bundles; left: constructors, header clones), unit/psalm/phpcs/phpmd clean; QUESTION on ctor/header bound
