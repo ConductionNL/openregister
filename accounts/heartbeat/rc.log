@@ -112,5 +112,9 @@
 2026-12-18T00:49:53Z rc-4 end main-green-dossiq nothing actionable, CI running on #10034
 2026-12-18T00:50:03Z rc-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-18T00:50:14Z rc-4 end build-keepiq main unchanged, nothing to build
+2026-12-18T00:56:05Z rc-4 end cov-newman-6 launchpad public-pages depth pushed e0647c7
 2026-12-18T00:52:14Z rc-8 end main-green-integriq gate-122 106->101 on integriq#4889
 2026-12-18T00:55:04Z rc-5 start
+2026-12-18T00:55:48Z rc-5 end integriq-n1 unchanged, nothing to build
+2026-12-18T00:55:32Z rc-8 end main-green-filinq phpmd 41->40 on filinq#2924
+2026-12-18T00:58:07Z rc-5 end idle: priority-3..10 lanes rechecked (integriq-n1 unchanged, build-portaliq/keepiq nothing buildable since last run); coverage lanes not started this run
