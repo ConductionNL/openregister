@@ -1168,3 +1168,4 @@
 2026-12-18T10:49:35Z jc-7 end thematiq-css-consolidation #3572 main merged, gates green, zuiddrecht core-apps equal to main; still draft
 2026-12-18T10:58:57Z jc-6 start
 2026-12-18T10:59:38Z jc-6 end main-green-pipelinq nothing changeable, next lane
+2026-12-18T11:15:20Z jc-6 end cov-pw-humaniq humaniq#1601 merged, +3 scenarios
