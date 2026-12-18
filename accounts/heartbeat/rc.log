@@ -522,6 +522,9 @@
 2026-12-18T15:47:51Z rc-8 end stackiq-uptime-probe-1218 draft stackiq#2832 tasks 1-5 part
 2026-12-18T15:50:05Z rc-8 end stackiq-uptime-probe-1218 draft stackiq#2832 tasks 1-5 done
 2026-12-18T16:02:00Z rc-6 start
+2026-12-18T16:17:06Z rc-6 end red-pr-a fixed 1, closed 0, withdrawn 0
 2026-12-18T16:09:47Z rc-7 start
 2026-12-18T16:10:26Z rc-7 end env-green-thematiq-quality focus green, done
 2026-12-18T16:11:26Z rc-7 end coordinator merged or#16435 to feature/test-coverage, 2 decisions
+2026-12-18T16:16:22Z rc-8 start
+2026-12-18T16:17:53Z rc-8 end main-green-larpinq floor met in code with #1116 (overall 5.05), waits on .github#1116

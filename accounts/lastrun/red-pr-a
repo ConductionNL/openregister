@@ -1,1 +1,1 @@
-2026-12-18T15:29:52Z jc-8 fixed 1, closed 0, withdrawn 0: hermiq#2469 0a007cb clears phpstan/psalm/phpmd reds d4085b3 introduced
+2026-12-18T16:17:06Z rc-6 fixed 1 (hermiq#2469 coverage-guard: tests for 5 new classes, 7674cf3; Hydra Gates gate-122 sig-maintainability still red, not touched), closed 0, withdrawn 0

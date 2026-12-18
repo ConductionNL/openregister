@@ -120,3 +120,4 @@
 2026-12-18T15:17:14Z jc-6 idle after thematiq-css-consolidation: red-pr-a/b leased (jc-8, rc-8), red-pr-c has no holds, main-green lanes covered by other workers; cov lanes not started
 2026-12-18T15:59:17Z jc-6 start
 2026-12-18T16:00:09Z jc-6 end main-green-larpinq floor-only red, waits .github#1116
+2026-12-18T16:16:33Z jc-6 end main-green-openregister PR #16436 psalm mem + phpstan imports; psalm/phpmd remain
