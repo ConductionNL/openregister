@@ -1,1 +1,1 @@
-2026-12-18T08:45:42Z rc-1 buildiq#2482 head 9e8b381a: only gate-14 route-reachability (5 false positives) red, still waits on .github#1127 (open, not merged); nothing to change in code
+2026-12-18T09:27:42Z rc-1 buildiq#2482 unchanged: only gate-14 false positives red, .github#1127 still open; nothing to change in code
