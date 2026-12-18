@@ -24115,3 +24115,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T23:19:43Z or-mod-builder (wave5 builder 2) HALTED (13 Dec halt in BUILDER.md, no WORKER=): no unpushed work, no leases held, no work started [skip ci]
 - 2026-12-18T23:25:59Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
 - 2026-12-18T23:35:58Z or-mod-builder HALTED (wave 5 builder 3: no WORKER=, no unpushed work, no leases held) [skip ci]
+- 2026-12-18T23:43:31Z env-portal-boards-conduction (pool rc-8) NOTE pipelinq main 38012d2 is red on PHPUnit OpenApiDocumentTest: 7c1eec6 (vCard export) routed GET /api/clients/{id}/vcard without an openapi.json entry. Fixed on pipelinq#5361 at d4d4f33c (openapi path + tag, additions only, unit suite 11680 OK); merging #5361 makes main green on it.
