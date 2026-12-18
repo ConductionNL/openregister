@@ -1,1 +1,1 @@
-2026-12-18T15:29:11Z rc-8 openregister#16419 +1047cc2e: fixed its 2 PHPUnit unit reds (contract pin $relation, attribute dropped @coversDefaultClass); CI re-running
+2026-12-18T15:41:00Z jc-3 main-green-openregister openregister#16419: 4 stale-test reds fixed, pushed; NoAuthorization conditions red left

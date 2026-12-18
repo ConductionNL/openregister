@@ -1,1 +1,1 @@
-2026-12-18T15:31:03Z rc-8 main's last completed run (92c28fee, 17 Dec 21:14) red on phpmd CBO x7 predates #4677; on a713ebcd+#4692 phpmd both rulesets exit 0, composer audit clean; #4692 format red fixed (31ab242), floor PR awaits merge
+2026-12-18T15:35:24Z jc-8 portaliq#4692 format red already fixed by rc-8 (31ab242), CI running; nothing to change

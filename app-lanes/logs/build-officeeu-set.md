@@ -54,3 +54,8 @@
 - thematiq#3565 b7b2878a: fixed the 06:08Z remaining items (view toggle borderless 44px; selection batch actions 34px blue text buttons, !important needed against the NL Design secondary button and workplace-layout's 14px list rule; search 14px + titled width token 420px; login focus edge, the grey reading was the border transition caught mid-way plus the shared .login-form edge rule). layoutBudget: header-workplace.css comments trimmed to stay under the cap. Tests updated: officeeuTokenSet (toggle and batch specs), sameShellCompdiff (titled width token).
 - Proof: NC35 sqlite sandbox computed styles light+dark, axe 0, gate 0, vitest 3872 green. READY written in the queue.
 - Left for others: FilesGrid (compdiff-files-view-1218), header pin Launchpad vs Dashboard (board, coordinator), menu_defaults OpenSpec change.
+
+## 2026-12-18T15:36:05Z jc-7
+- The officeeu images are public and docker runs in this sandbox (start dockerd by hand): TAG=latest ./demo up officeeu --wait, then PLAYWRIGHT_MODULE=/opt/node-tools/node_modules/playwright ./demo measure officeeu ~/w/design-system <out>. Dark: a local .github/compdiff/officeeu-dark.tsv with the *Dark boards and a first row '--user-setting theming enabled-themes ["dark"]', run with STYLE=dark; delete the setting afterwards.
+- thematiq#3584 (non-draft) 2fae0866: pin names soft ink, NcButton label weight for filters/Nieuw (shared files.css), dark filters. workspace-demo#351: seed menu.topBarTitles true + smoke.
+- Counts before -> after in the queue line. Remaining: content ground #fafafa/#06060f (QUESTION a), dark Nieuw primary (b), grid tile board vs map (c), search width with titled pins (shared header, NOTE), 390 widths not measured (compdiff rows are 1440 only).

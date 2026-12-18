@@ -517,3 +517,5 @@
 2026-12-18T15:29:11Z rc-8 end main-green-openregister #16419 +1047cc2e 2 unit reds fixed
 2026-12-18T15:31:03Z rc-8 end main-green-portaliq phpmd/audit clean on current main, #4692 awaits merge
 2026-12-18T15:34:07Z rc-8 end main-green-thematiq #3583 phpcs 5 errors fixed
+2026-12-18T15:40:19Z rc-7 end env-portal-client-accounts-ui portaliq#4695 READY, pipelinq#5354 built (draft, e2e owed)
+2026-12-18T15:41:36Z rc-7 end env-portal-client-accounts-ui pipelinq#5354 client.portal select added; run ends (merge-a, coordinator, this lane done this run)
