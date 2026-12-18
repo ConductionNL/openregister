@@ -651,3 +651,4 @@
 2026-12-18T23:11:13Z rc-6 start (2nd lane)
 2026-12-18T23:11:28Z rc-6 end main-green-decidiq no code item left (gate-7 waits .github#1118); run ends, other lanes leased/recent
 2026-12-18T23:16:15Z rc-8 start
+2026-12-18T23:48:01Z rc-7 end build-officeeu-set READY thematiq#3589 52b9bc2: per-set apps menu defaults (token-sets.json menu block, shipped->set->admin->person), officeeu + conduction-new pins/hidden/named pins; item (a) of Ruben's 17 Dec 22:49Z answer
