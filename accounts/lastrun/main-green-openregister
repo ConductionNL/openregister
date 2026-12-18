@@ -1,1 +1,1 @@
-2026-12-18T10:01:50Z jc-6 openregister#16431 (non-draft): lock bump webonyx/graphql-php 15.54.6 clears 1 of 2 composer advisories. Left: openai-php/client 0.19.2 pinned by llphant ^0.19.2 (needs llphant release), PHPUnit shards, phpstan, phpmd, psalm, Newman, ratchet; #16419 (jc-8) works the splits
+2026-12-18T10:21:59Z jc-8 openregister#16431 +4 fixes: shard-3 coverage OOM (4G), E2E seed circles clone, Newman baseUrl env + login throttle off + e2e users

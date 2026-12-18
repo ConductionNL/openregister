@@ -1,1 +1,1 @@
-2026-12-17T10:38:10Z jc-6 5 launchpad playwright scenarios (4 specs) merged into feature/test-coverage 73e0f0b, mutation-checked; see log
+2026-12-18T10:09:51Z rc-4 cov-pw-launchpad: +1 first-paint-shell scenario (a-normal-load-never-shows-the-message) mutation-checked, on launchpad feature/test-coverage 156b56b; flash-blank test dropped (green under mutation)
