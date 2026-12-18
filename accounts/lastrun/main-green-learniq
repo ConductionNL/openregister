@@ -1,1 +1,1 @@
-2026-12-18T05:28:48Z rc-1 learniq#3480 +1fe8b2e: phpstan class.notFound/argument.type fixed (IUser FQCN in AnswersTodayRead docblock); awaiting CI
+2026-12-18T05:44:14Z jc-3 learniq#3480 +b1bca15b: gate-7 (ImportCaller admission recorded as exempt with reason) and gate-16 (@spec on RollCallRecordStore::save) fixed, local gates clean on diff; gate-122 118 units is the full-repo measurement artefact; phpmd refactor remains per rc-1/jc-6/jc-7 notes
