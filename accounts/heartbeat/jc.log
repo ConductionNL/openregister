@@ -1056,3 +1056,4 @@
 2026-12-18T05:26:42Z jc-8 end main-green-stackiq stackiq#2820 +2e6ad4c6 GroupHandler CBO fixed; next PortfolioReportService
 2026-12-18T05:24:16Z jc-1 start
 2026-12-18T05:25:49Z jc-1 end main-green-integriq integriq#4889 1f32d4f PHPUnit golden fix; waits on CI
+2026-12-18T05:32:03Z jc-8 end red-pr-c fixed 2, closed 0, withdrawn 0
