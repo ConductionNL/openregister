@@ -393,3 +393,4 @@ env-portal-boards-conduction	5	app-lanes/prompts/env-portal-boards-conduction.md
 env-portal-boards-commonground	5	app-lanes/prompts/env-portal-boards-commonground.md	LANE=env-portal-boards-commonground	opus
 filinq-2924-migration	3	app-lanes/prompts/filinq-2924-migration.md	LANE=filinq-2924-migration	opus
 env-portal-client-accounts-ui	5	app-lanes/prompts/env-portal-client-accounts-ui.md	LANE=env-portal-client-accounts-ui	opus
+vng-demo-video	10	app-lanes/prompts/vng-demo-video.md	LANE=vng-demo-video	opus
