@@ -1,1 +1,1 @@
-2026-12-18T10:21:59Z waits on openregister#16431 CI (4G phpunit cap, circles clone, Newman env/throttle/users) to read what is left; openai-php/client advisory needs an llphant release
+2026-12-18T10:48:05Z waits on ConductionNL/.github#1137 (Changed paths timeout skips the test tier on openregister PRs) + openregister#16431 CI

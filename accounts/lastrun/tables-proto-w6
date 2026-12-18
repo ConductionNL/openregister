@@ -1,0 +1,1 @@
+2026-12-18T10:49:50Z rc-7 #3439 partial: draft ConductionNL/tables#99 (proto/3439-row-audit-trail ffc91ae: table, entity, mapper, CellChanges, RowAuditListener; 11 tests green). Next: api/2 read route with RequirePermission + view column filter, repair step, transaction, OpenAPI, psalm, live check
