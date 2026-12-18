@@ -172,5 +172,4 @@
 2026-12-18T03:32:04Z rc-1 end main-green-pipelinq #5336 gate-119 fixed, gate-23 next
 2026-12-18T03:34:44Z rc-2 start
 2026-12-18T03:37:23Z rc-7 end main-green-hermiq hermiq#2465 phpmd 32->28
-2026-12-18T03:37:48Z rc-7 end env-green-launchpad-frontend still green, no change
-2026-12-18T03:38:07Z rc-7 end main-green-opencatalogi DONE: main green (run 50204286336)
+2026-12-18T03:37:56Z rc-8 end build-officeeu-set thematiq#3565 86ef6e2b head/foot, grid fix, sidebar title (draft)
