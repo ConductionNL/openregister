@@ -376,8 +376,23 @@
 2026-12-18T09:56:21Z rc-5 end red-pr-a no holds
 2026-12-18T10:00:00Z rc-5 end main-green-portaliq portaliq#4683 gate-16 fixed
 2026-12-18T10:02:45Z rc-6 start
+2026-12-18T10:33:40Z rc-6 end cov-pw-pipelinq 3 scenarios pushed (936f72b, 4c4f2e1), gaps logged
 2026-12-18T10:09:13Z rc-7 start
 2026-12-18T10:16:02Z rc-8 start
 2026-12-18T10:27:26Z rc-1 start
 2026-12-18T10:27:27Z rc-7 end stale-pr-triage-c 2 carried (opencatalogi#3790 #3791), 2 withdrawn, #3166 left
 2026-12-18T10:28:26Z rc-1 end main-green-pipelinq nothing changeable, state as jc-6 09:59Z
+2026-12-18T10:34:05Z rc-7 end red-pr-a fixed 1, closed 0, withdrawn 0
+2026-12-18T10:34:36Z rc-2 start
+2026-12-18T10:35:12Z rc-7 end coordinator closed 2, decided 1, measure 1
+2026-12-18T10:40:12Z rc-7 end main-green-stackiq stackiq#2829 risky 84->0
+2026-12-18T10:41:43Z rc-3 start
+2026-12-18T10:53:34Z rc-3 end main-green-larpinq larpinq#1374 coverage-guard fix
+2026-12-18T10:49:04Z rc-1 end cov-pw-versioniq +6 scenarios, versioniq#1147 #1148 merged into feature/test-coverage
+2026-12-18T10:49:52Z rc-4 start
+2026-12-18T10:49:51Z rc-1 end cov-pw-keepiq no work: stack ~20 min, keepiq#2299 merge refused by auto mode, queued
+2026-12-18T10:49:50Z rc-7 end tables-proto-w6 #3439 partial (tables#99)
+2026-12-18T10:54:01Z rc-3 start build-officeeu-set
+2026-12-18T10:54:19Z rc-3 end build-officeeu-set nothing in code: waits on measure
+2026-12-18T10:54:19Z rc-3 start main-green-shillinq
+2026-12-18T10:54:41Z rc-5 start

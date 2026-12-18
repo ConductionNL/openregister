@@ -1,1 +1,1 @@
-2026-12-18T09:56:21Z rc-5 no holds in merge-holds.txt, nothing to fix
+2026-12-18T10:34:05Z rc-7 hermiq#2469: PHPUnit red fixed (18f2debf, 60 test classes @uses + 1 stale assertion); gate-122/floor left with a QUESTION

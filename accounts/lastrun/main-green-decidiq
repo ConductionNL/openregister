@@ -1,1 +1,1 @@
-2026-12-18T10:00:37Z jc-6 decidiq#3085 (non-draft): main PHPUnit risky test VotingRoundOpenGoldenTest, +2 @uses (VotingRoundWriter, RegisterOptions). Only gate-7 left, waits .github#1118
+2026-12-18T10:45:07Z jc-3 decidiq#3086 (non-draft): objectIdRefresher mixin on 26 tabs, duplication 3.49->3.53 vs floor 3.57; worklist in accounts/main-green/decidiq-floor-worklist.md
