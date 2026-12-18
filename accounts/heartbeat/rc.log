@@ -208,3 +208,4 @@
 2026-12-18T04:42:28Z rc-3 end main-green-launchpad floor refactor needs measurement, skipped
 2026-12-18T04:43:03Z rc-3 end main-green-hermiq no change; notes in lastrun
 2026-12-18T04:44:08Z rc-7 end main-green-shillinq #4026 risky fixed, gate-122 117->18 (with .github#1130); HEXWAVE-FADE waiting refreshed
+2026-12-18T04:47:15Z rc-8 end main-green-integriq phpcs fixed on integriq#4889

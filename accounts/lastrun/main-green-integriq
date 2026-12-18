@@ -1,1 +1,1 @@
-2026-12-18T04:22:58Z jc-5 integriq#4889 +6e60e0f: unit tests for SecretRedactor (7), SecretValueScrubber (6), EndpointProxiedCall (2) to cover the 37 uncovered added statements (13+2 tests green locally, phpcs lib untouched). Left gate-122: IntakeConnectionSettingsController::__construct (6 params, subclasses DsoPki/OpenFormulieren), 5 duplicated fragments.
+2026-12-18T04:47:15Z rc-8 integriq#4889 +d4ecb2f: phpcs red fixed (3 inline IFs, 2 long lines); left gate-122
