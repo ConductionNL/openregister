@@ -108,3 +108,30 @@ namespace {
 		}
 	}
 }
+
+namespace OCA\DAV\CardDAV {
+	class CardDavBackend {
+		/** @return array<string, mixed>|null */
+		public function getAddressBookById(int $addressBookId): ?array {
+			return null;
+		}
+
+		/** @return array<string, mixed>|false */
+		public function getCard(mixed $addressBookId, string $cardUri): array|false {
+			return false;
+		}
+
+		public function updateCard(mixed $addressBookId, string $cardUri, string $cardData): ?string {
+			return null;
+		}
+
+		public function createCard(mixed $addressBookId, string $cardUri, string $cardData, bool $checkAlreadyExists = true): ?string {
+			return null;
+		}
+
+		/** @return list<array<string, mixed>> */
+		public function getAddressBooksForUser(string $principalUri): array {
+			return [];
+		}
+	}
+}

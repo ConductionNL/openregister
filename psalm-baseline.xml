@@ -58,23 +58,6 @@
       <code><![CDATA[setAccessible]]></code>
     </UnusedMethodCall>
   </file>
-  <file src="lib/Service/ContactService.php">
-    <UndefinedClass>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[CardDavBackend]]></code>
-      <code><![CDATA[CardDavBackend]]></code>
-    </UndefinedClass>
-  </file>
   <file src="lib/Service/ExportService.php">
     <StringIncrement>
       <code><![CDATA[$col]]></code>
