@@ -1,1 +1,1 @@
-2026-12-18T09:53:29Z rc-1 learniq#3487 (nextcloud-app segment setting, 2 scenarios, gate-19 384->386) open against feature/test-coverage, self-merge was blocked by the auto-mode classifier; dashboard role-menu scenarios not coverable (spec names menu items the UI no longer has)
+2026-12-18T16:21:45Z rc-5 cov-pw-learniq-3: nothing new; own duplicate spec removed (learniq#3489); filter-on-open-flags left
