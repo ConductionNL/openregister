@@ -1,1 +1,1 @@
-2026-12-18T22:31:50Z rc-8 red-pr-a fixed 0, closed 0, withdrawn 0; openregister#16419 no longer conflicting (main merged 22:21Z by another run, CI running at 263fbbfe); its psalm/phpstan/ratchet reds are main's too (psalm/phpstan fixed in openregister#16438)
+2026-12-18T23:52:35Z rc-4 red-pr-a fixed 1, closed 0, withdrawn 0; openregister#16438 conflicted in 17 files, took main's version where main already had the same psalm fix, merged 7d4439dc, php -l clean, CI to confirm
