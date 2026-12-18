@@ -1,1 +1,1 @@
-2026-12-18T06:13:54Z jc-5 launchpad#4484 (non-draft, d006b2b): against-floor now overall, unit_complexity, module_coupling at or above floor (JS units split; Application registrations moved to Registrations.php, tests green); only component_independence/entanglement still 'none' = gate/scope defect (component_base_dirs [""] gives one component); gate-123 not re-run locally
+2026-12-18T06:43:42Z jc-3 only the floor 'none' remains, = .github#1116; waiting
