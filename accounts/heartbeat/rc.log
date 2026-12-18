@@ -263,6 +263,8 @@
 2026-12-18T06:39:30Z rc-7 end-run: filinq#2926 (phpmd clean), coordinator 2 decisions, triage-a 1+8, triage-c 11 withdrawn, merge-b 0 conflicting, OR#16419 +1
 2026-12-18T06:43:53Z rc-2 end build-officeeu-set thematiq#3565 3b9dd94 layoutBudget green, READY
 2026-12-18T06:43:27Z rc-8 end stale-pr-triage-c 15 updated (4 conflicts resolved), 14 withdrawn, 2 left
+2026-12-18T06:49:05Z rc-1 end main-green-stackiq stackiq#2822 phpmd 6->5
 2026-12-18T06:48:21Z rc-2 end thematiq-css-consolidation verified #3572 icon slice, no code
 2026-12-18T06:47:54Z rc-8 end main-green-larpinq no change (duplicate of c3f4434 dropped)
 2026-12-18T06:49:39Z rc-2 end main-green-learniq learniq#3480 UsesClass x48
+2026-12-18T06:48:39Z rc-8 run end: build-officeeu-set READY thematiq#3565 b7b2878a; stale-pr-triage-b 7 updated/6 withdrawn; stale-pr-triage-c 15 updated (4 conflicts resolved)/14 withdrawn/2 left; main-green-larpinq no change (duplicate)
