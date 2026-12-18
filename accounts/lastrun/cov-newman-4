@@ -1,1 +1,1 @@
-2026-12-18T07:48:37Z jc-3 shillinq collection 51 (cbcr scope/figures/prepare) merged into feature/test-coverage 6505505; left cbcr safe-harbour/qdmtt/returns
+2026-12-18T11:41:28Z rc-6 shillinq collections 52 (safe harbour/QDMTT, 50 req/81 asserts) + 53 (CbC return correction/prepare, 31 req/47 asserts) pushed to feature/test-coverage, 11 mutants red; left checks/xml/import/entered-figures/inbound-payables/POS/counter-sales
