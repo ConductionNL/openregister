@@ -1,1 +1,1 @@
-2026-12-18T08:56:24Z jc-3 pipelinq lead-management uncovered 25,53,54 are product gaps (no timeline on lead detail, no import on leads list); stack recipe NC35 in log; no PR
+2026-12-18T08:56:47Z jc-3 pipelinq playwright: lead-management and client-management uncovered scenarios sampled, all product gaps (no lead timeline/import, no client parent field, filtered export dumps all); no PR
