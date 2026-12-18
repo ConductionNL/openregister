@@ -1,1 +1,1 @@
-2026-12-17T08:13:00Z jc-5 learniq#3478 open (merge refused), +1 scenario, finding on Edit button
+2026-12-18T09:03:33Z rc-3 cov-pw-learniq-3: board-dialogs 'learner signs off without a reason' covered, learniq#3484 merged into feature/test-coverage. Board-dialogs left: availability dialog of the vo mentor round. Stack notes in app-lanes/log/cov-pw-learniq.md
