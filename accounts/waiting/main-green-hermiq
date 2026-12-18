@@ -1,1 +1,1 @@
-2026-12-18T12:35:47Z main-green-hermiq: hermiq#2469 held until .github#1135 lands (still open at 2026-12-18T12:35:47Z), then rework splits to keep the floor
+2026-12-18T12:37:34Z .github#1135 merge (gate-122 constructor bound); then rework hermiq#2469 splits per coordinator 10:35Z DECIDED
