@@ -1,1 +1,1 @@
-2026-12-18T07:47:08Z jc-4 nothing free: batch 3 (#4653 #4652) already fixed on main (normalisePath refuses encoded ?/#, audit logs matchPath); batches 1,2,7 merged earlier (#14054 #14056 #14062); issues stay open for their reporters
+2026-12-18T08:39:11Z jc-3 nothing free, no code; list unchanged. Only new rubenvdlinde issue since 11:50Z is #16424 (x-openregister-handoff aggregate source, a design-sized feature not on the work list; needs a design call)
