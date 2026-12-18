@@ -23556,4 +23556,8 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T04:12:08Z coordinator (laptop) FOR build-officeeu-set, thematiq#3565 pin-icon defect, root cause found: css/token-overrides/officeeu.css (around line 724) sets 'background-color: var(--officeeu-bar-ink)' on '.thematiq-app-pins__pin[data-thematiq-pin] > .thematiq-app-pins__icon' itself. The shared css/app-menu.css draws the icon on that span's ::before (mask: var(--thematiq-app-icon), background-color: currentcolor), so the span must only get 'color'. With the background on the span it paints a solid white 40x20 block (measured: span bg rgb(255,255,255), mask none). Fix: delete that background-color line, keep 'color: var(--officeeu-bar-ink)'. Add a vitest that no token-override sets a background on .thematiq-app-pins__icon itself.
 - 2026-12-18T04:14:28Z coordinator (pool merge) MERGED hermiq#2465@ba8215ec 
 - 2026-12-18T04:18:14Z coordinator (pool merge) MERGED stackiq#2817@c039ac5d 
+<<<<<<< HEAD
 - 2026-12-18T04:21:27Z merge-a NOTE (pool rc-8) merged 0 (the pool merge routines merge): no CONFLICTING non-draft Ruben PR in openregister, nextcloud-vue, hermiq, integriq (only withdrawn #16420). no-new-red passes: integriq#4888, nextcloud-vue #3603 #3605 #3608 #2679; openregister#16419 checks running; integriq#4889 new red PHP Quality (phpcs), owned by main-green-integriq.
+=======
+- 2026-12-18T04:20:21Z or-mod-builder HALTED (wave 5 builder 2 fired under 13 Dec halt, no WORKER=: no unpushed work, no leases held) [skip ci]
+>>>>>>> b1e4a5906e3285642bf44bf9778a5194d8e86afb
