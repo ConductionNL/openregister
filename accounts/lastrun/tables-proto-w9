@@ -1,0 +1,1 @@
+2026-12-18T12:32:20Z rc-8 #3465 partial: draft ConductionNL/tables#104 (table rename migration + mappers, 6 migration tests green, live upgrade owner/reader identical, db:schema:check clean); next: slice 2 class renames + event aliases, then #3466
