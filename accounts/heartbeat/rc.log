@@ -315,3 +315,4 @@
 2026-12-18T08:07:34Z rc-4 released main-green-decidiq lease; next: DecisionLifecycleService (16), ProcessTemplateService (19), VotingRoundOpener (18), AgendaItemConfidentialityListener (15), six controllers (exception classes + traits count as coupling; needs a shared error-mapper collaborator)
 2026-12-18T08:09:36Z rc-7 start
 2026-12-18T08:16:04Z rc-8 start
+2026-12-18T08:45:07Z rc-8 end main-green-decidiq decidiq#3082 merged (phpmd 10->5), #3083 non-draft (phpmd 5->0 on lib, backend-l10n dynamic sites + frontend unit red from #3081/#3082 fixed). Main's 08:39Z push run red only on those three. Unmeasured: gate-16/gate-61 (Hydra Gates not run on that push; local vendored gates differ from CI)
