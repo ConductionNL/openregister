@@ -628,3 +628,4 @@
 2026-12-18T22:15:54Z rc-8 start
 2026-12-18T22:16:33Z rc-8 end merge-c merged 0, none dirty
 2026-12-18T22:21:54Z rc-7 end merge-a or#16419 de-conflicted
+2026-12-18T22:28:04Z rc-8 end main-green-openregister psalm 58->6 + phpstan 2->0 on openregister#16438 (non-draft)
