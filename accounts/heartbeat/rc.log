@@ -281,3 +281,4 @@
 2026-12-18T07:07:17Z rc-6 end promo-format-buildiq already done
 2026-12-18T07:08:11Z rc-6 end burndown-measure 3/20 green
 2026-12-18T07:08:59Z rc-7 start
+2026-12-18T07:10:47Z rc-7 end stale-pr-triage-a openregister#14207 lock fixed, awaits CI
