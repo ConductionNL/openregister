@@ -510,7 +510,7 @@ class EmailService implements EmailServiceInterface {
 	 */
 	private function buildMailboxSubquery(\OCP\DB\QueryBuilder\IQueryBuilder $qb, int $accountId): string {
 		$param = $qb->createNamedParameter($accountId);
-		$sql = '(SELECT mb.id FROM *PREFIX*mail_mailboxes mb WHERE mb.account_id = ' . $param;
+		$sql = '(SELECT mb.id FROM *PREFIX*mail_mailboxes mb WHERE mb.account_id = ' . (string) $param;
 		return $sql . ' AND mb.id = m.mailbox_id LIMIT 1)';
 	}//end buildMailboxSubquery()
 }//end class

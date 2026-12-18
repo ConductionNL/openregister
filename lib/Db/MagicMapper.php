@@ -5527,7 +5527,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private function orderKeyMatchesFirst(IQueryBuilder $qb, array $keys): void {
 		$matches = [];
 		foreach ($keys as $column => $named) {
-			$matches[] = $column . ' = ' . $named;
+			$matches[] = $column . ' = ' . (string) $named;
 		}
 
 		$qb->addOrderBy($qb->createFunction('CASE WHEN ' . implode(' OR ', $matches) . ' THEN 0 ELSE 1 END'), 'ASC');
@@ -9348,7 +9348,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$entity = $item['entity'];
 			$uuids[] = $entity->getUuid();
 
-			$caseSql .= ' WHEN ' . $qb->createNamedParameter($entity->getUuid());
+			$caseSql .= ' WHEN ' . (string) $qb->createNamedParameter($entity->getUuid());
 			$caseSql .= ' THEN ' . $qb->createNamedParameter(json_encode($entity->getDeleted()));
 		}
 

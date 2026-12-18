@@ -5728,7 +5728,7 @@ class MagicSearchHandler {
 		$whens = [];
 		$position = 0;
 		foreach (array_keys($recentViews) as $uuid) {
-			$whens[] = 'WHEN '.$qb->createNamedParameter((string)$uuid).' THEN '.$position;
+			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string)$uuid).' THEN '.$position;
 			$position++;
 		}
 
@@ -6862,7 +6862,7 @@ class MagicSearchHandler {
 		$column = $qb->getColumnName($this->sanitizeColumnName(name: $term->field), 't');
 		$whens = [];
 		foreach ($enum as $position => $value) {
-			$whens[] = 'WHEN '.$qb->createNamedParameter((string) $value).' THEN '.$position;
+			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string) $value).' THEN '.$position;
 		}
 
 		$qb->addOrderBy(
