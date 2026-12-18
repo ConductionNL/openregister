@@ -33,6 +33,7 @@ use OCP\IDBConnection;
 class MapLinkMapper extends QBMapper implements MapLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
 	/** @use FindLinksByObjectUuidTrait<MapLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;

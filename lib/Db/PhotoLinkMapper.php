@@ -33,6 +33,7 @@ use OCP\IDBConnection;
 class PhotoLinkMapper extends QBMapper implements PhotoLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
 	/** @use FindLinksByObjectUuidTrait<PhotoLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;

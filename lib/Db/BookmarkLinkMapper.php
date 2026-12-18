@@ -29,6 +29,7 @@ use OCP\IDBConnection;
 class BookmarkLinkMapper extends QBMapper implements BookmarkLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
 	/** @use FindLinksByObjectUuidTrait<BookmarkLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;

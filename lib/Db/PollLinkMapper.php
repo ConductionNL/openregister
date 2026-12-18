@@ -29,6 +29,7 @@ use OCP\IDBConnection;
 class PollLinkMapper extends QBMapper implements PollLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
 	/** @use FindLinksByObjectUuidTrait<PollLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;

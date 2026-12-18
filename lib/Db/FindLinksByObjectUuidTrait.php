@@ -48,6 +48,7 @@ trait FindLinksByObjectUuidTrait {
 			->where($qb->expr()->eq('object_uuid', $qb->createNamedParameter($objectUuid)))
 			->orderBy('linked_at', 'DESC');
 
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
 		/** @var list<T> $links */
 		$links = $this->findEntities(query: $qb);
 

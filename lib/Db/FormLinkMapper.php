@@ -37,6 +37,7 @@ use OCP\IDBConnection;
 class FormLinkMapper extends QBMapper implements FormLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
 	/** @use FindLinksByObjectUuidTrait<FormLink> */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
