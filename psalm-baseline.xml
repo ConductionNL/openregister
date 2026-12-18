@@ -73,9 +73,6 @@
   <file src="lib/Service/ExportService.php">
     <StringIncrement>
       <code><![CDATA[$col]]></code>
-      <code><![CDATA[$col]]></code>
-      <code><![CDATA[$col]]></code>
-      <code><![CDATA[$col]]></code>
     </StringIncrement>
   </file>
   <file src="lib/Service/GraphQL/GraphQLResolver.php">
