@@ -563,7 +563,7 @@ class SaveObjects {
 			$run->storedUuids = $batch->storedUuids;
 		}
 
-		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000, 2);
+		$run->timings->safeguardMs = round((microtime(true) - $safeguardStart) * 1000.0, 2);
 
 		return $objects;
 	}//end safeguardBulkObjects()
@@ -598,7 +598,7 @@ class SaveObjects {
 		$totalTime = microtime(true) - $run->timings->startTime;
 		$run->result['performance'] = [
 			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
+			'totalTimeMs' => round($totalTime * 1000.0, 2),
 			'objectsPerSecond' => 0.0,
 			'totalProcessed' => 0,
 			'totalRequested' => $run->totalObjects,
@@ -650,7 +650,7 @@ class SaveObjects {
 		$prepareStart = microtime(true);
 		[$processedObjects, $run->schemaCache, $prepInvalidObjs] = $this->prepareByPath(run: $run, objects: $objects);
 
-		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000, 2);
+		$run->timings->prepareMs = round((microtime(true) - $prepareStart) * 1000.0, 2);
 
 		foreach ($prepInvalidObjs as $invalidObj) {
 			$run->result['invalid'][] = $invalidObj;
@@ -703,7 +703,7 @@ class SaveObjects {
 			'count' => count($chunk),
 			...self::chunkCounts(statistics: ($chunkResult['statistics'] ?? [])),
 			// Milliseconds; objects per second; the per-phase breakdown in milliseconds.
-			'processingTime' => round($chunkTime * 1000, 2),
+			'processingTime' => round($chunkTime * 1000.0, 2),
 			'speed' => round(count($chunk) / max($chunkTime, 0.001), 2),
 			'phaseMs' => ($chunkResult['statistics']['phaseMs'] ?? []),
 		];
@@ -775,7 +775,7 @@ class SaveObjects {
 
 		return [
 			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
+			'totalTimeMs' => round($totalTime * 1000.0, 2),
 			'objectsPerSecond' => round($processedCount / max($totalTime, 0.001), 2),
 			'totalProcessed' => $processedCount,
 			'totalRequested' => $run->totalObjects,
@@ -795,7 +795,7 @@ class SaveObjects {
 	 */
 	private static function preparedShare(int $processedCount, int $totalObjects): int|float {
 		if ($processedCount > 0) {
-			return round(($processedCount / $totalObjects) * 100, 1);
+			return round(((float) $processedCount / (float) $totalObjects) * 100.0, 1);
 		}
 
 		return 0;
@@ -816,7 +816,7 @@ class SaveObjects {
 
 		$totalProcessed = count($result['saved']) + count($result['updated']) + $unchangedCount;
 
-		return round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**
@@ -2439,7 +2439,7 @@ class SaveObjects {
 			'Single-schema preparation completed',
 			[
 				'objectsProcessed' => count($preparedObjects),
-				'timeMs' => round($elapsed * 1000, 2),
+				'timeMs' => round($elapsed * 1000.0, 2),
 				'speed' => round(count($preparedObjects) / max($elapsed, 0.001), 2),
 			]
 		);
@@ -2823,7 +2823,7 @@ class SaveObjects {
 
 		$this->timedSideEffects(chunk: $chunk, sideEffects: $sideEffects);
 		// Processing time in the result for transparency and performance monitoring.
-		$chunk->result['statistics']['processingTimeMs'] = round((microtime(true) - $chunk->startTime) * 1000, 2);
+		$chunk->result['statistics']['processingTimeMs'] = round((microtime(true) - $chunk->startTime) * 1000.0, 2);
 	}//end persistChunkRowsNow()
 
 	/**

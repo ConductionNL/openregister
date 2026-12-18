@@ -659,7 +659,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$start = microtime(true);
 		try {
 			$response = $this->requestPresidioHealth(endpoint: $endpoint);
-			$latency  = (int)round((microtime(true) - $start) * 1000);
+			$latency  = (int)round((microtime(true) - $start) * 1000.0);
 
 			return $this->presidioHealthResult(latency: $latency, statusCode: $response->getStatusCode());
 		} catch (Throwable $e) {

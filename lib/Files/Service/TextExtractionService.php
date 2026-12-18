@@ -2518,7 +2518,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return void
 	 */
 	private function logChunked(array $chunks, float $startTime): void {
-		$chunkingTime = round((microtime(true) - $startTime) * 1000, 2);
+		$chunkingTime = round((microtime(true) - $startTime) * 1000.0, 2);
 
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Document chunked successfully',

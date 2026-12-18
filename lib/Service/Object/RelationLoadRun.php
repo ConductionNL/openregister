@@ -57,12 +57,12 @@ final class RelationLoadRun {
 	 * @return array<string, mixed>
 	 */
 	public function doneContext(int $loaded): array {
-		$totalTime = (microtime(true) - $this->start) * 1000;
+		$totalTime = (microtime(true) - $this->start) * 1000.0;
 		return [
 			'totalRequested' => $this->requested,
 			'totalLoaded' => $loaded,
-			'totalTime' => round($totalTime, 2) . 'ms',
-			'avgPerBatch' => round($totalTime / $this->batches, 2) . 'ms',
+			'totalTime' => (string) round($totalTime, 2) . 'ms',
+			'avgPerBatch' => (string) round($totalTime / $this->batches, 2) . 'ms',
 		];
 	}//end doneContext()
 }//end class

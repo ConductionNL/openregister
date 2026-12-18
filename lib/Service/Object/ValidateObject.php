@@ -2089,7 +2089,7 @@ class ValidateObject implements ValidateObjectInterface {
 			// Stays global: the JSON-schema loader is handed only the $ref URI, with no register in scope.
 			$schema   = $this->schemas->schemaMapper->find(end($exploded));
 
-			return json_encode($schema->getSchemaObject($this->schemas->urlGenerator));
+			return json_encode($schema->getSchemaObject($this->schemas->urlGenerator), JSON_THROW_ON_ERROR);
 		}
 
 		if ($local === true && str_contains($path, '/api/files/schema') === true) {
@@ -2110,7 +2110,8 @@ class ValidateObject implements ValidateObjectInterface {
 		$properties = ['id' => 'integer', 'name' => 'string', 'path' => 'string', 'mimetype' => 'string', 'size' => 'integer'];
 
 		return json_encode(
-			(object)['type' => 'object', 'properties' => (object)array_map(static fn (string $type): object => (object)['type' => $type], $properties)]
+			(object)['type' => 'object', 'properties' => (object)array_map(static fn (string $type): object => (object)['type' => $type], $properties)],
+			JSON_THROW_ON_ERROR
 		);
 	}//end fileSchema()
 

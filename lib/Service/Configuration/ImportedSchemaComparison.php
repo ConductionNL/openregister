@@ -268,7 +268,7 @@ final class ImportedSchemaComparison
 		}
 
 		if (is_array($value) === false) {
-			return json_encode($value);
+			return json_encode($value, JSON_THROW_ON_ERROR);
 		}
 
 		if (array_keys($value) === range(0, (count($value) - 1))) {

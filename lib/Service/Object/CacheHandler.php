@@ -1170,7 +1170,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return 0.0;
 		}
 
-		return round(($hits / $total) * 100, 2);
+		return round(((float) $hits / (float) $total) * 100.0, 2);
 	}//end hitRate()
 
 	/**
@@ -1286,7 +1286,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		$this->runtime->logger->info(
 			message: '[CacheHandler] Schema-related caches cleared for CUD operation',
 			context: ['file' => __FILE__, 'line' => __LINE__] + $change->facts() + [
-				'executionTime' => round((microtime(true) - $startTime) * 1000, 2).'ms',
+				'executionTime' => (string) round((microtime(true) - $startTime) * 1000.0, 2).'ms',
 				'impact' => 'all_users_affected',
 				'strategy' => $strategy,
 			]
@@ -1362,7 +1362,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			message: '[CacheHandler] Schema-wide cache invalidated for CRUD operation',
 			context: ['file' => __FILE__, 'line' => __LINE__] + $change->facts() + [
 				'objectId' => $change->object?->getId(),
-				'executionTime' => round((microtime(true) - $startTime) * 1000, 2).'ms',
+				'executionTime' => (string) round((microtime(true) - $startTime) * 1000.0, 2).'ms',
 				'scope' => 'all_users_in_schema',
 			]
 		);
@@ -1645,7 +1645,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		$this->runtime->logger->info(
 			message: '[CacheHandler] All object caches cleared (including name cache)',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'executionTime' => round((microtime(true) - $startTime) * 1000, 2).'ms']
+			context: ['file' => __FILE__, 'line' => __LINE__, 'executionTime' => (string) round((microtime(true) - $startTime) * 1000.0, 2).'ms']
 		);
 	}//end clearAllCaches()
 
@@ -1894,7 +1894,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @return array{name: string|null} The hit.
 	 */
 	private function takeDistributedName(string $key, array $envelope): array {
-		$this->rememberName(key: $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
+		$this->rememberName(key: (string) $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
 		$this->stats['name_hits']++;
 		$this->countLookups(cache: 'name', hit: true);
 		return ['name' => ($this->visibleNames(candidates: [$key => $envelope['n']])[$key] ?? null)];
@@ -2171,7 +2171,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				return false;
 			}
 
-			$this->rememberName(key: $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
+			$this->rememberName(key: (string) $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
 			$run->candidates[$key] = $envelope['n'];
 			$this->stats['name_hits']++;
 			return true;
@@ -2404,7 +2404,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			message: '[CacheHandler] All object names retrieved',
 			context: [
 				'file' => __FILE__, 'line' => __LINE__, 'total_cached' => count($this->nameCache), 'uuid_names_returned' => count($uuidNames),
-				'warmup_triggered' => $shouldWarmup, 'execution_time' => round((microtime(true) - $startTime) * 1000, 2) . 'ms',
+				'warmup_triggered' => $shouldWarmup, 'execution_time' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			]
 		);
 
@@ -2473,7 +2473,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				'file' => __FILE__, 'line' => __LINE__, 'organisations_processed' => $breakdown['organisations'],
 				'objects_processed' => $breakdown['objects_table'], 'magic_names_loaded' => $breakdown['magic_tables'],
 				'distributed_cache_stored' => $distributedCount, 'total_names_cached' => count($this->nameCache),
-				'execution_time' => round((microtime(true) - $startTime) * 1000, 2) . 'ms',
+				'execution_time' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			]
 		);
 

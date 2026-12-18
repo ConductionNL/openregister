@@ -160,7 +160,7 @@ final class AggregateChartData {
 				continue;
 			}
 
-			$shares[] = round(($value / $sum) * 100, 1);
+			$shares[] = round(((float) $value / (float) $sum) * 100.0, 1);
 		}
 
 		return $shares;

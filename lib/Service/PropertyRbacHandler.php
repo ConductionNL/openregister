@@ -238,7 +238,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 * @param Schema $schema Schema containing property definitions
 	 * @param array $object Object data to filter
 	 *
-	 * @return array Filtered object with only readable properties
+	 * @return array<string, mixed> Filtered object with only readable properties
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#fls-must-strip-restricted-fields-from-api-responses-and-export-outputs (strips unreadable
 	 *       property-authorized fields from outgoing data; admin + no-property-auth short-circuit)
@@ -468,7 +468,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	 * @param Schema $schema Schema containing property definitions
 	 * @param array $object Object data to filter
 	 *
-	 * @return array Object data with write-only properties removed
+	 * @return array<string, mixed> Object data with write-only properties removed
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
 	 *       (strips writeOnly properties for every reader; short-circuits when the schema has none)

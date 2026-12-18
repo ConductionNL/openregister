@@ -222,7 +222,7 @@ final class ObjectReadRequest implements IRequest {
 	 *
 	 * @param string $key The cookie name.
 	 *
-	 * @return mixed The value.
+	 * @return null|string The value.
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */

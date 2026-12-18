@@ -167,23 +167,12 @@ class DsarCaseController extends Controller {
 		$this->userSession = $services->platform->userSession;
 		$this->identityRegistry = $services->registries->identityRegistry;
 		$this->regulatorRegistry = $services->registries->regulatorRegistry;
-		$this->wireDisclosure(services: $services);
-
-	}//end __construct()
-
-	/**
-	 * Take the disclosure services: evidence harvest, redaction, the export bundle and the policy packs.
-	 *
-	 * @param DsarCaseControllerServices $services The dsar case controller services.
-	 *
-	 * @return void
-	 */
-	private function wireDisclosure(DsarCaseControllerServices $services): void {
 		$this->harvestService = $services->disclosure->harvestService;
 		$this->redactionService = $services->disclosure->redactionService;
 		$this->bundleService = $services->disclosure->bundleService;
 		$this->packResolver = $services->disclosure->packResolver;
-	}//end wireDisclosure()
+
+	}//end __construct()
 
 	/**
 	 * POST /api/gdpr/cases — create a data-subject-request case.

@@ -64,7 +64,7 @@ final class LifecycleEdgeResolver {
 	/**
 	 * Resolutions already made in this request, keyed by the definition read.
 	 *
-	 * @var array<string, array{transitions: array<string, array<string, mixed>>, refusal: string|null}>
+	 * @var array<array-key, array{transitions: array<string, array<string, mixed>>, refusal: string|null}>
 	 */
 	private array $memo = [];
 

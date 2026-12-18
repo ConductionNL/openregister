@@ -17,21 +17,17 @@
   </file>
   <file src="lib/Db/Tenancy/OrganisationFilterTrait.php">
     <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->appConfig) === false]]></code>
       <code><![CDATA[isset($this->groupManager) === false]]></code>
       <code><![CDATA[isset($this->userSession) === false]]></code>
     </RedundantPropertyInitializationCheck>
   </file>
   <file src="lib/Db/Tenancy/OrganisationWriteGuardTrait.php">
     <RedundantPropertyInitializationCheck>
-      <code><![CDATA[$entity->getOrganisation() === null && isset($this->appConfig) === true]]></code>
       <code><![CDATA[isset($this->userSession) === false]]></code>
     </RedundantPropertyInitializationCheck>
   </file>
   <file src="lib/Db/Tenancy/TenancyIdentityTrait.php">
     <RedundantPropertyInitializationCheck>
-      <code><![CDATA[isset($this->appConfig) === false]]></code>
-      <code><![CDATA[isset($this->appConfig) === false]]></code>
       <code><![CDATA[isset($this->groupManager) === false]]></code>
       <code><![CDATA[isset($this->organisationMapper) === false]]></code>
       <code><![CDATA[isset($this->organisationMapper) === true]]></code>
@@ -76,9 +72,6 @@
   </file>
   <file src="lib/Service/ExportService.php">
     <StringIncrement>
-      <code><![CDATA[$col]]></code>
-      <code><![CDATA[$col]]></code>
-      <code><![CDATA[$col]]></code>
       <code><![CDATA[$col]]></code>
     </StringIncrement>
   </file>

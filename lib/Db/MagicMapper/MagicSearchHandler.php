@@ -359,7 +359,7 @@ class MagicSearchHandler {
 	 * Tracks filter properties that don't exist in the schema during search.
 	 * Reset at the start of each searchObjects call.
 	 *
-	 * @var array<string>
+	 * @var array<int|string>
 	 */
 	private array $ignoredFilters = [];
 
@@ -390,7 +390,7 @@ class MagicSearchHandler {
 	 * sanitizeColumnName for every property on every row; memoising it makes
 	 * it once-per-schema instead of once-per-row.
 	 *
-	 * @var array<int, array{types: array<string, string>, columns: array<string, string>}>
+	 * @var array<int, array{types: array<string, string>, formats: array<string, string>, columns: array<string, string>}>
 	 */
 	private array $schemaColumnMapCache = [];
 
@@ -5728,7 +5728,7 @@ class MagicSearchHandler {
 		$whens = [];
 		$position = 0;
 		foreach (array_keys($recentViews) as $uuid) {
-			$whens[] = 'WHEN '.$qb->createNamedParameter((string)$uuid).' THEN '.$position;
+			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string)$uuid).' THEN '.$position;
 			$position++;
 		}
 
@@ -6862,7 +6862,7 @@ class MagicSearchHandler {
 		$column = $qb->getColumnName($this->sanitizeColumnName(name: $term->field), 't');
 		$whens = [];
 		foreach ($enum as $position => $value) {
-			$whens[] = 'WHEN '.$qb->createNamedParameter((string) $value).' THEN '.$position;
+			$whens[] = 'WHEN '.(string) $qb->createNamedParameter((string) $value).' THEN '.$position;
 		}
 
 		$qb->addOrderBy(
