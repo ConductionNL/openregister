@@ -1,1 +1,2 @@
 2026-12-18T10:53:34Z rc-3 larpinq#1374 @d46f8fb: fixes PHPUnit coverage guard (@covers); Hydra Gates floor remains (duplication/overall + .github#1116)
+2026-12-18T21:35:42Z rc-2 larpinq main@25f6ee18: only red is floor (overall/component none). Re-measured with .github#1116 branch: PASS (overall 5.05, components 5.50). No code left to change; main goes green once #1116 merges.

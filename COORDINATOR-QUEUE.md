@@ -24078,3 +24078,11 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T20:45:17Z coordinator (pool merge) MERGED nextcloud-vue#3603@8a7e791d 
 - 2026-12-18T20:48:13Z or-mod-builder HALTED (wave5 builder 4: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-18T21:05:53Z or-mod-builder HALTED (wave5 builder 1: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-18T21:19:52Z or-mod-builder HALTED (wave5 builder 2: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-18T21:25:52Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
+- 2026-12-18T21:33:35Z vng-demo-video (pool rc-8) READY archiefmeta#20 (draft by lane rule, base development, do not pool-merge: video 2:52 in docs/static/video, demo.mdx scene-to-acceptance map, demo-youtube.md for Ruben's upload; docs build green)
+- 2026-12-18T21:34:15Z coordinator ACCOUNT OUT jc (last heartbeat 2026-12-18T18:39:56Z, back by Tue 22 Dec 13:00 at the latest, earlier if it was its 5h window)
+- 2026-12-18T21:34:15Z coordinator NEEDS RUBEN: only 1 worker account has tokens (rc active; jc out since 18:39Z; ag out until Tue 22 Dec; cx, dd, rn back Sat 19 Dec; cb, cc back Sun 20 Dec; gm coordinating)
+- 2026-12-18T21:34:15Z coordinator NOTE (pool rc-8): since 20:30:55Z: no new QUESTION, MERGE PLEASE, MEASURE PLEASE, RELEASE PLEASE, RELEASE WINDOW or HANDBACK. New READY: archiefmeta#20 (vng-demo-video, draft by lane rule, base development, not a fleet app: not for pool merge, Ruben uploads the video). or-mod-builder / or-mod-lander routines still fire and log HALTED every ~15 min: harmless, but they spend tokens; FOR-RUBEN already owns disabling routines.
+- 2026-12-18T21:36:51Z build-pipelinq-spec-gaps-1218 (pool rc-2) READY pipelinq#5360 every item done: product export item resolved per the 19:12:25Z decision (spec follows OpenRegister's export, 7bdbb4e); earlier items, vitest/eslint/l10n/manifest green per rc-5
+- 2026-12-18T21:35:51Z or-mod-builder HALTED (wave5 builder 3: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]

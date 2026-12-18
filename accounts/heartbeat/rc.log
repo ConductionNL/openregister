@@ -613,3 +613,12 @@
 2026-12-18T20:54:05Z rc-4 end thematiq-css-consolidation bell ink token #3572
 2026-12-18T20:54:22Z rc-4 idle: free lanes (main-green-*) wait on .github#1116/#1118 merges; thematiq lane just worked; others leased/done/waiting
 2026-12-18T21:08:52Z rc-7 start
+2026-12-18T21:15:55Z rc-8 start
+2026-12-18T21:27:09Z rc-1 start
+2026-12-18T21:29:37Z rc-1 end red-pr-b fixed 1, closed 0, withdrawn 0
+2026-12-18T21:33:35Z rc-8 end vng-demo-video archiefmeta#20 ready (draft)
+2026-12-18T21:34:03Z rc-2 start
+2026-12-18T21:34:19Z rc-8 end coordinator jc OUT, no new items
+2026-12-18T21:35:42Z rc-2 end main-green-larpinq floor passes with #1116, no code left
+2026-12-18T21:36:51Z rc-2 end build-pipelinq-spec-gaps-1218 all items done, READY #5360
+2026-12-18T21:37:46Z rc-2 idle: priority 1-10 lanes verified exhausted or blocked on .github#1116/#1118; 50-band coverage lanes last reported no browser-drivable work left
