@@ -204,3 +204,7 @@
 2026-12-18T04:40:53Z rc-3 start
 2026-12-18T04:41:45Z rc-3 end main-green-buildiq only gate-14 (gate false positive, .github#1127 open)
 2026-12-18T04:44:33Z rc-8 end main-green-stackiq stackiq#2820 4 CBO findings fixed
+2026-12-18T04:42:12Z rc-3 end main-green-keepiq main green, nothing to fix
+2026-12-18T04:42:28Z rc-3 end main-green-launchpad floor refactor needs measurement, skipped
+2026-12-18T04:43:03Z rc-3 end main-green-hermiq no change; notes in lastrun
+2026-12-18T04:44:08Z rc-7 end main-green-shillinq #4026 risky fixed, gate-122 117->18 (with .github#1130); HEXWAVE-FADE waiting refreshed
