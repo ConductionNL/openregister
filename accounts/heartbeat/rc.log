@@ -318,6 +318,7 @@
 2026-12-18T08:27:02Z rc-1 start
 2026-12-18T08:28:33Z rc-7 end main-green-stackiq stackiq#2826 READY (phpmd main red, orphaned commits re-landed)
 2026-12-18T08:34:02Z rc-2 start
+2026-12-18T08:43:53Z rc-2 end main-green-hermiq hermiq#2468 phpmd 11->10
 2026-12-18T08:34:29Z rc-7 end red-pr-c fixed 1, closed 0, withdrawn 0
 2026-12-18T08:35:23Z rc-7 end or-phpunit-failures waits on openregister#16419
 2026-12-18T08:35:48Z rc-7 end ovf-n1 nothing free
