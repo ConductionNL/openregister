@@ -326,7 +326,7 @@ class RequestAlertEvaluator {
 		$rate     = (100 * $window['errors'] / $window['requests']);
 		$exceeded = ($rate > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->raiseErrorRate(rate: $rate, threshold: $threshold, minutes: $minutes);
+			$this->raiseErrorRate(rate: $rate, limit: ['threshold' => $threshold, 'minutes' => $minutes]);
 		}
 
 		return $exceeded;
@@ -335,13 +335,14 @@ class RequestAlertEvaluator {
 	/**
 	 * Raise the error-rate alert.
 	 *
-	 * @param float     $rate      The error rate in percent.
-	 * @param int|float $threshold The alert threshold in percent.
-	 * @param int       $minutes   The window length.
+	 * @param float                                     $rate  The error rate in percent.
+	 * @param array{threshold: int|float, minutes: int} $limit The alert threshold in percent and the window length.
 	 *
 	 * @return void
 	 */
-	private function raiseErrorRate(float $rate, int|float $threshold, int $minutes): void {
+	private function raiseErrorRate(float $rate, array $limit): void {
+		$threshold = $limit['threshold'];
+		$minutes   = $limit['minutes'];
 		$this->alerter->raise(
 			alert: new RequestAlert(
 				subject: self::SUBJECT_ERROR_RATE,
