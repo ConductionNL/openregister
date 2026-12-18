@@ -1,1 +1,1 @@
-2026-12-18T09:17:54Z jc-8 keepiq#2308 merged 09:17Z by the pool merge; left 6 dependabot PRs (dossiq#7980 #7976 #7975, launchpad#3708 #3706, keepiq#2034) that pass no-new-red and need a coordinator merge
+2026-12-18T11:25:45Z jc-7 no pre-10-Dec non-draft PR to land: the 5 left (dossiq#7980 #7976 #7975, launchpad#3708 #3706) are dependabot MAJOR action bumps, parked for Ruben per the 09:37Z DECIDED

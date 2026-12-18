@@ -1166,5 +1166,17 @@
 2026-12-18T10:58:04Z jc-3 end main-green-decidiq decidiq#3086 floor passes locally
 2026-12-18T10:48:31Z jc-8 end-run (final): openregister#16431 +4 main-green fixes; .github#1137 (Changed paths timeout drops test tier on openregister PRs, MERGE PLEASE Ruben); tables#96 #3434 done, tables#98 #3435 backend + rebind (partial); red-pr-c nothing held
 2026-12-18T10:49:35Z jc-7 end thematiq-css-consolidation #3572 main merged, gates green, zuiddrecht core-apps equal to main; still draft
+2026-12-18T11:08:31Z jc-3 end main-green-shillinq scanner scope object, interfacing 2.63/2.77
 2026-12-18T10:58:57Z jc-6 start
 2026-12-18T10:59:38Z jc-6 end main-green-pipelinq nothing changeable, next lane
+2026-12-18T11:15:20Z jc-6 end cov-pw-humaniq humaniq#1601 merged, +3 scenarios
+2026-12-18T11:06:48Z jc-7 start
+2026-12-18T11:08:49Z jc-7 end merge-a merged 0, nothing conflicting
+2026-12-18T11:13:20Z jc-8 start
+2026-12-18T11:14:14Z jc-8 end main-green-dossiq nothing changeable (.github#1118 open)
+2026-12-18T11:13:56Z jc-7 end red-pr-a red-pr-a fixed 1, closed 0, withdrawn 0
+2026-12-18T11:21:22Z jc-6 end cov-pw-openregister-3 draft openregister#16433 (defect found), no merge
+2026-12-18T11:21:39Z jc-6 end run: main-green-pipelinq no change; cov-pw-humaniq humaniq#1601 +3 scenarios merged; cov-pw-openregister-3 draft #16433 + defect queued
+2026-12-18T11:23:57Z jc-7 end main-green-stackiq 3+ params 7847->7185 on feature/fix-main-green-stackiq-floor
+2026-12-18T11:25:04Z jc-7 end merge-c nothing conflicting
+2026-12-18T11:25:45Z jc-7 end stale-pr-triage-b landed-ready 0, withdrawn 0, left 5 (dependabot majors)

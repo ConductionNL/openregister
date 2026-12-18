@@ -405,3 +405,11 @@
 2026-12-18T10:57:50Z rc-2 end build-portaliq nothing buildable, waits on Q4/Q5/shillinq plans kind
 2026-12-18T10:58:59Z rc-2 end ovf-n1 #4926 already fixed on main, no PR
 2026-12-18T10:59:09Z rc-2 idle remaining free lanes are overflow batches (or-n1, integriq-n1 same list as ovf-n1) or have fresh waiting files; stackiq#2809 READY queued
+2026-12-18T11:04:21Z rc-8 end tables-proto-w4 #3431 done #97, #3432 partial #100, #3433 partial #101
+2026-12-18T11:09:08Z rc-7 start
+2026-12-18T11:11:17Z rc-7 end merge-b 0 conflicting, 2 pass no-new-red
+2026-12-18T11:13:20Z rc-7 end main-green-larpinq nothing changeable, waits .github#1116
+2026-12-18T11:16:33Z rc-8 start
+2026-12-18T11:27:24Z rc-1 start
+2026-12-18T11:28:03Z rc-7 end main-green-stackiq interfacing 4.21->4.44, pushed #2830
+2026-12-18T11:28:54Z rc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
