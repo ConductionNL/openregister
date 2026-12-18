@@ -69,11 +69,12 @@ trait OrganisationFilterTrait {
 	 * @return mixed The decoded config, or null.
 	 */
 	private function multitenancyConfig(): mixed {
-		if ($this->tenancyAppConfig() === null) {
+		$appConfig = $this->tenancyAppConfig();
+		if ($appConfig === null) {
 			return null;
 		}
 
-		$multitenancyConfig = $this->tenancyAppConfig()?->getValueString('openregister', 'multitenancy', '');
+		$multitenancyConfig = $appConfig->getValueString('openregister', 'multitenancy', '');
 		if (empty($multitenancyConfig) === true) {
 			return null;
 		}
@@ -232,8 +233,9 @@ trait OrganisationFilterTrait {
 	 * @return void
 	 */
 	private function failClosed(IQueryBuilder $qb): void {
-		if ($this->tenancyLogger() !== null) {
-			$this->tenancyLogger()?->warning(
+		$logger = $this->tenancyLogger();
+		if ($logger !== null) {
+			$logger->warning(
 				message: '[MultiTenancyTrait] applyActiveOrgFilter built zero org predicates '
 					. '— failing closed (no rows) instead of calling orX() with no arguments',
 				context: ['file' => __FILE__, 'line' => __LINE__]

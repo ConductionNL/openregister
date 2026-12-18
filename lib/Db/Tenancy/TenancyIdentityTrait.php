@@ -144,8 +144,9 @@ trait TenancyIdentityTrait {
 	 */
 	private function warnRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
-		if ($line !== null && $this->tenancyLogger() !== null) {
-			$this->tenancyLogger()?->warning($message, $line);
+		$logger = $this->tenancyLogger();
+		if ($line !== null && $logger !== null) {
+			$logger->warning($message, $line);
 		}
 	}//end warnRedacted()
 
@@ -161,8 +162,9 @@ trait TenancyIdentityTrait {
 	 */
 	private function infoRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
-		if ($line !== null && $this->tenancyLogger() !== null) {
-			$this->tenancyLogger()?->info($message, $line);
+		$logger = $this->tenancyLogger();
+		if ($line !== null && $logger !== null) {
+			$logger->info($message, $line);
 		}
 	}//end infoRedacted()
 
@@ -277,8 +279,9 @@ trait TenancyIdentityTrait {
 	 */
 	private function activeOrganisationOf(IUser $user): ?string {
 		$organisationMapper = $this->organisationMapper;
-		if ($this->tenancyLogger() !== null) {
-			$this->tenancyLogger()?->debug(
+		$logger = $this->tenancyLogger();
+		if ($logger !== null) {
+			$logger->debug(
 				message: '[MultiTenancyTrait] Calling getActiveOrganisationWithFallback for user: ' . $user->getUID(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -299,8 +302,9 @@ trait TenancyIdentityTrait {
 	 * @return void
 	 */
 	private function debugTenancy(string $message): void {
-		if ($this->tenancyLogger() !== null) {
-			$this->tenancyLogger()?->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__]);
+		$logger = $this->tenancyLogger();
+		if ($logger !== null) {
+			$logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__]);
 		}
 	}//end debugTenancy()
 
@@ -397,8 +401,9 @@ trait TenancyIdentityTrait {
 			return $organisationMapper->getOrganisationHierarchy($activeOrgUuid);
 		} catch (\Exception $e) {
 			// The caller falls back to just the active org.
-			if ($this->tenancyLogger() !== null) {
-				$this->tenancyLogger()?->warning(
+			$logger = $this->tenancyLogger();
+			if ($logger !== null) {
+				$logger->warning(
 					message: '[MultiTenancyTrait] Failed to get organisation hierarchy: ' . $e->getMessage(),
 					context: ['file' => __FILE__, 'line' => __LINE__, 'activeOrgUuid' => $activeOrgUuid]
 				);
