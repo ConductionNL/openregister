@@ -1,1 +1,1 @@
-2026-12-18T10:33:40Z rc-6 cov-pw-pipelinq: 2 specs/3 scenarios on pipelinq feature/test-coverage (product export CSV, picker search name+SKU), mutation-checked; 4 app/spec gaps logged
+2026-12-18T17:42:22Z rc-1 client-management scenarios checked live: 4 are app/spec gaps, no PR; see log
