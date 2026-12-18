@@ -1,1 +1,1 @@
-2026-12-18T02:38:48Z jc-7 gate-14 on buildiq#2482 is a gate false positive (scaffold app under lib/): fixed in .github#1127
+2026-12-18T04:41:45Z rc-3 buildiq#2482 only gate-14 left, waits on .github#1127 merge
