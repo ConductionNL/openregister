@@ -43,3 +43,6 @@ Measured with `python3 ~/.github/hydra-gates/scripts/lib/floor_check.py against-
 
 ## rc-2 2026-12-18T07:43:47Z (larpinq#1373)
 Pushed DailyJob base (EventFeedbackJob + RegistrationPaymentJob) and StampingListener base (AttendanceStamp/PlayerReview/XpAwardProvenance listeners). Unit Listener+BackgroundJob 242 green, phpcs clean, psalm no new errors. Floor: duplication 5.10 vs 5.14 (was 5.09), overall 4.95 vs 4.99, rest within tolerance. Next: the two Repair steps (Backfill/GiveAccepted), CastingPreferenceListener/UniqueHolderListener, RegisterObjectFetcher docblocks vs interface, vue dialog done/refusal template (BuildReport/CharacterCustomFields, AgeCell/TranslatedNameCell). Local tests: the WORKER.md composer route works (phpunit and psalm in vendor/bin).
+
+## rc-5  (larpinq#1373)
+Pushed RegisterBackfillStep base (BackfillCharacterStatus + GiveAcceptedRegistrationsACheckinCode share the constructor). php -l clean; no vendor here so unit tests not run. Floor not re-measured (floor_check.py needs the .github checkout, absent). Next: CastingPreferenceListener/UniqueHolderListener, RegisterObjectFetcher docblocks vs interface, vue dialog done/refusal template.
