@@ -1,1 +1,1 @@
-2026-12-18T11:28:03Z rc-7 stackiq#2830 +9 commits e78721ac: unit_interfacing 4.21 -> 4.44 of 4.67 (unit 5499 OK); worklist updated
+2026-12-18T11:34:10Z jc-7 floor branch @4265f7c: unit_interfacing 4.21->4.44 (3+ band under 5-star, gate-122 ratchet clean); 7+ band (DI constructors) left, see worklist
