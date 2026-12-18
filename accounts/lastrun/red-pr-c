@@ -1,1 +1,1 @@
-2026-12-18T13:13:50Z rc-7 nothing left: shillinq#4030 risky tests fixed by rc-6 13:11Z, CI running
+2026-12-18T13:23:09Z jc-6 fixed 1, closed 0, withdrawn 0: workspace-demo#349 conflict in .github/compdiff/conduction.tsv resolved (main's PtTicket kept, PR's Shell steps kept), mergeable clean; merge-holds listed no other PR of this group
