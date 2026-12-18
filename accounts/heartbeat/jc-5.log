@@ -79,3 +79,4 @@
 2026-12-18T09:17:28Z jc-5 end main-green-decidiq decidiq#3083 risky tests fixed, gates 7/17/23/122 remain
 2026-12-18T09:55:15Z jc-5 start
 2026-12-18T09:55:48Z jc-5 end env-green-thematiq-quality waiting on .github#1116, no code change
+2026-12-18T10:11:02Z jc-5 end cov-pw-hermiq hermiq#2470 open (policy filter spec), merge refused by classifier
