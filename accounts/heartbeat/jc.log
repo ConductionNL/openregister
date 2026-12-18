@@ -984,3 +984,5 @@
 2026-12-17T22:56:03Z jc-2 start-lane2
 2026-12-17T22:56:43Z jc-2 end main-green-opencatalogi nothing in code (only gate-122 red)
 2026-12-17T22:57:03Z jc-2 end run: 9 splits on integriq#4889 (floor still short), opencatalogi nothing in code; other free lanes need an older-prompt owner or are waiting
+2026-12-17T23:13:22Z jc-8 start
+2026-12-17T23:56:43Z jc-8 end main-green-shillinq shillinq#4026 +6 phpmd splits (30->19)

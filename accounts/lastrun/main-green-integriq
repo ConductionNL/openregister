@@ -1,1 +1,1 @@
-2026-12-17T22:55:55Z jc-2 floor still short: duplication 3.93/3.97, unit_size 3.55/3.59, module_coupling 5.12/5.17 on integriq#4889; 9 splits + FlowNodeContract pushed
+2026-12-17T23:43:31Z rc-2 sonnet main-green-integriq: another worker pushed the psalm TaintedFile fix (8de46bb) to integriq#4889 while I prepared the same; dropped mine, no push. Remaining there: sig-floor unit_size/module_coupling

@@ -61,3 +61,5 @@
 2026-12-17T22:54:55Z jc-5 start
 2026-12-17T22:56:02Z jc-5 end main-green-larpinq unchanged, only excluded gate-122 red
 2026-12-17T22:58:08Z jc-5 end red-pr-a fixed 0 closed 0 withdrawn 0 (no holds)
+2026-12-17T23:06:10Z jc-5 end cov-pw-pipelinq-3 stack built, no PR (spec drift in lead-management 9,10,50,51), see log
+2026-12-17T23:56:53Z jc-5 start

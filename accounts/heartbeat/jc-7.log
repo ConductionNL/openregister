@@ -24,3 +24,11 @@
 2026-12-17T21:07:07Z jc-7 end coordinator ag OUT, 2 questions decided
 2026-12-17T21:18:58Z jc-7 end main-green-thematiq thematiq#3561 READY (PHP complexity split)
 2026-12-17T21:18:58Z jc-7 end-run: coordinator (ag OUT, NEEDS RUBEN 1 account, learniq gate-23 and dossiq gate-7 decided), main-green-thematiq #3561 READY
+2026-12-17T23:05:51Z jc-7 start
+2026-12-17T23:06:57Z jc-7 end coordinator no new items, HEALTH tables-proto-base starved
+2026-12-17T23:26:58Z jc-7 end tables-proto-base proto/base f8116c63 STATUS ready (unit 1858 OK, psalm 0)
+2026-12-17T23:29:16Z jc-7 end main-green-opencatalogi waits on next main push run (.github#1071 merged)
+2026-12-17T23:37:42Z jc-7 end main-green-dossiq dossiq#10034 phpmd fixed, gate-122 14->5
+2026-12-17T23:39:22Z jc-7 end main-green-keepiq waits on next main push run (also wrote larpinq's waiting file, same cause)
+2026-12-17T23:43:05Z jc-7 end main-green-shillinq shillinq#4026 Cbcr split (TooManyMethods 14->13)
+2026-12-17T23:43:05Z jc-7 end-run: coordinator (HEALTH tables-proto-base), tables-proto-base FINISHED (proto/base f8116c63 ready), opencatalogi/keepiq/larpinq wait on post-#1071 main runs, dossiq#10034 gate-122 14->5 + phpmd, shillinq#4026 Cbcr split
