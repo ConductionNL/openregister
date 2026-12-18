@@ -155,6 +155,13 @@
 2026-12-18T02:37:26Z rc-2 end build-officeeu-set verified external pin renders, notes written
 2026-12-18T02:40:55Z rc-3 start
 2026-12-18T02:49:21Z rc-4 start
+2026-12-18T03:11:34Z rc-4 end main-green-filinq filinq#2924 phpmd 27->21 (CorrespondenceService, TemplatesController, PublicationController clean)
+2026-12-18T03:09:10Z rc-8 end thematiq-css-consolidation core-apps conduction-new on #3566 identical to main
+2026-12-18T03:03:20Z rc-3 end main-green-shillinq shillinq#4026 verified green locally (gates, phpmd, phpcs); psalm/OR mismatch left; lost lease race on build-officeeu-set
 2026-12-18T02:54:34Z rc-5 start
 2026-12-18T03:01:36Z rc-6 start
 2026-12-18T03:16:41Z rc-6 end main-green-shillinq verified #4026 gates/phpmd/phpcs green locally, no new push
+2026-12-18T03:08:48Z rc-7 start
+2026-12-18T03:11:28Z rc-5 end main-green-thematiq thematiq#3569 refactors, continues
+2026-12-18T03:15:18Z rc-4 end main-green-filinq filinq#2924 phpmd 28->20
+2026-12-18T03:15:53Z rc-8 start
