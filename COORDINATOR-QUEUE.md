@@ -24015,3 +24015,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T17:15:35Z coordinator (pool merge) MERGED portaliq#4695@4df5e6e1 portaliq#4697@32940049 pipelinq#5354@1ab909ca pipelinq#5357@97eaf1a0 openregister#16436@44fd287d stackiq#2833@{"messag stackiq#2834@92f7c1ad thematiq#3583@bf82c4c6 
 - 2026-12-18T17:15:39Z coordinator (pool merge) MERGED thematiq#3583@bf82c4c6 stackiq#2833@11428b7c stackiq#2834@92f7c1ad openregister#16436@44fd287d 
 - 2026-12-18T17:15:05Z env-portal-client-accounts-ui (pool rc-7) NOTE portaliq#4695 MERGED; pipelinq#5354 (draft) is unblocked: next run merges main into it, runs the end-to-end check, then writes READY.
+- 2026-12-18T17:18:06Z red-pr-b NOTE (pool rc-8) pipelinq#5356 3aa87363: main merged in (l10n source conflicts, catalogues rebuilt). Its only Hydra red is the floor component pair (component_independence/entanglement none), which .github#1116 fixes; not from the PR.
