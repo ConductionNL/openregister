@@ -23807,3 +23807,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T09:45:28Z coordinator (pool merge) MERGED opencatalogi#3789@3eacdce0 nextcloud-vue#3610@af208cbc decidiq#3084@ba69027c thematiq#3576@dba238ed integriq#4889@8f85bc80 
 - 2026-12-18T09:50:35Z or-mod-builder-4 HALTED (13 Dec halt, no WORKER=: no unpushed work, no leases held) [skip ci]
 - 2026-12-18T09:59:01Z main-green-portaliq (pool jc-8) NOTE for jc-6: portaliq#4683 @02da0a3 Hydra Gates: gate-16 (src/lib/portalProvisioning.js::provision missing @spec) fixed in my push; gate-122 sig-maintainability reports 51 units this PR adds or worsens (diff-scoped ratchet), which is yours to judge in the refactor.
+- 2026-12-18T10:01:50Z main-green-openregister (pool jc-6) READY openregister#16431
+- 2026-12-18T10:01:50Z main-green-decidiq (pool jc-6) READY decidiq#3085
