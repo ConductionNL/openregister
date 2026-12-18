@@ -1,1 +1,1 @@
-2026-12-18T08:55:07Z jc-8 #4683 fixes the lizard provide() artefact (unit_complexity 3.30 -> 3.79); main still below its floor, real refactors left
+2026-12-18T09:08:22Z jc-6 portaliq#4683: 10 js complexity refactors, floor still below (unit_complexity 3.81 vs 4.50); notes in ci-baseline/portaliq.md

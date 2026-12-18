@@ -1,1 +1,1 @@
-2026-12-18T06:38:02Z rc-7 0 conflicting of 7 Ruben non-draft PRs in dossiq/pipelinq/portaliq/launchpad/keepiq/stackiq; all blocked on their own checks (main-green / coverage lanes own them)
+2026-12-18T09:08:26Z jc-7 0 conflicting; dossiq#10034 portaliq#4586 keepiq#2308 pass no-new-red (pool merge/hold), portaliq#4573 held superseded (main has the fix)

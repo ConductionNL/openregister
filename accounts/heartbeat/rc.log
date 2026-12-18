@@ -343,3 +343,4 @@
 2026-12-18T09:02:59Z rc-6 start
 2026-12-18T09:03:33Z rc-3 end cov-pw-learniq-3 learniq#3484 merged, board-dialogs withdraw scenario covered
 2026-12-18T09:10:10Z rc-4 end cov-pw-buildiq +delete-schema scenario (79df25a)
+2026-12-18T09:09:27Z rc-7 start
