@@ -795,7 +795,7 @@ class SaveObjects {
 	 */
 	private static function preparedShare(int $processedCount, int $totalObjects): int|float {
 		if ($processedCount > 0) {
-			return round(($processedCount / $totalObjects) * 100, 1);
+			return round(((float) $processedCount / (float) $totalObjects) * 100.0, 1);
 		}
 
 		return 0;
@@ -816,7 +816,7 @@ class SaveObjects {
 
 		$totalProcessed = count($result['saved']) + count($result['updated']) + $unchangedCount;
 
-		return (string) round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**

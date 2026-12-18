@@ -642,7 +642,7 @@ class MetricsService implements MetricsRetentionInterface {
 
 		// Calculate percentage: (successful / total) * 100.
 		// Round to 2 decimal places for readability.
-		return round(($successful / $total) * 100, 2);
+		return round(((float) $successful / (float) $total) * 100.0, 2);
 	}//end calculateSuccessRate()
 
 	/**

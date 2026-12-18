@@ -602,7 +602,7 @@ class ValidationHandler {
 	private function chunkStartDetails(ValidationChunk $chunk, ValidationRun $run): array {
 		return [
 			'chunk_size' => count($chunk->objects),
-			'progress_pct' => round(($chunk->offset / $run->objectsToProcess) * 100, 1),
+			'progress_pct' => round(((float) $chunk->offset / (float) $run->objectsToProcess) * 100.0, 1),
 			'memory_usage' => (string) round(memory_get_usage(true) / 1024 / 1024) . ' MB',
 		];
 	}//end chunkStartDetails()

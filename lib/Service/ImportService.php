@@ -1905,7 +1905,7 @@ class ImportService implements ObjectImporterInterface {
 		}
 
 		$totalProcessed = count($summary['created']) + count($summary['updated']) + $unchangedCount;
-		return (string) round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) round(((float) $unchangedCount / (float) $totalProcessed) * 100.0, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**
@@ -1942,7 +1942,7 @@ class ImportService implements ObjectImporterInterface {
 	 */
 	private static function efficiency(int|float $processed, int|float $found): int|float {
 		if ($found > 0) {
-			return round(($processed / $found) * 100, 1);
+			return round(((float) $processed / (float) $found) * 100.0, 1);
 		}
 
 		return 0;

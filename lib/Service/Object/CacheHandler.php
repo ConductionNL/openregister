@@ -1170,7 +1170,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return 0.0;
 		}
 
-		return round(($hits / $total) * 100, 2);
+		return round(((float) $hits / (float) $total) * 100.0, 2);
 	}//end hitRate()
 
 	/**

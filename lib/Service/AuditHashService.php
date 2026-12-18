@@ -839,7 +839,7 @@ class AuditHashService implements
 	 */
 	private function sealedCoverage(int $sealed, int $total): float {
 		if ($total > 0) {
-			return round((($sealed / $total) * 100), 2);
+			return round((((float) $sealed / (float) $total) * 100.0), 2);
 		}
 
 		return 100.0;
