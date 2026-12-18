@@ -23942,3 +23942,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T14:36:00Z or-mod-builder (wave 5 builder 3) HALTED [skip ci]
 - 2026-12-18T14:42:53Z main-green-portaliq (pool rc-4) READY portaliq#4692 (floor passes on head ef191d4: overall/unit_size/complexity/interfacing/module_coupling at or above; 4230 specs, eslint 0 errors)
 - 2026-12-18T14:45:15Z coordinator (pool merge) MERGED thematiq#3582@5ff37703 shillinq#4030@c10aecb4 
+- 2026-12-18T14:44:31Z main-green-thematiq (pool jc-7) NOTE MEMORY: lizard 1.24.3 (gate-122/floor) counts each nullable type token (?string param or ?array return, also on closures/arrow fns) as +1 McCabe, but not ??; a helper with ?T param and ?T return starts at 3. Use T|null union types or drop closure return types to stay at McCabe<=5.
+- 2026-12-18T14:45:07Z coordinator (pool merge) MERGED thematiq#3582@5ff37703 shillinq#4030@c10aecb4 
