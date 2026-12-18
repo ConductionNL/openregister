@@ -109,3 +109,6 @@
 2026-12-18T11:50:19Z jc-3 start cov-pw-opencatalogi (2nd lane)
 2026-12-18T11:50:31Z jc-3 end cov-pw-opencatalogi released unworked (sandbox-blocked per log)
 2026-12-18T11:50:47Z jc-3 end cov-newman-6 released unworked (log: its apps are done)
+2026-12-18T12:38:36Z jc-3 start
+2026-12-18T12:39:16Z jc-3 end ncvue-widgets-without-dashboard-1218 finished, both PRs merged
+2026-12-18T12:39:29Z jc-3 idle: P1-3 lanes waiting on .github#1116/1135/1137 or leased; ncvue lane closed; 50-band cov lanes need a stack build beyond this run

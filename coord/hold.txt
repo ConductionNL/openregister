@@ -63,5 +63,4 @@ stackiq#2736 superseded by stackiq#2739 (same repo-wide prettier pass, older bas
 launchpad#4378 weakens negative-request assertions (networkidle -> domcontentloaded), merge-b NOTE 2026-12-15T06:28:11Z
 filinq#2866 superseded by filinq#2857 (same new spec file, #2857 handles widget re-renders; converted to draft, merge-c ag-7 16 Dec)
 .github#1083 merge-action workflow: only Ruben merges .github (lane merge-action, jc-7 16 Dec); remove this line if Ruben wants the pool to merge it
-filinq#2924 renames schemas document/documentType to managedDocument/managedDocumentType without a migration step; waits for Ruben's decision (coordinator, 18 Dec). Lanes: keep pushing fixes but do not write READY.
-stackiq#2809 renames schema slugs (environment -> clientEnvironment) with a repair step that has never run on a live upgrade; hold until a laptop upgrade test from the current release passes (coordinator, 18 Dec).
+filinq#2924 waits for lane filinq-2924-migration (Ruben 18 Dec: add the tested migration); lift the hold when that lane writes READY.
