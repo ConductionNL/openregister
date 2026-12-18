@@ -1,0 +1,144 @@
+{
+ "rows": [
+  {
+   "app": "openregister",
+   "open_changes": 20,
+   "main": "red",
+   "red_jobs": "E2E Tests, Integration Tests, PHP Quality, PHPUnit, PHPUnit shards, Security",
+   "maintainability": 5.17
+  },
+  {
+   "app": "opencatalogi",
+   "open_changes": 3,
+   "main": "red",
+   "red_jobs": "Hydra Gates",
+   "maintainability": 4.89
+  },
+  {
+   "app": "integriq",
+   "open_changes": 21,
+   "main": "red",
+   "red_jobs": "Hydra Gates",
+   "maintainability": 3.79
+  },
+  {
+   "app": "filinq",
+   "open_changes": 0,
+   "main": "red",
+   "red_jobs": "PHP Quality",
+   "maintainability": 4.16
+  },
+  {
+   "app": "thematiq",
+   "open_changes": 12,
+   "main": "red",
+   "red_jobs": "Hydra Gates",
+   "maintainability": 5.11
+  },
+  {
+   "app": "launchpad",
+   "open_changes": 10,
+   "main": "red",
+   "red_jobs": "Hydra Gates",
+   "maintainability": 4.21
+  },
+  {
+   "app": "stackiq",
+   "open_changes": 5,
+   "main": "red",
+   "red_jobs": "PHP Quality",
+   "maintainability": 3.13
+  },
+  {
+   "app": "larpinq",
+   "open_changes": 0,
+   "main": "red",
+   "red_jobs": "Hydra Gates",
+   "maintainability": 4.99
+  },
+  {
+   "app": "dossiq",
+   "open_changes": 17,
+   "main": "cancelled",
+   "red_jobs": "",
+   "maintainability": 3.81
+  },
+  {
+   "app": "pipelinq",
+   "open_changes": 4,
+   "main": "red",
+   "red_jobs": "PHP Quality",
+   "maintainability": 4.0
+  },
+  {
+   "app": "shillinq",
+   "open_changes": 3,
+   "main": "red",
+   "red_jobs": "PHP Quality",
+   "maintainability": 4.05
+  },
+  {
+   "app": "learniq",
+   "open_changes": 1,
+   "main": "red",
+   "red_jobs": "Hydra Gates, PHP Quality",
+   "maintainability": 3.77
+  },
+  {
+   "app": "portaliq",
+   "open_changes": 18,
+   "main": "red",
+   "red_jobs": "PHP Quality",
+   "maintainability": 4.59
+  },
+  {
+   "app": "decidiq",
+   "open_changes": 1,
+   "main": "red",
+   "red_jobs": "Hydra Gates, PHP Quality, PHPUnit, Security",
+   "maintainability": 4.05
+  },
+  {
+   "app": "buildiq",
+   "open_changes": 0,
+   "main": "red",
+   "red_jobs": "Hydra Gates, Security",
+   "maintainability": 3.85
+  },
+  {
+   "app": "keepiq",
+   "open_changes": 15,
+   "main": "red",
+   "red_jobs": "Hydra Gates",
+   "maintainability": 4.17
+  },
+  {
+   "app": "hermiq",
+   "open_changes": 8,
+   "main": "red",
+   "red_jobs": "PHP Quality",
+   "maintainability": 3.75
+  },
+  {
+   "app": "humaniq",
+   "open_changes": 2,
+   "main": "green",
+   "red_jobs": "",
+   "maintainability": 4.01
+  },
+  {
+   "app": "versioniq",
+   "open_changes": 0,
+   "main": "green",
+   "red_jobs": "",
+   "maintainability": 4.94
+  },
+  {
+   "app": "planninq",
+   "open_changes": 0,
+   "main": "green",
+   "red_jobs": "",
+   "maintainability": 4.2
+  }
+ ]
+}
