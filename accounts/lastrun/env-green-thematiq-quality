@@ -1,1 +1,1 @@
-2026-12-18T07:27:49Z rc-1 no code fix: jc-1 checked 07:26Z, focus gates green, CI on main in progress
+2026-12-18T07:34:35Z rc-2 no code fix: thematiq main b264f0a Hydra Gates red only on maintainability-floor independence/entanglement 'none', which .github#1116 (open) fixes; format/phpmd/psalm green; newman/e2e skipped on main
