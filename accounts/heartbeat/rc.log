@@ -543,3 +543,4 @@
 2026-12-18T17:01:52Z rc-6 start
 2026-12-18T17:02:20Z rc-6 end main-green-stackiq nothing changeable, waits on #2834/.github#1116
 2026-12-18T17:02:40Z rc-6 end main-green-learniq nothing codeable
+2026-12-18T17:34:01Z rc-6 end main-green-openregister psalm 587->312 on #16436
