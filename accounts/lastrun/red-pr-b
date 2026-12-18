@@ -1,1 +1,1 @@
-2026-12-18T06:42:01Z jc-2 fixed launchpad#4483 (format+unused arg, 72f802e), portaliq#4679 (9 UsesClass, networkidle, @spec, e2e ref; gate-7 SessionController::nextcloud no-auth-guard left: needs decision); closed 0, withdrawn 0
+2026-12-18T07:28:36Z rc-6 portaliq#4677 gate-122 constructors fixed, pushed 148b765c
