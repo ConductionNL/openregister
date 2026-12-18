@@ -1,1 +1,1 @@
-2026-12-18T15:44:08Z rc-2 main-green-buildiq waits on .github#1127, nothing to change in buildiq
+2026-12-18T17:45:20Z rc-7 no push: Security red (guzzle PKSA-m2sm) is from the 17 Dec run, main already locks guzzle 7.19.1 and composer audit is clean locally; remaining gates (demo-data, route-reachability, spec-coverage) still wait on .github#1127; main needs a fresh code-quality run
