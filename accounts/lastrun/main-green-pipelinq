@@ -1,1 +1,1 @@
-2026-12-18T14:36:02Z jc-7 main d7ffc95 floor PASS with .github#1116 locally; only red is the component counting #1116 fixes; nothing changeable
+2026-12-18T16:41:04Z jc-7 pipelinq#5356: psalm Override x4 + schema-l10n 2 keys (main run 50329056186 reds); floor still .github#1116
