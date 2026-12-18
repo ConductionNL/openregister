@@ -1164,3 +1164,4 @@
 2026-12-18T10:26:11Z jc-8 end tables-proto-w5 #3434 done (tables#96 draft)
 2026-12-18T10:26:11Z jc-8 end-run: openregister#16431 +4 main-green fixes (phpunit OOM, e2e circles, newman env/throttle/users); red-pr-c nothing held; tables#96 #3434 design done
 2026-12-18T10:38:07Z jc-3 start
+2026-12-18T10:43:00Z jc-8 end tables-proto-w5 #3435 partial (tables#98 draft, backend slice)
