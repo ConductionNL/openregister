@@ -110,7 +110,6 @@
   "lib/Db/AuditTrail/NamedActor.php",
   "lib/Db/AuditTrail/ObjectAuditEvent.php",
   "lib/Db/AuditTrail/ObjectAuditEventOptions.php",
-  "lib/Db/AuditTrail/PartyQueryRefusal.php",
   "lib/Db/AuditTrail/PurposeRefusal.php",
   "lib/Db/AuditTrail/RegisterAuditEvent.php",
   "lib/Db/AuditTrail/RevertOptions.php",
@@ -452,6 +451,7 @@
   "lib/Kernel/Contracts/Core/Audit/AuditReaderInterface.php",
   "lib/Kernel/Contracts/Core/Audit/EventRecorderInterface.php",
   "lib/Kernel/Contracts/Core/Audit/ObjectActionsInterface.php",
+  "lib/Kernel/Contracts/Core/Audit/PartyQueryRefusal.php",
   "lib/Kernel/Contracts/Core/Audit/TrailQueryInterface.php",
   "lib/Kernel/Contracts/Core/AuditActor.php",
   "lib/Kernel/Contracts/Core/AuditChange.php",
@@ -1298,9 +1298,9 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 650,
+  "Compliance": 638,
   "Configuration": 121,
-  "Core": 18083,
+  "Core": 18095,
   "Files": 266,
   "Integrations": 1959,
   "Kernel": 14026,
@@ -2101,6 +2101,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16770,
- "total_loc": 576094,
+ "total_loc": 576122,
  "violation_degree": 0.0019
 }
