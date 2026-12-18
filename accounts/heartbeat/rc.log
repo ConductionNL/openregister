@@ -515,3 +515,4 @@
 2026-12-18T15:28:36Z rc-6 cov-newman-1 looked, not leased: larpinq main collection on a sqlite/php -S stack fails 34 of 142 assertions at the item seed and the MCP tools (sandbox: no MCP session, sqlite MODIFY), so no depth added; openregister routes exhausted per rc-2
 2026-12-18T15:28:36Z rc-6 end run: pipelinq-website-leads-1218 done to READY (pipelinq#5355); nothing else free that fits the time left
 2026-12-18T15:29:11Z rc-8 end main-green-openregister #16419 +1047cc2e 2 unit reds fixed
+2026-12-18T15:31:03Z rc-8 end main-green-portaliq phpmd/audit clean on current main, #4692 awaits merge
