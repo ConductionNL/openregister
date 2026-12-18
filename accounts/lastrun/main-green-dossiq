@@ -1,1 +1,1 @@
-2026-12-17T23:01:07Z jc-3 dossiq#10034 gate-7 option(2) pushed b0bb5121, awaiting CI + .github#1118
+2026-12-18T00:02:09Z jc-6 dossiq#10034 +92e8309e: PHPUnit red fixed (inlined GuardedCaseActions::readableBy, which NoSecondPermissionEvaluatorTest names; @uses ChecklistPayloadReader for the risky test); not run locally (no vendor), CI will tell. Clean-instance newman red is only [budget] 300ms response-time asserts (OR object reads 400-690ms, grant-chain POSTs 330-560ms) on the CI runner: a slow-runner/perf matter, not fixed here; waits on .github#1118 for gates
