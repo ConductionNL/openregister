@@ -155,3 +155,4 @@
 2026-12-18T02:37:26Z rc-2 end build-officeeu-set verified external pin renders, notes written
 2026-12-18T02:40:55Z rc-3 start
 2026-12-18T02:49:21Z rc-4 start
+2026-12-18T03:11:34Z rc-4 end main-green-filinq filinq#2924 phpmd 27->21 (CorrespondenceService, TemplatesController, PublicationController clean)
