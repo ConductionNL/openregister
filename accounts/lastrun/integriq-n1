@@ -1,1 +1,1 @@
-2026-12-18T08:46:13Z rc-1 integriq-n1: batch 1 still waits on port/beta-user-api + port/beta-scim-jobs; rest of own list closed/fixed on main per 16 Dec re-check; no change
+2026-12-18T11:51:02Z rc-4 integriq-n1: unchanged since rc-1 08:46Z (batch 1 waits on port branches; rest fixed on main), no change

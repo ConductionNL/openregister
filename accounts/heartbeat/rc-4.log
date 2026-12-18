@@ -1,0 +1,9 @@
+2026-12-18T11:49:41Z rc-4 start
+2026-12-18T11:50:21Z rc-4 end env-green-launchpad-frontend frontend green on main 2e51873, nothing to fix
+2026-12-18T11:50:38Z rc-4 end main-green-learniq nothing codeable
+2026-12-18T11:50:48Z rc-4 end main-green-stackiq others active, nothing added
+2026-12-18T11:51:02Z rc-4 end integriq-n1 no change
+2026-12-18T11:51:12Z rc-4 end or-n1 no change
+2026-12-18T11:51:22Z rc-4 end build-portaliq nothing buildable
+2026-12-18T11:51:50Z rc-4 end cov-pw-dossiq-3 released unstarted, dossiq exhausted
+2026-12-18T11:52:27Z rc-4 end cov-pw-thematiq merge of #3557 refused by auto mode; queue note written

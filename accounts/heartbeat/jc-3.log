@@ -105,3 +105,7 @@
 2026-12-18T09:37:47Z jc-3 start
 2026-12-18T09:39:00Z jc-3 end main-green-pipelinq phpmd already fixed on main; floor waits on .github#1116; no code change
 2026-12-18T11:37:54Z jc-3 start
+2026-12-18T11:49:25Z jc-3 end ncvue-widgets-without-dashboard-1218 launchpad#4486 opened, NC35 proof with dashboard disabled done, READY queued
+2026-12-18T11:50:19Z jc-3 start cov-pw-opencatalogi (2nd lane)
+2026-12-18T11:50:31Z jc-3 end cov-pw-opencatalogi released unworked (sandbox-blocked per log)
+2026-12-18T11:50:47Z jc-3 end cov-newman-6 released unworked (log: its apps are done)

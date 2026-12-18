@@ -1,1 +1,1 @@
-2026-12-18T11:08:31Z jc-3 shillinq PR (non-draft): InventoryMobileScannerService scope object, interfacing 2.61->2.63 of 2.77; worklist updated
+2026-12-18T11:55:13Z jc-8 #4030 a111bed9: interfacing 2.76 (within floor tolerance), gate-122 ratchet 0; only component_independence (.github#1116) left on the floor
