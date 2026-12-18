@@ -302,3 +302,4 @@
 2026-12-18T07:42:10Z rc-3 idle remaining free lanes (main-green-decidiq/openregister) worked by jc-7 within last 10 min, thematiq-quality just run by rc-2; no duplicate work
 2026-12-18T07:46:21Z rc-2 end run: env-green-thematiq-quality (no code, waits on .github#1116), main-green-larpinq (2 refactors pushed to #1373); remaining 5-10 band lanes waiting/nothing-free, 50-band coverage left to next run
 2026-12-18T07:49:15Z rc-4 start
+2026-12-18T08:05:27Z rc-4 end main-green-decidiq decidiq#3081 phpmd 18->10, 6759 unit ok
