@@ -1,1 +1,1 @@
-2026-12-18T22:23:44Z rc-7 #3572 core-apps 8 sets main vs branch: no added findings; 2 unannounced settings-nav changes (commonground section headings shrink to captions, kvk entries 2px tighter) to fix next; gate+lint green
+2026-12-18T22:48:17Z rc-1 PR #3572 settings nav: commonground + frankendesk caption fixed (rule moved to component-scopes, opt-in flag); kvk 42px/0.66px and baarn/zuiddrecht 15px in settings announced; vitest 3940 green; core-apps/axe/screens still open
