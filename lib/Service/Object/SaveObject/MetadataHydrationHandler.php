@@ -300,7 +300,7 @@ class MetadataHydrationHandler {
 			return $value;
 		}
 
-		return $this->resolveLanguageMap(value: $value) ?? json_encode($value);
+		return $this->resolveLanguageMap(value: $value) ?? json_encode($value, JSON_THROW_ON_ERROR);
 	}//end plainMetadataValue()
 
 	/**

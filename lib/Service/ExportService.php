@@ -2000,7 +2000,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		if (self::exportsAsJson(value: $value) === true) {
 			// Arrays and objects without a string form become a JSON string.
-			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 		}
 
 		// Scalars, objects with __toString and any other type.
