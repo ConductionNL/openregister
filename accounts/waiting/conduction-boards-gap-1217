@@ -1,1 +1,2 @@
 2026-12-18T04:57:25Z docker demo images not pullable here (ghcr denies :local, no published tag; redis 429); needs ./demo build or a runner with the images. Done: workspace-demo#345 (draft, Shell spec -> dossiq cases). Owed: PqCustomer/PtTicket ids, items 2-4 with rerun table.
+2026-12-18T04:57:28Z ./demo up conduction: dockerd runs, but ghcr.io/conductionnl/workspace-demo-conduction-db:local pull is 'denied' (private) and Docker Hub redis pull interrupted; needs the -db image public or a laptop run

@@ -1,1 +1,1 @@
-2026-12-18T04:37:33Z rc-8 learniq#3480 READY: phpmd clean (4 CBO classes fixed), 9168 unit OK; left gates 101/16/18/23
+2026-12-18T04:57:37Z jc-8 learniq#3480 +74ee5a0: gate-23 ADR exception (1 -> 0 full-repo); gate 18 passes on main

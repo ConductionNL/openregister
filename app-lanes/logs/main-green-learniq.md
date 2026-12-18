@@ -1,0 +1,3 @@
+
+## 2026-12-18T04:57:37Z jc-8
+- learniq#3480 +74ee5a0: gate 23 exception per coordinator DECIDED 17 Dec 21:06Z option (a): ADR-005 gains a section naming TenantJwsSigner, TenantScopedQuery, TenantSignatureAction with (gate 23 rules: 4) and an ADR-wide 'Gate 23 rules: 7' so its other path tokens keep the legacy rule-7 reading. Full-repo hydra gates on main+this: gate 23 1 -> 0; gate 18 already PASS on main 0717205; 16/101 not applicable without a delta base; only 22/53 fail locally for want of ajv. Gate prints a no-sunset warning (deliberate: these classes consume OR tenancy, nothing to retire).
