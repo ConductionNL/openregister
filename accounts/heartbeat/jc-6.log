@@ -95,3 +95,5 @@
 2026-12-18T04:59:07Z jc-6 end env-sweep-shared-r1 waiting on nextcloud-vue#3609 merge
 2026-12-18T05:08:16Z jc-6 end main-green-pipelinq pipelinq#5349 gate-23 exception ADR
 2026-12-18T06:03:48Z jc-6 end main-green-shillinq shillinq#4026 gate-122 6->3 locally
+2026-12-18T06:58:49Z jc-6 start
+2026-12-18T07:00:14Z jc-6 end main-green-larpinq larpinq#1373 +4d0a5ff dialog start-state dedupe
