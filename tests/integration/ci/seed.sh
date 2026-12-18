@@ -18,6 +18,7 @@
 #    background-job worker for the queued jobs two collections wait for:
 #    annotation notifications (platform-annotations) and related destruction
 #    dates (dates-follow).
+# 4. Two non-admin accounts, e2e-owner and e2e-other.
 
 set -euo pipefail
 
@@ -76,4 +77,17 @@ nohup php occ background-job:worker \
 	'OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob' \
 	'OCA\OpenRegister\BackgroundJob\RelatedRetentionRecalculationJob' > "${WORKER_LOG}" 2>&1 &
 
-echo "seeded: LLM stub on ${STUB_PORT}, integriq, hermiq and notifications enabled, background worker running"
+# 4. The two non-admin accounts that openregister-access-links-per-subject and
+#    openregister-scoped-api-token sign in as (manager_user / member_user).
+#    Without them every request of theirs answered 401 and the repeated failed
+#    logins got the instance throttled (429) for the teardown (main run
+#    50175989270). The same accounts and password as the Playwright seed.
+for uid in e2e-owner e2e-other; do
+	if OC_PASS='E2e-Share-Pass-123' php occ user:add --password-from-env "$uid"; then
+		echo "seeded $uid"
+	else
+		echo "$uid already present (or could not be created); the collections verify it"
+	fi
+done
+
+echo "seeded: LLM stub on ${STUB_PORT}, integriq, hermiq and notifications enabled, background worker running, e2e-owner and e2e-other present"
