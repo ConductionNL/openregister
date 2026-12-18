@@ -1,1 +1,1 @@
-2026-12-18T08:36:11Z rc-7 nothing new since jc-8 08:16Z: 7 pre-10-Dec PRs left (dossiq#7975 #7976 #7980, launchpad#3706 #3708, keepiq#2034 dependabot, green per jc-8, coordinator merge; keepiq#1478 carried to #2308)
+2026-12-18T09:17:54Z jc-8 keepiq#2308 merged 09:17Z by the pool merge; left 6 dependabot PRs (dossiq#7980 #7976 #7975, launchpad#3708 #3706, keepiq#2034) that pass no-new-red and need a coordinator merge
