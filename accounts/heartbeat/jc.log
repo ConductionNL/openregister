@@ -1075,3 +1075,4 @@
 2026-12-18T06:29:03Z jc-1 end red-pr-a fixed 3, closed 0, withdrawn 0 (format only; openregister phpstan/psalm/phpunit reds not examined)
 2026-12-18T06:29:43Z jc-7 end main-green-stackiq stackiq#2822 non-draft: phpmd 12->6 (Portfolio/Merge/EventListener/GroupHandler orphan 2e6ad4c) + gate-66 OrganisationMemberAdder; next: ListenerRegistrar CBO35, CatalogueLocator, StackiqContactSyncService, ViewService
 2026-12-18T06:30:06Z jc-7 start merge-a
+2026-12-18T06:31:05Z jc-2 start
