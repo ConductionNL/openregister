@@ -393,6 +393,7 @@
 2026-12-18T10:49:52Z rc-4 start
 2026-12-18T10:49:51Z rc-1 end cov-pw-keepiq no work: stack ~20 min, keepiq#2299 merge refused by auto mode, queued
 2026-12-18T10:49:50Z rc-7 end tables-proto-w6 #3439 partial (tables#99)
+2026-12-18T10:59:31Z rc-4 end thematiq-css-consolidation #3572 bell badge slice pushed
 2026-12-18T10:54:01Z rc-3 start build-officeeu-set
 2026-12-18T10:54:19Z rc-3 end build-officeeu-set nothing in code: waits on measure
 2026-12-18T10:54:19Z rc-3 start main-green-shillinq
@@ -402,3 +403,6 @@
 2026-12-18T10:56:10Z rc-5 end issue-link-convention hydra#846
 2026-12-18T10:57:21Z rc-2 end red-pr-b no holds, nothing to fix
 2026-12-18T10:57:50Z rc-2 end build-portaliq nothing buildable, waits on Q4/Q5/shillinq plans kind
+2026-12-18T10:58:59Z rc-2 end ovf-n1 #4926 already fixed on main, no PR
+2026-12-18T10:59:09Z rc-2 idle remaining free lanes are overflow batches (or-n1, integriq-n1 same list as ovf-n1) or have fresh waiting files; stackiq#2809 READY queued
+2026-12-18T11:04:21Z rc-8 end tables-proto-w4 #3431 done #97, #3432 partial #100, #3433 partial #101
