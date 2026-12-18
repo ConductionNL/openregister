@@ -1,1 +1,1 @@
-2026-12-18T18:25:58Z jc-1 red-pr-b fixed 1 (portaliq#4699 conflict in tests/mijn-figures.spec.mjs, kept both tests, 18 pass, mergeable); pipelinq#5356 only floor pair red = .github#1116, left
+2026-12-18T19:01:00Z rc-5 red-pr-b fixed 1 (portaliq#4700: 5 schema l10n keys + figure helpers split under the maintainability ratchet, pushed, CI pending); pipelinq#5356 left (floor pair .github#1116)
