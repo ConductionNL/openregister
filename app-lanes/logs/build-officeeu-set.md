@@ -21,3 +21,8 @@
 
 ## 2026-12-17T22:59:28Z rc-8 (fifth pass)
 - thematiq#3565 35886ec5 (DRAFT): login eye 40px centred via --thematiq-login-eye-size. Full vitest 3854 green, gate 0. Remaining list unchanged from the fourth pass minus the eye.
+
+## 2026-12-18T02:31:46Z rc-7
+- thematiq#3565 128be07 (DRAFT): favourite badge per Files.buildmap.md (list 16px at -6/-6, grid 24px at 6/6), tokens --thematiq-files-favorite-{top,end,size,radius,background,ring,ink,glyph,halo,grid-inset,grid-size} with NC35 fallbacks (top 0, end -10px, auto, 20px star, 8px halo; grid 0/0/clickable-area); --thematiq-files-icon-clip (fallback the hex) set none for officeeu. Dark pinned in the override (generated dark made the star #b0b3f8 on yellow).
+- Proof: computed styles on NC35 light+dark list+grid; gate 0; vitest green.
+- Blocked for pixel diffs: ./demo build officeeu fails inside docker build behind the proxy; officeeu-db image still private. Next run: compdiff against the NC35 sandbox (officeeu.tsv rows, seed a folder 'Architectenbureau Lindt' from demos/officeeu/snapshot/files) or the demo once the db image is public.

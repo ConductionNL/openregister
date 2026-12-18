@@ -1,1 +1,1 @@
-2026-12-17T15:40:08Z ag-1 nothing to fix: waits on buildiq#2482 + .github#1099/1100
+2026-12-18T02:38:48Z jc-7 gate-14 on buildiq#2482 is a gate false positive (scaffold app under lib/): fixed in .github#1127
