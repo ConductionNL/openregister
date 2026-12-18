@@ -234,3 +234,4 @@
 2026-12-18T05:49:33Z rc-4 start
 2026-12-18T05:51:02Z rc-4 end conduction-boards-gap-1217 BLOCKED: ghcr image pull denied again; waiting file written
 2026-12-18T05:51:06Z rc-8 end main-green-filinq no further change (source-grep test blocks the AnonymizationPersistence shortcut)
+2026-12-18T05:57:23Z rc-7 end main-green-openregister psalm 21->2 on openregister#16419, modularity fixed, 2 QUESTIONs
