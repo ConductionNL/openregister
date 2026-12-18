@@ -317,11 +317,13 @@ class RequestMetricsRecorder implements RequestMetricsInterface {
 	 * @return array<string, mixed> A row of the row() shape, with its key.
 	 */
 	private static function countRow(MetricCounter $counter, array $shape): array {
-		return [
-			...self::row(metricType: $shape[0], entityType: $shape[1], entityId: $shape[2], status: $shape[3]),
-			'count' => $counter->value,
-			'keys' => [$counter->key => $counter->value],
-		];
+		return array_replace(
+			self::row(metricType: $shape[0], entityType: $shape[1], entityId: $shape[2], status: $shape[3]),
+			[
+				'count' => $counter->value,
+				'keys' => [$counter->key => $counter->value],
+			]
+		);
 	}//end countRow()
 
 	/**

@@ -86,7 +86,9 @@ final class PresentationRead {
 		}
 
 		if (is_resource($this->tempFile) === true) {
-			fclose($this->tempFile);
+			$handle         = $this->tempFile;
+			$this->tempFile = null;
+			fclose($handle);
 		}
 	}//end close()
 }//end class

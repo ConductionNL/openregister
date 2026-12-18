@@ -3307,7 +3307,7 @@ class ImportHandler {
 	 */
 	private function resolveSchemaComponentReferences(ImportRun $run, ImportComponent $component): void {
 		$schemaSlug = $component->data['slug'] ?? $component->key;
-		if ($this->isMissingFromSchemasMap(schemaSlug: $schemaSlug) === true) {
+		if ($this->isMissingFromSchemasMap(schemaSlug: (string) $schemaSlug) === true) {
 			return;
 		}
 

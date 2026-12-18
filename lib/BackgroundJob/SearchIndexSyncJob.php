@@ -212,7 +212,10 @@ class SearchIndexSyncJob extends TimedJob {
 	 * @return void
 	 */
 	private function finishTable(string $key): void {
-		$this->synced[$key] = $this->cursor['startedAt'];
+		if ($this->cursor !== null) {
+			$this->synced[$key] = $this->cursor['startedAt'];
+		}
+
 		$this->cursor = null;
 		$this->state->setCursor(cursor: null);
 		$this->state->setSyncedTables(synced: $this->synced);

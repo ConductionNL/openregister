@@ -33,9 +33,9 @@ namespace OCA\OpenRegister\Service\Object;
 final class NameLookupRun {
 
 	/**
-	 * Identifier => name of every name found so far.
+	 * Identifier => name of every name found so far (numeric ids are int keys).
 	 *
-	 * @var array<string, string>
+	 * @var array<int|string, string>
 	 */
 	public array $candidates = [];
 

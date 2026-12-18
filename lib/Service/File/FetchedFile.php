@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use RuntimeException;
+
 /**
  * Fetched bytes and their provenance: the URL, the moment and the SHA-256.
  *
@@ -68,9 +70,15 @@ final class FetchedFile {
 	 * @return resource The stream, rewound.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @throws RuntimeException When the stream or image cannot be created.
 	 */
 	public function stream() {
 		$stream = fopen('php://temp', 'r+b');
+		if ($stream === false) {
+			throw new RuntimeException('Could not open a temporary stream for the fetched file');
+		}
+
 		fwrite($stream, $this->bytes);
 		rewind($stream);
 

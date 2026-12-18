@@ -2171,7 +2171,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				return false;
 			}
 
-			$this->rememberName(key: $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
+			$this->rememberName(key: (string) $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
 			$run->candidates[$key] = $envelope['n'];
 			$this->stats['name_hits']++;
 			return true;

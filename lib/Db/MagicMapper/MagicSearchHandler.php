@@ -390,7 +390,7 @@ class MagicSearchHandler {
 	 * sanitizeColumnName for every property on every row; memoising it makes
 	 * it once-per-schema instead of once-per-row.
 	 *
-	 * @var array<int, array{types: array<string, string>, columns: array<string, string>}>
+	 * @var array<int, array{types: array<string, string>, columns: array<string, string>, formats?: array<string, string>}>
 	 */
 	private array $schemaColumnMapCache = [];
 

@@ -121,7 +121,7 @@ class NotificationService implements NotificationServiceInterface {
 	private function notifyRecipients(ConfigurationInterface $configuration): int {
 		$notificationCount = 0;
 		foreach ($this->recipientsOf(configuration: $configuration) as $userId) {
-			$notificationCount += $this->trySendUpdateNotification(userId: $userId, configuration: $configuration);
+			$notificationCount += $this->trySendUpdateNotification(userId: (string) $userId, configuration: $configuration);
 		}
 
 		return $notificationCount;
