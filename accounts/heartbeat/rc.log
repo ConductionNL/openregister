@@ -388,3 +388,4 @@
 2026-12-18T10:40:12Z rc-7 end main-green-stackiq stackiq#2829 risky 84->0
 2026-12-18T10:41:43Z rc-3 start
 2026-12-18T10:49:04Z rc-1 end cov-pw-versioniq +6 scenarios, versioniq#1147 #1148 merged into feature/test-coverage
+2026-12-18T10:49:50Z rc-7 end tables-proto-w6 #3439 partial (tables#99)
