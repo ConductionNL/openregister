@@ -1,1 +1,1 @@
-2026-12-18T11:58:52Z .github#1116 (floor compares one-component apps under the counting the floor used; also clears the learniq main-green floor red) is open and not merged; after it lands, re-measure thematiq: duplication, unit_size, unit_complexity and module_coupling still sit a little below their floors
+2026-12-18T14:06:40Z .github#1116 still open (rechecked jc-7); after it lands re-measure thematiq duplication, unit_size, unit_complexity, module_coupling
