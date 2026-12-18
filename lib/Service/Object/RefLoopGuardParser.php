@@ -35,6 +35,15 @@ use Opis\JsonSchema\Parsers\SchemaParser;
  */
 final class RefLoopGuardParser extends KeywordValidatorParser {
 	/**
+	 * A guard for one reference keyword.
+	 *
+	 * @param string $keyword The keyword whose nodes it guards.
+	 */
+	public function __construct(string $keyword) {
+		parent::__construct(keyword: $keyword);
+	}//end __construct()
+
+	/**
 	 * A schema parser with this keyword and the other reference keywords guarded.
 	 *
 	 * @return SchemaParser The parser.

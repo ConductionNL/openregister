@@ -76,8 +76,11 @@ class ObjectSlugBackfillService implements ObjectSlugBackfillServiceInterface {
 	 * @param ObjectSlugBackfillRequest $request The run's register, schema (which must set `objectSlugField`) and
 	 *                                           whether to plan only and write nothing.
 	 *
-	 * @return array{duplicates: array<string, list<string>>, plan: list<array>, summary: array<string, int>}
-	 *         What was found and what was (or would be) written.
+	 * @return array{
+	 *     duplicates: array<string, list<string>>,
+	 *     plan: list<array{uuid: string, old: ?string, new: ?string}>,
+	 *     summary: array{scanned: int, assigned: int, collisions: int, unchanged: int, duplicates: int, skipped: int}
+	 * } What was found and what was (or would be) written.
 	 *
 	 * @throws InvalidArgumentException When the schema has no `objectSlugField`.
 	 * @throws \OCA\OpenRegister\Exception\SlugBackfillWriteException When a write chunk fails (earlier chunks stay written).

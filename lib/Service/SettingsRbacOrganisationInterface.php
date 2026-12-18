@@ -75,10 +75,7 @@ interface SettingsRbacOrganisationInterface {
 	 *
 	 * @param array $data Organisation settings data
 	 *
-	 * @return (mixed|null|true)[][] Updated organisation settings
-	 *
-	 * @psalm-return array{organisation: array{default_organisation: mixed|null,
-	 *               auto_create_default_organisation: mixed|true}}
+	 * @return array Updated organisation settings, or the pending write when drafting is on.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */

@@ -427,13 +427,36 @@ class FlowWebhookController extends Controller {
 	 * @return JSONResponse
 	 */
 	private static function rendered(array $answer): JSONResponse {
-		$json = new JSONResponse($answer['body'], $answer['status']);
+		$json = new JSONResponse(self::jsonBody(body: $answer['body']), $answer['status']);
 		foreach ($answer['headers'] as $name => $value) {
 			$json->addHeader($name, $value);
 		}
 
 		return $json;
 	}//end rendered()
+
+	/**
+	 * The answer's body as JSON-shaped data: a plain object answers its public fields, as json_encode would.
+	 *
+	 * @param mixed $body The rendered body.
+	 *
+	 * @return \JsonSerializable|\stdClass|array|scalar|null
+	 */
+	private static function jsonBody(mixed $body): mixed {
+		if (is_array($body) === true || is_scalar($body) === true || $body === null) {
+			return $body;
+		}
+
+		if ($body instanceof \JsonSerializable || $body instanceof \stdClass) {
+			return $body;
+		}
+
+		if (is_object($body) === true) {
+			return get_object_vars($body);
+		}
+
+		return null;
+	}//end jsonBody()
 
 	/**
 	 * Whether the flow is enabled and still carries this trigger with this token.

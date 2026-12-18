@@ -36,6 +36,15 @@ use Opis\JsonSchema\Parsers\SchemaParser;
 final class AllErrorsAllOfKeywordParser extends AllOfKeywordParser {
 
 	/**
+	 * A parser for one keyword.
+	 *
+	 * @param string $keyword The keyword it parses (`allOf`).
+	 */
+	public function __construct(string $keyword) {
+		parent::__construct(keyword: $keyword);
+	}//end __construct()
+
+	/**
 	 * Parse `allOf`.
 	 *
 	 * @param SchemaInfo   $info   The schema.
