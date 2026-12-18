@@ -1,0 +1,24 @@
+Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this lane (18 Dec 2026): staff create a client and its contacts in pipelinq, and give a contact a portal account from the client page; the client then sets their own password and signs in to the right portal. Decide everything else yourself, never ask; record decisions in the PR body.
+
+RULES: accounts/WORKER.md is binding (git identity, no AI trailers, no [skip ci], one PR per repo per run, draft = not ready / non-draft = ready, push at milestones, kill by PID). Additionally: the boards are the canon; code is generic and named by what it does (no app or procedure names in services); use Nextcloud primitives (IMailer, ISecureRandom, ICrypto, IThrottler), never a parallel mechanism; copy is Dutch with English, Conduction voice ("je", no em-dashes, no Title Case); commonground.nu surfaces never name an operator. Never touch cloud.conduction.nl, DNS, Cloudflare or any cluster.
+
+RUBEN'S DECISIONS (18 Dec, AskUserQuestion):
+1. Where: on pipelinq's client page (board conduction/PqCustomer, https://identity.conduction.nl/screens/boards/conduction-PqCustomer.html?ds=conduction) each contact gets the action "Portaalaccount aanmaken". Clients and contacts stay pipelinq's; no Clients page in portaliq.
+2. Password: an invitation mail with a link where the client sets their own password. Staff never see a password.
+3. Portal: follows from the client. A client records which portal it uses (today mijn-conduction or mijn-commonground); the account is made on that portal.
+
+WHAT EXISTS (measured 18 Dec on main):
+- portaliq `POST /api/accounts/for-object` + `GET` availability (lib/Controller/ObjectAccountController.php, lib/Service/Identity/ObjectAccountService.php, spec openspec/specs/portal-identity-space/spec.md REQ-PIS-OBJ-001/002): finds or creates the Nextcloud user whose id is the address, makes a `nextcloud`-mode portal account with claims (objectRegister/objectSchema/objectId + claimFields), but generates a random password and returns it to the clerk, and gates on ONE app setting `object_account_portal`.
+- portaliq invitation flow for other account kinds (`/api/invitations`, src/lib/staffAccountActions.js, src/dialogs/InviteDialog.vue): mails a secret, refusal `mail_not_sent`.
+- The portal links an account to its pipelinq contact and client through the verified address (ClientContactLink). No app draws the "Create account" button today.
+- A Nextcloud user without a portal account who signs in gets raw JSON `{"error":"no_portal_account"}` at /apps/portaliq/portal/api/session/nextcloud. Ruben hit this on 18 Dec.
+
+DO:
+1. openspec change in portaliq (and pipelinq for its part): amend REQ-PIS-OBJ-001/002. The portal comes from the request (the client's portal); availability answers per portal, not from one setting. The new account gets an invitation mail with a set-password link (Nextcloud's own lost-password/set-password mechanism or portaliq's invitation secret; no password in the response or the mail). A re-send action and a pending/active state are visible to staff. Validate `npx --yes @fission-ai/openspec@latest validate --changes --strict`.
+2. pipelinq: a field on the client for its portal (choices from portaliq's published portals, through the existing integration, generic, not hard-coded slugs), and on the client page per contact the action "Portaalaccount aanmaken" (and "Uitnodiging opnieuw sturen" / state when one exists), gated on availability, per the board. The contact's e-mail is the login; claim fields map the contact to its client so the portal shows that client's tickets and environment.
+3. portaliq: the invitation mail and set-password flow for `nextcloud`-mode accounts, refusals `mail_not_sent` and friends with clear Dutch/English messages; and a proper page instead of raw JSON for `no_portal_account` (the portal's own sign-in page with a sentence that the account has no portal access yet and whom to ask).
+4. Seeds: the conduction example sets carry each client's portal, so the demo shows the flow.
+
+VERIFY: unit tests for every service change, vitest for the action and dialog, `npm run lint`; before marking ready the full check per WORKER.md. If you can install Nextcloud (WORKER.md, "No Nextcloud in this environment?"), run the flow end to end with mail caught locally and attach screenshots.
+
+HAND BACK: PRs to main in portaliq and pipelinq per WORKER.md (draft while unfinished, non-draft when ready), each body says the merge order. Progress in accounts/lastrun/env-portal-client-accounts-ui. Finished when a clerk can create a contact's account from the client page and the client can set a password and sign in to the client's portal (tested end to end or written as what the laptop must check); then create accounts/done/env-portal-client-accounts-ui and say finished.
