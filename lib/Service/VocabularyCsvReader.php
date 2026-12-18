@@ -141,7 +141,7 @@ class VocabularyCsvReader {
 	private function readRow($handle): array|false {
 		$row = fgetcsv(stream: $handle, length: null, separator: ',', enclosure: '"', escape: '');
 
-		if ($row === null) {
+		if (is_array($row) === false) {
 			return false;
 		}
 
