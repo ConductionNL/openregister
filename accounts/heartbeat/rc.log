@@ -209,3 +209,4 @@
 2026-12-18T04:43:03Z rc-3 end main-green-hermiq no change; notes in lastrun
 2026-12-18T04:44:08Z rc-7 end main-green-shillinq #4026 risky fixed, gate-122 117->18 (with .github#1130); HEXWAVE-FADE waiting refreshed
 2026-12-18T04:47:15Z rc-8 end main-green-integriq phpcs fixed on integriq#4889
+2026-12-18T04:49:52Z rc-8 end main-green-filinq 2 CBO fixed on filinq#2924
