@@ -1,1 +1,1 @@
-2026-12-18T09:22:09Z jc-8 run 3: thematiq#3576 merged main c2f0bbcd (goldens from #3575); opencatalogi#3464 -> #3789 (feature/, Refs #3221); opencatalogi#3513 withdrawn stale (tour design drift vs main's 9-step e2e); left opencatalogi #3460 #3226 #3166
+2026-12-18T10:26:34Z rc-7 run 4: opencatalogi#3460 -> #3790 (psalm+format fixed); #3226 -> #3791 (merged with main, ports + phpmd); left opencatalogi#3166 (in progress next); dependabot heads still wait on coordinator
