@@ -58,6 +58,7 @@ interface FileListingInterface extends ObjectFileRecordsInterface {
 	 * @phpstan-param  int $fileId
 	 * @phpstan-return FilecacheRow|null
 	 */
+	#[\Override]
 	public function getFile(int $fileId): ?array;
 
 	/**
@@ -76,6 +77,7 @@ interface FileListingInterface extends ObjectFileRecordsInterface {
 	 * @phpstan-param  array<int, int|string> $fileIds
 	 * @phpstan-return array<int|string, FilecacheRow>
 	 */
+	#[\Override]
 	public function getFilesByIds(array $fileIds): array;
 
 	/**
@@ -92,6 +94,7 @@ interface FileListingInterface extends ObjectFileRecordsInterface {
 	 * @phpstan-param  ObjectEntity $object
 	 * @phpstan-return list<FilecacheRow>
 	 */
+	#[\Override]
 	public function getFilesForObject(ObjectEntity $object): array;
 
 	/**
@@ -112,5 +115,6 @@ interface FileListingInterface extends ObjectFileRecordsInterface {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Two-step batched lookup with input
 	 *                                               validation; complexity is intrinsic.
 	 */
+	#[\Override]
 	public function getFileIdsForObjects(array $uuids): array;
 }//end interface

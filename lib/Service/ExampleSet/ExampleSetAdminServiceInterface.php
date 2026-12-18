@@ -49,6 +49,7 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
+	#[\Override]
 	public function sets(): array;
 
 	/**
