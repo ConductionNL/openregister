@@ -502,6 +502,8 @@ class WebhookService {
 	 * @param array<string, mixed> $arguments The job arguments (with `target_url` for a per-target delivery).
 	 *
 	 * @return bool True when the job was queued.
+	 *
+	 * @psalm-suppress UnusedReturnValue dispatch() deliberately ignores it: a refusal is already logged by logNotQueued() and must not stop the other webhooks; dispatchTo() returns it.
 	 */
 	private function queueDeliveryJob(array $arguments): bool {
 		try {

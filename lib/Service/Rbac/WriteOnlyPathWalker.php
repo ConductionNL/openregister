@@ -243,6 +243,8 @@ final class WriteOnlyPathWalker {
 	 * @param array<int, string> $segments The path segments, at least one.
 	 *
 	 * @return mixed A reference to the leaf's slot.
+	 *
+	 * @psalm-suppress UnusedReturnValue psalm does not see the `$slot = &$this->slotAt()` reference binding in restore() as a use.
 	 */
 	private function &slotAt(array &$node, array $segments): mixed {
 		$cursor = &$node;
