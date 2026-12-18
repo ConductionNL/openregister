@@ -33,6 +33,9 @@ use OCP\IDBConnection;
 class MapLinkMapper extends QBMapper implements MapLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/**
+	 * @use FindLinksByObjectUuidTrait<MapLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

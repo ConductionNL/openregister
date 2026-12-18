@@ -33,6 +33,9 @@ use OCP\IDBConnection;
 class AnalyticsLinkMapper extends QBMapper implements AnalyticsLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/**
+	 * @use FindLinksByObjectUuidTrait<AnalyticsLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

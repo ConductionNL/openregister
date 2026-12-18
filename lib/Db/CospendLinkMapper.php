@@ -33,6 +33,9 @@ use OCP\IDBConnection;
 class CospendLinkMapper extends QBMapper implements CospendLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/**
+	 * @use FindLinksByObjectUuidTrait<CospendLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

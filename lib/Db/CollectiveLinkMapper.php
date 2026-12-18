@@ -33,6 +33,9 @@ use OCP\IDBConnection;
 class CollectiveLinkMapper extends QBMapper implements CollectiveLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/**
+	 * @use FindLinksByObjectUuidTrait<CollectiveLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

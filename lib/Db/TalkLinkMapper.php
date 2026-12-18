@@ -29,6 +29,9 @@ use OCP\IDBConnection;
 class TalkLinkMapper extends QBMapper implements TalkLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/**
+	 * @use FindLinksByObjectUuidTrait<TalkLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

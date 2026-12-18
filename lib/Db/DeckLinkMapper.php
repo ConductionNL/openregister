@@ -33,6 +33,9 @@ use OCP\IDBConnection;
 class DeckLinkMapper extends QBMapper implements DeckLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/**
+	 * @use FindLinksByObjectUuidTrait<DeckLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

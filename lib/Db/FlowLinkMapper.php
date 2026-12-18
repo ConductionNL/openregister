@@ -29,6 +29,9 @@ use OCP\IDBConnection;
 class FlowLinkMapper extends QBMapper implements FlowLinkMapperInterface {
 
 	use ObjectKeyLinkTrait;
+	/**
+	 * @use FindLinksByObjectUuidTrait<FlowLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**
