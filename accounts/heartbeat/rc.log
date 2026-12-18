@@ -456,7 +456,15 @@
 2026-12-18T12:42:26Z rc-3 end integriq-n1 no change
 2026-12-18T12:43:46Z rc-7 end conduction-boards-gap-1217 2nd pass: READY portaliq#4686 (session per portal on shared host + side-note widgets get the session; both proven in the sandbox demo). Earlier: READY workspace-demo#339, launchpad#4487. Left: item 4 portal sort table, PtStart English health headers/figure cards, server-side portal naming
 2026-12-18T12:44:22Z rc-7 end run: conduction-boards-gap-1217 x2 -> READY workspace-demo#339, launchpad#4487, portaliq#4686; remaining free lanes (env-portal-boards-*, widget-chrome-1218) too large for the minutes left
+2026-12-18T13:00:39Z rc-3 end cov-pw-stackiq 1 scenario (stackiq#2831)
 2026-12-18T12:55:19Z rc-5 start
 2026-12-18T12:55:52Z rc-5 idle: build-officeeu-set only needs private snapshot (waiting); or-n1/integriq-n1/ovf-n1/build-portaliq re-checked by rc-3/rc-4 within the hour with nothing buildable; movie-lane-mov not due; no 0-20 lane free for sonnet
 2026-12-18T13:00:24Z rc-8 end widget-chrome-1218 spec + 5 tasks on nextcloud-vue#3611 (draft)
 2026-12-18T13:00:24Z rc-8 end run: stale-pr-triage-b/c done, tables#104 (#3465 done), coordinator 2 decisions, widget-chrome nc-vue#3611
+2026-12-18T13:08:58Z rc-7 start
+2026-12-18T13:10:02Z rc-7 end merge-a merged 0, nothing conflicting
+2026-12-18T13:13:28Z rc-7 end red-pr-b fixed 1, closed 0, withdrawn 0 (stackiq#2809 conflict)
+2026-12-18T13:13:50Z rc-7 end red-pr-c fixed 0 (shillinq#4030 already done by rc-6)
+2026-12-18T13:16:20Z rc-8 start
+2026-12-18T13:17:01Z rc-8 end main-green-larpinq waiting on .github#1116
+2026-12-18T13:19:01Z rc-8 end main-green-dossiq waiting .github#1118 (verified clears 6/6)
