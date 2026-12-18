@@ -4523,16 +4523,16 @@
         },
         {
             "name": "webonyx/graphql-php",
-            "version": "v15.54.5",
+            "version": "v15.54.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webonyx/graphql-php.git",
-                "reference": "d20fa7327904e8fe0827530e8656c772e6b07335"
+                "reference": "870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/d20fa7327904e8fe0827530e8656c772e6b07335",
-                "reference": "d20fa7327904e8fe0827530e8656c772e6b07335",
+                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b",
+                "reference": "870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b",
                 "shasum": ""
             },
             "require": {
@@ -4585,7 +4585,7 @@
             ],
             "support": {
                 "issues": "https://github.com/webonyx/graphql-php/issues",
-                "source": "https://github.com/webonyx/graphql-php/tree/v15.54.5"
+                "source": "https://github.com/webonyx/graphql-php/tree/v15.54.6"
             },
             "funding": [
                 {
@@ -4597,7 +4597,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-17T11:36:46+00:00"
+            "time": "2026-12-17T13:33:59+00:00"
         },
         {
             "name": "yethee/tiktoken",

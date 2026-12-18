@@ -6,13 +6,8 @@ name: Release
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      release-type:
-        description: "beta (main or stableX.Y), rc or stable (stableX.Y only)"
-        required: true
-        type: choice
-        options: [beta, rc, stable]
+  release:
+    types: [published]
 
 concurrency:
   group: release-${{ github.ref_name }}
@@ -42,13 +37,16 @@ jobs:
       NEXTCLOUD_APPSTORE_TOKEN: ${{ secrets.NEXTCLOUD_APPSTORE_TOKEN }}
 
   release:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'release'
     permissions:
       contents: write
       pull-requests: write
     uses: ConductionNL/.github/.github/workflows/release.yml@cf527c52d5da14d69a1c4e7aeb4efc1ce145aa1a
     with:
-      release-type: ${{ inputs.release-type }}
+      release-type: >-
+        ${{ contains(github.event.release.tag_name, '-beta.') && 'beta'
+        || contains(github.event.release.tag_name, '-rc.') && 'rc'
+        || 'stable' }}
       branch-model: main
       app-name: openregister
       verify-vendor-deps: true
