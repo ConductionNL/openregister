@@ -1,4 +1,3 @@
-# PRs the pool merge held at 2026-12-18T17:15:35Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-hermiq#2469 new red: Hydra Gates;
-openregister#16419 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
+# PRs the pool merge held at 2026-12-18T17:44:58Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 pipelinq#5356 new red: Hydra Gates;
+portaliq#4699 new red: Hydra Gates;
