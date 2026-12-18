@@ -1035,3 +1035,4 @@
 2026-12-18T03:14:40Z jc-8 end coordinator .github#1127 to FOR-RUBEN, nothing else open
 2026-12-18T03:23:39Z jc-1 start
 2026-12-18T03:34:01Z jc-1 end main-green-shillinq fixed psalm/phpstan/vitest reds on shillinq#4026
+2026-12-18T03:42:25Z jc-7 end main-green-learniq learniq#3480 (draft): phpmd CBO 18 -> 4 classes (CallerActions kept whole in 4 controllers; SavesInSchema/ReadsAsSystem traits; PlacementVisits, PublicCredentialRead, CourseEvaluationResponseStore, CredentialRebuild, TodayParts extracted) + 3 psalm errors and 4 phpcs line-length fixed; left: Application 20, PupilPageService 19, AttendanceSummaryService 17, FirstTodayService 13 (ownGroups' TodayContext; reader is mocked in FirstTodayServiceTest); tests/Unit 9168 OK, psalm clean, phpcs lib clean; hydra gates 101/16/18/23 untouched this run
