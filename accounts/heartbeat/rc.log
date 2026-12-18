@@ -368,3 +368,4 @@
 2026-12-18T09:42:23Z rc-3 end main-green-dossiq only gate-7 left, .github#1118 unmerged
 2026-12-18T09:42:53Z rc-3 idle: main-green dossiq/decidiq/hermiq each worked by another pool worker within 10 min (PRs open, only gate-7 on .github#1118 left); released untouched
 2026-12-18T09:49:41Z rc-4 start
+2026-12-18T09:50:07Z rc-4 end red-pr-b no holds, nothing to fix
