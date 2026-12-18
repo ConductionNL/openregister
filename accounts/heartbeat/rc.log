@@ -598,3 +598,4 @@
 2026-12-18T19:43:08Z rc-7 start merge-a
 2026-12-18T19:44:26Z rc-7 end merge-a merged 0; run ends
 2026-12-18T19:44:52Z rc-7 start merge-c
+2026-12-18T19:45:20Z rc-7 end merge-c merged 0; run ends (coordinator, main-green-openregister psalm 131->63, merge-a, merge-c)
