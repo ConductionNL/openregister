@@ -500,3 +500,4 @@
 2026-12-18T14:45:41Z rc-3 end main-green-integriq nothing to change (same main sha as rc-2)
 2026-12-18T14:46:04Z rc-3 end main-green-openregister no completed main run, #16419 saturated
 2026-12-18T14:46:19Z rc-3 idle: remaining free lanes are saturated by other workers (openregister #16419, portaliq #4692), unchanged-main re-checks (integriq, launchpad: only .github#1116 floor), or ovf-n1 (obsolete procedure, logged 12:00Z)
+2026-12-18T14:50:42Z rc-4 start
