@@ -100,3 +100,5 @@
 2026-12-18T11:46:00Z jc-4 start
 2026-12-18T11:46:51Z jc-4 end cov-pw-dossiq-2 released unstarted (spec drift, see waiting file); build/fix lanes all blocked or nothing new
 2026-12-18T12:45:48Z jc-4 start
+2026-12-18T13:20:41Z jc-4 end conduction-boards-gap-1217 workspace-demo#349 + thematiq#3579 ready; Shell 47->45, PtTicket measurable
+2026-12-18T13:45:06Z jc-4 start

@@ -1,1 +1,1 @@
-2026-12-18T11:37:05Z jc-1 filinq#2927 opened (gate 106 slugs on current main; #2924 superseded, rest already on main via #2926); local PHPUnit not run (composer dist blocked)
+2026-12-18T13:47:46Z jc-7 filinq#2942 READY: unit_interfacing back to 2.80, floor PASS with .github#1116

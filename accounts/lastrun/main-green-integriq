@@ -1,1 +1,1 @@
-2026-12-18T11:34:02Z rc-8 integriq#4888 +fcbd6ce: main merged in (gate-123 PASS), gate-122 2 findings fixed; main red is only #4889's push-delta gate-122
+2026-12-18T13:43:00Z rc-7 re-ran #4888's cancelled Hydra Gates (Setup Node.js hang); main red only #4889 push-delta gate-122

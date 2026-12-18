@@ -1,1 +1,1 @@
-2026-12-18T12:53:34Z rc-4 main-green-openregister openregister#16434 4 of 6 Newman unit failures + Modularity fixed; JPEG tests left
+2026-12-18T13:40:53Z jc-5  openregister#16419 fixed 5 PHPUnit reds locally, pushed 8edd5490; next read its CI
