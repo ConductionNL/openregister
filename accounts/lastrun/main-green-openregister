@@ -1,1 +1,1 @@
-2026-12-18T14:07:42Z jc-6 openregister#16419 merged main (was dirty), pushed db9f45d2e; next read CI
+2026-12-18T14:21:42Z jc-6 openregister#16419 c42d315b8 phpcs/phpstan docblock + null-schema fix; next read its CI (RBAC/Sharer integration reds untouched)
