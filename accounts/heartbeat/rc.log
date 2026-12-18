@@ -600,3 +600,4 @@
 2026-12-18T19:44:52Z rc-7 start merge-c
 2026-12-18T19:45:20Z rc-7 end merge-c merged 0; run ends (coordinator, main-green-openregister psalm 131->63, merge-a, merge-c)
 2026-12-18T19:49:49Z rc-4 start
+2026-12-18T19:57:28Z rc-4 end thematiq-css-consolidation caption tokens pushed to #3572
