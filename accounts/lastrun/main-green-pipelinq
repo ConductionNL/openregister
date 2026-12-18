@@ -1,1 +1,1 @@
-2026-12-18T01:23:51Z jc-7 pipelinq#5329 phpmd NPath fixed (5f83826e); left gate-119 (decided: wait), gate-23 QUESTION (OR has no batch handoff)
+2026-12-18T01:44:18Z jc-2 pipelinq#5336 phpmd NPath on QuoteFromLeadCreatingListener::handle fixed (main's only phpmd red; stale ~/.cache/pdepend hid the fix until cleared); left gate-119, gate-23
