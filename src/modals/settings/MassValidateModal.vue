@@ -849,10 +849,18 @@ export default {
 			if (!milliseconds) return t('openregister', 'Unknown')
 
 			if (milliseconds < 1000) {
-				return withUnit(milliseconds, { unit: 'millisecond', display: 'narrow', digits: 0 })
+				return withUnit(milliseconds, {
+					unit: 'millisecond',
+					display: 'narrow',
+					digits: 0,
+				})
 			}
 			if (milliseconds < 60000) {
-				return withUnit(milliseconds / 1000, { unit: 'second', display: 'narrow', digits: 2 })
+				return withUnit(milliseconds / 1000, {
+					unit: 'second',
+					display: 'narrow',
+					digits: 2,
+				})
 			}
 			return this.minutesAndSeconds(milliseconds)
 		},

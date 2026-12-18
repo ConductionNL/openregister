@@ -85,7 +85,9 @@ async function fetchOpenTasks(objectUuid) {
 	const params = { objectUuid, scope: 'all', isTerminal: 'false', limit: 5 }
 	try {
 		const { data } = await axios.get(url, { params })
-		return Array.isArray(data?.results) ? data.results.filter((task) => task?.uuid) : []
+		return Array.isArray(data?.results)
+			? data.results.filter((task) => task?.uuid)
+			: []
 	} catch {
 		return []
 	}

@@ -105,10 +105,17 @@ export function objectHandler(obj) {
 export function markParts(text, term) {
 	const source = String(text || '')
 	const needle = String(term || '').trim()
-	const at = needle === '' ? -1 : source.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase())
+	const at =
+		needle === ''
+			? -1
+			: source.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase())
 	if (at < 0) {
 		return { before: source, match: '', after: '' }
 	}
 	const end = at + needle.length
-	return { before: source.slice(0, at), match: source.slice(at, end), after: source.slice(end) }
+	return {
+		before: source.slice(0, at),
+		match: source.slice(at, end),
+		after: source.slice(end),
+	}
 }

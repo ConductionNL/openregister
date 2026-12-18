@@ -401,7 +401,9 @@ export default {
 				const response = await postJson(url)
 				this.validationResults = await bulkResultOf(response, 'Validation')
 			} catch (err) {
-				this.error = err.message || t('openregister', 'An error occurred during validation')
+				this.error =
+					err.message
+					|| t('openregister', 'An error occurred during validation')
 				console.error('Validation error:', err)
 			} finally {
 				this.loading = false

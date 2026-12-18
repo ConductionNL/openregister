@@ -55,7 +55,8 @@ function connectionText(item) {
  * @return {string}
  */
 function openMailboxName() {
-	const selector = '#app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name'
+	const selector =
+		'#app-navigation-vue .app-navigation-entry.active .app-navigation-entry__name'
 	return document.querySelector(selector)?.textContent.trim() || ''
 }
 

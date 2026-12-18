@@ -80,7 +80,9 @@ export function geoSearchBody(searchParams, within) {
  * @return {object} The active field filters.
  */
 function activeFieldFilters(filters) {
-	return filters && typeof filters === 'object' ? entriesWhere(filters, isActiveFilter) : {}
+	return filters && typeof filters === 'object'
+		? entriesWhere(filters, isActiveFilter)
+		: {}
 }
 
 /**
@@ -114,6 +116,10 @@ export async function searchWithinArea(searchParams, within) {
 		{ register, schema },
 	)
 	const body = JSON.stringify(geoSearchBody(searchParams, within))
-	const init = withRequestToken({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+	const init = withRequestToken({
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body,
+	})
 	return resultsOf(await fetch(url, init))
 }

@@ -989,7 +989,10 @@ function behaviorColumnOne(tr) {
  */
 function behaviorColumnTwo(tr) {
 	return [
-		{ field: 'hideOnCollection', label: tr('openregister', 'Hide in list view') },
+		{
+			field: 'hideOnCollection',
+			label: tr('openregister', 'Hide in list view'),
+		},
 		{ field: 'hideOnForm', label: tr('openregister', 'Hide in forms') },
 		{ field: 'facetable', label: tr('openregister', 'Enable faceting') },
 	]
@@ -1008,8 +1011,14 @@ function summaryCardList(tr, source) {
 	const discovered = Object.keys(data.discovered_properties || {}).length
 	return [
 		{ label: tr('openregister', 'Objects analyzed'), value: data.total_objects },
-		{ label: tr('openregister', 'New properties'), value: summary?.new_properties_count || discovered },
-		{ label: tr('openregister', 'Existing improvements'), value: summary?.existing_properties_improvements || 0 },
+		{
+			label: tr('openregister', 'New properties'),
+			value: summary?.new_properties_count || discovered,
+		},
+		{
+			label: tr('openregister', 'Existing improvements'),
+			value: summary?.existing_properties_improvements || 0,
+		},
 		{ label: tr('openregister', 'Selected'), value: selected.length },
 	]
 }
@@ -1233,7 +1242,10 @@ export default {
 		 * @return {Array<object>} One label and value per card.
 		 */
 		summaryCards() {
-			return summaryCardList(this.t, { data: this.explorationData, selected: this.selectedProperties })
+			return summaryCardList(this.t, {
+				data: this.explorationData,
+				selected: this.selectedProperties,
+			})
 		},
 
 		/**
@@ -1241,10 +1253,7 @@ export default {
 		 * @return {Array<Array<object>>} Two columns of a field and label each.
 		 */
 		behaviorColumns() {
-			return [
-				behaviorColumnOne(this.t),
-				behaviorColumnTwo(this.t),
-			]
+			return [behaviorColumnOne(this.t), behaviorColumnTwo(this.t)]
 		},
 
 		/**
@@ -1520,10 +1529,14 @@ export default {
 			this.error = null
 
 			try {
-				this.applyUpdatedSchema(await postPropertyUpdates(this.selectedPropertyUpdates()))
+				this.applyUpdatedSchema(
+					await postPropertyUpdates(this.selectedPropertyUpdates()),
+				)
 			} catch (error) {
 				console.error('Schema update failed:', error)
-				this.error = error.message || this.t('openregister', 'Failed to update schema properties')
+				this.error =
+					error.message
+					|| this.t('openregister', 'Failed to update schema properties')
 			} finally {
 				this.loading = false
 			}

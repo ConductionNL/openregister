@@ -128,7 +128,9 @@ import { draftedAndSkipped } from '../../views/object/objectTranslation.js'
  * @return {boolean} True for a provider failure
  */
 function isProviderFailure(reason) {
-	return reason.startsWith('provider-error') || reason === 'provider-returned-empty'
+	return (
+		reason.startsWith('provider-error') || reason === 'provider-returned-empty'
+	)
 }
 
 /**
@@ -140,8 +142,14 @@ function isProviderFailure(reason) {
 function knownSkipReasons() {
 	return {
 		'no-source-value': t('openregister', 'No text in the source language.'),
-		'target-slot-already-filled': t('openregister', 'Already has a text in the target language.'),
-		'encrypted-at-rest': t('openregister', 'Stored encrypted, so it is not sent for translation.'),
+		'target-slot-already-filled': t(
+			'openregister',
+			'Already has a text in the target language.',
+		),
+		'encrypted-at-rest': t(
+			'openregister',
+			'Stored encrypted, so it is not sent for translation.',
+		),
 	}
 }
 
@@ -153,7 +161,11 @@ function knownSkipReasons() {
  * @return {string} The text
  */
 function errorTextOf(e) {
-	return e?.response?.data?.error ?? e?.message ?? t('openregister', 'The translation failed.')
+	return (
+		e?.response?.data?.error
+		?? e?.message
+		?? t('openregister', 'The translation failed.')
+	)
 }
 
 export default {
@@ -330,7 +342,10 @@ export default {
 		 */
 		reasonText(reason) {
 			if (isProviderFailure(reason)) {
-				return t('openregister', 'The translation service gave no translation.')
+				return t(
+					'openregister',
+					'The translation service gave no translation.',
+				)
 			}
 			const known = knownSkipReasons()
 			return known[reason] ?? reason
@@ -346,7 +361,10 @@ export default {
 			this.result = null
 			try {
 				const store = useTranslationsStore()
-				this.result = await store.bulkTranslate(this.uuid, { from: this.from, to: this.to })
+				this.result = await store.bulkTranslate(this.uuid, {
+					from: this.from,
+					to: this.to,
+				})
 				this.$emit('translated', this.result)
 			} catch (e) {
 				this.error = errorTextOf(e)

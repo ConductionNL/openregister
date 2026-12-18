@@ -933,9 +933,7 @@ function isPlainObject(value) {
  */
 function lockNoticeText(lock) {
 	const date = lockExpiry(lock)
-	return lock.process
-		? processLockNotice(lock, date)
-		: plainLockNotice(lock, date)
+	return lock.process ? processLockNotice(lock, date) : plainLockNotice(lock, date)
 }
 
 /**
@@ -1153,9 +1151,7 @@ function showTranslationSaveError() {
  * @return {void}
  */
 function showFailure(error) {
-	showError(
-		t('openregister', 'Failed: {error}', { error: failureMessage(error) }),
-	)
+	showError(t('openregister', 'Failed: {error}', { error: failureMessage(error) }))
 }
 
 /**

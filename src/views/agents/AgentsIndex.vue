@@ -184,9 +184,21 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
-				{ key: 'tools', label: t('openregister', 'Tools'), cellClass: 'cn-cell--wrap' },
-				{ key: 'views', label: t('openregister', 'Views'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Name'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'tools',
+					label: t('openregister', 'Tools'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'views',
+					label: t('openregister', 'Views'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 	},

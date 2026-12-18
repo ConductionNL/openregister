@@ -123,8 +123,10 @@ export default {
 		 * @return {string} What to tell the administrator.
 		 */
 		saveErrorText(error) {
-			return error?.response?.data?.error
+			return (
+				error?.response?.data?.error
 				|| this.t('openregister', 'Failed to save configuration.')
+			)
 		},
 	},
 }

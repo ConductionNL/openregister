@@ -2500,7 +2500,10 @@ export default {
 			try {
 				const all = await fetchJson(target.url)
 				if (all === undefined || this.formData !== before) return
-				this.applyTranslations(all, this.unchangedKeys(target.keys, original))
+				this.applyTranslations(
+					all,
+					this.unchangedKeys(target.keys, original),
+				)
 			} catch {
 				// Keep the record as the page holds it.
 			}
@@ -2546,9 +2549,11 @@ export default {
 		 * @spec exclude helper of translationTarget
 		 */
 		canTranslate(ids, keys) {
-			return hasRecordIds(ids)
+			return (
+				hasRecordIds(ids)
 				&& keys.length > 0
 				&& this.registerLanguages.length >= 2
+			)
 		},
 
 		/**
@@ -2751,8 +2756,10 @@ export default {
 		 * @spec exclude helper of storeObject
 		 */
 		saveFailureMessage(type) {
-			return objectStore.errors?.[type]?.message
+			return (
+				objectStore.errors?.[type]?.message
 				|| t('openregister', 'Failed to save object')
+			)
 		},
 
 		/**

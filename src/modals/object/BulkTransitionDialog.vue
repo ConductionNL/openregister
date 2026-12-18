@@ -228,7 +228,9 @@ export default {
 		 */
 		async loadActions() {
 			this.loading = true
-			const reads = this.ids.slice(0, PROBE_LIMIT).map((id) => this.readActions(id))
+			const reads = this.ids
+				.slice(0, PROBE_LIMIT)
+				.map((id) => this.readActions(id))
 			this.actions = transitionsOf(await Promise.all(reads))
 			this.picked = this.actions.length === 1 ? this.actions[0] : null
 			this.loading = false

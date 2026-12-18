@@ -212,9 +212,21 @@ function webhookColumnList() {
 		{ ...column('name', t('openregister', 'Name')), cellClass: 'cn-cell--wrap' },
 		column('url', t('openregister', 'URL')),
 		column('method', t('openregister', 'Method')),
-		{ key: 'enabled', label: t('openregister', 'Status'), class: 'column-status' },
-		{ key: 'lastTriggeredAt', label: t('openregister', 'Last triggered'), class: 'column-last-triggered' },
-		{ key: 'successRate', label: t('openregister', 'Success rate'), class: 'column-success-rate' },
+		{
+			key: 'enabled',
+			label: t('openregister', 'Status'),
+			class: 'column-status',
+		},
+		{
+			key: 'lastTriggeredAt',
+			label: t('openregister', 'Last triggered'),
+			class: 'column-last-triggered',
+		},
+		{
+			key: 'successRate',
+			label: t('openregister', 'Success rate'),
+			class: 'column-success-rate',
+		},
 	]
 }
 

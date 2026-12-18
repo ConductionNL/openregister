@@ -344,10 +344,15 @@ export default {
 			try {
 				const answer = await confirmCapacity(relation)
 				this.relations = this.relations.map((candidate) =>
-					candidate.id === relation.id ? { ...candidate, ...answer } : candidate,
+					candidate.id === relation.id
+						? { ...candidate, ...answer }
+						: candidate,
 				)
 			} catch (error) {
-				showError(error?.response?.data?.error || t('openregister', 'Could not confirm the capacity'))
+				showError(
+					error?.response?.data?.error
+						|| t('openregister', 'Could not confirm the capacity'),
+				)
 			} finally {
 				this.confirmingCapacity = null
 			}

@@ -203,7 +203,9 @@ export default {
 				return
 			}
 			const shapes = drawShapes(this.geoType)
-			this.map.addControl(new L.Control.Draw(drawControlOptions(shapes, this.drawnLayer)))
+			this.map.addControl(
+				new L.Control.Draw(drawControlOptions(shapes, this.drawnLayer)),
+			)
 			this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
 			this.map.on(L.Draw.Event.DELETED, () => this.onDeleted())
 		},

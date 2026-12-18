@@ -158,13 +158,20 @@ export default {
 		async load() {
 			this.loading = true
 			try {
-				const url = generateUrl('/apps/openregister/api/v1/credentials/providers/declared')
+				const url = generateUrl(
+					'/apps/openregister/api/v1/credentials/providers/declared',
+				)
 				const response = await axios.get(url)
 				const results = response.data?.results
 				this.providers = Array.isArray(results) ? results : []
 			} catch {
 				this.providers = []
-				showError(this.t('openregister', 'The declared providers could not be loaded.'))
+				showError(
+					this.t(
+						'openregister',
+						'The declared providers could not be loaded.',
+					),
+				)
 			} finally {
 				this.loading = false
 			}

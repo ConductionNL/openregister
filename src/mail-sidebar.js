@@ -27,7 +27,11 @@ import './services/axiosDefaults.js'
  */
 async function loadSidebarApp() {
 	const [{ createApp }, l10n] = await loadRuntime()
-	const [{ default: MailSidebar }, { ensureIntegrationRegistry }, { registerLibraryTranslations }] = await loadAppModules()
+	const [
+		{ default: MailSidebar },
+		{ ensureIntegrationRegistry },
+		{ registerLibraryTranslations },
+	] = await loadAppModules()
 	// The library's labels follow the reader's language, and any sub-component
 	// that uses useIntegrationRegistry() sees the populated singleton even when
 	// the user lands directly on the Mail app. Both are idempotent (ADR-019).

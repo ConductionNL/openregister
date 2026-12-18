@@ -104,11 +104,31 @@ export function classificationLabel(id) {
 export function catalogueRows(schema) {
 	const catalogue = schema?.catalogue || {}
 	return [
-		{ key: 'owner', label: t('openregister', 'Owner'), value: ownerValue(catalogue) },
-		{ key: 'contact', label: t('openregister', 'Contact person'), value: contactValue(catalogue) },
-		{ key: 'sourceSystem', label: t('openregister', 'Source system'), value: joinParts(catalogue.sourceSystem) },
-		{ key: 'updateFrequency', label: t('openregister', 'Update frequency'), value: frequencyValue(catalogue) },
-		{ key: 'classification', label: t('openregister', 'Confidentiality'), value: classificationLabel(schema?.classification) },
+		{
+			key: 'owner',
+			label: t('openregister', 'Owner'),
+			value: ownerValue(catalogue),
+		},
+		{
+			key: 'contact',
+			label: t('openregister', 'Contact person'),
+			value: contactValue(catalogue),
+		},
+		{
+			key: 'sourceSystem',
+			label: t('openregister', 'Source system'),
+			value: joinParts(catalogue.sourceSystem),
+		},
+		{
+			key: 'updateFrequency',
+			label: t('openregister', 'Update frequency'),
+			value: frequencyValue(catalogue),
+		},
+		{
+			key: 'classification',
+			label: t('openregister', 'Confidentiality'),
+			value: classificationLabel(schema?.classification),
+		},
 	]
 }
 

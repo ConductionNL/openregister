@@ -109,8 +109,13 @@ export function usageLines(organisation) {
  */
 export async function fetchMeasuredUsage(uuid, fetcher = fetch) {
 	try {
-		const url = generateUrl(`/apps/openregister/api/organisations/${encodeURIComponent(uuid)}`)
-		const response = await fetcher(url, { method: 'GET', headers: { Accept: 'application/json' } })
+		const url = generateUrl(
+			`/apps/openregister/api/organisations/${encodeURIComponent(uuid)}`,
+		)
+		const response = await fetcher(url, {
+			method: 'GET',
+			headers: { Accept: 'application/json' },
+		})
 		const data = response.ok ? await response.json() : null
 		return data?.organisation?.usage ?? null
 	} catch {

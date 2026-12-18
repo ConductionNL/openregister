@@ -212,7 +212,9 @@ export default {
 		async loadBoards() {
 			this.loadingBoards = true
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/integrations/deck/boards'))
+				const response = await axios.get(
+					generateUrl('/apps/openregister/api/integrations/deck/boards'),
+				)
 				this.boards = listOf(response.data, 'boards')
 				const placement = await this.defaultPlacement()
 				this.board = pickById(this.boards, placement?.boardId)
@@ -252,7 +254,10 @@ export default {
 		 */
 		async loadStacks(boardId) {
 			try {
-				const url = generateUrl('/apps/openregister/api/integrations/deck/boards/{boardId}/stacks', { boardId })
+				const url = generateUrl(
+					'/apps/openregister/api/integrations/deck/boards/{boardId}/stacks',
+					{ boardId },
+				)
 				const response = await axios.get(url)
 				this.stacks = listOf(response.data, 'stacks')
 				this.stack = pickById(this.stacks, this.pendingStackId)

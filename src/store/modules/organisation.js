@@ -598,7 +598,10 @@ export const useOrganisationStore = defineStore('organisation', {
 			const cleanedData = this.cleanOrganisationForSave(organisationData)
 
 			try {
-				const { response, data } = await putOrganisation(organisationId, cleanedData)
+				const { response, data } = await putOrganisation(
+					organisationId,
+					cleanedData,
+				)
 				const savedOrganisation = data.organisation || data
 				applySavedOrganisation(this, { organisationId, savedOrganisation })
 

@@ -154,8 +154,13 @@ export default {
 			this.busy = true
 			this.refusal = ''
 			try {
-				const url = generateUrl(`/apps/openregister/api/objects/${this.register}/${this.schema}/recompute`)
-				const response = await axios.post(url, { ids: this.ids.map(String), dryRun })
+				const url = generateUrl(
+					`/apps/openregister/api/objects/${this.register}/${this.schema}/recompute`,
+				)
+				const response = await axios.post(url, {
+					ids: this.ids.map(String),
+					dryRun,
+				})
 				this.showAnswer(response, dryRun)
 			} catch (error) {
 				this.refusal = refusalOf(error)

@@ -77,9 +77,12 @@ function importRequest({ file, registerId, schemaId, options }) {
  * @spec exclude Client-side import timing plumbing.
  */
 function startImportTimer() {
-	return setTimeout(() => {
-		// Import taking longer than expected (5 minutes); no action taken.
-	}, 5 * 60 * 1000)
+	return setTimeout(
+		() => {
+			// Import taking longer than expected (5 minutes); no action taken.
+		},
+		5 * 60 * 1000,
+	)
 }
 
 /**

@@ -161,7 +161,6 @@ function importPickerModules() {
 			/* webpackChunkName: "talk-actions-app" */ '../services/libraryTranslations.js'
 		),
 	])
-
 }
 
 /**

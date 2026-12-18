@@ -305,9 +305,12 @@ export default {
 			this.beginRequest()
 			try {
 				await axios.delete(
-					generateUrl('/apps/openregister/api/v1/credentials/oauth2/{id}', {
-						id: connection.id,
-					}),
+					generateUrl(
+						'/apps/openregister/api/v1/credentials/oauth2/{id}',
+						{
+							id: connection.id,
+						},
+					),
 				)
 				await this.load()
 			} catch {

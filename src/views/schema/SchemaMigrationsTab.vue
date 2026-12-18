@@ -197,7 +197,11 @@ import {
  */
 function refusalText(answer) {
 	const problems = Array.isArray(answer?.problems) ? answer.problems.join(' ') : ''
-	return problems || answer?.error || t('openregister', 'The migration request failed.')
+	return (
+		problems
+		|| answer?.error
+		|| t('openregister', 'The migration request failed.')
+	)
 }
 
 export default {

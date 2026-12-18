@@ -179,7 +179,18 @@ export function useFileSelection(options) {
 	const { filesList, onDrop, reset, setFiles, setTags } = useSelectedFiles(options)
 
 	const { isOverDropZone } = useDropZone(dropzone, { dataTypes: '*', onDrop })
-	const { open } = openFileDialog({ accept: accept.value, multiple: allowMultiple, onDrop })
+	const { open } = openFileDialog({
+		accept: accept.value,
+		multiple: allowMultiple,
+		onDrop,
+	})
 
-	return { isOverDropZone, openFileUpload: open, files: filesList, reset, setFiles, setTags }
+	return {
+		isOverDropZone,
+		openFileUpload: open,
+		files: filesList,
+		reset,
+		setFiles,
+		setTags,
+	}
 }

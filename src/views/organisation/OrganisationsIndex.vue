@@ -332,9 +332,19 @@ function leaveFailure(error) {
  */
 function lifecycleLines() {
 	return {
-		suspended: ['suspendedAt', (date) => t('openregister', 'Suspended since {date}, API blocked', { date })],
-		deprovisioning: ['deprovisionedAt', (date) => t('openregister', 'Being removed since {date}', { date })],
-		retained: ['retainedAt', (date) => t('openregister', 'Retained since {date}', { date })],
+		suspended: [
+			'suspendedAt',
+			(date) =>
+				t('openregister', 'Suspended since {date}, API blocked', { date }),
+		],
+		deprovisioning: [
+			'deprovisionedAt',
+			(date) => t('openregister', 'Being removed since {date}', { date }),
+		],
+		retained: [
+			'retainedAt',
+			(date) => t('openregister', 'Retained since {date}', { date }),
+		],
 	}
 }
 
@@ -347,9 +357,16 @@ function lifecycleLines() {
  */
 function lifecycleDoneMessage({ action, name }) {
 	const messages = {
-		suspend: () => t('openregister', '{organisation} is suspended', { organisation: name }),
-		activate: () => t('openregister', '{organisation} is active again', { organisation: name }),
-		deprovision: () => t('openregister', '{organisation} is being removed', { organisation: name }),
+		suspend: () =>
+			t('openregister', '{organisation} is suspended', { organisation: name }),
+		activate: () =>
+			t('openregister', '{organisation} is active again', {
+				organisation: name,
+			}),
+		deprovision: () =>
+			t('openregister', '{organisation} is being removed', {
+				organisation: name,
+			}),
 	}
 	return messages[action]?.() ?? ''
 }

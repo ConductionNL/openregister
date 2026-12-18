@@ -95,11 +95,26 @@ function breakerGroup() {
 		id: 'breaker',
 		label: t('openregister', 'Dependency breakers'),
 		fields: [
-			field('breakerMinCalls', t('openregister', 'Calls a breaker needs before it can open')),
-			field('breakerMinFailures', t('openregister', 'Failures a breaker needs before it can open')),
-			field('breakerFailurePercent', t('openregister', 'Share of failed calls that opens a breaker (%)')),
-			field('breakerCoolDown', t('openregister', 'First wait before a trial call (seconds)')),
-			field('breakerMaxCoolDown', t('openregister', 'Longest wait before a trial call (seconds)')),
+			field(
+				'breakerMinCalls',
+				t('openregister', 'Calls a breaker needs before it can open'),
+			),
+			field(
+				'breakerMinFailures',
+				t('openregister', 'Failures a breaker needs before it can open'),
+			),
+			field(
+				'breakerFailurePercent',
+				t('openregister', 'Share of failed calls that opens a breaker (%)'),
+			),
+			field(
+				'breakerCoolDown',
+				t('openregister', 'First wait before a trial call (seconds)'),
+			),
+			field(
+				'breakerMaxCoolDown',
+				t('openregister', 'Longest wait before a trial call (seconds)'),
+			),
 		],
 	}
 }
@@ -114,10 +129,25 @@ function pressureGroup() {
 		id: 'pressure',
 		label: t('openregister', 'Database pressure'),
 		fields: [
-			field('pressureMinRequests', t('openregister', 'Requests needed before pressure is judged')),
-			field('pressureSlowMs', t('openregister', 'A request counts as slow after (milliseconds)')),
-			field('pressureSlowPercent', t('openregister', 'Share of slow requests that means pressure (%)')),
-			field('pressureErrorPercent', t('openregister', 'Share of database errors that means pressure (%)')),
+			field(
+				'pressureMinRequests',
+				t('openregister', 'Requests needed before pressure is judged'),
+			),
+			field(
+				'pressureSlowMs',
+				t('openregister', 'A request counts as slow after (milliseconds)'),
+			),
+			field(
+				'pressureSlowPercent',
+				t('openregister', 'Share of slow requests that means pressure (%)'),
+			),
+			field(
+				'pressureErrorPercent',
+				t(
+					'openregister',
+					'Share of database errors that means pressure (%)',
+				),
+			),
 		],
 	}
 }

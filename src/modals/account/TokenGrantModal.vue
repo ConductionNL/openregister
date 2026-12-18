@@ -63,7 +63,11 @@ import TokenGrantEditor from '../../components/tokens/TokenGrantEditor.vue'
  */
 function initialToken(granted) {
 	if (granted === null) return null
-	return { tokenId: granted.tokenId, name: granted.label || '', grant: granted.grant }
+	return {
+		tokenId: granted.tokenId,
+		name: granted.label || '',
+		grant: granted.grant,
+	}
 }
 
 /**
@@ -135,7 +139,10 @@ export default {
 			try {
 				this.token = await resolveToken(this.password.trim())
 			} catch {
-				this.error = t('openregister', 'This is not one of your app passwords')
+				this.error = t(
+					'openregister',
+					'This is not one of your app passwords',
+				)
 			} finally {
 				this.password = ''
 				this.busy = false

@@ -232,7 +232,8 @@ export default {
 		 * @return {void}
 		 */
 		reportFailure(err) {
-			this.error = err.message || t('openregister', 'An error occurred during deletion')
+			this.error =
+				err.message || t('openregister', 'An error occurred during deletion')
 			console.error('Deletion error:', err)
 		},
 

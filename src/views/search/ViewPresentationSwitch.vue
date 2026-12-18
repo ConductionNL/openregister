@@ -195,8 +195,13 @@ export default {
 		async saveAsNew() {
 			this.busy = true
 			try {
-				const fields = { presentation: this.presentation, name: this.newName }
-				const created = await viewsStore.createView(newViewFrom(this.view, fields))
+				const fields = {
+					presentation: this.presentation,
+					name: this.newName,
+				}
+				const created = await viewsStore.createView(
+					newViewFrom(this.view, fields),
+				)
 				viewsStore.setActiveView(created)
 				this.$emit('session', null)
 				this.dialog = null
