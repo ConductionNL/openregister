@@ -123,3 +123,5 @@
 2026-12-18T15:38:34Z jc-3 start
 2026-12-18T15:41:00Z jc-3 end main-green-openregister 4 of 5 live-NC test reds fixed on #16419
 2026-12-18T17:38:19Z jc-3 start
+2026-12-18T18:02:16Z jc-3 end main-green-openregister psalm 312->248 on #16436
+2026-12-18T18:04:09Z jc-3 end main-green-openregister second pass psalm 248->236; remaining free lanes need a full stack (cov) or are no-code
