@@ -423,7 +423,9 @@
 2026-12-18T11:44:50Z rc-3 end main-green-learniq only measurement reds left (gate-122, floor component metrics unrated); QUESTION logged
 2026-12-18T11:43:08Z rc-8 end main-green-stackiq floor branch unit_interfacing 4.69, waits #2830/.github#1116
 2026-12-18T11:46:15Z rc-8 end main-green-stackiq main left = #2830 + floor branch
+2026-12-18T11:55:41Z rc-1 end cov-pw-decidiq decidiq#3087 merged into feature/test-coverage, gate-19 713->716
 2026-12-18T11:51:19Z rc-8 end build-keepiq keepiq#2282 READY
 2026-12-18T11:52:04Z rc-8 end tables-proto-w8 released unstarted (run at its 50-min mark; #3450 manifest export needs a full run)
 2026-12-18T11:52:04Z rc-8 end-run: main-green-integriq #4888 fixed, coordinator, main-green-stackiq floor branch 4.69, build-keepiq #2282 READY
 2026-12-18T11:55:40Z rc-5 start
+2026-12-18T11:57:32Z rc-3 end red-pr-a fixed 1, closed 0, withdrawn 0 (hermiq#2469 QUESTION)
