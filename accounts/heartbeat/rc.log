@@ -248,3 +248,4 @@
 2026-12-18T06:30:25Z rc-7 end main-green-filinq filinq#2926 phpmd clean (split from held #2924)
 2026-12-18T06:31:14Z rc-8 end build-officeeu-set READY thematiq#3565 b7b2878a
 2026-12-18T06:31:10Z rc-7 end coordinator 2 QUESTIONs decided
+2026-12-18T06:31:46Z rc-8 start stale-pr-triage-b
