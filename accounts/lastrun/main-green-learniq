@@ -1,1 +1,1 @@
-2026-12-18T00:14:46Z rc-6 sonnet learniq#3480 e915c68: phpmd CBO 50 -> 48 (CourseDay, Leaderboard); composer-local files untracked; next: 13-value listeners/services
+2026-12-18T00:23:10Z rc-6 sonnet learniq#3480: phpmd CBO 48 -> 45 (date() swaps), draft, no CI
