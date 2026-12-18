@@ -1,1 +1,1 @@
-2026-12-18T02:56:27Z jc-4 psalm 26 reproduced, no commit; hints in queue
+2026-12-18T03:49:01Z rc-7 openregister#16419 +88b62204: psalm 25 -> 23 (ExtendInputNode validateConfig, WriteOnlyPathWalker assignAt); left: WebhookService:436 queueDeliveryJob return unused in dispatch(), Tenancy logger x10, Opis x4, ParamNameMismatch x2, UnusedParam ConfiguredSourceUpstream, 3 InvalidTemplateParam, Register LessSpecific
