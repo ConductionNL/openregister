@@ -1,2 +1,1 @@
-2026-12-18T02:01:53Z rc-1 shillinq#4026 dfeae99: gate-66 11 sites -> 0 (typed ObjectServiceInterface), unit suite 15654 OK; left gate-119/gate-23, phpmd
-2026-12-18T01:51:58Z rc-3 shillinq#4026 c24c14e: SoftCloseJob injects ObjectServiceInterface (gate 66 28->27), tests mock the interface, unit green; next: other gate-66 lookups (Guard/Lifecycle/Service)
+2026-12-18T03:34:01Z jc-1 shillinq#4026 14392e8 fixed the 4 real PR reds (vitest cbcrAccountMapping, psalm+phpstan SoftCloseJob/ExtractionRequestController/CreditScoreService); phpunit/phpcs/phpmd/psalm clean locally; waiting on CI

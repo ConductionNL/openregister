@@ -61,3 +61,4 @@
 - 2026-12-18T01:07:50Z .github#1118 (gate-7 Pattern 1 follows guard helpers into an app's own traits; non-draft, mergeable, tests + mutation check) needs your merge: it is the last blocker of dossiq#10034 (gate-7 goes 6 -> 0).
 - 2026-12-18T02:13:46Z .github#1123 (fleet deploy template, real docker build + PostgreSQL run of versioniq verified; supersedes .github#928) and .github#1126 (adds php8.4-soap to scripts/cloud-env/setup.sh so integriq's vendor installs in worker sandboxes) need your merge. (pool jc-8)
 - 2026-12-18T02:13:46Z GHCR package workspace-demo-officeeu-db is private (workspace-demo-officeeu is public): one click in package settings > Change visibility makes it public so workers can run ./demo up officeeu. (pool jc-8)
+- 2026-12-18T03:14:40Z .github#1127 (hydra-gates lib/ gates skip nested app roots; unblocks buildiq#2482 gate-14): MERGE PLEASE from main-green-buildiq 02:38:48Z, non-draft, open. (pool jc-8)

@@ -21,3 +21,13 @@
 
 ## 2026-12-17T22:59:28Z rc-8 (fifth pass)
 - thematiq#3565 35886ec5 (DRAFT): login eye 40px centred via --thematiq-login-eye-size. Full vitest 3854 green, gate 0. Remaining list unchanged from the fourth pass minus the eye.
+
+## 2026-12-18T02:31:46Z rc-7
+- thematiq#3565 128be07 (DRAFT): favourite badge per Files.buildmap.md (list 16px at -6/-6, grid 24px at 6/6), tokens --thematiq-files-favorite-{top,end,size,radius,background,ring,ink,glyph,halo,grid-inset,grid-size} with NC35 fallbacks (top 0, end -10px, auto, 20px star, 8px halo; grid 0/0/clickable-area); --thematiq-files-icon-clip (fallback the hex) set none for officeeu. Dark pinned in the override (generated dark made the star #b0b3f8 on yellow).
+- Proof: computed styles on NC35 light+dark list+grid; gate 0; vitest green.
+- Blocked for pixel diffs: ./demo build officeeu fails inside docker build behind the proxy; officeeu-db image still private. Next run: compdiff against the NC35 sandbox (officeeu.tsv rows, seed a folder 'Architectenbureau Lindt' from demos/officeeu/snapshot/files) or the demo once the db image is public.
+
+## 2026-12-18T03:15:01Z jc-5
+- FOUND: Nextcloud 35 roots Files at #content-vue, not #content. All 71 `#content.app-files` rules in css/token-overrides/officeeu.css never matched on NC35 (no rails, 54px rows, product squares, selection head). thematiq#3565 now 2cf619c (DRAFT): selectors re-spelled :is(#content, #content-vue).app-files (200aa49), baseline fixture token-override-shared-selectors.json re-recorded for the new spelling only, icon square states its ground and 32px height against the shared layer's !important (docx/xlsx/pptx/pdf/md squares verified light+dark on the NC35 sandbox), current crumb 600 / 8px through new --thematiq-files-crumb-* tokens (2cf619c). Gate 0, full vitest 3854 green.
+- Sandbox: /opt/nextcloud-35 sqlite, php -S localhost:8099 with bin/nc-router.php, seed folder 'Architectenbureau Lindt' by WebDAV (5 files); probe scripts in the run scratch only. composer: bash ~/st/bin/composer-cloud.sh <repo> works for thematiq; then npm ci.
+- Still open: foot 48px/13px (override rule refused by the shared-selector gate: needs a token in files.css), thead lines look doubled under the head cells, grid view and sidebar not re-measured now that the override matches, New menu, sharing, pixel diffs vs boards (needs workspace-demo seed), sign-in/files pixel diffs, menu_defaults QUESTION still open. The set-sheet rules now live for the first time on NC35: re-check every Files screen visually before READY.
