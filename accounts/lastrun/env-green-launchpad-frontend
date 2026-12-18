@@ -1,1 +1,1 @@
-2026-12-18T03:37:48Z rc-7 frontend focus still green at 99483a9b (run 50215609907), no change
+2026-12-18T03:38:51Z jc-3 frontend green at 99483a9b (only Quality Report + Hydra Gates red, other lanes); networkidle fix-forward already in (holdsFor in admin-first-reads)
