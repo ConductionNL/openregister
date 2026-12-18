@@ -1,1 +1,1 @@
-2026-12-18T15:34:08Z jc-8 main-green-hermiq: hermiq#2469 0a007cb clears phpstan/psalm/phpmd; hydra-gates --scope-to-diff 48/48 pass locally; main's only red is phpmd, which #2469 fixes
+2026-12-18T17:36:40Z rc-8 hermiq#2469 gate-122 72 findings (split-created); WITHDRAWN + QUESTION by jc-1, waits on the answer
