@@ -35,3 +35,14 @@ Not coverable, app or spec gaps (verified on the live stack):
 - Second round (4b99386): tests/e2e/client-quick-log.spec.ts covers contactmomenten::quick-log-saves-and-refreshes-context (Log contact on a client page: Create is off until a Title is given, saving shows 'Contact moment logged.' and the ticket is stored with client = that client). Red when the manifest action's client prop is changed (dialog never closes), restored, green. Gate-19 covered 812 -> 813, uncovered 3046 -> 3045, thin 31 -> 20.
 - More gaps found: quick-log-from-request-detail (only ClientDetail and LeadDetail carry a Log contact action, the request page has none); quick-log client 'pre-filled client field' is not shown in the dialog (client is set silently by props); lead 9 (probability range) has no UI field (the New lead form has none, so it is an API check for Newman); lead 10 (warn on past expected close date) shows no warning in the New lead dialog (product gap).
 Next worker: a spec-amend / build lane for the above, or newman depth.
+
+## 2026-12-18T10:35Z rc-6
+Stack: NC35 sqlite, php -S :8095, OR main + pipelinq feature/test-coverage, built in ~11 min (PW browsers dir needs chromium_headless_shell-1259/-1255 symlinks to -1243; ci-seed.sh needs PLAYWRIGHT_BASE_URL). Gate-19 before: covered 815, thin 20, uncovered 3075.
+Pushed to pipelinq feature/test-coverage (936f72b, 4c4f2e1), mutation-checked:
+- tests/e2e/product-export-csv.spec.ts: product-catalog::export-products-to-csv (the board's Download button; file read back, name/sku/unitPrice per product, row count = register total). Red when the Download button is renamed, green restored.
+- tests/e2e/lead-product-picker-search.spec.ts: product-search-by-name-in-lead-dialog (any letter case) and product-search-by-sku-in-lead-dialog, plus a non-matching term leaves the product out. Red when the non-matching term is swapped for the SKU.
+App and spec gaps found (verified live), not tested:
+- only-active-products-in-lead-dialog: the picker lists inactive products too (spec says only active).
+- grand-total-calculation: the lead's line table has no grand-total row (only a footer note).
+- product categories are flat (no hierarchy, no parent), and removing a category asks only 'Are you sure you want to remove "X"?' with no warning about products or children: hierarchical-categories, delete-a-category-with-products/-child-categories.
+- export file name is pipelinq_product_<date>_<time>.csv with the schema's own columns, not pipelinq-products-YYYY-MM-DD.csv with cost/unit/taxRate.

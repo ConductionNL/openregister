@@ -375,3 +375,4 @@
 2026-12-18T09:56:21Z rc-5 end red-pr-a no holds
 2026-12-18T10:00:00Z rc-5 end main-green-portaliq portaliq#4683 gate-16 fixed
 2026-12-18T10:02:45Z rc-6 start
+2026-12-18T10:33:40Z rc-6 end cov-pw-pipelinq 3 scenarios pushed (936f72b, 4c4f2e1), gaps logged

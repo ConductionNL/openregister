@@ -1,1 +1,1 @@
-2026-12-17T11:51:06Z jc-1 cov-pw-pipelinq: gate covered 812->813, thin 31->20 (4 test files pushed to pipelinq feature/test-coverage 4b99386, mutation-checked); messaging settings route, pipeline sidebar, client-delete warning, request quick-log are spec drift, see app-lanes/log/cov-pw-pipelinq.md
+2026-12-18T10:33:40Z rc-6 cov-pw-pipelinq: 2 specs/3 scenarios on pipelinq feature/test-coverage (product export CSV, picker search name+SKU), mutation-checked; 4 app/spec gaps logged
