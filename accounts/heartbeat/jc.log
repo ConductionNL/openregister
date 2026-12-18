@@ -991,3 +991,9 @@
 2026-12-18T00:13:04Z jc-8 start
 2026-12-18T00:14:09Z jc-8 end merge-a merged 0, nothing conflicting
 2026-12-18T00:37:43Z jc-3 start
+2026-12-18T00:49:44Z jc-3 end main-green-filinq filinq#2924 READY, phpmd 43->41
+2026-12-18T00:46:28Z jc-7 end main-green-dossiq dossiq#10034 gate-122 0 + coverage, gate-7 waits on .github#1118
+2026-12-18T00:46:39Z jc-7 end-run: coordinator (decided demo-images NEEDS RUBEN, parked for Ruben), main-green-dossiq (dossiq#10034 gate-122 7->0, coverage guard fixed, gate-7 waits on .github#1118)
+2026-12-18T00:51:41Z jc-3 end red-pr-c fixed 1, closed 0, withdrawn 0
+2026-12-18T00:55:03Z jc-5 start
+2026-12-18T00:58:17Z jc-5 end main-green-dossiq gate-119 fixed on #10034; gate-7 waits .github#1118

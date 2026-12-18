@@ -1,1 +1,1 @@
-2026-12-17T17:37:59Z jc-8 filinq#2923 +RecipientSplit (4 StaticAccess fixed); rest needs class splits
+2026-12-18T00:55:32Z rc-8 filinq#2924 899208e: phpmd 41->40 (DetectionResult fellBack derived from warning); left DetectionRequest force, generateFromHtml log, class splits
