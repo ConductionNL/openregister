@@ -1,1 +1,1 @@
-2026-12-18T09:19:05Z rc-5 hermiq#2469 phpmd 11->6 (3 more classes cleared)
+2026-12-18T09:38:38Z jc-1 hermiq#2469 phpmd already 0 on d6dbd2e (another worker's pushes landed while I split ContextRetrievalHandler too; my duplicate commit discarded, unpushed)
