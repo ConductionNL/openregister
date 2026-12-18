@@ -246,7 +246,7 @@ SPDX-License-Identifier = "Apache-2.0 AND EUPL-1.2"
 # lib/Service/MdiIconRenderer.php, blocked below. The sentence that reported
 # "exactly four files" was therefore false at the commit that wrote it, in the
 # file whose whole purpose is to be the honest inventory. The workflow comment
-# at .github/workflows/code-quality.yml argues that hand-maintained counts go
+# at .github/workflow-sync.yml argues that hand-maintained counts go
 # stale inside the pull request that writes them; it was right about itself and
 # it was right about this file too.
 #
@@ -461,7 +461,7 @@ SPDX-License-Identifier = "MIT AND EUPL-1.2"
 #
 # For a document that is still editable, the fix is reuse's own
 # `REUSE-IgnoreStart` / `REUSE-IgnoreEnd` around the quoted tag — see the
-# comment at `reuse-blocking` in .github/workflows/code-quality.yml.
+# comment at `reuse-blocking` in .github/workflow-sync.yml.
 [[annotations]]
 path = "openspec/changes/archive/**"
 precedence = "override"
