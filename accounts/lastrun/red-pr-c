@@ -1,1 +1,1 @@
-2026-12-18T14:01:27Z rc-5 fixed 1, closed 0, withdrawn 0: shillinq#4030 gate-16 @spec on SlotService invalidate/enumerateSlotsPublic, removed unreachable empty-customer guard in customerTermDays (coverage-guard dip); pushed fbb0233, CI to confirm
+2026-12-18T14:35:34Z rc-2 nothing held in this group's repos (only hermiq#2469, other group)
