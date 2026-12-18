@@ -198,6 +198,7 @@
 2026-12-18T04:23:06Z rc-8 end coordinator 2 DECIDED, accounts unchanged
 2026-12-18T04:24:37Z rc-5 end main-green-filinq filinq#2924 phpmd 28->16 (only CouplingBetweenObjects left)
 2026-12-18T04:27:19Z rc-1 start
+2026-12-18T04:50:57Z rc-1 end env-sweep-shared-r1 nextcloud-vue#3609 READY (item 5 reproduced in nl and fixed, round 4 measured)
 2026-12-18T04:33:47Z rc-2 start
 2026-12-18T04:36:00Z rc-2 end main-green-pipelinq #5336 duplicate-declaration fix pushed
 2026-12-18T04:37:33Z rc-8 end main-green-learniq phpmd clean on learniq#3480, READY
@@ -212,3 +213,5 @@
 2026-12-18T04:49:52Z rc-8 end main-green-filinq 2 CBO fixed on filinq#2924
 2026-12-18T04:49:35Z rc-4 start
 2026-12-18T05:00:08Z rc-4 end main-green-thematiq thematiq#3571 five more units split
+2026-12-18T04:55:23Z rc-5 start
+2026-12-18T04:57:25Z rc-5 end conduction-boards-gap-1217 spec fix #345 draft, blocked on demo images
