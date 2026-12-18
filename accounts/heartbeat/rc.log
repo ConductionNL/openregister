@@ -92,7 +92,6 @@
 2026-12-18T00:09:26Z rc-7 start
 2026-12-18T00:14:09Z rc-5 end thematiq-css-consolidation thematiq#3566 draft (bell panel tokens)
 2026-12-18T00:14:46Z rc-6 end main-green-learniq phpmd CBO 50->48 on learniq#3480, still draft
-2026-12-18T00:09:26Z rc-7 start
 2026-12-18T00:15:22Z rc-8 start
 2026-12-18T00:23:10Z rc-6 end main-green-learniq phpmd CBO 48->45 on learniq#3480
 2026-12-18T00:17:46Z rc-8 end merge-b merged 0, no conflicting PR in merge-b repos
@@ -147,6 +146,7 @@
 2026-12-18T02:08:54Z rc-7 start
 2026-12-18T02:15:52Z rc-8 start
 2026-12-18T02:18:00Z rc-8 end merge-a merged 0, nothing conflicting
+2026-12-18T02:52:43Z rc-8 end thematiq-css-consolidation #3566 draft f7543e5d, sheet radius token + nldesign radius fix
 2026-12-18T02:22:18Z rc-6 end main-green-integriq pushed 40ddf8a to integriq#4889 (SecretRedactor+SecretValueScrubber extracted from CallService)
 2026-12-18T02:27:05Z rc-1 start
 2026-12-18T02:36:32Z rc-1 end main-green-stackiq phpmd 31->30 on stackiq#2817 (draft)
@@ -154,3 +154,5 @@
 2026-12-18T02:33:51Z rc-2 start
 2026-12-18T02:37:26Z rc-2 end build-officeeu-set verified external pin renders, notes written
 2026-12-18T02:40:55Z rc-3 start
+2026-12-18T02:49:21Z rc-4 start
+2026-12-18T02:54:34Z rc-5 start
