@@ -277,3 +277,6 @@
 2026-12-18T07:00:10Z rc-2 end run
 2026-12-18T07:03:21Z rc-6 start
 2026-12-18T07:04:03Z rc-6 end env-sweep-shared-r1 waiting on nextcloud-vue#3609 merge
+2026-12-18T07:06:40Z rc-6 end main-green-openregister ratchet is main's, baseline decision needed
+2026-12-18T07:07:17Z rc-6 end promo-format-buildiq already done
+2026-12-18T07:08:11Z rc-6 end burndown-measure 3/20 green
