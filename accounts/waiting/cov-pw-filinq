@@ -1,1 +1,1 @@
-2026-12-17T17:52:02Z ag-5 stack-lane-blocked-by-backend (re-confirmed, no new work)
+2026-12-18T15:11:39Z jc-5 stack (NC35 sqlite + OR + filinq, ci-seed OK) runs; sampled uncovered gate-19 scenarios (document-register flat list REQ-SCR-005, signing, consent) are integration-widget or backend rules with no filinq page to drive and already unit/vitest-covered; no browser-testable scenario found in 25 min

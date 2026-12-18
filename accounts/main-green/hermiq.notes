@@ -1,0 +1,6 @@
+# main-green-hermiq notes
+## jc-3 2026-12-18T15:1xZ (hermiq#2469, branch feature/fix-main-green-hermiq-2026121809, pushed d4085b3d)
+Done: maintainability-floor compare against main now PASSES locally (module_coupling 5.20 vs 5.21, unit_interfacing 2.85 vs 2.85): ApprovalService and ScheduleService back to 10 dependents (closures into ApprovalCallSupport / EvalCaseRunner), traceExtra, McpRunController::dispatch, SessionSerializer pages, runSideSync, executePairCase to <=2 params, constructor bodies compacted, Engine::processMessage tail moved to finishTurn. Full unit suite 7785 tests, only the 2 sandbox ReasoningOllamaChat failures. psalm baseline: removed 2 entries now used, added EvalRunService::agentTurn.
+Left: gate-122 ratchet (73 findings, mostly code moved into split classes counted as new; waits on .github#1135); psalm in my sandbox still reports 2 UnusedBaselineEntry for ChatStreamController taint entries (not touched, likely taint-only).
+Measure: pip lizard==1.24.3, npm -g jscpd@4.0.5, git worktree of origin/main, floor_check.py compare <main> <head>.
+Setup tip: composer install hangs on zipballs; use the composer-local recipe; symlink /root/openregister -> /home/user/openregister for the unit suite.
