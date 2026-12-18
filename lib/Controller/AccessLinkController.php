@@ -185,28 +185,17 @@ class AccessLinkController extends Controller {
 		AccessLinkControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->assignDomain(services: $services);
-		$this->userSession = $services->platform->userSession;
-		$this->logger = $services->platform->logger;
-		$this->urls = $services->urls;
-		$this->rejections = self::rejectionCounter(platform: $services->platform);
-	}//end __construct()
-
-	/**
-	 * Take the link domain's collaborators from the services bundle.
-	 *
-	 * @param AccessLinkControllerServices $services The access link controller services.
-	 *
-	 * @return void
-	 */
-	private function assignDomain(AccessLinkControllerServices $services): void {
 		$this->links = $services->domain->links;
 		$this->reader = $services->domain->reader;
 		$this->mintGuard = $services->domain->mintGuard;
 		$this->acts = $services->domain->acts;
 		$this->subjectLinks = $services->domain->subjectLinks;
 		$this->journeys = $services->domain->journeys;
-	}//end assignDomain()
+		$this->userSession = $services->platform->userSession;
+		$this->logger = $services->platform->logger;
+		$this->urls = $services->urls;
+		$this->rejections = self::rejectionCounter(platform: $services->platform);
+	}//end __construct()
 
 	/**
 	 * The counter of rejected anchors and passwords on this surface.
