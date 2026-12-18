@@ -243,7 +243,7 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 	 */
 	private static function formatChanges(mixed $changed): string {
 		if (is_array($changed) === true) {
-			return json_encode($changed);
+			return json_encode($changed, JSON_THROW_ON_ERROR);
 		}
 
 		return (string)$changed;

@@ -338,7 +338,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end csvFor()
 
 	/**
@@ -385,7 +385,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end tsvFor()
 
 	/**
@@ -429,7 +429,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$rows = $this->documentRows(request: $request);
 
-		return json_encode($rows, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+		return json_encode($rows, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 	}//end jsonFor()
 
 	/**
@@ -1164,7 +1164,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end templateCsvFor()
 
 	/**
