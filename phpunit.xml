@@ -71,7 +71,12 @@
             coverage; 2G leaves room for coverage runs and still fails a leak
             within seconds. Raise it here, with the new measurement, never with
             -d memory_limit on the command line.
+            2026-12-17 (main run 50175989270): CI shard 3 of 4 (29,903 tests)
+            passed, then exhausted 2G while writing its coverage-php report
+            (tried to allocate another 395 MB), on all three databases. 4G
+            covers that report with room to spare and still stops a runaway
+            test long before it starves the machine.
         -->
-        <ini name="memory_limit" value="2G"/>
+        <ini name="memory_limit" value="4G"/>
     </php>
 </phpunit>
