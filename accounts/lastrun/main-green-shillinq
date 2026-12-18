@@ -1,2 +1,1 @@
-2026-12-18T03:16:41Z rc-6 shillinq#4026 dfeae99 re-verified locally: all hydra gates pass (22/53 only lack ajv in sandbox), phpmd + phpcs clean; nothing new to push, CI Hydra Gates job was skipped on that head
-2026-12-18T03:03:20Z rc-3 shillinq#4026 dfeae99 re-verified locally: all hydra gates 0 FAIL (gate-119 9/9, gate-23 pass, gate-66 0; needs NODE_PATH=node_modules for gates 22/53), phpmd 0 (both rulesets), phpcs ok; left: psalm/phpstan (OR version mismatch), CI legs skipped on PR
+2026-12-18T03:34:01Z jc-1 shillinq#4026 14392e8 fixed the 4 real PR reds (vitest cbcrAccountMapping, psalm+phpstan SoftCloseJob/ExtractionRequestController/CreditScoreService); phpunit/phpcs/phpmd/psalm clean locally; waiting on CI
