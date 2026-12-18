@@ -1,1 +1,1 @@
-2026-12-18T14:26:57Z jc-8 decidiq main red only psalm UnusedMethod writeFor (#3088 extract); baselined beside apply on #3069 (merged main in), psalm+phpmd clean locally
+2026-12-18T16:36:25Z rc-2 main-green-decidiq: #3069 CI running at cbfd37d6, nothing to push; gate-7 waits .github#1118

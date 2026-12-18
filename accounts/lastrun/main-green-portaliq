@@ -1,1 +1,1 @@
-2026-12-18T15:53:03Z rc-3 opened portaliq#4696 fixing gates 24/60/122 (local green)
+2026-12-18T16:35:59Z rc-8 portaliq main 2903dbca CI run 50335673910 fully green (Hydra Gates, PHP Quality, PHPUnit, Security, Vue Quality all success); gate-102 0 FAIL locally; finished
