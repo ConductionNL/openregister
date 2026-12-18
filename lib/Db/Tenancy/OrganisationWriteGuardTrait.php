@@ -69,8 +69,9 @@ trait OrganisationWriteGuardTrait {
 		}
 
 		// @phpstan-ignore-next-line Entity::getOrganisation() is dispatched via __call.
-		if ($entity->getOrganisation() === null && isset($this->appConfig) === true) {
-			$this->setDefaultOrganisation(entity: $entity, appConfig: $this->appConfig);
+		$appConfig = $this->tenancyAppConfig();
+		if ($entity->getOrganisation() === null && $appConfig !== null) {
+			$this->setDefaultOrganisation(entity: $entity, appConfig: $appConfig);
 		}
 	}//end setOrganisationOnCreate()
 
@@ -187,7 +188,7 @@ trait OrganisationWriteGuardTrait {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function logCrossTenantDenial(Entity $entity, ?string $activeOrgUuid): void {
-		if (isset($this->logger) === false) {
+		if ($this->tenancyLogger() === null) {
 			return;
 		}
 
@@ -267,7 +268,7 @@ trait OrganisationWriteGuardTrait {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function logSharedMasterDataRefusal(SharedMasterDataWriteException $refusal, int $entityId): void {
-		if (isset($this->logger) === false) {
+		if ($this->tenancyLogger() === null) {
 			return;
 		}
 

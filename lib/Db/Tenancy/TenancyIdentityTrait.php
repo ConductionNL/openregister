@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\TenancyCollaborators;
 use OCA\OpenRegister\Service\TenantLogRedactorInterface;
 use OCP\IAppConfig;
 use OCP\IUser;
+use Psr\Log\LoggerInterface;
 
 /**
  * The identity half of MultiTenancyTrait: the session user, the active and
@@ -143,8 +144,8 @@ trait TenancyIdentityTrait {
 	 */
 	private function warnRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
-		if ($line !== null && isset($this->logger) === true) {
-			$this->logger->warning($message, $line);
+		if ($line !== null && $this->tenancyLogger() !== null) {
+			$this->tenancyLogger()?->warning($message, $line);
 		}
 	}//end warnRedacted()
 
@@ -160,8 +161,8 @@ trait TenancyIdentityTrait {
 	 */
 	private function infoRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
-		if ($line !== null && isset($this->logger) === true) {
-			$this->logger->info($message, $line);
+		if ($line !== null && $this->tenancyLogger() !== null) {
+			$this->tenancyLogger()?->info($message, $line);
 		}
 	}//end infoRedacted()
 
@@ -175,7 +176,7 @@ trait TenancyIdentityTrait {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function redactedLine(array $context): ?array {
-		if (isset($this->logger) === false) {
+		if ($this->tenancyLogger() === null) {
 			return null;
 		}
 
@@ -199,12 +200,48 @@ trait TenancyIdentityTrait {
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	private function tenancyAppConfig(): ?IAppConfig {
-		if (isset($this->appConfig) === false) {
-			return null;
+		// Dynamic name on purpose: the property is declared by only some hosts.
+		$appConfig = $this->optionalHostProperty(name: 'appConfig');
+		if ($appConfig instanceof IAppConfig) {
+			return $appConfig;
 		}
 
-		return $this->appConfig;
+		return null;
 	}//end tenancyAppConfig()
+
+	/**
+	 * Read a property the host mapper may or may not declare.
+	 *
+	 * The name arrives as an argument so static analysis does not resolve it
+	 * against one host; isset() keeps an uninitialised typed property safe.
+	 *
+	 * @param string $name The property name.
+	 *
+	 * @return mixed The value, or null when the host has none.
+	 */
+	private function optionalHostProperty(string $name): mixed {
+		if (isset($this->$name) === true) {
+			return $this->$name;
+		}
+
+		return null;
+	}//end optionalHostProperty()
+
+	/**
+	 * The logger of the host mapper, or null when the host declares none.
+	 *
+	 * Same probe as tenancyAppConfig(), for the same reason.
+	 *
+	 * @return LoggerInterface|null The logger, or null.
+	 */
+	private function tenancyLogger(): ?LoggerInterface {
+		$logger = $this->optionalHostProperty(name: 'logger');
+		if ($logger instanceof LoggerInterface) {
+			return $logger;
+		}
+
+		return null;
+	}//end tenancyLogger()
 
 	/**
 	 * Get the active organisation UUID from the session.
@@ -240,8 +277,8 @@ trait TenancyIdentityTrait {
 	 */
 	private function activeOrganisationOf(IUser $user): ?string {
 		$organisationMapper = $this->organisationMapper;
-		if (isset($this->logger) === true) {
-			$this->logger->debug(
+		if ($this->tenancyLogger() !== null) {
+			$this->tenancyLogger()?->debug(
 				message: '[MultiTenancyTrait] Calling getActiveOrganisationWithFallback for user: ' . $user->getUID(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
@@ -262,8 +299,8 @@ trait TenancyIdentityTrait {
 	 * @return void
 	 */
 	private function debugTenancy(string $message): void {
-		if (isset($this->logger) === true) {
-			$this->logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__]);
+		if ($this->tenancyLogger() !== null) {
+			$this->tenancyLogger()?->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__]);
 		}
 	}//end debugTenancy()
 
@@ -284,11 +321,12 @@ trait TenancyIdentityTrait {
 		}
 
 		// Fallback to direct config access if mapper not available.
-		if (isset($this->appConfig) === false) {
+		$appConfig = $this->tenancyAppConfig();
+		if ($appConfig === null) {
 			return null;
 		}
 
-		return $this->defaultOrganisationFromAppConfig(appConfig: $this->appConfig);
+		return $this->defaultOrganisationFromAppConfig(appConfig: $appConfig);
 	}//end getDefaultOrganisationUuid()
 
 	/**
@@ -359,8 +397,8 @@ trait TenancyIdentityTrait {
 			return $organisationMapper->getOrganisationHierarchy($activeOrgUuid);
 		} catch (\Exception $e) {
 			// The caller falls back to just the active org.
-			if (isset($this->logger) === true) {
-				$this->logger->warning(
+			if ($this->tenancyLogger() !== null) {
+				$this->tenancyLogger()?->warning(
 					message: '[MultiTenancyTrait] Failed to get organisation hierarchy: ' . $e->getMessage(),
 					context: ['file' => __FILE__, 'line' => __LINE__, 'activeOrgUuid' => $activeOrgUuid]
 				);
