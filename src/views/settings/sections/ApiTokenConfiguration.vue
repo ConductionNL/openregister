@@ -758,20 +758,14 @@ export default {
 		 * @return {void}
 		 */
 		githubTokenPassed(data) {
-			this.githubTestResult = {
-				success: true,
-				message: data.message,
-				username: data.username,
-				scopes: data.scopes,
-			}
-			const { username } = data
-			showSuccess(
-				this.t(
-					'openregister',
-					'GitHub token is valid! Username: {username}',
-					{ username },
-				),
+			const { message, username, scopes } = data
+			this.githubTestResult = { success: true, message, username, scopes }
+			const text = this.t(
+				'openregister',
+				'GitHub token is valid! Username: {username}',
+				{ username },
 			)
+			showSuccess(text)
 		},
 
 		/**
@@ -824,20 +818,14 @@ export default {
 		 * @return {void}
 		 */
 		gitlabTokenPassed(data) {
-			this.gitlabTestResult = {
-				success: true,
-				message: data.message,
-				username: data.username,
-				instance: data.instance,
-			}
-			const { username } = data
-			showSuccess(
-				this.t(
-					'openregister',
-					'GitLab token is valid! Username: {username}',
-					{ username },
-				),
+			const { message, username, instance } = data
+			this.gitlabTestResult = { success: true, message, username, instance }
+			const text = this.t(
+				'openregister',
+				'GitLab token is valid! Username: {username}',
+				{ username },
 			)
+			showSuccess(text)
 		},
 
 		/**
