@@ -1,1 +1,1 @@
-2026-12-18T16:23:40Z rc-6 portaliq main-green re-measured: phpmd and gate-26 green on main, only gate-7 (2 methods, decision) and gate-102 (484 nl strings) open, no PR
+2026-12-18T16:35:59Z rc-8 portaliq main 2903dbca CI run 50335673910 fully green (Hydra Gates, PHP Quality, PHPUnit, Security, Vue Quality all success); gate-102 0 FAIL locally; finished
