@@ -1,3 +1,2 @@
-# PRs the pool merge held at 2026-12-18T00:33:29Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-pipelinq#5329 new red: Frontend Check (check:schema-l10n) PHP Quality (phpstan) PHP Quality (psalm);
-portaliq#4677 new red: Hydra Gates;
+# PRs the pool merge held at 2026-12-18T00:49:28Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+shillinq#4026 new red: PHP Quality (phpstan);
