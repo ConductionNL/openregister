@@ -1,1 +1,1 @@
-2026-12-18T12:18:44Z jc-7 stackiq#2830 -> 6b433a41: in-PR batches reverted, floor branch merged (unit_interfacing 4.69, gate-122 0 locally)
+2026-12-18T14:27:53Z jc-8 main 7893628e: only floor component_* (.github#1116); #2830 merged
