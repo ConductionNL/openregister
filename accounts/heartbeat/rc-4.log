@@ -15,3 +15,4 @@
 2026-12-18T16:50:09Z rc-4 start
 2026-12-18T16:55:42Z rc-4 end thematiq-css-consolidation #3572 main merged, checks = main baseline
 2026-12-18T16:57:23Z rc-4 idle after thematiq-css-consolidation; red-pr-a only hold hermiq#2469 too large (jc-8 16:50Z), other lanes leased or waiting
+2026-12-18T20:50:01Z rc-4 start
