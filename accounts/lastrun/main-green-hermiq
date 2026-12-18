@@ -1,1 +1,1 @@
-2026-12-18T08:43:53Z rc-2 main-green-hermiq hermiq#2468 +ScheduleFlowBridge extraction, phpmd 11->10; left: 10 structural phpmd (ServerSideWorkspaceProvider 84 next)
+2026-12-18T09:14:14Z rc-5 PR hermiq#2469 phpmd 11->8, 8 structural left
