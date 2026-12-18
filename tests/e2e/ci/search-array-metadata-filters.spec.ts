@@ -105,7 +105,11 @@ test.describe('free-text search and array filters on the object list', () => {
 			samenvatting: 'Melding over foutparkeren',
 			tags: ['overlast', 'geluid'],
 		})
-		await make({ title: 'Hond zonder riem', samenvatting: 'Los in het park', tags: ['parkeren'] })
+		await make({
+			title: 'Hond zonder riem',
+			samenvatting: 'Los in het park',
+			tags: ['parkeren'],
+		})
 		await make({ title: 'Kapotte lantaarn', tags: [] })
 	})
 
@@ -150,11 +154,21 @@ test.describe('free-text search and array filters on the object list', () => {
 
 	test('an array filter with several values returns the objects that hold any of them', async () => {
 		expect(
-			await titles(asQuery([['tags[]', 'overlast'], ['tags[]', 'parkeren']])),
+			await titles(
+				asQuery([
+					['tags[]', 'overlast'],
+					['tags[]', 'parkeren'],
+				]),
+			),
 		).toEqual(['Hond zonder riem', 'Parkeeroverlast Kerkstraat'])
 		// One matching value is enough; the second value matches nothing and adds nothing.
 		expect(
-			await titles(asQuery([['tags[]', 'geluid'], ['tags[]', 'brandweer']])),
+			await titles(
+				asQuery([
+					['tags[]', 'geluid'],
+					['tags[]', 'brandweer'],
+				]),
+			),
 		).toEqual(['Parkeeroverlast Kerkstraat'])
 	})
 
@@ -166,9 +180,9 @@ test.describe('free-text search and array filters on the object list', () => {
 			'Kapotte lantaarn',
 			'Parkeeroverlast Kerkstraat',
 		])
-		expect(await titles(asQuery([['samenvatting[like]', 'foutparkeren']]))).toEqual([
-			'Parkeeroverlast Kerkstraat',
-		])
+		expect(
+			await titles(asQuery([['samenvatting[like]', 'foutparkeren']])),
+		).toEqual(['Parkeeroverlast Kerkstraat'])
 	})
 
 	test('a search-trail id that does not exist answers 404 with the trail error', async () => {
