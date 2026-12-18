@@ -24078,3 +24078,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T20:45:17Z coordinator (pool merge) MERGED nextcloud-vue#3603@8a7e791d 
 - 2026-12-18T20:48:13Z or-mod-builder HALTED (wave5 builder 4: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-18T21:05:53Z or-mod-builder HALTED (wave5 builder 1: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-18T21:19:52Z or-mod-builder HALTED (wave5 builder 2: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
