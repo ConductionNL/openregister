@@ -1,1 +1,1 @@
-2026-12-18T19:01:00Z rc-5 red-pr-b fixed 1 (portaliq#4700: 5 schema l10n keys + figure helpers split under the maintainability ratchet, pushed, CI pending); pipelinq#5356 left (floor pair .github#1116)
+2026-12-18T19:37:34Z rc-2 red-pr-b fixed 2 (portaliq#4700 inline-if phpcs; portaliq#4699 gate-122 split of figures.js + PortalOverviewFigures::source; CI pending); pipelinq#5356 left (floor pair .github#1116)
