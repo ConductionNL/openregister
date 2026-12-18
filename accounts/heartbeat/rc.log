@@ -183,3 +183,4 @@
 2026-12-18T03:51:29Z rc-3 end main-green-pipelinq QUESTION queued, no code; run ends after build-officeeu-set chip work
 2026-12-18T03:55:35Z rc-5 start
 2026-12-18T03:56:37Z rc-5 end main-green-portaliq no new work, #4677 waits on coordinator hand-merge
+2026-12-18T03:56:53Z rc-5 end main-green-larpinq waits .github#1116
