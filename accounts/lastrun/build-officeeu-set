@@ -1,1 +1,1 @@
-2026-12-18T02:37:26Z rc-2 verified external pin renders on thematiq#3565 (no code change); pixel diffs/chip/READY still open
+2026-12-18T02:47:48Z jc-8 thematiq#3565 +93c5e201 bell unread dot (tokens); header per Shell.buildmap complete; pixel diffs still open (NC35 sandbox route noted)
