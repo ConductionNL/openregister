@@ -1,1 +1,1 @@
-2026-12-18T10:59:38Z jc-6 re-read: state as rc-1 10:28Z, nothing changeable (floor waits .github#1116)
+2026-12-18T13:41:48Z jc-3 re-read: main d7ffc95 phpmd (both rulesets, baseline) rc 0 locally, last red run 50199434531 (89bf7089) was one NPath finding already gone; remaining red only floor/gate-122 (.github#1116); nothing changeable
