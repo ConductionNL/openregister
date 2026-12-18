@@ -1,1 +1,1 @@
-2026-12-17T10:57:35Z ag-3 integriq 63ec718: +2 scenarios (connection-monitor.spec.ts, sources-list.spec.ts), mutants red; rest of integriq uncovered is backend or retired pages (see log)
+2026-12-18T11:03:14Z rc-6 integriq UI scenarios checked against log: remaining are unmounted/backend, no stack built; released without work
