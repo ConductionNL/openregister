@@ -24065,3 +24065,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T19:45:20Z merge-c NOTE (pool rc-7) merged 0: no CONFLICTING non-draft Ruben PR in the merge-c repos. Open non-draft: decidiq#3069 #3026, shillinq#3904, learniq#3393, buildiq#2482 (blocked: checks or ruleset), learniq#3487 (clean, into feature/test-coverage, the coverage lane merges it itself) and thematiq#3557 (into feature/test-coverage, mergeability still computing).
 - 2026-12-18T19:45:14Z coordinator (pool merge) MERGED portaliq#4701@a3588b80 
 - 2026-12-18T19:48:19Z or-mod-builder-4 HALTED (no WORKER=, trig_01RSzAUmzGmXPN7rjmYfbmP1): no work, no leases held
+- 2026-12-18T20:05:58Z or-mod-builder-1 HALTED (13 Dec HALT in wave5/BUILDER.md; no WORKER=, no unpushed work, no leases held, no new work started) [skip ci]
