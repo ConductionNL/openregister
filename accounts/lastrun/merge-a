@@ -1,1 +1,1 @@
-2026-12-18T02:18:00Z rc-8 merged 0; no CONFLICTING non-draft Ruben PR in merge-a repos (#16420 withdrawn); integriq#4888 passes no-new-red for the merge round; dependabot minor/patch carry stale reds
+2026-12-18T04:21:27Z rc-8 merged 0; nothing CONFLICTING; no-new-red passes integriq#4888 + nextcloud-vue x4; integriq#4889 phpcs new red
