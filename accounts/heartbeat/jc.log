@@ -1143,3 +1143,5 @@
 2026-12-18T09:13:45Z jc-8 start
 2026-12-18T09:15:07Z jc-8 end stale-pr-triage-a done: only openregister#14207 left, no-new-red green
 2026-12-18T09:15:30Z jc-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-18T09:16:14Z jc-8 end red-pr-b fixed 0, closed 0, withdrawn 0 (thematiq#3575 no-new-red green, #3576 follows it)
+2026-12-18T09:16:07Z jc-7 end main-green-integriq #4889 coverage-guard fix pushed
