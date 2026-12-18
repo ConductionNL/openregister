@@ -169,6 +169,11 @@
 			"cyclonedx/cyclonedx-php-composer": true,
 			"cweagans/composer-patches": true
 		},
+		"audit": {
+			"ignore": {
+				"PKSA-vsw1-c3px-5pp8": "openai-php/client 0.19.2 (low): theodo-group/llphant 1.10.12, the latest, requires ^v0.19.2. Remove when llphant allows a version past 0.21.0."
+			}
+		},
 		"optimize-autoloader": true,
 		"sort-packages": true,
 		"platform": {
