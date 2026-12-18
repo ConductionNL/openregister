@@ -69,7 +69,7 @@ class BulkTranslationService implements BulkTranslationServiceInterface {
 	 * @param ObjectTranslationRequest $request    The object and the source and target language.
 	 * @param array|null               $properties Optional whitelist of property names; null means all translatable ones.
 	 *
-	 * @return array{translated: array, skipped: array} What was translated and what was skipped, with why.
+	 * @return array{skipped: array<string, string>, translated: array<string, string>} What was translated and what was skipped, with why.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
