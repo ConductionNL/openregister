@@ -384,6 +384,7 @@
 2026-12-18T10:28:26Z rc-1 end main-green-pipelinq nothing changeable, state as jc-6 09:59Z
 2026-12-18T10:34:05Z rc-7 end red-pr-a fixed 1, closed 0, withdrawn 0
 2026-12-18T10:34:36Z rc-2 start
+2026-12-18T10:54:41Z rc-2 end main-green-stackiq stackiq#2809 fixed gate-17/106 leftovers + 84 risky PHPUnit tests, READY queued
 2026-12-18T10:35:12Z rc-7 end coordinator closed 2, decided 1, measure 1
 2026-12-18T10:40:12Z rc-7 end main-green-stackiq stackiq#2829 risky 84->0
 2026-12-18T10:41:43Z rc-3 start
@@ -396,3 +397,5 @@
 2026-12-18T10:54:19Z rc-3 end build-officeeu-set nothing in code: waits on measure
 2026-12-18T10:54:19Z rc-3 start main-green-shillinq
 2026-12-18T10:54:41Z rc-5 start
+2026-12-18T10:55:25Z rc-5 end main-green-dossiq unchanged, waits on .github#1118
+2026-12-18T10:56:10Z rc-5 end issue-link-convention hydra#846
