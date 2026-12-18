@@ -1,1 +1,1 @@
-2026-12-18T10:45:07Z jc-3 decidiq#3086 (non-draft): objectIdRefresher mixin on 26 tabs, duplication 3.49->3.53 vs floor 3.57; worklist in accounts/main-green/decidiq-floor-worklist.md
+2026-12-18T10:58:04Z jc-3 decidiq#3086 (non-draft, floor_check against-floor PASS: duplication 3.56): objectIdRefresher on 26 tabs, shared confidentiality reads, shared room-system reads. Left on main: gate-7 waits .github#1118; floor closes when #3086 merges

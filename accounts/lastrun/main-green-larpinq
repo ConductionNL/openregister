@@ -1,1 +1,1 @@
-2026-12-18T08:36:33Z rc-7 larpinq#1373 @7555ff7: Hydra Gates red only on maintainability-floor component_independence/entanglement 'none' (estimator, .github#1116); nothing left in larpinq code; waiting
+2026-12-18T10:53:34Z rc-3 larpinq#1374 (non-draft): PHPUnit coverage guard red on main (98.62 vs 99.29) was @covers CastingSolver only hiding CastingCostMatrix/HungarianAssignment; added @covers + direct tests, local 99.76%. Still red on main: Hydra Gates maintainability-floor (overall 4.95, estimator .github#1116 open); nothing else in larpinq code
