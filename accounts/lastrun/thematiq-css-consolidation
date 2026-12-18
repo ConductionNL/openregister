@@ -1,1 +1,1 @@
-2026-12-17T22:27:54Z jc-8 #3564 READY @8deaae7 (navigation slice verified: probe 80/80 identical, core-apps cn = main; fixed kvk/cn Talk regression); next: header and menus slice after #3564 merges
+2026-12-18T00:14:09Z rc-5 thematiq#3566 draft: bell panel width/radius/shadow as tokens in component-scopes (vitest+token gate green, no stack so no render); next: create menu, user menu, phone sheet, render check

@@ -1,1 +1,1 @@
-2026-12-17T23:31:05Z rc-7 pipelinq#5329 abda120+4fedc5b: phpmd 0 findings (SegmentSettings), gate-16 pass; READY queued. Next run: Hydra Gates on main (gate-119 Woo rename, gate-23 handoff/MDM, gate-7, gate-26, gate-102)
+2026-12-18T01:03:56Z jc-4 pipelinq#5329 +35b7f94: check:schema-l10n 50->0 (nl+en), psalm 6->0 locally (listener event type, SLA math casts, 9 stale baseline entries), phpstan dead catch; left gate-119 (QUESTION rc-8), gate-23 TimeBillingHandoff

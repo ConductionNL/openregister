@@ -1,1 +1,1 @@
-2026-12-17T23:43:31Z rc-2 sonnet main-green-integriq: another worker pushed the psalm TaintedFile fix (8de46bb) to integriq#4889 while I prepared the same; dropped mine, no push. Remaining there: sig-floor unit_size/module_coupling
+2026-12-18T00:52:14Z rc-8 integriq#4889 3b2ce0f0: gate-122 106->101 (FilePartRules, CallRecorder, EndpointService::uriPropertyNames); vendor works after php8.4-soap

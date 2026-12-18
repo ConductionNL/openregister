@@ -64,3 +64,5 @@
 2026-12-17T21:51:11Z jc-2 end main-green-learniq learniq#3480 ScormManifestParser split, next RegulationAssignmentService/EmployerBookingFacts
 2026-12-17T23:30:26Z jc-2 start
 2026-12-17T23:58:49Z jc-2 end main-green-learniq learniq#3480 phpmd non-coupling 0, coupling 53->50, next: remaining 50 CouplingBetweenObjects
+2026-12-18T00:31:12Z jc-2 start
+2026-12-18T00:55:20Z jc-2 end main-green-learniq CBO 44->41, pushed to #3480 (draft)
