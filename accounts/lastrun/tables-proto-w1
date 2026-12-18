@@ -1,0 +1,1 @@
+2026-12-18T01:49:14Z rc-8 #3420 partial: server core (type, text-table json mapper, JsonBusiness validation + test) on proto/3420-json-column a9fb7ceb; tests not run (no vendor/bootstrap); next: api/2 + OpenAPI, filter/sort exclusion, editor, live check, draft PR

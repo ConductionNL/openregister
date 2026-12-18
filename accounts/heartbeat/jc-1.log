@@ -77,3 +77,4 @@
 2026-12-18T00:36:35Z jc-1 end main-green-shillinq shillinq#4026 +3 phpmd refactors (CBO/complexity), left: 5 class-length + 4 too-many-methods
 2026-12-18T01:24:37Z jc-1 start
 2026-12-18T01:35:21Z jc-1 end main-green-shillinq shillinq#4026 gate16+26 fixed, gate66 (11 lookups) left
+2026-12-18T01:50:54Z jc-1 end main-green-learniq learniq#3480 gate8 fixed, CBO 29->26 left
