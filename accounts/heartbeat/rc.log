@@ -245,3 +245,4 @@
 2026-12-18T06:24:37Z rc-5 start main-green-learniq
 2026-12-18T06:26:56Z rc-5 end main-green-learniq gate-7 fixed on learniq#3480; only floor component_* none (gate defect) left
 2026-12-18T06:28:25Z rc-1 start
+2026-12-18T06:43:27Z rc-1 end thematiq-css-consolidation thematiq#3572 draft nav icon tokens, vitest green, core-apps owed
