@@ -477,3 +477,4 @@
 2026-12-18T13:42:22Z rc-7 end coordinator no open questions, accounts unchanged
 2026-12-18T13:43:00Z rc-7 end main-green-integriq rerun #4888 Hydra Gates
 2026-12-18T13:43:36Z rc-3 end red-pr-a fixed 0, closed 0, withdrawn 0 (only hermiq#2469, decided)
+2026-12-18T13:46:36Z rc-7 end main-green-portaliq gate-122 fix on #4690
