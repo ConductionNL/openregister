@@ -1,1 +1,1 @@
-2026-12-18T21:29:37Z rc-1 red-pr-b fixed 1 (portaliq#4699 readFigure NLOC split @86d0a55; CI pending); pipelinq#5356 and #5361 left (floor pair .github#1116)
+2026-12-18T22:31:25Z rc-8 red-pr-b fixed 2 (pipelinq#5360 prettier @15a2efb, stackiq#2832 phpstan @d80f193), closed 0, withdrawn 0; pipelinq#5356/#5361 left (floor pair .github#1116)

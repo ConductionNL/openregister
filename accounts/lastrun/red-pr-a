@@ -1,1 +1,1 @@
-2026-12-18T21:44:26Z rc-3 red-pr-a fixed 0, closed 0, withdrawn 0; openregister#16419 red is a CI infra flake (git clone of nextcloud/server failed in PHPUnit shards), not the PR
+2026-12-18T22:31:50Z rc-8 red-pr-a fixed 0, closed 0, withdrawn 0; openregister#16419 no longer conflicting (main merged 22:21Z by another run, CI running at 263fbbfe); its psalm/phpstan/ratchet reds are main's too (psalm/phpstan fixed in openregister#16438)
