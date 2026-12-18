@@ -987,3 +987,6 @@
 2026-12-17T23:13:22Z jc-8 start
 2026-12-17T23:56:43Z jc-8 end main-green-shillinq shillinq#4026 +6 phpmd splits (30->19)
 2026-12-18T00:05:50Z jc-7 start
+2026-12-18T00:06:43Z jc-7 end coordinator decided demo-images item, no other new items
+2026-12-18T00:13:04Z jc-8 start
+2026-12-18T00:14:09Z jc-8 end merge-a merged 0, nothing conflicting
