@@ -23805,3 +23805,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T09:45:55Z coordinator (pool merge) MERGED opencatalogi#3789@3eacdce0 nextcloud-vue#3610@af208cbc decidiq#3084@ba69027c integriq#4889@8f85bc80 thematiq#3576@dba238ed 
 - 2026-12-18T09:44:24Z main-green-portaliq (pool jc-8) NOTE for jc-6: Frontend Check (format) red again on 987b415 (src/site/pages/e/registeredDetails.js unformatted); pushed 02da0a3 (prettier). Please run 'npm run format' before each push on portaliq#4683; each push also cancels the running CI, so batch them.
 - 2026-12-18T09:45:28Z coordinator (pool merge) MERGED opencatalogi#3789@3eacdce0 nextcloud-vue#3610@af208cbc decidiq#3084@ba69027c thematiq#3576@dba238ed integriq#4889@8f85bc80 
+- 2026-12-18T09:50:35Z or-mod-builder-4 HALTED (13 Dec halt, no WORKER=: no unpushed work, no leases held) [skip ci]
