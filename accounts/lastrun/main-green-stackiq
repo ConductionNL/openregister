@@ -1,1 +1,1 @@
-2026-12-18T10:54:41Z rc-2 main-green-stackiq stackiq#2809 (draft, READY queued): merged main, slug-rename leftovers + gate-17 + 84 risky tests fixed; local unit/coverage/gates green; waits on CI + ready flag
+2026-12-18T10:56:00Z jc-2 stackiq#2830 (gate-17 + gate-106 slug rename + risky tests duplicate of #2829); floor unit_interfacing 4.21 vs 4.67 left (accounts/main-green/stackiq-floor-worklist.md)
