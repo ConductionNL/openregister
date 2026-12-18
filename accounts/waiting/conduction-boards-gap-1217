@@ -1,1 +1,1 @@
-2026-12-18T02:46:07Z needs a Docker-capable runner (./demo up conduction): items 1 (PqCustomer/PtTicket ids), 3, 4 and the overview page layouts cannot be reproduced or proven in cloud
+2026-12-18T04:57:25Z docker demo images not pullable here (ghcr denies :local, no published tag; redis 429); needs ./demo build or a runner with the images. Done: workspace-demo#345 (draft, Shell spec -> dossiq cases). Owed: PqCustomer/PtTicket ids, items 2-4 with rerun table.
