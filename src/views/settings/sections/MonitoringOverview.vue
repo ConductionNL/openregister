@@ -338,14 +338,20 @@ export default {
 		 */
 		alertRows() {
 			const alerts = this.summary?.alerts ?? {}
-			const errorRate = { key: 'error-rate', label: this.t('openregister', 'Error rate') }
+			const errorRate = {
+				key: 'error-rate',
+				label: this.t('openregister', 'Error rate'),
+			}
 			const responseTime = {
 				key: 'response-time',
 				label: this.t('openregister', 'Response time (95th percentile)'),
 			}
 			return [
 				this.alertRow(errorRate, { alert: alerts.errorRate, unit: '%' }),
-				this.alertRow(responseTime, { alert: alerts.responseTime, unit: ' ms' }),
+				this.alertRow(responseTime, {
+					alert: alerts.responseTime,
+					unit: ' ms',
+				}),
 			]
 		},
 
@@ -357,9 +363,18 @@ export default {
 		 */
 		totals() {
 			const totals = this.summary?.totals ?? {}
-			const objects = { key: 'objects', label: this.t('openregister', 'Objects') }
-			const registers = { key: 'registers', label: this.t('openregister', 'Registers') }
-			const schemas = { key: 'schemas', label: this.t('openregister', 'Schemas') }
+			const objects = {
+				key: 'objects',
+				label: this.t('openregister', 'Objects'),
+			}
+			const registers = {
+				key: 'registers',
+				label: this.t('openregister', 'Registers'),
+			}
+			const schemas = {
+				key: 'schemas',
+				label: this.t('openregister', 'Schemas'),
+			}
 			return [
 				this.totalRow(objects, totals),
 				this.totalRow(registers, totals),
@@ -420,7 +435,10 @@ export default {
 					tone: 'neutral',
 				}
 			}
-			return this.exceededRow({ key, label }, { alert, threshold: threshold + unit })
+			return this.exceededRow(
+				{ key, label },
+				{ alert, threshold: threshold + unit },
+			)
 		},
 
 		/**
@@ -440,6 +458,7 @@ export default {
 				outcome: exceeded
 					? this.t('openregister', 'Exceeded')
 					: this.t('openregister', 'Within threshold'),
+
 				tone: exceeded ? 'bad' : 'good',
 			}
 		},

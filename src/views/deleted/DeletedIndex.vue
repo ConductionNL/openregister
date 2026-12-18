@@ -384,29 +384,6 @@ export default {
 		columns() {
 			return [...identityColumns(), ...retentionColumns()]
 		},
-				{
-					key: 'register',
-					label: t('openregister', 'Register'),
-					class: 'tableColumnConstrained',
-				},
-				{
-					key: 'schema',
-					label: t('openregister', 'Schema'),
-					class: 'tableColumnConstrained',
-				},
-				{ key: 'deleted', label: t('openregister', 'Deleted date') },
-				{ key: 'deletedBy', label: t('openregister', 'Deleted by') },
-				{
-					key: 'destroyableFrom',
-					label: t('openregister', 'Destroyable from'),
-				},
-				{
-					key: 'daysLeft',
-					label: t('openregister', 'Days left'),
-					class: 'tableColumnConstrained',
-				},
-			]
-		},
 
 		/**
 		 * @spec exclude list-view store passthrough for filtered deleted items (computed; archivering-vernietiging contract)
