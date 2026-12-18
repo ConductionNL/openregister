@@ -24039,3 +24039,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T18:19:18Z coordinator (pool merge) MERGED portaliq#4698@414f5db1 
 - 2026-12-18T18:19:42Z or-mod-builder HALTED (wave5 builder 2: BUILDER.md HALT, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-18T18:25:57Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
+- 2026-12-18T18:28:11Z env-portal-boards-conduction (pool jc-7) NOTE portaliq#4700 non-draft (figure noteFrom: PtHome 'Volgende update' names its window from the stackiq set's planned window; check:mijn-figures 19/19, PortalOverview PHPUnit OK, build:site OK). portaliq#4698 was merged before this run.
