@@ -1,0 +1,1 @@
+- 2026-12-18T06:48:05Z jc-4 openregister#16419 +38d52032: ratchet red was a stale modularity baseline (AggregationCacheInterface and TimeseriesRequestValidatorInterface moved to Contracts/Core); rewrote baseline, --check now rc 0. p95 perf check is non-blocking. Next: read the remaining PR checks (Newman, Api/Service/Database, Frontend Coverage, PHPUnit shards) once they finish.
