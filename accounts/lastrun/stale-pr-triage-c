@@ -1,2 +1,6 @@
-2026-12-18T06:37:21Z rc-7 partial: 0 landed-ready, 11 withdrawn, 20 left (see the NOTE in COORDINATOR-QUEUE.md; next run starts with the blocked action bumps, then opencatalogi's 7 SudoThijn PRs)
-withdrawn: filinq#2204 shillinq#2191 larpinq#909 thematiq#2368 versioniq#949 decidiq#2805 decidiq#2777 shillinq#3581 learniq#3056 thematiq#1281 larpinq#1232
+2026-12-18T06:43:27Z rc-8 run 1: 30 PRs in decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq
+updated with main, CI running: decidiq#2764 #2761 #2759 planninq#1528 #1523 thematiq#3225 #3224 #3221 #3219 #3206 opencatalogi#3460
+conflicts resolved, pushed: thematiq#1763 942b4d4c, opencatalogi#2811 eacfeae5, #3464 e986d001, #3513 66bff331
+withdrawn (superseded/stale): decidiq#2805 #2777 shillinq#3581 #2191 larpinq#909 #1232 learniq#3056 filinq#2204 versioniq#949 thematiq#1281 #2368 #2077 humaniq#1475 opencatalogi#769
+left: opencatalogi#3226 #3166 (large logic conflicts; next run, one each)
+buildiq: none
