@@ -94,3 +94,4 @@
 2026-12-18T06:58:26Z jc-4 end main-green-decidiq no code (no vendor, setup.sh refused by auto mode)
 2026-12-18T08:45:00Z jc-4 start
 2026-12-18T09:18:05Z jc-4 end cov-pw-learniq-3 learniq#3485 merged +2 scenarios
+2026-12-18T09:23:49Z jc-4 end cov-pw-learniq-2 learniq#3486 merged +1 scenario
