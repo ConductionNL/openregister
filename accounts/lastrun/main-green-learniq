@@ -1,1 +1,1 @@
-2026-12-18T05:44:14Z jc-3 learniq#3480 +b1bca15b: gate-7 (ImportCaller admission recorded as exempt with reason) and gate-16 (@spec on RollCallRecordStore::save) fixed, local gates clean on diff; gate-122 118 units is the full-repo measurement artefact; phpmd refactor remains per rc-1/jc-6/jc-7 notes
+2026-12-18T06:09:13Z jc-6 learniq#3480 +25bf8f3: phpcs line-length error (only blocking red on b1bca15) fixed; phpmd/phpstan/psalm were green; awaiting CI
