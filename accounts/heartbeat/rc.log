@@ -269,6 +269,7 @@
 2026-12-18T06:49:23Z rc-4 start
 2026-12-18T06:49:39Z rc-2 end main-green-learniq learniq#3480 UsesClass x48
 2026-12-18T06:48:39Z rc-8 run end: build-officeeu-set READY thematiq#3565 b7b2878a; stale-pr-triage-b 7 updated/6 withdrawn; stale-pr-triage-c 15 updated (4 conflicts resolved)/14 withdrawn/2 left; main-green-larpinq no change (duplicate)
+2026-12-18T07:31:09Z rc-4 end build-officeeu-signature-1218 thematiq#3575 READY
 2026-12-18T06:58:49Z rc-2 end main-green-filinq filinq#2926 reds fixed
 2026-12-18T06:55:43Z rc-5 start
 2026-12-18T07:03:53Z rc-5 end demos-launchpad-mail-usecases-1218 drafts workspace-demo#347 pipelinq#5350, unverified: no docker
@@ -282,5 +283,15 @@
 2026-12-18T07:08:11Z rc-6 end burndown-measure 3/20 green
 2026-12-18T07:08:59Z rc-7 start
 2026-12-18T07:10:47Z rc-7 end stale-pr-triage-a openregister#14207 lock fixed, awaits CI
+2026-12-18T07:23:47Z rc-7 end main-green-learniq #3480 nothing left on the list, awaits CI
 2026-12-18T07:14:46Z rc-6 end launchpad-widgets-without-dashboard-1218 launchpad#4485
 2026-12-18T07:16:17Z rc-8 start
+2026-12-18T07:27:14Z rc-1 start
+2026-12-18T07:30:03Z rc-1 end main-green-openregister openregister#16419 merged main + baseline regen, awaits CI
+2026-12-18T07:28:36Z rc-6 end red-pr-b fixed 1, closed 0, withdrawn 0
+2026-12-18T07:30:14Z rc-6 end red-pr-a fixed 0, closed 0, withdrawn 0 (integriq#4889 needs 8 statements covered, listed)
+2026-12-18T07:31:11Z rc-6 end run: lanes env-sweep-shared-r1(wait) main-green-openregister(baseline decision) burndown-measure launchpad-widgets(#4485) red-pr-b(portaliq#4677) red-pr-a(integriq#4889 analysed)
+2026-12-18T07:31:32Z rc-4 start lane demos-launchpad-mail-usecases-1218
+2026-12-18T07:33:48Z rc-4 end demos-launchpad-mail-usecases-1218 pushed e044e10 to #347, READY queued
+2026-12-18T07:33:50Z rc-2 start
+2026-12-18T07:34:35Z rc-2 end env-green-thematiq-quality no code fix (floor red waits on .github#1116)
