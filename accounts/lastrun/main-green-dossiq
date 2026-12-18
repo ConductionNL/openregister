@@ -1,1 +1,1 @@
-2026-12-18T03:28:27Z rc-1 dossiq#10034 pushed budget exceptions for packages read-back (524/494/804 ms cold reads); gate-7 still waits on .github#1118; CI rerunning
+2026-12-18T04:03:19Z rc-6 dossiq#10034: added budget exceptions for bid POST/PATCH (tender chain, 335-431 ms); only gate-7 left red, waits on .github#1118 (open); CI rerunning
