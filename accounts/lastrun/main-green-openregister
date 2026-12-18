@@ -1,1 +1,1 @@
-2026-12-18T01:28:56Z rc-7 openregister#16419 head e6384bdc: CI phpstan red (2 errors from the psalm work) fixed; psalm 61 locally, remaining list in queue NOTE
+2026-12-18T02:01:26Z jc-3 psalm 62->26 on openregister#16419 head c6cf7917; left list in queue NOTE
