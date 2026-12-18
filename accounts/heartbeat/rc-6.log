@@ -9,3 +9,4 @@
 2026-12-18T13:11:53Z rc-6 end red-pr-c fixed 1 closed 0 withdrawn 0
 2026-12-18T13:18:33Z rc-6 end thematiq-css-consolidation thematiq#3572 sixth slice nav column, vitest green
 2026-12-18T13:23:03Z rc-6 end main-green-portaliq portaliq#4690 12 JS units below McCabe 6
+2026-12-18T13:23:41Z rc-6 end conduction-boards-gap-1217 no work (needs the Docker demo measure; ended with this run's budget, jc-4's lastrun stands)
