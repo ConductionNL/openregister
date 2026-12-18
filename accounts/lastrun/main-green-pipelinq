@@ -1,1 +1,1 @@
-2026-12-17T23:31:05Z rc-7 pipelinq#5329 abda120+4fedc5b: phpmd 0 findings (SegmentSettings), gate-16 pass; READY queued. Next run: Hydra Gates on main (gate-119 Woo rename, gate-23 handoff/MDM, gate-7, gate-26, gate-102)
+2026-12-18T00:19:25Z rc-8 analysis only: gate-119 (2 deprecated Woo files, retire after next stable) and gate-23 (2 false positives, TimeBillingHandoffService real) as QUESTIONs; no code pushed; next: TimeBillingHandoffService -> x-openregister-handoff, or gate-26 baselines

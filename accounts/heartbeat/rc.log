@@ -1,32 +1,31 @@
 2026-12-17T21:07:34Z rc-1 start
-2026-12-17T21:44:05Z rc-1 end main-green-openregister psalm 162->147 on #16419
 2026-12-17T21:16:09Z rc-8 start
 2026-12-17T21:16:43Z rc-8 end env-green-launchpad-frontend focus green on main, nothing to do
 2026-12-17T21:16:59Z rc-8 end HEXWAVE-FADE waits on nc-vue#3606 yes
 2026-12-17T21:26:54Z rc-1 start
-2026-12-17T21:49:46Z rc-1 end main-green-integriq integriq#4889 opened (floor step 3)
 2026-12-17T21:33:46Z rc-2 start
-2026-12-17T21:42:54Z rc-2 end main-green-versioniq pushed c7596325 onto #1143 (gate-122 units)
 2026-12-17T21:34:49Z rc-8 end main-green-shillinq shillinq#4024 4 phpmd fixes, 32 left
-2026-12-17T21:41:16Z rc-3 start
 2026-12-17T21:41:06Z rc-8 end main-green-portaliq portaliq#4677 phpmd 7->4
-2026-12-17T22:08:43Z rc-3 end main-green-shillinq shillinq#4024 VAT check helpers split, unit suite green
+2026-12-17T21:41:16Z rc-3 start
 2026-12-17T21:42:15Z rc-8 end main-green-pipelinq analysis only, map in lane log
 2026-12-17T21:42:49Z rc-8 end main-green-thematiq waits on thematiq#3561
+2026-12-17T21:42:54Z rc-2 end main-green-versioniq pushed c7596325 onto #1143 (gate-122 units)
 2026-12-17T21:43:40Z rc-8 end github-rebuild-mockregister .github#1119
+2026-12-17T21:44:05Z rc-1 end main-green-openregister psalm 162->147 on #16419
 2026-12-17T21:45:24Z rc-8 end github-rebuild-attributes draft .github#1120
 2026-12-17T21:46:38Z rc-8 end github-rebuild-l10n branch pushed, no PR (diff scope next)
 2026-12-17T21:47:27Z rc-8 end github-rebuild-deploy branch pushed, no PR (hooks/docs/PHP 8.4 next)
-2026-12-17T21:49:13Z rc-4 start
 2026-12-17T21:48:46Z rc-8 end github-rebuild-attributes .github#1120 READY
+2026-12-17T21:49:13Z rc-4 start
 2026-12-17T21:49:15Z rc-8 end main-green-portaliq SiteShell map only
+2026-12-17T21:49:46Z rc-1 end main-green-integriq integriq#4889 opened (floor step 3)
 2026-12-17T21:50:40Z rc-1 idle: main-green-learniq leased by jc-2, restored its lease; no further lane taken
 2026-12-17T21:51:52Z rc-1 end main-green-pipelinq analysis only, no code (see lastrun)
 2026-12-17T21:52:40Z rc-4 end main-green-versioniq nothing left on work list (only gate-122)
 2026-12-17T21:55:58Z rc-5 start
 2026-12-17T22:01:32Z rc-6 start
+2026-12-17T22:08:43Z rc-3 end main-green-shillinq shillinq#4024 VAT check helpers split, unit suite green
 2026-12-17T22:08:49Z rc-4 end main-green-portaliq phpmd coupling x4 fixed on portaliq#4677, CI queued
-2026-12-17T22:34:03Z rc-4 end main-green-shillinq shillinq#4025 three phpmd splits
 2026-12-17T22:09:46Z rc-7 start
 2026-12-17T22:12:27Z rc-7 end merge-a 0 conflicting
 2026-12-17T22:13:53Z rc-7 end merge-b main merged into portaliq#4573 #4586
@@ -34,16 +33,16 @@
 2026-12-17T22:15:48Z rc-6 end main-green-versioniq nothing to fix, #1143 open
 2026-12-17T22:22:51Z rc-8 start
 2026-12-17T22:26:06Z rc-7 end merge-c versioniq#1143 psalm fixed
-2026-12-17T22:27:03Z rc-1 start
 2026-12-17T22:27:00Z rc-7 end main-green-versioniq #1143 psalm fixed, floor PASS
+2026-12-17T22:27:03Z rc-1 start
 2026-12-17T22:27:21Z rc-7 end red-pr-a fixed 0, closed 0, withdrawn 0
 2026-12-17T22:28:17Z rc-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (versioniq#1143 already green)
 2026-12-17T22:28:48Z rc-1 end build-portaliq nothing buildable (Q1/Q3 undecided)
 2026-12-17T22:29:22Z rc-1 end cov-pw-openregister-2 no test added (stack did not fit the remaining time; next: zoeken-filteren)
 2026-12-17T22:31:53Z rc-5 end main-green-learniq phpmd complexity 16->2 classes, pushed to learniq#3480 draft
 2026-12-17T22:33:57Z rc-2 start
+2026-12-17T22:34:03Z rc-4 end main-green-shillinq shillinq#4025 three phpmd splits
 2026-12-17T22:35:03Z rc-2 end conduction-boards-gap-1217 partial: workspace-demo#339 draft (Shell spec, header pins); no Docker for rerun
-2026-12-17T23:08:53Z rc-2 end main-green-learniq phpmd complexity+TooManyMethods cleared, pushed to learniq#3480 draft; coupling/public-method counts left
 2026-12-17T22:41:23Z rc-3 start
 2026-12-17T22:41:56Z rc-3 ovf-n1 nothing free (prompt items done, rest waits on merges). No PR.
 2026-12-17T22:42:45Z rc-3 end cov-newman-2 no test added (lanes 10/20 nothing free, pw-integriq/opencatalogi exhausted or sandbox-blocked, newman-2 items blocked)
@@ -58,30 +57,45 @@
 2026-12-17T22:51:20Z rc-4 end idle: every free main-green lane is gate-122-only/finished or actively worked by other workers; openregister#16419 Security red = Packagist outage
 2026-12-17T22:52:31Z rc-8 end build-officeeu-set thematiq#3565 4bf21e06 login band + Files sizes
 2026-12-17T22:55:11Z rc-5 start
-2026-12-17T22:57:41Z rc-5 end main-green-portaliq laidOut+inLanguage split on #4677
 2026-12-17T22:56:11Z rc-8 end build-officeeu-set thematiq#3565 f1899b66 Files card+heads
+2026-12-17T22:57:41Z rc-5 end main-green-portaliq laidOut+inLanguage split on #4677
 2026-12-17T22:59:28Z rc-8 end build-officeeu-set thematiq#3565 35886ec5 eye 40px; run ends
 2026-12-17T23:02:13Z rc-6 start
 2026-12-17T23:08:46Z rc-7 start
+2026-12-17T23:08:53Z rc-2 end main-green-learniq phpmd complexity+TooManyMethods cleared, pushed to learniq#3480 draft; coupling/public-method counts left
 2026-12-17T23:16:00Z rc-8 start
 2026-12-17T23:16:44Z rc-8 end main-green-thematiq gate-123 green; only excluded gate-122 left
-2026-12-17T23:29:05Z rc-8 end main-green-integriq #4889 dup 3.93->3.96, unit_size/coupling still short; run ends
 2026-12-17T23:17:08Z rc-6 end build-officeeu-set no push, shared-layer plan logged
 2026-12-17T23:17:58Z rc-6 end main-green-keepiq unchanged
-2026-12-17T23:33:45Z rc-6 end main-green-shillinq shillinq#4026 opened
 2026-12-17T23:26:36Z rc-1 start
 2026-12-17T23:27:04Z rc-1 end env-green-launchpad-frontend frontend green, nothing to do
 2026-12-17T23:27:25Z rc-1 end main-green-larpinq unchanged
+2026-12-17T23:29:05Z rc-8 end main-green-integriq #4889 dup 3.93->3.96, unit_size/coupling still short; run ends
 2026-12-17T23:29:35Z rc-1 end main-green-portaliq portaliq#4677 +2 refactor commits
-2026-12-17T23:53:29Z rc-1 end main-green-dossiq dossiq#10034 gates green with #1118 gate
 2026-12-17T23:31:05Z rc-7 end main-green-pipelinq #5329 phpmd clean + gate-16, READY
 2026-12-17T23:33:39Z rc-7 end compdiff-not-allowed-1217 no proof: demo images private on ghcr, needs ./demo build officeeu
-2026-12-17T23:34:17Z rc-2 start
+2026-12-17T23:33:45Z rc-6 end main-green-shillinq shillinq#4026 opened
 2026-12-17T23:33:55Z rc-7 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-17T23:33:55Z rc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
-2026-12-17T23:43:31Z rc-2 end main-green-integriq duplicate psalm fix dropped, branch has a concurrent worker
+2026-12-17T23:34:17Z rc-2 start
+2026-12-17T23:40:39Z rc-3 start
 2026-12-17T23:41:33Z rc-7 end red-pr-a fixed 2, closed 0, withdrawn 0 (integriq#4889 psalm, openregister#16419 phpcs; OR PHPUnit shard 4 left)
 2026-12-17T23:41:33Z rc-7 end run (lanes: main-green-pipelinq READY #5329, compdiff no proof, red-pr-b/c none, red-pr-a fixed 2)
-2026-12-17T23:40:39Z rc-3 start
-2026-12-17T23:53:34Z rc-3 end build-officeeu-set tabs/close/New-menu tokens on thematiq#3565 (draft)
+2026-12-17T23:43:31Z rc-2 end main-green-integriq duplicate psalm fix dropped, branch has a concurrent worker
 2026-12-17T23:49:25Z rc-4 start
+2026-12-17T23:53:29Z rc-1 end main-green-dossiq dossiq#10034 gates green with #1118 gate
+2026-12-17T23:53:34Z rc-3 end build-officeeu-set tabs/close/New-menu tokens on thematiq#3565 (draft)
+2026-12-17T23:58:30Z rc-5 start
+2026-12-18T00:02:04Z rc-6 start
+2026-12-18T00:21:00Z rc-4 end main-green-shillinq 3 phpmd refactors pushed to shillinq#4026
+2026-12-18T00:05:06Z rc-4 end main-green-portaliq floor fix pushed to portaliq#4677
+2026-12-18T00:09:26Z rc-7 start
+2026-12-18T00:14:09Z rc-5 end thematiq-css-consolidation thematiq#3566 draft (bell panel tokens)
+2026-12-18T00:14:46Z rc-6 end main-green-learniq phpmd CBO 50->48 on learniq#3480, still draft
+2026-12-18T00:09:26Z rc-7 start
+2026-12-18T00:15:22Z rc-8 start
+2026-12-18T00:23:10Z rc-6 end main-green-learniq phpmd CBO 48->45 on learniq#3480
+2026-12-18T00:17:46Z rc-8 end merge-b merged 0, no conflicting PR in merge-b repos
+2026-12-18T00:18:01Z rc-8 start main-green-pipelinq
+2026-12-18T00:19:25Z rc-8 end main-green-pipelinq gate-119/gate-23 analysed, 2 QUESTIONs, no code
+2026-12-18T00:24:24Z rc-6 end main-green-learniq phpmd CBO 50->44 on learniq#3480
