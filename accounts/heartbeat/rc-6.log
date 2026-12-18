@@ -5,3 +5,4 @@
 2026-12-18T13:03:17Z rc-6 start
 2026-12-18T13:09:45Z rc-6 end thematiq-css-consolidation thematiq#3572 fifth slice (officeeu Files name rules), vitest green
 2026-12-18T13:10:21Z rc-6 end env-sweep-shared-r1 no-change, waits on #3609 review
+2026-12-18T13:11:03Z rc-6 end red-pr-a fixed 0 closed 0 withdrawn 0 (hermiq#2469 decided, main-green-hermiq's)
