@@ -98,7 +98,12 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	/**
 	 * Entry buffers keyed by job class.
 	 *
-	 * @var array<array-key, array{entries: array<int, array<string, mixed>>, causes: array<int, CauseFrame|null>, dedupe: array<string, bool>, chunkSize: int}>
+	 * @var array<array-key, array{
+	 *     entries: array<int, array<string, mixed>>,
+	 *     causes: array<int, CauseFrame|null>,
+	 *     dedupe: array<string, bool>,
+	 *     chunkSize: int
+	 * }>
 	 */
 	private array $buffers = [];
 
