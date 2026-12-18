@@ -631,3 +631,4 @@
 2026-12-18T22:28:04Z rc-8 end main-green-openregister psalm 58->6 + phpstan 2->0 on openregister#16438 (non-draft)
 2026-12-18T22:29:33Z rc-7 end main-green-hermiq hermiq#2471 phpmd 11->9
 2026-12-18T22:30:33Z rc-7 end main-green-dossiq no code: #10034 already fixes main's PHPUnit red, waits .github#1118
+2026-12-18T22:31:25Z rc-8 end red-pr-b red-pr-b fixed 2 (pipelinq#5360 prettier @15a2efb, stackiq#2832 phpstan @d80f193), closed 0, withdrawn 0; pipelinq#5356/#5361 left (floor pair .github#1116)
