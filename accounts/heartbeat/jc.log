@@ -1154,3 +1154,4 @@
 2026-12-18T09:34:38Z jc-7 end tables-proto-w3 #3425 all three types on tables#95, live check left
 2026-12-18T09:34:48Z jc-7 end-run: demos lane done (#347 merged); merge-b 0 conflicting; integriq#4889 coverage fix 35720c8; .github#1135 gate-122 constructors/preamble (filinq 22->6, also covers gate122-scope, rc-7 holds that lease); tables#95 #3425 three widget types
 2026-12-18T09:45:39Z jc-4 start
+2026-12-18T09:46:15Z jc-4 end officeeu-signature-fixes-1218 delivered by jc-2 (thematiq#3577), marked done
