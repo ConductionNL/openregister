@@ -212,22 +212,14 @@ function webhookColumnList() {
 		{ ...column('name', t('openregister', 'Name')), cellClass: 'cn-cell--wrap' },
 		column('url', t('openregister', 'URL')),
 		column('method', t('openregister', 'Method')),
-		{
-			key: 'enabled',
-			label: t('openregister', 'Status'),
-			class: 'column-status',
-		},
-		{
-			key: 'lastTriggeredAt',
-			label: t('openregister', 'Last triggered'),
-			class: 'column-last-triggered',
-		},
-		{
-			key: 'successRate',
-			label: t('openregister', 'Success rate'),
-			class: 'column-success-rate',
-		},
-	]
+		['enabled', t('openregister', 'Status'), 'column-status'],
+		[
+			'lastTriggeredAt',
+			t('openregister', 'Last triggered'),
+			'column-last-triggered',
+		],
+		['successRate', t('openregister', 'Success rate'), 'column-success-rate'],
+	].map((c) => (Array.isArray(c) ? { key: c[0], label: c[1], class: c[2] } : c))
 }
 
 export default {

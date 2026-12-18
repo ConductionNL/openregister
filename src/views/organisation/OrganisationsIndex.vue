@@ -331,12 +331,10 @@ function leaveFailure(error) {
  * @return {object} Per status: the date member and a text builder
  */
 function lifecycleLines() {
+	const suspended = (date) =>
+		t('openregister', 'Suspended since {date}, API blocked', { date })
 	return {
-		suspended: [
-			'suspendedAt',
-			(date) =>
-				t('openregister', 'Suspended since {date}, API blocked', { date }),
-		],
+		suspended: ['suspendedAt', suspended],
 		deprovisioning: [
 			'deprovisionedAt',
 			(date) => t('openregister', 'Being removed since {date}', { date }),

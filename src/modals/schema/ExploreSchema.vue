@@ -1009,18 +1009,14 @@ function summaryCardList(tr, source) {
 	const { data, selected } = source
 	const summary = data.analysis_summary
 	const discovered = Object.keys(data.discovered_properties || {}).length
+	const added = summary?.new_properties_count || discovered
+	const improved = summary?.existing_properties_improvements || 0
 	return [
-		{ label: tr('openregister', 'Objects analyzed'), value: data.total_objects },
-		{
-			label: tr('openregister', 'New properties'),
-			value: summary?.new_properties_count || discovered,
-		},
-		{
-			label: tr('openregister', 'Existing improvements'),
-			value: summary?.existing_properties_improvements || 0,
-		},
-		{ label: tr('openregister', 'Selected'), value: selected.length },
-	]
+		[tr('openregister', 'Objects analyzed'), data.total_objects],
+		[tr('openregister', 'New properties'), added],
+		[tr('openregister', 'Existing improvements'), improved],
+		[tr('openregister', 'Selected'), selected.length],
+	].map(([label, value]) => ({ label, value }))
 }
 
 /**
