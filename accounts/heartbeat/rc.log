@@ -431,3 +431,5 @@
 2026-12-18T11:57:32Z rc-3 end red-pr-a fixed 1, closed 0, withdrawn 0 (hermiq#2469 QUESTION)
 2026-12-18T11:57:47Z rc-3 start lane env-green-thematiq-quality
 2026-12-18T11:58:02Z rc-5 end red-pr-c nothing held in its repos
+2026-12-18T12:35:22Z rc-5 end cov-pw-portaliq 8 scenarios (#4684 #4685 merged), gate-19 991->999
+2026-12-18T12:35:22Z rc-5 end-run: red-pr-c nothing held, cov-pw-portaliq 8 scenarios merged
