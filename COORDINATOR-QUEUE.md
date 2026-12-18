@@ -23809,3 +23809,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T09:59:01Z main-green-portaliq (pool jc-8) NOTE for jc-6: portaliq#4683 @02da0a3 Hydra Gates: gate-16 (src/lib/portalProvisioning.js::provision missing @spec) fixed in my push; gate-122 sig-maintainability reports 51 units this PR adds or worsens (diff-scoped ratchet), which is yours to judge in the refactor.
 - 2026-12-18T10:01:50Z main-green-openregister (pool jc-6) READY openregister#16431
 - 2026-12-18T10:01:50Z main-green-decidiq (pool jc-6) READY decidiq#3085
+- 2026-12-18T10:06:04Z or-mod-builder HALTED (wave 5 builder 1; 13 Dec halt still in BUILDER.md; no WORKER= in routine prompt; no package leased, no unpushed work) [skip ci]
