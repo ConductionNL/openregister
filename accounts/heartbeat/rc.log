@@ -497,3 +497,4 @@
 2026-12-18T14:41:07Z rc-3 start
 2026-12-18T14:45:06Z rc-3 end main-green-launchpad floor none = .github#1116, nothing to change
 2026-12-18T14:45:41Z rc-3 end main-green-integriq nothing to change (same main sha as rc-2)
+2026-12-18T14:46:04Z rc-3 end main-green-openregister no completed main run, #16419 saturated
