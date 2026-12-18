@@ -375,10 +375,11 @@ build-officeeu-set	0	app-lanes/prompts/build-officeeu-set.md	LANE=build-officeeu
 conduction-boards-gap-1217	1	app-lanes/prompts/conduction-boards-gap-1217.md	LANE=conduction-boards-gap-1217	any
 promo-format-thematiq	5	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-thematiq REPO=thematiq PR=3480	any
 compdiff-files-view-1218	5	app-lanes/prompts/compdiff-files-view-1218.md	LANE=compdiff-files-view-1218	any
-demos-launchpad-mail-usecases-1218	5	app-lanes/prompts/demos-launchpad-mail-usecases-1218.md	LANE=demos-launchpad-mail-usecases-1218	any
+demos-launchpad-mail-usecases-1218	0	app-lanes/prompts/demos-launchpad-mail-usecases-1218.md	LANE=demos-launchpad-mail-usecases-1218	any
 burndown-measure	5	app-lanes/prompts/burndown-measure.md	LANE=burndown-measure EVERY=1440	any
 stale-pr-triage-a	3	app-lanes/prompts/stale-pr-triage.md	LANE=stale-pr-triage-a REPOS=openregister,nextcloud-vue,integriq,hermiq	opus
 stale-pr-triage-b	3	app-lanes/prompts/stale-pr-triage.md	LANE=stale-pr-triage-b REPOS=dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq	opus
 stale-pr-triage-c	3	app-lanes/prompts/stale-pr-triage.md	LANE=stale-pr-triage-c REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq	opus
 promo-format-launchpad	5	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-launchpad REPO=launchpad PR=4483	any
 promo-format-buildiq	5	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-buildiq REPO=buildiq PR=2489	any
+build-officeeu-signature-1218	0	app-lanes/prompts/build-officeeu-signature-1218.md	LANE=build-officeeu-signature-1218	any

@@ -1,1 +1,1 @@
-2026-12-18T06:26:56Z rc-5 learniq#3480 +874b1c6: gate-7 no-admin-idor on LtiToolPlacementController::launch (guard hidden since the findRow trait refactor) now carries a truthful @no-admin-idor-exempt reason, checker clean locally; floor_check against-floor: everything above floor except component_independence/entanglement 'none' (known gate defect, floor-none lane); awaiting CI
+2026-12-18T06:49:39Z rc-2 learniq#3480 UsesClass fix for 93 risky tests
