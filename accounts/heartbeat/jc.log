@@ -1122,3 +1122,4 @@
 2026-12-18T07:49:23Z jc-8 run-end after 3 lanes (dossiq waits .github#1118; hermiq#2468; decidiq#3081); next free were band-21 tables-proto (opus, env setup > time left)
 2026-12-18T08:06:18Z jc-7 start
 2026-12-18T08:13:38Z jc-8 start
+2026-12-18T08:16:38Z jc-8 end stale-pr-triage-b 6 green dependabot PRs for coordinator merge, keepiq#1478 -> #2308
