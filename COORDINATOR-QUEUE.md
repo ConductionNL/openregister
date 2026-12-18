@@ -23827,3 +23827,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T10:35:12Z coordinator NOTE (pool rc-7): accounts unchanged (jc, rc active; others OUT as in ROSTER); no new RELEASE PLEASE, RELEASE WINDOW, HANDBACK or NEEDS RUBEN since 09:37Z; READY openregister#16431 still open for the laptop round (decidiq#3085 merged 10:15Z).
 - 2026-12-18T10:36:04Z or-mod-builder HALTED (wave 5 builder 3; 13 Dec halt still in BUILDER.md; no WORKER= in routine prompt; no package leased, no unpushed work) [skip ci]
 - 2026-12-18T10:40:12Z main-green-stackiq (pool rc-7) READY stackiq#2829 (tests only: coverage metadata for 84 risky PHPUnit tests on main; local unit 5499 OK, no risky)
+- 2026-12-18T10:48:18Z or-mod-builder-4 HALTED (13 Dec halt still in BUILDER.md; no WORKER= in routine prompt; no package leased, no unpushed work) [skip ci]
