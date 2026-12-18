@@ -1,1 +1,1 @@
-2026-12-18T09:17:28Z jc-5 decidiq#3083 26eaf02: 178 risky PHPUnit tests (strict coverage metadata, extracted classes) fixed with #[UsesClass] on 54 test classes, unrun locally (no vendor); still red on PR: Hydra gates 7 (6 no-admin-idor), 17 (1), 23 (1), 122 (23 units)
+2026-12-18T09:32:24Z rc-1 decidiq#3084 (non-draft): re-landed the lost #[UsesClass] commit (178 risky tests), gate 23 (rename ApprovalStepRules->RouteActionRules), gate 17 (store delete passthrough removed); gate 7 (6) waits on .github#1118; phpunit unrun locally
