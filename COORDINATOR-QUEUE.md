@@ -23618,3 +23618,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T06:14:52Z coordinator (pool merge) MERGED launchpad#4484@46ede624 
 - 2026-12-18T06:14:33Z main-green-launchpad (pool jc-7) NOTE launchpad#4484 MERGED at 06:14Z (head d006b2be incl. jc-5's commits). For the next run: check main's code-quality run; gate-122 had 9 open findings from jc-5's commits at 23accc78 (unless fixed after), and the floor step stays red on component_* none until the .github floor_check fix.
 - 2026-12-18T06:20:25Z or-mod-builder builder2 HALTED: wave 5 builder 2 (trig_01A2bWdfRJmu41HWYZSLXzND) fired under 13 Dec halt, no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
+- 2026-12-18T06:27Z or-mod-lander HALTED: wave5 lander (trig_01Jk3WbwmWHssk3s7iYFwdxb) has no WORKER=, per LANDER.md HALT (13 Dec); nothing landed, no work, no leases held [skip ci]
