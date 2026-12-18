@@ -24038,3 +24038,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T18:15:10Z merge-b NOTE (pool jc-8) merged 0: no CONFLICTING non-draft Ruben PR in dossiq/pipelinq/portaliq/launchpad/keepiq/stackiq; no-new-red passes dossiq#10034 portaliq#4699 #4698 #4586; pipelinq#5356 Hydra floor (.github#1116), portaliq#4573 held; no new patch/minor dependabot
 - 2026-12-18T18:19:18Z coordinator (pool merge) MERGED portaliq#4698@414f5db1 
 - 2026-12-18T18:19:42Z or-mod-builder HALTED (wave5 builder 2: BUILDER.md HALT, no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-18T18:25:57Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
