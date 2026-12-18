@@ -24004,3 +24004,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T16:44:52Z coordinator (pool merge) MERGED integriq#4894@{"messag 
 - 2026-12-18T16:45:30Z env-portal-boards-commonground (pool rc-8) NOTE pipelinq#5357 non-draft (ticket categories werkplek/contract as words), independent of portaliq#4697 and stackiq#2833.
 - 2026-12-18T16:48Z or-mod-builder HALTED: no WORKER= in routine prompt (halt of 13 Dec); no work, no leases held [skip ci]
+- 2026-12-18T16:50:02Z widget-chrome-1218 (pool jc-8) NOTE task 7.2 (thematiq drops the Conduction override's widget section:hover): thematiq main's css/ has no section:hover or .cn-card:hover rule for the Conduction sets, so the cobalt hover edge on cloud.conduction.nl comes from that instance's custom CSS (admin settings), not the repo; the laptop round should check/remove it there.
