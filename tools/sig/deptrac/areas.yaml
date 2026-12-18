@@ -1020,6 +1020,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicRbacPredicateInterface[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicRbacQueryInterface[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicRbacSettings[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicRbacSupport[.]php$'
@@ -6998,7 +7000,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ImageDetection[.]php$'
         - type: directory
+          value: 'lib/Service/File/ImageRedactionRecords[.]php$'
+        - type: directory
           value: 'lib/Service/File/ImageRedactionService[.]php$'
+        - type: directory
+          value: 'lib/Service/File/ImageRedactionTools[.]php$'
         - type: directory
           value: 'lib/Service/File/ImageRegionDetectorRegistry[.]php$'
         - type: directory
