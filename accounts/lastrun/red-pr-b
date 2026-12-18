@@ -1,1 +1,1 @@
-2026-12-18T19:37:34Z rc-2 red-pr-b fixed 2 (portaliq#4700 inline-if phpcs; portaliq#4699 gate-122 split of figures.js + PortalOverviewFigures::source; CI pending); pipelinq#5356 left (floor pair .github#1116)
+2026-12-18T21:29:37Z rc-1 red-pr-b fixed 1 (portaliq#4699 readFigure NLOC split @86d0a55; CI pending); pipelinq#5356 and #5361 left (floor pair .github#1116)
