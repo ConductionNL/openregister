@@ -534,3 +534,4 @@
 2026-12-18T16:34:50Z rc-8 end env-portal-boards-commonground portaliq#4697 + stackiq#2833 health tiles
 2026-12-18T16:35:14Z rc-8 end red-pr-b fixed 0, closed 0, withdrawn 0
 2026-12-18T16:35:59Z rc-8 end main-green-portaliq finished: main CI green at 2903dbca
+2026-12-18T16:40:08Z rc-8 end env-portal-boards-conduction portaliq#4697 +where filter (open tickets only)
