@@ -4089,12 +4089,12 @@
             "version": "1.10.12",
             "source": {
                 "type": "git",
-                "url": "git@github.com:theodo-group/LLPhant.git",
+                "url": "https://github.com/LLPhant/LLPhant.git",
                 "reference": "9f03e7de0cf1b3957d0a3d93954028884d3c11ab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/theodo-group/LLPhant/zipball/9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
+                "url": "https://api.github.com/repos/LLPhant/LLPhant/zipball/9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
                 "reference": "9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
                 "shasum": ""
             },
@@ -4218,7 +4218,11 @@
                 "php",
                 "vectorstore"
             ],
-            "time": "2026-11-18T22:16:45+00:00"
+            "support": {
+                "source": "https://github.com/LLPhant/LLPhant/tree/1.10.12",
+                "issues": "https://github.com/LLPhant/LLPhant/issues"
+            },
+            "time": "2026-11-18T22:40:06+00:00"
         },
         {
             "name": "twig/twig",
