@@ -1,1 +1,1 @@
-2026-12-18T09:39:39Z rc-2 portaliq#4683 +2 commits: js cc>5 nloc 9778->9665, tests green
+2026-12-18T10:00:00Z rc-5 portaliq#4683 gate-16 @spec on provision fixed (662b393); left: gate-122 on PR (measurement, .github#1071), CI + merge

@@ -103,3 +103,8 @@
 2026-12-18T08:26:00Z jc-6 end main-green-hermiq hermiq#2468 (non-draft) +gate-17 ObjectSaver::find pass-through, +gate-66 ToolAccessApprovals lookup, storeMessage 15->9 params via extras (phpmd 13->12, suite == base). Left phpmd 12: CBO AgentsController 18, ContextRetrievalHandler 18; TooManyMethods x5; WMC x5. gates 4/7 pass
 2026-12-18T08:30:59Z jc-6 end main-green-hermiq hermiq#2468 +MessagePayload extraction (MessageHistoryHandler complexity fixed), phpmd 12->11, suite == base. Left phpmd 11: CBO AgentsController 18, ContextRetrievalHandler 18; TooManyMethods SessionController/HermiqToolProvider/FacadeToolInvoker/ResponseGenerationHandler/EvalRunService; complexity DelegationService, ResponseGenerationHandler, ScheduleFlowBridge, ServerSideWorkspaceProvider
 2026-12-18T08:32:31Z jc-6 end red-pr-a fixed 0, closed 0, withdrawn 0; integriq#4889 diagnosed (coverage drop, 5 uncovered added stmts listed in lastrun)
+2026-12-18T09:58:56Z jc-6 start
+2026-12-18T09:59:40Z jc-6 end main-green-pipelinq nothing left in code; waits on .github#1116
+2026-12-18T09:59:49Z jc-6 end main-green-dossiq unchanged, waits .github#1118
+2026-12-18T10:00:37Z jc-6 end main-green-decidiq decidiq#3085 risky-test fix
+2026-12-18T10:01:50Z jc-6 end main-green-openregister openregister#16431 graphql-php bump
