@@ -1,1 +1,1 @@
-2026-12-18T05:35:28Z waits on .github#1116 merge only: floor_check against-floor with the #1116 branch on pipelinq main 59b07085 PASSES (all metrics above floor, components 5.50/5.50); main CI 50230924719 red only on that floor line + Quality Report (jc-8)
+2026-12-18T07:37:46Z .github#1116 (floor component_independence/entanglement 'none'): main CI 50234645848 @bc7cc7bb red only on maintainability-floor, all 86 Hydra gates pass

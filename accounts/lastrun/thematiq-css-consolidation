@@ -1,1 +1,1 @@
-2026-12-18T07:17:46Z jc-5 pushed nav-link tokens slice onto thematiq#3572 (draft); main-vs-branch computed-style probe identical on 8 sets, gate+vitest green; core-apps/axe/screenshots still owed (no seeded stack); item 7 gate already exists (tokenOverrideSharedSelectors)
+2026-12-18T07:55:23Z rc-8 thematiq#3572 5e7a988: token-set-gate 0, vitest 3872, lint/stylelint/prettier clean; core-apps/axe/screenshots still owed

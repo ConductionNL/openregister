@@ -286,8 +286,24 @@
 2026-12-18T07:23:47Z rc-7 end main-green-learniq #3480 nothing left on the list, awaits CI
 2026-12-18T07:14:46Z rc-6 end launchpad-widgets-without-dashboard-1218 launchpad#4485
 2026-12-18T07:16:17Z rc-8 start
+2026-12-18T07:49:26Z rc-7 end thematiq-css-consolidation #3572 nav slice verified on real page, screenshots owed
 2026-12-18T07:27:14Z rc-1 start
 2026-12-18T07:30:03Z rc-1 end main-green-openregister openregister#16419 merged main + baseline regen, awaits CI
 2026-12-18T07:28:36Z rc-6 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-18T07:30:14Z rc-6 end red-pr-a fixed 0, closed 0, withdrawn 0 (integriq#4889 needs 8 statements covered, listed)
 2026-12-18T07:31:11Z rc-6 end run: lanes env-sweep-shared-r1(wait) main-green-openregister(baseline decision) burndown-measure launchpad-widgets(#4485) red-pr-b(portaliq#4677) red-pr-a(integriq#4889 analysed)
+2026-12-18T07:31:32Z rc-4 start lane demos-launchpad-mail-usecases-1218
+2026-12-18T07:33:48Z rc-4 end demos-launchpad-mail-usecases-1218 pushed e044e10 to #347, READY queued
+2026-12-18T07:33:50Z rc-2 start
+2026-12-18T07:34:35Z rc-2 end env-green-thematiq-quality no code fix (floor red waits on .github#1116)
+2026-12-18T07:43:47Z rc-2 end main-green-larpinq pushed 2 refactors to larpinq#1373
+2026-12-18T07:41:23Z rc-3 start
+2026-12-18T07:41:54Z rc-3 end env-green-launchpad-frontend no code fix, launchpad main 2e51873 frontend all green
+2026-12-18T07:42:10Z rc-3 idle remaining free lanes (main-green-decidiq/openregister) worked by jc-7 within last 10 min, thematiq-quality just run by rc-2; no duplicate work
+2026-12-18T07:46:21Z rc-2 end run: env-green-thematiq-quality (no code, waits on .github#1116), main-green-larpinq (2 refactors pushed to #1373); remaining 5-10 band lanes waiting/nothing-free, 50-band coverage left to next run
+2026-12-18T07:49:15Z rc-4 start
+2026-12-18T07:50:39Z rc-8 end main-green-filinq filinq#2926 gate-122 122->53
+2026-12-18T07:51:05Z rc-8 end env-green-thematiq-quality waits .github#1116
+2026-12-18T07:55:18Z rc-5 start
+2026-12-18T07:55:23Z rc-8 end thematiq-css-consolidation #3572 gate+vitest green, no code change
+2026-12-18T07:57:49Z rc-8 end red-pr-c fixed 0, closed 0, withdrawn 0
