@@ -1,1 +1,1 @@
-2026-12-18T11:13:56Z jc-7 hermiq#2469 7aad71d: last 4 risky PHPUnit tests fixed (@uses for 7 split-out classes; local 7785 OK with pcov); gate-122/floor stay held per 10:35Z DECIDED
+2026-12-18T11:57:32Z rc-3 fixed 1 (openregister#16419 conflict), hermiq#2469 QUESTION
