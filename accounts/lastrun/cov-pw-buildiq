@@ -1,1 +1,1 @@
-2026-12-17T08:57:46Z jc-2 buildiq: 4 playwright scenarios (page-designer save-blocked, schema-designer list x2, field length/pattern/range) on feature/test-coverage 324e119, all red under mutation
+2026-12-18T09:10:10Z rc-4 4 buildiq scenarios on feature/test-coverage (8ff7c69, 79df25a), red under mutation

@@ -86,3 +86,4 @@
 2026-12-18T04:24:04Z jc-1 start
 2026-12-18T04:41:05Z jc-1 end cov-pw-integriq-2 integriq#4891 2 scenarios
 2026-12-18T08:24:12Z jc-1 start
+2026-12-18T08:59:45Z jc-1 end cov-newman-1 larpinq+decidiq newman green on PG stack (only sandbox red: antivirus upload); recipe in lastrun
