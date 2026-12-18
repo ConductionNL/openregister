@@ -1,1 +1,1 @@
-2026-12-18T10:49:51Z rc-1 stack from scratch (~20 min) does not fit the rest of the run; keepiq#2299 still waits on a merge (auto mode refused mine), queued; no code
+2026-12-18T17:23:34Z jc-5 cov-pw-keepiq +13 gate-19 scenarios (keepiq#2320, #2321 merged into feature/test-coverage), 2 spec gaps logged
