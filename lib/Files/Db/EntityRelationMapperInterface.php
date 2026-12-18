@@ -86,12 +86,12 @@ interface EntityRelationMapperInterface extends
 	 * Takes either a DecisionMetadataEdit, or the relation, the fields and the acting user as the port
 	 * declares them; a relation that is not the stored row is read by its id first.
 	 *
-	 * @param DecisionMetadataEdit|EntityRelationInterface $edit       The pre-loaded relation row (callers handle
+	 * @param DecisionMetadataEdit|EntityRelationInterface $relation   The pre-loaded relation row (callers handle
 	 *                                                                 find/404), the whitelist keys with new values
 	 *                                                                 and the optional explicit acting user; or the
 	 *                                                                 relation alone, with $fields and $actingUser.
-	 * @param array<string, mixed>|null                    $fields     The decision fields, when $edit is a relation.
-	 * @param IUser|null                                   $actingUser The acting user, when $edit is a relation;
+	 * @param array<string, mixed>|null                    $fields     The decision fields, when $relation is a row.
+	 * @param IUser|null                                   $actingUser The acting user, when $relation is a row;
 	 *                                                                 without one it falls back to the session user,
 	 *                                                                 and without a session user the audit entry
 	 *                                                                 records the actor as 'system'.
@@ -103,7 +103,7 @@ interface EntityRelationMapperInterface extends
 	 */
 	#[\Override]
 	public function updateDecisionMetadata(
-		DecisionMetadataEdit|EntityRelationInterface $edit,
+		DecisionMetadataEdit|EntityRelationInterface $relation,
 		?array $fields = null,
 		?IUser $actingUser = null,
 	): EntityRelation;
