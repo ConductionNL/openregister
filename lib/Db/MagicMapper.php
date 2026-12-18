@@ -9349,7 +9349,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$uuids[] = $entity->getUuid();
 
 			$caseSql .= ' WHEN ' . (string) $qb->createNamedParameter($entity->getUuid());
-			$caseSql .= ' THEN ' . $qb->createNamedParameter(json_encode($entity->getDeleted()));
+			$caseSql .= ' THEN ' . (string) $qb->createNamedParameter(json_encode($entity->getDeleted()));
 		}
 
 		$caseSql .= ' END)';

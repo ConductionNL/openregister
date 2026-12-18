@@ -157,7 +157,7 @@ class DashboardService {
 	 */
 	private function auditTotals(AuditStatisticsScope $scope): array {
 		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true && $scope->registerId === null && $scope->schemaId === null) {
-			return $this->sumAuditPairs(keep: static fn (string $register, string $schema): bool => true);
+			return $this->sumAuditPairs(keep: static fn (): bool => true);
 		}
 
 		if ($this->auditPairTotals === null || $scope->registerId === null) {

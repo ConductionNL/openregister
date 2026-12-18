@@ -141,7 +141,6 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 	 */
 	private function sealWindowsAfter(int $afterId, int $maxRows, ?int $deadline, ?callable $onWindow): array {
 		$counters = ['rowsSealed' => 0, 'windowsProcessed' => 0, 'windowsAbandoned' => 0, 'stoppedBy' => 'drained'];
-		$onWindow ??= static fn (array $counters): null => null;
 		while (true) {
 			if ($this->stopsHere(maxRows: $maxRows, deadline: $deadline, counters: $counters) === true) {
 				return $counters;
@@ -153,7 +152,9 @@ class AuditSealBacklogService implements AuditSealBacklogInterface {
 			}
 
 			$afterId = max($window);
-			$onWindow($counters);
+			if ($onWindow !== null) {
+				$onWindow($counters);
+			}
 		}//end while
 	}//end sealWindowsAfter()
 
