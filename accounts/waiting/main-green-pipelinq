@@ -1,0 +1,1 @@
+2026-12-18T05:35:28Z waits on .github#1116 merge only: floor_check against-floor with the #1116 branch on pipelinq main 59b07085 PASSES (all metrics above floor, components 5.50/5.50); main CI 50230924719 red only on that floor line + Quality Report (jc-8)
