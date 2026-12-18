@@ -1,1 +1,1 @@
-2026-12-18T22:31:25Z rc-8 red-pr-b fixed 2 (pipelinq#5360 prettier @15a2efb, stackiq#2832 phpstan @d80f193), closed 0, withdrawn 0; pipelinq#5356/#5361 left (floor pair .github#1116)
+2026-12-18T23:30:05Z rc-1 merged main into pipelinq#5356 and #5361 (clean, schema-l10n green locally; floor red was an old merge base), pushed; stackiq#2832 spec tags fixed and merged main, still open: coverage ratchet (kept/added code 93.16 vs 94.22) and gate-122 (41 units over the SIG ratchet) need tests and a split of the probe classes
