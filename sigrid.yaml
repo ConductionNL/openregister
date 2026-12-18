@@ -2931,7 +2931,6 @@ components:
       - ".*/lib/Db/AuditTrail/AuditTrailCriteria[.]php"
       - ".*/lib/Db/AuditTrail/AuditTrailMapperServices[.]php"
       - ".*/lib/Db/AuditTrail/AuditTrailStatistics[.]php"
-      - ".*/lib/Db/AuditTrail/PartyQueryRefusal[.]php"
       - ".*/lib/Db/ContentReport/[^/]*"
       - ".*/lib/Db/ErasurePreview/[^/]*"
       - ".*/lib/Db/ProcessingLog/[^/]*"
