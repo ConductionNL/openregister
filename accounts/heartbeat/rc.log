@@ -313,3 +313,4 @@
 2026-12-18T08:05:19Z rc-6 end red-pr-a fixed 1 (partial), closed 0, withdrawn 0
 2026-12-18T08:06:42Z rc-5 end main-green-larpinq repair base pushed
 2026-12-18T08:07:34Z rc-4 released main-green-decidiq lease; next: DecisionLifecycleService (16), ProcessTemplateService (19), VotingRoundOpener (18), AgendaItemConfidentialityListener (15), six controllers (exception classes + traits count as coupling; needs a shared error-mapper collaborator)
+2026-12-18T08:09:36Z rc-7 start
