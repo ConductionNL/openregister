@@ -338,21 +338,14 @@ export default {
 		 */
 		alertRows() {
 			const alerts = this.summary?.alerts ?? {}
-			const errorRate = {
-				key: 'error-rate',
-				label: this.t('openregister', 'Error rate'),
-			}
-			const responseTime = {
-				key: 'response-time',
-				label: this.t('openregister', 'Response time (95th percentile)'),
-			}
+			const rate = this.t('openregister', 'Error rate')
+			const time = this.t('openregister', 'Response time (95th percentile)')
 			return [
-				this.alertRow(errorRate, { alert: alerts.errorRate, unit: '%' }),
-				this.alertRow(responseTime, {
-					alert: alerts.responseTime,
-					unit: ' ms',
-				}),
-			]
+				['error-rate', rate, alerts.errorRate, '%'],
+				['response-time', time, alerts.responseTime, ' ms'],
+			].map(([key, label, alert, unit]) =>
+				this.alertRow({ key, label }, { alert, unit }),
+			)
 		},
 
 		/**
@@ -363,23 +356,11 @@ export default {
 		 */
 		totals() {
 			const totals = this.summary?.totals ?? {}
-			const objects = {
-				key: 'objects',
-				label: this.t('openregister', 'Objects'),
-			}
-			const registers = {
-				key: 'registers',
-				label: this.t('openregister', 'Registers'),
-			}
-			const schemas = {
-				key: 'schemas',
-				label: this.t('openregister', 'Schemas'),
-			}
 			return [
-				this.totalRow(objects, totals),
-				this.totalRow(registers, totals),
-				this.totalRow(schemas, totals),
-			]
+				['objects', this.t('openregister', 'Objects')],
+				['registers', this.t('openregister', 'Registers')],
+				['schemas', this.t('openregister', 'Schemas')],
+			].map(([key, label]) => this.totalRow({ key, label }, totals))
 		},
 
 		/**
