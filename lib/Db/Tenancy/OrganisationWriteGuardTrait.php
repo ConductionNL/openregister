@@ -68,8 +68,8 @@ trait OrganisationWriteGuardTrait {
 			return;
 		}
 
-		// @phpstan-ignore-next-line Entity::getOrganisation() is dispatched via __call.
 		$appConfig = $this->tenancyAppConfig();
+		// @phpstan-ignore-next-line Entity::getOrganisation() is dispatched via __call.
 		if ($entity->getOrganisation() === null && $appConfig !== null) {
 			$this->setDefaultOrganisation(entity: $entity, appConfig: $appConfig);
 		}
