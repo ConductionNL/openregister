@@ -94,8 +94,8 @@ Vrij en open source onder de EUPL-licentie.
              declares 32. Until this change that assertion was false.
 
              It also matches what is actually tested. This repo's CI matrix is
-             a single leg — PHP 8.3 / stable32 (.github/workflows/
-             code-quality.yml). There has never been a job below 32, so
+             a single leg — PHP 8.3 / stable32 (.github/
+             workflow-sync.yml). There has never been a job below 32, so
              declaring 28-31 supported claimed coverage that does not exist.
 
              WHAT THIS COSTS, MEASURED — read before lowering it again
@@ -128,7 +128,7 @@ Vrij en open source onder de EUPL-licentie.
 
              This ceiling is exercised in CI, and this element is what
              exercises it: the PHPUnit matrix is derived from the range declared
-             here rather than pinned in code-quality.yml, so declaring 35 is
+             here rather than pinned in .github/workflow-sync.yml, so declaring 35 is
              precisely what creates the stable35 leg. The tested range and the
              declared range cannot drift apart. An earlier revision of this
              paragraph recorded the opposite, which was true only while the

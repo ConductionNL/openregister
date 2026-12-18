@@ -1,0 +1,354 @@
+# ADR-141: the facts ConductionNL/.github's app-workflow-sync renders this app's ci.yml, release.yml
+# and mirror.yml from. quality: is code-quality.yml's `with:` verbatim (18 Dec 2026).
+quality:
+  app-name: openregister
+  php-version: "8.4"
+  php-test-versions: '["8.4"]'
+  # NO `nextcloud-test-refs` HERE, DELIBERATELY. Unset, the shared workflow
+  # derives the matrix from appinfo/info.xml, so the tested range and the
+  # declared range cannot disagree.
+  #
+  # THIS BUMP IS WHY IT HAD TO GO. The list read
+  # `["stable34", "stable32", "stable33"]` while info.xml above now declares
+  # NC 32-35, which is gate-65 rule 11 — NC 35 advertised to the App Store
+  # and exercised by nothing. Appending "stable35" would have cleared the
+  # gate for this PR and left the same trap armed for NC 36; more to the
+  # point, it would have armed it on `development` rather than here, because
+  # the gate fires on the manifest/matrix disagreement for EVERY later PR,
+  # not just the one that introduced it.
+  #
+  # The ordering the old list encoded is inert now. newman, playwright and
+  # journeydoc-capture used to read `fromJSON(nextcloud-test-refs)[0]`, so
+  # stable34 had to lead; they now consume the workflow's `single-server`
+  # output — the numerically highest stable branch in the resolved set —
+  # which for the derived path is the matrix action's own `branches-max`.
+  # That output is what keeps those jobs on the newest declared major
+  # without a list order having to mean anything.
+  enable-psalm: true
+  enable-phpstan: true
+  enable-phpmetrics: true
+  enable-frontend: true
+  enable-eslint: true
+  enable-phpunit: true
+  # PHPUnit on every database Nextcloud supports that we can run in CI,
+  # so a query that only works on PostgreSQL shows up before a customer
+  # on MySQL or SQLite finds it.
+  database-test-matrix: '["pgsql", "mysql", "sqlite"]'
+  # MariaDB gets one short leg that installs a real server and enables
+  # the app, without the suite: a migration that only fails there (a
+  # reserved column name, as in #4909) turns it red in about 3 minutes.
+  database-install-matrix: '["mariadb"]'
+  # Four PHPUnit processes per leg instead of one. The unsharded legs died
+  # on the 2 GB memory limit a quarter to a third of the way through the
+  # suite (main runs 49060492963, 49196744018): with ~86k tests, PHPUnit
+  # holds ~1.1 GB just for the built TestCase objects (13-14 KB each,
+  # spread evenly, no single provider) before the first test has run, and
+  # coverage collection on every leg adds to what grows from there. A
+  # shard builds only its own files' tests, and only the coverage leg's
+  # shards collect coverage (merged again in the `PHPUnit shards` job).
+  # The per-test leaks found so far were fixed in the tests themselves
+  # (#15729 #15831 #15845); this removes the suite-size floor.
+  phpunit-shards: 4
+  enable-newman: true
+  # An LLM stub plus integriq and hermiq, which chat-streaming and the flow
+  # engine collection need on a fresh instance. A script for the same eval
+  # reason as playwright-seed-command below; the path is relative to server/.
+  newman-seed-command: bash apps/openregister/tests/integration/ci/seed.sh
+  # Playwright starts from a deliberately SMALL spec set rather than the
+  # whole of tests/e2e (58 files, several of which write fixtures or shell
+  # out to occ). A gate that is red on arrival is a gate nobody turns on —
+  # which is how this repo ended up with an E2E job that had never
+  # succeeded. The floor is green and it grows; see tests/e2e/ci/.
+  enable-playwright: true
+  playwright-test-path: tests/e2e/ci
+  # The object-sharing specs need two non-admin accounts: sharing something
+  # to yourself proves nothing, and task 4.0's whole point is that an OWNER
+  # who is not an admin can set their own object's scope.
+  #
+  # Created with `occ`, NOT through `/ocs/v2.php/cloud/users`. The specs used
+  # to provision them over OCS and that started returning 404 on this
+  # instance — `provisioning_api` is shipped but optional, and an e2e suite
+  # for object sharing should not go dark because a user-management app is
+  # absent. `|| true` because the accounts persist across re-runs on the same
+  # instance; the specs assert they can authenticate rather than assuming the
+  # seed ran, so a genuinely failed seed still fails loudly.
+  #
+  # A SCRIPT, not an inline command, and the shell operators are why. The
+  # shared workflow runs this through `eval <value>` UNQUOTED, so the outer
+  # bash parses whatever it expands to and any metacharacter is parsed at the
+  # wrong level. Measured, both wrong:
+  #   `( … ) && ( … )` -> "syntax error near unexpected token OC_PASS=…", and
+  #                       the seed silently never ran.
+  #   `sh -c '… ; …'`  -> no error, but the `;` still split at the OUTER level,
+  #                       so only part of it ran inside the sh -c.
+  # `bash <path>` is a single word with no metacharacters, so eval cannot
+  # mis-parse it. Path is relative to `server/`, which the step cd's into.
+  playwright-seed-command: bash apps/openregister/tests/e2e/ci/seed.sh
+  enable-coverage-guard: true
+  # ── Licensing ────────────────────────────────────────────────────────
+  # REUSE findings fail the build. The shared workflow defaults this OFF
+  # because most fleet apps ship no REUSE.toml or LICENSES/ directory. This
+  # repo ships both since WOO-579 (2026-09-17): a repo-wide `path = "**"` /
+  # `precedence = "closest"` floor in REUSE.toml makes every new file
+  # compliant on arrival whatever its type, and every piece of third-party
+  # material the repo bundles is annotated to what its publisher says, in
+  # `override` blocks that name the source. No enumeration of them here on
+  # purpose: the list written here first went stale inside the very pull
+  # request that wrote it, when review found five more clusters. REUSE.toml
+  # is the list, one commented block each. Measured before flipping:
+  # `reuse lint` compliant, 0 missing licences, 0 unused.
+  #
+  # Before this the REUSE row in the Quality Report was ❌ on every PR while
+  # the job itself reported success (`continue-on-error`), so nobody was
+  # blocked and nobody looked. Remko Huisman asked on portaliq (WOO-575) for
+  # the fleet to stop shipping that shape; this is the same change here.
+  #
+  # REUSE-IgnoreStart
+  # TWO regression modes remain. Measured on this branch, against the exact
+  # image the action runs (fsfe/reuse-action@v5 is FROM fsfe/reuse:5), and
+  # against fsfe/reuse:6 to see what the next bump brings.
+  #
+  # 1. Vendoring a file whose own SPDX header names a licence with no text
+  #    under LICENSES/. Red build on reuse 5 and 6 alike. The fix is
+  #    `reuse download <id>`, never removing the header.
+  #
+  # 2. A tracked TEXT file that MENTIONS an SPDX licence tag in prose —
+  #    reuse parses the rest of the line as the licence expression. This PR
+  #    tripped over it on an archived tasks.md that quoted a tag while
+  #    describing the work. What it costs depends on the reuse major:
+  #      reuse 5 (what CI runs today): a stderr ERROR, the file is skipped,
+  #        the blanket then supplies its licensing info, lint still exits 0.
+  #        Latent, not blocking. Verified by reproducing it on this branch.
+  #      reuse 6 (fsfe/reuse-action@v6 exists; the day the shared workflow
+  #        bumps): first-class non-compliance, "Invalid SPDX License
+  #        Expressions: N", red build. Verified the same way.
+  #    Both majors NAME the offending file in the error, so this is
+  #    diagnosable; run `docker run --rm -v "$PWD":/data fsfe/reuse:6 lint`
+  #    locally to see it before CI does.
+  #    Fix: reuse's own ignore markers around the quoted tag — which is
+  #    why this comment block sits between a pair of them. Their two names
+  #    are deliberately not written out again anywhere inside the block:
+  #    reuse matches the literal strings non-greedily, so a prose mention
+  #    of the closing one ENDS the region at that line and leaves the rest
+  #    of the block unprotected. That is a real trap — the first draft of
+  #    this comment had exactly that shape.
+  #    For openspec/changes/archive/**, which the repo treats as immutable
+  #    history, REUSE.toml carries a `precedence = "override"` block
+  #    instead, so nothing there is read for tags at all.
+  #
+  # This branch is compliant under BOTH majors, so the v6 bump will not
+  # land as a surprise red build here.
+  # REUSE-IgnoreEnd
+  reuse-blocking: true
+  # Run the Hydra mechanical quality gates against this PR's diff.
+  #
+  # This tier has never executed in this repository. `enable-hydra-gates`
+  # defaults to false, so `quality / Hydra Gates` has been SKIPPED on every
+  # run here — and a skipped job is neither a pass nor a failure in the
+  # Quality Report rollup, so its absence has been indistinguishable from
+  # its success. That is the whole reason for turning it on rather than
+  # assuming the gates were already covering this repo.
+  #
+  # No count is written here on purpose: the number of gates depends on the
+  # gate package version in use and the number that actually run depends on
+  # this repo's diff and toolchain. The package prints both
+  # (`COVERAGE: N of M`) in the job log; a digit in prose has nothing to
+  # reconcile against and goes stale silently.
+  # See https://github.com/ConductionNL/.github/tree/main/hydra-gates
+  enable-hydra-gates: true
+  # Gate 122 (SIG unit ratchet) blocks: a unit this change adds or makes
+  # worse must stay at NLOC 60, McCabe 10 and at most 4 parameters, and a
+  # new duplicated fragment of 6+ lines fails. Units the change does not
+  # touch, or touches without making worse, are inherited and do not count.
+  hydra-gates-sig-blocking: true
+  # Maintainability floor: no rating in .maintainability-floor.json may drop
+  # more than 0.01 against the merge base (pull request) or below the
+  # committed floor (push). The floor is raised after improving merges.
+  enable-maintainability-floor: true
+  # No `hydra-gates-ref` here on purpose. The shared workflow defaults it
+  # to @main, and this workflow is itself consumed at @main, so the two
+  # sides move together and a gate fix reaches this repo without a commit
+  # in this repo. A pin is a silent expiry date: 22 repos sat on v1.0.1 and
+  # 16 gates were dead fleet-wide while every one reported PASS (.github#159),
+  # and a default flipped at @main later reached those old runners and made
+  # them red on gates they had no subject matter for (.github#173).
+  # To hold this repo still for a specific reason, set the input explicitly
+  # and say why — it is still honoured. To roll back for everyone, revert on
+  # ConductionNL/.github main.
+  #
+  # THIRD CAUSE, and the one that is failing this repo RIGHT NOW
+  # (.github#177): quality.yml@main began executing three gate helpers BY
+  # NAME — check_spec_anchors.py, check_form_labels.py and
+  # check_license_triangle.py — which exist in NO tag before v1.5.0.
+  # Verified by DIRECTORY LISTING of each tag, not by per-file lookups:
+  # those answered "present" uniformly across v1.0.0..v1.5.0, and the
+  # uniformity across independent inputs was the tell that the instrument
+  # was wrong. So the Hydra Gates job here fails at "Verify the pinned gates
+  # package satisfies this workflow", before a single gate runs, with the
+  # workflow's own words: "This is NOT a code-quality finding about your
+  # repository." Removing the pin is the repair.
+  #
+  # Unpinning also picks up v1.5.1's push scoping (.github#179): on a push to
+  # `development`, `origin/development` IS `HEAD`, so the diff was empty by
+  # construction — <= v1.4.0 passed over it (permanently green) and v1.5.0
+  # refused with exit 99 (permanently red). The scope is now
+  # `github.event.before...HEAD`, what the push actually changed.
+  #
+  # `hydra-gates-require-full-coverage: false` USED TO BE SET HERE and is
+  # deliberately NOT set now. It was added when the shared workflow's
+  # default flipped to `true`, on the reasoning that this repo "cannot
+  # honestly satisfy it yet" — gate-33 (producer `enable-axe` deliberately
+  # off) and gate-4 (correctly diff-scoped out per ADR-020) did not report.
+  # Neither is a coverage gap: they are NOT APPLICABLE, and a current gate
+  # package says so out loud instead of counting them as "DID NOT RUN".
+  # Measured diff-scoped against origin/development WITH
+  # --require-full-coverage — exactly the condition the override existed to
+  # avoid — the run exits 0 with all applicable gates passing and 4/6/7/33
+  # each naming itself NOT APPLICABLE and why. A switched-off control is
+  # worth less than a loud one, so do not re-add the override without a
+  # measurement showing it is needed.
+  # `enable-axe` is deliberately NOT set. It is the input that produces
+  # `tests/axe/report.json`, which gate-33 consumes; without it gate-33
+  # reports SKIPPED, as it has done in every repo in the fleet. Measured
+  # against a vanilla Nextcloud with no app installed, core's own pages
+  # already carry serious/critical axe violations, so switching it on in
+  # the same change as the gates themselves would confuse "this repo has an
+  # accessibility defect" with "Nextcloud core does". Separate change.
+  #
+  # Gate-46 blocks on `@e2e` anchors here, not just on `@spec`.
+  #
+  # This is the opt-in the gate itself invites — "set
+  # HYDRA_GATE_SPEC_ANCHOR_E2E_BLOCKING=1 for this repo once they are worked
+  # down" — and it is set only because the count reached zero first. It is
+  # NOT the fleet default and must not become one: #726 counted 194 dangling
+  # @e2e anchors fleet-wide, 154 of them in the four repos with the most
+  # end-to-end coverage, so blocking there would punish exactly the wrong
+  # thing.
+  #
+  # THE MEASUREMENT THAT LICENSES IT, taken with the gate's own resolver
+  # (scripts/lib/check_spec_anchors.py from ConductionNL/.github@main, not a
+  # vendored copy and not a reimplementation) over gate-46's full file scope
+  # of 3,713 files, after #3573 repointed the last 28 change-directory
+  # anchors: 0 unresolved findings across 9,948 @spec and 163 @e2e tags.
+  # The resolver was mutation-checked before the zero was believed — an
+  # invented capability and an invented fragment were both reported — because
+  # a checker that inspects nothing exits exactly like one that inspects
+  # everything and finds it clean.
+  #
+  # WHAT WILL MAKE THIS FAIL, and it is meant to: a new test whose @e2e
+  # anchor names a spec, requirement or scenario that does not exist. Three
+  # anchors still name the live change `mdm-views-route-scoping-e2e`; they
+  # resolve today through gate-46's capability index and will keep resolving
+  # after that change is archived, so they do not put this repo at risk. If
+  # this ever blocks a PR on inherited debt rather than on the PR's own
+  # anchors, revert this one line — that is why it is its own commit.
+  hydra-gates-e2e-anchor-blocking: true
+  enable-sbom: true
+
+  # ── Frontend Check legs ──────────────────────────────────────────────
+  # `frontend-checks` defaults to `[]`, and an empty list means the shared
+  # workflow emits NO "Frontend Check" job at all — which is why this repo's
+  # validator family had never run in CI even though everything else here is
+  # switched on. Both entries are self-contained `node` scripts, which is
+  # what a leg has to be (each leg is a fresh job with its own checkout +
+  # `npm ci`).
+  # `check:specs` is the aggregate (json-strict + manifest + register),
+  # listed as ONE leg rather than three.
+  # Measured on this tree before enabling: `check:specs` PASSES (with
+  # warnings), `test:l10n` FAILED on source strings missing from the English
+  # catalogue. That defect is now fixed and the leg PASSES: the gate was
+  # asserting frontend t() calls against l10n/en.json, a file no frontend
+  # code path reads, and now targets l10n/en.js.
+  #
+  # `test:l10n:parity` is listed as a SEPARATE leg from `test:l10n` because
+  # they answer different questions and fail for different reasons:
+  #   test:l10n         -> does en.js cover every t()/n() call in src/?
+  #   test:l10n:parity  -> does every FINISHED locale cover every en.js key?
+  # Without the second one, adding an English string silently leaves 17
+  # finished locales one key short and nothing notices — which is how en.js
+  # came to sit ~700 keys ahead of the locales in the first place. Locales
+  # still being translated are reported as a backlog and do not fail the
+  # build; empty values and wrong plural arity fail for every locale, because
+  # those render blank at runtime.
+  # Measured on this tree before enabling: PASSES — 17 locales at full
+  # key-for-key parity (2051 keys each), 19 in progress.
+  # `test` is NOT listed: "Frontend Tests (unit)" already runs it.
+  #
+  # `format` (prettier --check) is listed because the shared workflow has NO
+  # prettier job of its own — `quality.yml` runs eslint and stylelint and
+  # mentions prettier ZERO times. This repo already carries
+  # `@nextcloud/prettier-config` and a `format` script, so without this leg
+  # `npm run format` never runs outside a developer's editor and the tree
+  # drifts straight back out of format between merges — the same inert-
+  # formatter failure mode that made the old `.prettierrc` worth deleting.
+  # Centralising the config never stopped drift; the gate does.
+  # Measured on this tree before enabling: PASSES, 428 of 478 tracked
+  # frontend files in scope (l10n/, docs/ and js/ excluded via
+  # .prettierignore / .gitignore, which prettier 3 also reads).
+  # `check:schema-l10n` is a RATCHET, not a gate. Every string inside a form
+  # comes from the schema and is a key in THIS app's catalogue; an absent key
+  # renders the English source inside an otherwise translated form, silently.
+  # The fleet had 30,459 such strings, so this records the current count and
+  # fails only when it GROWS — burning it down stays an ordinary PR.
+  #
+  # `test:l10n:parity` is a SEPARATE leg from `test:l10n` because they answer
+  # different questions: `test:l10n` asks whether en.js covers every t()/n()
+  # call in src/, while `test:l10n:parity` asks whether every locale matches
+  # en.js key-for-key. One passing tells you nothing about the other.
+  #
+  # There is no .js/.json parity leg: l10n/*.js is the browser catalogue and
+  # l10n/*.json the PHP one, separate sets with separate consumers.
+  #
+  # The frontend coverage ratchet runs in the `frontend-coverage` job below,
+  # not here: a frontend-checks leg cannot upload the report it produces.
+  #
+  # `typecheck` (tsc --noEmit) is listed because tsconfig.json says
+  # `strict: true` and nothing ever ran tsc, so the setting promised a check
+  # that did not exist (#2789). It covers the .ts files under src/ (48 on
+  # this tree); .vue files carry no lang="ts" and stay with eslint.
+  # Measured on this tree before enabling: PASSES, 0 errors, so no baseline.
+  frontend-checks: '["check:specs", "test:l10n", "test:l10n:parity", "test:l10n:browser-en", "format", "check:schema-l10n", "test:newman-route-ratchet", "typecheck"]'
+  # ── Cost controls (see ConductionNL/.github#596, #599) ───────────────
+  #
+  # The fleet's CI was not slow, it was QUEUED. A Code Quality run does
+  # ~38 job-minutes of work and its longest job is 16 minutes, but the
+  # median run took 78.5 minutes wall clock: one poll on 2026-08-27 found
+  # 53 jobs running against the account's 60-job ceiling, 1,528 queued
+  # behind them, and a run that had waited 425 minutes to start. ~96% of
+  # the wall clock was queueing, so the levers below remove DEMAND rather
+  # than making any check faster.
+  # Run PHPUnit and Playwright only when the diff could change their
+  # verdict. They are 29 of the ~38 job-minutes a run spends, and 58% of
+  # sampled fleet commits touched no .php/.js/.ts/.vue file at all. Fails
+  # safe TOWARDS running, and a filtered skip is a declared state in the
+  # Quality Report, distinct from both a pass and a missing verdict.
+  enable-path-filtering: true
+  # PR-time PHPUnit runs the primary PHP against the newest declared
+  # Nextcloud; the full matrix still runs on every push to a default
+  # branch and on the release PR into beta. Breadth moves from
+  # per-commit to per-merge, it is not dropped.
+  reduce-pr-matrix: true
+  # This repository develops on main, so that is the base branch whose
+  # pull requests get the reduced matrix.
+  reduce-pr-base-branches: '["main"]'
+release:
+  verify-vendor-deps: true
+  vendor-check-paths: openai-php/client/src,theodo-group/llphant/src
+  extra-rsync-excludes: --exclude='/.mailmap' --exclude='/ARCHITECTURE.md'
+keep:
+- api-test-coverage.yml
+- backport.yml
+- container-image.yml
+- dark-suites.yml
+- documentation.yml
+- files-antivirus-contract.yml
+- flow-code-runner-image.yml
+- frontend-coverage.yml
+- issue-triage.yml
+- merge-hygiene.yml
+- modularity.yml
+- object-write-budget.yml
+- provenance.yml
+- richdocuments-contract.yml
+- scorecard.yml
+- spec-validation.yml
