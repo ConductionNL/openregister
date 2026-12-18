@@ -62,14 +62,27 @@ describe('isValidPropertyValue', () => {
 		[undefined, true],
 		['', true],
 	])('accepts an empty %j when not required', (value, expected) => {
-		expect(isValidPropertyValue(value, { property: { type: 'string' }, isRequired: false })).toBe(expected)
-		expect(isValidPropertyValue(value, { property: { type: 'string' }, isRequired: undefined })).toBe(
-			expected,
-		)
+		expect(
+			isValidPropertyValue(value, {
+				property: { type: 'string' },
+				isRequired: false,
+			}),
+		).toBe(expected)
+		expect(
+			isValidPropertyValue(value, {
+				property: { type: 'string' },
+				isRequired: undefined,
+			}),
+		).toBe(expected)
 	})
 
 	it('rejects an empty value when required', () => {
-		expect(isValidPropertyValue('', { property: { type: 'number' }, isRequired: true })).toBe(false)
+		expect(
+			isValidPropertyValue('', {
+				property: { type: 'number' },
+				isRequired: true,
+			}),
+		).toBe(false)
 	})
 
 	it.each([
@@ -95,7 +108,9 @@ describe('isValidPropertyValue', () => {
 		['x', { type: 'constructor' }, true],
 		['x', {}, true],
 	])('%j against %j is %s', (value, property, expected) => {
-		expect(isValidPropertyValue(value, { property, isRequired: false })).toBe(expected)
+		expect(isValidPropertyValue(value, { property, isRequired: false })).toBe(
+			expected,
+		)
 	})
 })
 

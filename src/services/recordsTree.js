@@ -96,7 +96,9 @@ export function recordId(object) {
  */
 export function listedRecords(data) {
 	const results = Array.isArray(data?.results) ? data.results : data
-	return Array.isArray(results) ? results.filter((object) => recordId(object) !== '') : []
+	return Array.isArray(results)
+		? results.filter((object) => recordId(object) !== '')
+		: []
 }
 
 /**

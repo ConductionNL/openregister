@@ -286,7 +286,9 @@ export default {
 				await axios.post(resetUrl(key))
 				await this.load()
 			} catch (exception) {
-				this.error = exception.response?.data?.error || t('openregister', 'That did not go through.')
+				this.error =
+					exception.response?.data?.error
+					|| t('openregister', 'That did not go through.')
 			} finally {
 				this.resetting = null
 			}

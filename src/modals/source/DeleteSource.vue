@@ -52,13 +52,10 @@ export default {
 		async deleteSource() {
 			this.loading = true
 
-			settleConfirmRequest(
-				this,
-				{
-					request: sourceStore.deleteSource({ ...sourceStore.sourceItem }),
-					failure: 'An error occurred while deleting the source',
-				},
-			)
+			settleConfirmRequest(this, {
+				request: sourceStore.deleteSource({ ...sourceStore.sourceItem }),
+				failure: 'An error occurred while deleting the source',
+			})
 		},
 	},
 }

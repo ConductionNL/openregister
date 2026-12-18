@@ -325,10 +325,13 @@ describe('registerModel', () => {
 				},
 			],
 		}
-		const svg = modelToSvg({ nodes: toCanvasNodes(model), edges: toCanvasEdges(model) }, {
-			hidden: 'A schema you cannot open',
-			dangling: 'Broken link',
-		})
+		const svg = modelToSvg(
+			{ nodes: toCanvasNodes(model), edges: toCanvasEdges(model) },
+			{
+				hidden: 'A schema you cannot open',
+				dangling: 'Broken link',
+			},
+		)
 
 		expect(svg.startsWith('<svg')).toBe(true)
 		expect(svg.endsWith('</svg>')).toBe(true)
@@ -477,7 +480,9 @@ describe('registerModel', () => {
 	})
 
 	it('frames an empty drawing at the origin', () => {
-		expect(modelToSvg({ nodes: [], edges: [] }, { hidden: 'H', dangling: 'D' })).toBe(
+		expect(
+			modelToSvg({ nodes: [], edges: [] }, { hidden: 'H', dangling: 'D' }),
+		).toBe(
 			'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 20 20" width="20" height="20" font-family="sans-serif"><rect x="-10" y="-10" width="20" height="20" fill="#fff"/></svg>',
 		)
 	})
