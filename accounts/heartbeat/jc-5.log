@@ -97,3 +97,4 @@
 2026-12-18T16:55:38Z jc-5 start
 2026-12-18T17:23:34Z jc-5 end cov-pw-keepiq covered 257 -> 270 (keepiq#2320, #2321 merged into feature/test-coverage)
 2026-12-18T17:55:26Z jc-5 start
+2026-12-18T17:56:52Z jc-5 idle: red-pr-a/c have no held PRs in their repos, red-pr-b's holds (pipelinq#5356, portaliq#4699) were run 6 min ago, burndown-measure not due, build-*/cov-* lanes waiting on merges or no drivable work
