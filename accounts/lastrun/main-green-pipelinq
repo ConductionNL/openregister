@@ -1,1 +1,1 @@
-2026-12-18T00:19:25Z rc-8 analysis only: gate-119 (2 deprecated Woo files, retire after next stable) and gate-23 (2 false positives, TimeBillingHandoffService real) as QUESTIONs; no code pushed; next: TimeBillingHandoffService -> x-openregister-handoff, or gate-26 baselines
+2026-12-18T00:45:27Z rc-8 pipelinq#5329 2a50debc: gate-26 7->0 (widget e2e verified live), gate-23 2->1 (ADR-004); left gate-119 (QUESTION) and TimeBillingHandoffService -> x-openregister-handoff
