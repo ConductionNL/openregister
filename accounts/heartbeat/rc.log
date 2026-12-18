@@ -358,3 +358,7 @@
 2026-12-18T09:32:49Z rc-6 end main-green-portaliq 11 js units split on portaliq#4683, floor gap still ~1600 nloc
 2026-12-18T09:34:08Z rc-2 start
 2026-12-18T09:39:39Z rc-2 end main-green-portaliq portaliq#4683 +2 commits, js cc>5 nloc 9778->9665
+2026-12-18T09:35:24Z rc-7 end main-green-learniq learniq#3480 coverage+gate-101+gate-16
+2026-12-18T09:37:11Z rc-7 end coordinator withdrew .github#1136, merged keepiq#2034, majors parked
+2026-12-18T09:38:00Z rc-7 end ncvue-widgets-without-dashboard-1218 MERGE PLEASE nextcloud-vue#3610
+2026-12-18T09:39:00Z rc-7 end tables-proto-w11 #3475 insight partial (no code)

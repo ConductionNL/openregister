@@ -102,3 +102,5 @@
 2026-12-18T08:39:11Z jc-3 end or-n1 nothing free; #16424 feature needs design
 2026-12-18T08:56:24Z jc-3 end cov-pw-pipelinq-2 no code: lead timeline and lead CSV import missing in the UI (product gaps), logged
 2026-12-18T08:56:47Z jc-3 end cov-pw-pipelinq-2 second pass client-management, only product gaps found, no code
+2026-12-18T09:37:47Z jc-3 start
+2026-12-18T09:39:00Z jc-3 end main-green-pipelinq phpmd already fixed on main; floor waits on .github#1116; no code change
