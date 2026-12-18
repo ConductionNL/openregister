@@ -1117,3 +1117,4 @@
 2026-12-18T07:45:49Z jc-4 end issue-link-convention waiting on .github#1117
 2026-12-18T07:47:08Z jc-4 end or-n1 nothing free, batch 3 already on main
 2026-12-18T07:48:50Z jc-8 end main-green-decidiq decidiq#3081 phpmd 19->18
+2026-12-18T07:49:23Z jc-8 run-end after 3 lanes (dossiq waits .github#1118; hermiq#2468; decidiq#3081); next free were band-21 tables-proto (opus, env setup > time left)
