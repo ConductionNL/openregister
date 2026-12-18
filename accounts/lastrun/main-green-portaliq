@@ -1,1 +1,1 @@
-2026-12-18T09:08:22Z jc-6 portaliq#4683: 10 js complexity refactors, floor still below (unit_complexity 3.81 vs 4.50); notes in ci-baseline/portaliq.md
+2026-12-18T09:10:46Z jc-6 portaliq#4683: 14 js refactors total, unit_complexity 3.79->3.83 (floor 4.50); next levers in ci-baseline/portaliq.md
