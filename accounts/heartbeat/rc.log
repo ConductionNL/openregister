@@ -463,3 +463,7 @@
 2026-12-18T13:00:24Z rc-8 end run: stale-pr-triage-b/c done, tables#104 (#3465 done), coordinator 2 decisions, widget-chrome nc-vue#3611
 2026-12-18T13:08:58Z rc-7 start
 2026-12-18T13:10:02Z rc-7 end merge-a merged 0, nothing conflicting
+2026-12-18T13:13:28Z rc-7 end red-pr-b fixed 1, closed 0, withdrawn 0 (stackiq#2809 conflict)
+2026-12-18T13:13:50Z rc-7 end red-pr-c fixed 0 (shillinq#4030 already done by rc-6)
+2026-12-18T13:16:20Z rc-8 start
+2026-12-18T13:17:01Z rc-8 end main-green-larpinq waiting on .github#1116
