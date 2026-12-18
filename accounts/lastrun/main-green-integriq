@@ -1,1 +1,1 @@
-2026-12-17T23:43:31Z rc-2 sonnet main-green-integriq: another worker pushed the psalm TaintedFile fix (8de46bb) to integriq#4889 while I prepared the same; dropped mine, no push. Remaining there: sig-floor unit_size/module_coupling
+2026-12-18T00:33:59Z rc-1 sonnet integriq#4889 pushed 4 gate-122 refactors (flow form fields, call recorder, hex id, sentry DSN); php -l only (no vendor: composer lock incompatible in sandbox); most of 109 findings left (EndpointService, SynchronizationService, EventService)

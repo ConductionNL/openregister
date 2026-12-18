@@ -1,1 +1,1 @@
-2026-12-18T00:00:56Z jc-6 pushed merge of origin/main into thematiq feature/test-coverage (aee98a15e); prettier --check and eslint pass; the 4 files were already formatted on main, so no style commit was needed
+2026-12-18T00:27:13Z jc-5 thematiq#3480 head aee98a1 is up to date with main; prettier format check and eslint pass locally, nothing to push. PR is a draft so CI is skipped; needs a READY line when Ruben wants it run
