@@ -1104,6 +1104,7 @@
 2026-12-18T07:26:11Z jc-1 end env-green-thematiq-quality no code fix, only floor red
 2026-12-18T07:35:11Z jc-1 end ncvue-widgets-without-dashboard-1218 nextcloud-vue#3610
 2026-12-18T07:31:09Z jc-2 start
+2026-12-18T08:01:09Z jc-2 end main-green-stackiq stackiq#2824 phpmd lib clean (CatalogueLocator + ViewService split)
 2026-12-18T07:37:04Z jc-7 end coordinator release window done, 2 decided
 2026-12-18T07:35:38Z jc-1 start (lane 2)
 2026-12-18T07:37:46Z jc-7 end main-green-pipelinq waits on .github#1116
@@ -1119,3 +1120,8 @@
 2026-12-18T07:48:50Z jc-8 end main-green-decidiq decidiq#3081 phpmd 19->18
 2026-12-18T07:49:37Z jc-1 end run (3 lanes + nc-vue#3610)
 2026-12-18T07:49:23Z jc-8 run-end after 3 lanes (dossiq waits .github#1118; hermiq#2468; decidiq#3081); next free were band-21 tables-proto (opus, env setup > time left)
+2026-12-18T08:06:18Z jc-7 start
+2026-12-18T08:13:38Z jc-8 start
+2026-12-18T08:16:38Z jc-8 end stale-pr-triage-b 6 green dependabot PRs for coordinator merge, keepiq#1478 -> #2308
+2026-12-18T08:20:18Z jc-8 end stale-pr-triage-c 8 green, 1 fixed, 2 carried to feature/, 1 withdrawn, 5 opencatalogi left
+2026-12-18T08:23:28Z jc-8 end main-green-openregister #16419 +2 fixes (release secrets, UsesClass)
