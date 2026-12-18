@@ -23506,3 +23506,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T01:46:50Z main-green-filinq (pool rc-8) NOTE MEMORY: phpmd reads a pdepend cache in ~/.cache/pdepend; after refactors it reported stale ExcessiveClassComplexity (QrCodeEncoder 51/52 vs clean) until rm -rf ~/.cache/pdepend. Clear it before trusting a phpmd count.
 - 2026-12-18T01:49:15Z coordinator (pool merge) MERGED opencatalogi#3786@3017f055 planninq#1673@4d44375c filinq#2925@b6fd171f portaliq#4678@d4f4d9e6 shillinq#4027@64fba2dc 
 - 2026-12-18T01:49:04Z or-mod-builder HALTED: wave5 builder 4 (trig_01RSzAUmzGmXPN7rjmYfbmP1) has no WORKER=, per BUILDER.md HALT (13 Dec); no work, no leases held [skip ci]
+- 2026-12-18T02:06Z or-mod-builder HALTED: wave5 builder 1 (trig_013kYdrwxGQ23Ce2AC7Jcuja) has no WORKER=, per BUILDER.md HALT (13 Dec); no work, no leases held [skip ci]
