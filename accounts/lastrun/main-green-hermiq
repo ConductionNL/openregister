@@ -1,1 +1,1 @@
-2026-12-18T22:29:33Z rc-7 hermiq#2471 @bea29c95 phpmd 11->9 (ScheduleFlowBridge, DelegationService complexity); next: ServerSideWorkspaceProvider fs-helper + reaping split
+2026-12-18T22:36:57Z rc-7 hermiq#2471 @a40a02e9 phpmd 11->8 (ScheduleFlowBridge, DelegationService, ServerSideWorkspaceProvider); next: ResponseGenerationHandler complexity/methods, CBO pair, TooManyMethods
