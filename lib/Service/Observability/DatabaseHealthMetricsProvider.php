@@ -105,7 +105,7 @@ final class DatabaseHealthMetricsProvider implements IMetricsProvider {
 
 		$elapsed = $this->seconds() - $started;
 		if ($elapsed > self::MAX_SECONDS) {
-			$this->logger->warning('[Observability] database round-trip took '.(int) round($elapsed * 1000).' ms');
+			$this->logger->warning('[Observability] database round-trip took '.(int) round($elapsed * 1000.0).' ms');
 			return false;
 		}
 

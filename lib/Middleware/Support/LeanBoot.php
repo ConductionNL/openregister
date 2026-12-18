@@ -278,7 +278,7 @@ final class LeanBoot {
 	 */
 	public static function registerForWrite(): void {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
-		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
+		self::register(apps: ['core', ...(array) $appManager->getEnabledApps()]);
 		self::completeHooks();
 		self::inOc(
 			closure: static function (): void {
@@ -350,7 +350,7 @@ final class LeanBoot {
 	 */
 	public static function completeAndHandle(): void {
 		$appManager = self::container()->get(\OCP\App\IAppManager::class);
-		self::register(apps: ['core', ...$appManager->getEnabledApps()]);
+		self::register(apps: ['core', ...(array) $appManager->getEnabledApps()]);
 		$appManager->loadApps(types: ['session']);
 		if (self::completeSessionAndChecks() === false) {
 			return;

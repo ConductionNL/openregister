@@ -362,7 +362,7 @@ class RequestAlertEvaluator {
 					subject: self::SUBJECT_RESPONSE_TIME,
 					parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
 				),
-				logLine: '[Observability] p95 response time '.round($p95).' ms over the last '.$minutes
+				logLine: '[Observability] p95 response time '.(int) round($p95).' ms over the last '.$minutes
 					.' minutes is over the alert threshold of '.$threshold.' ms'
 			);
 		}

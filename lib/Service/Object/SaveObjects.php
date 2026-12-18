@@ -833,7 +833,7 @@ class SaveObjects {
 	 */
 	private function initializeSaveResult(int $totalObjects): array {
 		$result = $this->emptyChunkResult();
-		$result['statistics'] = ['totalProcessed' => $totalObjects, ...$result['statistics'], 'processingTimeMs' => 0];
+		$result['statistics'] = ['totalProcessed' => $totalObjects, ...(array) $result['statistics'], 'processingTimeMs' => 0];
 
 		return $result;
 	}//end initializeSaveResult()
