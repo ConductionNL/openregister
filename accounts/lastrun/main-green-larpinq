@@ -1,1 +1,1 @@
-2026-12-18T10:53:34Z rc-3 larpinq#1374 (non-draft): PHPUnit coverage guard red on main (98.62 vs 99.29) was @covers CastingSolver only hiding CastingCostMatrix/HungarianAssignment; added @covers + direct tests, local 99.76%. Still red on main: Hydra Gates maintainability-floor (overall 4.95, estimator .github#1116 open); nothing else in larpinq code
+2026-12-18T11:13:20Z rc-7 larpinq#1374 passes no-new-red (PHPUnit fixed); only red left on it and main: maintainability-floor component rows 'none' = .github#1116 estimator, nothing changeable in larpinq
