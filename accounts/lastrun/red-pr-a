@@ -1,1 +1,1 @@
-2026-12-17T23:41:33Z rc-7 integriq#4889 8de46bb psalm TaintedFile fixed (removeFile deletes only files writeFile made; baseline entry dropped); openregister#16419 9072d3e phpcs inline-if fixed; its PHPUnit shard-4 failures not compared with main yet
+2026-12-18T02:40:54Z jc-2 integriq#4889 ContractMatchForm key order restored for PaletteMetadataGoldenTest (pushed, not run locally); its gate-122 FAIL (110 units) is the floor refactor's, left; no other held PR in group a
