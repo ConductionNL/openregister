@@ -1,1 +1,1 @@
-2026-12-18T03:28:27Z rc-1 dossiq#10034 pushed budget exceptions for packages read-back (524/494/804 ms cold reads); gate-7 still waits on .github#1118; CI rerunning
+2026-12-18T04:11:35Z jc-6 released: rc-6 4 min ago on #10034, only gate-7 left (waits on .github#1118)

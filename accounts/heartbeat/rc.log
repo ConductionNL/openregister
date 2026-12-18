@@ -87,16 +87,16 @@
 2026-12-17T23:53:34Z rc-3 end build-officeeu-set tabs/close/New-menu tokens on thematiq#3565 (draft)
 2026-12-17T23:58:30Z rc-5 start
 2026-12-18T00:02:04Z rc-6 start
-2026-12-18T00:21:00Z rc-4 end main-green-shillinq 3 phpmd refactors pushed to shillinq#4026
 2026-12-18T00:05:06Z rc-4 end main-green-portaliq floor fix pushed to portaliq#4677
 2026-12-18T00:09:26Z rc-7 start
 2026-12-18T00:14:09Z rc-5 end thematiq-css-consolidation thematiq#3566 draft (bell panel tokens)
 2026-12-18T00:14:46Z rc-6 end main-green-learniq phpmd CBO 50->48 on learniq#3480, still draft
 2026-12-18T00:15:22Z rc-8 start
-2026-12-18T00:23:10Z rc-6 end main-green-learniq phpmd CBO 48->45 on learniq#3480
 2026-12-18T00:17:46Z rc-8 end merge-b merged 0, no conflicting PR in merge-b repos
 2026-12-18T00:18:01Z rc-8 start main-green-pipelinq
 2026-12-18T00:19:25Z rc-8 end main-green-pipelinq gate-119/gate-23 analysed, 2 QUESTIONs, no code
+2026-12-18T00:21:00Z rc-4 end main-green-shillinq 3 phpmd refactors pushed to shillinq#4026
+2026-12-18T00:23:10Z rc-6 end main-green-learniq phpmd CBO 48->45 on learniq#3480
 2026-12-18T00:24:24Z rc-6 end main-green-learniq phpmd CBO 50->44 on learniq#3480
 2026-12-18T00:27:07Z rc-1 start
 2026-12-18T00:33:59Z rc-1 end main-green-integriq refactors pushed to integriq#4889, gate-122 not cleared
@@ -111,25 +111,23 @@
 2026-12-18T00:49:53Z rc-4 end main-green-dossiq nothing actionable, CI running on #10034
 2026-12-18T00:50:03Z rc-4 end red-pr-b fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-18T00:50:14Z rc-4 end build-keepiq main unchanged, nothing to build
-2026-12-18T00:56:05Z rc-4 end cov-newman-6 launchpad public-pages depth pushed e0647c7
 2026-12-18T00:52:14Z rc-8 end main-green-integriq gate-122 106->101 on integriq#4889
 2026-12-18T00:55:04Z rc-5 start
-2026-12-18T00:55:48Z rc-5 end integriq-n1 unchanged, nothing to build
 2026-12-18T00:55:32Z rc-8 end main-green-filinq phpmd 41->40 on filinq#2924
+2026-12-18T00:55:48Z rc-5 end integriq-n1 unchanged, nothing to build
+2026-12-18T00:56:05Z rc-4 end cov-newman-6 launchpad public-pages depth pushed e0647c7
 2026-12-18T00:58:07Z rc-5 end idle: priority-3..10 lanes rechecked (integriq-n1 unchanged, build-portaliq/keepiq nothing buildable since last run); coverage lanes not started this run
 2026-12-18T01:01:37Z rc-6 start
-2026-12-18T01:13:13Z rc-6 end main-green-filinq filinq#2924 StaticAccess fixed, 40 phpmd findings left
 2026-12-18T01:09:40Z rc-7 start
 2026-12-18T01:12:41Z rc-3 end main-green-shillinq phpmd lib clean on shillinq#4026 (trait splits), gates 101/119/16/23/26/66 left
+2026-12-18T01:13:13Z rc-6 end main-green-filinq filinq#2924 StaticAccess fixed, 40 phpmd findings left
 2026-12-18T01:15:14Z rc-8 start
 2026-12-18T01:26:49Z rc-1 start
-2026-12-18T01:31:53Z rc-1 end main-green-thematiq thematiq#3568 opened, floor gap needs PHP unit refactor
 2026-12-18T01:28:56Z rc-7 end main-green-openregister #16419 phpstan fix pushed (e6384bdc)
-2026-12-18T02:01:53Z rc-1 end main-green-shillinq shillinq#4026 gate-66 cleared (11 sites)
+2026-12-18T01:31:53Z rc-1 end main-green-thematiq thematiq#3568 opened, floor gap needs PHP unit refactor
 2026-12-18T01:33:55Z rc-2 start
-2026-12-18T01:41:08Z rc-3 start
 2026-12-18T01:37:56Z rc-2 end main-green-integriq failureState split, test fix, .github#1126
-2026-12-18T01:51:58Z rc-3 end main-green-shillinq shillinq#4026 SoftCloseJob gate-66 fix
+2026-12-18T01:41:08Z rc-3 start
 2026-12-18T01:41:43Z rc-7 end github-rebuild-deploy .github#1123 READY
 2026-12-18T01:42:32Z rc-7 end main-green-larpinq waits .github#1116 + new main run
 2026-12-18T01:43:07Z rc-7 end main-green-keepiq waits next main run
@@ -138,45 +136,65 @@
 2026-12-18T01:47:09Z rc-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-18T01:49:14Z rc-8 end tables-proto-w1 #3420 partial, branch pushed
 2026-12-18T01:49:49Z rc-4 start
+2026-12-18T01:51:58Z rc-3 end main-green-shillinq shillinq#4026 SoftCloseJob gate-66 fix
 2026-12-18T01:55:56Z rc-4 end main-green-pipelinq no change, only gate-23/gate-119 refactors left, notes in lastrun
-2026-12-18T02:08:21Z rc-4 end main-green-filinq filinq#2924 phpmd 28->27
 2026-12-18T01:57:35Z rc-5 start
 2026-12-18T02:00:49Z rc-5 end main-green-integriq floor gap measured (unit_size 3.56/3.59, coupling 5.12/5.17), no code pushed
+2026-12-18T02:01:53Z rc-1 end main-green-shillinq shillinq#4026 gate-66 cleared (11 sites)
 2026-12-18T02:02:08Z rc-6 start
+2026-12-18T02:08:21Z rc-4 end main-green-filinq filinq#2924 phpmd 28->27
 2026-12-18T02:08:54Z rc-7 start
 2026-12-18T02:15:52Z rc-8 start
 2026-12-18T02:18:00Z rc-8 end merge-a merged 0, nothing conflicting
-2026-12-18T02:52:43Z rc-8 end thematiq-css-consolidation #3566 draft f7543e5d, sheet radius token + nldesign radius fix
 2026-12-18T02:22:18Z rc-6 end main-green-integriq pushed 40ddf8a to integriq#4889 (SecretRedactor+SecretValueScrubber extracted from CallService)
 2026-12-18T02:27:05Z rc-1 start
-2026-12-18T02:36:32Z rc-1 end main-green-stackiq phpmd 31->30 on stackiq#2817 (draft)
 2026-12-18T02:31:46Z rc-7 end build-officeeu-set thematiq#3565 +128be07 favourite badge, pixel diffs owed
 2026-12-18T02:33:51Z rc-2 start
+2026-12-18T02:36:32Z rc-1 end main-green-stackiq phpmd 31->30 on stackiq#2817 (draft)
 2026-12-18T02:37:26Z rc-2 end build-officeeu-set verified external pin renders, notes written
 2026-12-18T02:40:55Z rc-3 start
 2026-12-18T02:49:21Z rc-4 start
-2026-12-18T03:11:34Z rc-4 end main-green-filinq filinq#2924 phpmd 27->21 (CorrespondenceService, TemplatesController, PublicationController clean)
-2026-12-18T03:09:10Z rc-8 end thematiq-css-consolidation core-apps conduction-new on #3566 identical to main
-2026-12-18T03:03:20Z rc-3 end main-green-shillinq shillinq#4026 verified green locally (gates, phpmd, phpcs); psalm/OR mismatch left; lost lease race on build-officeeu-set
+2026-12-18T02:52:43Z rc-8 end thematiq-css-consolidation #3566 draft f7543e5d, sheet radius token + nldesign radius fix
 2026-12-18T02:54:34Z rc-5 start
 2026-12-18T03:01:36Z rc-6 start
-2026-12-18T03:16:41Z rc-6 end main-green-shillinq verified #4026 gates/phpmd/phpcs green locally, no new push
+2026-12-18T03:03:20Z rc-3 end main-green-shillinq shillinq#4026 verified green locally (gates, phpmd, phpcs); psalm/OR mismatch left; lost lease race on build-officeeu-set
 2026-12-18T03:08:48Z rc-7 start
+2026-12-18T03:09:10Z rc-8 end thematiq-css-consolidation core-apps conduction-new on #3566 identical to main
 2026-12-18T03:11:28Z rc-5 end main-green-thematiq thematiq#3569 refactors, continues
+2026-12-18T03:11:34Z rc-4 end main-green-filinq filinq#2924 phpmd 27->21 (CorrespondenceService, TemplatesController, PublicationController clean)
 2026-12-18T03:15:18Z rc-4 end main-green-filinq filinq#2924 phpmd 28->20
 2026-12-18T03:15:53Z rc-8 start
+2026-12-18T03:16:41Z rc-6 end main-green-shillinq verified #4026 gates/phpmd/phpcs green locally, no new push
 2026-12-18T03:26:45Z rc-1 start
-2026-12-18T03:28:27Z rc-1 end main-green-dossiq dossiq#10034 budget exceptions pushed, gate-7 waits on .github#1118
 2026-12-18T03:27:00Z rc-7 end main-green-stackiq stackiq#2817 READY, phpmd 22->17
+2026-12-18T03:28:27Z rc-1 end main-green-dossiq dossiq#10034 budget exceptions pushed, gate-7 waits on .github#1118
 2026-12-18T03:29:28Z rc-1 end main-green-launchpad #4482 merged, main CI running, QUESTION floor none-metrics
 2026-12-18T03:32:04Z rc-1 end main-green-pipelinq #5336 gate-119 fixed, gate-23 next
 2026-12-18T03:34:44Z rc-2 start
-2026-12-18T03:39:59Z rc-2 end main-green-integriq integriq#4889 gate-122 16->6 findings
 2026-12-18T03:37:23Z rc-7 end main-green-hermiq hermiq#2465 phpmd 32->28
 2026-12-18T03:37:56Z rc-8 end build-officeeu-set thematiq#3565 86ef6e2b head/foot, grid fix, sidebar title (draft)
 2026-12-18T03:38:19Z rc-7 end env-green-launchpad-frontend still green, no change
 2026-12-18T03:38:19Z rc-7 end main-green-opencatalogi DONE: main green (run 50204286336)
+2026-12-18T03:39:59Z rc-2 end main-green-integriq integriq#4889 gate-122 16->6 findings
 2026-12-18T03:40:33Z rc-3 start
 2026-12-18T03:49:01Z rc-7 end main-green-openregister #16419 psalm 25->23
 2026-12-18T03:49:49Z rc-4 start
 2026-12-18T04:27:31Z rc-4 end main-green-thematiq thematiq#3570: 22 PHP units split, floor overall 4.85->4.89
+2026-12-18T03:50:30Z rc-3 end build-officeeu-set chip tokens pushed to thematiq#3565
+2026-12-18T03:51:29Z rc-3 end main-green-pipelinq QUESTION queued, no code; run ends after build-officeeu-set chip work
+2026-12-18T03:55:35Z rc-5 start
+2026-12-18T03:56:37Z rc-5 end main-green-portaliq no new work, #4677 waits on coordinator hand-merge
+2026-12-18T03:56:53Z rc-5 end main-green-larpinq waits .github#1116
+2026-12-18T03:57:02Z rc-5 end main-green-keepiq main shows no red
+2026-12-18T04:01:56Z rc-6 start
+2026-12-18T04:03:19Z rc-6 end main-green-dossiq bid budget exceptions pushed on dossiq#10034; gate-7 awaits .github#1118
+2026-12-18T04:04:03Z rc-6 end main-green-launchpad no change (floor measurement tool needed)
+2026-12-18T04:09:03Z rc-7 start
+2026-12-18T04:12:48Z rc-6 end main-green-decidiq phpmd split pushed on decidiq#3072
+2026-12-18T04:14:53Z rc-6 end main-green-decidiq phpmd 66->64 on decidiq#3072
+2026-12-18T04:16:48Z rc-6 end main-green-decidiq 4 splits on decidiq#3072, phpmd 66->61
+2026-12-18T04:20:02Z rc-8 start
+2026-12-18T04:21:27Z rc-8 end merge-a merged 0, nothing conflicting
+2026-12-18T04:23:06Z rc-8 end coordinator 2 DECIDED, accounts unchanged
+2026-12-18T04:24:37Z rc-5 end main-green-filinq filinq#2924 phpmd 28->16 (only CouplingBetweenObjects left)
+2026-12-18T04:27:19Z rc-1 start

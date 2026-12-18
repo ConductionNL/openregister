@@ -86,3 +86,8 @@
 2026-12-18T01:33:40Z jc-6 end main-green-learniq CBO 41->29 learniq#3480
 2026-12-18T02:58:48Z jc-6 start
 2026-12-18T03:08:49Z jc-6 end main-green-integriq golden test fixed, gate-122 110 units left
+2026-12-18T03:58:51Z jc-6 start
+2026-12-18T03:59:37Z jc-6 end thematiq-css-consolidation no work (needs NC stack measurements)
+2026-12-18T04:11:17Z jc-6 end main-green-stackiq phpmd: 2 more classes fixed on #2817
+2026-12-18T04:11:27Z jc-6 start-lane main-green-dossiq
+2026-12-18T04:11:35Z jc-6 end main-green-dossiq nothing to change (only gate-7 left, waits on .github#1118)
