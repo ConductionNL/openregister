@@ -1,2 +1,1 @@
-2026-12-18T13:41:56Z rc-3 recheck: buildiq#2482 only gate-14, .github#1127 open
-2026-12-18T13:42:05Z jc-3 re-read: state as rc-7 11:28Z (only gate-14 scope, .github#1127 open); nothing changeable
+2026-12-18T15:44:08Z rc-2 main-green-buildiq waits on .github#1127, nothing to change in buildiq
