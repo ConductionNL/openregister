@@ -11,3 +11,4 @@
 2026-12-18T13:23:03Z rc-6 end main-green-portaliq portaliq#4690 12 JS units below McCabe 6
 2026-12-18T13:23:41Z rc-6 end conduction-boards-gap-1217 no work (needs the Docker demo measure; ended with this run's budget, jc-4's lastrun stands)
 2026-12-18T18:02:33Z rc-6 start
+2026-12-18T18:21:44Z rc-6 end main-green-openregister openregister#16437 opened, psalm partly fixed
