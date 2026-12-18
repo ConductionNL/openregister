@@ -201,6 +201,18 @@ function listQueryDefaults() {
 /**
  * Main view for managing and monitoring file text extraction status
  */
+/**
+ * One table header column, sortable when `sort` is given.
+ *
+ * @param {string} key The column key.
+ * @param {string} label The translated label.
+ * @param {string} [sort] The sort field.
+ * @return {{key: string, label: string, sort?: string}} The column.
+ */
+function headerColumn(key, label, sort) {
+	return sort ? { key, label, sort } : { key, label }
+}
+
 export default {
 	name: 'FilesIndex',
 	components: {
@@ -242,35 +254,17 @@ export default {
 		 * @return {Array<{key: string, label: string, sort?: string}>}
 		 */
 		headerColumns() {
+			const entities = t('openregister', 'Entities')
+			const extracted = t('openregister', 'Extracted at')
 			return [
-				{
-					key: 'filename',
-					label: t('openregister', 'File name'),
-					sort: 'fileName',
-				},
-				{ key: 'mimetype', label: t('openregister', 'Type') },
-				{ key: 'size', label: t('openregister', 'Size'), sort: 'fileSize' },
-				{
-					key: 'chunks',
-					label: t('openregister', 'Chunks'),
-					sort: 'chunkCount',
-				},
-				{
-					key: 'entities',
-					label: t('openregister', 'Entities'),
-					sort: 'entityCount',
-				},
-				{
-					key: 'risk',
-					label: t('openregister', 'Risk level'),
-					sort: 'riskLevel',
-				},
-				{
-					key: 'extracted',
-					label: t('openregister', 'Extracted at'),
-					sort: 'extractedAt',
-				},
-				{ key: 'actions', label: t('openregister', 'Actions') },
+				headerColumn('filename', t('openregister', 'File name'), 'fileName'),
+				headerColumn('mimetype', t('openregister', 'Type')),
+				headerColumn('size', t('openregister', 'Size'), 'fileSize'),
+				headerColumn('chunks', t('openregister', 'Chunks'), 'chunkCount'),
+				headerColumn('entities', entities, 'entityCount'),
+				headerColumn('risk', t('openregister', 'Risk level'), 'riskLevel'),
+				headerColumn('extracted', extracted, 'extractedAt'),
+				headerColumn('actions', t('openregister', 'Actions')),
 			]
 		},
 	},
