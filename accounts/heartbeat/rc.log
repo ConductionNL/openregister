@@ -552,3 +552,4 @@
 2026-12-18T17:34:20Z rc-2 start
 2026-12-18T17:35:04Z rc-2 end main-green-openregister no push, CI on #16419 head 4e204b88 running; every other lane waiting/leased/not due (red-pr-* next due 17:48-17:57Z)
 2026-12-18T17:35:51Z rc-8 end merge-c merged 0, nothing conflicting
+2026-12-18T17:36:02Z rc-8 end HEXWAVE-FADE waits on nc-vue#3606
