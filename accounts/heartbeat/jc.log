@@ -1251,3 +1251,4 @@
 2026-12-18T17:31:28Z jc-2 start
 2026-12-18T17:32:16Z jc-2 idle all free lanes waiting (conduction-boards-gap-1217 on image rebuild; ovf-n1, integriq-n1, or-n1, build-keepiq, build-portaliq on external merges/decisions; remaining are opus-only or done/leased)
 2026-12-18T17:35:12Z jc-8 end env-portal-boards-commonground portaliq#4699 ready (users/apps figures)
+2026-12-18T17:36:44Z jc-7 end vng-demo-video archiefmeta#20 draft, recording runs end to end, next: D2 UI delete, MP4 review, pages; run end
