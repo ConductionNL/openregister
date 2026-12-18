@@ -1,1 +1,1 @@
-2026-12-18T09:39:00Z jc-3 main @d7ffc959: phpmd NPath already fixed on main (5f286b3, df8d1ff); only red is Hydra Gates floor, waits on .github#1116 (open, clean); Container image fails on 'cache write denied: token has no writable scopes' (infra)
+2026-12-18T09:59:40Z jc-6 main @d7ffc959 re-read: only Hydra Gates (floor, waits on .github#1116 open/clean) and Container image (cache-write infra) red; no code left to change
