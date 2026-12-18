@@ -390,6 +390,8 @@ class DocumentStyleReader {
 	 * @param string|false $file   The resolved file, or false when it does not exist.
 	 *
 	 * @return bool
+	 *
+	 * @psalm-assert-if-true string $file
 	 */
 	private function isLogoFileInside(string|false $folder, string|false $file): bool {
 		return $folder !== false && $file !== false && str_starts_with($file, $folder . DIRECTORY_SEPARATOR) === true

@@ -48,6 +48,28 @@ function failureMessage(data, status) {
 }
 
 /**
+ * The PUT request that runs a lifecycle action.
+ *
+ * @spec openspec/specs/tenant-lifecycle/spec.md
+ * @param {string} uuid The organisation uuid
+ * @param {string} action 'suspend', 'activate' or 'deprovision'
+ * @return {Promise<Response>} The server's response
+ */
+function putLifecycleAction(uuid, action) {
+	const url = generateUrl('/apps/openregister/api/organisations/{uuid}/{action}', {
+		uuid,
+		action,
+	})
+	return fetch(
+		url,
+		withRequestToken({
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+		}),
+	)
+}
+
+/**
  * Run one lifecycle action: PUT /api/organisations/{uuid}/{action}.
  *
  * @param {string} uuid The organisation uuid
@@ -59,17 +81,7 @@ export async function runLifecycleAction(uuid, action) {
 	if (!['suspend', 'activate', 'deprovision'].includes(action)) {
 		throw new Error(`Unknown lifecycle action: ${action}`)
 	}
-	const url = generateUrl('/apps/openregister/api/organisations/{uuid}/{action}', {
-		uuid,
-		action,
-	})
-	const response = await fetch(
-		url,
-		withRequestToken({
-			method: 'PUT',
-			headers: { 'Content-Type': 'application/json' },
-		}),
-	)
+	const response = await putLifecycleAction(uuid, action)
 	const data = await response.json().catch(() => ({}))
 	if (!response.ok) {
 		throw new Error(failureMessage(data, response.status))

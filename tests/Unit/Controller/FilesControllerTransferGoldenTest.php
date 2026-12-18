@@ -68,6 +68,7 @@ use OCA\OpenRegister\Service\File\FileTransfer;
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FilesControllerTransferGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/files-transfer-golden.json';
 

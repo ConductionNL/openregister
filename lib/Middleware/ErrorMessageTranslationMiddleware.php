@@ -60,7 +60,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 * order; a message that matches one is translated with the values it carried.
 	 * A sentence built with `%d` is listed with `%s`, which matches the digits.
 	 *
-	 * @var list<string>
+	 * @var array<int, string>
 	 */
 	public const TEMPLATES = [
 		'Schema "%s" does not offer emergency access',

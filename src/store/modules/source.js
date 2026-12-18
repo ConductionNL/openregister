@@ -105,9 +105,7 @@ export const useSourceStore = defineStore('source', {
 
 			const response = await fetch(
 				endpoint,
-				withRequestToken({
-					method: 'DELETE',
-				}),
+				withRequestToken({ method: 'DELETE' }),
 			)
 
 			const responseData = await objectAnswer(response)

@@ -20,6 +20,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class Version1Date20250908180000Test extends TestCase {
 
 	public function testTheColumnIsModifiedAndReported(): void {

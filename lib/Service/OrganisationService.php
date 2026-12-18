@@ -1404,7 +1404,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @param string $userId The user.
 	 *
-	 * @return Organisation[] The organisations.
+	 * @return array<int, Organisation> The organisations.
 	 *
 	 * @psalm-return array<int, Organisation>
 	 *

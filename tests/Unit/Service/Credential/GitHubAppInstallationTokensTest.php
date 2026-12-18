@@ -60,6 +60,7 @@ use RuntimeException;
 #[UsesClass(ObjectFindTarget::class)]
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(WriteCause::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class GitHubAppInstallationTokensTest extends TestCase {

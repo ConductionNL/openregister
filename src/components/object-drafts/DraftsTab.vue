@@ -200,6 +200,21 @@ function failureMessage(err) {
 }
 
 /**
+ * The changed fields of a draft with their merged values.
+ *
+ * @param {object} draft The draft.
+ * @param {object} merged The draft merged over the published version.
+ * @return {object} The changes by field.
+ */
+function changesOf(draft, merged) {
+	const changes = {}
+	for (const field of draft.changedFields || []) {
+		changes[field] = merged[field]
+	}
+	return changes
+}
+
+/**
  * DraftsTab — the named drafts of an object beside its published version.
  *
  * Lists the drafts the caller may see with their key, name, creator and
@@ -325,19 +340,23 @@ export default {
 				return
 			}
 
-			const merged = await this.run(draft, () =>
-				readDraft(this.target, draft.key),
-			)
+			const merged = await this.readMerged(draft)
 			if (merged === undefined) {
 				return
 			}
 
-			const changes = {}
-			for (const field of draft.changedFields || []) {
-				changes[field] = merged[field]
-			}
+			this.editor = { draft, changes: changesOf(draft, merged) }
+		},
 
-			this.editor = { draft, changes }
+		/**
+		 * Read a draft merged over the published version.
+		 *
+		 * @param {object} draft The draft.
+		 * @return {Promise<object|undefined>} The merged record, undefined on a failure.
+		 * @spec exclude helper of openEditor and toggleCompare
+		 */
+		readMerged(draft) {
+			return this.run(draft, () => readDraft(this.target, draft.key))
 		},
 
 		/**
@@ -366,18 +385,28 @@ export default {
 				return
 			}
 
-			const merged = await this.run(draft, () =>
-				readDraft(this.target, draft.key),
-			)
+			const merged = await this.readMerged(draft)
 			if (merged !== undefined) {
 				this.comparisons = {
 					...this.comparisons,
-					[draft.key]: compareRows(draft.changedFields, {
-						published: this.published,
-						merged,
-					}),
+					[draft.key]: this.compareOf(draft, merged),
 				}
 			}
+		},
+
+		/**
+		 * The compare rows of a draft against the published version.
+		 *
+		 * @param {object} draft The draft.
+		 * @param {object} merged The draft merged over the published version.
+		 * @return {Array} The rows.
+		 * @spec exclude helper of toggleCompare
+		 */
+		compareOf(draft, merged) {
+			return compareRows(draft.changedFields, {
+				published: this.published,
+				merged,
+			})
 		},
 
 		/**

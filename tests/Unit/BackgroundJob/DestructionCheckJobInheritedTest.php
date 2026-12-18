@@ -50,6 +50,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\BackgroundJob\Support\PreDestructionPass
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DestructionCheckJobInheritedTest extends TestCase {
 
 	private RetentionService&MockObject $retentionService;

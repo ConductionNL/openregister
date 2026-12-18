@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider
  * @uses   \OCA\OpenRegister\Db\FederatedShare
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RemoteShareNotificationTest extends TestCase {
 
 	/**

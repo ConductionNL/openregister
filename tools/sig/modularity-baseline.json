@@ -110,7 +110,6 @@
   "lib/Db/AuditTrail/NamedActor.php",
   "lib/Db/AuditTrail/ObjectAuditEvent.php",
   "lib/Db/AuditTrail/ObjectAuditEventOptions.php",
-  "lib/Db/AuditTrail/PartyQueryRefusal.php",
   "lib/Db/AuditTrail/PurposeRefusal.php",
   "lib/Db/AuditTrail/RegisterAuditEvent.php",
   "lib/Db/AuditTrail/RevertOptions.php",
@@ -452,6 +451,7 @@
   "lib/Kernel/Contracts/Core/Audit/AuditReaderInterface.php",
   "lib/Kernel/Contracts/Core/Audit/EventRecorderInterface.php",
   "lib/Kernel/Contracts/Core/Audit/ObjectActionsInterface.php",
+  "lib/Kernel/Contracts/Core/Audit/PartyQueryRefusal.php",
   "lib/Kernel/Contracts/Core/Audit/TrailQueryInterface.php",
   "lib/Kernel/Contracts/Core/AuditActor.php",
   "lib/Kernel/Contracts/Core/AuditChange.php",
@@ -1289,6 +1289,7 @@
   "lib/Support/FilterParams.php",
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
+  "lib/Support/NumericValue.php",
   "lib/Support/OrderParameter.php",
   "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
@@ -1297,12 +1298,12 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "exposed_loc": {
-  "Compliance": 650,
+  "Compliance": 638,
   "Configuration": 121,
-  "Core": 18081,
+  "Core": 18099,
   "Files": 266,
-  "Integrations": 1957,
-  "Kernel": 13982,
+  "Integrations": 1959,
+  "Kernel": 14026,
   "Notifications": 880,
   "Platform": 0,
   "Processes": 678,
@@ -2090,6 +2091,7 @@
   "lib/Support/FleetApp/FleetAppProbe.php",
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
+  "lib/Support/NumericValue.php",
   "lib/Support/OrderParameter.php",
   "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
@@ -2098,7 +2100,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16722,
- "total_loc": 575904,
+ "kernel_loc": 16770,
+ "total_loc": 576117,
  "violation_degree": 0.0019
 }

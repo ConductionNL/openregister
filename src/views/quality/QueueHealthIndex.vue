@@ -139,24 +139,14 @@ export default {
 		 */
 		failureColumns() {
 			return [
-				{
-					key: 'webhook',
-					label: t('openregister', 'Webhook'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'eventClass',
-					label: t('openregister', 'Event'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{ key: 'statusCode', label: t('openregister', 'Status code') },
-				{
-					key: 'errorMessage',
-					label: t('openregister', 'Error'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{ key: 'created', label: t('openregister', 'Created') },
-			]
+				['webhook', t('openregister', 'Webhook'), 'cn-cell--wrap'],
+				['eventClass', t('openregister', 'Event'), 'cn-cell--wrap'],
+				['statusCode', t('openregister', 'Status code')],
+				['errorMessage', t('openregister', 'Error'), 'cn-cell--wrap'],
+				['created', t('openregister', 'Created')],
+			].map(([key, label, cellClass]) =>
+				cellClass ? { key, label, cellClass } : { key, label },
+			)
 		},
 
 		/**

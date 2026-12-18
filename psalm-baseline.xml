@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="5.26.1@d747f6500b38ac4f7dfc5edbcae6e4b637d7add0">
+<files psalm-version="7.16.0@708bf98874d359acbdcedb84f8624e9ec215867d">
   <file src="lib/Calendar/RegisterCalendarProvider.php">
     <LessSpecificImplementedReturnType>
       <code><![CDATA[array]]></code>
@@ -46,29 +46,13 @@
       <code><![CDATA[Uuid::v4()]]></code>
     </ImplicitToStringCast>
   </file>
+  <file src="lib/Service/AuthorizationService.php">
+    <InvalidThrow/>
+  </file>
   <file src="lib/Mcp/Service/Chat/ResponseGenerationHandler.php">
     <UnusedMethodCall>
       <code><![CDATA[setAccessible]]></code>
     </UnusedMethodCall>
-  </file>
-  <file src="lib/Service/ContactService.php">
-    <UndefinedClass>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[$this->cardDavBackend]]></code>
-      <code><![CDATA[CardDavBackend]]></code>
-      <code><![CDATA[CardDavBackend]]></code>
-    </UndefinedClass>
   </file>
   <file src="lib/Service/ExportService.php">
     <StringIncrement>

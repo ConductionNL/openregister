@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(VtodoCalendarLocator::class)]
 #[UsesClass(ObjectTaskAssignment::class)]
 #[UsesClass(TaskParty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TaskTargetResolverUnknownCallerTest extends TestCase {
 
 	private const SET = '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set';

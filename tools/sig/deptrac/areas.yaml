@@ -5824,8 +5824,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/AuditTrailStatistics[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/PartyQueryRefusal[.]php$'
-        - type: directory
           value: 'lib/Db/ContentReport/[^/]*$'
         - type: directory
           value: 'lib/Db/ErasurePreview/[^/]*$'

@@ -295,10 +295,11 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 			],
 		]);
 
-		// Public group with match condition - user qualifies (public)
-		// but actual data matching happens at query time
+		// A rule WITH match conditions and no object to test them on does not
+		// grant (#1954): a predicate that cannot be evaluated must not widen to
+		// the whole schema. The rows of a list are narrowed in SQL by the rule.
 		$hasPermission = $this->rbacHandler->hasPermission(new RbacPermissionAsk($schema, 'read'));
-		$this->assertTrue($hasPermission);
+		$this->assertFalse($hasPermission);
 	}
 
 	public function testHasPermissionConditionalRuleNoMatchBlock(): void {

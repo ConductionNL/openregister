@@ -89,6 +89,23 @@ function withoutPaging(query) {
 }
 
 /**
+ * The body that creates an export job.
+ *
+ * @spec exclude Request plumbing of the export job.
+ * @param {object} options The export, as startExportJob takes it
+ * @return {object} The request body
+ */
+function exportJobBody({ selection, register, schema, fileName }) {
+	return {
+		action: EXPORT_ACTION,
+		parameters: { fileName },
+		selection,
+		register: Number(register),
+		schema: Number(schema),
+	}
+}
+
+/**
  * Create the export job and start it: one preview, then the commit, so the
  * file fills in the background while the user keeps working.
  *
@@ -102,13 +119,7 @@ function withoutPaging(query) {
 export async function startExportJob({ selection, register, schema, fileName }) {
 	const created = await axios.post(
 		generateUrl('/apps/openregister/api/bulk-jobs'),
-		{
-			action: EXPORT_ACTION,
-			parameters: { fileName },
-			selection,
-			register: Number(register),
-			schema: Number(schema),
-		},
+		exportJobBody({ selection, register, schema, fileName }),
 	)
 	const job = created.data
 	const committed = await axios.post(

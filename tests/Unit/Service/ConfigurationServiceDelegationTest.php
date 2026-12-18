@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationFileImport::class)]
 class ConfigurationServiceDelegationTest extends TestCase {
 
 	/** @var IAppManager&MockObject */

@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for the authorization capability.
  */
 #[CoversClass(AuthorizationCapability::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AuthorizationCapabilityTest extends TestCase {
 
 	/**

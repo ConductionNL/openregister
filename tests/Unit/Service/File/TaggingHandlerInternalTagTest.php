@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
  * @uses \OCA\OpenRegister\Files\Service\File\TagColour
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaggingHandlerInternalTagTest extends TestCase {
 
 	/**

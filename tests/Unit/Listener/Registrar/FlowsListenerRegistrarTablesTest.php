@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
  * @uses   \OCA\OpenRegister\ContextChat\ContextChatRegistrar
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar::class)]
 class FlowsListenerRegistrarTablesTest extends TestCase
 {
     private const TABLE_DELETED = 'OCA\\Tables\\Event\\TableDeletedEvent';

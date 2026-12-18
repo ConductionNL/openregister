@@ -970,7 +970,7 @@ class ContactService implements ContactServiceInterface {
 			if ($card !== false) {
 				$vcard = Reader::read($card['carddata']);
 				// Remove old role properties.
-				unset($vcard->{'X-OPENREGISTER-ROLE'});
+				$vcard->remove('X-OPENREGISTER-ROLE');
 				$vcard->add('X-OPENREGISTER-ROLE', $role);
 				$this->cardDavBackend->updateCard($link->getAddressbookId(), $link->getContactUri(), $vcard->serialize());
 			}
@@ -1028,8 +1028,8 @@ class ContactService implements ContactServiceInterface {
 
 			if ($card !== false) {
 				$vcard = Reader::read($card['carddata']);
-				unset($vcard->{'X-OPENREGISTER-OBJECT'});
-				unset($vcard->{'X-OPENREGISTER-ROLE'});
+				$vcard->remove('X-OPENREGISTER-OBJECT');
+				$vcard->remove('X-OPENREGISTER-ROLE');
 				$this->cardDavBackend->updateCard($link->getAddressbookId(), $link->getContactUri(), $vcard->serialize());
 			}
 		} catch (\Throwable $e) {
@@ -1248,8 +1248,8 @@ class ContactService implements ContactServiceInterface {
 
 		$vcard = Reader::read($card['carddata']);
 		// Remove properties matching this object only.
-		unset($vcard->{'X-OPENREGISTER-OBJECT'});
-		unset($vcard->{'X-OPENREGISTER-ROLE'});
+		$vcard->remove('X-OPENREGISTER-OBJECT');
+		$vcard->remove('X-OPENREGISTER-ROLE');
 		$this->cardDavBackend->updateCard(
 			$link->getAddressbookId(),
 			$link->getContactUri(),
