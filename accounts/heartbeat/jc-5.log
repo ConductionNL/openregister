@@ -92,3 +92,5 @@
 2026-12-18T14:28:11Z jc-5 end conduction-boards-gap-1217 thematiq#3579 caption tokens, Shell 47->44 high
 2026-12-18T14:56:04Z jc-5 start
 2026-12-18T15:11:39Z jc-5 end cov-pw-filinq no browser-drivable scenario found (stack works; waiting file written)
+2026-12-18T15:55:35Z jc-5 start
+2026-12-18T15:56:15Z jc-5 idle: no free lane with work: red-pr-b has no held PR in its repos (only hermiq#2469 held), main-green-larpinq/portaliq/openregister run in the last 40 min by others with only external reds, band-10 build/or/ovf/integriq lanes last reported nothing buildable or waiting on others, coverage lanes closed or no UI driver
