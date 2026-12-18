@@ -1,1 +1,1 @@
-2026-12-18T10:58:59Z rc-2 checked OPENREGISTER-FIXES batch 2: #4926 already fixed on main (loadSchemaInScope, selection() answers 404), issue still open (Wilco's, not ours to close). No PR; other batches not started
+2026-12-18T11:35:43Z rc-2 ovf-n1 no code: pipelinq quote lock already on main (tests/vitest/quoteLinesLockedWhenSent, e2e quote-locked-when-sent); empty-quote send and line-id title not verified live; OPENREGISTER-FIXES unchanged since last check

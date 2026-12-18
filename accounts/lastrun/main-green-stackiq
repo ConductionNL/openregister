@@ -1,1 +1,1 @@
-2026-12-18T11:23:57Z jc-7 floor branch feature/fix-main-green-stackiq-floor: php 3+ 7847->7185 (need ~6834), 7+ band is DI constructors; see worklist
+2026-12-18T11:36:12Z rc-7 stackiq#2830 head 2db7a9f5: unit_interfacing 4.21 -> 4.52 of 4.67 (7+ share fixed, 3+ share ~380 lines left); unit 5499 OK
