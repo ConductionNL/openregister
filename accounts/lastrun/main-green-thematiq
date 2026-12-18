@@ -1,1 +1,1 @@
-2026-12-18T13:41:47Z rc-7 thematiq#3580 floor step 1 (complexity 5.02->5.07); continue on PHP units >15 NLOC and McCabe>5
+2026-12-18T14:34:12Z jc-7 thematiq#3582 floor step 2 (17 PHP units split; complexity 5.06->5.15, size 4.96->5.00); continue on ~100 PHP units McCabe>5 (Controllers, AppMenu*) and dup windows

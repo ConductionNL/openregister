@@ -1,1 +1,1 @@
-2026-12-18T13:41:48Z jc-3 re-read: main d7ffc95 phpmd (both rulesets, baseline) rc 0 locally, last red run 50199434531 (89bf7089) was one NPath finding already gone; remaining red only floor/gate-122 (.github#1116); nothing changeable
+2026-12-18T14:36:02Z jc-7 main d7ffc95 floor PASS with .github#1116 locally; only red is the component counting #1116 fixes; nothing changeable
