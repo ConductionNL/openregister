@@ -3,3 +3,4 @@
 2026-12-18T12:49:40Z rc-1 start-lane cov-pw-integriq-3
 2026-12-18T12:49:54Z rc-1 end cov-pw-integriq-3 released unworked (spec drift)
 2026-12-18T15:27:40Z rc-1 start
+2026-12-18T15:28:20Z rc-1 end conduction-boards-gap-1217 waiting on image rebuild (#350), no code
