@@ -2250,9 +2250,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private function registerName(ScheduledReport $report): string {
 		try {
 			$register = $this->registerMapper->find($report->getRegisterId(), _rbac: false, _multitenancy: false);
-			return ($register->getTitle() ?? ('register ' . $report->getRegisterId()));
+			return ($register->getTitle() ?? ('register ' . (string) $report->getRegisterId()));
 		} catch (\Throwable $e) {
-			return ('register ' . $report->getRegisterId());
+			return ('register ' . (string) $report->getRegisterId());
 		}
 	}//end registerName()
 
@@ -2270,9 +2270,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 
 		try {
 			$schema = $this->schemaMapper->find($report->getSchemaId(), _rbac: false, _multitenancy: false);
-			return ($schema->getTitle() ?? ('schema ' . $report->getSchemaId()));
+			return ($schema->getTitle() ?? ('schema ' . (string) $report->getSchemaId()));
 		} catch (\Throwable $e) {
-			return ('schema ' . $report->getSchemaId());
+			return ('schema ' . (string) $report->getSchemaId());
 		}
 	}//end schemaName()
 

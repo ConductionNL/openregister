@@ -924,7 +924,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 
 		$unitIndex = 0;
 		for (; $bytes > 1024 && $unitIndex < $unitCount - 1; $unitIndex++) {
-			$bytes /= 1024;
+			$bytes /= 1024.0;
 		}
 
 		// Ensure $unitIndex is within bounds (0-4) for the $units array.

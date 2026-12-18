@@ -577,7 +577,7 @@ class VectorSearchHandler {
 			'entity_type' => $row['entity_type'],
 			'entity_id' => $row['entity_id'],
 			// Cosine distance = 1 - cosine similarity.
-			'similarity' => 1 - (float)$row['distance'],
+			'similarity' => 1.0 - (float)$row['distance'],
 			'chunk_index' => $row['chunk_index'],
 			'total_chunks' => $row['total_chunks'],
 			'chunk_text' => $row['chunk_text'],

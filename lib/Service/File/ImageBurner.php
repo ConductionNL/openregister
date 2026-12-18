@@ -202,10 +202,10 @@ class ImageBurner implements ImageBurnerInterface {
 	 * @return array{0: int, 1: int, 2: int, 3: int} The rectangle.
 	 */
 	private function pixels(array $box, int $width, int $height, string $format): array {
-		$left = (int)floor($box['x'] * $width);
-		$top = (int)floor($box['y'] * $height);
-		$right = (int)ceil(($box['x'] + $box['w']) * $width);
-		$bottom = (int)ceil(($box['y'] + $box['h']) * $height);
+		$left = (int)floor($box['x'] * (float) $width);
+		$top = (int)floor($box['y'] * (float) $height);
+		$right = (int)ceil(($box['x'] + $box['w']) * (float) $width);
+		$bottom = (int)ceil(($box['y'] + $box['h']) * (float) $height);
 		if ($format === 'jpeg') {
 			$left = (intdiv($left, self::JPEG_GRID) * self::JPEG_GRID);
 			$top = (intdiv($top, self::JPEG_GRID) * self::JPEG_GRID);

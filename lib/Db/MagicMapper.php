@@ -3385,7 +3385,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			// Set relevance score from UNION search score (converted to percentage 0-100).
 			// The _search_score from UNION is already a similarity score (0-1), convert to percentage.
 			if ($entity !== null && $searchScore !== null) {
-				$relevancePercent = round((float)$searchScore * 100);
+				$relevancePercent = round((float)$searchScore * 100.0);
 				$entity->setRelevance($relevancePercent);
 			}
 

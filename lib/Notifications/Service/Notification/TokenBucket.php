@@ -93,7 +93,7 @@ final class TokenBucket {
 	 */
 	private function refilled(float $tokens, int $lastRefill): float {
 		if ($this->refillSeconds > 0 && $this->now > $lastRefill) {
-			$earned = ((float) ($this->now - $lastRefill) / $this->refillSeconds);
+			$earned = ((float) ($this->now - $lastRefill) / (float) $this->refillSeconds);
 			return min((float)$this->size, ($tokens + $earned));
 		}
 

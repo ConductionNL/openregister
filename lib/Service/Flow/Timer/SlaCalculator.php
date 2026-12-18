@@ -393,7 +393,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 			return $frame->due(from: $addition->start, hours: $addition->value);
 		}
 
-		return $this->shift(moment: $addition->start, modifier: sprintf('%+d seconds', (int)round($addition->value * 3600)));
+		return $this->shift(moment: $addition->start, modifier: sprintf('%+d seconds', (int)round($addition->value * 3600.0)));
 	}//end addHours()
 
 	/**
@@ -409,7 +409,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 */
 	private function addCalendarDays(DateTimeImmutable $start, float $value): DateTimeImmutable {
 		$whole = (int)floor(abs($value));
-		$fraction = (abs($value) - $whole);
+		$fraction = (abs($value) - (float) $whole);
 		$sign = 1;
 		if ($value < 0) {
 			$sign = -1;
@@ -417,7 +417,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 
 		$landed = $this->shift(moment: $start, modifier: sprintf('%+d days', $sign * $whole));
 
-		return $this->shift(moment: $landed, modifier: sprintf('%+d seconds', $sign * (int)round($fraction * self::DAY)));
+		return $this->shift(moment: $landed, modifier: sprintf('%+d seconds', $sign * (int)round($fraction * (float) self::DAY)));
 	}//end addCalendarDays()
 
 	/**
@@ -457,7 +457,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 			$available = (abs($next->getTimestamp() - $cursor->getTimestamp()) / self::DAY);
 			if ($addition->examine(day: self::earlier(cursor: $cursor, next: $next), collector: $collector) === true) {
 				if ($remaining <= ($available + self::EPSILON)) {
-					return $this->shift(moment: $cursor, modifier: sprintf('%+d seconds', $addition->sign() * (int)round($remaining * self::DAY)));
+					return $this->shift(moment: $cursor, modifier: sprintf('%+d seconds', $addition->sign() * (int)round($remaining * (float) self::DAY)));
 				}
 
 				$remaining -= $available;
@@ -529,7 +529,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 */
 	private static function calendarDaysBetween(DateTimeInterface $from, DateTimeInterface $to): float {
 		$diff = $from->diff($to);
-		$days = ((int)$diff->days + (($diff->h * 3600 + $diff->i * 60 + $diff->s) / self::DAY));
+		$days = ((int)$diff->days + (($diff->h * 3600 + $diff->i * 60 + $diff->s) / (float) self::DAY));
 		if ($diff->invert === 1) {
 			return -$days;
 		}

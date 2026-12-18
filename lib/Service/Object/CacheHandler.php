@@ -1111,7 +1111,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @return void
 	 */
 	private function evictOldestObjects(): void {
-		$entriesToRemove = max(1, (int)($this->maxCacheSize * 0.2));
+		$entriesToRemove = max(1, (int)((float) $this->maxCacheSize * 0.2));
 		$oldestKeys      = array_slice(array_keys($this->objectCache), 0, $entriesToRemove);
 		foreach ($oldestKeys as $oldestKey) {
 			unset($this->objectCache[$oldestKey]);
