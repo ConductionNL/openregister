@@ -98,3 +98,4 @@
 2026-12-18T12:31:41Z jc-2 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-18T12:31:51Z jc-2 end cov-newman-2 not started (waiting file written); red-pr a/b/c had no holds; other 50-band lanes stack-heavy, left free
 2026-12-18T14:31:09Z jc-2 start
+2026-12-18T14:31:36Z jc-2 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for its repos)
