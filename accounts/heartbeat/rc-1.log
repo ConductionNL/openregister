@@ -8,3 +8,4 @@
 2026-12-18T15:29:19Z rc-1 end launchpad-hexwave-setting-1218 done (merged, release is coordinator's)
 2026-12-18T15:51:56Z rc-1 end cov-pw-openregister-2 PR 16435 open on feature/test-coverage, 4 scenarios, merge blocked
 2026-12-18T16:27:44Z rc-1 start
+2026-12-18T16:30:04Z rc-1 end main-green-decidiq #3069 gate-46 fixed, gate-7 waits .github#1118

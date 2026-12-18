@@ -1,1 +1,1 @@
-2026-12-18T14:26:57Z jc-8 decidiq main red only psalm UnusedMethod writeFor (#3088 extract); baselined beside apply on #3069 (merged main in), psalm+phpmd clean locally
+2026-12-18T16:30:04Z rc-1 #3069 gate-46 stub spec tags fixed and pushed; only gate-7 (.github#1118) left
