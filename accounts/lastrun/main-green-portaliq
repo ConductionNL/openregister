@@ -1,1 +1,1 @@
-2026-12-18T01:35:11Z jc-8 #4677: option (c) recorded with measurement (fold would revert the phpmd fix); waits on coordinator hand-merge
+2026-12-18T03:56:37Z rc-5 checked portaliq#4677 (mergeable, only gate-122 on 2 DI constructors per jc-8 option c); no new work, waits on coordinator hand-merge
