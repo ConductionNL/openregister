@@ -1,1 +1,1 @@
-2026-12-18T19:39:24Z rc-1 red-pr-a fixed 1 (openregister#16419: AuditTrail @method getId() tag int -> int|null to match the audit record contract, 92660f48; only PHPUnit mysql shard 4 was red, other shards/NC versions were cancelled by fail-fast; not run locally, no vendor tree), closed 0, withdrawn 0
+2026-12-18T20:59:52Z rc-2 red-pr-a fixed 1 (openregister#16437 phpcs: 15 LinkMapper inline @use docblocks + arrayToCsv inline if, pushed a16c1faf; psalm/phpstan/composer/ratchet reds left to check)
