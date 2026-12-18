@@ -1,1 +1,1 @@
-2026-12-17T16:22:11Z jc-5 stackiq#2817: phpmd 36->31 (5 coupling findings via ObjectSaver/EolVersionWriter/ModuleLookup), 5475 unit tests OK
+2026-12-18T02:36:32Z rc-1 stackiq#2817: phpmd 31->30 (ConnectionReportService public-method count, describePull wrapper removed); 29 phpmd findings left, ContactPersonHandler ctor 12 params needs container-resolved _appManager/_config, PortfolioReportDerivation 12 public methods
