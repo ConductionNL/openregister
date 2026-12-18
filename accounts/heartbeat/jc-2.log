@@ -102,3 +102,4 @@
 2026-12-18T14:37:25Z jc-2 end main-green-portaliq portaliq#4692 floor passes, READY queued
 2026-12-18T15:31:13Z jc-2 start
 2026-12-18T15:31:51Z jc-2 end main-green-dossiq waits on .github#1118
+2026-12-18T15:32:47Z jc-2 end main-green-integriq awaiting merge of #4888

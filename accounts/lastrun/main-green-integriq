@@ -1,1 +1,1 @@
-2026-12-18T15:18:52Z rc-8 integriq#4888 (floor + gate-122) all 43 checks green, non-draft, waits on the pool merge; main 8f85bc80 red only on gate-122 push-delta measurement; nothing to change
+2026-12-18T15:32:47Z jc-2 integriq#4888 still all green, non-draft, awaiting pool merge; nothing to change
