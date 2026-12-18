@@ -1,2 +1,1 @@
-2026-12-18T04:57:25Z rc-5 workspace-demo#345 draft: conduction-Shell spec -> /apps/dossiq/cases; demo images not pullable (ghcr denied), rest blocked
-2026-12-18T04:57:28Z jc-5 BLOCKED: conduction-db image denied
+2026-12-18T05:51:02Z rc-4 BLOCKED ghcr denied, waiting file written

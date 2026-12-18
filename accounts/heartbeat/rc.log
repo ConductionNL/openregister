@@ -223,3 +223,16 @@
 2026-12-18T05:20:19Z rc-6 end main-green-hermiq hermiq#2466 phpmd 27->18 (params 11->9, nine CC-10 methods)
 2026-12-18T05:27:29Z rc-1 start
 2026-12-18T05:28:48Z rc-1 end main-green-learniq learniq#3480 phpstan fix pushed (1fe8b2e), awaiting CI
+2026-12-18T05:34:15Z rc-2 start
+2026-12-18T05:40:15Z rc-2 end main-green-hermiq hermiq#2466 five classes below complexity ceiling
+2026-12-18T05:37:48Z rc-8 end main-green-decidiq decidiq#3072 phpmd 54->37, psalm/l10n red fixed
+2026-12-18T05:38:11Z rc-8 end env-green-launchpad-frontend focus green, waits on Hydra Gates lanes
+2026-12-18T05:40:46Z rc-3 start
+2026-12-18T05:41:38Z rc-3 end main-green-integriq no new work: remaining red is gate-122 (excluded) and floor, covered by open PRs integriq#4888/#4889
+2026-12-18T05:44:25Z rc-8 end main-green-filinq filinq#2924 CBO 7->6 (Template fixed, PolicyCrud/SignedArtifact lowered)
+2026-12-18T05:44:53Z rc-8 end main-green-stackiq no change, #2820 merged; next PortfolioReportService split
+2026-12-18T05:49:33Z rc-4 start
+2026-12-18T05:51:02Z rc-4 end conduction-boards-gap-1217 BLOCKED: ghcr image pull denied again; waiting file written
+2026-12-18T05:51:06Z rc-8 end main-green-filinq no further change (source-grep test blocks the AnonymizationPersistence shortcut)
+2026-12-18T05:54:35Z rc-4 end main-green-hermiq hermiq#2466 phpmd 45 to 42
+2026-12-18T05:55:15Z rc-5 start
