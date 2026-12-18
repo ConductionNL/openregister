@@ -63,9 +63,11 @@ class ContactMatchingServiceTest extends TestCase {
 		// findAll to return a real schema whose linkedTypes holds
 		// 'contacts' so the searchAndFilter path runs.
 		$contactLinkedSchema = new Schema();
+		$contactLinkedSchema->setId(2);
 		$contactLinkedSchema->setConfiguration(['linkedTypes' => ['contacts']]);
 		$this->schemaMapper->method('findAll')
 			->willReturn([$contactLinkedSchema]);
+		$this->registerMapper->method('getAllRegisterIdsWithSchema')->willReturn([1]);
 
 		$this->service = new ContactMatchingService(
 			$this->objectService,
