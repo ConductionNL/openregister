@@ -484,3 +484,4 @@
 2026-12-18T13:50:01Z rc-4 start
 2026-12-18T13:55:58Z rc-5 start
 2026-12-18T14:01:27Z rc-5 end red-pr-c fixed 1, closed 0, withdrawn 0 (shillinq#4030)
+2026-12-18T14:12:36Z rc-5 end cov-pw-larpinq larpinq#1375 merged (4 dashboard scenarios, 159->155 uncovered)
