@@ -107,7 +107,7 @@ class FlowCodeTestController extends Controller {
 			return $refusal;
 		}
 
-		// inputRefusal() has already answered a null list.
+		// The inputRefusal() check has already answered a null list.
 		return $this->run(config: $config, items: ($items ?? []));
 	}//end test()
 

@@ -457,8 +457,9 @@ class WebhookService {
 	/**
 	 * Log that an event goes out to its webhooks.
 	 *
-	 * @param string                           $eventName The event class name.
-	 * @param array{count: int, queued: int}   $counts    The number of webhooks subscribed to it, and of delivery jobs queued (skipped and refused ones excluded).
+	 * @param string                         $eventName The event class name.
+	 * @param array{count: int, queued: int} $counts    The number of webhooks subscribed to it, and of
+	 *                                                  delivery jobs queued (skipped and refused ones excluded).
 	 *
 	 * @return void
 	 */
