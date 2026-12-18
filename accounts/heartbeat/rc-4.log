@@ -9,3 +9,4 @@
 2026-12-18T11:52:27Z rc-4 end cov-pw-thematiq merge of #3557 refused by auto mode; queue note written
 2026-12-18T12:49:42Z rc-4 start
 2026-12-18T12:53:34Z rc-4 end main-green-openregister openregister#16434 opened (non-draft), JPEG redaction tests left
+2026-12-18T12:53:57Z rc-4 idle: every other lane has a fresh waiting file, a lease, or is blocked (officeeu needs the private snapshot); main-green-portaliq was worked by rc-6 at 12:42Z (#4687 open, 114 JS units left), left for the next run
