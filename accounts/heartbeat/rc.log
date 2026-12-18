@@ -156,3 +156,7 @@
 2026-12-18T02:40:55Z rc-3 start
 2026-12-18T02:49:21Z rc-4 start
 2026-12-18T03:09:10Z rc-8 end thematiq-css-consolidation core-apps conduction-new on #3566 identical to main
+2026-12-18T03:03:20Z rc-3 end main-green-shillinq shillinq#4026 verified green locally (gates, phpmd, phpcs); psalm/OR mismatch left; lost lease race on build-officeeu-set
+2026-12-18T02:54:34Z rc-5 start
+2026-12-18T03:01:36Z rc-6 start
+2026-12-18T03:08:48Z rc-7 start
