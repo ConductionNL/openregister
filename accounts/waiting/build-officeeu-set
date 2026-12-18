@@ -1,1 +1,1 @@
-2026-12-18T06:43:53Z READY thematiq#3565 3b9dd94 after layoutBudget fix; waits on merge/measure
+2026-12-18T08:47:12Z MEASURE of thematiq main after #3565 merged (3faf615c): Header/SignIn/FilesList/FilesGrid compdiff, light+dark

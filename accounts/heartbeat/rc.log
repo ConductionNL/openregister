@@ -331,3 +331,4 @@
 2026-12-18T08:40:57Z rc-7 end tables-proto-w2 #3422 partial (tables#93)
 2026-12-18T08:42:41Z rc-3 end build-keepiq nothing new to build
 2026-12-18T08:42:30Z rc-7 end tables-proto-w10 #3468 partial (tables#94)
+2026-12-18T08:47:12Z rc-8 end build-officeeu-set external pin verified on main; waits on measure of #3565

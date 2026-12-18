@@ -1,1 +1,1 @@
-2026-12-18T06:43:53Z rc-2 thematiq#3565 +3b9dd94 layoutBudget fix, READY
+2026-12-18T08:47:12Z rc-8 #3565 merged; external pin (EU Email) renders on main (local vitest with a pinned external app passes: named pin, href, _blank), so the Shell.buildmap beta.1 gap is version, not code; waits on measure
