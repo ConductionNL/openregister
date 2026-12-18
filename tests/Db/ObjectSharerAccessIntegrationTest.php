@@ -267,9 +267,9 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 		$view = $views[0];
 		$this->assertTrue((new ShareGrantAttributes())->isSharerAccess(share: $view), 'the view is marked as a sharer view');
 		$this->assertSame(
-			(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE | Constants::PERMISSION_DELETE),
+			(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE | Constants::PERMISSION_DELETE | Constants::PERMISSION_SHARE),
 			$view->getPermissions(),
-			'the owner may read and change the files, and may re-share only through OpenRegister'
+			'the owner may read and change the files; the view carries the share bit core needs to let them share through OpenRegister (SharerFolderAccess::viewRights)'
 		);
 
 		$this->assertNotContains(
