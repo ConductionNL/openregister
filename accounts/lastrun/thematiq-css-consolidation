@@ -1,1 +1,1 @@
-2026-12-18T20:44:40Z rc-3 thematiq#3572 a646ed00 (draft) caption capitals/ellipsis duplicates removed from baarn+frankendesk (shared light layout already sets them); main merged in; full vitest 3940/3940, stylelint+prettier clean; token-set-gate, core-apps, axe not run (no stack); next: launchpad column and items 3,4,6-8
+2026-12-18T20:54:05Z rc-4 thematiq#3572 e80f4642 (draft) bell icon colour via one shared token rule (frankendesk); full vitest 3940/3940, lint clean; token-set-gate/core-apps/axe not run; next: officeeu Files sheet (item 3), unified-search/header-height
