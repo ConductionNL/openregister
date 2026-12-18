@@ -1160,3 +1160,4 @@
 2026-12-18T10:06:22Z jc-7 start
 2026-12-18T10:13:35Z jc-8 start
 2026-12-18T10:21:59Z jc-8 end main-green-openregister #16431 +4 fixes (phpunit OOM, e2e circles, newman env/throttle/users)
+2026-12-18T10:22:12Z jc-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds in its repos)
