@@ -119,3 +119,4 @@
 2026-12-18T00:55:32Z rc-8 end main-green-filinq phpmd 41->40 on filinq#2924
 2026-12-18T00:58:07Z rc-5 end idle: priority-3..10 lanes rechecked (integriq-n1 unchanged, build-portaliq/keepiq nothing buildable since last run); coverage lanes not started this run
 2026-12-18T01:01:37Z rc-6 start
+2026-12-18T01:13:13Z rc-6 end main-green-filinq filinq#2924 StaticAccess fixed, 40 phpmd findings left
