@@ -273,8 +273,8 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	/**
 	 * Whether a match call answers empty without searching.
 	 *
-	 * An empty value never matches. Fast path: skip if no schema declares
-	 * linkedTypes:["contact"]. Without this, the ContactsMenuProvider's call to
+	 * An empty value never matches. Fast path: skip if no register holds a schema that declares
+	 * linkedTypes:["contacts"]. Without this, the ContactsMenuProvider's call to
 	 * matchByEmail on every contacts-menu render does a full-text search across
 	 * every schema in every register, which wedges Apache workers when there are
 	 * many schemas and no contact-linked ones.
@@ -284,7 +284,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 * @return bool True when the match is empty without a search.
 	 */
 	private function skipsMatching(?string $value): bool {
-		return empty($value) === true || $this->hasContactLinkedSchemas() === false;
+		return empty($value) === true || $this->mappers->contactPairs() === [];
 	}//end skipsMatching()
 
 	/**
@@ -505,44 +505,8 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 		return false;
 	}//end isEmailProperty()
 
-	/**
-	 * Per-request cache for the contact-linked-schemas check.
-	 *
-	 * @var boolean|null
-	 */
-	private ?bool $hasContactLinkedSchemasCache = null;
 
-	/**
-	 * Returns true when at least one schema declares `linkedTypes: ["contacts"]` in its configuration.
-	 *
-	 * `contacts` is the id a schema can store (the ContactsProvider id and the
-	 * linked-entity-types vocabulary); the singular never survives a save.
-	 *
-	 * Used as a fast-path skip in matchByEmail/Name/Organization so the
-	 * ContactsMenuProvider doesn't run an expensive cross-schema search
-	 * on deployments that don't opt any schema into contact-linking.
-	 *
-	 * @return bool True if any schema opts into contact linking.
-	 */
-	private function hasContactLinkedSchemas(): bool {
-		if ($this->hasContactLinkedSchemasCache !== null) {
-			return $this->hasContactLinkedSchemasCache;
-		}
 
-		try {
-			$schemas = $this->mappers->schemaMapper->findAll(_multitenancy: false);
-			foreach ($schemas as $schema) {
-				$linkedTypes = $schema->getLinkedTypes();
-				if (in_array('contacts', $linkedTypes, true) === true) {
-					return $this->hasContactLinkedSchemasCache = true;
-				}
-			}
-		} catch (\Throwable $e) {
-			// Fail closed — if we can't tell, skip the search.
-		}
-
-		return $this->hasContactLinkedSchemasCache = false;
-	}//end hasContactLinkedSchemas()
 
 	/**
 	 * Merge matches into a uuid-keyed set, keeping the higher confidence per uuid.
@@ -615,7 +579,10 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	}//end cacheMatches()
 
 	/**
-	 * Full-text search results for a term; empty when the search fails, the failure logged.
+	 * Full-text search results for a term across every contact-linked register/schema pair.
+	 *
+	 * Objects live in one table per register and schema, so a search without both finds nothing:
+	 * each pair is searched on its own. A failing pair is logged and skipped.
 	 *
 	 * @param string $searchTerm     The term to search for.
 	 * @param string $failureMessage The log message on failure, with an {error} placeholder.
@@ -623,23 +590,27 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	 * @return array The search results.
 	 */
 	private function searchResults(string $searchTerm, string $failureMessage): array {
-		try {
-			$searchResults = $this->objectService->searchObjects(
-				query: ['_search' => $searchTerm],
-				_rbac: true,
-				_multitenancy: true
-			);
-		} catch (\Exception $e) {
-			$this->logger->warning($failureMessage, ['error' => $e->getMessage()]);
-			return [];
+		$results = [];
+		foreach ($this->mappers->contactPairs() as $pair) {
+			try {
+				$found = $this->objectService->searchObjects(
+					query: ['_search' => $searchTerm, '@self' => $pair],
+					_rbac: true,
+					_multitenancy: true
+				);
+			} catch (\Exception $e) {
+				$this->logger->warning($failureMessage, ['error' => $e->getMessage()]);
+				continue;
+			}
+
+			if (is_array($found) === true) {
+				$results = array_merge($results, array_values($found));
+			}
 		}
 
-		if (is_array($searchResults) === false) {
-			return [];
-		}
-
-		return $searchResults;
+		return $results;
 	}//end searchResults()
+
 
 	/**
 	 * Search objects and keep those in an accepted schema with a matching property.
