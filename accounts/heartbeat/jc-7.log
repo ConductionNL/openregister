@@ -45,3 +45,4 @@
 2026-12-18T16:05:56Z jc-7 start
 2026-12-18T16:12:07Z jc-7 end merge-b portaliq#4695 conflict resolved VERIFIED; launchpad dependabot locks out of sync
 2026-12-18T16:27:05Z jc-7 end env-portal-client-accounts-ui e2e: create/mail/set-password/sign-in work after pipelinq 6eedd39; client's tickets not shown yet
+2026-12-18T16:38:25Z jc-7 end env-portal-client-accounts-ui FINISHED e2e green, READY pipelinq#5354
