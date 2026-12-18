@@ -1658,10 +1658,6 @@ class CredentialController extends Controller {
 			return ($refusal ?? new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN));
 		}
 
-		if ($object === null) {
-			return new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
 		return $object;
 	}//end ensureManageable()
 

@@ -64,27 +64,37 @@ final class ContactMatchingMappers {
 	 * @spec openspec/specs/integration-contacts/spec.md
 	 */
 	public function contactPairs(): array {
-		if ($this->contactPairs !== null) {
-			return $this->contactPairs;
-		}
-
-		$pairs = [];
-		try {
-			foreach ($this->schemaMapper->findAll(_multitenancy: false) as $schema) {
-				$schemaId = $schema->getId();
-				if ($schemaId === null || in_array('contacts', $schema->getLinkedTypes(), true) === false) {
-					continue;
-				}
-
-				foreach ($this->registerMapper->getAllRegisterIdsWithSchema(schemaId: (int) $schemaId) as $registerId) {
-					$pairs[] = ['register' => (int) $registerId, 'schema' => (int) $schemaId];
-				}
+		if ($this->contactPairs === null) {
+			try {
+				$this->contactPairs = $this->readContactPairs();
+			} catch (\Throwable $e) {
+				$this->contactPairs = [];
 			}
-		} catch (\Throwable $e) {
-			$pairs = [];
 		}
 
-		$this->contactPairs = $pairs;
-		return $pairs;
+		return $this->contactPairs;
 	}//end contactPairs()
+
+	/**
+	 * Read the contact pairs from the schema and register mappers.
+	 *
+	 * @return list<array{register: int, schema: int}> The pairs.
+	 *
+	 * @spec openspec/specs/integration-contacts/spec.md
+	 */
+	private function readContactPairs(): array {
+		$pairs = [];
+		foreach ($this->schemaMapper->findAll(_multitenancy: false) as $schema) {
+			$schemaId = $schema->getId();
+			if ($schemaId === null || in_array('contacts', $schema->getLinkedTypes(), true) === false) {
+				continue;
+			}
+
+			foreach ($this->registerMapper->getAllRegisterIdsWithSchema(schemaId: (int) $schemaId) as $registerId) {
+				$pairs[] = ['register' => (int) $registerId, 'schema' => (int) $schemaId];
+			}
+		}
+
+		return $pairs;
+	}//end readContactPairs()
 }//end class

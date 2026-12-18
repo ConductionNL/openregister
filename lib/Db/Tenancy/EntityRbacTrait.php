@@ -151,32 +151,40 @@ trait EntityRbacTrait {
 	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
 	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, string $action, string $entityType, bool $ruleExists): void {
-		$cause = 'no-rule';
-		if ($ruleExists === true) {
-			$cause = 'rule-refused';
-		}
-
+		$cause  = ($ruleExists === true) ? 'rule-refused' : 'no-rule';
 		$logger = $this->tenancyLogger();
-		if ($logger === null
-			|| $evaluator->firstRefusal(plane: 'entity', entityType: $entityType, action: $action, cause: $cause) === false
+		if ($logger !== null
+			&& $evaluator->firstRefusal(plane: 'entity', entityType: $entityType, action: $action, cause: $cause) === true
 		) {
-			return;
+			$logger->info(
+				message: '[EntityRbac] Anonymous caller refused: to admit it, add the `public` group to the'
+					. ' organisation\'s authorization for this entity type and action',
+				context: $this->refusalContext(entityType: $entityType, action: $action, cause: $cause, ruleExists: $ruleExists)
+			);
 		}
-
-		$logger->info(
-			message: '[EntityRbac] Anonymous caller refused: to admit it, add the `public` group to the'
-				. ' organisation\'s authorization for this entity type and action',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'plane' => 'entity',
-				'entityType' => $entityType,
-				'action' => $action,
-				'cause' => $cause,
-				'authorizationDeclared' => $ruleExists,
-			]
-		);
 	}//end recordAnonymousRefusal()
+
+	/**
+	 * The log context of an anonymous refusal on the entity plane.
+	 *
+	 * @param string $entityType The entity type.
+	 * @param string $action     The action refused.
+	 * @param string $cause      The refusal cause.
+	 * @param bool   $ruleExists Whether the organisation declared any rule for it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function refusalContext(string $entityType, string $action, string $cause, bool $ruleExists): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'plane' => 'entity',
+			'entityType' => $entityType,
+			'action' => $action,
+			'cause' => $cause,
+			'authorizationDeclared' => $ruleExists,
+		];
+	}//end refusalContext()
 
 	/**
 	 * Whether the active organisation's authorization config lets the session user act.

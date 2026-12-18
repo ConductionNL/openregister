@@ -37,20 +37,28 @@ final class NumericValue {
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	public static function of(int|float|string $value): int|float {
-		if (is_int($value) === true || is_float($value) === true) {
+		if (is_string($value) === false) {
 			return $value;
 		}
 
-		$float = (float) $value;
-		if (preg_match('/^\s*[+-]?\d+\s*$/', $value) === 1
-			&& $float >= (float) PHP_INT_MIN
-			&& $float < (float) PHP_INT_MAX
-		) {
-			return (int) $value;
-		}
+		return (self::isInRangeInteger($value) === true) ? (int) $value : (float) $value;
+	}//end of()
 
-		return $float;
-	}
+	/**
+	 * Whether a numeric string is an integer that fits an int.
+	 *
+	 * @param string $value A numeric string.
+	 *
+	 * @return bool True for an in-range integer string.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private static function isInRangeInteger(string $value): bool {
+		$float = (float) $value;
+		return preg_match('/^\s*[+-]?\d+\s*$/', $value) === 1
+			&& $float >= (float) PHP_INT_MIN
+			&& $float < (float) PHP_INT_MAX;
+	}//end isInRangeInteger()
 
 	/**
 	 * The sum of two numbers: an int when both are ints, otherwise a float.
