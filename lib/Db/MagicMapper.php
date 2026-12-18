@@ -13267,7 +13267,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			}
 		}
 
-		return reset($registers);
+		$first = reset($registers);
+		if ($first === false) {
+			throw new \InvalidArgumentException('At least one register is required.');
+		}
+
+		return $first;
 	}//end registerHoldingSchema()
 
 	/**

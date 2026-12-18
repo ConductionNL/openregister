@@ -56,7 +56,7 @@ final class EncodedJsonResponse extends JSONResponse {
 	 */
 	public function encoded(): string {
 		if ($this->encoded === null) {
-			$this->encoded = json_encode($this->data, (JSON_HEX_TAG | JSON_THROW_ON_ERROR | $this->encodeFlags), 2048);
+			$this->encoded = (string) json_encode($this->data, (JSON_HEX_TAG | JSON_THROW_ON_ERROR | $this->encodeFlags), 2048);
 		}
 
 		return $this->encoded;
