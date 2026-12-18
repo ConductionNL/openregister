@@ -9,3 +9,7 @@
 2026-12-18T15:51:56Z rc-1 end cov-pw-openregister-2 PR 16435 open on feature/test-coverage, 4 scenarios, merge blocked
 2026-12-18T16:27:44Z rc-1 start
 2026-12-18T16:30:04Z rc-1 end main-green-decidiq #3069 gate-46 fixed, gate-7 waits .github#1118
+2026-12-18T16:30:32Z rc-1 end main-green-learniq nothing codeable, waits .github#1116
+2026-12-18T16:53:04Z rc-1 end main-green-stackiq stackiq#2835 opened (coverage floor fix)
+2026-12-18T16:54:24Z rc-1 end build-portaliq nothing buildable (render checks, design questions)
+2026-12-18T16:54:43Z rc-1 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for its repos)
