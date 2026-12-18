@@ -1,1 +1,1 @@
-2026-12-17T15:58:31Z ag-6 waiting on hermiq#2449 CI
+2026-12-18T02:35:18Z jc-1 pool: hermiq#2464 phpmd 36->32 (4 classes split into reader classes: GuardrailPolicy, SkillMaturity, ContextAssembler, ToolAccessRequest). Left 32: TooManyMethods (MigrateAgentData, BudgetService, EvalRunService, controllers, FacadeToolInvoker...), CBO x14, ExcessiveClassComplexity x6, storeMessage(15), createChatDriver(11). ToolAccessRequestServiceTest 1 error is the OR ToolGrantResolver stub, pre-existing
