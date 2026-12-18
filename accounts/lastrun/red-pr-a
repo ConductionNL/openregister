@@ -1,1 +1,1 @@
-2026-12-18T20:59:52Z rc-2 red-pr-a fixed 1 (openregister#16437 phpcs: 15 LinkMapper inline @use docblocks + arrayToCsv inline if, pushed a16c1faf; psalm/phpstan/composer/ratchet reds left to check)
+2026-12-18T21:44:26Z rc-3 red-pr-a fixed 0, closed 0, withdrawn 0; openregister#16419 red is a CI infra flake (git clone of nextcloud/server failed in PHPUnit shards), not the PR
