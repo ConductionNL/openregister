@@ -306,3 +306,4 @@
 2026-12-18T07:51:05Z rc-8 end env-green-thematiq-quality waits .github#1116
 2026-12-18T07:55:18Z rc-5 start
 2026-12-18T07:55:23Z rc-8 end thematiq-css-consolidation #3572 gate+vitest green, no code change
+2026-12-18T08:05:41Z rc-5 end main-green-openregister unit ratchet green locally on #16419
