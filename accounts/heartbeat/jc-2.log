@@ -73,3 +73,4 @@
 2026-12-18T02:16:47Z jc-2 note pipelinq#5336 PHPUnit pgsql leg red on unrelated tests (Blast/Setup/CallEvent; none touch QuoteFromLeadCreatingListener; they pass locally on the PR head and on main); gates left: 119, 23
 2026-12-18T02:30:54Z jc-2 start
 2026-12-18T02:39:38Z jc-2 end main-green-decidiq mapped 68 phpmd left, no code change
+2026-12-18T02:40:54Z jc-2 end red-pr-a fixed 1, closed 0, withdrawn 0
