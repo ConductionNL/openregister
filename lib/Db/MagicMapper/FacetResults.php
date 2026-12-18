@@ -146,6 +146,6 @@ final class FacetResults {
 	 * @return float The elapsed milliseconds.
 	 */
 	private static function elapsedMs(float $since): float {
-		return round((microtime(true) - $since) * 1000, 2);
+		return round((microtime(true) - $since) * 1000.0, 2);
 	}//end elapsedMs()
 }//end class

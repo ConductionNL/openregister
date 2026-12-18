@@ -376,10 +376,10 @@ class ChatService implements ChatServiceInterface {
 		[$contextTime, $historyTime, $llmTime] = $times;
 
 		return [
-			'context' => round($contextTime, 2) . 's',
-			'history' => round($historyTime, 3) . 's',
-			'llm' => round($llmTime, 2) . 's',
-			'total' => round($contextTime + $historyTime + $llmTime, 2) . 's',
+			'context' => (string) round($contextTime, 2) . 's',
+			'history' => (string) round($historyTime, 3) . 's',
+			'llm' => (string) round($llmTime, 2) . 's',
+			'total' => (string) round($contextTime + $historyTime + $llmTime, 2) . 's',
 		];
 	}//end timings()
 

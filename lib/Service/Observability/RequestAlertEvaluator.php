@@ -331,7 +331,8 @@ class RequestAlertEvaluator {
 					subject: self::SUBJECT_ERROR_RATE,
 					parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
 				),
-				logLine: '[Observability] error rate '.round($rate, 1).'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%'
+				logLine: '[Observability] error rate '.(string) round($rate, 1)
+					.'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%'
 			);
 		}
 

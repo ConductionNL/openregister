@@ -364,8 +364,8 @@ final class MassValidationRun {
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'memoryUsage' => round(memory_get_usage() / 1024 / 1024, 2) . 'MB',
-				'peakMemory' => round(memory_get_peak_usage() / 1024 / 1024, 2) . 'MB',
+				'memoryUsage' => (string) round(memory_get_usage() / 1024 / 1024, 2) . 'MB',
+				'peakMemory' => (string) round(memory_get_peak_usage() / 1024 / 1024, 2) . 'MB',
 			]
 		);
 		gc_collect_cycles();
@@ -444,7 +444,7 @@ final class MassValidationRun {
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'chunkIndex' => $result->index + 1,
-				'chunkTime' => round((microtime(true) - $result->startedAt) * 1000, 2) . 'ms',
+				'chunkTime' => (string) round((microtime(true) - $result->startedAt) * 1000.0, 2) . 'ms',
 				'objectsProcessed' => array_sum(array_column($result->batches, 'processed')),
 				'totalProcessed' => $this->results['stats']['processed_objects'],
 			]

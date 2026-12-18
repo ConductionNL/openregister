@@ -10088,7 +10088,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				'uuid' => $uuid,
 				'tableCount' => count($tables),
 				'resultCount' => count($results),
-				'executionTime' => round((microtime(true) - $startTime) * 1000, 2) . 'ms',
+				'executionTime' => (string) round((microtime(true) - $startTime) * 1000.0, 2) . 'ms',
 			]
 		);
 
@@ -14090,7 +14090,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			table: new RegisterSchema(register: $pair['register'], schema: $pair['schema']),
 			query: array_replace($request['search'], $flags)
 		);
-		$searchTime  = round((microtime(true) - $searchStart) * 1000, 2);
+		$searchTime  = round((microtime(true) - $searchStart) * 1000.0, 2);
 
 		$countStart = microtime(true);
 		$total      = $this->countObjectsInRegisterSchemaTable(
@@ -14098,7 +14098,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			register: $pair['register'],
 			schema: $pair['schema']
 		);
-		$countTime  = round((microtime(true) - $countStart) * 1000, 2);
+		$countTime  = round((microtime(true) - $countStart) * 1000.0, 2);
 
 		return [
 			'results' => $results,

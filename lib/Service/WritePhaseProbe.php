@@ -133,7 +133,7 @@ final class WritePhaseProbe {
 			return null;
 		}
 
-		return ((microtime(true) - $start) * 1000);
+		return ((microtime(true) - $start) * 1000.0);
 
 	}//end elapsedMs()
 

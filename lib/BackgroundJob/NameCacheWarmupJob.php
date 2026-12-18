@@ -187,6 +187,6 @@ class NameCacheWarmupJob extends TimedJob {
 	 * @return float
 	 */
 	private static function elapsedMilliseconds(float $startTime): float {
-		return round((microtime(true) - $startTime) * 1000, 2);
+		return round((microtime(true) - $startTime) * 1000.0, 2);
 	}//end elapsedMilliseconds()
 }//end class

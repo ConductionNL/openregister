@@ -1905,7 +1905,7 @@ class ImportService implements ObjectImporterInterface {
 		}
 
 		$totalProcessed = count($summary['created']) + count($summary['updated']) + $unchangedCount;
-		return round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
+		return (string) round(($unchangedCount / $totalProcessed) * 100, 1) . '% operations avoided';
 	}//end deduplicationEfficiency()
 
 	/**
@@ -1924,7 +1924,7 @@ class ImportService implements ObjectImporterInterface {
 
 		return [
 			'totalTime' => round($totalImportTime, 3),
-			'totalTimeMs' => round($totalImportTime * 1000, 2),
+			'totalTimeMs' => round($totalImportTime * 1000.0, 2),
 			'objectsPerSecond' => round($processed / max($totalImportTime, 0.001), 2),
 			'totalProcessed' => $processed,
 			'totalFound' => $summary['found'],
@@ -1997,7 +1997,7 @@ class ImportService implements ObjectImporterInterface {
 
 		return [
 			'totalTime' => round($totalTime, 3),
-			'totalTimeMs' => round($totalTime * 1000, 2),
+			'totalTimeMs' => round($totalTime * 1000.0, 2),
 			'totalProcessed' => count($batch->objects),
 			'totalFound' => $found,
 		];
