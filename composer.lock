@@ -4089,12 +4089,12 @@
             "version": "1.10.12",
             "source": {
                 "type": "git",
-                "url": "https://github.com/LLPhant/LLPhant.git",
+                "url": "git@github.com:theodo-group/LLPhant.git",
                 "reference": "9f03e7de0cf1b3957d0a3d93954028884d3c11ab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/LLPhant/LLPhant/zipball/9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
+                "url": "https://api.github.com/repos/theodo-group/LLPhant/zipball/9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
                 "reference": "9f03e7de0cf1b3957d0a3d93954028884d3c11ab",
                 "shasum": ""
             },
@@ -4218,11 +4218,7 @@
                 "php",
                 "vectorstore"
             ],
-            "support": {
-                "source": "https://github.com/LLPhant/LLPhant/tree/1.10.12",
-                "issues": "https://github.com/LLPhant/LLPhant/issues"
-            },
-            "time": "2026-11-18T22:40:06+00:00"
+            "time": "2026-11-18T22:16:45+00:00"
         },
         {
             "name": "twig/twig",
@@ -4523,16 +4519,16 @@
         },
         {
             "name": "webonyx/graphql-php",
-            "version": "v15.52.15",
+            "version": "v15.54.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webonyx/graphql-php.git",
-                "reference": "f8b11615cca01382941f133c1f6636c0a0316b3a"
+                "reference": "870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/f8b11615cca01382941f133c1f6636c0a0316b3a",
-                "reference": "f8b11615cca01382941f133c1f6636c0a0316b3a",
+                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b",
+                "reference": "870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b",
                 "shasum": ""
             },
             "require": {
@@ -4585,7 +4581,7 @@
             ],
             "support": {
                 "issues": "https://github.com/webonyx/graphql-php/issues",
-                "source": "https://github.com/webonyx/graphql-php/tree/v15.52.15"
+                "source": "https://github.com/webonyx/graphql-php/tree/v15.54.6"
             },
             "funding": [
                 {
@@ -4597,7 +4593,7 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-16T10:50:50+00:00"
+            "time": "2026-12-17T13:33:59+00:00"
         },
         {
             "name": "yethee/tiktoken",
