@@ -118,6 +118,15 @@ import { addRequest } from '../../mail-sidebar/connectedItemActions.js'
  */
 const STARTERS = { card: 'loadBoards', task: 'startTask' }
 
+/**
+ * The endpoint that lists the Deck boards.
+ *
+ * @return {string} The URL
+ */
+function deckBoardsUrl() {
+	return generateUrl('/apps/openregister/api/integrations/deck/boards')
+}
+
 export default {
 	name: 'AddToConnectedItemDialog',
 	components: {
@@ -212,9 +221,7 @@ export default {
 		async loadBoards() {
 			this.loadingBoards = true
 			try {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/integrations/deck/boards'),
-				)
+				const response = await axios.get(deckBoardsUrl())
 				this.boards = listOf(response.data, 'boards')
 				const placement = await this.defaultPlacement()
 				this.board = pickById(this.boards, placement?.boardId)

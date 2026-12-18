@@ -356,15 +356,11 @@ export default {
 		 */
 		async onSubmit() {
 			if (!this.canSubmit) return
-			this.loading = true
-			this.error = null
-			this.result = null
+			Object.assign(this, { loading: true, error: null, result: null })
 			try {
 				const store = useTranslationsStore()
-				this.result = await store.bulkTranslate(this.uuid, {
-					from: this.from,
-					to: this.to,
-				})
+				const pair = { from: this.from, to: this.to }
+				this.result = await store.bulkTranslate(this.uuid, pair)
 				this.$emit('translated', this.result)
 			} catch (e) {
 				this.error = errorTextOf(e)

@@ -1139,6 +1139,34 @@ function deletionResult(data, schema) {
 	})
 }
 
+/**
+ * Why a register managed by an external configuration cannot be edited.
+ *
+ * @param {string} title The configuration title
+ * @return {string} The tooltip
+ */
+function registerManagedText(title) {
+	return t(
+		'openregister',
+		'Cannot edit: This register is managed by external configuration {title}',
+		{ title },
+	)
+}
+
+/**
+ * Why a schema managed by an external configuration cannot be edited.
+ *
+ * @param {string} title The configuration title
+ * @return {string} The tooltip
+ */
+function schemaManagedText(title) {
+	return t(
+		'openregister',
+		'Cannot edit: This schema is managed by external configuration {title}',
+		{ title },
+	)
+}
+
 export default {
 	name: 'RegisterSchemaCard',
 	components: {
@@ -1254,16 +1282,8 @@ export default {
 			}
 			const title = this.managingConfiguration?.title || ''
 			return this.type === 'register'
-				? t(
-						'openregister',
-						'Cannot edit: This register is managed by external configuration {title}',
-						{ title },
-					)
-				: t(
-						'openregister',
-						'Cannot edit: This schema is managed by external configuration {title}',
-						{ title },
-					)
+				? registerManagedText(title)
+				: schemaManagedText(title)
 		},
 
 		/**

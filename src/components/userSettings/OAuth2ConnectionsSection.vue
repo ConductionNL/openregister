@@ -301,17 +301,21 @@ export default {
 		 *
 		 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-person-can-connect-see-and-repair-a-connection-from-user-settings
 		 */
+		/**
+		 * The endpoint of one OAuth2 connection.
+		 *
+		 * @param {{id: string|number}} connection The connection
+		 * @return {string} The URL
+		 */
+		connectionUrl(connection) {
+			const route = '/apps/openregister/api/v1/credentials/oauth2/{id}'
+			return generateUrl(route, { id: connection.id })
+		},
+
 		async disconnect(connection) {
 			this.beginRequest()
 			try {
-				await axios.delete(
-					generateUrl(
-						'/apps/openregister/api/v1/credentials/oauth2/{id}',
-						{
-							id: connection.id,
-						},
-					),
-				)
+				await axios.delete(this.connectionUrl(connection))
 				await this.load()
 			} catch {
 				this.error = t('openregister', 'Could not disconnect this account.')
