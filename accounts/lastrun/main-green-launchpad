@@ -1,1 +1,1 @@
-2026-12-18T04:04:03Z rc-6 launchpad main 99483a9b: only Hydra Gates floor step red (overall/unit_complexity/module_coupling below floor; component_* none until .github#1116); needs the floor measurement tool for a verified refactor, not available here; no change
+2026-12-18T04:42:28Z rc-3 launchpad main 99483a9b: still only maintainability-floor step red (overall 4.21->4.10, unit_complexity 4.02->3.79, module_coupling 4.65->4.52); no verified-measurement tool here, skipped

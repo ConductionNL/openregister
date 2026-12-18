@@ -1,1 +1,1 @@
-2026-12-18T04:10:47Z jc-5 thematiq#3565 +09c88cd (draft): Files New menu panel/captions/items as --thematiq-files-menu-* tokens (fallback revert-layer), .action-item__popper added to the app sheets' allowed roots; gate + full vitest 3854 green. Still open: pixel diffs light/dark 1440/390 + axe (officeeu snapshot private), READY.
+2026-12-18T04:46:54Z jc-8 thematiq#3565 14af2fe (draft): pin icon blocks fixed (+guard spec), grid+list folders per boards, dark board palette both routes; gate 0, vitest 3870, axe 0. Owed: pixel diffs (MEASURE PLEASE queued), sidebar figure.

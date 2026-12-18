@@ -84,3 +84,4 @@
 2026-12-18T02:35:18Z jc-1 end main-green-hermiq hermiq#2464 phpmd 36->32
 2026-12-18T04:22:58Z jc-5 end main-green-integriq integriq#4889 coverage tests for the new classes
 2026-12-18T04:24:04Z jc-1 start
+2026-12-18T04:41:05Z jc-1 end cov-pw-integriq-2 integriq#4891 2 scenarios

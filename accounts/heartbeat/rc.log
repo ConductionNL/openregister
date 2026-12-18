@@ -179,6 +179,7 @@
 2026-12-18T03:40:33Z rc-3 start
 2026-12-18T03:49:01Z rc-7 end main-green-openregister #16419 psalm 25->23
 2026-12-18T03:49:49Z rc-4 start
+2026-12-18T04:27:31Z rc-4 end main-green-thematiq thematiq#3570: 22 PHP units split, floor overall 4.85->4.89
 2026-12-18T03:50:30Z rc-3 end build-officeeu-set chip tokens pushed to thematiq#3565
 2026-12-18T03:51:29Z rc-3 end main-green-pipelinq QUESTION queued, no code; run ends after build-officeeu-set chip work
 2026-12-18T03:55:35Z rc-5 start
@@ -198,3 +199,16 @@
 2026-12-18T04:24:37Z rc-5 end main-green-filinq filinq#2924 phpmd 28->16 (only CouplingBetweenObjects left)
 2026-12-18T04:27:19Z rc-1 start
 2026-12-18T04:50:57Z rc-1 end env-sweep-shared-r1 nextcloud-vue#3609 READY (item 5 reproduced in nl and fixed, round 4 measured)
+2026-12-18T04:33:47Z rc-2 start
+2026-12-18T04:36:00Z rc-2 end main-green-pipelinq #5336 duplicate-declaration fix pushed
+2026-12-18T04:37:33Z rc-8 end main-green-learniq phpmd clean on learniq#3480, READY
+2026-12-18T04:40:53Z rc-3 start
+2026-12-18T04:41:45Z rc-3 end main-green-buildiq only gate-14 (gate false positive, .github#1127 open)
+2026-12-18T04:44:33Z rc-8 end main-green-stackiq stackiq#2820 4 CBO findings fixed
+2026-12-18T04:42:12Z rc-3 end main-green-keepiq main green, nothing to fix
+2026-12-18T04:42:28Z rc-3 end main-green-launchpad floor refactor needs measurement, skipped
+2026-12-18T04:43:03Z rc-3 end main-green-hermiq no change; notes in lastrun
+2026-12-18T04:44:08Z rc-7 end main-green-shillinq #4026 risky fixed, gate-122 117->18 (with .github#1130); HEXWAVE-FADE waiting refreshed
+2026-12-18T04:47:15Z rc-8 end main-green-integriq phpcs fixed on integriq#4889
+2026-12-18T04:49:52Z rc-8 end main-green-filinq 2 CBO fixed on filinq#2924
+2026-12-18T04:49:35Z rc-4 start
