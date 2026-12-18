@@ -2,3 +2,6 @@
 ConductionNL/keepiq#2287	android (API 28)
 ConductionNL/keepiq#2287	android (API 34)
 ConductionNL/keepiq#2287	ios
+ConductionNL/keepiq#2308	android (API 28)
+ConductionNL/keepiq#2308	android (API 34)
+ConductionNL/keepiq#2308	ios

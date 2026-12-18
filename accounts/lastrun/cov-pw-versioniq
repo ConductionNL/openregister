@@ -1,1 +1,1 @@
-2026-12-17T08:45:06Z ag-3 3 scenarios, gate-19 versioniq playwright 62.6 -> 63.4%, merged into feature/test-coverage
+2026-12-18T08:41:40Z jc-2 versioniq#1146 +4 scenarios (63.4->64.4%), merge refused by sandbox, MERGE PLEASE queued; next: auto-update-policies, pat-management, tag existing tests with @e2e spec::slug anchors
