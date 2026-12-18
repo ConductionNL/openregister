@@ -1,1 +1,1 @@
-2026-12-18T09:14:14Z rc-5 PR hermiq#2469 phpmd 11->8, 8 structural left
+2026-12-18T09:40:50Z rc-5 hermiq#2469 phpmd 11->0, all local gates green, non-draft; waits on merge + main run

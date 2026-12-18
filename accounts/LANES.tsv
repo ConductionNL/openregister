@@ -385,3 +385,5 @@ promo-format-buildiq	5	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-for
 build-officeeu-signature-1218	0	app-lanes/prompts/build-officeeu-signature-1218.md	LANE=build-officeeu-signature-1218	any
 launchpad-widgets-without-dashboard-1218	0	app-lanes/prompts/launchpad-widgets-without-dashboard-1218.md	LANE=launchpad-widgets-without-dashboard-1218	any
 ncvue-widgets-without-dashboard-1218	10	app-lanes/prompts/ncvue-widgets-without-dashboard-1218.md	LANE=ncvue-widgets-without-dashboard-1218	any
+gate122-scope	3	app-lanes/prompts/gate122-scope.md	LANE=gate122-scope	opus
+officeeu-signature-fixes-1218	0	app-lanes/prompts/officeeu-signature-fixes-1218.md	LANE=officeeu-signature-fixes-1218	any

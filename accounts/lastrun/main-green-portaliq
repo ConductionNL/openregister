@@ -1,1 +1,1 @@
-2026-12-18T09:10:46Z jc-6 portaliq#4683: 14 js refactors total, unit_complexity 3.79->3.83 (floor 4.50); next levers in ci-baseline/portaliq.md
+2026-12-18T10:00:00Z rc-5 portaliq#4683 gate-16 @spec on provision fixed (662b393); left: gate-122 on PR (measurement, .github#1071), CI + merge

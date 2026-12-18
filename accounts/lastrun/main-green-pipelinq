@@ -1,1 +1,1 @@
-2026-12-18T07:37:46Z jc-7 main @bc7cc7bb red only on the floor; all 86 gates pass; waits on .github#1116
+2026-12-18T09:59:40Z jc-6 main @d7ffc959 re-read: only Hydra Gates (floor, waits on .github#1116 open/clean) and Container image (cache-write infra) red; no code left to change
