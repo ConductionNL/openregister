@@ -1,1 +1,1 @@
-2026-12-18T14:26:44Z jc-1 openregister#16419 5ff42bc6 Api suite serves NC on :8080; next read its CI
+2026-12-18T14:46:04Z rc-3 openregister main 3d3e3810: CI run was cancelled (no completed result); 8+ workers are on #16419, a parallel PR would conflict; nothing added

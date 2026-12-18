@@ -1,1 +1,1 @@
-2026-12-18T14:28:11Z jc-5 thematiq#3579 +caption tokens (Shell 47/11 -> 44/11 with nav tokens; both nav captions 0 flags; token-set-gate 533 pass). Full conduction measure on :latest demo reproduced (docker: pull redis via mirror.gcr.io + tag, TAG=latest ./demo up). Shell left: header order, page header, NV badges, Filters button; items 3/4 still open (LpToday 16/5, PqCustomer 15/6, PtTicket 10/7, commonground-PtTickets 14/13)
+2026-12-18T14:47:27Z rc-1 stack recipe + remeasure notes only (accounts/lastrun-notes-conduction-boards-gap-1217.md); no code pushed, lane continues

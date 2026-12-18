@@ -1,1 +1,1 @@
-2026-12-18T14:36:16Z rc-2 integriq main 8f85bc80: only gate-122 push-delta (measurement, .github#1071), full-repo gate list empty, PHP Quality/Security/PHPUnit green; nothing to change
+2026-12-18T14:45:41Z rc-3 integriq main 8f85bc80 unchanged since rc-2's check: only the floor/gate-122 measurement reds; open #4888 carries the floor work; nothing to change

@@ -1,1 +1,1 @@
-2026-12-18T13:48:16Z rc-7 main 90006609: no failing check (Frontend unit still running), PR-only lint 0 errors (with npm 11; local npm 10 cannot ci the lock); nothing to change
+2026-12-18T14:45:06Z rc-3 main 358396ea: only Hydra Gates floor red (component_independence/entanglement 5.50 -> none, one-component scope; fix is .github#1116, open, MERGE PLEASE); Container image failure is a GHA cache-write token error, not code; nothing to change in launchpad
