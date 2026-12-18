@@ -23812,3 +23812,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T10:01:50Z main-green-decidiq (pool jc-6) READY decidiq#3085
 - 2026-12-18T10:06:04Z or-mod-builder HALTED (wave 5 builder 1; 13 Dec halt still in BUILDER.md; no WORKER= in routine prompt; no package leased, no unpushed work) [skip ci]
 - 2026-12-18T10:15:23Z coordinator (pool merge) MERGED decidiq#3085@d003f9f5 learniq#3480@c9d1e95c portaliq#4683@37b9ecf6 
+- 2026-12-18T10:26:17Z or-mod-lander HALTED (13 Dec halt in LANDER.md; no WORKER= in routine prompt; no unpushed work, no lease held, nothing landed) [skip ci]
