@@ -328,3 +328,4 @@
 2026-12-18T08:40:57Z rc-7 end tables-proto-w2 #3422 partial (tables#93)
 2026-12-18T08:42:41Z rc-3 end build-keepiq nothing new to build
 2026-12-18T08:42:30Z rc-7 end tables-proto-w10 #3468 partial (tables#94)
+2026-12-18T09:01:17Z rc-3 end cov-pw-learniq learniq#3483 merged, 2 scenarios covered
