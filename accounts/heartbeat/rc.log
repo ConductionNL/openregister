@@ -611,3 +611,4 @@
 2026-12-18T20:48:11Z rc-8 end main-green-openregister psalm 63->59 openregister#16437; run ends (merge-b, coordinator, main-green-buildiq, red-pr-c, main-green-openregister)
 2026-12-18T20:50:01Z rc-4 start
 2026-12-18T20:54:05Z rc-4 end thematiq-css-consolidation bell ink token #3572
+2026-12-18T20:54:22Z rc-4 idle: free lanes (main-green-*) wait on .github#1116/#1118 merges; thematiq lane just worked; others leased/done/waiting

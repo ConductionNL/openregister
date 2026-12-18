@@ -17,3 +17,4 @@
 2026-12-18T16:57:23Z rc-4 idle after thematiq-css-consolidation; red-pr-a only hold hermiq#2469 too large (jc-8 16:50Z), other lanes leased or waiting
 2026-12-18T20:50:01Z rc-4 start
 2026-12-18T20:54:05Z rc-4 end thematiq-css-consolidation bell ink token #3572
+2026-12-18T20:54:22Z rc-4 idle: free lanes (main-green-*) wait on .github#1116/#1118 merges; thematiq lane just worked; others leased/done/waiting
