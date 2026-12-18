@@ -91,3 +91,4 @@
 2026-12-18T10:55:24Z jc-2 end main-green-stackiq stackiq#2830 gates 17+106+risky tests fixed; floor unit_interfacing left (worklist)
 2026-12-18T11:31:09Z jc-2 start
 2026-12-18T11:31:28Z jc-2 end red-pr-b no holds
+2026-12-18T11:32:10Z jc-2 end cov-pw-planninq released unstarted; thematiq#3557 merge blocked by auto mode

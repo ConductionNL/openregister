@@ -1,1 +1,1 @@
-2026-12-17T17:05:30Z ag-2 cov-pw-planninq: 4 specs strengthened/added + bulk-assign merged, uncovered 135->132; PG stack + scanner stand-in recipe logged
+2026-12-18T11:32:10Z jc-2 cov-pw-planninq: not started, remaining uncovered is backend/other-app/non-admin, needs a ~15 min PG stack; thematiq#3557 still open and clean (merge refused by auto mode, 2nd time)
