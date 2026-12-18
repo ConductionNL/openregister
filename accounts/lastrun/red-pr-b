@@ -1,1 +1,1 @@
-2026-12-18T09:16:14Z jc-8 fixed 0, closed 0, withdrawn 0: thematiq#3576's reds are main's stale goldens; thematiq#3575 df63c038 passes no-new-red, waits on the merge routine, then #3576 re-runs
+2026-12-18T09:50:07Z rc-4 no holds in merge-holds.txt, nothing to fix
