@@ -1,1 +1,1 @@
-2026-12-18T04:03:19Z rc-6 dossiq#10034: added budget exceptions for bid POST/PATCH (tender chain, 335-431 ms); only gate-7 left red, waits on .github#1118 (open); CI rerunning
+2026-12-18T04:11:35Z jc-6 released: rc-6 4 min ago on #10034, only gate-7 left (waits on .github#1118)

@@ -188,4 +188,10 @@
 2026-12-18T04:01:56Z rc-6 start
 2026-12-18T04:03:19Z rc-6 end main-green-dossiq bid budget exceptions pushed on dossiq#10034; gate-7 awaits .github#1118
 2026-12-18T04:04:03Z rc-6 end main-green-launchpad no change (floor measurement tool needed)
+<<<<<<< HEAD
+2026-12-18T04:12:48Z rc-6 end main-green-decidiq phpmd split pushed on decidiq#3072
+=======
 2026-12-18T04:09:03Z rc-7 start
+>>>>>>> 808532e7b8b1cca5ab2fb74c6c61e614ffaefac9
+2026-12-18T04:14:53Z rc-6 end main-green-decidiq phpmd 66->64 on decidiq#3072
+2026-12-18T04:16:48Z rc-6 end main-green-decidiq 4 splits on decidiq#3072, phpmd 66->61
