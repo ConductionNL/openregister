@@ -87,3 +87,6 @@
 2026-12-18T04:41:05Z jc-1 end cov-pw-integriq-2 integriq#4891 2 scenarios
 2026-12-18T08:24:12Z jc-1 start
 2026-12-18T08:59:45Z jc-1 end cov-newman-1 larpinq+decidiq newman green on PG stack (only sandbox red: antivirus upload); recipe in lastrun
+2026-12-18T10:24:31Z jc-1 start
+2026-12-18T10:24:53Z jc-1 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds for pipelinq/portaliq/launchpad/keepiq/stackiq/thematiq)
+2026-12-18T10:25:07Z jc-1 idle: p0-2 lanes done/leased/waiting; red-pr-b has no holds; main-green-* and p10 n1 lanes re-read within last 2h with nothing changeable (waits on .github#1116/1117/1118)

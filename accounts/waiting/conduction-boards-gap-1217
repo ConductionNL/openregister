@@ -1,1 +1,1 @@
-2026-12-18T07:59:21Z docker pull ghcr.io/conductionnl/workspace-demo-conduction-db still denied from cloud sandbox (jc-6, dockerd up); needs a runner with ghcr access
+2026-12-18T10:06:54Z ghcr anonymous token for conductionnl/workspace-demo-conduction-db still DENIED (jc-7 recheck); needs the images made public or a runner with ghcr access

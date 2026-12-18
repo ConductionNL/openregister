@@ -371,8 +371,14 @@
 2026-12-18T09:42:53Z rc-3 idle: main-green dossiq/decidiq/hermiq each worked by another pool worker within 10 min (PRs open, only gate-7 on .github#1118 left); released untouched
 2026-12-18T09:49:41Z rc-4 start
 2026-12-18T09:50:07Z rc-4 end red-pr-b no holds, nothing to fix
+2026-12-18T10:09:51Z rc-4 end cov-pw-launchpad +1 scenario, launchpad feature/test-coverage 156b56b
 2026-12-18T09:55:48Z rc-5 start
 2026-12-18T09:56:21Z rc-5 end red-pr-a no holds
 2026-12-18T10:00:00Z rc-5 end main-green-portaliq portaliq#4683 gate-16 fixed
 2026-12-18T10:02:45Z rc-6 start
 2026-12-18T10:33:40Z rc-6 end cov-pw-pipelinq 3 scenarios pushed (936f72b, 4c4f2e1), gaps logged
+2026-12-18T10:09:13Z rc-7 start
+2026-12-18T10:16:02Z rc-8 start
+2026-12-18T10:27:26Z rc-1 start
+2026-12-18T10:27:27Z rc-7 end stale-pr-triage-c 2 carried (opencatalogi#3790 #3791), 2 withdrawn, #3166 left
+2026-12-18T10:28:26Z rc-1 end main-green-pipelinq nothing changeable, state as jc-6 09:59Z

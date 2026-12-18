@@ -1157,3 +1157,9 @@
 2026-12-18T09:45:39Z jc-4 start
 2026-12-18T09:46:15Z jc-4 end officeeu-signature-fixes-1218 delivered by jc-2 (thematiq#3577), marked done
 2026-12-18T09:47:02Z jc-4 idle: free lanes all done, waiting (issue-link-convention on .github#1117), no merge holds, main-green lanes wait on .github#1116/#1118 or infra; priority 20+ lanes need opus or are leased/not due
+2026-12-18T10:06:22Z jc-7 start
+2026-12-18T10:13:35Z jc-8 start
+2026-12-18T10:21:59Z jc-8 end main-green-openregister #16431 +4 fixes (phpunit OOM, e2e circles, newman env/throttle/users)
+2026-12-18T10:22:12Z jc-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds in its repos)
+2026-12-18T10:26:11Z jc-8 end tables-proto-w5 #3434 done (tables#96 draft)
+2026-12-18T10:26:11Z jc-8 end-run: openregister#16431 +4 main-green fixes (phpunit OOM, e2e circles, newman env/throttle/users); red-pr-c nothing held; tables#96 #3434 design done
