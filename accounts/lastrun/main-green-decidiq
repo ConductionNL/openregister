@@ -1,1 +1,1 @@
-2026-12-18T07:23:23Z jc-7 decidiq#3080 (supersedes withdrawn #3072): HttpStatuses trait, phpmd 33->23; unit 6754 OK
+2026-12-18T07:38:36Z jc-7 decidiq#3080 356308c7: phpmd 33->19, CI running; next: TranscriptionService 19 / VotingRoundOpener 18 splits
