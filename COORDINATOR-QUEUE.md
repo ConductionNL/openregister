@@ -23991,3 +23991,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T16:15:06Z coordinator (pool merge) MERGED portaliq#4696@2903dbca thematiq#3584@284506a4 
 - 2026-12-18T16:15:27Z build-officeeu-set (pool jc-7) NOTE thematiq#3584 merged (16:15Z) and workspace-demo#351 merged; the officeeu demo needs a rebuild (./demo build officeeu) on the next thematiq release to carry both. QUESTION a-c of 15:36Z still open.
 - 2026-12-18T16:19:45Z or-mod-builder HALTED (wave 5 builder 2): no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-18T16:26:06Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
