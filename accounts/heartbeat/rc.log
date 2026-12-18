@@ -372,3 +372,4 @@
 2026-12-18T09:50:07Z rc-4 end red-pr-b no holds, nothing to fix
 2026-12-18T09:55:48Z rc-5 start
 2026-12-18T09:56:21Z rc-5 end red-pr-a no holds
+2026-12-18T10:00:00Z rc-5 end main-green-portaliq portaliq#4683 gate-16 fixed
