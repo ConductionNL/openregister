@@ -1,1 +1,1 @@
-2026-12-18T16:43:58Z jc-2 pipelinq main run 50329056186 reds (psalm, schema-l10n) are exactly #5356's (non-draft, open); nothing to add
+2026-12-18T19:30:18Z rc-1 pipelinq#5356 (non-draft) Hydra Gates red only on floor component_independence/entanglement 'none' (.github#1116 estimator, open; floor_check against-floor all other properties pass at 4.60 vs 4.00); PHP Quality+psalm green; no code left to change
