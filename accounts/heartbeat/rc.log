@@ -251,3 +251,4 @@
 2026-12-18T06:31:46Z rc-8 start stale-pr-triage-b
 2026-12-18T06:34:09Z rc-2 start
 2026-12-18T06:34:40Z rc-2 end build-officeeu-set waiting on measure/merge (no work)
+2026-12-18T06:38:28Z rc-2 end red-pr-c fixed 3 (buildiq#2489, shillinq#4026, shillinq#4028 partial), closed 0, withdrawn 0

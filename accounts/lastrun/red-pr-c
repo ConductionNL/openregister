@@ -1,1 +1,1 @@
-2026-12-18T05:32:03Z jc-8 fixed 2: learniq#3480 phpstan (+758ed4ba), decidiq#3079 prettier (+c68d4a11 on feature/test-coverage); their other reds (decidiq PHPUnit/Hydra/Security) are main's
+2026-12-18T06:38:28Z rc-2 fixed 3, closed 0, withdrawn 0; left design-system#1569, integriq#4892, launchpad#4483, openregister#16394/5, portaliq#4677/9, shillinq#4028 gates
