@@ -419,4 +419,5 @@
 2026-12-18T11:38:48Z rc-7 end main-green-stackiq interfacing 4.21->4.56, pushed #2830 abb9b706
 2026-12-18T11:40:58Z rc-3 start
 2026-12-18T11:40:51Z rc-7 end main-green-stackiq interfacing 4.21->4.59, pushed #2830 0a4edc12; run ends
+2026-12-18T11:44:50Z rc-3 end main-green-learniq only measurement reds left (gate-122, floor component metrics unrated); QUESTION logged
 2026-12-18T11:43:08Z rc-8 end main-green-stackiq floor branch unit_interfacing 4.69, waits #2830/.github#1116
