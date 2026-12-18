@@ -1,1 +1,1 @@
-2026-12-18T13:38:59Z jc-7 draft filinq#2942 (4 param refactors); floor needs ~330 more NLOC out of PHP 3+ band, see log
+2026-12-18T13:47:46Z jc-7 filinq#2942 READY: unit_interfacing back to 2.80, floor PASS with .github#1116
