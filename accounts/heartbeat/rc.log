@@ -511,3 +511,4 @@
 2026-12-18T15:16:49Z rc-8 end red-pr-c fixed 0, closed 0, withdrawn 0
 2026-12-18T15:18:20Z rc-8 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-18T15:18:52Z rc-8 end main-green-integriq #4888 green, awaits merge; nothing to change
+2026-12-18T15:26:38Z rc-6 end pipelinq-website-leads-1218 pipelinq#5355 191e016: contact/partner forms create leads, live-verified, READY queued
