@@ -1,1 +1,1 @@
-2026-12-18T09:38:38Z jc-1 hermiq#2469 phpmd already 0 on d6dbd2e (another worker's pushes landed while I split ContextRetrievalHandler too; my duplicate commit discarded, unpushed)
+2026-12-18T09:40:50Z rc-5 hermiq#2469 phpmd 11->0, all local gates green, non-draft; waits on merge + main run
