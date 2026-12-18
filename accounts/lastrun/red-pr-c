@@ -1,1 +1,1 @@
-2026-12-18T01:47:09Z rc-8 nothing held for this group in merge-holds 01:44Z
+2026-12-18T05:32:03Z jc-8 fixed 2: learniq#3480 phpstan (+758ed4ba), decidiq#3079 prettier (+c68d4a11 on feature/test-coverage); their other reds (decidiq PHPUnit/Hydra/Security) are main's

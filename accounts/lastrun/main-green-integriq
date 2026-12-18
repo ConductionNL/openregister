@@ -1,1 +1,1 @@
-2026-12-18T04:47:15Z rc-8 integriq#4889 +d4ecb2f: phpcs red fixed (3 inline IFs, 2 long lines); left gate-122
+2026-12-18T05:41:38Z rc-3 checked integriq main run 50147577983: only gate-122 (excluded measurement) + maintainability floor red; floor steps already in open PRs 4888/4889, no new work added

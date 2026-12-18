@@ -1,1 +1,1 @@
-2026-12-18T04:11:35Z jc-6 released: rc-6 4 min ago on #10034, only gate-7 left (waits on .github#1118)
+2026-12-18T05:10:36Z jc-7 dossiq#10034 +7b2225e2: 23 package read-back budget failures given dated exceptions (x1.6, file units), rc-6's 4 corrected to budgetMs units; only gate-7 left (waits on .github#1118)

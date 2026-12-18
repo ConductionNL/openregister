@@ -1,0 +1,130 @@
+{
+ "rows": [
+  {
+   "date": "2026-12-01",
+   "changes_archived": 45,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-02",
+   "changes_archived": 42,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-03",
+   "changes_archived": 86,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-04",
+   "changes_archived": 241,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-05",
+   "changes_archived": 241,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-06",
+   "changes_archived": 137,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-07",
+   "changes_archived": 75,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-08",
+   "changes_archived": 8,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-09",
+   "changes_archived": 2,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-10",
+   "changes_archived": 25,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-11",
+   "changes_archived": 21,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-12",
+   "changes_archived": 12,
+   "prs_merged": 1845,
+   "lane_passes": null,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-13",
+   "changes_archived": 7,
+   "prs_merged": 1011,
+   "lane_passes": 801,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-14",
+   "changes_archived": 1,
+   "prs_merged": 981,
+   "lane_passes": 1056,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-15",
+   "changes_archived": 10,
+   "prs_merged": 683,
+   "lane_passes": 1293,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-16",
+   "changes_archived": 15,
+   "prs_merged": 843,
+   "lane_passes": 958,
+   "green_apps": null
+  },
+  {
+   "date": "2026-12-17",
+   "changes_archived": 0,
+   "prs_merged": 315,
+   "lane_passes": 936,
+   "green_apps": 0
+  },
+  {
+   "date": "2026-12-18",
+   "changes_archived": 0,
+   "prs_merged": null,
+   "lane_passes": null,
+   "green_apps": 3
+  }
+ ]
+}
