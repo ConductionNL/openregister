@@ -1,12 +1,5 @@
-# PRs the pool merge held at 2026-12-18T06:24:16Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-buildiq#2489 new red: Frontend Check (format) Vue Quality (eslint) lint-check;
-design-system#1569 not mergeable (CONFLICTING)
-integriq#4892 new red: Frontend Check (format);
-launchpad#4483 new red: Frontend Check (format) Vue Quality (eslint);
-openregister#16394 new red: Frontend Check (format);
-openregister#16395 new red: Frontend Check (format);
-openregister#16419 merge refused (blocked): gh: Resource not accessible by personal access token (HTTP 403) 
+# PRs the pool merge held at 2026-12-18T06:45:28Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+filinq#2926 new red: Frontend Check (check:backend-l10n) Frontend Check (format) Frontend Check (test:unit) Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
+integriq#4889 new red: PHP Quality (phpstan);
+learniq#3480 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 portaliq#4677 new red: Hydra Gates;
-portaliq#4679 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
-shillinq#4026 new red: PHP Quality (phpcs);
-shillinq#4028 new red: Frontend Check (format) Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);

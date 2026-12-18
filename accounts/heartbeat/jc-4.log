@@ -88,3 +88,5 @@
 2026-12-18T05:45:32Z jc-4 start
 2026-12-18T06:04:46Z jc-4 end main-green-decidiq decidiq#3072 phpmd 54->34
 2026-12-18T06:14:38Z jc-4 end main-green-hermiq hermiq#2466 phpmd 42->40; run ends (decidiq 54->34 earlier)
+2026-12-18T06:45:40Z jc-4 start
+2026-12-18T06:48:05Z jc-4 end main-green-openregister #16419 modularity baseline fixed; other checks pending CI

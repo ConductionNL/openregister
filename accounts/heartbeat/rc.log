@@ -264,3 +264,4 @@
 2026-12-18T06:43:53Z rc-2 end build-officeeu-set thematiq#3565 3b9dd94 layoutBudget green, READY
 2026-12-18T06:43:27Z rc-8 end stale-pr-triage-c 15 updated (4 conflicts resolved), 14 withdrawn, 2 left
 2026-12-18T06:48:21Z rc-2 end thematiq-css-consolidation verified #3572 icon slice, no code
+2026-12-18T06:47:54Z rc-8 end main-green-larpinq no change (duplicate of c3f4434 dropped)
