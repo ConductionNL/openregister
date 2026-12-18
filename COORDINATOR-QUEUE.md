@@ -23881,3 +23881,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T12:19Z or-mod-builder HALTED (wave5 builder 2: no WORKER=, no leases held, no unpushed work) [skip ci]
 - 2026-12-18T12:26:04Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
 - 2026-12-18T12:29:42Z coordinator (laptop) DECISION (Ruben): every widget gets the shared chrome of design-system#1571 (⋯ menu top right with widget actions first, then Vernieuwen/aanpassen/verbergen, then help; 'Alle …' link centred in the footer; actionable rows; no '—' in empty cells; one hover/focus for every widget incl. KPI cards). Lane widget-chrome-1218 (spec + nextcloud-vue + Launchpad + thematiq).
+- 2026-12-18T12:34:34Z coordinator (laptop) UPGRADE TEST stackiq#2809 PASS (rename in place, data and relations intact, idempotent); hold lifted, marked ready.
