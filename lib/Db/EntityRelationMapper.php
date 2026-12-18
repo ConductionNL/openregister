@@ -909,10 +909,11 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * also the form the Files port EntityMentionDecisionsInterface declares; a relation that is not the
 	 * stored row is read by its id first.
 	 *
-	 * @param DecisionMetadataEdit|EntityRelationInterface|null $relation   The pre-loaded relation row (callers handle find/404), or a
-	 *                                                                      DecisionMetadataEdit holding the row, the fields and the acting user.
-	 * @param array|null                                        $fields     The decision fields to change, when $relation is a row.
-	 * @param IUser|null                                        $actingUser The user making the change, when $relation is a row.
+	 * @param DecisionMetadataEdit|EntityRelationInterface|null $edit       The pre-loaded relation row (callers handle find/404), the fields and
+	 *                                                                      the acting user; a relation here is the release's positional `$relation`.
+	 * @param array|null                                        $fields     The decision fields to change.
+	 * @param IUser|null                                        $actingUser The user making the change.
+	 * @param EntityRelationInterface|null                      $relation   The pre-loaded relation row.
 	 *
 	 * @return EntityRelation The (possibly unchanged) row.
 	 *
@@ -923,13 +924,17 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	#[\Override]
 	public function updateDecisionMetadata(
-		DecisionMetadataEdit|EntityRelationInterface|null $relation = null,
+		DecisionMetadataEdit|EntityRelationInterface|null $edit = null,
 		array|null $fields = null,
 		IUser|null $actingUser = null,
+		EntityRelationInterface|null $relation = null,
 	): EntityRelation {
-		if ($relation instanceof DecisionMetadataEdit) {
-			$edit = $relation;
-		} else {
+		if ($edit instanceof EntityRelationInterface) {
+			$relation ??= $edit;
+			$edit       = null;
+		}
+
+		if ($edit === null) {
 			if ($relation === null || $fields === null) {
 				throw new InvalidArgumentException('updateDecisionMetadata() needs a relation and fields, or a DecisionMetadataEdit.');
 			}

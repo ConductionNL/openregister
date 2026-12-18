@@ -58,7 +58,6 @@ interface EntityRelationMapperInterface extends
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When $id does not resolve.
 	 */
-	#[\Override]
 	public function find(int $id): EntityRelation;
 
 	/**
@@ -86,12 +85,12 @@ interface EntityRelationMapperInterface extends
 	 * Takes either a DecisionMetadataEdit, or the relation, the fields and the acting user as the port
 	 * declares them; a relation that is not the stored row is read by its id first.
 	 *
-	 * @param DecisionMetadataEdit|EntityRelationInterface $relation   The pre-loaded relation row (callers handle
+	 * @param DecisionMetadataEdit|EntityRelationInterface $edit       The pre-loaded relation row (callers handle
 	 *                                                                 find/404), the whitelist keys with new values
 	 *                                                                 and the optional explicit acting user; or the
 	 *                                                                 relation alone, with $fields and $actingUser.
-	 * @param array<string, mixed>|null                    $fields     The decision fields, when $relation is a row.
-	 * @param IUser|null                                   $actingUser The acting user, when $relation is a row;
+	 * @param array<string, mixed>|null                    $fields     The decision fields, when $edit is a relation.
+	 * @param IUser|null                                   $actingUser The acting user, when $edit is a relation;
 	 *                                                                 without one it falls back to the session user,
 	 *                                                                 and without a session user the audit entry
 	 *                                                                 records the actor as 'system'.
@@ -101,9 +100,8 @@ interface EntityRelationMapperInterface extends
 	 * @throws \OCA\OpenRegister\Exception\CustomValidationException When a whitelist or shape violation
 	 *                                   is detected.
 	 */
-	#[\Override]
 	public function updateDecisionMetadata(
-		DecisionMetadataEdit|EntityRelationInterface $relation,
+		DecisionMetadataEdit|EntityRelationInterface $edit,
 		?array $fields = null,
 		?IUser $actingUser = null,
 	): EntityRelation;
@@ -135,7 +133,6 @@ interface EntityRelationMapperInterface extends
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.
 	 */
-	#[\Override]
 	public function linkDecision(
 		EntityRelationInterface $relation,
 		string $decisionUuid,
