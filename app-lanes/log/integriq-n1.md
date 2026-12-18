@@ -86,3 +86,4 @@
 - 2026-12-16T01:18:03Z integriq-n1 (pool ag-8): own list unchanged and fully landed; the 13 open issues are others' and carry merged Refs PRs. Waiting.
 - 2026-12-16T22:23:57Z integriq-n1 (pool jc-1): own list unchanged and fully landed. Waiting.
 2026-12-17T02:41:15Z ag-4 integriq-n1 (pool ag-4): own list unchanged and fully landed. Waiting.
+2026-12-18T18:41:30Z integriq-n1 (pool rc-3): own list unchanged and fully landed. Waiting.

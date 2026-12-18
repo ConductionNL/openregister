@@ -1,1 +1,1 @@
-2026-12-18T16:36:25Z decidiq#3069 (cbfd37d6) CI in progress (PHPUnit, Hydra Gates); only gate-7 left, waits .github#1118 (clean, open)
+2026-12-18T18:39:31Z decidiq#3069 (ad14b12d) CI rerun after dropping a stray empty '--help' file; only gate-7 left on it, waits .github#1118 (open)

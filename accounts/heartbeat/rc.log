@@ -566,3 +566,13 @@
 2026-12-18T17:50:45Z rc-4 idle-after-red-pr-b: main-green-buildiq waiting on .github#1127; run ended early
 2026-12-18T18:09:36Z rc-7 start
 2026-12-18T18:16:09Z rc-8 start
+2026-12-18T18:32:45Z rc-7 end env-portal-boards-commonground portaliq#4699 Opslag figure (format bytes)
+2026-12-18T18:33:05Z rc-8 end build-officeeu-set thematiq#3585 READY
+2026-12-18T18:33:11Z rc-7 end red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-18T18:34:18Z rc-8 end build-officeeu-set QUESTION search width
+2026-12-18T18:35:53Z rc-8 end env-portal-boards-conduction scoping (columns design logged)
+2026-12-18T18:38:04Z rc-7 end stackiq-uptime-probe-1218 stackiq#2832 summary outages + ServiceFactoriesTest fix
+2026-12-18T18:38:34Z rc-7 end main-green-shillinq no change, floor counting waits .github#1116
+2026-12-18T18:39:31Z rc-7 end main-green-decidiq decidiq#3069 stray file removed, gate-7 waits .github#1118
+2026-12-18T18:45:50Z rc-8 end env-portal-boards-conduction portaliq#4701 pipelinq#5361 READY
+2026-12-18T18:47:12Z rc-8 end main-green-thematiq waiting .github#1116
