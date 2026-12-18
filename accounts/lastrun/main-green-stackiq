@@ -1,1 +1,1 @@
-2026-12-18T11:40:51Z rc-7 stackiq#2830 head 0a4edc12: unit_interfacing 4.21 -> 4.59 of 4.67 (~220 lines of 3+ units left); unit 5499 OK
+2026-12-18T11:43:08Z rc-8 floor branch @a9a89e2e: 7+ band 385->328, unit_interfacing 4.69 >= 4.67; waits #2830 merge and .github#1116
