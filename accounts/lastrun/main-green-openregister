@@ -1,1 +1,1 @@
-2026-12-18T16:38:52Z jc-3 main-green-openregister: #16419 5768fc92 phpmd + Hydra Gates cancelled at 20 min job timeout; no push
+2026-12-18T16:41:57Z jc-8 no push: #16419 reds read; ImageRedaction JPEG/ODT one-colour reds not reproducible here (GD 2.3.3, libjpeg-turbo 2.1.5 encode, 3.2 decode: 1 colour); phpmd/Hydra cancelled at job timeout
