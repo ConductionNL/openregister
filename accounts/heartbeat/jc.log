@@ -1155,3 +1155,4 @@
 2026-12-18T09:34:48Z jc-7 end-run: demos lane done (#347 merged); merge-b 0 conflicting; integriq#4889 coverage fix 35720c8; .github#1135 gate-122 constructors/preamble (filinq 22->6, also covers gate122-scope, rc-7 holds that lease); tables#95 #3425 three widget types
 2026-12-18T09:45:39Z jc-4 start
 2026-12-18T09:46:15Z jc-4 end officeeu-signature-fixes-1218 delivered by jc-2 (thematiq#3577), marked done
+2026-12-18T09:47:02Z jc-4 idle: free lanes all done, waiting (issue-link-convention on .github#1117), no merge holds, main-green lanes wait on .github#1116/#1118 or infra; priority 20+ lanes need opus or are leased/not due
