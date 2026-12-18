@@ -1098,6 +1098,7 @@
 2026-12-18T07:18:42Z jc-5 end env-green-thematiq-quality nothing in focus red
 2026-12-18T07:18:55Z jc-5 end red-pr-c nothing held for its repos
 2026-12-18T07:20:08Z jc-5 end main-green-larpinq measured, clone map in worklist
+2026-12-18T07:35:52Z jc-7 end main-green-decidiq decidiq#3080 phpmd 33->19
 2026-12-18T07:24:08Z jc-5 end main-green-stackiq stackiq#2824 CCN 80->64
 2026-12-18T07:24:56Z jc-1 start
 2026-12-18T07:26:11Z jc-1 end env-green-thematiq-quality no code fix, only floor red
