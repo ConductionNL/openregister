@@ -462,3 +462,4 @@
 2026-12-18T13:00:24Z rc-8 end widget-chrome-1218 spec + 5 tasks on nextcloud-vue#3611 (draft)
 2026-12-18T13:00:24Z rc-8 end run: stale-pr-triage-b/c done, tables#104 (#3465 done), coordinator 2 decisions, widget-chrome nc-vue#3611
 2026-12-18T13:08:58Z rc-7 start
+2026-12-18T13:10:02Z rc-7 end merge-a merged 0, nothing conflicting
