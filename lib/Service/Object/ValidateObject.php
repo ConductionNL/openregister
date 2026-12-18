@@ -1692,7 +1692,12 @@ class ValidateObject implements ValidateObjectInterface {
 			return '';
 		}
 
-		return $schema->getSlug();
+		$slug = $schema->getSlug();
+		if ($slug === null) {
+			throw new \TypeError('A schema without a slug has no slug to validate against.');
+		}
+
+		return $slug;
 	}//end slugOf()
 
 	/**

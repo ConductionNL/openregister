@@ -58,6 +58,7 @@ interface EntityRelationMapperInterface extends
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When $id does not resolve.
 	 */
+	#[\Override]
 	public function find(int $id): EntityRelation;
 
 	/**
@@ -100,8 +101,9 @@ interface EntityRelationMapperInterface extends
 	 * @throws \OCA\OpenRegister\Exception\CustomValidationException When a whitelist or shape violation
 	 *                                   is detected.
 	 */
+	#[\Override]
 	public function updateDecisionMetadata(
-		DecisionMetadataEdit|EntityRelationInterface $edit,
+		DecisionMetadataEdit|EntityRelationInterface $relation,
 		?array $fields = null,
 		?IUser $actingUser = null,
 	): EntityRelation;
@@ -133,6 +135,7 @@ interface EntityRelationMapperInterface extends
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.
 	 */
+	#[\Override]
 	public function linkDecision(
 		EntityRelationInterface $relation,
 		string $decisionUuid,
