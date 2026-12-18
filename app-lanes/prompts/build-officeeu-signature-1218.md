@@ -1,6 +1,6 @@
 # Lane build-officeeu-signature-1218: Office EU signature sign-in and the label item shape in thematiq
 
-Repository: ConductionNL/thematiq, base `main` (1.3.0-beta.9 is out with the Office EU workplace set, #3565). One PR. Write `Refs #n`, never `Closes`. Deadline: Ruben shares the Office EU demo at 13:00 CET on 18 Dec 2026; READY by 11:00Z if at all possible, a smaller correct PR beats a late complete one (do part 1 first, then part 2).
+Repository: ConductionNL/thematiq, base `main` (1.3.0-beta.10 is out with the Office EU workplace set, #3565). One PR. Write `Refs #n`, never `Closes`. Deadline: Ruben shares the Office EU demo at 13:00 CET on 18 Dec 2026; READY by 11:00Z if at all possible, a smaller correct PR beats a late complete one (do part 1 first, then part 2).
 
 Ruben, 18 Dec: "i dont want residual conduction hexes (instead for each brand we should have a concept like the hex to use for items, avatars etc)" and every brand gets its own signature sign-in with a looping animation.
 
