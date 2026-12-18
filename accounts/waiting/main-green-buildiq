@@ -1,1 +1,1 @@
-2026-12-18T09:27:42Z buildiq#2482 only gate-14 red, false positive fixed by .github#1127 (open, unmerged); rc-1 rechecked
+2026-12-18T11:28:45Z buildiq#2482 only gate-14 red (passes no-new-red), false positive fixed by .github#1127 (open); rc-7 rechecked

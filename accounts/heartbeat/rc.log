@@ -413,3 +413,12 @@
 2026-12-18T11:27:24Z rc-1 start
 2026-12-18T11:28:03Z rc-7 end main-green-stackiq interfacing 4.21->4.44, pushed #2830
 2026-12-18T11:45:59Z rc-1 end cov-pw-decidiq no scenario landed; WIP spec pushed, finding: timeline widget not rendered
+2026-12-18T11:28:54Z rc-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-18T11:34:02Z rc-8 end main-green-integriq #4888 gate-122/123 fixed, waits CI
+2026-12-18T11:35:01Z rc-8 end coordinator nothing new to decide; keepiq#2299 for laptop
+2026-12-18T11:36:12Z rc-7 end main-green-stackiq interfacing 4.21->4.52, pushed #2830 2db7a9f5
+2026-12-18T11:38:48Z rc-7 end main-green-stackiq interfacing 4.21->4.56, pushed #2830 abb9b706
+2026-12-18T11:40:58Z rc-3 start
+2026-12-18T11:40:51Z rc-7 end main-green-stackiq interfacing 4.21->4.59, pushed #2830 0a4edc12; run ends
+2026-12-18T11:44:50Z rc-3 end main-green-learniq only measurement reds left (gate-122, floor component metrics unrated); QUESTION logged
+2026-12-18T11:43:08Z rc-8 end main-green-stackiq floor branch unit_interfacing 4.69, waits #2830/.github#1116
