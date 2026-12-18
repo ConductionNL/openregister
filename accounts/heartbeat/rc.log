@@ -315,9 +315,12 @@
 2026-12-18T08:07:34Z rc-4 released main-green-decidiq lease; next: DecisionLifecycleService (16), ProcessTemplateService (19), VotingRoundOpener (18), AgendaItemConfidentialityListener (15), six controllers (exception classes + traits count as coupling; needs a shared error-mapper collaborator)
 2026-12-18T08:09:36Z rc-7 start
 2026-12-18T08:16:04Z rc-8 start
+2026-12-18T08:45:07Z rc-8 end main-green-decidiq decidiq#3082 merged (phpmd 10->5), #3083 non-draft (phpmd 5->0 on lib, backend-l10n dynamic sites + frontend unit red from #3081/#3082 fixed). Main's 08:39Z push run red only on those three. Unmeasured: gate-16/gate-61 (Hydra Gates not run on that push; local vendored gates differ from CI)
 2026-12-18T08:27:02Z rc-1 start
+2026-12-18T08:43:39Z rc-1 end main-green-openregister #16419 fixes pushed; 3 component edges left
 2026-12-18T08:28:33Z rc-7 end main-green-stackiq stackiq#2826 READY (phpmd main red, orphaned commits re-landed)
 2026-12-18T08:34:02Z rc-2 start
+2026-12-18T08:43:53Z rc-2 end main-green-hermiq hermiq#2468 phpmd 11->10
 2026-12-18T08:34:29Z rc-7 end red-pr-c fixed 1, closed 0, withdrawn 0
 2026-12-18T08:35:23Z rc-7 end or-phpunit-failures waits on openregister#16419
 2026-12-18T08:35:48Z rc-7 end ovf-n1 nothing free
@@ -329,3 +332,9 @@
 2026-12-18T08:42:41Z rc-3 end build-keepiq nothing new to build
 2026-12-18T08:42:30Z rc-7 end tables-proto-w10 #3468 partial (tables#94)
 2026-12-18T09:01:17Z rc-3 end cov-pw-learniq learniq#3483 merged, 2 scenarios covered
+2026-12-18T08:47:12Z rc-8 end build-officeeu-set external pin verified on main; waits on measure of #3565
+2026-12-18T08:46:24Z rc-1 end integriq-n1 own list closed; batch 1 waits on port branches; remaining free lanes were run by siblings in the last 15 min or are waiting on .github PRs (#1127, #1130, #1116); budget-light end
+2026-12-18T08:52:35Z rc-8 end main-green-shillinq shillinq#4029 non-draft: coverage 99.36->99.404% (+44 stmts, tests only) for main's only real red (PHPUnit coverage floor); main's 08:2xZ run otherwise red only on gate-122 (excluded) + Quality Report aggregate
+2026-12-18T08:49:14Z rc-4 start
+2026-12-18T08:49:54Z rc-4 end main-green-launchpad blocked on .github#1116
+2026-12-18T08:54:43Z rc-5 start
