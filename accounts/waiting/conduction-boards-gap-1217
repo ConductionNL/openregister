@@ -1,1 +1,1 @@
-2026-12-18T00:38:06Z needs a stack (Docker daemon not available in this sandbox, jc-3 checked); items 3-4 need rerun
+2026-12-18T02:46:07Z needs a Docker-capable runner (./demo up conduction): items 1 (PqCustomer/PtTicket ids), 3, 4 and the overview page layouts cannot be reproduced or proven in cloud
