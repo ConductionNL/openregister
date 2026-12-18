@@ -1,1 +1,1 @@
-2026-12-17T23:16:44Z rc-8 main 50170593824 (4885ac48): gate-123 PASS after #3561; only Hydra Gates gate-122 full-repo figure (excluded, .github#1071) + Quality Report red
+2026-12-18T01:31:53Z rc-1 thematiq#3568 sigrid scope: generated compiled token-sets out (dup 4.99->5.19); floor still below on PHP size/complexity growth (16.2->21.6%, 4.2->10.3%), see ci-baseline/thematiq.md
