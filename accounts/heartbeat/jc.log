@@ -1019,3 +1019,11 @@
 2026-12-18T02:12:43Z jc-8 start
 2026-12-18T02:13:58Z jc-8 end coordinator gate-23 decided, filinq#2924 withdrawn, 3 FOR-RUBEN
 2026-12-18T02:13:58Z jc-8 start main-green-launchpad
+2026-12-18T02:39:39Z jc-8 end main-green-launchpad #4482 api split + store helpers, floor still red
+2026-12-18T02:37:59Z jc-3 start
+2026-12-18T02:40:35Z jc-8 start build-officeeu-set
+2026-12-18T02:40:20Z jc-3 end main-green-pipelinq risky-tests @uses fix pushed to pipelinq#5336
+2026-12-18T02:47:48Z jc-8 end build-officeeu-set #3565 bell unread dot, pixel diffs open
+2026-12-18T02:48:19Z jc-8 start merge-c
+2026-12-18T02:48:44Z jc-8 end merge-c 0 conflicting, learniq#3393 withdrawn
+2026-12-18T02:48:44Z jc-8 end-run: coordinator (pipelinq gate-23 option b, filinq#2924 withdrawn, .github#1123/#1126 + officeeu-db to FOR-RUBEN), main-green-launchpad launchpad#4482 (api split + store helpers), build-officeeu-set thematiq#3565 bell dot, merge-c 0 conflicting
