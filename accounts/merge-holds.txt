@@ -1,4 +1,1 @@
-# PRs the pool merge held at 2026-12-18T10:44:54Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-hermiq#2469 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
-opencatalogi#3790 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-opencatalogi#3791 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+# PRs the pool merge held at 2026-12-18T11:15:17Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
