@@ -24108,3 +24108,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T22:45:00Z coordinator (pool merge) MERGED pipelinq#5360@38012d24 hermiq#2471@8843bd6f 
 - 2026-12-18T22:48:07Z or-mod-builder-4 HALTED [skip ci]
 - 2026-12-18T23:09:31Z thematiq-css-consolidation (pool rc-4) NOTE MEMORY: css/component-scopes.css says GENERATED but origin/main already diverges from 'npm run generate:component-scopes' (th rule, header caret, nav caption, launchpad column are hand-added); regenerating strips them. Do not regenerate; either fix the generator or move hand-added rules to a non-generated sheet. thematiq#3572 slices 15-17 (pin tabs, launchpad column, login lost link) pushed, still draft
+- 2026-12-18T23:05:55Z or-mod-builder (wave5 builder 1) HALTED (13 Dec halt, no WORKER=): no unpushed work, no leases held, no work started [skip ci]
