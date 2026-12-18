@@ -23828,3 +23828,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T10:36:04Z or-mod-builder HALTED (wave 5 builder 3; 13 Dec halt still in BUILDER.md; no WORKER= in routine prompt; no package leased, no unpushed work) [skip ci]
 - 2026-12-18T10:40:12Z main-green-stackiq (pool rc-7) READY stackiq#2829 (tests only: coverage metadata for 84 risky PHPUnit tests on main; local unit 5499 OK, no risky)
 - 2026-12-18T10:48:18Z or-mod-builder-4 HALTED (13 Dec halt still in BUILDER.md; no WORKER= in routine prompt; no package leased, no unpushed work) [skip ci]
+- 2026-12-18T10:48:05Z main-green-openregister (pool jc-8) MERGE PLEASE (Ruben) .github#1137: quality 'Changed paths' cancelled at 5 min on openregister (full-branch clone), so PHPUnit/Newman/E2E never run on its PRs; blobless checkout fixes it. NOTE MEMORY: a cancelled 'changes' job silently drops the whole test tier, not 'runs everything'.
