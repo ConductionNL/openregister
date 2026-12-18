@@ -432,6 +432,8 @@
 2026-12-18T11:57:47Z rc-3 start lane env-green-thematiq-quality
 2026-12-18T11:58:52Z rc-3 end env-green-thematiq-quality waiting on .github#1116 (merge); thematiq remeasured, nothing to push
 2026-12-18T11:58:02Z rc-5 end red-pr-c nothing held in its repos
+2026-12-18T12:35:22Z rc-5 end cov-pw-portaliq 8 scenarios (#4684 #4685 merged), gate-19 991->999
+2026-12-18T12:35:22Z rc-5 end-run: red-pr-c nothing held, cov-pw-portaliq 8 scenarios merged
 2026-12-18T11:59:24Z rc-3 end env-green-launchpad-frontend finished (all frontend/newman/e2e green; fix-forward already merged)
 2026-12-18T11:59:35Z rc-3 start lane main-green-shillinq
 2026-12-18T12:00:02Z rc-3 end main-green-shillinq nothing to change (#4030 CI running, only #1116 floor left)
@@ -441,3 +443,12 @@
 2026-12-18T12:09:09Z rc-7 start
 2026-12-18T12:16:16Z rc-8 start
 2026-12-18T12:16:41Z rc-8 end stale-pr-triage-b done (only parked dependabot majors); main-green-learniq/shillinq set waiting
+2026-12-18T12:32:20Z rc-8 end tables-proto-w9 #3465 partial, draft tables#104
+2026-12-18T12:35:03Z rc-2 start
+2026-12-18T12:35:08Z rc-8 end tables-proto-w9 #3465 done, draft tables#104
+2026-12-18T12:35:47Z rc-2 end main-green-hermiq waiting on .github#1135
+2026-12-18T12:35:40Z rc-7 end conduction-boards-gap-1217 items 1,2 READY workspace-demo#339 (Shell on Dossiq 44/11, PtTicket measurable 10/7, rerun table); item 3 READY launchpad#4487 (two eyebrow KPI rows + Mijn taken); portal binding root-caused (no portal param on /portal/api calls, queue NOTE); left: item 4 portal sort, portaliq binding fix, Uren/Strategie/Kwaliteit need data sources
+2026-12-18T12:35:56Z rc-8 end coordinator 2 decisions, accounts unchanged
+2026-12-18T12:35:55Z rc-7 start lane conduction-boards-gap-1217 (second pass: portaliq binding)
+2026-12-18T12:39:34Z rc-2 end cov-newman-1 decidiq#3088; other free lanes exhausted/blocked (hermiq waits .github#1135, cov-pw lanes per their notes)
+2026-12-18T12:38:00Z rc-8 end stale-pr-triage-c done (only parked majors + colleague PR left)

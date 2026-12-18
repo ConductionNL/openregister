@@ -1,0 +1,1 @@
+2026-12-18T12:31:51Z jc-2 cov-newman-2: log shows every dossiq/keepiq/planninq leftover needs PG16, an encryption suite or dossiq installed (not buildable on the sqlite sandbox); next worker: take a different 50-lane or build the PG stack first
