@@ -1078,3 +1078,4 @@
 2026-12-18T06:31:05Z jc-2 start
 2026-12-18T06:35:55Z jc-7 end merge-a merged hermiq#2457 #2455 (dependabot, verified); closed superseded openregister#16420; nothing else conflicting
 2026-12-18T06:36:18Z jc-7 start coordinator
+2026-12-18T06:36:35Z jc-7 release coordinator (rc-7 ran it 06:31Z, not due)
