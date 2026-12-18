@@ -109,12 +109,14 @@ class PublicFormPageController extends Controller {
 		$form = $this->forms->forVisitor(formId: $formId);
 		$this->initialState->provideInitialState(self::STATE_KEY, $form);
 
-		$response = new PublicTemplateResponse($this->appName, self::TEMPLATE, []);
+		$status = Http::STATUS_OK;
+		if ($form === null) {
+			$status = Http::STATUS_NOT_FOUND;
+		}
+
+		$response = new PublicTemplateResponse($this->appName, self::TEMPLATE, [], $status);
 		$response->setHeaderTitle($form['title'] ?? $this->l10n->t('Form'));
 		$response->setFooterVisible(false);
-		if ($form === null) {
-			$response->setStatus(Http::STATUS_NOT_FOUND);
-		}
 
 		// Nextcloud answers noindex on every page; only a form that declares it may be indexed lifts that.
 		if (($form['indexable'] ?? null) === true) {
