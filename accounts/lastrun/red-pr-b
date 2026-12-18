@@ -1,1 +1,1 @@
-2026-12-18T17:50:32Z rc-4 red-pr-b fixed 0 (pipelinq#5356 only floor pair red = .github#1116; portaliq#4699 contains main, CI running, no failing checks)
+2026-12-18T18:25:58Z jc-1 red-pr-b fixed 1 (portaliq#4699 conflict in tests/mijn-figures.spec.mjs, kept both tests, 18 pass, mergeable); pipelinq#5356 only floor pair red = .github#1116, left
