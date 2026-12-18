@@ -517,7 +517,7 @@ class MagicBulkHandler {
 			$this->initializeMaxPacketSize();
 		}
 
-		return $this->maxPacketSizeBuffer;
+		return ($this->maxPacketSizeBuffer ?? 0.5);
 	}//end packetSizeBuffer()
 
 	/**

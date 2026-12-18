@@ -188,7 +188,7 @@ class PurposeGuard implements PurposeGuardInterface {
 		$resolved = $this->registry->requirePurpose(code: $this->context->declared());
 		$this->context->accept(purpose: $resolved['purpose'], activity: $resolved['activity']);
 
-		return $resolved['purpose']->getCode();
+		return (string) $resolved['purpose']->getCode();
 	}//end acceptDeclared()
 
 	/**

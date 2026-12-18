@@ -645,7 +645,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 */
 	public function __toString(): string {
 		if ($this->isFilled(value: $this->uuid) === true) {
-			return $this->uuid;
+			return (string) $this->uuid;
 		}
 
 		if ($this->isFilled(value: $this->action) === true) {
