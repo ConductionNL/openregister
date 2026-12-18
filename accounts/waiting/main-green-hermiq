@@ -1,1 +1,1 @@
-2026-12-18T15:34:08Z waits on hermiq#2469 CI at 0a007cb (PHPUnit coverage guard + Hydra Gates now run) and the pool merge
+2026-12-18T17:36:40Z hermiq#2469 WITHDRAWN by red-pr-a (jc-1 17:27Z): gate-122 72 findings from the phpmd split; waits on the coordinator/Ruben answer to that QUESTION, and .github#1135

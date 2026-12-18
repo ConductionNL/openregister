@@ -1,1 +1,1 @@
-2026-12-18T16:41:57Z jc-8 no push: #16419 reds read; ImageRedaction JPEG/ODT one-colour reds not reproducible here (GD 2.3.3, libjpeg-turbo 2.1.5 encode, 3.2 decode: 1 colour); phpmd/Hydra cancelled at job timeout
+2026-12-18T17:35:04Z rc-2 no-push: openregister#16419 CI just restarted (4e204b88), push would cancel it
