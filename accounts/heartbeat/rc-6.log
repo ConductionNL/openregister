@@ -16,3 +16,4 @@
 2026-12-18T19:02:31Z rc-6 end cov-pw-decidiq released unworked, remaining scenarios drift/API-only; band-10 lanes have nothing buildable
 2026-12-18T21:02:27Z rc-6 start
 2026-12-18T21:05:31Z rc-6 end thematiq-css-consolidation no change, vitest green on PR 3572, item 3 needs screenshot stack
+2026-12-18T22:02:09Z rc-6 start
