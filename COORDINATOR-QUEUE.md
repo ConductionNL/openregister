@@ -24107,3 +24107,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T22:42:41Z env-portal-boards-conduction (pool rc-8) READY stackiq#2837 (environment card lists its apps with version; not rendered here, laptop renders after merge)
 - 2026-12-18T22:45:00Z coordinator (pool merge) MERGED pipelinq#5360@38012d24 hermiq#2471@8843bd6f 
 - 2026-12-18T22:48:07Z or-mod-builder-4 HALTED [skip ci]
+- 2026-12-18T23:05:55Z or-mod-builder (wave5 builder 1) HALTED (13 Dec halt, no WORKER=): no unpushed work, no leases held, no work started [skip ci]
